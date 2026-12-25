@@ -1,0 +1,385 @@
+extends Node
+## 스테이지 진행의 유일한 주인. 오토로드 /root/Journey.
+## 오래가는 상태는 여기서만 바뀐다. 다른 파일은 신호를 듣고 조회만 하며, 같은 요청을 두 번 받아도 결과가 같다.
+## 맵, 플레이어, 표현의 노드를 찾지 않는다. 필요한 값은 모두 인자로 받는다.
+
+## key는 MARKS의 이름, "stones", "fog" 중 하나다. id는 lesson이면 "climb"이나 "fire", fog면 맵 이름이다.
+signal changed(key: String, id: String)
+signal notice(text: String)
+signal saved(prayer_id: String)
+signal boss_reached()
+signal travel_started(from_map: String, to_map: String, portal_id: String)
+signal map_entered(map_id: String, entry_id: String)
+
+const VERSION := 1
+const SAVE_PATH := "user://s1.json"
+const TEMP_PATH := "user://s1.json.tmp"
+const MAP_PATH := "res://maps/%s.tscn"
+const FIRST_MAP := "a"
+const MARKS: Array[String] = ["lesson", "taken", "found", "met", "opened", "hinted"]
+const VEIL_SECONDS := 0.35  # Veil이 화면을 다 가릴 때까지 기다리는 시간
+const FOG_STRIDE := 256  # 안개 칸 번호는 ix + iz * 256
+const STAGE_STONES := 4  # 세 맵을 합친 소원성취돌의 수. 기단의 상태는 0~4뿐이다
+
+var traveling := false  # 전환과 맵 준비 중에는 true. 플레이어는 그동안 입력을 무시한다
+
+var _map := ""
+var _prayer := ""
+var _marks: Dictionary = {}  # MARKS의 이름 → {id: true}
+var _stones: Dictionary = {}  # id → {"at"}, ground면 {"at", "map", "pos": Vector3}. 없으면 데이터의 자리에 있다
+var _fog: Dictionary = {}  # 맵 이름 → {칸 번호: true}
+var _asked := ""  # --entry. 처음 뜨는 맵이 한 번 쓴다
+var _portal := ""  # 방금 지난 출입구. 다음에 뜨는 맵이 한 번 쓴다
+
+
+## 맵 장면을 바로 열면 이 빈 상태로 시작한다. 디스크의 저장은 resume()만 읽으므로 검사가 남의 저장에 좌우되지 않는다.
+func _init() -> void:
+	_adopt(_blank())
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--entry="):
+			_asked = arg.trim_prefix("--entry=")
+
+
+# 조회 ---------------------------------------------------------------------
+
+func carried() -> String:
+	for id: String in _stones:
+		if _stones[id]["at"] == "carried":
+			return id
+	return ""
+
+
+## 쌓은 개수는 기록에서 센다. 따로 저장하면 둘이 어긋날 수 있다.
+func stacked() -> int:
+	var count := 0
+	for id: String in _stones:
+		if _stones[id]["at"] == "plinth":
+			count += 1
+	return count
+
+
+func revealed(map_id: String) -> PackedInt32Array:
+	var cells: Dictionary = _fog.get(map_id, {})
+	return PackedInt32Array(cells.keys())
+
+
+func has_save() -> bool:
+	return not _read_save().is_empty()
+
+
+## 6절의 저장 형식에 carried, stacked, traveling을 더한 읽기 전용 사본
+func snapshot() -> Dictionary:
+	var out := _pack()
+	out["carried"] = carried()
+	out["stacked"] = stacked()
+	out["traveling"] = traveling
+	return out
+
+
+# 전환 ---------------------------------------------------------------------
+
+## 마지막 기도에서 이어 한다. 저장이 없거나 깨졌으면 아무것도 바꾸지 않는다.
+func resume() -> void:
+	if traveling:
+		return
+	var state := _read_save()
+	if state.is_empty():
+		push_warning("journey: 이어할 저장이 없다")
+		return
+	_cross(state["map"], "", state)
+
+
+# 여기부터는 JOURNEY 담당 파일(main, map_root, props)만 부른다 -------------------
+
+## 새로 시작한다. 디스크의 저장은 다음 기도까지 그대로 둔다.
+func start_new() -> void:
+	if not traveling:
+		_cross(FIRST_MAP, "", _blank())
+
+
+func travel(to_map: String, portal_id: String) -> void:
+	if not traveling:
+		_cross(to_map, portal_id, {})
+
+
+## 맵이 뜨기 시작했다. 시작 지점 후보를 우선순위대로 준다. 맵은 그중 자기에게 있는 첫 id를 쓴다.
+func begin(map_id: String) -> PackedStringArray:
+	traveling = true  # 맵 장면만 바로 열었을 때도 준비가 끝날 때까지 입력을 막는다
+	_map = map_id
+	var wishes := PackedStringArray([_asked, _portal, _prayer])
+	_asked = ""
+	_portal = ""
+	return wishes
+
+
+## 맵이 준비됐다. 입력을 먼저 풀고 Veil을 연다.
+func arrive(entry_id: String) -> void:
+	traveling = false
+	map_entered.emit(_map, entry_id)
+
+
+## fresh가 비어 있지 않으면 화면이 가려진 뒤 그 상태로 갈아 끼운다.
+func _cross(to_map: String, portal_id: String, fresh: Dictionary) -> void:
+	var scene := _load_map(to_map)  # 화면을 가리기 전에 열어 본다. 실패하면 지금 맵에 그대로 남는다
+	if scene == null:
+		return
+	traveling = true
+	get_tree().paused = false  # 일시정지 메뉴에서도 이어하기를 부를 수 있다
+	travel_started.emit(_map, to_map, portal_id)
+	await get_tree().create_timer(VEIL_SECONDS).timeout
+	if not fresh.is_empty():
+		_adopt(fresh)
+	_portal = portal_id
+	var error := get_tree().change_scene_to_packed(scene)
+	if error != OK:
+		push_error("journey: %s 맵으로 바꾸지 못했다: %s" % [to_map, error_string(error)])
+		arrive("")
+
+
+func _load_map(map_id: String) -> PackedScene:
+	var path := MAP_PATH % map_id
+	var scene: PackedScene = null
+	if ResourceLoader.exists(path):
+		scene = load(path) as PackedScene
+	if scene == null:
+		push_error("journey: 맵 장면을 열 수 없다: %s" % path)
+		tell("이 길은 아직 이어지지 않았다.")
+	return scene
+
+
+# 기록 ---------------------------------------------------------------------
+
+func tell(text: String) -> void:
+	notice.emit(text)
+
+
+func reach_boss() -> void:
+	boss_reached.emit()
+
+
+func marked(key: String, id: String) -> bool:
+	return _marks[key].has(id)
+
+
+## 새로 적었을 때만 true
+func mark(key: String, id: String) -> bool:
+	if marked(key, id):
+		return false
+	_marks[key][id] = true
+	changed.emit(key, id)
+	return true
+
+
+## 돌의 기록. 비어 있으면 데이터의 자리에 있다는 뜻이다.
+func stone(id: String) -> Dictionary:
+	return _stones.get(id, {})
+
+
+## 데이터 자리를 벗어난 적이 있는 돌의 id. 쌓은 돌도 들어 있다.
+func recorded_stones() -> PackedStringArray:
+	return PackedStringArray(_stones.keys())
+
+
+## 손이 비었을 때만 든다. 스테이지 전체에서 하나만 들 수 있다.
+func lift(id: String) -> void:
+	if carried() == "":
+		_put(id, {"at": "carried"})
+
+
+func set_down(map_id: String, pos: Vector3) -> void:
+	var id := carried()
+	if id != "":
+		_put(id, {"at": "ground", "map": map_id, "pos": pos})
+
+
+func stack() -> void:
+	var id := carried()
+	if id != "":
+		_put(id, {"at": "plinth"})
+
+
+## 놓을 바닥이 없는 돌을 데이터의 자리로 돌려보낸다.
+func send_home(id: String) -> void:
+	if _is_free(id) and _stones.erase(id):
+		tell("소원성취돌이 처음 있던 자리로 돌아갔다.")
+		changed.emit("stones", id)
+
+
+func _put(id: String, record: Dictionary) -> void:
+	if _is_free(id):
+		_stones[id] = record
+		changed.emit("stones", id)
+
+
+## 쌓은 돌은 되돌리지 않는다.
+func _is_free(id: String) -> bool:
+	return stone(id).get("at", "") != "plinth"
+
+
+func reveal(map_id: String, cells: PackedInt32Array) -> void:
+	var known: Dictionary = _fog.get_or_add(map_id, {})
+	var before := known.size()
+	for cell in cells:
+		known[cell] = true
+	if known.size() > before:
+		changed.emit("fog", map_id)
+
+
+func is_revealed(map_id: String, cell: int) -> bool:
+	return _fog.get(map_id, {}).has(cell)
+
+
+# 저장 ---------------------------------------------------------------------
+
+## 디스크에 쓰는 유일한 길. spot은 든 돌을 저장본에 내려놓을 자리이고 null이면 데이터의 자리다.
+## 쓰기에 실패하면 이전 저장과 _prayer가 그대로 남는다.
+func pray(prayer_id: String, spot: Variant) -> void:
+	var out := _pack()
+	out["prayer"] = prayer_id
+	var held := carried()
+	if held != "":
+		out["stones"].erase(held)
+		if spot != null:
+			out["stones"][held] = _pack_stone({"at": "ground", "map": _map, "pos": spot})
+	var error := _write(JSON.stringify(out, "", true, true))
+	if error != OK:
+		push_error("journey: 저장하지 못했다: %s" % error_string(error))
+		tell("기도가 닿지 않았다. 저장하지 못했다.")
+		return
+	_prayer = prayer_id
+	saved.emit(prayer_id)
+
+
+## 임시 파일에 다 쓴 뒤 이름을 바꾼다. 쓰는 도중에 꺼져도 이전 저장이 남는다.
+static func _write(text: String) -> Error:
+	var file := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(text)
+	var error := file.get_error()
+	file.close()
+	if error != OK:
+		return error
+	return DirAccess.rename_absolute(TEMP_PATH, SAVE_PATH)
+
+
+## Windows의 이름 바꾸기는 기존 파일을 먼저 지운다. 그 사이에 꺼졌으면 다 쓴 임시 파일만 남는다.
+static func _read_save() -> Dictionary:
+	var path := SAVE_PATH if FileAccess.file_exists(SAVE_PATH) else TEMP_PATH
+	if not FileAccess.file_exists(path):
+		return {}
+	var state := _unpack(FileAccess.get_file_as_string(path))
+	if state.is_empty():
+		push_warning("journey: 저장이 깨졌거나 버전이 달라 없는 것으로 다룬다: %s" % path)
+	return state
+
+
+func _adopt(state: Dictionary) -> void:
+	_map = state["map"]
+	_prayer = state["prayer"]
+	_marks = state["marks"]
+	_stones = state["stones"]
+	_fog = state["fog"]
+
+
+static func _blank() -> Dictionary:
+	var marks := {}
+	for key in MARKS:
+		marks[key] = {}
+	return {"map": "", "prayer": "", "marks": marks, "stones": {}, "fog": {"a": {}, "b": {}, "c": {}}}
+
+
+func _pack() -> Dictionary:
+	var marks := {}
+	for key: String in _marks:
+		marks[key] = _marks[key].keys()
+	var stones := {}
+	for id: String in _stones:
+		stones[id] = _pack_stone(_stones[id])
+	var fog := {}
+	for map_id: String in _fog:
+		fog[map_id] = _fog[map_id].keys()
+	return {"v": VERSION, "map": _map, "prayer": _prayer, "marks": marks, "stones": stones, "fog": fog}
+
+
+static func _pack_stone(record: Dictionary) -> Dictionary:
+	var out := record.duplicate()
+	if out.has("pos"):
+		var pos: Vector3 = out["pos"]
+		out["pos"] = [pos.x, pos.y, pos.z]
+	return out
+
+
+# 저장 파일은 밖에서 온 값이다. 아래에서 모두 확인해 안쪽 형식으로 바꾼다.
+# 하나라도 어긋나면 빈 Dictionary를 주고, 그 뒤의 코드는 형식을 다시 의심하지 않는다.
+
+static func _unpack(text: String) -> Dictionary:
+	var json := JSON.new()
+	if json.parse(text) != OK or not (json.data is Dictionary):
+		return {}
+	var raw: Dictionary = json.data
+	if not _is_index(raw.get("v")) or int(raw["v"]) != VERSION:
+		return {}
+	for key: String in ["map", "prayer"]:
+		if not (raw.get(key) is String) or raw[key] == "":
+			return {}
+	for key: String in ["marks", "stones", "fog"]:
+		if not (raw.get(key) is Dictionary):
+			return {}
+	if not _is_map(raw["map"]) or raw["stones"].size() > STAGE_STONES:
+		return {}
+
+	var state := _blank()
+	state["map"] = raw["map"]
+	state["prayer"] = raw["prayer"]
+	for key in MARKS:
+		var ids: Variant = raw["marks"].get(key)
+		if not (ids is Array):
+			return {}
+		for id: Variant in ids:
+			if not (id is String):
+				return {}
+			state["marks"][key][id] = true
+	for id: String in raw["stones"]:
+		var record := _unpack_stone(raw["stones"][id])
+		if record.is_empty():
+			return {}
+		state["stones"][id] = record
+	for map_id: String in raw["fog"]:
+		var cells: Variant = raw["fog"][map_id]
+		if not (cells is Array):
+			return {}
+		var known := {}
+		for cell: Variant in cells:
+			if not _is_index(cell):
+				return {}
+			known[int(cell)] = true
+		state["fog"][map_id] = known
+	return state
+
+
+## 저장본에는 ground와 plinth만 있다. 든 돌은 내려놓은 것으로 저장하기 때문이다.
+## 없는 맵에 놓인 돌은 어느 맵에서도 다시 나타나지 않으므로 깨진 저장으로 다룬다.
+static func _unpack_stone(raw: Variant) -> Dictionary:
+	if not (raw is Dictionary) or not (raw.get("at") is String):
+		return {}
+	if raw["at"] == "plinth":
+		return {"at": "plinth"}
+	var pos: Variant = raw.get("pos")
+	if raw["at"] != "ground" or not _is_map(raw.get("map")) or not (pos is Array) or pos.size() != 3:
+		return {}
+	for value: Variant in pos:
+		if not (value is float or value is int) or not is_finite(value):
+			return {}
+	return {"at": "ground", "map": raw["map"], "pos": Vector3(pos[0], pos[1], pos[2])}
+
+
+## 장면이 있는 맵의 이름인가. 지금 있는 맵과 돌을 내려놓은 맵에 같은 기준을 쓴다.
+## 이름이 그대로 경로에 들어가므로 "../main"처럼 maps/ 밖을 가리키는 값도 막는다.
+static func _is_map(value: Variant) -> bool:
+	return value is String and value.is_valid_filename() and ResourceLoader.exists(MAP_PATH % value)
+
+
+## JSON의 정수는 float으로 들어온다. 칸 번호와 버전에 쓴다.
+static func _is_index(value: Variant) -> bool:
+	return (value is float or value is int) and value >= 0 and value < FOG_STRIDE * FOG_STRIDE and int(value) == value
