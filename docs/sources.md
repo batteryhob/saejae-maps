@@ -1,0 +1,59 @@
+# 1스테이지 자료 검수
+
+[설계안](design.md)의 m 번호는 아래 사진을 가리킨다. 사진은 배치와 구도의 관찰에 썼다. 사진과 지도로 실제 높이, 경사, 정확한 거리나 통행 가능성을 판정하지 않는다. 외부 이미지와 공략은 검토용으로만 사용했다.
+
+## 사진
+
+|자료|사진 속 위치 및 관찰 사실|Wikimedia Commons 원본 페이지|
+|---|---|---|
+|m48.jpg 문경새재 시골집|오른쪽의 낮은 초가지붕이 흙벽과 목재 마루보다 멀리 돌출한다. 왼쪽 마당은 열려 있고 집 우측과 카메라 바로 앞에 바위와 나무가 겹친다.|[Saejae_sigoljip.jpg](https://commons.wikimedia.org/wiki/File:Saejae_sigoljip.jpg)|
+|m39.jpg 제1관문|아래쪽에서 왼쪽 위로 굽는 깃발 달린 성벽이 작은 지붕의 관문에 닿는다. 그 오른쪽에 넓은 평지가 있고 뒤쪽 산자락들이 중앙에서 겹친다. 왼쪽 아래 흙길은 성벽 옆을 따른다.|[Saejae_first_gate.jpg](https://commons.wikimedia.org/wiki/File:Saejae_first_gate.jpg)|
+|m35.jpg 책바위 길|눈이 일부 덮인 숲길 왼편에 사면, 오른편에 돌과 나무가 있다. 길은 가운데에서 좌우로 어긋나며 굽어 그 너머의 구간은 나무에 가린다.|[Saejae_Chaekbawi_road.jpg](https://commons.wikimedia.org/wiki/File:Saejae_Chaekbawi_road.jpg)|
+|m37.jpg 하류|화면 아래 넓은 얕은 물길과 돌밭이 중경에서 번갈아 드러난다. 양쪽 수림이 어둡고 화면 안쪽 물길을 따라 밝은 반사가 이어진다.|[Saejae_downstream.jpg](https://commons.wikimedia.org/wiki/File:Saejae_downstream.jpg)|
+|m34.jpg 돌탑|완만하게 휘는 흙길 한쪽 가장자리에 높이와 폭이 다른 돌무더기 여러 개가 나무 사이로 나란히 늘어서 있다.|[Saejae_cairns.jpg](https://commons.wikimedia.org/wiki/File:Saejae_cairns.jpg)|
+|m60.jpg 설악산 공룡능선|수목이 짙은 근경 능선에서 중앙으로 갈수록 돌기둥 형태의 바위가 톱니처럼 돌출되고 그 뒤로 윤곽이 옅은 능선이 겹쳐 있다. 문경새재 현장 사진과 구분한다.|[Dinosaur_Ridge_of_Seoraksan.jpg](https://commons.wikimedia.org/wiki/File:Dinosaur_Ridge_of_Seoraksan.jpg)|
+
+## 추가 확인용 사진
+
+- m33.jpg [부봉](https://commons.wikimedia.org/wiki/File:Saejae_Bubong.jpg) 좌우의 가는 나뭇가지 사이로 중간 높이의 밝은 바위 사면이 보인다.
+- m36.jpg [책바위](https://commons.wikimedia.org/wiki/File:Saejae_Chaekbawi.jpg) 층층이 쌓인 둥근 석축을 따라 흰 종이들이 줄에 묶여 있다. 자연 암벽으로 간주하지 않는다.
+- m41.jpg [교귀정](https://commons.wikimedia.org/wiki/File:Saejae_Gyogwijeong.jpg) 석축 위 누각의 가로로 긴 처마 양 끝이 위로 솟아 있다.
+- m59.jpg [문경새재 초입부분](https://commons.wikimedia.org/wiki/File:문경새재_초입부분.jpg) 현대식 건물 뒤편의 초록 능선과 트인 전면부가 보인다. 원본 EXIF 회전 방향에 유의한다.
+
+## 문헌
+
+- W1 [문경새재](https://ko.wikipedia.org/wiki/문경새재)에서 ‘마당바위’, ‘초점’, ‘주막터’가 등장하는 단락을 확인했다. 장소의 성격에 대한 단서다. 전투 공간의 크기나 경로를 확정할 수는 없다.
+- W2 [주흘산](https://ko.wikipedia.org/wiki/주흘산)에서 ‘돔’, ‘방사상’, ‘계곡 길’에 관한 설명을 확인했다. 세 구역의 공통 기준점과 능선 배치의 근거다.
+
+## 지형과 길의 관계
+
+아래 지도는 설계안의 물길과 갈림길을 대조하기 위한 자료다. 실제 지도를 게임 좌표로 옮긴 것은 아니다.
+
+© [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright). 북쪽이 위다. 수계와 길의 평면적인 관계만 판독 가능하며 경사·통행 허가·노면 상태는 검증하지 않았다.
+
+- T1 [초입 15_28041_12781.png](https://tile.openstreetmap.org/15/28041/12781.png) · [OSM 위치](https://www.openstreetmap.org/#map=15/36.76177/128.07587) 남북으로 이어지는 새재골 물길 동쪽에 새재길과 주차 지점이 있고, 서쪽으로 물길을 가로지르는 길이 녹지의 구불구불한 점선 길로 이어진다.
+- T2 [주흘관 16_56083_25561.png](https://tile.openstreetmap.org/16/56083/25561.png) · [OSM 위치](https://www.openstreetmap.org/#map=16/36.76837/128.07532) 주흘관(조령 제1관문) 남쪽에서 점선 길이 둘로 갈라진다. 한 갈래는 물길 곁을 따라 서쪽으로 휘며, 다른 갈래는 관문 쪽으로 곧게 이어진다. 관문 오른쪽에 산으로 이어지는 점선 갈래가 있다.
+- T3 [주흘관 북쪽 15_28041_12780.png](https://tile.openstreetmap.org/15/28041/12780.png) 제1관문과 그 북서쪽 오픈세트장 사이에 새재골이 있다. 북쪽으로 가던 물길과 그 옆 점선 길이 세트장 옆에서 서쪽으로 크게 방향을 바꾼다.
+- T4 [상류 15_28040_12779.png](https://tile.openstreetmap.org/15/28040/12779.png) 우하단에서 위로 이어지는 주황 점선은 물길을 따라 북쪽으로 올라간다. 분홍 점선은 물길을 건너 서쪽으로 길게 뻗는다.
+- T5 [조곡관 16_56081_25556.png](https://tile.openstreetmap.org/16/56081/25556.png) · [OSM 위치](https://www.openstreetmap.org/#map=16/36.78949/128.06565) 조곡관(조령 제2관문) 서편에서 물길이 휘고, 동쪽으로 두 점선 길이 갈라진다. 관문 북쪽에는 조곡약수 표시가 보인다.
+
+## 게임 구간
+
+- ZJ [CEDEC 2017 발표를 정리한 4Gamer 기사](https://www.4gamer.net/games/341/G034168/20170901120/)에서 ‘フィールド三角形の法則’과 ‘ステップバイステップ’ 단락을 확인했다. 목표를 가렸다가 움직이며 다시 드러내는 설명과 도식이 있다. 탑은 원리를 설명하는 예시다.
+- ZA1 [시작의 대지](https://www.zeldaspalace.com/breathofthewild/soluce.php?p=1)의 계단 위 바위와 아래의 적은 고저차가 전투 기회로 이어지는 사례다.
+- ZA2 [절벽 등반](https://www.zeldaspalace.com/breathofthewild/soluce.php?p=2)의 ‘very high cliff’ 단락에서 버섯이 더 보이지 않을 때 방향을 바꾸는 구간을 확인했다.
+- ZA3 [마지막 사당으로 가는 길](https://www.zeldaspalace.com/breathofthewild/soluce.php?p=3)의 ‘another way’ 이후 두 접근법과 턱 위 보상을 확인했다.
+- ZA4 [쌍둥이산 방향](https://www.zeldaspalace.com/breathofthewild/soluce.php?p=4)의 ‘hidden by a hill’ 구절은 언덕이 사당의 일부를 가린다는 설명이다.
+- 후속 검수 자료인 [원신 리월 1막](https://gamewith.jp/genshin/article/show/231682)의 망서객잔 9–12단계는 위치와 시점의 관계를, 호로산 13–15단계는 하산 중 발견과 복귀를 검토할 때 비교한다. 초기 좌표를 결정한 근거에는 포함하지 않았다.
+
+## 제작 후 전투 공간 대조
+
+아래는 초안 작성 후 검수한 제작사 배포 화면이다. 지형과 배치의 최초 근거는 [설계 기록](design.md) 2절에 따로 적었다. 화면 한 장으로 전투터 치수나 공격 범위, 적 수, AI 반응을 역산할 수 없다.
+
+|장면|화면에서 확인한 사실|1스테이지에서 확인할 것|
+|---|---|---|
+|[진·삼국무쌍 오리진](https://store.steampowered.com/app/2384580/) [성문 앞 전경](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2384580/ss_b360db8449d17981e316fdb7bb8f62c9f14deeaf.600x338.jpg?t=1790733210)|군세가 화면 아래를 채우고 성문 지붕은 중앙 상단에 남는다. 좌우로 대열이 갈라진다.|C4 진입 시 산군 바위문 방향이 눈높이 위에서 읽히는지, 모닥불 양옆에서 방향을 돌릴 공간이 있는지 점검한다.|
+|[검은 신화 오공](https://store.steampowered.com/app/2358720/) [계단과 물가](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_d9391ab31a4d15dddf7ba4949bfa44f5d9170580.600x338.jpg?t=1760601605)|낮은 수면에서 전투가 벌어지고 중앙 뒤로 밝은 돌계단이 오른다. 계단 양옆에는 큰 바위가 있다.|B2에서 표적을 바라봤다가 시점을 돌릴 때 K3와 K4로 가는 출구를 각각 찾을 수 있어야 한다.|
+|[검은사막](https://store.steampowered.com/app/582660/) [유적 안 공터](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582660/ss_8cd369deed11b84f64e37d08ea8e835be888d3f5.600x338.jpg?t=1797551783)|큰 대상 앞에 선 인물들이 좌우로 벌어지고, 높은 기둥이 공간 바깥을 두른다.|A5·B2·C4의 중앙과 주변 기물이 분리되는지 확인한다. 다수전의 실제 밀도와 전투 중 카메라는 본편 적 확정 후 확인한다.|
+
+자료는 링크만 제공한다. 외부 게임의 이미지, 모델, 음악과 원본 지형은 프로젝트에 포함하지 않았다.

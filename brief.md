@@ -80,6 +80,6 @@
 4. **문서**. 본 제작팀에 연동 계약, 교체 방법, 검사 실행법, 미확인 사항을 짧게 남긴다.
 5. **사람의 검수**. 산을 오르는 체감, 길 찾기, 보상의 매력, 전투 리듬을 플레이로 평가한다.
 
-현재는 기준 합의 단계다. 코드·맵 구현, 자동 검사 구축, 플레이타임 측정은 아직 진행하지 않았다.
+위 내용은 제작 전 합의한 기준이다. 1스테이지의 구현 범위와 시험 결과는 [검수 기록](docs/qa.md)에 이어서 남긴다.
 
 근거 자료는 [Cursor 공식 pstack](https://github.com/cursor/plugins/tree/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack), [Lauren Tan 인터뷰의 역피라미드 설명 구간](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2361s), [해당 인터뷰의 5단계 정리](https://github.com/lushinshang/lauren-tan-software-factories/blob/HEAD/lauren-tan-software-factories.md)다. 프로젝트의 구체적인 검수 예시는 이 기준을 문경새재에 적용한 것이다.
