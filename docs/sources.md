@@ -57,3 +57,21 @@ m 번호는 아래 사진을 가리킨다. 출처 목록은 설계 반영이나 
 |[검은사막](https://store.steampowered.com/app/582660/) [유적 안 공터](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582660/ss_8cd369deed11b84f64e37d08ea8e835be888d3f5.600x338.jpg?t=1797551783)|큰 대상 앞에 선 인물들이 좌우로 벌어지고, 높은 기둥이 공간 바깥을 두른다.|각 전투터에서 전방에 둘 대상과 주변 지형의 윤곽이 겹치는지 확인한다. 다수전의 실제 밀도와 전투 중 카메라는 본편 적 확정 후 확인한다.|
 
 자료는 링크만 제공한다. 외부 게임의 이미지, 모델, 음악과 원본 지형은 프로젝트에 포함하지 않았다.
+
+## 재설계 검수 중 추가한 지형 자료
+
+**J1** [주왕산국립공원 협곡](https://commons.wikimedia.org/wiki/File:Juwangsan_national_park_canyon.jpg)에서 오른쪽 아래의 보행자는 양쪽 암벽보다 훨씬 작게 보인다. 난간길은 왼쪽으로 꺾였다가 다시 오른쪽 바위 뒤로 사라진다. 위로 갈수록 양편 암벽의 폭과 방향이 달라지며 틈 위로 수림과 한 겹 더 먼 바위 사면이 보인다. 주왕산과 문경새재는 다른 곳이다. 이 길에는 교각이 있어 자연 바닥의 통행 가능성이나 실제 틈의 너비를 증명하지 않는다. 촬영자는 garycycles3이며 [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)으로 공개했다.
+
+**D1** 문경새재의 능선과 골 바닥을 비교하기 위해 [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)의 [고도 타일 12/3505/1597](https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/3505/1597.png)을 표본 조사했다. 위 T1~T5 지도의 물길과 길을 따라 잡은 대략적인 위치에서 동서 방향으로 잘랐다. 수치는 반올림한 해발고도 표본(m)이다. 현장 측량이나 게임 안에서 잰 고도가 아니다.
+
+|비교 지점|지도 안 표본 픽셀 x,y|고도 타일 x,y|서쪽 약 490 m|서쪽 약 245 m|가운데|동쪽 약 245 m|동쪽 약 490 m|
+|---|---|---|---:|---:|---:|---:|---:|
+|T1 초입 횡단부|190,159|55,179|315|257|227|236|300|
+|T2 주흘관 근처|111,76|54,148|446|322|248|350|463|
+|T3 물길 굽이|145,30|50,131|303|277|272|326|436|
+|T4 상류 물길|198,122|24,111|400|387|309|343|472|
+|T5 조곡관 근처|158,124|25,71|530|447|392|406|448|
+
+픽셀은 좌상단부터 0으로 세었다. 같은 행에서 가운데와 좌우 8칸, 16칸의 RGB를 읽고 [Terrarium 산식](https://github.com/tilezen/joerd/blob/master/docs/formats.md#terrarium) `R × 256 + G + B ÷ 256 − 32768`을 적용했다. 해상도는 이 위도에서 약 30.6 m다. 가령 T2의 양편은 급히 높아지고 T3의 서편은 한동안 완만하다. 이런 비대칭과 구간별 차이를 새 지형에서도 검사한다. 길의 수직 단면과 동서 단면은 각도가 다를 수 있다. 5 m 바위틈이나 등반벽의 세부 형태와 각도를 이 표에서 추정하지 않는다.
+
+Terrain Tiles was accessed on 2026-12-25 from https://registry.opendata.aws/terrain-tiles/. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. [Mapzen 및 데이터 제공처 표기](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). 지도 위치 © OpenStreetMap 기여자.
