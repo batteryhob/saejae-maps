@@ -44,6 +44,8 @@ const CLIMB_LESSON_GAIN := 10.0
 const FOG_CELL := 10.0
 const FOG_REACH := 30.0
 const FOG_PERIOD := 0.25
+const TOLD_REACH := 22.0  # 여우가 걷어 주는 둘레. C의 펼친 지도에서 표시 하나가 가리는 반지름 11 m의 두 배다 [가설]
+const LANDMARKS: Array[String] = ["portal", "gate", "prayer", "plinth", "npc", "lever"]  # 벽처럼 안개가 걷히면 지도에 뜬다
 const DROP_AHEAD := 0.9
 const DROP_CLEARANCE := 0.3  # 돌의 반지름
 const JUMP_HEIGHT := 1.2
@@ -103,6 +105,7 @@ func _ready() -> void:
 	_open = true
 	playable.emit()
 	_journey.arrive(_entry)
+	_clear_told()  # 표시만 있고 둘레가 안개인 예전 저장을 채운다. 도착을 알릴 때까지는 복원한 상태가 저장과 같다
 
 
 func _physics_process(delta: float) -> void:
@@ -158,11 +161,7 @@ func anchor(id: String) -> Vector3:
 ## 지도에 찍을 자리. 지형지물은 안개가 걷히면 뜨고, 숨은 것은 여우가 알려 줘야 뜬다.
 ## 숨은 것까지 안개로 열면 30 m 안을 지나기만 해도 보상이 드러나 찾을 이유가 사라진다.
 func pins() -> Array:
-	var told := {}
-	for fox: Area3D in props_of("fox"):
-		if fox.state() == "found":
-			for id: String in fox.row["reveals"]:
-				told[id] = true
+	var told := _told()
 	var out: Array = []
 	for row: Dictionary in _list("walls"):
 		var foot := _wall_middle(row, 2)
@@ -171,14 +170,23 @@ func pins() -> Array:
 	for prop: Area3D in _folder("Props").get_children():
 		var kind: String = prop.get_meta("kind")
 		var known := told.has(prop.id)
-		match kind:
-			"portal", "gate", "prayer", "plinth", "npc", "lever":
-				known = known or _is_clear(prop.global_position)
-			"stone":  # 직접 내려놓은 자리는 플레이어가 안다. 들거나 쌓은 돌은 찍지 않는다
-				known = prop.state() == "rest" and (known or not _journey.stone(prop.id).is_empty())
+		if kind in LANDMARKS:
+			known = known or _is_clear(prop.global_position)
+		elif kind == "stone":  # 직접 내려놓은 자리는 플레이어가 안다. 들거나 쌓은 돌은 찍지 않는다
+			known = prop.state() == "rest" and (known or not _journey.stone(prop.id).is_empty())
 		if known and prop.visible:
 			out.append({"id": prop.id, "kind": kind, "pos": prop.global_position})
 	return out
+
+
+## 찾은 여우가 알려 준 id. 지금도 찍을 것이 남아 있는지는 pins()가 가린다.
+func _told() -> Dictionary:
+	var ids := {}
+	for fox: Area3D in props_of("fox"):
+		if fox.state() == "found":
+			for id: String in fox.row["reveals"]:
+				ids[id] = true
+	return ids
 
 
 func props_of(kind: String) -> Array:
@@ -410,6 +418,8 @@ func _show_link(id: String) -> void:
 func _on_journey_changed(key: String, id: String) -> void:
 	if key == "opened" and _lists.get(id, "") == "links":
 		_show_link(id)
+	elif key == "found":  # 안개 주기를 기다리지 않는다. 곧바로 지도를 펴면 놀이가 멈춰 그 주기가 오지 않는다
+		_clear_told()
 
 
 # 시작과 표현 ---------------------------------------------------------------
@@ -497,11 +507,62 @@ func _touch_triggers() -> void:
 		prop.presence(touched.has(prop))
 
 
-## 10 m 칸 가운데 중심이 30 m 안에 드는 칸. 번호는 ix + iz * 256이다.
-func _cells_around(pos: Vector3) -> PackedInt32Array:
+## 여우가 알려 준 자리가 안개 속이면 그 둘레를 걷는다. 여우를 찾은 순간과 맵에 도착한 뒤에 부른다.
+## pins()에 있는 것만 따르므로 이미 챙기거나 쌓은 것의 빈자리는 걷지 않는다. 걷힌 자리도 건너뛰어 다시 열어도 그대로다.
+func _clear_told() -> void:
+	var told := _told()
+	var shown := {}
+	var goals: Array[Vector3] = []
+	for pin: Dictionary in pins():
+		shown[pin["id"]] = true
+		if told.has(pin["id"]) and not _is_clear(pin["pos"]):
+			goals.append(pin["pos"])
+	if goals.is_empty():
+		return
+	var unseen := _unseen_cells(shown)
+	for goal in goals:
+		_journey.reveal(data["map"], _patch(goal, unseen))
+
+
+## 아직 지도에 없는 벽과 지형지물의 칸. 함께 걷으면 여우가 알려 주지 않은 등반로와 표시까지 드러난다.
+## 지도에서는 걷힌 칸의 가장자리가 옆 칸까지 번지므로, 벽은 중심이 한 칸 거리 안에 드는 칸을 모두 남겨 둔다.
+func _unseen_cells(shown: Dictionary) -> Dictionary:
+	var cells := {}
+	for row: Dictionary in _list("walls"):
+		if shown.has(row["id"]):
+			continue
+		var line: Array = row["line"]
+		for i in range(1, line.size()):
+			var from := Vector3(line[i - 1][0], 0.0, line[i - 1][1])
+			var to := Vector3(line[i][0], 0.0, line[i][1])
+			for step in ceili(from.distance_to(to)) + 1:  # 벽을 따라 1 m마다 짚는다
+				for cell in _cells_around(from.move_toward(to, step), FOG_CELL):
+					cells[cell] = true
+	for prop: Area3D in _folder("Props").get_children():
+		if prop.get_meta("kind") in LANDMARKS and not shown.has(prop.id):
+			cells[_cell_at(prop.global_position)] = true
+	return cells
+
+
+## pos의 칸에서 TOLD_REACH 안의 이웃 칸으로 번진다. unseen에서 멈추므로 못 본 벽 너머로 넘어가지 않는다.
+func _patch(pos: Vector3, unseen: Dictionary) -> PackedInt32Array:
+	var near := _cells_around(pos, TOLD_REACH)
+	var cells := PackedInt32Array([_cell_at(pos)])
+	var at := 0
+	while at < cells.size():
+		for step: int in [1, -1, _journey.FOG_STRIDE, -_journey.FOG_STRIDE]:
+			var next: int = cells[at] + step
+			if near.has(next) and not unseen.has(next) and not cells.has(next):
+				cells.append(next)
+		at += 1
+	return cells
+
+
+## 10 m 칸 가운데 중심이 radius 안에 드는 칸. 번호는 ix + iz * 256이다.
+func _cells_around(pos: Vector3, radius := FOG_REACH) -> PackedInt32Array:
 	var bounds: Rect2 = data["bounds"]
 	var here := (Vector2(pos.x, pos.z) - bounds.position) / FOG_CELL
-	var reach := FOG_REACH / FOG_CELL
+	var reach := radius / FOG_CELL
 	var last := Vector2i((bounds.size / FOG_CELL).ceil()) - Vector2i.ONE
 	var low := Vector2i((here - Vector2(reach, reach)).floor()).clamp(Vector2i.ZERO, last)
 	var high := Vector2i((here + Vector2(reach, reach)).floor()).clamp(Vector2i.ZERO, last)
@@ -514,9 +575,13 @@ func _cells_around(pos: Vector3) -> PackedInt32Array:
 
 
 func _is_clear(pos: Vector3) -> bool:
+	return _journey.is_revealed(data["map"], _cell_at(pos))
+
+
+func _cell_at(pos: Vector3) -> int:
 	var bounds: Rect2 = data["bounds"]
 	var here := (Vector2(pos.x, pos.z) - bounds.position) / FOG_CELL
-	return _journey.is_revealed(data["map"], _cell(floori(here.x), floori(here.y)))
+	return _cell(floori(here.x), floori(here.y))
 
 
 func _cell(ix: int, iz: int) -> int:

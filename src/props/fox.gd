@@ -1,5 +1,5 @@
 extends "res://src/props/prop.gd"
-## 억새여우. 찾으면 reveals의 id가 지도에 뜬다. 표시할 목록은 map_root.pins()가 만든다.
+## 억새여우. 찾으면 reveals의 자리가 지도에 뜨고 그 둘레의 안개가 걷힌다. 찍을 것과 걷을 곳은 map_root.gd가 정한다.
 
 
 func state() -> String:
@@ -11,8 +11,14 @@ func prompt() -> String:
 
 
 func interact() -> void:
-	if journey.mark("found", id):
+	if not journey.mark("found", id):
+		return
+	# 여우보다 먼저 챙기거나 쌓은 것은 지도에 뜨지 않는다. 그때는 표시했다고 하지 않는다
+	var shown: bool = map.pins().any(func(pin: Dictionary) -> bool: return pin["id"] in row["reveals"])
+	if shown:
 		journey.tell("억새여우가 숨은 자리를 알려 주었다. {map} 지도에 표시했다.")
+	else:
+		journey.tell("억새여우가 알려 줄 것은 이미 찾았다.")
 
 
 func _size() -> Vector2:
