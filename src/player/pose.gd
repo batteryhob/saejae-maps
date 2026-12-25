@@ -1,21 +1,26 @@
 extends Node3D
 ## 플레이어의 Skin. 관절만 있는 무채색 대역이며 부모의 snapshot()과 carry_point()를 읽기만 한다.
 ##
-## 벽에서는 contacts의 실제 접점에 손발을 놓고 팔꿈치와 무릎을 굽힌다. 땅에서는 걸음과 바닥 기울기로 발을 놓는다.
+## 벽에서는 contacts의 실제 접점에 손발을 놓고 팔꿈치와 무릎을 굽힌다. 멀리 짚은 손발에는 허리를 숙이고 엉덩이를
+## 옮겨 닿는다. 땅에서는 걸음과 바닥 기울기로 발을 놓는다.
 ## 충돌, 접점, 이동은 여기서 정하지 않는다. 지우거나 아트로 바꿔도 플레이 결과가 같다.
 ##
-## player.setup()이 "Skin"이라는 이름으로 붙인 뒤로는 부르지 않는다. art/<map>/player.tscn이 있으면 그 장면이 대신 붙는다.
-## 바꿔 넣는 장면도 부모의 snapshot()과 carry_point()만 읽으면 된다.
+## player.gd는 표현을 모르므로 스스로 붙이지 않는다. blockout.dress()가 kind가 "player"인 조각에
+## 충돌 면에서 뽑은 메시 대신 이 스크립트의 노드를 "Skin"이라는 이름으로 붙인다.
+## art/<map>/player.tscn이 있으면 그 장면이 대신 붙는다. 그 장면도 부모의 snapshot()과 carry_point()만 읽으면 된다.
 
 const CHEST := 1.25
 const SHOULDER := Vector2(0.19, 0.17)  # 가슴에서 (옆, 위)
 const HIP := Vector2(0.1, -0.32)
+const TORSO := 0.49  # 엉덩관절에서 어깨까지. SHOULDER.y - HIP.y
 const ARM := Vector2(0.32, 0.34)  # 윗마디와 아랫마디
 const LEG := Vector2(0.46, 0.46)
 const ANKLE := 0.07
 const HAND_DEPTH := 0.04  # 접점에서 손목까지
-const FOOT_DEPTH := 0.14  # 접점에서 발목까지
-const LEAN := 0.35  # 멀리 짚은 손발을 따라 몸통이 기우는 한계
+const FOOT_DEPTH := 0.14  # 벽을 앞꿈치로 디딜 때 접점에서 발목까지. 윗면을 디디면 ANKLE이다
+const HUG := 0.12  # 매달린 몸통을 캡슐의 축보다 벽 쪽으로 붙이는 거리. 몸통은 캡슐 안에 남아 바위에 묻히지 않는다
+const LEAN := 0.35  # 멀리 짚은 손발을 따라 엉덩이가 옮겨 가는 한계
+const BOW := 1.7  # 턱을 누르며 허리를 숙이는 한계(rad). 수평보다 조금 더 숙인다
 const TOO_CLOSE := 0.75  # 카메라가 이보다 가까우면 화면을 가리지 않게 숨는다
 
 var _player: Node3D
@@ -24,10 +29,13 @@ var _time := 0.0  # 지금 state가 된 뒤로 흐른 시간
 var _phase := 0.0  # 걸음의 위상. 1이 한 주기다
 var _frame := Basis.IDENTITY
 var _height := CHEST
+var _hug := 0.0
+var _bow := 0.0  # 지금 허리를 숙인 각도
 
 # 순서는 contacts와 같다. hand_l, hand_r, foot_l, foot_r
 var _free: Array[Vector3] = [Vector3(-0.25, 0.85, 0.0), Vector3(0.25, 0.85, 0.0), Vector3(-0.1, ANKLE, 0.0), Vector3(0.1, ANKLE, 0.0)]
 var _grip: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+var _palm: Array[Vector3] = [Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK]  # 손바닥과 발바닥이 닿은 면의 법선
 var _weld: Array[float] = [0.0, 0.0, 0.0, 0.0]  # 0은 땅의 자세, 1은 접점
 
 var _uppers: Array[MeshInstance3D] = []
@@ -75,13 +83,15 @@ func _process(delta: float) -> void:
 	var stance := Basis(Vector3.UP, deg_to_rad(yaw))
 	var blend := 1.0 - exp(-14.0 * delta)
 
+	# 매달린 몸은 벽과 나란하다. 턱을 넘는 동안에는 땅에서처럼 곧게 서고 허리만 숙인다
 	var goal := stance * Basis(Vector3.RIGHT, -0.5 if state == "dodge" else -0.03 * minf(speed, 6.0))
-	if on_wall:
+	if state == "climb":
 		var up := Vector3.UP.slide(normal).normalized()
 		goal = Basis(up.cross(normal), up, normal)
 	_frame = _frame.slerp(goal, blend).orthonormalized()
 	_height = lerpf(_height, CHEST - (0.0 if on_wall else _crouch(speed)), blend)
-	var chest := pos + Vector3.UP * _height
+	_hug = lerpf(_hug, HUG if state == "climb" else 0.0, blend)
+	var home := pos + Vector3.UP * _height + _frame.y * HIP.y - _frame.z * _hug
 
 	_phase = fposmod(_phase + delta * speed / maxf(_half_stride(speed) * 4.0, 0.2), 1.0)
 	var pose := _free_pose(speed, armed)
@@ -93,32 +103,48 @@ func _process(delta: float) -> void:
 
 	var contacts: Array = now["contacts"]
 	var tips: Array[Vector3] = []
-	var pull := Vector3.ZERO
 	for i in 4:
 		# 걸음은 발이 미끄러지지 않게 바로 따르고, state가 막 바뀌었을 때만 부드럽게 잇는다
 		var rate := 16.0 if i < 2 else lerpf(14.0, 240.0, clampf(_time / 0.25, 0.0, 1.0))
 		_free[i] = _free[i].lerp(pose[i], 1.0 - exp(-rate * delta))
-		_weld[i] = move_toward(_weld[i], 1.0 if on_wall else 0.0, delta / 0.12)
 		if on_wall:
 			var contact: Dictionary = contacts[i]
 			var at: Vector3 = contact["pos"]
 			var outward: Vector3 = contact["normal"]
-			_grip[i] = at + outward * (HAND_DEPTH if i < 2 else FOOT_DEPTH)
+			# 접점은 그대로 쓰고 법선만 고르게 편다. 면이 바뀔 때 손목과 발목이 튀지 않는다
+			_palm[i] = outward if _weld[i] == 0.0 else _palm[i].slerp(outward, 1.0 - exp(-25.0 * delta)).normalized()
+			_grip[i] = at + _palm[i] * (HAND_DEPTH if i < 2 else lerpf(FOOT_DEPTH, ANKLE, _level(i)))
+		_weld[i] = move_toward(_weld[i], 1.0 if on_wall else 0.0, delta / 0.12)
 		var offset := stance * _free[i]
 		if i > 1 and not on_wall and normal.y > 0.5:
 			offset.y -= (normal.x * offset.x + normal.z * offset.z) / normal.y
 		tips.append((pos + offset).lerp(_grip[i], smoothstep(0.0, 1.0, _weld[i])))
-		var to := tips[i] - _joint(i, chest)
-		pull += to.normalized() * maxf(to.length() - _length(i), 0.0)
-	chest += (pull * 0.6).limit_length(LEAN)
+
+	# 허리를 숙이고, 그래도 모자란 쪽으로 엉덩이를 조금씩 옮기며 손발 넷이 모두 닿는 자리를 찾는다.
+	# 손이 엉덩이 옆을 지날 때 각도가 튀므로 숙이고 펴는 빠르기를 제한한다
+	var hips := home
+	var spine := _frame
+	var least := _bow - 7.0 * delta
+	var most := _bow + 10.0 * delta
+	for _pass in 6:
+		_bow = clampf(_stoop(hips, tips), least, most)
+		spine = Basis(_frame.x, -_bow) * _frame
+		var pull := Vector3.ZERO
+		for i in 4:
+			var to := tips[i] - _joint(i, hips, spine)
+			pull += to.normalized() * maxf(to.length() - _length(i), 0.0)
+		if pull.is_zero_approx():
+			break
+		hips = home + (hips + pull * 0.4 - home).limit_length(LEAN)
 
 	for i in 4:
-		_draw_limb(i, _joint(i, chest), tips[i], stance)
-	_torso.global_transform = Transform3D(_frame, chest - _frame.y * 0.02)
-	_hips.global_transform = Transform3D(_frame, chest + _frame.y * HIP.y)
+		_draw_limb(i, _joint(i, hips, spine), tips[i], stance)
+	var chest := hips - spine.y * HIP.y
+	_torso.global_transform = Transform3D(spine, chest - spine.y * 0.02)
+	_hips.global_transform = Transform3D(_frame, hips)
 	var pitch: float = now["cam_pitch"]
-	var look := _frame * Basis(Vector3.RIGHT, deg_to_rad(clampf(pitch, -40.0, 75.0)) * (0.7 if on_wall else 0.3))
-	var face := chest + _frame.y * 0.4
+	var look := _frame.slerp(spine, 0.5) * Basis(Vector3.RIGHT, deg_to_rad(clampf(pitch, -40.0, 75.0)) * (0.7 if on_wall else 0.3))
+	var face := chest + spine.y * 0.4
 	_head.global_transform = Transform3D(look, face)
 	_nose.global_transform = Transform3D(look, face - look.z * 0.13)
 	var aim := -stance.z
@@ -184,9 +210,44 @@ static func _step(phase: float, speed: float) -> Vector2:
 
 # 뼈대 ---------------------------------------------------------------------
 
-func _joint(i: int, chest: Vector3) -> Vector3:
-	var at := SHOULDER if i < 2 else HIP
-	return chest + _frame * Vector3(at.x * _side(i), at.y, 0.0)
+## 두 손이 닿으려면 허리를 얼마나 숙여야 하는지. 벽에서는 거의 0이고, 턱을 누르며 올라설 때 깊이 숙인다.
+func _stoop(hips: Vector3, tips: Array[Vector3]) -> float:
+	var bow := 0.0
+	for i in 2:
+		var to := tips[i] - hips
+		var aside := to.dot(_frame.x) - SHOULDER.x * _side(i)
+		var profile := Vector2(to.dot(_frame.y), -to.dot(_frame.z))  # 몸 옆에서 본 (위, 앞)
+		var far := profile.length()
+		if far < 0.01:
+			continue
+		# 어깨는 엉덩관절에서 TORSO만큼 떨어진 원을 그린다. 손까지가 팔 길이가 되는 각도를 코사인 법칙으로 구한다
+		var reach := _length(i) - 0.01
+		var share := (far * far + TORSO * TORSO + aside * aside - reach * reach) / (2.0 * TORSO * far)
+		bow = maxf(bow, profile.angle() - acos(clampf(share, -1.0, 1.0)))
+	return minf(bow, BOW)
+
+
+## 어깨나 엉덩관절. 허리는 엉덩관절에서 굽으므로 어깨만 spine을 따른다.
+func _joint(i: int, hips: Vector3, spine: Basis) -> Vector3:
+	if i < 2:
+		return hips + spine * Vector3(SHOULDER.x * _side(i), TORSO, 0.0)
+	return hips + _frame * Vector3(HIP.x * _side(i), 0.0, 0.0)
+
+
+## 짚은 면이 윗면에 가까운 정도. 0은 벽이고 1은 바닥이다.
+func _level(i: int) -> float:
+	return smoothstep(0.5, 0.9, _palm[i].y)
+
+
+## 짚은 면에 맞춘 손발의 틀. 손바닥은 면을 덮고, 발은 벽을 앞꿈치로 디디다 윗면에서는 발바닥을 붙인다.
+func _plane(i: int) -> Basis:
+	var out := _palm[i]
+	var right := _frame.x.slide(out)
+	if right.length() < 0.2:
+		right = _frame.y.cross(out)
+	right = right.normalized()
+	var flex := 0.0 if i < 2 else PI * 0.5 * _level(i)
+	return Basis(right, flex) * Basis(right, out.cross(right), out)
 
 
 static func _side(i: int) -> float:
@@ -203,10 +264,12 @@ func _draw_limb(i: int, root: Vector3, tip: Vector3, stance: Basis) -> void:
 	var hand := i < 2
 	var bones := ARM if hand else LEG
 	var side := _side(i)
-	# 땅에서 팔꿈치는 뒤, 무릎은 앞을 본다. 벽에서는 앞이 막혀 있으므로 둘 다 옆과 바깥으로 굽힌다
+	# 땅에서 팔꿈치는 뒤, 무릎은 앞을 본다. 벽에서는 앞이 막혀 있으므로 둘 다 옆과 바깥으로 굽힌다.
+	# 턱 위를 짚으면 턱 모서리를 지나지 않게 둘 다 위로 넘긴다
 	var on_ground := Vector3(side * 0.3, -0.2, 1.0) if hand else Vector3(side * 0.15, 0.1, -1.0)
-	var on_wall := Vector3(side * 0.6, -0.6, 0.6) if hand else Vector3(side * 0.9, 0.3, 0.6)
-	var pole := (stance * on_ground).lerp(_frame * on_wall, _weld[i])
+	var on_wall := Vector3(side * 0.35, -1.1, 1.1) if hand else Vector3(side * 0.7, 0.25, 0.7)
+	var on_top := Vector3(side * 0.5, 0.5, 0.8) if hand else Vector3(side * 0.15, 0.5, -1.0)
+	var pole := (stance * on_ground).lerp(_frame * on_wall.lerp(on_top, _level(i)), _weld[i])
 	var to := tip - root
 	var span := clampf(to.length(), absf(bones.x - bones.y) + 0.05, bones.x + bones.y - 0.002)
 	var along := to.normalized() if to.length() > 0.001 else Vector3.DOWN
@@ -217,7 +280,7 @@ func _draw_limb(i: int, root: Vector3, tip: Vector3, stance: Basis) -> void:
 	var wrist := root + along * span
 	_lay(_uppers[i], root, elbow)
 	_lay(_lowers[i], elbow, wrist)
-	var turn := _frame if _weld[i] > 0.5 else stance
+	var turn := _plane(i) if _weld[i] > 0.5 else stance
 	_tips[i].global_transform = Transform3D(turn, wrist - turn.z * (0.02 if hand else 0.05) - turn.y * (0.0 if hand else 0.035))
 
 
