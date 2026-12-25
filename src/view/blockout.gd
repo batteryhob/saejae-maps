@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## 아트로 바꾸는 법: art/<map>/<id>.tscn을 넣으면 그 장면이 Skin이 된다. 하늘과 빛은 art/<map>/Sky.tscn이다.
 ## 지형(지면, 벽, 지물, 다리)의 원점은 맵의 원점이므로 맵 좌표로 만들고, 물건의 원점은 놓인 바닥이며 앞은 -Z다.
-## id, 판정, 충돌은 조각에 남아 있어 바뀌지 않는다. 아트 장면에 딸려 온 충돌은 끈다.
+## id, 판정, 충돌은 조각에 남아 있어 바뀌지 않는다. 아트 장면에 딸려 온 충돌은 끄고 카메라는 지운다. docs/replacement.md
 
 const POSE_PATH := "res://src/player/pose.gd"
 
@@ -551,7 +551,7 @@ static func _wear(piece: Node3D, skin: Node3D) -> void:
 		piece.connect(&"state_changed", Callable(skin, &"on_state"))
 
 
-## 다른 맵에서 들고 온 돌은 id 앞글자의 맵에서 찾는다.
+## 다른 맵에서 들고 온 돌은 id 앞글자의 맵에서 찾는다. 쓸 수 없는 장면은 이유를 알리고 null을 준다.
 static func _art(map_id: String, id: String) -> Node3D:
 	var home := id.get_slice("_", 0) if id.contains("_") else map_id
 	var path := "res://art/%s/%s.tscn" % [home, id]
@@ -559,21 +559,40 @@ static func _art(map_id: String, id: String) -> Node3D:
 		return null
 	var scene := load(path) as PackedScene
 	var root: Node = scene.instantiate() if scene != null else null
-	if not root is Node3D:
-		push_error("blockout: 루트가 Node3D인 장면이 아니라 회색 상자로 둔다: %s" % path)
+	# 카메라와 충돌 모양도 Node3D다. 충돌 모양이 루트면 조각의 바로 밑에 붙어 판정을 넓힌다
+	if not root is Node3D or root is Camera3D or root is CollisionShape3D or root is CollisionPolygon3D:
+		push_error("blockout: %s 아트를 쓰지 않는다. 루트는 그림을 담는 Node3D여야 한다(지금은 %s): %s" % [
+				id, root.get_class() if root != null else "열리지 않는 장면", path])
 		if root != null:
 			root.free()
 		return null
-	# 모델에 딸려 온 충돌이 길과 벽을 바꾸면 그레이박스에서 검수한 플레이와 달라진다
-	var bodies: Array = root.find_children("*", "CollisionObject3D", true, false)
-	if root is CollisionObject3D:
-		bodies.append(root)
-	for body: CollisionObject3D in bodies:
-		body.collision_layer = 0
-		body.collision_mask = 0
+	var cameras := _drop_cameras(root)
+	if cameras > 0:
+		push_warning("blockout: %s 아트에 든 카메라 %d개를 지웠다: %s" % [id, cameras, path])
+	# 모델에 딸려 온 충돌이 길과 벽을 바꾸면 그레이박스에서 검수한 플레이와 달라진다.
+	# CSG, GridMap, SoftBody3D는 CollisionObject3D가 아니면서 충돌을 만들므로 속성으로 찾는다
+	var bodies: Array = root.find_children("*", "", true, false)
+	bodies.append(root)
+	bodies = bodies.filter(func(node: Node) -> bool: return "collision_layer" in node)
+	for body: Node in bodies:
+		body.set(&"collision_layer", 0)
+		body.set(&"collision_mask", 0)
 	if not bodies.is_empty():
-		push_warning("blockout: 아트에 든 충돌 %d개를 껐다. 충돌까지 바꾸려면 pieces/에 넣는다: %s" % [bodies.size(), path])
+		push_warning("blockout: %s 아트에 든 충돌을 껐다(노드 %d개). 충돌까지 바꾸려면 pieces/에 넣는다: %s" % [id, bodies.size(), path])
 	return root as Node3D
+
+
+## 딸려 온 카메라를 지우고 그 수를 준다. 꺼진 카메라도 남겨 두면 지금 카메라가 사라질 때 엔진이 대신 켠다.
+## SubViewport 안의 카메라는 제 화면만 그리므로 둔다.
+static func _drop_cameras(node: Node) -> int:
+	var count := 0
+	for child in node.get_children():
+		if child is Camera3D:
+			child.free()
+			count += 1
+		elif not child is Viewport:
+			count += _drop_cameras(child)
+	return count
 
 
 static func _tones() -> Dictionary:
