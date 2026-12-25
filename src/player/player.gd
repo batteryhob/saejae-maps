@@ -6,8 +6,8 @@ extends CharacterBody3D
 ## 돌출부와 꼭대기를 구분하지 않는다. 설 수 있는 윗면이 가슴 아래로 내려오면 어디서나 같은 규칙으로 올라선다.
 ##
 ## 몸은 짚은 손발이 버티는 만큼만 간다. 대각선의 손과 발이 한 조이고, 한 조가 떠 있는 동안 다른 조는 떼지 않는다.
-## 스틱을 놓으면 떠 있던 조가 짚을 때까지 잦아들므로 멈춘 몸은 넷을 짚고 있다. 턱은 몸과 손발 넷의 자리를
-## 박자(Beat)로 모두 정한 뒤에 넘고, 박자마다 둘 이상이 제자리에서 버틴다.
+## 스틱을 놓으면 떠 있던 조가 짚을 때까지 잦아들고, 막혀서 바로 서면 떠 있던 조를 그 자리에 내려놓는다. 그래서 멈춘
+## 몸은 넷을 짚고 있다. 턱은 몸과 손발 넷의 자리를 박자(Beat)로 모두 정한 뒤에 넘고, 박자마다 둘 이상이 제자리에서 버틴다.
 ##
 ## 부르는 순서는 new(), add_child(), setup(map), place(transform)이다.
 ## 표현은 snapshot()과 carry_point()를 읽기만 한다. Skin이 없어도 모든 판정이 같다.
@@ -98,10 +98,12 @@ const SKIM := 0.04  # 옮기는 손발이 면에서 뜨는 높이. 벽에서 5 c
 const TOUCHDOWN := 0.98  # swing이 이만큼 차면 짚는다. 남은 거리는 1 mm 안팎이다
 const TAUT := 1.0  # 다 펴진 채 몸을 붙드는 손발에 더하는 STRAIN. 뒤처진 거리보다 먼저 센다
 const LOOSE := 1000.0  # 아무것도 짚지 못한 손발의 STRAIN
+const STILL := 0.0002  # 한 틱에 0.2 mm도 못 갔으면 몸이 선 것이다. 끝까지 밀던 스틱을 놓으면 마지막 걸음도 0.4 mm를 넘는다
 
 # 벽을 따라 한 틱 움직여 본 결과. 손발 넷이 모두 짚을 곳을 찾았을 때만 만든다.
 class Step:
 	var at: Transform3D
+	var facing: Vector3  # 넷을 찾은 몸이 벽을 보는 방향. _normal이 된다
 	var touch: Vector3
 	var touching: bool
 	var holds: Array[Dictionary]
@@ -203,6 +205,7 @@ var _safe_in := 0.0
 
 var _wall := ""  # 붙어 있는 벽의 id
 var _normal := Vector3.BACK  # 손발이 짚은 면을 고르게 편 법선. 몸과 카메라의 방향, 손발의 자리를 정한다
+var _ahead := Vector3.BACK  # 다음에 돌아설 _normal. 돌아서면 넷을 짚을 수 없어 미룬 동안에만 _normal과 다르다
 var _touch := Vector3.BACK  # 캡슐이 실제로 닿은 면의 법선. 몸이 움직이는 방향을 정한다
 var _touching := false
 var _push := 0.0  # 벽을 밀고 있던 시간
@@ -613,6 +616,7 @@ func _attach(face: Dictionary) -> bool:
 func _begin_wall(face: Dictionary, normal: Vector3) -> void:
 	_wall = _owner_id(face["collider"])
 	_normal = normal
+	_ahead = normal
 	_touch = face["normal"]
 	_touching = false
 	_armed = false  # 두 손이 모두 벽을 짚는다
@@ -692,8 +696,9 @@ func _tick_climb(delta: float) -> void:
 	else:
 		pull = _glide * _aloft(delta)
 	var before := global_position
-	_crawl(pull, delta)
-	var drift := (global_position - before) / delta if pull != Vector2.ZERO else Vector3.ZERO
+	_crawl(pull, stick != Vector2.ZERO, delta)
+	var moved := global_position - before
+	var drift := moved / delta if pull != Vector2.ZERO else Vector3.ZERO
 	if drift.length() > 0.2:
 		_stamina = maxf(_stamina - STAMINA_COST * delta, 0.0)
 		if _stamina == 0.0:
@@ -701,7 +706,7 @@ func _tick_climb(delta: float) -> void:
 			return
 	_low = minf(_low, global_position.y)
 	_turn(-_flat(_normal), delta)
-	_tend_limbs(delta, drift, stick)
+	_tend_limbs(delta, drift, stick, moved.length() < STILL and not _tethered(stick, delta))
 
 
 ## 이 틱이 끝난 뒤에도 떠 있을 손발에 남는 몫. 모두 짚으면 0이다.
@@ -714,24 +719,36 @@ func _aloft(delta: float) -> float:
 
 
 ## 스틱이 가리키는 쪽으로 간다. 짚을 곳이 없으면 옆과 위아래 가운데 갈 수 있는 쪽만 남긴다.
-func _crawl(stick: Vector2, delta: float) -> void:
+func _crawl(stick: Vector2, pushing: bool, delta: float) -> void:
 	if stick == Vector2.ZERO and _touching:
 		return
-	for part: Vector2 in [stick, Vector2(stick.x, 0.0), Vector2(0.0, stick.y)]:
+	for part in _parts(stick, pushing):
 		var step := _try_step(part, delta)
 		if step != null:
 			_take(step, delta)
 			return
 
 
+## 차례로 가 볼 방향. 대각선에서 한쪽만 남기면 걸음이 짧아, 곧게 밀면 지나는 틈에도 걸린다.
+## 그래서 미는 동안에는 그쪽으로만 곧게 민 걸음까지 본다. 놓은 뒤의 잦아드는 걸음은 늘리지 않는다.
+func _parts(stick: Vector2, pushing: bool) -> Array[Vector2]:
+	var parts: Array[Vector2] = [stick, Vector2(stick.x, 0.0), Vector2(0.0, stick.y)]
+	if pushing and stick.x != 0.0 and absf(stick.y) > 0.3:
+		parts.append(Vector2(0.0, signf(stick.y)))
+	if pushing and stick.y != 0.0 and absf(stick.x) > 0.3:
+		parts.append(Vector2(signf(stick.x), 0.0))
+	return parts
+
+
 ## 닿은 면에서 살짝 뜨고, 면을 따라 옮기고, 다시 면까지 붙는다. 모두 캡슐로 쓸어 본 자리라 바위를 지나지 않는다.
-func _try_step(part: Vector2, delta: float) -> Step:
+## tied가 false이면 짚은 손발이 몸을 붙들지 않는다고 치고 본다. 갈 수 있는지 물을 때만 쓴다.
+func _try_step(part: Vector2, delta: float, tied := true) -> Step:
 	var axes := _surface_axes()
 	var rise := CLIMB_UP if part.y > 0.0 else CLIMB_DOWN
 	var motion := (axes.x * part.x * CLIMB_SIDE + axes.y * part.y * rise) * delta
 	var at := _sweep(global_transform, _touch * LIFT)
 	var lifted := at.origin.distance_to(global_position)
-	at = _sweep(at, motion * _leash(motion))
+	at = _sweep(at, motion * _leash(motion) if tied else motion)
 	var corner := _corner_normal()
 	if _blocked:  # 막아선 면을 따라 남은 만큼 간다
 		at = _sweep(at, _bump.get_remainder().slide(_bump.get_normal()))
@@ -740,7 +757,11 @@ func _try_step(part: Vector2, delta: float) -> Step:
 	step.at = at
 	step.touching = _blocked
 	step.touch = _contact_normal(corner)
+	step.facing = _normal
 	step.holds = _all_holds(at.origin, _wall_basis(_normal))
+	if step.holds.is_empty() and _ahead != _normal:  # 미뤄 둔 만큼 돌아서면 짚을 수 있는지 본다
+		step.facing = _ahead
+		step.holds = _all_holds(at.origin, _wall_basis(_ahead))
 	if step.holds.is_empty():
 		return null
 	return step
@@ -758,8 +779,24 @@ func _leash(motion: Vector3) -> float:
 	return maxf(share, 0.0)
 
 
+## 다 펴진 손발이 몸을 붙들고 있는지. 그 손발만 아니면 갈 수 있으므로 막혀 선 것이 아니다.
+func _tethered(stick: Vector2, delta: float) -> bool:
+	var frame := _wall_basis(_normal)
+	var stretched := func(limb: Limb) -> bool: return limb.held and _arm(limb, frame).length() > limb.reach
+	if stick == Vector2.ZERO or not _limbs.any(stretched):
+		return false
+	for part in _parts(stick, true):
+		var step := _try_step(part, delta, false)
+		if step != null and step.at.origin.distance_to(global_position) > STILL:
+			return true
+	return false
+
+
+## 옮겨 간 자리에서 벽 쪽으로 조금 돌아선다. step이 찾은 손발은 돌아서기 전의 것이므로, 돌아서도 넷을 짚을 때만 돈다.
+## 확인 없이 돌면 젖은 면 곁에서 발 디딜 곳을 잃고, 거기서는 짧은 걸음이 모두 막힌다.
 func _take(step: Step, delta: float) -> void:
 	global_transform = step.at
+	_normal = step.facing
 	_touch = step.touch
 	_touching = step.touching
 	# 설 수 있는 윗면은 벽의 방향이 아니므로 뺀다
@@ -768,8 +805,11 @@ func _take(step: Step, delta: float) -> void:
 		var normal: Vector3 = hold["normal"]
 		if normal.y < 0.7:
 			sum += normal
+	_ahead = _normal
 	if sum.length() > 0.5:
-		_normal = _limit_tilt(_normal.slerp(sum.normalized(), 1.0 - exp(-10.0 * delta)).normalized())
+		_ahead = _limit_tilt(_normal.slerp(sum.normalized(), 1.0 - exp(-10.0 * delta)).normalized())
+	if not _all_holds(global_position, _wall_basis(_ahead)).is_empty():
+		_normal = _ahead
 
 
 ## 몸이 닿은 면을 따라가는 축. x는 오른쪽, y는 위쪽이다.
@@ -1166,12 +1206,16 @@ func _finish_top() -> void:
 # 손과 발 -------------------------------------------------------------------
 
 ## 짚은 곳을 다시 확인하고 뒤처진 조를 옮긴다. 한 조가 떠 있는 동안 다른 조는 떼지 않는다.
-func _tend_limbs(delta: float, drift: Vector3, stick: Vector2) -> void:
+## 몸이 막혀 섰으면(stopped) 떠 있던 손발을 그 자리에 내려놓고, 놓친 손발만 다시 짚는다.
+func _tend_limbs(delta: float, drift: Vector3, stick: Vector2, stopped: bool) -> void:
 	var frame := _wall_basis(_normal)
 	var busy := false
 	for limb in _limbs:
 		if limb.swing == 1.0:
 			_check_limb(limb)
+			continue
+		# 이 틱에 다 옮겨 짚을 손발은 가던 자리에 짚게 둔다
+		if stopped and limb.swing + delta / limb.time <= TOUCHDOWN and _set_down(limb, frame):
 			continue
 		# 가는 쪽이 바뀌었으면 지금 손발이 있는 데서 새 자리로 돌린다. 거의 다 왔으면 짚고 나서 옮긴다
 		if stick != Vector2.ZERO and limb.swing < 0.6 and stick.distance_to(limb.heading) > 0.5:
@@ -1186,7 +1230,7 @@ func _tend_limbs(delta: float, drift: Vector3, stick: Vector2) -> void:
 	for limb in _limbs:
 		strain[limb.team] = maxf(strain[limb.team], _strain(limb, frame, course))
 	# 다 펴진 손발이 몸을 붙들어 멈춘 것은 멈춘 것이 아니다. 그 조를 옮겨야 다시 간다
-	var moving := stick != Vector2.ZERO and (drift.length() > 0.1 or maxf(strain[0], strain[1]) >= TAUT)
+	var moving := stick != Vector2.ZERO and not stopped and (drift.length() > 0.1 or maxf(strain[0], strain[1]) >= TAUT)
 	var limit := STRAIN
 	if not moving:
 		limit = LOOSE * 0.5  # 멈추면 놓친 손발만 다시 짚는다
@@ -1274,6 +1318,20 @@ func _carry_limb(limb: Limb, delta: float) -> void:
 		return  # 지난 틱에 스치던 자리에 머문다
 	limb.normal = hit["normal"]
 	limb.pos = hit["position"] + limb.normal * SKIM * sin(PI * limb.swing)
+
+
+## 떠 있는 손발을 바로 밑의 면에 내려놓는다. 뜬 높이만큼만 내려간다. 밑이 젖었거나 너무 멀면 false이고, 그 손발은
+## 가던 자리까지 마저 간다.
+func _set_down(limb: Limb, frame: Basis) -> bool:
+	var hit := _ray(limb.pos + limb.normal * 0.15, limb.pos - limb.normal * 0.05)
+	if limb.airy or not _is_hold(hit) or limb.pos.distance_to(hit["position"]) > 0.05:
+		return false
+	var joint := _chest() + frame * limb.at(limb.joint)
+	if joint.distance_to(hit["position"]) > limb.reach + SLACK * 0.9:  # 버티는 한도에 딱 맞추면 다음 틱에 놓친다
+		return false
+	hit["way"] = limb.normal
+	limb.plant(hit)
+	return true
 
 
 ## 벽에서 뗀 손이 쉬는 자리. 몸이 도는 대로 따라 돈다.
