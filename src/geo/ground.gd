@@ -48,6 +48,7 @@ var _r_steep: float = 1.0  # 가장 가파른 곳의 tan. 구획 안에서 높�
 var _f_end := PackedByteArray()  # 1은 길의 첫 점, 2는 마지막 점
 var _f_at := PackedVector2Array()
 var _f_ab := PackedVector2Array()
+var _f_way := PackedVector2Array()  # 표본점에서 길이 나아가는 방향. 앞뒤 선분의 한가운데라 이웃한 선분이 같은 법선을 쓴다
 var _f_left := PackedVector2Array()
 var _f_inv := PackedFloat32Array()
 var _f_y := PackedFloat32Array()
@@ -291,6 +292,7 @@ func _add_ridge(rows: Array[PackedFloat32Array], key: int) -> void:
 
 func _add_strip(id: String, rows: Array[PackedFloat32Array], key: int) -> void:
 	var start: int = _f_at.size()
+	var before := Vector2.ZERO
 	for n: int in rows.size():
 		var row := rows[n]
 		var at := Vector2(row[0], row[2])
@@ -300,6 +302,8 @@ func _add_strip(id: String, rows: Array[PackedFloat32Array], key: int) -> void:
 		_f_end.append(1 if n == 0 else (2 if n + 1 == rows.size() else 0))
 		_f_at.append(at)
 		_f_ab.append(ab)
+		_f_way.append((before + ab.normalized()).normalized())
+		before = ab.normalized()
 		_f_left.append(Vector2(ab.y, -ab.x).normalized())
 		_f_inv.append(1.0 / maxf(ab.length_squared(), 0.0001))
 		_f_y.append(row[1])
@@ -515,43 +519,44 @@ static func _gap(box: Rect2, p: Vector2) -> float:
 	return p.distance_to(p.clamp(box.position, box.end))
 
 
-## 이 구획의 어느 점에서든 가장 가까운 자리가 될 수 있는 길 선분만 고른다.
+## 이 구획의 어느 점에서든 마주 볼 수 있는 길 선분만 고른다. 앞뒤 경계는 _pull_steps와 같은 표본점의 법선이다.
 func _gather(strip: Strip, mid: Vector2, reach: float, pull: Pull) -> PackedInt32Array:
 	var out := PackedInt32Array()
+	var play: float = reach + 0.01  # 구획 모서리의 반올림 여유
 	for i: int in range(strip.first, strip.last):
-		var ab := _f_ab[i]
 		var ap := mid - _f_at[i]
-		var t: float = ap.dot(ab) * _f_inv[i]
-		var far: float = ap.distance_to(ab * clampf(t, 0.0, 1.0))
-		var long: float = ab.length()
-		var play: float = reach + far * 0.75 + 1.0  # 굽은 길의 두 선분 사이에 끼는 쐐기까지 남긴다
-		if _f_end[i] != 1 and t * long < -play:
-			continue
-		if _f_end[i + 1] != 2 and (t - 1.0) * long > play:
-			continue
+		if _f_end[i] != 1 and _f_end[i + 1] != 2:  # 길 끝은 돌아가는 둘레까지 맡으므로 늘 남긴다
+			if ap.dot(_f_way[i]) < -play or (mid - _f_at[i + 1]).dot(_f_way[i + 1]) > play:
+				continue
+		var ab := _f_ab[i]
+		var far: float = ap.distance_to(ab * clampf(ap.dot(ab) * _f_inv[i], 0.0, 1.0))
 		var d: float = (far - reach - strip.wide) * strip.flat
 		if maxf(_f_y[i], _f_y[i + 1]) - d > pull.low or minf(_f_y[i], _f_y[i + 1]) + d < pull.high:
 			out.append(i)
 	return out
 
 
-## 길에서 p와 가장 가까운 자리마다 요구를 하나씩 건다. 스위치백이면 위아래 다리가 따로 잡힌다.
+## 길에서 p를 마주 보는 자리마다 요구를 하나씩 건다. 스위치백이면 위아래 다리가 따로 잡힌다.
+## 선분마다 수선을 내리면 굽은 길 바깥에서 t가 선분 앞에서는 달리고 꼭짓점의 쐐기에서는 멈춘다. 그 사이 바뀐
+## 사면각에 거리가 곱해져 먼 비탈에 계단이 선다. 그래서 두 표본점의 법선 사이를 고르게 나눠 t를 정한다.
 func _pull_steps(p: Vector2, steps: PackedInt32Array, cuts: Array[Band], pull: Pull) -> void:
 	for i: int in steps:
-		var ab := _f_ab[i]
 		var ap := p - _f_at[i]
-		var t: float = ap.dot(ab) * _f_inv[i]
-		if t > 1.0:
-			if _f_end[i + 1] != 2:
-				continue
+		var from: float = ap.dot(_f_way[i])  # 앞 법선을 지나온 거리. 앞 선분의 to와 같은 식이라 틈도 겹침도 없다
+		var to: float = (p - _f_at[i + 1]).dot(_f_way[i + 1])
+		var beside: bool = from >= 0.0 and to < 0.0
+		var t: float = 0.0
+		if beside:
+			t = from / (from - to)
+		elif to >= 0.0 and _f_end[i + 1] == 2:
 			t = 1.0
-		elif t < 0.0:
-			if _f_end[i] != 1 and (p - _f_at[i - 1]).dot(_f_ab[i - 1]) * _f_inv[i - 1] <= 1.0:
-				continue
-			t = 0.0
-		var v := ap - ab * t
+		elif from >= 0.0 or _f_end[i] != 1:
+			continue
+		var v := ap - _f_ab[i] * t
 		var far: float = v.length()
 		var left: float = 0.5 + 0.5 * v.dot(_f_left[i]) / maxf(far, 0.001)
+		if beside:
+			left = roundf(left)  # 양쪽 값은 길 끝을 돌아가는 동안에만 섞는다
 		var y: float = lerpf(_f_y[i], _f_y[i + 1], t)
 		var out: float = far - TOE - lerpf(
 			lerpf(_f_wr[i], _f_wr[i + 1], t), lerpf(_f_wl[i], _f_wl[i + 1], t), left)
