@@ -7,13 +7,12 @@ extends Camera3D
 ## 벽에서 위를 보게 하는 것은 사용자의 입력뿐이다. 올려다볼수록 카메라가 몸 아래로 물러나, 몸은 화면 아래쪽
 ## HUD 위에 남고 그 위로 벽이 천정까지 들어온다. 직접 고른 시야는 다시 움직여도 잠시 지킨 뒤 천천히 몸 높이로 돌린다.
 ##
-## 거리와 각도는 모두 [가설]이다. 화각 65°, 땅 5.5 m, 벽 3.2 m는 docs/contracts.md 7절의 값이고,
-## 올려다볼 때의 값은 docs/climb-camera.md에서 계산했다.
+## 거리와 각도는 모두 [가설]이다. 화각 65°, 땅 5.5 m, 벽 3.2 m는 docs/contracts.md 7절의 값이다.
+## 올려다볼 때의 값은 docs/peek-check.md에서, HUD 한도와 시야를 지키는 시간은 docs/climb-camera.md에서 정했다.
 
 const LAYER_WORLD := 1 << 0
-const FOV := 65.0
-const PEEK_FOV := 72.0  # 끝까지 올려다볼 때의 화각. 바닥에 막혀 더 물러나지 못하는 땅에서도 몸과 벽을 함께 담는다
-const PITCH_UP := deg_to_rad(90.0 - PEEK_FOV * 0.5)  # 화면 위 끝이 천정에 닿는 54°. 더 들면 벽이 아니라 머리 뒤의 하늘이 들어온다
+const FOV := 65.0  # 뒤가 트였으면 올려다봐도 그대로다. 넓히면 먼 바위가 그만큼 작아진다
+const PITCH_UP := deg_to_rad(90.0 - FOV * 0.5)  # 화면 위 끝이 천정에 닿는 57.5°. 더 들면 벽이 아니라 머리 뒤의 하늘이 들어온다
 const PITCH_DOWN := deg_to_rad(-65.0)
 const GROUND_PITCH := deg_to_rad(-8.0)
 const WALL_PITCH := 0.0
@@ -26,15 +25,20 @@ const WALL_ARM := 3.2
 const GROUND_LIFT := 0.25  # 가슴에서 회전축까지. 땅에서는 눈높이 가까이 둔다
 const WALL_LIFT := -0.1  # 벽에서는 몸 가운데라 위아래가 똑같이 보인다
 const WALL_GAP := 0.55  # 벽에서 회전축을 바깥으로 빼는 거리. 옆을 볼 때 팔이 암벽을 긁지 않는다. WALL_ARM에 든다
-const PEEK := deg_to_rad(14.0)  # 끝까지 올려다볼 때 몸을 화면 가운데에서 아래로 내리는 각도. 15°를 넘으면 평지에서 골반이 HUD에 가린다
+const PEEK := deg_to_rad(17.5)  # 끝까지 올려다볼 때 몸을 화면 가운데에서 아래로 내리는 각도. 팔이 40°보다 서면 딛고 선 턱의 끝에 막힌다
 const PEEK_FROM := deg_to_rad(10.0)
-const PEEK_ARM := 2.8  # 벽에서 끝까지 올려다볼 때 더 물러나는 거리. 발끝까지 담고, 솟은 바위가 그 위의 벽을 덜 가린다
+const PEEK_ARM := 8.5  # 끝까지 올려다볼 때의 거리. 쉬는 턱과 벽이 같아 옮겨 붙어도 구도가 이어진다. 8.3 m보다 짧으면 발이 HUD에 가린다
+# 평지처럼 뒤가 막히면 카메라가 몸에 붙는다. 그때는 화각을 넓히고 팔을 더 세워야 몸과 벽이 함께 담긴다
+const CRAMPED := 0.7  # 바라는 거리에서 이만큼 막히면 아래 두 값을 다 쓴다
+const CRAMPED_FOV := 72.0
+const CRAMPED_PEEK := deg_to_rad(14.0)  # 이보다 크면 평지에서 골반이 HUD에 걸려 시선이 PITCH_UP까지 오르지 못한다
 const HIPS := 0.32  # 가슴에서 골반까지
 const SAFE := 0.78  # 화면 가운데에서 HUD의 기력 막대까지. 화면 높이의 절반을 1로 센다
 const HIDDEN := 0.75  # 카메라가 가슴에 이보다 다가오면 pose.gd가 몸을 숨긴다
 
 const PROBE := 0.2  # 카메라 구의 반지름. 캡슐의 0.35 m보다 작아야 한다
 const BLEND_TIME := 0.4
+const ARM_RATE := 5.0  # 카메라가 물러나고 다가오는 빠르기. 양쪽이 같다
 const MAX_LAG := 1.2
 const RETURN_AFTER := 1.5  # 직접 본 뒤 벽에서 이만큼 움직여야 되돌리기 시작한다. 멈춰서 살피는 동안은 세지 않는다
 const RETURN_EASE := 1.0  # 되돌리는 빠르기가 다 오르는 시간
@@ -55,6 +59,7 @@ var _cling := 0.0  # 0은 땅, 1은 벽의 거리와 회전축
 var _outward := Vector3.BACK
 var _pivot := Vector3.ZERO
 var _reach := GROUND_ARM
+var _cramped := 0.0  # 뒤가 막힌 정도. 0은 트인 자리, 1은 올려다보는 평지
 var _lid := PITCH_UP  # 골반이 HUD 위에 남는 가장 높은 시선
 var _ball := PhysicsShapeQueryParameters3D.new()
 var _line := PhysicsRayQueryParameters3D.new()
@@ -87,6 +92,7 @@ func snap(facing: float, inside: Vector3) -> void:
 	swinging = false
 	_cling = 0.0
 	_reach = GROUND_ARM
+	_cramped = 0.0
 	_lid = PITCH_UP
 	_pivot = inside + Vector3.UP * GROUND_LIFT
 	follow(0.0, inside, Vector3.ZERO, false)
@@ -129,13 +135,18 @@ func follow(delta: float, inside: Vector3, wall: Vector3, moving: bool) -> void:
 	_pivot = goal + lag.limit_length(MAX_LAG)
 
 	var peek := smoothstep(PEEK_FROM, PITCH_UP, pitch)
-	fov = lerpf(FOV, PEEK_FOV, peek)
-	var back := Basis.from_euler(Vector3(pitch - PEEK * peek, yaw, 0.0)) * Vector3.BACK
-	var length := lerpf(GROUND_ARM, WALL_ARM - WALL_GAP + PEEK_ARM * peek, blend)
+	var tuck := peek * lerpf(PEEK, CRAMPED_PEEK, _cramped)
+	var back := Basis.from_euler(Vector3(pitch - tuck, yaw, 0.0)) * Vector3.BACK
+	var length := lerpf(lerpf(GROUND_ARM, WALL_ARM - WALL_GAP, blend), PEEK_ARM, peek)
 	var base := _clear(inside, _pivot)
-	var room := base.distance_to(_clear(base, base + back * length))
-	# 막히면 바로 당기고 트이면 천천히 물린다. 요철을 지날 때마다 화면이 튀지 않는다
-	_reach = room if room < _reach else lerpf(_reach, room, 1.0 - exp(-5.0 * delta))
+	var room := base.distance_to(_clear(base, base + back * maxf(length, _reach)))
+	var weight := 1.0 - exp(-ARM_RATE * delta)
+	# 막히면 바로 당기고 트이면 천천히 물린다. 요철을 지날 때마다 화면이 튀지 않는다.
+	# 시선을 따라 늘고 줄 때도 같은 빠르기라, 올려다볼 때와 내릴 때 화면이 똑같이 움직인다
+	_reach = minf(room, lerpf(_reach, minf(room, length), weight))
+	var blocked := smoothstep(0.0, CRAMPED, 1.0 - room / length)
+	_cramped = maxf(blocked, lerpf(_cramped, blocked, weight))
+	fov = lerpf(FOV, CRAMPED_FOV, _cramped * peek)
 	var eye := base + back * _reach
 	global_transform = Transform3D(Basis.from_euler(Vector3(_sight(delta, eye, inside), yaw, 0.0)), eye)
 

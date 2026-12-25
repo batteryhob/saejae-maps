@@ -18,11 +18,21 @@ const SLICK := 0.055
 
 const HAZE := Color(0.8, 0.8, 0.8)
 const SUN_BEARING := 231.0  # 남서쪽 고정광. 맵 A의 Q5가 이 방향을 전제로 하고, 그림자가 늘 북동쪽을 가리킨다
-const FAR_SPAN := 300.0
-const FAR_STEP := 20.0
-const FAR_JOIN := 80.0  # 지면 규칙을 그대로 잇는 폭. 한 점씩 산을 다시 풀어야 해서 여기까지만 묻는다
+
+# 경계 밖의 산. 근거와 검증 방법은 docs/horizon.md의 H 번호에 있고 값은 모두 가설이다.
+const FAR_RINGS := [[36.0, 4.0], [84.0, 8.0], [300.0, 12.0]]  # [맵에서 여기까지, 고리와 점의 간격]. H-09
+const MEND := 48.0  # 지면과 능선 규칙의 어긋남을 푸는 폭. H-02
+const MEND_FINE := 24.0  # 둘레를 따라 이 거리 안에서 오르내리는 잔 어긋남은 이 폭에서 먼저 푼다
+const SPUR_GAP := 125.0  # 지릉의 뿌리 양옆에 비우는 거리. H-04
+const SPUR_LEAN := 55.0  # 지릉이 골 입구 쪽으로 비끼는 각도
+const SPUR_ROOT := 60.0  # 뿌리의 사면. 지면의 능선보다 누우면 경계 바로 밖에서 옆 골을 덮는다
+const SPUR_SLOPE := 38.0  # 다 벌어진 지릉의 사면. H-05
+const SPUR_STEP := 45.0  # 지릉의 제어점 간격
+const MOUTH := 65.0  # 골 입구 양옆에 비우는 거리. 맵이 입구 양옆에 세운 능선보다 좁아야 그 능선이 이어진다. H-07
+const SOFT := 12.0  # 능선과 골이 만나는 자리를 둥글리는 높이차
 
 ## walk는 바닥 한계 40° 둘레에서 바뀐다(cos 44°~36°). 물리의 판정과 같은 각도를 눈으로 읽게 한다.
+## 정점 색의 알파는 걷는 면의 몫이다. 설 수 없는 경계 밖에서만 1보다 작다. H-08
 ## AO는 그늘에서만 듣는다. 깊은 골은 대부분 그늘이라 이 값이 없으면 턱과 벼랑 밑이 한 덩어리로 뭉친다.
 ## facet은 가까운 땅의 삼각면을 살린다. 멀어지면 매끈한 법선만 남아 자글거리지 않는다.
 const SURFACE := """
@@ -36,7 +46,7 @@ uniform float facet;
 void fragment() {
 	vec3 n = normalize(NORMAL);
 	float up = (INV_VIEW_MATRIX * vec4(n, 0.0)).y;
-	ALBEDO = vec3(mix(other, walk, smoothstep(0.72, 0.81, up)));
+	ALBEDO = vec3(mix(other, walk, smoothstep(0.72, 0.81, up) * COLOR.a));
 	AO = COLOR.r * (0.8 + 0.2 * up);
 	ROUGHNESS = 1.0;
 	if (facet > 0.0) {
@@ -95,6 +105,22 @@ class Grid:
 		var total := sums[z1 * wide + x1] - sums[z0 * wide + x1] - sums[z1 * wide + x0] + sums[z0 * wide + x0]
 		return total / ((x1 - x0) * (z1 - z0))
 
+	## 가장자리에는 바깥 이웃이 없으므로 실제로 벌어진 칸 수로 나눈다. 두 칸으로 치면 끝의 급사면이 걷는 면처럼 밝아진다.
+	func normal(ix: int, iz: int) -> Vector3:
+		var x0 := maxi(ix - 1, 0)
+		var z0 := maxi(iz - 1, 0)
+		var x1 := mini(ix + 1, size.x - 1)
+		var z1 := mini(iz + 1, size.y - 1)
+		var fall_x := (heights[iz * size.x + x0] - heights[iz * size.x + x1]) / (x1 - x0)
+		var fall_z := (heights[z0 * size.x + ix] - heights[z1 * size.x + ix]) / (z1 - z0)
+		return Vector3(fall_x, cell, fall_z).normalized()
+
+	## 둘레보다 낮을수록 하늘이 좁다. 6 m 둘레는 벼랑 밑과 턱을, 30 m 둘레는 골의 깊이를 드러낸다.
+	func open(ix: int, iz: int) -> float:
+		var y := heights[iz * size.x + ix]
+		var ledge := clampf(1.0 + (y - mean(ix, iz, 4)) * 0.05, 0.62, 1.0)
+		return ledge * clampf(1.0 + (y - mean(ix, iz, 20)) * 0.012, 0.66, 1.0)
+
 	## 구획 하나의 그물. 점과 면은 충돌 면 그대로이고 법선만 격자에서 구해 구획 사이에 이음매가 없다.
 	func weave(faces: PackedVector3Array) -> Array:
 		var tool := SurfaceTool.new()
@@ -112,19 +138,350 @@ class Grid:
 			var point := points[n]
 			var ix := clampi(roundi((point.x - origin.x) / cell), 0, size.x - 1)
 			var iz := clampi(roundi((point.z - origin.y) / cell), 0, size.y - 1)
-			var at := iz * size.x + ix
-			var west := heights[at - mini(ix, 1)]
-			var east := heights[at + mini(size.x - 1 - ix, 1)]
-			var north := heights[at - size.x * mini(iz, 1)]
-			var south := heights[at + size.x * mini(size.y - 1 - iz, 1)]
-			normals[n] = Vector3(west - east, cell * 2.0, north - south).normalized()
-			# 둘레보다 낮을수록 하늘이 좁다. 6 m 둘레는 벼랑 밑과 턱을, 30 m 둘레는 골의 깊이를 드러낸다.
-			var open := clampf(1.0 + (point.y - mean(ix, iz, 4)) * 0.05, 0.62, 1.0)
-			open *= clampf(1.0 + (point.y - mean(ix, iz, 20)) * 0.012, 0.66, 1.0)
-			colors[n] = Color(open, open, open)
+			var sky := open(ix, iz)
+			normals[n] = normal(ix, iz)
+			colors[n] = Color(sky, sky, sky)
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		arrays[Mesh.ARRAY_COLOR] = colors
 		return arrays
+
+
+## 지면 격자 밖으로 이어지는 산. fit()까지 마치면 읽기만 하므로 여러 작업자가 함께 부른다. 근거는 docs/horizon.md에 있다.
+## 자리는 (s, gap)으로 적는다. s는 격자 둘레를 북서 모서리부터 시계 방향으로 따라간 길이, gap은 격자에서 떨어진 거리다.
+class Beyond:
+	var gaps := PackedFloat32Array([0.0])  # 고리마다의 gap. 고리 0은 격자의 가장자리 점 그대로다
+	var parts: Array[Vector2i] = []  # 고리마다 동서로 뻗은 변과 남북으로 뻗은 변을 나눈 수
+	var seam := PackedVector3Array()  # 격자의 가장자리 점. 충돌 면의 꼭짓점과 같은 식이라 값도 같다. H-01
+	var normals := PackedVector3Array()  # 그 점의 법선
+
+	var _cell: float
+	var _base: float
+	var _rect: Rect2
+	var _core: Rect2  # 여기서 멀어지는 쪽이 바깥이다. 모서리를 도는 동안 방향이 서서히 바뀐다
+	var _girth: float
+	var _starts: PackedFloat32Array  # 북, 동, 남, 서쪽 변이 시작하는 s
+	var _mouth: float  # 골 입구의 s. 맵은 들머리에서 위로 오르므로 들머리에 가장 가까운 자리로 본다. H-07
+	var _mean := 0.0  # 둘레 능선 고도의 평균
+
+	# 가장자리 점마다 한 칸
+	var _open := PackedFloat32Array()  # 보이는 하늘의 몫
+	var _pitch := PackedFloat32Array()  # 밖으로 1 m 나갈 때 지면이 오르는 높이
+	var _rim := PackedFloat32Array()  # 고도를 둘레로 고른 값
+	var _crest := PackedFloat32Array()  # 안쪽 200 m에서 가장 높은 땅을 둘레로 고른 값
+	var _sharp := PackedFloat32Array()  # 지면이 능선 규칙보다 높은 만큼. H-02
+	var _broad := PackedFloat32Array()  # 그것을 둘레로 고른 값
+
+	# 능선마다 한 칸. 능선 r의 표본점은 _first[r]부터 _first[r + 1] 앞까지다
+	var _first := PackedInt32Array([0])
+	var _box: Array[Rect2] = []
+	var _peak := PackedFloat32Array()
+	var _mild := PackedFloat32Array()  # 가장 완만한 사면의 tan
+
+	# 능선의 표본점마다 한 칸
+	var _at := PackedVector2Array()
+	var _top := PackedFloat32Array()
+	var _run := PackedFloat32Array()
+	var _left := PackedFloat32Array()
+	var _right := PackedFloat32Array()
+
+	func _init(data: Dictionary, ground: RefCounted) -> void:
+		var grid := Grid.new(ground)
+		var last := grid.size - Vector2i.ONE
+		_cell = grid.cell
+		_base = data["base_y"]
+		_rect = Rect2(grid.origin, Vector2(last) * _cell)  # bounds가 격자 간격으로 나뉘지 않으면 지면은 bounds보다 조금 넓다
+		_core = _rect.grow(minf(_rect.size.x, _rect.size.y) * -0.35)
+		_girth = (_rect.size.x + _rect.size.y) * 2.0
+		_starts = PackedFloat32Array([0.0, _rect.size.x, _girth * 0.5, _girth * 0.5 + _rect.size.x])
+		parts.append(last)
+		for band: Array in FAR_RINGS:
+			while gaps[-1] < float(band[0]):
+				var gap: float = gaps[-1] + float(band[1])
+				gaps.append(gap)
+				parts.append(Vector2i(((_rect.size + Vector2(gap, gap) * 2.0) / float(band[1])).round()))
+
+		var heights := PackedFloat32Array()
+		var spot := Vector2i.ZERO
+		for way: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+			var inward: int = way.x * grid.size.x - way.y  # 안쪽으로 한 칸 갈 때 배열에서 건너뛰는 수
+			var long: int = last.x if way.y == 0 else last.y
+			var deep: int = mini(last.y if way.y == 0 else last.x, roundi(200.0 / _cell))
+			for n: int in long:
+				var at := spot.y * grid.size.x + spot.x
+				var y := grid.heights[at]
+				heights.append(y)
+				seam.append(Vector3(grid.origin.x + spot.x * _cell, y, grid.origin.y + spot.y * _cell))
+				normals.append(grid.normal(spot.x, spot.y))
+				_open.append(grid.open(spot.x, spot.y))
+				_pitch.append((y - grid.heights[at + inward * 4]) / (_cell * 4.0))
+				for far: int in range(4, deep + 1, 4):
+					y = maxf(y, grid.heights[at + inward * far])
+				_crest.append(y)
+				spot += way
+		_rim = _blur(heights, 24.0)
+		_crest = _blur(_crest, 60.0)
+		for y: float in _crest:
+			_mean += y / _crest.size()
+		_sharp.resize(seam.size())
+		_sharp.fill(0.0)
+		_broad = _blur(_sharp, MEND_FINE)
+
+		for prop: Dictionary in data["props"]:
+			if prop["id"] == data["default_entry"]:
+				_mouth = _along(Vector2(prop["pos"].x, prop["pos"].z))
+		for ridge: Dictionary in data["ridges"]:
+			_raise(ground.trace(ridge["pts"], 12.0))
+		for root: int in _roots(heights):
+			_raise(ground.trace(_spur(root), 20.0))
+
+	## 고리 0에서 규칙만으로 셈한 높이와 지면의 차이를 적는다. 그 뒤로 side()가 이 차이를 메운다. H-02
+	func fit(bare: Array) -> void:
+		var n := 0
+		for made: Array in bare:
+			for point: Vector3 in made[0]:
+				_sharp[n] = seam[n].y - point.y
+				n += 1
+		_broad = _blur(_sharp, MEND_FINE)
+
+	## 고리의 네 변 중 하나. [점, 색]을 준다. 변은 북쪽부터 시계 방향이고 끝 모서리는 다음 변이 갖는다.
+	func side(ring: int, turn: int) -> Array:
+		var gap := gaps[ring]
+		var count: int = parts[ring][turn % 2]
+		var box := _rect.grow(gap)
+		var corners := PackedVector2Array([
+				box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)])
+		var join := 1.0 - smoothstep(0.0, MEND, gap)
+		var fine := 1.0 - smoothstep(0.0, MEND_FINE, gap)
+		var blunt := minf(1.0 + gap * 0.15, 14.0)  # 성긴 그물에서도 마루가 톱니가 되지 않게 멀수록 둥글다
+		var spots := PackedVector2Array()
+		var ways := PackedFloat32Array()
+		var beds := PackedFloat32Array()
+		for n: int in count:
+			var t := float(n) / count
+			var s: float = _starts[turn] + _rect.size[turn % 2] * t
+			spots.append(corners[turn].lerp(corners[(turn + 1) % 4], t))
+			ways.append(s)
+			beds.append(_bed(s, gap))
+		var points := PackedVector3Array()
+		var colors := PackedColorArray()
+		for first: int in range(0, count, 12):
+			var last := mini(first + 12, count) - 1
+			var low := INF
+			for n: int in range(first, last + 1):
+				low = minf(low, beds[n])
+			var reach := spots[first].distance_to(spots[last]) * 0.5 + blunt
+			var near := _sift((spots[first] + spots[last]) * 0.5, reach, low - SOFT)
+			for n: int in range(first, last + 1):
+				var y := beds[n]
+				for segs: PackedInt32Array in near:
+					var top := -INF
+					for i: int in segs:
+						top = maxf(top, _flank(spots[n], i, blunt))
+					var close := maxf(SOFT - absf(y - top), 0.0)
+					y = maxf(y, top) + close * close / (4.0 * SOFT)
+				y += lerpf(_read(_broad, ways[n]), _read(_sharp, ways[n]), fine) * join
+				var sky := clampf(0.7 + 0.6 * (y - beds[n]) / maxf(_relief(ways[n], gap), 1.0), 0.7, 1.0)
+				sky = lerpf(sky, _read(_open, ways[n]), join)
+				points.append(Vector3(spots[n].x, y, spots[n].y))
+				colors.append(Color(sky, sky, sky, join))
+		return [points, colors]
+
+	## 이웃한 고리를 삼각형으로 꿰맨다. 두 고리가 점을 함께 쓰므로 틈이 없고, 간격이 0보다 크므로 세로로 선 면도 없다. H-01
+	func sew(sides: Array) -> Array:
+		var points := seam.duplicate()
+		var colors := PackedColorArray()
+		for sky: float in _open:
+			colors.append(Color(sky, sky, sky))
+		for made: Array in sides:
+			points.append_array(made[0])
+			colors.append_array(made[1])
+		var ups := PackedVector3Array()
+		ups.resize(points.size())
+		ups.fill(Vector3.ZERO)
+		var index := PackedInt32Array()
+		var inner := 0  # 안쪽 고리의 첫 점
+		for ring: int in parts.size() - 1:
+			var inside := (parts[ring].x + parts[ring].y) * 2
+			var outside := (parts[ring + 1].x + parts[ring + 1].y) * 2
+			var outer := inner + inside
+			var a := 0
+			var b := 0
+			for turn: int in 4:
+				var a_end: int = a + parts[ring][turn % 2]
+				var b_end: int = b + parts[ring + 1][turn % 2]
+				var a_step := 1.0 / (a_end - a)
+				var b_step := 1.0 / (b_end - b)
+				var a_mid := a_step * 0.5
+				var b_mid := b_step * 0.5
+				while a < a_end or b < b_end:
+					# 다음 변의 가운데가 뒤처진 고리부터 나아가야 삼각형이 길게 눕지 않는다
+					var one := outer + b % outside
+					var two := one
+					var three := inner + a % inside
+					if b == b_end or (a < a_end and a_mid < b_mid):
+						a += 1
+						a_mid += a_step
+						two = inner + a % inside
+					else:
+						b += 1
+						b_mid += b_step
+						two = outer + b % outside
+					index.append(one)
+					index.append(two)
+					index.append(three)
+					var up := (points[three] - points[one]).cross(points[two] - points[one])
+					ups[one] += up
+					ups[two] += up
+					ups[three] += up
+			inner = outer
+		for n: int in ups.size():
+			ups[n] = normals[n] if n < normals.size() else ups[n].normalized()
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_NORMAL] = ups
+		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_INDEX] = index
+		return arrays
+
+	## 능선이 닿지 않는 골바닥. 경계의 사면이 밖으로 계속 낮아지도록 가장자리보다 40 m 아래에서 시작한다. H-05
+	func _bed(s: float, gap: float) -> float:
+		var near := maxf(_read(_rim, s) - 40.0, _base)
+		return lerpf(near, _base + _relief(s, gap) * 0.5, smoothstep(0.0, 200.0, gap))
+
+	## 먼 능선이 넘지 않는 높이. 가까이는 그쪽 둘레 능선을, 멀리는 둘레 전체의 평균을 따른다. H-06
+	func _relief(s: float, gap: float) -> float:
+		return lerpf(_read(_crest, s), _mean, 0.65 * gap / gaps[-1]) - _base
+
+	func _read(row: PackedFloat32Array, s: float) -> float:
+		var u := fposmod(s / _cell, row.size())
+		var n := int(u)
+		return lerpf(row[n % row.size()], row[(n + 1) % row.size()], u - n)
+
+	## 둘레를 따라 앞뒤 reach m를 평균한다.
+	func _blur(row: PackedFloat32Array, reach: float) -> PackedFloat32Array:
+		var out := PackedFloat32Array()
+		var wide := roundi(reach / _cell)
+		var sum := 0.0
+		for n: int in range(-wide, wide + 1):
+			sum += row[posmod(n, row.size())]
+		for n: int in row.size():
+			out.append(sum / (wide * 2 + 1))
+			sum += row[(n + wide + 1) % row.size()] - row[posmod(n - wide, row.size())]
+		return out
+
+	## 지릉의 뿌리가 될 가장자리 점. 높은 자리부터 고르고 그 양옆을 비운다. 맵의 능선이 경계를 넘는 자리가 먼저 잡힌다. H-04
+	## rest는 가장자리의 고도이며 고른 자리를 지워 나간다.
+	func _roots(rest: PackedFloat32Array) -> PackedInt32Array:
+		var out := PackedInt32Array()
+		var pick := roundi(_mouth / _cell) % rest.size()
+		var wide := roundi(MOUTH / _cell)
+		while rest[pick] > -INF:
+			for n: int in range(pick - wide, pick + wide + 1):
+				rest[posmod(n, rest.size())] = -INF
+			wide = roundi(SPUR_GAP / _cell)
+			for n: int in rest.size():
+				if rest[n] > rest[pick]:
+					pick = n
+			if rest[pick] > -INF:
+				out.append(pick)
+		return out
+
+	## 지릉 하나의 제어점. 밖으로 나가며 골 입구 쪽으로 비끼고, 입구 앞과 그 맞은편에서는 곧게 나간다. H-04, H-07
+	## 마루는 경계에서 지면의 기울기를 이어받아 안부를 지나고, 다음 봉우리에서도 _relief()를 넘지 않는다. H-05, H-06
+	func _spur(root: int) -> Array:
+		var out := []
+		var p := Vector2(seam[root].x, seam[root].z)
+		var y := seam[root].y
+		var pitch := clampf(_pitch[root], -0.6, 0.4)
+		var phase := root * 0.37  # 이웃한 지릉의 굽이와 봉우리가 나란히 서지 않게 자리마다 다르다
+		for n: int in 30:
+			var run := n * SPUR_STEP
+			var grown := smoothstep(0.0, 140.0, run)
+			var slope := lerpf(SPUR_ROOT, SPUR_SLOPE, grown)
+			out.append([p.x, y, p.y, slope, slope])
+			if _gap(p) > gaps[-1]:
+				break
+			var ahead := wrapf(_mouth - _along(p), _girth * -0.5, _girth * 0.5)
+			var lean := signf(ahead) * smoothstep(MOUTH, MOUTH * 2.0, absf(ahead))
+			lean *= smoothstep(0.0, 150.0, _girth * 0.5 - absf(ahead)) * grown
+			var away := (p - p.clamp(_core.position, _core.end)).normalized()
+			p += away.rotated(deg_to_rad(SPUR_LEAN) * lean + 0.2 * sin(run / 32.0 + phase)) * SPUR_STEP
+			var s := _along(p)
+			var gap := _gap(p)
+			var high := _relief(s, gap)
+			var low := _bed(s, gap) + high * 0.2 * smoothstep(0.0, 200.0, gap)  # 골바닥에 잠기면 능선이 끊겨 보인다
+			y = clampf(y + pitch * SPUR_STEP, low, _base + high)
+			var aim := _base + high * (0.9 + 0.1 * cos(run / 37.0 + phase))
+			pitch = lerpf(pitch, clampf((aim - y) / (SPUR_STEP * 2.0), -0.5, 0.4), 0.4)
+		return out
+
+	func _gap(p: Vector2) -> float:
+		var over := (p - p.clamp(_rect.position, _rect.end)).abs()
+		return maxf(over.x, over.y)
+
+	## p에서 가장 가까운 가장자리의 s. 격자 안팎 어디서든 부른다.
+	func _along(p: Vector2) -> float:
+		var q := p.clamp(_rect.position, _rect.end)
+		var from := q - _rect.position
+		var to := _rect.end - q
+		var least := minf(minf(from.x, to.x), minf(from.y, to.y))
+		if from.y == least:
+			return from.x
+		if to.x == least:
+			return _starts[1] + from.y
+		if to.y == least:
+			return _starts[2] + to.x
+		return _starts[3] + to.y
+
+	## 능선 하나를 더한다. 행은 ground.gd의 trace()가 준 [x, 고도, z, 누적 길이, 왼쪽 경사, 오른쪽 경사]다.
+	func _raise(rows: Array) -> void:
+		var start: PackedFloat32Array = rows[0]
+		var box := Rect2(start[0], start[2], 0.0, 0.0)
+		var peak := -INF
+		var mild := INF
+		for row: PackedFloat32Array in rows:
+			_at.append(Vector2(row[0], row[2]))
+			_top.append(row[1])
+			_run.append(row[3])
+			_left.append(tan(deg_to_rad(row[4])))
+			_right.append(tan(deg_to_rad(row[5])))
+			box = box.expand(_at[-1])
+			peak = maxf(peak, row[1])
+			mild = minf(mild, minf(_left[-1], _right[-1]))
+		_first.append(_at.size())
+		_box.append(box)
+		_peak.append(peak)
+		_mild.append(mild * 0.8)  # 곁줄기에서 사면이 눕는 몫까지
+
+	## mid에서 reach 안의 어디서든 low를 넘을 수 있는 선분을 능선별로 추린다.
+	func _sift(mid: Vector2, reach: float, low: float) -> Array[PackedInt32Array]:
+		var out: Array[PackedInt32Array] = []
+		for r: int in _peak.size():
+			var box := _box[r]
+			if _peak[r] - _mild[r] * (mid.distance_to(mid.clamp(box.position, box.end)) - reach) < low:
+				continue
+			var segs := PackedInt32Array()
+			for i: int in range(_first[r], _first[r + 1] - 1):
+				var q := Geometry2D.get_closest_point_to_segment(mid, _at[i], _at[i + 1])
+				if maxf(_top[i], _top[i + 1]) - _mild[r] * (mid.distance_to(q) - reach) >= low:
+					segs.append(i)
+			if not segs.is_empty():
+				out.append(segs)
+		return out
+
+	## 능선의 한 선분이 p에 만드는 높이. ground.gd의 식에 둥근 등과, 사면을 따라 나고 드는 곁줄기를 더했다. H-03
+	func _flank(p: Vector2, i: int, blunt: float) -> float:
+		var ab := _at[i + 1] - _at[i]
+		var ap := p - _at[i]
+		var long := maxf(_run[i + 1] - _run[i], 0.01)
+		var t := clampf(ap.dot(ab) / (long * long), 0.0, 1.0)
+		var v := ap - ab * t
+		var far := v.length()
+		var left := 0.5 + 0.5 * v.cross(ab) / maxf(far * long, 0.01)
+		var fall := lerpf(lerpf(_right[i], _right[i + 1], t), lerpf(_left[i], _left[i + 1], t), left)
+		fall *= 1.0 + 0.2 * sin(lerpf(_run[i], _run[i + 1], t) / 11.0 + left * 2.2)
+		return lerpf(_top[i], _top[i + 1], t) - fall * (sqrt(far * far + blunt * blunt) - blunt)
 
 
 ## 놓인 물건의 대역. 조각이 알린 상태에 맞춰 보일 부분만 바꾼다. 판정과 시간은 조각이 갖는다.
@@ -544,79 +901,22 @@ static func _beam(bearing: float, high: float, energy: float) -> DirectionalLigh
 	return light
 
 
-## bounds 밖 300 m. 맵 끝의 낭떠러지와 빈 하늘을 막는 덩어리이며 충돌과 그림자가 없다.
-## 가까이는 지면 규칙을 그대로 잇고, 멀어질수록 같은 높이의 산이 겹겹이 이어진다.
+## 지면 격자의 끝에서 밖으로 300 m. 맵 끝의 구멍을 없애고 능선이 그 너머로 이어지게 하는 덩어리이며 충돌과 그림자가 없다.
 ## 산속의 체감은 맵 안의 지형이 맡는다. 여기를 높여 맵의 얕은 골을 가리지 않는다.
 static func _distance(data: Dictionary, ground: RefCounted, tone: Material) -> MeshInstance3D:
-	var bounds: Rect2 = data["bounds"]
-	var base: float = data["base_y"]
-	var peak := base
-	for ridge: Dictionary in data["ridges"]:
-		for point: Array in ridge["pts"]:
-			peak = maxf(peak, point[1])
-	var folds := FastNoiseLite.new()
-	folds.seed = hash(data["map"]) % 10007
-	folds.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	folds.fractal_type = FastNoiseLite.FRACTAL_RIDGED
-	folds.fractal_octaves = 3
-	folds.frequency = 1.0 / 280.0
-
-	# 격자선이 bounds의 변을 정확히 지나므로 맵 안을 덮는 면이 생기지 않는다
-	var xs := _lines(bounds.position.x, bounds.end.x)
-	var zs := _lines(bounds.position.y, bounds.end.y)
-	var inner := bounds.grow(-0.1)
-	var survey := func(j: int) -> PackedVector3Array:
-		var row := PackedVector3Array()
-		for x: float in xs:
-			var spot := Vector2(x, zs[j])
-			var gap := spot.distance_to(spot.clamp(bounds.position, bounds.end))
-			var y := base
-			if gap > 0.0:
-				var fold := 0.5 + 0.35 * folds.get_noise_2d(x, zs[j])
-				y += (peak - base) * fold * (0.65 + 0.5 * gap / FAR_SPAN) * smoothstep(0.0, 120.0, gap)
-				if gap < FAR_JOIN:
-					var near: float = ground.height(x, zs[j])
-					y = maxf(y, lerpf(near, base, smoothstep(FAR_JOIN * 0.5, FAR_JOIN, gap)))
-			elif not inner.has_point(spot):
-				# 성긴 격자가 맵의 가장자리보다 낮게 시작해야 그 사이로 하늘이 새지 않는다
-				y = ground.height(x, zs[j]) - 4.0
-			row.append(Vector3(x, y, zs[j]))
-		return row
-
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_color(Color.WHITE)
-	for row: PackedVector3Array in _spread(zs.size(), survey):
-		for point: Vector3 in row:
-			tool.add_vertex(point)
-	var wide := xs.size()
-	for j: int in zs.size() - 1:
-		for i: int in wide - 1:
-			if inner.has_point(Vector2(xs[i] + xs[i + 1], zs[j] + zs[j + 1]) * 0.5):
-				continue
-			var at := j * wide + i
-			for corner: int in [at, at + 1, at + wide + 1, at, at + wide + 1, at + wide]:
-				tool.add_index(corner)
-	tool.generate_normals()
-	var far := MeshInstance3D.new()
+	var beyond := Beyond.new(data, ground)
+	var edge := func(n: int) -> Array:
+		return beyond.side(0, n)
+	beyond.fit(_spread(4, edge))
+	var ring := func(n: int) -> Array:
+		return beyond.side(1 + (n >> 2), n & 3)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(
+			Mesh.PRIMITIVE_TRIANGLES, beyond.sew(_spread((beyond.gaps.size() - 1) * 4, ring)))
+	var far := _solid(mesh, tone)
 	far.name = "Distance"
-	far.mesh = tool.commit()
-	far.material_override = tone
 	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return far
-
-
-static func _lines(from: float, to: float) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	var steps := roundi(FAR_SPAN / FAR_STEP)
-	for n: int in range(steps, 0, -1):
-		out.append(from - n * FAR_STEP)
-	var parts := maxi(ceili((to - from) / FAR_STEP), 1)
-	for n: int in parts + 1:
-		out.append(lerpf(from, to, float(n) / parts))
-	for n: int in range(1, steps + 1):
-		out.append(to + n * FAR_STEP)
-	return out
 
 
 ## work(0)부터 work(count - 1)까지를 여러 스레드로 나눠 돌리고 결과를 순서대로 준다.
