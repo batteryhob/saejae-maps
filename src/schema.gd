@@ -38,12 +38,16 @@ const KOREAN := {"text": "빈 칸이 아닌 문자열", "number": "유한한 수
 
 const ACTIONS := ["move_left", "move_right", "move_forward", "move_back", "look_left", "look_right", "look_up",
 	"look_down", "attack", "jump", "dodge", "kick", "run", "interact", "map", "menu"]
-const DOORS := {"start": "start", "AB": "portal", "BC": "portal", "BOSS": "gate"}  # 접두사가 없는 id와 그 종류
+const SOLIDS := ["boulder", "pine", "house", "cave"]
+const TOLD := ["stone", "loot", "prayer", "npc"]  # 여우가 알려 주는 종류. 기획서의 숨은 아이템, 기도굴, 장인이다
+const DOORS := {"start": "start", "AB": "portal", "BC": "portal", "BOSS": "gate"}  # 접두사가 없는 id와 그 종류. 이 종류는 이 id만 쓴다
 const PER_MAP := {  # 맵마다 정해진 개수. 종류마다 [최소, 최대]
 	"a": {"start": [1, 1], "house": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "hint": [2, 99]},
 	"b": {"start": [0, 0], "portal": [2, 2], "gate": [0, 0], "stone": [2, 2], "npc": [1, 1]},
 	"c": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [1, 1]}}
 const NEIGHBORS := {"a": {"AB": "b"}, "b": {"AB": "a", "BC": "c"}, "c": {"BC": "b"}}
+const ENTRY := {"a": "start", "b": "AB", "c": "BC"}  # 맵마다 정해진 default_entry
+const TAUGHT := {"a": ["look_up", "kick"]}  # 맵의 hint가 반드시 알리는 입력
 
 
 ## 검사 한 번의 기록. 형식이 맞는 행만 rows에 남아 뒤의 검사가 안심하고 읽는다.
@@ -53,6 +57,7 @@ class Book:
 	var rows: Dictionary = {}  # 목록 이름 -> 행 배열
 	var kinds: Dictionary = {}  # id -> 종류. prop과 solid는 제 kind, 나머지는 floor, wall, link처럼 적는다
 	var by_id: Dictionary = {}  # id -> 행
+	var files: Dictionary = {}  # 소문자로 바꾼 id -> id
 	var parts: Dictionary = {}  # 벽 id -> {"relief": 행 배열, "slick": 행 배열}
 	var lines: Dictionary = {}  # 형태가 맞는 벽만. 벽 id -> line
 	var floors: Dictionary = {}  # 형태가 맞는 floor만. id -> 펼친 행 배열이나 pad의 다각형
@@ -66,11 +71,22 @@ class Book:
 			return
 		by_id[id] = row
 		kinds[id] = kind
+		# id는 노드 이름이자 art/와 pieces/의 파일 이름이다. 노드 이름에 못 쓰는 글자는 엔진이 말없이 바꿔 id로 찾을 수 없게 된다
+		if id != id.validate_node_name() or not id.is_valid_filename():
+			fail(id + ".id", "노드나 파일의 이름에 쓸 수 없는 글자가 있다")
+		var file: String = id.to_lower()  # 윈도우와 macOS는 파일 이름의 대소문자를 가리지 않는다
+		if files.has(file):
+			fail(id + ".id", "%s와 대소문자만 달라 아트 파일이 겹친다" % files[file])
+		files[file] = id
 		if DOORS.has(id):
 			if DOORS[id] != kind:
 				fail(id + ".id", "%s 전용 id다" % DOORS[id])
+		elif kind in DOORS.values():
+			fail(id + ".id", "%s의 id는 start, AB, BC, BOSS 가운데 하나여야 한다" % kind)
 		elif not id.begins_with(map + "_"):
 			fail(id + ".id", "%s_로 시작해야 한다" % map)
+		elif id == map + "_":
+			fail(id + ".id", "%s_ 뒤에 이름이 있어야 한다" % map)
 
 	func count(kind: String) -> int:
 		return kinds.values().count(kind)
@@ -170,9 +186,11 @@ static func check(data: Dictionary) -> PackedStringArray:
 	for row: Dictionary in book.rows["props"]:
 		_check_prop(book, row)
 	_check_routes(book)
+	# map_root의 anchor()가 자리를 주는 종류. 능선이나 경로를 적으면 원점을 재고도 시선 검사가 통과할 수 있다
+	var targets: Array = ["floor", "wall", "cone", "fan", "link", "arena"] + SOLIDS + PROP_MORE.keys()
 	for row: Dictionary in book.rows["beats"]:
-		_check_refs(book, row["id"] + ".see", row["see"], [])
-		_check_refs(book, row["id"] + ".hide", row["hide"], [])
+		_check_refs(book, row["id"] + ".see", row["see"], targets)
+		_check_refs(book, row["id"] + ".hide", row["hide"], targets)
 	_check_counts(book)
 	return PackedStringArray(book.out)
 
@@ -250,7 +268,7 @@ static func _fields(book: Book, label: String, value: Variant, need: Dictionary,
 static func _typed(value: Variant, type: String) -> bool:
 	match type:
 		"text":
-			return value is String and value != ""
+			return value is String and (value as String).strip_edges() != ""
 		"number":
 			return (value is float or value is int) and is_finite(float(value))
 		"flag":
@@ -292,8 +310,11 @@ static func _check_frame(book: Book, data: Dictionary) -> void:
 		book.fail(book.map + ".bounds", "너비와 깊이가 양수이고 넓이가 360,000 m² 이하여야 한다")
 	if data["rough"] < 0.0 or data["rough"] > 3.0:
 		book.fail(book.map + ".rough", "0~3이어야 한다")
-	if not book.kinds.get(data["default_entry"], "") in ["start", "portal", "prayer"]:
+	var entry: String = data["default_entry"]
+	if not book.kinds.get(entry, "") in ["start", "portal", "prayer"]:
 		book.fail(book.map + ".default_entry", "start, 출입구, 기도굴 가운데 하나의 id여야 한다")
+	elif entry != ENTRY.get(book.map, entry):
+		book.fail(book.map + ".default_entry", "%s여야 한다" % ENTRY[book.map])
 
 
 static func _check_ridge(book: Book, row: Dictionary) -> void:
@@ -576,7 +597,7 @@ static func _check_wall_gaps(book: Book) -> void:
 static func _check_pieces(book: Book) -> void:
 	for row: Dictionary in book.rows["solids"]:
 		var size: Vector3 = row["size"]
-		if not row["kind"] in ["boulder", "pine", "house", "cave"]:
+		if not row["kind"] in SOLIDS:
 			book.fail(row["id"] + ".kind", "boulder, pine, house, cave 가운데 하나여야 한다")
 		if minf(size.x, minf(size.y, size.z)) <= 0.0:
 			book.fail(row["id"] + ".size", "세 값이 모두 0보다 커야 한다")
@@ -662,12 +683,16 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 		"fox":
 			if (row["reveals"] as Array).is_empty():
 				book.fail(id + ".reveals", "알려 줄 id가 1개 이상이어야 한다")
-			_check_refs(book, id + ".reveals", row["reveals"], [])
+			_check_refs(book, id + ".reveals", row["reveals"], TOLD)
 		"npc":
 			if row["role"] != "artisan":
 				book.fail(id + ".role", "artisan이어야 한다")
+			if (row["lines"] as Array).is_empty():
+				book.fail(id + ".lines", "들려줄 말이 1줄 이상이어야 한다")
 			for text: Variant in row["lines"]:
-				if not _typed(text, "text"):
+				if _typed(text, "text"):
+					_check_tokens(book, id + ".lines", text)
+				else:
 					book.fail(id + ".lines", "빈 칸이 아닌 문자열만 적는다")
 		"fire", "dummy":
 			_check_refs(book, id + ".arena", [row["arena"]], ["arena"])
@@ -676,17 +701,22 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 		"hint":
 			if row["r"] <= 0.0:
 				book.fail(id + ".r", "0보다 커야 한다")
-			for piece: String in (row["text"] as String).split("{").slice(1):
-				if not piece.get_slice("}", 0) in ACTIONS:
-					book.fail(id + ".text", "'%s'는 입력 이름이 아니다" % piece.get_slice("}", 0))
+			_check_tokens(book, id + ".text", row["text"])
 
 
-## refs가 모두 있는 id이고 allowed에 든 종류인가. allowed가 비면 종류는 묻지 않는다.
+## HUD는 글 속의 {kick} 같은 토큰을 버튼 이름으로 바꾼다. 없는 입력을 적으면 괄호째 화면에 남는다.
+static func _check_tokens(book: Book, where: String, text: String) -> void:
+	for piece: String in text.split("{").slice(1):
+		if not piece.get_slice("}", 0) in ACTIONS:
+			book.fail(where, "'%s'는 입력 이름이 아니다" % piece.get_slice("}", 0))
+
+
+## refs가 모두 있는 id이고 allowed에 든 종류인가.
 static func _check_refs(book: Book, where: String, refs: Array, allowed: Array) -> void:
 	for ref: Variant in refs:
 		if not ref is String or not book.by_id.has(ref):
 			book.fail(where, "%s라는 id가 없다" % [ref])
-		elif not allowed.is_empty() and not book.kinds[ref] in allowed:
+		elif not book.kinds[ref] in allowed:
 			book.fail(where, "%s의 종류는 %s다. %s만 적는다" % [ref, book.kinds[ref], ", ".join(PackedStringArray(allowed))])
 
 
@@ -741,6 +771,13 @@ static func _check_counts(book: Book) -> void:
 	for door: String in NEIGHBORS.get(book.map, {}):
 		if not book.by_id.has(door):
 			book.fail("%s.%s" % [book.map, door], "출입구가 없다")
+	var said: String = ""
+	for row: Dictionary in book.rows["props"]:
+		if row["kind"] == "hint":
+			said += row["text"]
+	for action: String in TAUGHT.get(book.map, []):
+		if not said.contains("{%s}" % action):
+			book.fail(book.map + ".hint", "{%s}을 알리는 hint가 없다" % action)
 	var tall: int = 0
 	for id: String in book.lines:
 		tall += int(_tallest(book.lines[id]) >= 45.0)

@@ -1,7 +1,7 @@
 extends Node
 ## 스테이지 진행의 유일한 주인. 오토로드 /root/Journey.
 ## 오래가는 상태는 여기서만 바뀐다. 다른 파일은 신호를 듣고 조회만 하며, 같은 요청을 두 번 받아도 결과가 같다.
-## 맵, 플레이어, 표현의 노드를 찾지 않는다. 필요한 값은 모두 인자로 받는다.
+## 맵, 플레이어, 표현의 노드를 찾지 않는다. 필요한 값은 인자로 받고, 저장을 읽을 때만 맵 데이터와 대조한다.
 
 ## key는 MARKS의 이름, "stones", "fog" 중 하나다. id는 lesson이면 "climb"이나 "fire", fog면 맵 이름이다.
 signal changed(key: String, id: String)
@@ -19,7 +19,6 @@ const FIRST_MAP := "a"
 const MARKS: Array[String] = ["lesson", "taken", "found", "met", "opened", "hinted"]
 const VEIL_SECONDS := 0.35  # Veil이 화면을 다 가릴 때까지 기다리는 시간
 const FOG_STRIDE := 256  # 안개 칸 번호는 ix + iz * 256
-const STAGE_STONES := 4  # 세 맵을 합친 소원성취돌의 수. 기단의 상태는 0~4뿐이다
 
 var traveling := false  # 전환과 맵 준비 중에는 true. 플레이어는 그동안 입력을 무시한다
 
@@ -170,9 +169,9 @@ func mark(key: String, id: String) -> bool:
 	return true
 
 
-## 돌의 기록. 비어 있으면 데이터의 자리에 있다는 뜻이다.
+## 돌의 기록. 비어 있으면 데이터의 자리에 있다는 뜻이다. 사본이라 받은 쪽이 고쳐도 기록은 그대로다.
 func stone(id: String) -> Dictionary:
-	return _stones.get(id, {})
+	return _stones.get(id, {}).duplicate()
 
 
 ## 데이터 자리를 벗어난 적이 있는 돌의 id. 쌓은 돌도 들어 있다.
@@ -270,7 +269,7 @@ static func _read_save() -> Dictionary:
 		return {}
 	var state := _unpack(FileAccess.get_file_as_string(path))
 	if state.is_empty():
-		push_warning("journey: 저장이 깨졌거나 버전이 달라 없는 것으로 다룬다: %s" % path)
+		push_warning("journey: 저장이 깨졌거나, 버전이 다르거나, 기도굴이나 돌이 맵 데이터와 맞지 않아 없는 것으로 다룬다: %s" % path)
 	return state
 
 
@@ -312,6 +311,8 @@ static func _pack_stone(record: Dictionary) -> Dictionary:
 
 # 저장 파일은 밖에서 온 값이다. 아래에서 모두 확인해 안쪽 형식으로 바꾼다.
 # 하나라도 어긋나면 빈 Dictionary를 주고, 그 뒤의 코드는 형식을 다시 의심하지 않는다.
+# 기도굴과 돌의 id는 맵 데이터에 있어야 한다. 어긋난 것만 빼고 받으면 다음 기도가 그만큼 잃은 채로 덮어쓴다.
+# marks와 fog의 모르는 id는 묻는 곳이 없어 진행을 바꾸지 않는다. 버리지 않고 그대로 다시 저장한다.
 
 static func _unpack(text: String) -> Dictionary:
 	var json := JSON.new()
@@ -326,7 +327,7 @@ static func _unpack(text: String) -> Dictionary:
 	for key: String in ["marks", "stones", "fog"]:
 		if not (raw.get(key) is Dictionary):
 			return {}
-	if not _is_map(raw["map"]) or raw["stones"].size() > STAGE_STONES:
+	if not _is_placed(raw["map"], raw["prayer"], "prayer"):
 		return {}
 
 	var state := _blank()
@@ -342,7 +343,7 @@ static func _unpack(text: String) -> Dictionary:
 			state["marks"][key][id] = true
 	for id: String in raw["stones"]:
 		var record := _unpack_stone(raw["stones"][id])
-		if record.is_empty():
+		if record.is_empty() or not _is_placed(id.get_slice("_", 0), id, "stone"):  # 출신 맵은 id 앞글자다
 			return {}
 		state["stones"][id] = record
 	for map_id: String in raw["fog"]:
@@ -366,7 +367,7 @@ static func _unpack_stone(raw: Variant) -> Dictionary:
 	if raw["at"] == "plinth":
 		return {"at": "plinth"}
 	var pos: Variant = raw.get("pos")
-	if raw["at"] != "ground" or not _is_map(raw.get("map")) or not (pos is Array) or pos.size() != 3:
+	if raw["at"] != "ground" or _map_data(raw.get("map")).is_empty() or not (pos is Array) or pos.size() != 3:
 		return {}
 	for value: Variant in pos:
 		if not (value is float or value is int) or not is_finite(value):
@@ -374,10 +375,27 @@ static func _unpack_stone(raw: Variant) -> Dictionary:
 	return {"at": "ground", "map": raw["map"], "pos": Vector3(pos[0], pos[1], pos[2])}
 
 
-## 장면이 있는 맵의 이름인가. 지금 있는 맵과 돌을 내려놓은 맵에 같은 기준을 쓴다.
+## 그 맵의 데이터에 그 종류로 놓인 id인가
+static func _is_placed(map_id: String, id: String, kind: String) -> bool:
+	for row: Dictionary in _map_data(map_id).get("props", []):
+		if row.get("id") == id:
+			return row.get("kind") == kind
+	return false
+
+
+## 그 이름의 맵이 뜰 때 쓰는 DATA. 그런 맵이 없으면 비어 있다. 파일 이름으로 짐작하지 않고 장면의 data_script를 따른다.
 ## 이름이 그대로 경로에 들어가므로 "../main"처럼 maps/ 밖을 가리키는 값도 막는다.
-static func _is_map(value: Variant) -> bool:
-	return value is String and value.is_valid_filename() and ResourceLoader.exists(MAP_PATH % value)
+static func _map_data(map_id: Variant) -> Dictionary:
+	if not (map_id is String) or not map_id.is_valid_filename() or not ResourceLoader.exists(MAP_PATH % map_id):
+		return {}
+	var scene := load(MAP_PATH % map_id) as PackedScene
+	if scene == null or not scene.can_instantiate():
+		return {}
+	var root := scene.instantiate()  # 트리에 붙이지 않으므로 맵은 세워지지 않는다
+	var script := root.get("data_script") as Script
+	root.free()
+	var data: Dictionary = script.get_script_constant_map().get("DATA", {}) if script != null else {}
+	return data if data.get("map") == map_id else {}  # map_root는 돌을 데이터의 맵 이름으로 찾는다
 
 
 ## JSON의 정수는 float으로 들어온다. 칸 번호와 버전에 쓴다.
