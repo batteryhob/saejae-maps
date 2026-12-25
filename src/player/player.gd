@@ -1336,14 +1336,23 @@ func _find_hold(limb: Limb, origin: Vector3, frame: Basis, lead: Vector3) -> Dic
 
 
 # 상호작용 ------------------------------------------------------------------
-# prop에 보내는 순서는 src/props/prop.gd 머리말을 따른다.
+# prop에 보내는 순서는 src/props/prop.gd 머리말을 따른다. interact에서는 발밑의 돌만 그보다 앞선다.
+
+const UNDERFOOT := 0.5  # 발밑으로 치는 거리. 이 안의 prop은 방향을 따지지 않는다
+
 
 func _carrying() -> bool:
 	return _journey.carried() != ""
 
 
+## 지금 interact를 받을 prop. 화면 안내와 _interact()가 이 답 하나를 쓴다.
+## 자리를 옮기는 prop은 돌뿐이라 기도 자리 위에도 놓인다. 기도 자리는 늘 쓸 수 있으므로 가까운 순서만 따르면
+## 그 위에 선 채로는 돌을 들 수 없다. 돌은 들고 나면 비켜나므로 다음 입력은 기도 자리가 받는다.
 func _find_focus() -> Node3D:
 	if _state == State.GROUND and not _journey.traveling:
+		for prop in _props_ahead(UNDERFOOT):
+			if prop.get_meta("kind") == "stone" and prop.prompt() != "":
+				return prop
 		for prop in _props_ahead(HAND_REACH):
 			if prop.prompt() != "":
 				return prop
@@ -1374,7 +1383,7 @@ func _props_ahead(reach: float) -> Array[Node3D]:
 		var prop := node as Node3D
 		var to := prop.global_position - global_position
 		var flat := _flat(to)
-		if to.length() <= reach and (flat.length() < 0.5 or flat.normalized().dot(ahead) > FRONT):
+		if to.length() <= reach and (flat.length() < UNDERFOOT or flat.normalized().dot(ahead) > FRONT):
 			found.append(prop)
 	found.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _gap(a) < _gap(b))
 	return found
