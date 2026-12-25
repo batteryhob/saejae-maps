@@ -6,8 +6,12 @@ extends RefCounted
 ## 다리의 open은 읽지 않는다. 열렸는지는 Journey가 알고 map_root가 조각을 켜고 끈다.
 
 const BURY := 0.4  # 고르지 않은 땅에서 밑이 뜨지 않게 바닥 아래로 묻는 깊이
-const TOE := 0.5  # 다리 양 끝을 지면 속으로 더 내미는 거리
 const DECK := 0.5  # 다리의 두께
+const TOE := 1.25  # 다리 끝의 자락이 끝점 아래로 내려가는 깊이. schema는 끝점보다 1 m 낮은 바닥까지 받는다
+const TOE_GRADE := 0.5  # 자락이 1 m 나가며 내려가는 높이. 27도이고, 앞과 옆이 겹친 귀퉁이는 35도다
+const TOE_STEEP := 0.72  # 상판의 경사까지 더한 자락의 한계. tan 36도라 바닥 한계 40도 안에서 여유가 남는다
+const SHOULDER := 2.0  # 낮은 쪽 끝에서 자락이 상판의 곁을 감싸는 길이. a_f3의 가운데 줄이 a_l1의 끝에서 1.6 m 안쪽까지 지난다
+const NECK := 0.3  # 자락의 뒤가 상판 밑으로 파고드는 거리
 
 
 ## 맵 원점에 놓인 빈 조각에 물체 "solid"를 붙인다. at이 여럿이어도 물체는 하나다.
@@ -100,22 +104,60 @@ static func _cave(size: Vector3, rng: RandomNumberGenerator) -> PackedVector3Arr
 	return faces
 
 
-# from과 to를 잇는 돌다리. 윗면은 두 점을 그대로 지난다. 양 끝은 TOE만큼 더 나가며 지면 밑으로 숨어,
-# 바닥이 데이터보다 조금 높거나 낮아도 발에 걸리는 턱이 없다.
+# from과 to를 잇는 돌다리. 상판의 윗면은 두 점을 그대로 지나고, 양 끝은 바위 자락이 땅까지 이어 준다.
 static func _bridge(from: Vector3, to: Vector3, width: float) -> PackedVector3Array:
 	var span := Vector2(to.x - from.x, to.z - from.z).length()
 	var ahead := Vector3(to.x - from.x, 0.0, to.z - from.z) / span
-	var right := ahead.cross(Vector3.UP) * width * 0.5
+	var right := ahead.cross(Vector3.UP)
+	var half := width * 0.5
 	var slope := (to.y - from.y) / span
-	var start := from - ahead * TOE + Vector3.DOWN * (0.25 + TOE * maxf(slope, 0.0))
-	var end := to + ahead * TOE + Vector3.DOWN * (0.25 + TOE * maxf(-slope, 0.0))
 	var points := PackedVector3Array()
-	for spot: Vector3 in [start, from, to, end]:
-		points.append(spot + right)
-		points.append(spot - right)
-		points.append(spot - right * 0.7 + Vector3.DOWN * DECK)
-		points.append(spot + right * 0.7 + Vector3.DOWN * DECK)
-	return _loft(points, 4)
+	for spot: Vector3 in [from, to]:
+		points.append(spot + right * half)
+		points.append(spot - right * half)
+		points.append(spot - right * half * 0.7 + Vector3.DOWN * DECK)
+		points.append(spot + right * half * 0.7 + Vector3.DOWN * DECK)
+	var faces := _loft(points, 4)
+	faces.append_array(Transform3D(Basis(-ahead, Vector3.UP, -right), from) * _toe(half, slope, span))
+	faces.append_array(Transform3D(Basis(ahead, Vector3.UP, right), to) * _toe(half, -slope, span))
+	return faces
+
+
+# 다리 끝의 자락. 끝점이 원점이고 x는 다리 바깥, z는 옆이다. climb은 상판이 안쪽으로 1 m 가는 동안 오르는 높이다.
+# 바닥이 끝점보다 낮으면 드러난 비탈을 걸어 오르고, 높이가 같으면 모두 묻힌다. 끝점보다 높은 바닥은 이어 주지 못한다.
+# 높은 쪽 끝은 벼랑 가장자리라 바깥 45도까지만 펼쳐 허공에 걸리지 않는다. 낮은 쪽 끝은 아래 바닥에 내려앉아 옆에서도
+# 다가오므로 상판의 곁까지 감싼다. 감싸는 길이는 다리가 내려온 높이를 넘지 않는다. 평평한 다리는 낮은 쪽도 벼랑 가장자리다.
+static func _toe(half: float, climb: float, span: float) -> PackedVector3Array:
+	var run := TOE / TOE_GRADE
+	var crest := Vector3(0.0, 0.0, half)
+	var foot := Vector3(run, -TOE, half)
+	var top := crest
+	var wide := Vector3(run * 0.5, -TOE, half + run * 0.5)
+	var flank := PackedVector3Array([crest, foot, wide])
+	var keel := PackedVector3Array([crest, foot])
+	if climb > 0.0:
+		var back := minf(SHOULDER, climb * span)
+		var fall := minf(TOE_GRADE, sqrt(TOE_STEEP * TOE_STEEP - climb * climb))
+		var beside := Vector3(0.0, -TOE, half + TOE / fall)
+		top = Vector3(-back, climb * back, half)
+		wide = Vector3(-back, -TOE, half + (TOE + climb * back) / fall)
+		flank = PackedVector3Array([crest, foot, beside, top, crest, beside, top, beside, wide])
+		keel.append(beside)
+	var neck := Vector3(top.x - NECK, climb * (NECK - top.x) - DECK, half * 0.7)
+	flank.append_array(PackedVector3Array([top, wide, neck]))
+	keel.append_array(PackedVector3Array([wide, neck]))
+	var flip := Vector3(1.0, 1.0, -1.0)
+	var faces := PackedVector3Array()
+	for i in range(0, flank.size(), 3):  # 양 옆
+		var a := flank[i]
+		var b := flank[i + 1]
+		var c := flank[i + 2]
+		faces.append_array(PackedVector3Array([a, b, c, a * flip, c * flip, b * flip]))
+	for i in keel.size() - 1:  # 앞 비탈에서 묻히는 밑면을 지나 상판 밑까지
+		var a := keel[i]
+		var b := keel[i + 1]
+		faces.append_array(PackedVector3Array([a * flip, b * flip, b, a * flip, b, a]))
+	return faces
 
 
 # 둘레가 고르지 않은 덩어리. profile의 x는 높이, y는 반지름이며 size에 대한 비율이다.
