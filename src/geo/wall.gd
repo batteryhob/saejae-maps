@@ -11,13 +11,14 @@ extends RefCounted
 ## 모양을 가르는 모서리는 그물의 변이다. 등줄기의 마루와 비탈의 끝선, 층과 절리가 줄을 지나는 자리마다 이름 붙인 점을 두고,
 ## 이웃한 줄의 같은 선끼리 잇는다. 그래서 비스듬한 선이 세로 조각으로 부서지지 않고, 그 사이는 넓은 면으로 남는다.
 ##
-## depth = 절리와 층으로 어긋난 면 + 등줄기(능각, 돌출부의 뿌리, 버팀벽) + 잔등 - 골 + 완만한 물결. 돌출부와 젖은 면은 데이터의 자리를
-## 지키고 나머지는 그 사이의 빈 벽을 채운다. ways는 검사용이므로 읽지 않는다. 보이기 위한 면은 따로 만들지 않는다.
+## depth = 절리와 층으로 어긋난 면 + 등줄기(능각, 돌출부의 뿌리, 버팀벽, 꼭대기의 머리) + 잔등 - 골 + 완만한 물결. 꼭대기에서는
+## 둥글게 물러난다. 돌출부와 젖은 면은 데이터의 자리를 지키고 나머지는 그 사이의 빈 벽을 채운다. ways는 검사용이므로 읽지 않는다.
+## 보이기 위한 면은 따로 만들지 않는다.
 
 const RETURN := 9.0  # 양 끝을 바위 쪽으로 꺾는 길이
-# 선 뒤로 꼭대기 덮개의 줄을 두는 거리. 옆면도 같은 자리에서 나눈다. 앞의 셋은 0.1 m 눈금에서 비켜 둔다.
-# 눈금마다 쏘는 검사 광선이 두 면이 맞닿은 모서리를 따라가면 어느 면에도 맞지 않은 것으로 나온다.
-const CAP: Array[float] = [2.65, 5.35, 7.25, 8.0, RETURN]
+# 선 뒤로 꼭대기 덮개의 줄을 두는 거리. 옆면도 같은 자리에서 나눈다. 벼랑 끝의 비탈은 첫 줄에서 꼭대기 고도에 닿는다.
+# 앞의 셋은 0.1 m 눈금에서 비켜 둔다. 눈금마다 쏘는 검사 광선이 두 면이 맞닿은 모서리를 따라가면 어느 면에도 맞지 않은 것으로 나온다.
+const CAP: Array[float] = [2.15, 5.35, 7.25, 8.0, RETURN]
 const CAP_LIFT := 0.03  # 덮개를 같은 고도의 지면보다 띄우는 높이. 겹친 두 면이 번갈아 보이지 않는다
 const CAP_DROP := 0.4  # 덮개의 마지막 줄을 지면 아래로 내리는 깊이
 const HEM := Vector2(1.0, 0.8)  # 덮개 끝에서 지면 속으로 더 묻는 (거리, 깊이). 지면이 꼭대기보다 낮아도 턱 대신 비탈이 남는다
@@ -31,8 +32,12 @@ const LEAN_BACK := 0.6  # 1 m 오르는 동안 물러나는 거리의 한계. �
 const DEEPEST := -1.9  # 선 안쪽으로 들어가는 한계. 발치의 땅은 선 뒤 2.9 m까지 평평하고, 단면을 재는 검사는 2 m까지 본다
 const FURTHEST := 5.4  # 등줄기가 나오는 한계
 const BRINK := 3.0  # 꼭대기에서 선 밖으로 나오는 한계. 벼랑 끝이 위에서 볼 때 곧은 선으로 남지 않는다
-const WORN := Vector2(0.15, 0.7)  # 벼랑 끝이 꼭대기 고도보다 낮은 높이의 최소와 최대. 턱에 선 가슴 높이에서 안쪽이 트여 있다
-const WEAR := 1.07  # 벼랑 끝을 둥글린 비탈이 선 뒤로 들어가는 한계. CAP처럼 0.1 m 눈금에서 비켜 둔다
+const BOSS := 2.0  # 등이 없는 마른 꼭대기에 내미는 머리의 한계
+const SLIP := Vector2(0.3, 2.2)  # 벼랑 끝이 그 아래의 벽면보다 물러나는 거리의 최소와 최대. 자리마다 달라 머리의 둥근 정도가 갈린다
+const ROLL := 8.0  # 벼랑 끝에서 이만큼 내려가면 도로 나오는 기울기가 0.45에서 절반쯤으로 준다. 낮은 벽에서는 함께 줄인다
+const WORN := Vector2(0.4, 1.0)  # 벼랑 끝이 꼭대기 고도보다 낮은 높이의 최소와 최대. 턱에 선 가슴(1.25 m)에서 안쪽이 트여 있다
+const SLOPE := 0.6  # 벼랑 끝에서 안쪽으로 1 m 가는 동안 오르는 높이의 한계. 31°
+const STEEP := 0.7  # 벼랑 끝이 옆으로도 기운 자리에서 두 기울기를 합친 한계. 35°라 발이 서는 40°까지 여유가 남는다
 const WING := 6.5  # 벽 끝이 선의 연장 쪽으로 벌어지는 한계
 const HEADROOM := 3.2  # 돌출부 윗면에서 벽을 고르게 비우는 높이
 const GLANCE := 24.0  # 쉬는 턱에서 위쪽 돌출부까지 시선을 비우는 거리. 계약서가 정한 쉬는 간격 22 m보다 조금 길다
@@ -52,6 +57,7 @@ const BROW := 2  # 곧은 이마의 아래
 const RING := 3  # RINGS의 차례로 셋
 const SIDE := 6  # 뿌리의 왼쪽과 오른쪽 옆선
 const HEAD := 8  # 머리 위를 비운 끝
+const DOME := 480  # 벼랑 끝의 둥근 머리를 두르는 두 선과 그 아래의 목
 const VIEW := 500
 const NODE := 1000
 const SEAM := 400
@@ -148,14 +154,15 @@ class Perch:
 	var reach: float  # 벽면에서 잰 반폭. half에서 벽까지 얇아지는 옆자락을 더했다
 	var wide: float  # 뿌리 끝까지 셈한 반폭
 	var pitch: float  # 윗면이 벽 쪽으로 1 m 가는 동안 오르는 높이. 17~21°
-	var crown: float  # 윗면이 가운데 줄에서 양옆으로 1 m 가는 동안 내려가는 높이. 넓은 부채일수록 완만하다
+	var crown: float  # 윗면이 가운데 줄에서 양옆으로 1 m 가는 동안 내려가는 높이. 턱의 양 끝이 코끝보다 처져 앞에서 봐도 고깔이다
 	var tilt: float  # 윗면이 옆으로 기운 정도
-	var brow: float  # 턱 바로 아래 곧은 이마의 높이
+	var brow: float  # 코끝 바로 아래 곧은 이마의 높이. 턱이 처지는 옆으로 가며 얇아진다
 	var blunt: Vector2  # 위에서 본 윤곽의 왼쪽과 오른쪽. 작을수록 뾰족하다
 	var taper: float  # 뿌리가 얇아지는 곡선. 1보다 크면 아래로 갈수록 천천히 스민다
 	var flare: float  # 뿌리 끝에서 늘어난 너비의 비율
 	var skew: float  # 뿌리가 한쪽으로 쏠린 거리
 	var pleat: float  # 뿌리에서 턱까지 뻗는 주름의 깊이
+	var lobes := PackedFloat64Array()  # 주름 골마다 pleat에 곱하는 배율. 오른쪽 넷, 왼쪽 넷. 가운데에서 바깥으로
 	var fold: float  # 주름 사이의 거리
 	var sides: int  # 가운데에서 한쪽 끝까지 주름의 수
 	var seat := 0.0  # 돌출부가 자란 벽면의 depth
@@ -169,7 +176,7 @@ class Perch:
 		root = row["root"]
 		reach = half + minf(half / 3.0, out * 0.5)
 		pitch = tan(deg_to_rad(17.0 + hash(id) % 41 * 0.1))
-		crown = clampf(0.9 * out * pitch / reach, 0.08, 0.28)
+		crown = clampf((out * pitch + clampf(0.22 * half, 0.35, 0.9)) / reach, 0.12, 0.42)
 		brow = clampf(root * 0.12, 0.5, 1.0)
 		sides = clampi(roundi(reach / 1.5), 2, 5)
 		fold = reach / sides
@@ -186,13 +193,16 @@ class Perch:
 		# 한쪽으로 쏠려도 양쪽 옆선이 모두 아래로 벌어진다
 		skew = rng.randf_range(-1.0, 1.0) * minf(0.07 * (root - brow) * reach / (out * maxf(blunt.x, blunt.y)), 0.6 * flare * reach)
 		wide = reach * (1.0 + flare) + absf(skew)
+		for _n in 8:  # 같은 깊이의 골이 톱니처럼 되풀이되지 않는다. 더 파기만 하므로 다른 돌출부를 새로 가리지 않는다
+			lobes.append(rng.randf_range(1.0, 1.7))
 
 	# 윗면 바깥 끝이 seat에서 나온 거리. across는 윤곽을, x는 주름을 정하는 자리다. 둘 다 가운데에서 옆으로 잰다.
 	func jut(across: float, x: float) -> float:
 		if absf(across) >= reach:
 			return 0.0
 		var curve := blunt.x if across < 0.0 else blunt.y
-		return out * (1.0 - pow(absf(across) / reach, curve)) * (1.0 - pleat * (0.5 - 0.5 * cos(PI * x / fold)))
+		var lobe := lobes[mini(floori(absf(x) / (2.0 * fold)), 3) + (4 if x < 0.0 else 0)]  # 마루에서 바뀌므로 면이 끊기지 않는다
+		return out * (1.0 - pow(absf(across) / reach, curve)) * (1.0 - pleat * lobe * (0.5 - 0.5 * cos(PI * x / fold)))
 
 	# 윗면은 벽에 꼭지를 대고 누운 낮은 고깔이다. 벽 쪽으로 오르고 가운데 줄에서 양옆으로 내려간다. depth만큼 나온 자리의 고도.
 	func top(x: float, depth: float) -> float:
@@ -258,9 +268,14 @@ class Line:
 	var n: int  # _us의 순번
 	var u: float
 	var foot: float
-	var rim: float
+	var top: float  # 데이터의 꼭대기 고도
+	var rim: float  # 벼랑 끝의 고도. _lay_crest()가 낮추기 전에는 top과 같다
 	var lie: float  # 꼭대기 선이 기운 곳에서 꼭대기까지의 높이를 선까지의 거리로 줄이는 비율
 	var brink: float  # 꼭대기에서 선 밖으로 나올 수 있는 거리
+	var boss := 0.0  # 꼭대기의 머리가 벽면에서 나온 거리
+	var neck := 0.0  # 꼭대기에서 머리가 벽으로 도로 들어가기 시작하는 자리까지의 높이
+	var lip := 0.0  # 둥글게 물러난 벼랑 끝의 깊이
+	var dome := 0.0  # 벼랑 끝에서 물러나기 시작하는 자리까지의 높이. 옆면은 0이다
 	var bands: Array[Band] = []  # _cracks와 같은 순서
 	var tracks: Array[Track] = []
 	var perches := PackedInt32Array()  # 윗면이나 뿌리가 걸치는 돌출부. _perches의 순번이다
@@ -325,6 +340,7 @@ var _toe := 0.0  # 발치에서 선 밖으로 나오는 한계. apron을 좁히�
 var _us: Array[float] = []  # 세로줄의 u. 왼쪽에서 오른쪽으로
 var _first := 0  # 본벽의 첫 줄과 끝 줄. 그 바깥은 옆면이다
 var _last := 0
+var _lines: Array[Line] = []  # _us와 같은 순서. 짓는 동안에만 둔다
 
 var _ribs: Array[Spur] = []  # 데이터의 rib과 groove
 var _perches: Array[Perch] = []
@@ -372,9 +388,13 @@ func setup(row: Dictionary) -> void:
 	_lay_cracks()
 	_lay_views()
 	_lay_spurs()
-	for perch in _perches:
+	for n in _us.size():
+		_lines.append(_line(n))
+	for perch in _perches:  # 꼭대기를 빚기 전에 앉힌다. 설 자리는 머리의 모양에 끌려가지 않는다
 		_settle(perch)
+	_lay_crest()
 	_lay_face()
+	_lines.clear()
 
 
 ## 맵 원점에 놓인 빈 조각에 잡히는 벽과 젖은 벽을 붙인다.
@@ -537,7 +557,8 @@ func _gentle(u: float) -> float:
 	return clampf(1.0 - 1.3 * steep, 0.25, 1.0)
 
 
-# 벼랑 끝이 꼭대기 고도에서 닳아 내려간 높이. 내리기만 하므로 벽머리 위로 지나는 시선을 새로 막지 않는다.
+# 벼랑 끝이 꼭대기 고도에서 닳아 내려간 높이의 바탕. _lay_crest()가 자리에 따라 더 낮춘다. 내리기만 하므로 벽머리 위로 지나는
+# 시선을 새로 막지 않는다.
 func _worn(u: float) -> float:
 	return _gentle(u) * lerpf(WORN.x, WORN.y, 0.5 + 0.5 * _drift(u / 6.0, 0.0, 15))
 
@@ -979,7 +1000,8 @@ func _line(n: int) -> Line:
 	line.n = n
 	line.u = u
 	line.foot = _level(_foot, u)
-	line.rim = _level(_rim, u) - _worn(u)
+	line.top = _level(_rim, u)
+	line.rim = line.top
 	var grade := _grade(_segment(u))
 	line.lie = 1.0 / sqrt(1.0 + grade * grade)
 	# 꼭대기 중앙은 anchor()가 벽의 표식으로 준다. 아래에서 그 자리가 보이도록 가운데의 벼랑 끝은 선에 붙여 둔다.
@@ -1089,6 +1111,8 @@ func _raw(line: Line, y: float) -> float:
 			fin = maxf(fin, rise)
 		else:
 			ridge = maxf(ridge, rise)
+	# 꼭대기의 머리는 목에서부터 13°로 벽에 도로 스민다. 등이 더 나온 자리에서는 등에 묻힌다.
+	ridge = maxf(ridge, clampf(line.boss + 0.24 * (line.neck - (line.top - y)), 0.0, line.boss))
 	# 발치에서는 잔등을 눕힌다. 길에서 벽으로 곧장 밀고 들어온 몸이 옆으로 선 면을 만나지 않는다.
 	fin *= clampf((y - line.foot) / 3.0, 0.25, 1.0)
 	var depth := _strata(line, y) + maxf(ridge + 0.4 * fin, fin) - gully
@@ -1121,10 +1145,15 @@ static func _rows(poly: PackedVector2Array, box: Rect2) -> PackedVector2Array:
 	return rows
 
 
+# 젖은 면 i가 고도 y의 띠에서 차지한 (왼쪽 끝, 오른쪽 끝)
+func _pool_row(i: int, y: float) -> Vector2:
+	var rows := _pool_rows[i]
+	return rows[clampi(floori((y - _pool_boxes[i].position.y) / ROW), 0, rows.size() - 1)]
+
+
 # 젖은 면 i가 고도 y에서 차지한 자리까지 옆으로 떨어진 거리. 안이면 음수다.
 func _from_pool(i: int, u: float, y: float) -> float:
-	var rows := _pool_rows[i]
-	var row := rows[clampi(floori((y - _pool_boxes[i].position.y) / ROW), 0, rows.size() - 1)]
+	var row := _pool_row(i, y)
 	return maxf(row.x - u, u - row.y)
 
 
@@ -1156,6 +1185,22 @@ func _wing(line: Line, y: float, back: float) -> float:
 	return clampf(out, 0.0, minf(_toe + LEAN_OUT * maxf(up - 6.5, 0.0), head * bow + LEAN_BACK * down))
 
 
+# 데이터의 능각이 이 줄의 고도 y에서 나온 거리. 없으면 0이다.
+static func _given(line: Line, y: float) -> float:
+	var given := 0.0
+	for track in line.tracks:
+		if track.spur.given:
+			given = maxf(given, track.rise(y))
+	return given
+
+
+# 벼랑 끝에서 head만큼 내려간 자리에서 벽이 나올 수 있는 깊이. 끝에서는 66°로 눕고 아래로 갈수록 선다. 그래서 등의 머리가
+# 탁자 모서리로 잘리지 않고 둥글게 물러난다.
+func _roll(line: Line, head: float, given: float) -> float:
+	var most := line.lip + head * (0.1 + 0.35 / (1.0 + head / (ROLL * _scale)))
+	return maxf(most, given) if given > 0.0 else most
+
+
 # 돌출부의 턱과 뿌리를 뺀 벽면의 깊이. 뒤에 적은 한계가 앞의 모양을 이긴다.
 func _depth(line: Line, y: float) -> float:
 	var edge := minf(line.u, _reach[-2] - line.u)
@@ -1164,10 +1209,7 @@ func _depth(line: Line, y: float) -> float:
 	if edge < 0.0:
 		return _wing(line, y, -edge)
 	var depth := _raw(line, y)
-	var given := 0.0  # 데이터의 능각이 나온 거리. 아래의 두 한계도 이것은 깎지 않는다
-	for track in line.tracks:
-		if track.spur.given:
-			given = maxf(given, track.rise(y))
+	var given := _given(line, y)  # 시선과 돌출부 둘레와 둥근 머리의 한계도 데이터의 능각은 깎지 않는다
 	for view in line.views:
 		depth = minf(depth, maxf(view.clear(line.u, y), given))
 	# 돌출부의 윗면과 머리 위는 벽이 고르다. 몸이 들어가고 바로 아래에서 올려다봐도 턱이 가려지지 않는다.
@@ -1179,10 +1221,12 @@ func _depth(line: Line, y: float) -> float:
 		var past := maxf(down - perch.root, 0.0)  # 뿌리 끝에서 더 내려간 거리
 		depth = clampf(depth, perch.seat - 0.2 - 0.9 * aside - 0.5 * up - 0.03 * down - LEAN_OUT * past,
 				maxf(perch.seat + 0.08 + 1.1 * aside + LEAN_OUT * up + 0.12 * down + 0.4 * past, given))
-	# 발치 6.5 m는 apron을 침범하지 않고, 꼭대기는 덮개가 0.8 m 뒤부터 온전하도록 깊이 파지 않는다. 양 끝은 선으로 돌아온다.
+	# 발치 6.5 m는 apron을 침범하지 않고, 꼭대기는 둥글게 물러나되 덮개가 0.8 m 뒤부터 온전하도록 깊이 파지 않는다. 물길 위로
+	# 벼랑 끝이 처마처럼 덮이지 않게 바로 아래도 얕게 둔다. 양 끝은 선으로 돌아온다.
 	var head := maxf(line.rim - y, 0.0) * line.lie
 	depth = minf(depth, _toe + LEAN_OUT * maxf(climbed - 6.5, 0.0))
-	depth = clampf(depth, -0.45 - 0.25 * head, line.brink + 0.45 * head)
+	depth = minf(depth, _roll(line, head, given))
+	depth = clampf(depth, -0.45 - 0.1 * head, line.brink + 0.45 * head)
 	depth = clampf(depth, -0.1 - 0.55 * edge, 0.5 * _scale + 0.9 * edge)
 	return clampf(depth, DEEPEST, FURTHEST)
 
@@ -1196,7 +1240,7 @@ func _settle(perch: Perch) -> void:
 		for up: float in [0.5, 1.4, 2.3, 3.0]:
 			for aside: float in [-BODY, 0.0, BODY]:
 				wall = maxf(wall, rib.rise(perch.u + aside, perch.y + up))
-	perch.seat = clampf(_raw(_line(_near(perch.u)), perch.y + 1.0), -0.25, held)
+	perch.seat = clampf(_raw(_lines[_near(perch.u)], perch.y + 1.0), -0.25, held)
 	# 뒤로는 캡슐이 벽에 닿지 않고 앞으로는 윗면이 남는 자리. 능각이 아닌 벽은 _depth()가 seat + 0.08 안에 묶는다.
 	# 0.04 m는 둥근 캡슐 바닥이 비탈에 파묻히지 않을 높이다.
 	var nose := perch.seat + perch.out
@@ -1221,7 +1265,7 @@ func _lay_face() -> void:
 
 # 세로줄 하나의 꼭짓점을 아래에서 위로 놓는다. 깊이는 줄의 제자리에서 재고 점만 옆으로 흔들므로 모서리가 줄을 벗어나지 않는다.
 func _rail(n: int) -> Rail:
-	var line := _line(n)
+	var line := _lines[n]
 	if n == 0 or n == _us.size() - 1:
 		line.rim -= CAP_DROP
 	var marks := _marks(line)
@@ -1256,7 +1300,7 @@ func _rail(n: int) -> Rail:
 	return rail
 
 
-# 줄에 점을 놓는다. 돌출부, 큰 줄기, 시선, 절리와 층, 잔등의 순서이고 남은 사이가 SPOT_GAP보다 길면 나눈다.
+# 줄에 점을 놓는다. 돌출부, 큰 줄기, 시선, 절리와 층, 잔등, 꼭대기의 머리 순서이고 남은 사이가 SPOT_GAP보다 길면 나눈다.
 func _marks(line: Line) -> Marks:
 	var marks := Marks.new(line.foot - FOOTING, line.rim)
 	for i in line.perches:
@@ -1284,6 +1328,11 @@ func _marks(line: Line) -> Marks:
 	for track in line.tracks:
 		if track.spur.fine:
 			_mark_track(marks, line, track)
+	if line.dome > 0.0:  # 둥근 머리를 두르는 두 선과 그 아래의 목
+		marks.put(DOME, line.rim - 0.28 * line.dome, 0.6)
+		marks.put(DOME + 1, line.rim - 0.65 * line.dome, 0.6)
+		if line.boss > 0.5:
+			marks.put(DOME + 2, line.top - line.neck, 0.6)
 
 	# 아래에서 위로 늘어놓으며 사이를 채운다
 	var order: Array[Vector2] = []
@@ -1326,7 +1375,7 @@ func _mark_perch(marks: Marks, line: Line, i: int) -> void:
 			high = perch.top(x, perch.seat)
 			marks.put(name + BACK, high, 0.0)
 		if jut > 0.3:
-			marks.put(name + BROW, lip - perch.brow, 0.0)
+			marks.put(name + BROW, minf(lip - 0.3, perch.y - perch.brow), 0.0)
 		high += 0.8
 		if absf(_us[line.n + way] - perch.u) > perch.reach + 0.02 and marks.names.has(name + LIP):
 			marks.names[side] = marks.names[name + LIP]  # 옆선은 턱의 끝에서 시작한다
@@ -1432,14 +1481,74 @@ static func _stitch(l: Rail, r: Rail, folds: Array) -> PackedInt32Array:
 	return faces
 
 
-# 같은 이름을 잇는 차례. 돌출부와 덮개의 꺾임점이 0, 절리가 2, 층이 3, 줄기의 마디가 4다. 1과 5는 _lay_folds()가 쓴다.
+# 같은 이름을 잇는 차례. 돌출부와 시선과 덮개의 꺾임점이 0, 절리가 2, 층이 3, 줄기의 마디가 4, 꼭대기의 머리가 5다.
+# 1과 5는 _lay_folds()도 쓴다. 머리를 두르는 선은 다른 모서리를 넘지 않는 자리에만 남는다.
 static func _rank(name: int) -> int:
 	if name < 0:
 		return 2 if name > -SEAM else 3
-	return 4 if name >= NODE else 0
+	if name >= NODE:
+		return 4
+	return 5 if name >= DOME and name < VIEW else 0
 
 
 # 꼭대기 -------------------------------------------------------------------
+
+# 벼랑 끝의 높이와 깊이를 줄마다 정한다. 벼랑 끝은 아래의 벽면보다 물러나고 그 사이를 _roll()이 둥글린다. 등이 내민 코와 물길이
+# 넘는 안부와 벽의 양 끝은 낮고 그 사이의 마른 머리는 높아, 윗모서리가 한 높이의 곧은 선으로 남지 않는다.
+func _lay_crest() -> void:
+	var length := _reach[-2]
+	var tips: Array[Vector3] = []  # 본벽의 줄마다 벼랑 끝이 놓일 (u, y, depth)
+	for line in _lines:
+		var u := line.u
+		var edge := minf(u, length - u)
+		if edge < 0.0:  # 옆면의 윗모서리는 앞 모서리에서 가장 낮고 뒤로 가며 제 고도를 되찾는다
+			line.rim -= maxf(0.7 * _worn(u), _gentle(u) * (1.0 + edge / 7.0))
+			continue
+		var wet := 0.0  # 물길이 꼭대기를 넘는 자리. 물길의 가장자리에서 0, 좁은 목의 가운데나 4 m 안에서 1이다
+		for i in line.pools:
+			if _pool_boxes[i].end.y > line.top - 0.5:
+				var row := _pool_row(i, line.top - 0.5)
+				wet = maxf(wet, smoothstep(0.0, clampf(0.5 * (row.y - row.x), 1.0, 4.0), minf(u - row.x, row.y - u)))
+		# 벽의 표식이 놓이는 가운데와 물길에는 머리를 내밀지 않는다. 비스듬히 다가오는 길에서도 표식이 보인다.
+		line.boss = (BOSS * _scale * smoothstep(-0.6, 0.8, _drift(u / 8.0, 0.0, 18)) * (1.0 - wet)
+				* smoothstep(8.0, 16.0, absf(u - length * 0.5)) * smoothstep(1.0, 6.0, edge))
+		line.neck = _scale * lerpf(3.5, 8.0, 0.5 + 0.5 * _drift(u / 12.0, 0.0, 19))
+		var y := line.top - 1.5
+		var out := _raw(line, y)
+		var slip := maxf(_scale, 0.4) * lerpf(SLIP.x, SLIP.y, 0.5 + 0.5 * _drift(u / 9.0, 0.0, 16)) + 0.3 * maxf(out, 0.0)
+		var least := lerpf(-0.45, -0.1, 0.5 + 0.5 * _drift(u / 4.0, 0.0, 17))
+		line.lip = minf(maxf(out - slip, least), line.brink)
+		var gap := maxf(out - line.lip, 0.0)
+		line.dome = clampf(2.2 * gap + 0.65 * gap * gap, 2.4, 12.0)  # _roll()이 gap만큼 도로 나오는 높이에 가깝다
+		out = clampf(minf(out, _roll(line, 0.0, _given(line, y))), -0.45, line.brink)
+		var low := maxf(wet, maxf(smoothstep(0.5, 2.0, out), 1.0 - smoothstep(1.0, 5.0, edge)))
+		var sunk := maxf(_worn(u), _gentle(u) * lerpf(WORN.x, WORN.y, low))
+		tips.append(Vector3(u, line.top - sunk, out))
+	# 안쪽 비탈이 걸을 수 있는 기울기에 남지 않는 자리는 덜 낮춘다. 한 줄을 올리면 옆줄의 기울기도 바뀌므로 두 번 훑는다.
+	for _pass in 2:
+		for i in tips.size():
+			var tip := tips[i]
+			var most := 0.9 * _slope(tips, i) * (tip.z + CAP[0]) + 0.12 * _worn(tip.x) - CAP_LIFT
+			tips[i] = Vector3(tip.x, maxf(tip.y, _lines[_first + i].top - maxf(most, 0.1)), tip.z)
+	for i in tips.size():
+		_lines[_first + i].rim = tips[i].y
+
+
+# 벼랑 끝 i에서 안쪽으로 1 m 가는 동안 오를 수 있는 높이. 벼랑 끝이 옆으로 기울거나 비스듬히 물러난 만큼 줄여, 합친 기울기가
+# STEEP 안에 남는다. tips는 옆으로 늘어선 (u, y, depth)다.
+static func _slope(tips: Array[Vector3], i: int) -> float:
+	var slope := SLOPE
+	for j: int in [maxi(i - 1, 0), mini(i + 1, tips.size() - 1)]:
+		if j == i:
+			continue
+		var way := tips[j] - tips[i]
+		var rise := way.y / way.x
+		var skew := way.z / way.x
+		var part := 1.0 + skew * skew
+		var both := rise * skew
+		slope = minf(slope, (sqrt(both * both + part * maxf(STEEP * STEEP - rise * rise, 0.0)) - both) / part)
+	return slope
+
 
 # 암벽의 윗줄을 뒤로 이어 꼭대기를 덮는다. 벼랑 끝을 둥글리는 두 줄 뒤로 선과 나란한 줄이 이어진다.
 # 양 끝은 옆면의 윗점을 그대로 쓰므로 모서리가 벌어지지 않는다. 걷는 면이라 젖은 면으로 자르지 않고 바로 grip에 넣는다.
@@ -1467,29 +1576,32 @@ func _lay_cap(rails: Array[Rail]) -> void:
 			_tri.append_array(faces)
 
 
-# 벼랑 끝을 둥글리는 두 줄. 앞줄까지는 27°, 뒷줄까지는 14°로 올라 수직으로 잘린 턱 대신 닳은 어깨가 남는다. 그대로 걸어 넘고,
-# 끝에는 벽을 보고 돌아 내려설 모서리가 있다. 골에서는 선 바로 뒤에서 그치고, 벽 양 끝의 모서리에서는 윗줄에 모인다.
+# 벼랑 끝에서 덮개의 첫 줄까지 오르는 비탈을 나누는 두 줄. 비탈은 끝에서 가장 가파르고 안으로 갈수록 눕는 볼록한 곡선이라
+# 탁자의 모서리 대신 닳은 머리가 남는다. 그대로 걸어 넘고, 끝에는 벽을 보고 돌아 내려설 모서리가 있다. 벽 양 끝에서는 벼랑 끝에 모인다.
 func _wear(edge: Rail) -> Array[Rail]:
+	var tips: Array[Vector3] = []
+	for v in edge.at:
+		tips.append(_spot[v])
 	var outer := Rail.new()
 	var inner := Rail.new()
-	for i in edge.at.size():
+	for i in tips.size():
+		var tip := tips[i]
 		var a := edge.at[i]
 		var b := a
-		var spot := _spot[a]
-		var slant := 0.0  # 벼랑 끝이 선에서 비스듬한 정도. 그만큼 비탈을 길게 뉘어야 실제 기울기가 같다
-		for j: int in [maxi(i - 1, 0), mini(i + 1, edge.at.size() - 1)]:
-			if j != i:
-				var other := _spot[edge.at[j]]
-				slant = maxf(slant, absf((other.z - spot.z) / (other.x - spot.x)))
-		var grade := lerpf(0.2, 0.5, _gentle(spot.x)) / sqrt(1.0 + slant * slant)
-		var wide := minf(0.65 * _worn(spot.x) / (0.725 * grade), spot.z + WEAR)
-		wide = minf(wide, 0.6 * minf(spot.x, _reach[-2] - spot.x))
-		if wide > 0.3:
+		var most := 0.6 * minf(tip.x, _reach[-2] - tip.x)
+		if most > 0.3:
+			var run := tip.z + CAP[0]
+			var rise := maxf(_level(_rim, tip.x) - 0.12 * _worn(tip.x) + CAP_LIFT - tip.y, 0.0)  # 첫 줄은 _put_cap()이 이 고도에 놓는다
+			var curve := clampf(_slope(tips, i) * run / maxf(rise, 0.01), 1.0, 2.8)  # 1이면 곧은 비탈이다
+			var near := (0.42 + 0.1 * run) * lerpf(0.93, 1.07, _dice(i, 0, 21))
+			var far := near + minf(0.5 + 0.17 * run, 0.4 * run) * lerpf(0.93, 1.07, _dice(i, 1, 21))
+			near = minf(near, 0.45 * most)
+			far = minf(far, most)
 			# 두 줄을 옆으로 0.07 m씩 어긋나게 둔다. 선과 직각으로 늘어선 검사 광선이 모서리를 따라가지 않는다
-			a = _put(spot.x + 0.07, spot.y + 0.45 * wide * grade, spot.z - 0.45 * wide)
-			b = _put(spot.x - 0.07, spot.y + 0.725 * wide * grade, spot.z - wide)
-		outer.add(a, spot.x, _knot(spot.x))
-		inner.add(b, spot.x, _knot(spot.x))
+			a = _put(tip.x + 0.07, tip.y + rise * (1.0 - pow(1.0 - near / run, curve)), tip.z - near)
+			b = _put(tip.x - 0.07, tip.y + rise * (1.0 - pow(1.0 - far / run, curve)), tip.z - far)
+		outer.add(a, tip.x, _knot(tip.x))
+		inner.add(b, tip.x, _knot(tip.x))
 	return [outer, inner]
 
 
@@ -1564,7 +1676,7 @@ func _put_cap(rail: Rail, p: Vector2, u: float, ring: int, knot: int, swell: flo
 	var jump := ground.z - ground.y
 	var y := ground.x
 	if ring == 0:  # 지면이 아직 발치에 있는 자리라 벼랑 끝 쪽으로 조금 기울인다
-		y = (ground.y + ground.z) * 0.5 - 0.15 * _worn(u)
+		y = (ground.y + ground.z) * 0.5 - 0.12 * _worn(u)
 	elif ring < 3:
 		y = ground.z + minf(jump, 0.1) + clampf(swell * 0.53, 0.0, 0.5)
 	elif jump > 0.05:
