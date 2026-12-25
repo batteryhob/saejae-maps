@@ -1,0 +1,12 @@
+.godot/
+.import/
+export_credentials.cfg
+*.blend[0-9]*
+.env
+.env.*
+.claude/settings.local.json
+.tools/
+scratch/
+build/
+exports/
+.DS_Store
