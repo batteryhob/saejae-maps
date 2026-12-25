@@ -23,7 +23,7 @@ m 번호는 아래 사진을 가리킨다. 출처 목록은 설계 반영이나 
 ## 문헌
 
 - W1 [문경새재](https://ko.wikipedia.org/wiki/문경새재)에서 ‘마당바위’, ‘초점’, ‘주막터’가 등장하는 단락을 확인했다. 장소의 성격에 대한 단서다. 전투 공간의 크기나 경로를 확정할 수는 없다.
-- W2 [주흘산](https://ko.wikipedia.org/wiki/주흘산)에서 ‘돔’, ‘방사상’, ‘계곡 길’에 관한 설명을 확인했다. 세 구역의 공통 기준점과 능선 배치의 근거다.
+- W2 [주흘산](https://ko.wikipedia.org/wiki/주흘산)에서 ‘돔’, ‘방사상’, ‘계곡 길’에 관한 설명을 확인했다. 사진에서 확인한 산의 형태와 글에서 설명하는 물길 구조를 구분한다.
 
 ## 지형과 길의 관계
 
@@ -39,21 +39,21 @@ m 번호는 아래 사진을 가리킨다. 출처 목록은 설계 반영이나 
 
 ## 게임 구간
 
-- ZJ [CEDEC 2017 발표를 정리한 4Gamer 기사](https://www.4gamer.net/games/341/G034168/20170901120/)에서 ‘フィールド三角形の法則’과 ‘ステップバイステップ’ 단락을 확인했다. 목표를 가렸다가 움직이며 다시 드러내는 설명과 도식이 있다. 탑은 원리를 설명하는 예시다.
+- ZJ [CEDEC 2017 발표를 정리한 4Gamer 기사](https://www.4gamer.net/games/341/G034168/20170901120/)에서 ‘フィールド三角形の法則’과 ‘ステップバイステップ’ 단락을 확인했다. 목표를 가렸다가 움직이며 다시 드러내는 설명과 도식이 있다. 도식 054에서 산을 올라가는 경로와 우회로가 갈린다. 055에서는 이동하면서 사면 너머 탑 일부가 드러난다. 059에서는 휘는 길 옆 바위의 가파른 면이 다음 구간을 가린다. 탑은 원리를 설명하는 예시다.
 - ZA1 [시작의 대지](https://www.zeldaspalace.com/breathofthewild/soluce.php?p=1)의 계단 위 바위와 아래의 적은 고저차가 전투 기회로 이어지는 사례다.
 - ZA2 [절벽 등반](https://www.zeldaspalace.com/breathofthewild/soluce.php?p=2)의 ‘very high cliff’ 단락에서 버섯이 더 보이지 않을 때 방향을 바꾸는 구간을 확인했다.
 - ZA3 [마지막 사당으로 가는 길](https://www.zeldaspalace.com/breathofthewild/soluce.php?p=3)의 ‘another way’ 이후 두 접근법과 턱 위 보상을 확인했다.
 - ZA4 [쌍둥이산 방향](https://www.zeldaspalace.com/breathofthewild/soluce.php?p=4)의 ‘hidden by a hill’ 구절은 언덕이 사당의 일부를 가린다는 설명이다.
-- 후속 검수 자료인 [원신 리월 1막](https://gamewith.jp/genshin/article/show/231682)의 망서객잔 9–12단계는 위치와 시점의 관계를, 호로산 13–15단계는 하산 중 발견과 복귀를 검토할 때 비교한다. 초기 좌표를 결정한 근거에는 포함하지 않았다.
+- [원신 리월 1막](https://gamewith.jp/genshin/article/show/231682)의 망서객잔 9–12단계는 위치와 시점의 관계를, 호로산 13–15단계는 하산 중 발견과 복귀를 검토할 때 비교한다. 오장산 17–20단계에는 주변 세 곳을 조사한 뒤 중앙으로 돌아오는 과정이 있다. 어느 경우도 수치나 좌표를 제공하지 않는다.
 
-## 제작 후 전투 공간 대조
+## 전투 공간 대조
 
-아래는 초안 작성 후 검수한 제작사 배포 화면이다. 참고한 화면과 실제 설계의 관계는 새로운 구간별 기록에서 검증한다. 화면 한 장으로 전투터 치수나 공격 범위, 적 수, AI 반응을 역산할 수 없다.
+아래는 제작사가 상점에 배포한 화면이다. 참고한 화면과 실제 설계의 관계는 새로운 구간별 기록에서 검증한다. 화면 한 장으로 전투터 치수나 공격 범위, 적 수, AI 반응을 역산할 수 없다.
 
 |장면|화면에서 확인한 사실|1스테이지에서 확인할 것|
 |---|---|---|
-|[진·삼국무쌍 오리진](https://store.steampowered.com/app/2384580/) [성문 앞 전경](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2384580/ss_b360db8449d17981e316fdb7bb8f62c9f14deeaf.600x338.jpg?t=1790733210)|군세가 화면 아래를 채우고 성문 지붕은 중앙 상단에 남는다. 좌우로 대열이 갈라진다.|C4 진입 시 산군 바위문 방향이 눈높이 위에서 읽히는지, 모닥불 양옆에서 방향을 돌릴 공간이 있는지 점검한다.|
-|[검은 신화 오공](https://store.steampowered.com/app/2358720/) [계단과 물가](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_d9391ab31a4d15dddf7ba4949bfa44f5d9170580.600x338.jpg?t=1760601605)|낮은 수면에서 전투가 벌어지고 중앙 뒤로 밝은 돌계단이 오른다. 계단 양옆에는 큰 바위가 있다.|B2에서 표적을 바라봤다가 시점을 돌릴 때 K3와 K4로 가는 출구를 각각 찾을 수 있어야 한다.|
-|[검은사막](https://store.steampowered.com/app/582660/) [유적 안 공터](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582660/ss_8cd369deed11b84f64e37d08ea8e835be888d3f5.600x338.jpg?t=1797551783)|큰 대상 앞에 선 인물들이 좌우로 벌어지고, 높은 기둥이 공간 바깥을 두른다.|A5·B2·C4의 중앙과 주변 기물이 분리되는지 확인한다. 다수전의 실제 밀도와 전투 중 카메라는 본편 적 확정 후 확인한다.|
+|[진·삼국무쌍 오리진](https://store.steampowered.com/app/2384580/) [성문 앞 전경](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2384580/ss_b360db8449d17981e316fdb7bb8f62c9f14deeaf.600x338.jpg?t=1790733210)|군세가 화면 아래를 채우고 성문 지붕은 중앙 상단에 남는다. 좌우로 대열이 갈라진다.|전투터 진입 시 진행할 방향이 눈높이 위에서 읽히는지, 모닥불 양옆에서 방향을 돌릴 공간이 있는지 점검한다.|
+|[검은 신화 오공](https://store.steampowered.com/app/2358720/) [계단과 물가](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_d9391ab31a4d15dddf7ba4949bfa44f5d9170580.600x338.jpg?t=1760601605)|낮은 수면에서 전투가 벌어지고 중앙 뒤로 밝은 돌계단이 오른다. 계단 양옆에는 큰 바위가 있다.|전투터에서 전방을 보다가 시점을 돌려 진입과 퇴각 방향을 각각 식별할 수 있는지 본다.|
+|[검은사막](https://store.steampowered.com/app/582660/) [유적 안 공터](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582660/ss_8cd369deed11b84f64e37d08ea8e835be888d3f5.600x338.jpg?t=1797551783)|큰 대상 앞에 선 인물들이 좌우로 벌어지고, 높은 기둥이 공간 바깥을 두른다.|각 전투터에서 전방에 둘 대상과 주변 지형의 윤곽이 겹치는지 확인한다. 다수전의 실제 밀도와 전투 중 카메라는 본편 적 확정 후 확인한다.|
 
 자료는 링크만 제공한다. 외부 게임의 이미지, 모델, 음악과 원본 지형은 프로젝트에 포함하지 않았다.
