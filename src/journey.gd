@@ -15,10 +15,12 @@ const VERSION := 1
 const SAVE_PATH := "user://s1.json"
 const TEMP_PATH := "user://s1.json.tmp"
 const MAP_PATH := "res://maps/%s.tscn"
+const DATA_PATH := "res://maps/%s_data.gd"  # 그 장면의 data_script. 계약서 3절의 이름 규칙이다
 const FIRST_MAP := "a"
 const MARKS: Array[String] = ["lesson", "taken", "found", "met", "opened", "hinted"]
 const VEIL_SECONDS := 0.35  # Veil이 화면을 다 가릴 때까지 기다리는 시간
 const FOG_STRIDE := 256  # 안개 칸 번호는 ix + iz * 256
+const STAGE_STONES := 4  # 기획서의 스테이지 최대치. 맵 데이터에 돌이 더 있어도 저장은 이보다 많이 받지 않는다
 
 var traveling := false  # 전환과 맵 준비 중에는 true. 플레이어는 그동안 입력을 무시한다
 
@@ -327,6 +329,8 @@ static func _unpack(text: String) -> Dictionary:
 	for key: String in ["marks", "stones", "fog"]:
 		if not (raw.get(key) is Dictionary):
 			return {}
+	if raw["stones"].size() > STAGE_STONES:
+		return {}
 	if not _is_placed(raw["map"], raw["prayer"], "prayer"):
 		return {}
 
@@ -370,9 +374,12 @@ static func _unpack_stone(raw: Variant) -> Dictionary:
 	if raw["at"] != "ground" or _map_data(raw.get("map")).is_empty() or not (pos is Array) or pos.size() != 3:
 		return {}
 	for value: Variant in pos:
-		if not (value is float or value is int) or not is_finite(value):
+		if not (value is float or value is int):
 			return {}
-	return {"at": "ground", "map": raw["map"], "pos": Vector3(pos[0], pos[1], pos[2])}
+	var spot := Vector3(pos[0], pos[1], pos[2])
+	if not spot.is_finite():  # 1e60은 JSON에서는 유한하지만 Vector3에 담기면 무한대가 된다
+		return {}
+	return {"at": "ground", "map": raw["map"], "pos": spot}
 
 
 ## 그 맵의 데이터에 그 종류로 놓인 id인가
@@ -383,17 +390,16 @@ static func _is_placed(map_id: String, id: String, kind: String) -> bool:
 	return false
 
 
-## 그 이름의 맵이 뜰 때 쓰는 DATA. 그런 맵이 없으면 비어 있다. 파일 이름으로 짐작하지 않고 장면의 data_script를 따른다.
+## 그 이름의 맵이 쓰는 DATA. 장면이나 데이터가 없으면 비어 있다.
+## 장면을 열면 map_root가 preload하는 파일까지 모두 컴파일된다. 장면은 있는지만 보고 데이터 스크립트만 읽는다.
 ## 이름이 그대로 경로에 들어가므로 "../main"처럼 maps/ 밖을 가리키는 값도 막는다.
 static func _map_data(map_id: Variant) -> Dictionary:
-	if not (map_id is String) or not map_id.is_valid_filename() or not ResourceLoader.exists(MAP_PATH % map_id):
+	if not (map_id is String) or not map_id.is_valid_filename():
 		return {}
-	var scene := load(MAP_PATH % map_id) as PackedScene
-	if scene == null or not scene.can_instantiate():
+	var path: String = DATA_PATH % map_id
+	if not ResourceLoader.exists(MAP_PATH % map_id) or not ResourceLoader.exists(path):
 		return {}
-	var root := scene.instantiate()  # 트리에 붙이지 않으므로 맵은 세워지지 않는다
-	var script := root.get("data_script") as Script
-	root.free()
+	var script := load(path) as Script
 	var data: Dictionary = script.get_script_constant_map().get("DATA", {}) if script != null else {}
 	return data if data.get("map") == map_id else {}  # map_root는 돌을 데이터의 맵 이름으로 찾는다
 

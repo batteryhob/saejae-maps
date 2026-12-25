@@ -704,11 +704,13 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 			_check_tokens(book, id + ".text", row["text"])
 
 
-## HUD는 글 속의 {kick} 같은 토큰을 버튼 이름으로 바꾼다. 없는 입력을 적으면 괄호째 화면에 남는다.
+## HUD는 글 속의 {kick} 같은 토큰을 버튼 이름으로 바꾼다. 없는 입력이나 짝이 없는 중괄호는 그대로 화면에 남는다.
 static func _check_tokens(book: Book, where: String, text: String) -> void:
-	for piece: String in text.split("{").slice(1):
-		if not piece.get_slice("}", 0) in ACTIONS:
-			book.fail(where, "'%s'는 입력 이름이 아니다" % piece.get_slice("}", 0))
+	var rest := text
+	for action: String in ACTIONS:
+		rest = rest.replace("{%s}" % action, " ")
+	if rest.contains("{") or rest.contains("}"):
+		book.fail(where, "입력 이름이 아니거나 짝이 없는 중괄호가 있다: '%s'" % rest)
 
 
 ## refs가 모두 있는 id이고 allowed에 든 종류인가.
