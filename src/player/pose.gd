@@ -1,0 +1,252 @@
+extends Node3D
+## 플레이어의 Skin. 관절만 있는 무채색 대역이며 부모의 snapshot()과 carry_point()를 읽기만 한다.
+##
+## 벽에서는 contacts의 실제 접점에 손발을 놓고 팔꿈치와 무릎을 굽힌다. 땅에서는 걸음과 바닥 기울기로 발을 놓는다.
+## 충돌, 접점, 이동은 여기서 정하지 않는다. 지우거나 아트로 바꿔도 플레이 결과가 같다.
+##
+## player.setup()이 "Skin"이라는 이름으로 붙인 뒤로는 부르지 않는다. art/<map>/player.tscn이 있으면 그 장면이 대신 붙는다.
+## 바꿔 넣는 장면도 부모의 snapshot()과 carry_point()만 읽으면 된다.
+
+const CHEST := 1.25
+const SHOULDER := Vector2(0.19, 0.17)  # 가슴에서 (옆, 위)
+const HIP := Vector2(0.1, -0.32)
+const ARM := Vector2(0.32, 0.34)  # 윗마디와 아랫마디
+const LEG := Vector2(0.46, 0.46)
+const ANKLE := 0.07
+const HAND_DEPTH := 0.04  # 접점에서 손목까지
+const FOOT_DEPTH := 0.14  # 접점에서 발목까지
+const LEAN := 0.35  # 멀리 짚은 손발을 따라 몸통이 기우는 한계
+const TOO_CLOSE := 0.75  # 카메라가 이보다 가까우면 화면을 가리지 않게 숨는다
+
+var _player: Node3D
+var _state := ""
+var _time := 0.0  # 지금 state가 된 뒤로 흐른 시간
+var _phase := 0.0  # 걸음의 위상. 1이 한 주기다
+var _frame := Basis.IDENTITY
+var _height := CHEST
+
+# 순서는 contacts와 같다. hand_l, hand_r, foot_l, foot_r
+var _free: Array[Vector3] = [Vector3(-0.25, 0.85, 0.0), Vector3(0.25, 0.85, 0.0), Vector3(-0.1, ANKLE, 0.0), Vector3(0.1, ANKLE, 0.0)]
+var _grip: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+var _weld: Array[float] = [0.0, 0.0, 0.0, 0.0]  # 0은 땅의 자세, 1은 접점
+
+var _uppers: Array[MeshInstance3D] = []
+var _lowers: Array[MeshInstance3D] = []
+var _tips: Array[MeshInstance3D] = []
+var _torso: MeshInstance3D
+var _hips: MeshInstance3D
+var _head: MeshInstance3D
+var _nose: MeshInstance3D
+var _blade: MeshInstance3D
+
+
+func _ready() -> void:
+	_player = get_parent() as Node3D
+	top_level = true
+	global_transform = Transform3D.IDENTITY
+	_torso = _part(_box(Vector3(0.34, 0.42, 0.2)), 0.55)
+	_hips = _part(_box(Vector3(0.28, 0.18, 0.2)), 0.5)
+	_head = _part(_box(Vector3(0.2, 0.24, 0.22)), 0.65)
+	_nose = _part(_box(Vector3(0.06, 0.06, 0.06)), 0.85)
+	_blade = _part(_box(Vector3(0.03, 0.03, 0.85)), 0.9)
+	for i in 4:
+		var hand := i < 2
+		var shade := 0.4 if i % 2 == 0 else 0.72  # 왼쪽은 어둡고 오른쪽은 밝다. 어느 손발이 움직이는지 읽힌다
+		var bones := ARM if hand else LEG
+		_uppers.append(_part(_rod(bones.x, 0.05 if hand else 0.075), shade))
+		_lowers.append(_part(_rod(bones.y, 0.042 if hand else 0.058), shade))
+		_tips.append(_part(_box(Vector3(0.09, 0.1, 0.06) if hand else Vector3(0.1, 0.07, 0.2)), shade))
+
+
+func _process(delta: float) -> void:
+	var now: Dictionary = _player.snapshot()
+	var state: String = now["state"]
+	if state != _state:
+		_state = state
+		_time = 0.0
+	_time += delta
+	var pos: Vector3 = now["pos"]
+	var pace: Vector3 = now["vel"]
+	var normal: Vector3 = now["normal"]
+	var on_wall: bool = now["wall"] != ""
+	var armed: bool = now["armed"]
+	var yaw: float = now["yaw"]
+	var speed := Vector2(pace.x, pace.z).length()
+	var stance := Basis(Vector3.UP, deg_to_rad(yaw))
+	var blend := 1.0 - exp(-14.0 * delta)
+
+	var goal := stance * Basis(Vector3.RIGHT, -0.5 if state == "dodge" else -0.03 * minf(speed, 6.0))
+	if on_wall:
+		var up := Vector3.UP.slide(normal).normalized()
+		goal = Basis(up.cross(normal), up, normal)
+	_frame = _frame.slerp(goal, blend).orthonormalized()
+	_height = lerpf(_height, CHEST - (0.0 if on_wall else _crouch(speed)), blend)
+	var chest := pos + Vector3.UP * _height
+
+	_phase = fposmod(_phase + delta * speed / maxf(_half_stride(speed) * 4.0, 0.2), 1.0)
+	var pose := _free_pose(speed, armed)
+	if now["carrying"]:
+		var stone: Transform3D = _player.carry_point()
+		var front := stance.inverse() * (stone.origin - pos)
+		pose[0] = front + Vector3(-0.26, 0.0, 0.0)
+		pose[1] = front + Vector3(0.26, 0.0, 0.0)
+
+	var contacts: Array = now["contacts"]
+	var tips: Array[Vector3] = []
+	var pull := Vector3.ZERO
+	for i in 4:
+		# 걸음은 발이 미끄러지지 않게 바로 따르고, state가 막 바뀌었을 때만 부드럽게 잇는다
+		var rate := 16.0 if i < 2 else lerpf(14.0, 240.0, clampf(_time / 0.25, 0.0, 1.0))
+		_free[i] = _free[i].lerp(pose[i], 1.0 - exp(-rate * delta))
+		_weld[i] = move_toward(_weld[i], 1.0 if on_wall else 0.0, delta / 0.12)
+		if on_wall:
+			var contact: Dictionary = contacts[i]
+			var at: Vector3 = contact["pos"]
+			var outward: Vector3 = contact["normal"]
+			_grip[i] = at + outward * (HAND_DEPTH if i < 2 else FOOT_DEPTH)
+		var offset := stance * _free[i]
+		if i > 1 and not on_wall and normal.y > 0.5:
+			offset.y -= (normal.x * offset.x + normal.z * offset.z) / normal.y
+		tips.append((pos + offset).lerp(_grip[i], smoothstep(0.0, 1.0, _weld[i])))
+		var to := tips[i] - _joint(i, chest)
+		pull += to.normalized() * maxf(to.length() - _length(i), 0.0)
+	chest += (pull * 0.6).limit_length(LEAN)
+
+	for i in 4:
+		_draw_limb(i, _joint(i, chest), tips[i], stance)
+	_torso.global_transform = Transform3D(_frame, chest - _frame.y * 0.02)
+	_hips.global_transform = Transform3D(_frame, chest + _frame.y * HIP.y)
+	var pitch: float = now["cam_pitch"]
+	var look := _frame * Basis(Vector3.RIGHT, deg_to_rad(clampf(pitch, -40.0, 75.0)) * (0.7 if on_wall else 0.3))
+	var face := chest + _frame.y * 0.4
+	_head.global_transform = Transform3D(look, face)
+	_nose.global_transform = Transform3D(look, face - look.z * 0.13)
+	var aim := -stance.z
+	if state == "swing":  # 휘두르는 동안 막대가 손이 도는 쪽을 가리켜야 닿는 범위가 읽힌다
+		aim = (stance * Vector3(_free[1].x, 0.0, _free[1].z)).normalized()
+	_blade.visible = armed
+	_blade.global_transform = Transform3D(Basis.looking_at(aim), tips[1] + aim * 0.45)
+	var eye := get_viewport().get_camera_3d()
+	visible = eye == null or eye.global_position.distance_to(chest) > TOO_CLOSE
+
+
+# 자세 ---------------------------------------------------------------------
+
+func _crouch(speed: float) -> float:
+	match _state:
+		"dodge":
+			return 0.4
+		"air":
+			return 0.0
+		"kick", "swing":
+			return 0.08
+	return 0.03 + 0.01 * minf(speed, 6.0)
+
+
+## 땅과 공중에서의 손발 자리. 발바닥 원점에서 몸 방향으로 잰 (오른쪽, 위, 뒤)이다.
+func _free_pose(speed: float, armed: bool) -> Array[Vector3]:
+	var left := _step(_phase, speed)
+	var right := _step(_phase + 0.5, speed)
+	var feet: Array[Vector3] = [Vector3(-0.1, ANKLE + left.y, -left.x), Vector3(0.1, ANKLE + right.y, -right.x)]
+	var hands: Array[Vector3] = [Vector3(-0.26, 0.86, -right.x * 0.7), Vector3(0.26, 0.86, -left.x * 0.7)]
+	if armed:
+		hands[1] = Vector3(0.28, 0.98, -0.32)
+	match _state:
+		"air":
+			hands = [Vector3(-0.42, 1.15, -0.15), Vector3(0.42, 1.15, -0.15)]
+			feet = [Vector3(-0.12, 0.3, -0.2), Vector3(0.12, 0.16, 0.16)]
+		"dodge":
+			hands = [Vector3(-0.35, 0.65, -0.3), Vector3(0.35, 0.65, -0.3)]
+			feet = [Vector3(-0.2, ANKLE, -0.25), Vector3(0.2, ANKLE, 0.3)]
+		"kick":
+			var out := sin(PI * clampf(_time / 0.3, 0.0, 1.0))
+			hands = [Vector3(-0.35, 1.1, -0.1), Vector3(0.35, 1.0, 0.15)]
+			feet = [Vector3(-0.1, ANKLE, 0.05), Vector3(0.1, ANKLE + 0.6 * out, -0.8 * out)]
+		"swing":
+			var turn := lerpf(1.3, -1.1, smoothstep(0.04, 0.2, _time))
+			hands = [Vector3(-0.3, 1.0, -0.1), Vector3(sin(turn) * 0.55, 1.2, -cos(turn) * 0.55)]
+			feet = [Vector3(-0.15, ANKLE, -0.2), Vector3(0.15, ANKLE, 0.2)]
+	return [hands[0], hands[1], feet[0], feet[1]]
+
+
+static func _half_stride(speed: float) -> float:
+	return minf(speed * 0.085, 0.5)
+
+
+## 한 발의 (앞, 위). 앞 절반은 들어 옮기고 뒤 절반은 땅을 디딘 채 뒤로 밀린다.
+static func _step(phase: float, speed: float) -> Vector2:
+	var half := _half_stride(speed)
+	var t := fposmod(phase, 1.0)
+	if t < 0.5:
+		return Vector2(lerpf(-half, half, smoothstep(0.0, 0.5, t)), sin(TAU * t) * half * 0.45)
+	return Vector2(lerpf(half, -half, t * 2.0 - 1.0), 0.0)
+
+
+# 뼈대 ---------------------------------------------------------------------
+
+func _joint(i: int, chest: Vector3) -> Vector3:
+	var at := SHOULDER if i < 2 else HIP
+	return chest + _frame * Vector3(at.x * _side(i), at.y, 0.0)
+
+
+static func _side(i: int) -> float:
+	return -1.0 if i % 2 == 0 else 1.0
+
+
+static func _length(i: int) -> float:
+	var bones := ARM if i < 2 else LEG
+	return bones.x + bones.y
+
+
+## 어깨와 손목, 엉덩관절과 발목 사이에 마디 둘을 접어 넣는다.
+func _draw_limb(i: int, root: Vector3, tip: Vector3, stance: Basis) -> void:
+	var hand := i < 2
+	var bones := ARM if hand else LEG
+	var side := _side(i)
+	# 땅에서 팔꿈치는 뒤, 무릎은 앞을 본다. 벽에서는 앞이 막혀 있으므로 둘 다 옆과 바깥으로 굽힌다
+	var on_ground := Vector3(side * 0.3, -0.2, 1.0) if hand else Vector3(side * 0.15, 0.1, -1.0)
+	var on_wall := Vector3(side * 0.6, -0.6, 0.6) if hand else Vector3(side * 0.9, 0.3, 0.6)
+	var pole := (stance * on_ground).lerp(_frame * on_wall, _weld[i])
+	var to := tip - root
+	var span := clampf(to.length(), absf(bones.x - bones.y) + 0.05, bones.x + bones.y - 0.002)
+	var along := to.normalized() if to.length() > 0.001 else Vector3.DOWN
+	var near := (bones.x * bones.x - bones.y * bones.y + span * span) / (2.0 * span)
+	var out := sqrt(maxf(bones.x * bones.x - near * near, 0.0))
+	var bend := pole.slide(along)
+	var elbow := root + along * near + (bend.normalized() * out if bend.length() > 0.001 else Vector3.ZERO)
+	var wrist := root + along * span
+	_lay(_uppers[i], root, elbow)
+	_lay(_lowers[i], elbow, wrist)
+	var turn := _frame if _weld[i] > 0.5 else stance
+	_tips[i].global_transform = Transform3D(turn, wrist - turn.z * (0.02 if hand else 0.05) - turn.y * (0.0 if hand else 0.035))
+
+
+static func _lay(part: MeshInstance3D, from: Vector3, to: Vector3) -> void:
+	var along := (to - from).normalized()
+	part.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, along)), (from + to) * 0.5)
+
+
+static func _box(size: Vector3) -> BoxMesh:
+	var box := BoxMesh.new()
+	box.size = size
+	return box
+
+
+static func _rod(length: float, radius: float) -> CapsuleMesh:
+	var rod := CapsuleMesh.new()
+	rod.radius = radius
+	rod.height = length + radius * 1.4  # 마디 사이에 틈이 보이지 않게 끝을 겹친다
+	rod.radial_segments = 10
+	rod.rings = 2
+	return rod
+
+
+func _part(mesh: PrimitiveMesh, shade: float) -> MeshInstance3D:
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color(shade, shade, shade)
+	paint.roughness = 1.0
+	mesh.material = paint
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	add_child(part)
+	return part
