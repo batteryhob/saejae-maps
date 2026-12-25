@@ -404,17 +404,27 @@ func _replacement(id: String, kind: String) -> Node3D:
 func _flaw(root: Node, id: String, kind: String, idle: Array[String]) -> String:
 	if root == null:
 		return "장면을 열 수 없다"
+	var is_prop := PROPS.has(kind)
 	var nodes: Array = root.find_children("*", "", true, false)
 	nodes.append(root)
-	for node: Node in nodes:
+	for node: Node in nodes:  # 하나라도 있으면 안 되는 것. 있어야 하는 것은 그 아래에서 본다
 		if node is Camera3D:
 			return "카메라가 들어 있다(%s)" % node.name
+		if node is Viewport:  # 안의 물체는 맵과 다른 물리 공간에 들어가 몸도 광선도 닿지 않을 수 있다
+			return "SubViewport가 들어 있다(%s)" % node.name
+		# 충돌은 물건이면 루트, 지형이면 StaticBody3D만 만든다. 나머지를 지나치면 알림 없이 몸을 밀거나 벽으로 잡힌다
+		if _collides(node) and (node != root if is_prop else node.get_class() != "StaticBody3D"):
+			return "%s 충돌이 있다(%s: %s)" % [
+					"루트 말고도" if is_prop else "StaticBody3D가 아닌", node.name, node.get_class()]
 		if node.process_mode != Node.PROCESS_MODE_INHERIT:  # 꺼 둔 물체는 물리 공간에 없고, 따로 켠 물체는 닫힌 다리에 남는다
 			return "process_mode가 Inherit이 아니다(%s)" % node.name
+		var body := node as CollisionObject3D
+		if kind == "link" and body != null and body.disable_mode != CollisionObject3D.DISABLE_MODE_REMOVE:  # 이것도 닫힌 다리에 남는다
+			return "disable_mode가 Remove가 아니다(%s)" % node.name
 		if str(node.get_meta("id", id)) != id:  # player는 맞은 물체에서 위로 가장 가까운 id를 읽는다
 			return "다른 조각의 id가 남아 있다(%s)" % node.name
 
-	if PROPS.has(kind):
+	if is_prop:
 		var area := root as Area3D
 		if area == null:
 			return "루트가 Area3D가 아니다"
@@ -428,6 +438,13 @@ func _flaw(root: Node, id: String, kind: String, idle: Array[String]) -> String:
 	if kind == "ground" and root is CollisionObject3D:  # _can_return_to()는 맞은 물체가 지면의 자손인지 본다
 		return "지면은 물체를 루트가 아니라 그 아래에 둔다"
 	return _layer_flaw(nodes, kind, not _rows.get(id, {}).get("slick", []).is_empty(), idle)
+
+
+## 충돌을 만드는 노드인가. GridMap, SoftBody3D, CSGShape3D는 CollisionObject3D가 아니면서 충돌을 만들므로 속성으로 찾는다.
+static func _collides(node: Node) -> bool:
+	if node is CSGShape3D:  # 충돌을 끈 것은 그림일 뿐이다
+		return (node as CSGShape3D).use_collision
+	return "collision_layer" in node
 
 
 ## 딛고 잡을 물체의 레이어가 어긋난 이유. 벽의 잡히는 면만 world와 climb을 함께 켜고, 젖은 면(wet)과 나머지는 world만 켠다.
