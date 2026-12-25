@@ -93,8 +93,11 @@ func _ready() -> void:
 	for prop in _folder("Props").get_children():
 		prop.settle()
 
+	# 든 돌이 그리는 프레임마다 손의 자리를 물으므로, 프레임을 넘기기 전에 player부터 세운다
 	_entry = _choose_entry(wishes)
 	_place_player()
+	# settle()이 옮긴 판정은 이 틱이 끝나야 물리 공간에 닿는다. 그 전에 열면 모두 태어난 원점에 겹친 채 잡힌다
+	await get_tree().physics_frame
 	_dress()
 	print("[map %s] 지면 %d ms, 전체 %d ms, 시작 %s" % [data["map"], ground_ms, Time.get_ticks_msec() - clock, _entry])
 	_open = true

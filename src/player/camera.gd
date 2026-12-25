@@ -4,12 +4,16 @@ extends Camera3D
 ## 보는 방향은 yaw와 pitch뿐이고 이동 입력도 이 yaw를 기준으로 삼는다.
 ## 거리는 구를 쓸어 정한다. 구는 늘 플레이어의 캡슐 안에서 출발하므로 고르지 않은 암벽 곁에서도
 ## 바위 속에서 시작하지 않는다.
-## 벽에서 위를 보게 하는 것은 사용자의 입력뿐이다. 입력 없이 다시 움직이면 시야는 몸 높이로 돌아온다.
+## 벽에서 위를 보게 하는 것은 사용자의 입력뿐이다. 올려다볼수록 카메라가 몸 아래로 물러나, 몸은 화면 아래쪽
+## HUD 위에 남고 그 위로 벽이 천정까지 들어온다. 직접 고른 시야는 다시 움직여도 잠시 지킨 뒤 천천히 몸 높이로 돌린다.
 ##
-## 거리와 각도는 모두 [가설]이다. 화각 65°, 땅 5.5 m, 벽 3.2 m, 위로 75°는 docs/contracts.md 7절의 값이다.
+## 거리와 각도는 모두 [가설]이다. 화각 65°, 땅 5.5 m, 벽 3.2 m는 docs/contracts.md 7절의 값이고,
+## 올려다볼 때의 값은 docs/climb-camera.md에서 계산했다.
 
 const LAYER_WORLD := 1 << 0
-const PITCH_UP := deg_to_rad(75.0)
+const FOV := 65.0
+const PEEK_FOV := 72.0  # 끝까지 올려다볼 때의 화각. 바닥에 막혀 더 물러나지 못하는 땅에서도 몸과 벽을 함께 담는다
+const PITCH_UP := deg_to_rad(90.0 - PEEK_FOV * 0.5)  # 화면 위 끝이 천정에 닿는 54°. 더 들면 벽이 아니라 머리 뒤의 하늘이 들어온다
 const PITCH_DOWN := deg_to_rad(-65.0)
 const GROUND_PITCH := deg_to_rad(-8.0)
 const WALL_PITCH := 0.0
@@ -22,15 +26,20 @@ const WALL_ARM := 3.2
 const GROUND_LIFT := 0.25  # 가슴에서 회전축까지. 땅에서는 눈높이 가까이 둔다
 const WALL_LIFT := -0.1  # 벽에서는 몸 가운데라 위아래가 똑같이 보인다
 const WALL_GAP := 0.55  # 벽에서 회전축을 바깥으로 빼는 거리. 옆을 볼 때 팔이 암벽을 긁지 않는다. WALL_ARM에 든다
-const PEEK := deg_to_rad(30.0)  # 끝까지 올려다볼 때 몸을 화면 가운데에서 아래로 내리는 각도. 등이 벽을 가리지 않는다
+const PEEK := deg_to_rad(14.0)  # 끝까지 올려다볼 때 몸을 화면 가운데에서 아래로 내리는 각도. 15°를 넘으면 평지에서 골반이 HUD에 가린다
 const PEEK_FROM := deg_to_rad(10.0)
-const PEEK_ARM := 1.0  # 벽에서 끝까지 올려다볼 때 더 물러나는 거리. 가까운 요철이 먼 돌출부를 덜 가린다
+const PEEK_ARM := 2.8  # 벽에서 끝까지 올려다볼 때 더 물러나는 거리. 발끝까지 담고, 솟은 바위가 그 위의 벽을 덜 가린다
+const HIPS := 0.32  # 가슴에서 골반까지
+const SAFE := 0.78  # 화면 가운데에서 HUD의 기력 막대까지. 화면 높이의 절반을 1로 센다
+const HIDDEN := 0.75  # 카메라가 가슴에 이보다 다가오면 pose.gd가 몸을 숨긴다
 
 const PROBE := 0.2  # 카메라 구의 반지름. 캡슐의 0.35 m보다 작아야 한다
 const BLEND_TIME := 0.4
 const MAX_LAG := 1.2
-const RETURN_AFTER := 1.0  # 시점 입력이 끊긴 뒤 이만큼 지나야 되돌리기 시작한다
+const RETURN_AFTER := 1.5  # 직접 본 뒤 벽에서 이만큼 움직여야 되돌리기 시작한다. 멈춰서 살피는 동안은 세지 않는다
+const RETURN_EASE := 1.0  # 되돌리는 빠르기가 다 오르는 시간
 const RETURN_RATE := 1.8
+const LID_RATE := 6.0
 const SWING_SPEED := 5.0  # 절벽 위에서 내려설 때 몸 뒤로 도는 속도, rad/s
 
 var yaw := 0.0  # 0은 북쪽(-z), 양수는 서쪽
@@ -39,20 +48,21 @@ var swinging := false  # 몸 뒤로 도는 중
 
 var _spin := Vector2.ZERO
 var _mouse := Vector2.ZERO
-var _idle := 0.0  # 마지막 시점 입력 뒤로 흐른 시간
+var _since_look := RETURN_AFTER + RETURN_EASE  # 마지막으로 직접 본 뒤 벽에서 움직인 시간. 본 적이 없으면 지킬 시야도 없다
 var _on_wall := false
 var _behind := 0.0  # 벽을 마주 보는 yaw
 var _cling := 0.0  # 0은 땅, 1은 벽의 거리와 회전축
 var _outward := Vector3.BACK
 var _pivot := Vector3.ZERO
 var _reach := GROUND_ARM
+var _lid := PITCH_UP  # 골반이 HUD 위에 남는 가장 높은 시선
 var _ball := PhysicsShapeQueryParameters3D.new()
 var _line := PhysicsRayQueryParameters3D.new()
 
 
 func _init() -> void:
 	top_level = true
-	fov = 65.0
+	fov = FOV
 	near = 0.08
 	far = 2000.0
 	var sphere := SphereShape3D.new()
@@ -77,6 +87,7 @@ func snap(facing: float, inside: Vector3) -> void:
 	swinging = false
 	_cling = 0.0
 	_reach = GROUND_ARM
+	_lid = PITCH_UP
 	_pivot = inside + Vector3.UP * GROUND_LIFT
 	follow(0.0, inside, Vector3.ZERO, false)
 
@@ -95,9 +106,8 @@ func look(delta: float) -> void:
 		_spin = Vector2.ZERO
 	var turn := Vector2(_spin.x * YAW_SPEED, _spin.y * PITCH_SPEED) * delta + _mouse * MOUSE
 	if turn == Vector2.ZERO:
-		_idle += delta
 		return
-	_idle = 0.0
+	_since_look = 0.0
 	swinging = false
 	yaw = wrapf(yaw - turn.x, -PI, PI)
 	pitch = clampf(pitch - turn.y, PITCH_DOWN, PITCH_UP)
@@ -119,17 +129,31 @@ func follow(delta: float, inside: Vector3, wall: Vector3, moving: bool) -> void:
 	_pivot = goal + lag.limit_length(MAX_LAG)
 
 	var peek := smoothstep(PEEK_FROM, PITCH_UP, pitch)
+	fov = lerpf(FOV, PEEK_FOV, peek)
 	var back := Basis.from_euler(Vector3(pitch - PEEK * peek, yaw, 0.0)) * Vector3.BACK
 	var length := lerpf(GROUND_ARM, WALL_ARM - WALL_GAP + PEEK_ARM * peek, blend)
 	var base := _clear(inside, _pivot)
 	var room := base.distance_to(_clear(base, base + back * length))
 	# 막히면 바로 당기고 트이면 천천히 물린다. 요철을 지날 때마다 화면이 튀지 않는다
 	_reach = room if room < _reach else lerpf(_reach, room, 1.0 - exp(-5.0 * delta))
-	global_transform = Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0.0)), base + back * _reach)
+	var eye := base + back * _reach
+	global_transform = Transform3D(Basis.from_euler(Vector3(_sight(delta, eye, inside), yaw, 0.0)), eye)
+
+
+## 화면에 쓰는 시선의 높이. pitch 그대로이되 골반이 HUD 밑으로 내려가기 전에 멈춘다. 뒤가 높은 비탈처럼
+## 카메라가 몸 아래로 물러날 자리가 없는 곳에서만 걸린다. 몸이 숨을 만큼 다가갔으면 담을 몸이 없으므로 풀어 준다.
+func _sight(delta: float, eye: Vector3, inside: Vector3) -> float:
+	var hips := inside + Vector3.DOWN * HIPS - eye
+	var ahead := -hips.dot(Basis(Vector3.UP, yaw).z)
+	var limit := atan2(hips.y, ahead) + atan(SAFE * tan(deg_to_rad(fov) * 0.5))
+	limit = lerpf(PITCH_UP, limit, smoothstep(HIDDEN, HIDDEN + 0.5, eye.distance_to(inside)))
+	# 한도가 오르면 바로 따라 입력을 늦추지 않고, 내려가면 천천히 따라 화면이 꺾이지 않는다
+	_lid = maxf(limit, lerpf(_lid, limit, 1.0 - exp(-LID_RATE * delta)))
+	return minf(pitch, _lid)
 
 
 ## 모퉁이를 돌면 벽을 보는 각도를 지킨 채 함께 돈다. 되돌리는 것은 몸이 움직일 때만이다.
-## 멈춰서 살피는 동안에는 시야를 건드리지 않는다.
+## 멈춰서 살피는 동안에는 시야를 건드리지 않고, 다시 움직여도 고른 시야를 잠시 지킨 뒤 서서히 돌린다.
 func _turn_with_wall(delta: float, wall: Vector3, moving: bool) -> void:
 	var outward := Vector3(wall.x, 0.0, wall.z).normalized()
 	var behind := atan2(outward.x, outward.z)
@@ -137,12 +161,13 @@ func _turn_with_wall(delta: float, wall: Vector3, moving: bool) -> void:
 		yaw = wrapf(yaw + angle_difference(_behind, behind), -PI, PI)
 	_behind = behind
 	_outward = outward
-	if swinging:
+	if swinging:  # 좌우만 돈다. 내려다보며 가장자리를 넘었다면 그 높낮이는 사용자가 고른 것이다
 		yaw = wrapf(rotate_toward(yaw, behind, SWING_SPEED * delta), -PI, PI)
-		pitch = lerpf(pitch, WALL_PITCH, 1.0 - exp(-6.0 * delta))
 		swinging = absf(angle_difference(yaw, behind)) > 0.02
-	elif moving and _idle > RETURN_AFTER:
-		var weight := 1.0 - exp(-RETURN_RATE * delta)
+	elif moving:
+		_since_look += delta
+		var share := smoothstep(RETURN_AFTER, RETURN_AFTER + RETURN_EASE, _since_look)
+		var weight := 1.0 - exp(-RETURN_RATE * share * delta)
 		yaw = wrapf(yaw + angle_difference(yaw, behind) * weight, -PI, PI)
 		pitch = lerpf(pitch, WALL_PITCH, weight)
 
