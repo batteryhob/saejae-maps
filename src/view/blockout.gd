@@ -782,11 +782,14 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 			_stand_in_item(skin, piece.row["item"], ink, chalk)
 		"fox":
 			_stand_in_fox(skin, String(piece.name), tones)
-		"npc":  # 장인. 앞에 놓인 모루가 보는 쪽을 알린다
-			skin.put(_post(0.34, 0.2, 1.3, ink), Vector3(0.0, 0.65, 0.0))
-			skin.put(_ball(0.3, 0.34, chalk), Vector3(0.0, 1.45, 0.0))
-			skin.put(_post(0.36, 0.03, 0.2, ink), Vector3(0.0, 1.66, 0.0))
-			skin.put(_slab(Vector3(0.6, 0.4, 0.35), chalk), Vector3(0.0, 0.2, -0.8))
+		"npc":
+			if piece.row["role"] == "midboss":
+				_stand_in_spot(skin, ink, chalk)
+			else:  # 장인. 앞에 놓인 모루가 보는 쪽을 알린다
+				skin.put(_post(0.34, 0.2, 1.3, ink), Vector3(0.0, 0.65, 0.0))
+				skin.put(_ball(0.3, 0.34, chalk), Vector3(0.0, 1.45, 0.0))
+				skin.put(_post(0.36, 0.03, 0.2, ink), Vector3(0.0, 1.66, 0.0))
+				skin.put(_slab(Vector3(0.6, 0.4, 0.35), chalk), Vector3(0.0, 0.2, -0.8))
 		"fire":
 			_stand_in_fire(skin, piece, tones)
 		"dummy":  # 서 있으면 멀쩡하고, 멈춘 동안 뒤로 젖혀지며 머리 위에 고리가 뜬다
@@ -824,6 +827,19 @@ static func _stand_in_item(skin: Proxy, item: String, ink: Material, chalk: Mate
 				root.rotation_degrees = Vector3(16.0, turn, 0.0)
 				skin.put(root, Vector3(0.0, 0.24, 0.0))
 			skin.put(_ball(0.22, 0.1, ink), Vector3(0.0, 0.46, 0.0))
+
+
+## 필드 중간보스가 설 자리. 바닥의 X는 지도의 표시와 같은 모양이고, 네 끝의 낮은 말뚝은 멀리서 자리를 알린다.
+## 상대가 정해지기 전이라 몸을 세우지 않는다. X와 말뚝은 고르지 않은 바닥에서 뜨지 않도록 아래로 묻힌다. 치수는 [가설].
+static func _stand_in_spot(skin: Proxy, ink: Material, chalk: Material) -> void:
+	for turn: float in [45.0, 135.0]:
+		var bar := _slab(Vector3(2.4, 0.4, 0.24), ink)
+		bar.rotation_degrees = Vector3(0.0, turn, 0.0)
+		skin.put(bar, Vector3(0.0, -0.14, 0.0))
+	for turn: float in [45.0, 135.0, 225.0, 315.0]:
+		var end := Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(turn)) * 1.2
+		skin.put(_post(0.08, 0.06, 1.4, ink), end + Vector3.UP * 0.2)
+		skin.put(_ball(0.22, 0.16, chalk), end + Vector3.UP * 0.9)
 
 
 ## 숨어 있을 때는 억새 위로 꼬리만 나온다. 찾으면 억새가 걷히고 여우가 드러난다.

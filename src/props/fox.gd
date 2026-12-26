@@ -1,5 +1,16 @@
 extends "res://src/props/prop.gd"
-## 억새여우. 찾으면 reveals의 자리가 지도에 뜨고 그 둘레의 안개가 걷힌다. 찍을 것과 걷을 곳은 map_root.gd가 정한다.
+## 억새여우. 찾으면 reveals의 두 곳이 지도에 뜬다. 안개는 걷지 않는다. 무엇을 찍을지는 map_root.gd의 pins()가 정한다.
+
+# 부르는 이름. 키는 지도 표시의 종류를 알파벳순으로 이은 것이다. 한 마리가 알려 주는 조합은 앞의 셋뿐이다
+const NAMES := {
+	"npc stone": "장인과 소원성취돌",
+	"stone stone": "소원성취돌 두 개",
+	"midboss stone": "중간보스와 소원성취돌",
+	# 둘의 사정이 다르면 따로 부른다
+	"npc": "장인",
+	"midboss": "중간보스",
+	"stone": "소원성취돌 하나",
+}
 
 
 func state() -> String:
@@ -10,24 +21,46 @@ func prompt() -> String:
 	return "살펴보기" if state() == "hidden" else ""
 
 
+## 새로 뜬 곳, 이미 떠 있던 곳, 챙겨서 뜨지 않는 돌을 가려 말한다. 알림은 한 번만 낸다.
 func interact() -> void:
 	var before := _pinned()
 	if not journey.mark("found", id):
 		return
-	# mark()가 돌아오면 지도는 이미 바뀌어 있다. 새로 뜬 것이 없으면 표시했다고 하지 않는다.
-	# 안개가 걷혀 먼저 뜬 자리는 그대로 지도에 있고, 먼저 챙기거나 쌓은 것은 뜨지 않는다
-	var after := _pinned()
-	if after > before:
-		journey.tell("억새여우가 숨은 자리를 알려 주었다. {map} 지도에 표시했다.")
-	elif after > 0:
-		journey.tell("억새여우가 알려 줄 자리는 이미 {map} 지도에 표시되어 있다.")
+	var after := _pinned()  # mark()가 돌아오면 pins()는 이미 바뀌어 있다
+	var fresh: Array[String] = []
+	var known: Array[String] = []
+	var taken: Array[String] = []
+	for goal: String in row["reveals"]:
+		if not after.has(goal):
+			taken.append("stone")  # 들거나 쌓거나 다른 맵에 둔 돌이다. npc는 자리를 뜨지 않는다
+		elif before.has(goal):
+			known.append(after[goal])
+		else:
+			fresh.append(after[goal])
+
+	var lines := PackedStringArray()
+	if fresh.is_empty():
+		lines.append("억새여우를 찾았다.")
 	else:
-		journey.tell("억새여우가 알려 줄 것은 이미 찾았다.")
+		lines.append("억새여우가 %s의 자리를 {map} 지도에 표시했다." % _names(fresh))
+	if not known.is_empty():
+		lines.append("%s의 자리는 이미 {map} 지도에 있다." % _names(known))
+	if not taken.is_empty():
+		lines.append("%s는 이미 챙겼다." % _names(taken))
+	journey.tell(" ".join(lines))
 
 
-## reveals 가운데 지금 지도에 떠 있는 수. 여우를 찾았다고 줄지는 않는다.
-func _pinned() -> int:
-	return map.pins().filter(func(pin: Dictionary) -> bool: return pin["id"] in row["reveals"]).size()
+## 지금 지도에 떠 있는 것. id → 표시의 종류
+func _pinned() -> Dictionary:
+	var kinds := {}
+	for pin: Dictionary in map.pins():
+		kinds[pin["id"]] = pin["kind"]
+	return kinds
+
+
+static func _names(kinds: Array[String]) -> String:
+	kinds.sort()
+	return NAMES[" ".join(PackedStringArray(kinds))]
 
 
 func _size() -> Vector2:

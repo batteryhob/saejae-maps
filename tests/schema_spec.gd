@@ -30,6 +30,7 @@ func _test():
 			faults += 1
 			continue
 		negative_tests(data)
+		guide_tests(data)
 		var ground = load("res://src/geo/ground.gd").new()
 		ground.setup(data)
 		errors = schema.check_built(data, ground)
@@ -124,6 +125,47 @@ func climbing_carry(data: Dictionary) -> Dictionary:
 
 func props_of(data: Dictionary, kind: String) -> Array:
 	return data.props.filter(func(prop): return prop.kind == kind)
+
+
+# The fox marks exactly two places of its own map, each a stone or an npc.
+# A has one artisan, C one midboss marker and B no npc.
+func guide_tests(data: Dictionary):
+	var pair: Array = props_of(data, "fox")[0].reveals
+	var foreign: String = "b_stone1" if data.map == "a" else "a_stone1"
+	var tellings := [[], [pair[0]], [pair[0], pair[0]], pair + [pair[0]], [pair[0], foreign]]
+	for kind in ["prayer", "plinth", "loot"]:
+		for prop in props_of(data, kind):
+			tellings.append([pair[0], prop.id])
+	for told in tellings:
+		refuse_field(data, "fox", "reveals", told)
+
+	var crowded: Dictionary = data.duplicate(true)
+	crowded.props.append({"id": data.map + "_extra", "kind": "npc", "pos": props_of(data, "prayer")[0].pos,
+		"role": "artisan", "lines": ["extra"]})
+	refuse(crowded, data.map + ".npc", "one npc too many")
+	for npc in props_of(data, "npc"):
+		var empty: Dictionary = data.duplicate(true)
+		empty["props"] = empty.props.filter(func(prop): return prop.kind != "npc")
+		refuse(empty, data.map + ".npc", "missing npc")
+		refuse_field(data, "npc", "role", "midboss" if npc.role == "artisan" else "artisan")
+		refuse_field(data, "npc", "role", "merchant")
+		refuse_field(data, "npc", "lines", [])
+
+
+func refuse_field(data: Dictionary, kind: String, field: String, value: Variant):
+	var trial: Dictionary = data.duplicate(true)
+	var prop: Dictionary = props_of(trial, kind)[0]
+	prop[field] = value
+	refuse(trial, "%s.%s" % [prop.id, field], "%s %s" % [field, value])
+
+
+# The error has to name the broken field. Another rule failing by accident does not count.
+func refuse(trial: Dictionary, where: String, label: String):
+	examples += 1
+	var errors: PackedStringArray = schema.check(trial)
+	if not Array(errors).any(func(msg): return msg.begins_with(where + ": ")):
+		faults += 1
+		print("UNCAUGHT ", trial.map, " ", label, " at ", where, " ", errors)
 
 
 func negative_tests(data: Dictionary):

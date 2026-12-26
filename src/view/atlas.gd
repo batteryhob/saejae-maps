@@ -3,6 +3,7 @@ extends Control
 ##
 ## 그림은 ground의 높이에서 뽑는다. 밝은 띠는 걸을 수 있는 땅, 어두운 띠는 비탈과 벼랑이고 20 m마다 등고선이 지난다.
 ## 무엇이 밝혀졌고 무엇을 찍을지는 Journey.revealed()와 map_root.pins()가 정한다. 여기서는 그리기만 한다.
+## 안개를 땅에 덮은 뒤 그 위에 표시를 그린다. 여우가 알려 준 자리는 안개 속에 떠 있고 둘레의 땅은 드러나지 않는다.
 ## 솟은 바위는 찍지 않는다. 오를 길은 벽 앞에서 올려다보고 고른다.
 
 const MINI := 188.0  # 작은 지도의 한 변
@@ -16,10 +17,12 @@ const SELF_MARK := 9.0  # 플레이어 원판의 반지름
 
 const INK := Color(0.08, 0.08, 0.08)
 const FOG := Color(0.16, 0.16, 0.16)
+const RIM := Color(0.46, 0.46, 0.46)  # 표시 원판의 테. 안개에 원판이 묻히지 않을 만큼만 밝고 그 안의 그림보다 어둡다
 const GREY := Color(0.62, 0.62, 0.62)
 const CHALK := Color(0.96, 0.96, 0.96)
 const NAMES := {"portal": "이웃 맵으로 가는 길", "gate": "산군전 입구", "prayer": "기도굴", "plinth": "돌을 쌓는 기단",
-	"wall": "등반벽", "lever": "레버", "npc": "장인", "stone": "소원성취돌", "loot": "숨은 물건"}
+	"wall": "등반벽", "lever": "레버", "npc": "장인", "midboss": "필드 중간보스 자리", "stone": "소원성취돌",
+	"loot": "숨은 물건"}
 
 var full := false
 
@@ -312,6 +315,7 @@ func _draw_player(at: Vector2, player: Node3D) -> void:
 ## turn은 물건의 yaw다. 북쪽이 위인 지도에서 양수는 왼쪽으로 돈다. 방향이 뜻을 갖는 것은 출입구뿐이다.
 func _draw_mark(kind: String, at: Vector2, turn: float) -> void:
 	draw_circle(at, MARK, INK)
+	draw_arc(at, MARK - 0.5, 0.0, TAU, 32, RIM, 1.2, true)
 	match kind:
 		"wall":
 			for y: float in [-3.0, 2.5]:
@@ -336,6 +340,9 @@ func _draw_mark(kind: String, at: Vector2, turn: float) -> void:
 			draw_circle(at + Vector2(0.0, -4.0), 3.0, CHALK)
 			draw_colored_polygon(PackedVector2Array([at + Vector2(-5.0, 6.5), at + Vector2(0.0, -2.0),
 					at + Vector2(5.0, 6.5)]), CHALK)
+		"midboss":  # 설 자리만 짚는 X. 상대가 정해지기 전이라 생김새를 암시하지 않는다
+			for side: float in [-5.2, 5.2]:
+				draw_line(at + Vector2(-side, -5.2), at + Vector2(side, 5.2), CHALK, 3.0, true)
 		"lever":
 			draw_line(at + Vector2(-5.0, 5.5), at + Vector2(5.0, 5.5), CHALK, 2.5, true)
 			draw_line(at + Vector2(0.0, 5.5), at + Vector2(3.5, -4.0), CHALK, 2.0, true)

@@ -1,0 +1,15 @@
+{
+  "to_fox": [
+    {"op": "floor", "id": "c_f1", "from": 0.052, "to": 0.25}
+  ],
+  "to_prayer": [
+    {"op": "floor", "id": "c_f1", "from": 0.25, "to": 0.73},
+    {"op": "floor", "id": "c_f24"},
+    {"op": "floor", "id": "c_f2", "from": 0.15, "to": 0.29},
+    {"op": "floor", "id": "c_f4"},
+    {"op": "path", "points": [[-22, 73.5, -320], [-29, 73.5, -326]]},
+    {"op": "floor", "id": "c_f3", "from": 0.31},
+    {"op": "floor", "id": "c_f13", "to": 0.88},
+    {"op": "path", "points": [[-23.5, 154, -583], [-26, 154.1, -583]]}
+  ]
+}

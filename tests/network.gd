@@ -133,11 +133,30 @@ func test_floor(row):
 		for axis in [Vector3.RIGHT, Vector3.FORWARD]:
 			pts = []
 			var dist = clamp(r * 0.68, 1.0, 12.0)
+			var origin = p
+			var direction = "EW" if axis.x else "NS"
+			if row.id == "b_p20" and axis == Vector3.FORWARD:
+				# The centre transect crosses the solid cave side. Check it is
+				# still solid, then traverse the same span on the open apron.
+				var ray = PhysicsRayQueryParameters3D.create(
+					p + Vector3.UP - axis * 3, p + Vector3.UP + axis * 3, 1
+				)
+				var hit = w.get_world_3d().direct_space_state.intersect_ray(ray)
+				var body = hit.get("collider")
+				var cave = w.piece("b_cave")
+				if not body or not (body == cave or cave.is_ancestor_of(body)):
+					push_error("Missing b_cave side at b_p20")
+					failed = true
+				origin += Vector3.LEFT * 2.5
+				direction = "NS west 2.5m"
 			for i in range(-ceil(dist), ceil(dist) + 1):
-				var pos = p + axis * i
+				var pos = origin + axis * i
 				pos.y = w.ground.height(pos.x, pos.z)
 				pts.append(pos)
-			await walk(row.id, pts, "EW" if axis.x else "NS")
+			await walk(row.id, pts, direction)
+			if direction == "NS west 2.5m":
+				pts.reverse()
+				await walk(row.id, pts, "SN west 2.5m")
 		return
 	if row.has("pts"):
 		for q in w.ground.get_script().trace(row.pts, 1.0):
@@ -377,8 +396,25 @@ func junctions():
 			if best < 0.24:
 				record({"id": id, "ok": true, "why": "overlap", "m": sqrt(best)})
 				continue
-			if to == "c_prayer":
-				var bent = [first, Vector3(-12, 73.5, -319), Vector3(-7, 73.5, -319), second]
+			if id == "a_p1~a_fox1":
+				# 초가집을 관통하는 직선 대신 집 앞에서 모서리를 돌아 뒷마당에 들어간다.
+				var bent = [first, Vector3(-7, 0, 0), Vector3(-10, 0, 0.5), Vector3(-15.8, 0, 2.5), second]
+				await walk(id, bent, "+")
+				bent.reverse()
+				await walk(id, bent, "-")
+				continue
+			if to.ends_with("_prayer"):
+				# 굴마다 방향이 다르므로 옆 암벽을 가로지르지 않고 입구를 통과한다.
+				var bent = [first]
+				for solid in w.data.solids:
+					if solid.kind != "cave":
+						continue
+					var pose = solid.at[0]
+					var outward = Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(pose[3]))
+					var mouth = w.anchor(solid.id) + outward * (solid.size.z * 0.5 + 1.0)
+					mouth.y = w.ground.height(mouth.x, mouth.z)
+					bent.append(mouth)
+				bent.append(second)
 				await walk(id, bent, "+")
 				bent.reverse()
 				await walk(id, bent, "-")

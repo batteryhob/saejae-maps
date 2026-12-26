@@ -2,13 +2,27 @@
 
 Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개의 독립된 그레이박스**다. 초가집에서 출발해 산군전 입구 신호까지 진행한다. 아트 제작 전 지형과 동선을 검토하는 버전이다. 모닥불과 표적은 전투터 검사용이며 본편의 적 AI, 전투와 보스전은 별도다.
 
-[전체 길 검수](docs/polish.md) · [이전 버전](docs/validation.md) · [테스트 재현](tests/README.md) · [본편 연동](docs/contracts.md) · [아트와 충돌 교체](docs/replacement.md)
+[여우와 기도굴 검수](docs/discovery.md) · [전체 길 검수](docs/polish.md) · [테스트 재현](tests/README.md) · [본편 연동](docs/contracts.md) · [아트와 충돌 교체](docs/replacement.md)
+
+## 억새여우는 두 곳을 알려 준다
+
+각 맵 초반 억새 사이에서 꼬리를 찾아 살펴본다. 지형은 직접 돌아다니며 밝힌다. 여우가 알려 준 장소는 안개 위에 표시되므로 먼 곳은 펼친 지도에서 확인한다. 곶감 같은 필드 아이템은 길을 살피며 직접 줍는다.
+
+|맵|여우가 표시하는 두 곳|플레이 화면|결정 근거|
+|---|---|---|---|
+|감돌벼루|장인과 소원성취돌|[발견 전](docs/views/a-before.png) · [발견 후](docs/views/a-pins.png) · [기도굴](docs/views/a-shrine.png)|[집 모서리와 고개](docs/map-a-poi.md)|
+|도래골|소원성취돌 두 개|[발견 전](docs/views/b-before.png) · [발견 후](docs/views/b-pins.png) · [기도굴](docs/views/b-shrine.png)|[들머리와 두뿔목](docs/map-b-poi.md)|
+|송곳니재|필드 중간보스 자리와 소원성취돌|[발견 전](docs/views/c-before.png) · [발견 후](docs/views/c-pins.png) · [기도굴](docs/views/c-shrine.png)|[굽이와 관문](docs/map-c-poi.md)|
+
+기도굴과 기단은 다음 맵으로 가는 길 또는 산군전 입구 직전에 있다. 세 기단에서 같은 적층 수를 볼 수 있다. 필드 중간보스가 설 자리는 지도와 현장에 X로 표시했다. 장비 제작과 중간보스 전투, 재료 지급은 본편에서 연결한다.
+
+[도래골에서 두 돌을 모으는 순서에 따른 왕복 거리 비교](docs/views/b-return.png)
 
 ## 크기와 동선
 
-세 맵의 사각 경계 합계는 약 0.896 km²다. 전체 동선에는 길과 다리, 마당, 등반벽, 돌을 표시했다. 모든 길을 거칠 필요는 없다. 두 경로 비교 그림은 실제 관문행 입력 두 건과 입구 기준 고도 변화를 보여 준다. 운반 그림은 네 돌을 모아 기단에 쌓은 경로다.
+세 맵의 사각 경계 합계는 약 0.896 km²다. 전체 동선에는 길과 다리, 마당, 등반벽, 돌을 표시했다. 모든 길을 거칠 필요는 없다. 두 경로 비교 그림은 실제 관문행 입력 두 건과 입구 기준 고도 변화를 보여 준다. 운반 그림은 네 돌을 모아 기단에 쌓은 경로다. 아래 산세와 등반 사진은 이전 판(`2951584`)에서 가져왔다. 상공 화면과 동선도는 이번 배치로 다시 만들었다.
 
-|구간|사각 경계|플레이 화면|상공 화면|설계 기록|
+|구간|사각 경계|이전 플레이 화면|상공 화면|설계 기록|
 |---|---:|---|---|---|
 |01 감돌벼루|561 × 450 m|[큰벼루 위](docs/views/a-play.png)|[수직](docs/views/a-north.png) · [사선](docs/views/a-relief.png) · [전체 동선](docs/views/a-network.png) · [두 경로 비교](docs/views/a-routes.png) · [운반](docs/views/a-stones.png)|[H 계열](docs/map-a-build.md)|
 |02 도래골|500 × 620 m|[벽에서 위로](docs/views/b-play.png) · [마루](docs/views/b-rim.png)|[수직](docs/views/b-north.png) · [사선](docs/views/b-relief.png) · [전체 동선](docs/views/b-network.png) · [두 경로 비교](docs/views/b-routes.png) · [운반](docs/views/b-stones.png)|[k 계열](docs/map-b-build.md)|
@@ -67,4 +81,4 @@ godot --path . res://maps/c.tscn
 - [지형](docs/terrain.md) · [암벽과 돌출부](docs/rock.md) · [카메라](docs/peek-check.md) · [조망과 능선](docs/horizon.md)
 - [저장 호환](docs/save-compat.md) · [불러오기](docs/load.md) · [검수 실행 결과](docs/evidence/routes.json)
 
-맵별 제작 부록은 바꾼 순서와 당시 가설을 담는다. 현행 좌표는 `maps/*_data.gd`, 검수 결과는 [인계 기록](docs/polish.md)을 기준으로 본다.
+맵별 제작 부록은 바꾼 순서와 당시 가설을 담는다. 현행 좌표는 `maps/*_data.gd`, 검수 결과는 [탐험](docs/discovery.md)과 [동선](docs/polish.md)을 기준으로 본다.

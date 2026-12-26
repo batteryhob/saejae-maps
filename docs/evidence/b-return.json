@@ -1,0 +1,28 @@
+{
+  "stones-loop": {
+    "stone": "b_stone2",
+    "outbound": {
+      "start_tick": 31864,
+      "end_tick": 38059,
+      "metres": 616.396
+    },
+    "carrying": {
+      "start_tick": 38059,
+      "end_tick": 47408,
+      "metres": 800.679
+    }
+  },
+  "b-return": {
+    "stone": "b_stone1",
+    "outbound": {
+      "start_tick": 11197,
+      "end_tick": 15110,
+      "metres": 385.352
+    },
+    "carrying": {
+      "start_tick": 15110,
+      "end_tick": 19041,
+      "metres": 385.338
+    }
+  }
+}

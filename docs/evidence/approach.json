@@ -1,0 +1,192 @@
+{
+  "gate-right": [
+    {
+      "map": "a",
+      "samples": 928,
+      "targets": {
+        "a_artisan": {
+          "clear": 26,
+          "nearest_m": 40.29,
+          "tested": 134
+        },
+        "a_fox1": {
+          "clear": 15,
+          "nearest_m": 15.08,
+          "tested": 104
+        },
+        "a_plinth": {
+          "clear": 48,
+          "nearest_m": 8.83,
+          "tested": 113
+        },
+        "a_prayer": {
+          "clear": 30,
+          "nearest_m": 7.61,
+          "tested": 110
+        },
+        "a_stone1": {
+          "clear": 0,
+          "nearest_m": 43.77,
+          "tested": 155
+        }
+      }
+    },
+    {
+      "map": "b",
+      "samples": 834,
+      "targets": {
+        "b_fox1": {
+          "clear": 53,
+          "nearest_m": 4.0,
+          "tested": 174
+        },
+        "b_plinth": {
+          "clear": 12,
+          "nearest_m": 12.25,
+          "tested": 153
+        },
+        "b_prayer": {
+          "clear": 43,
+          "nearest_m": 8.54,
+          "tested": 148
+        },
+        "b_stone1": {
+          "clear": 0,
+          "nearest_m": 54.68,
+          "tested": 132
+        },
+        "b_stone2": {
+          "clear": 0,
+          "nearest_m": 71.86,
+          "tested": 57
+        }
+      }
+    },
+    {
+      "map": "c",
+      "samples": 886,
+      "targets": {
+        "c_fox1": {
+          "clear": 108,
+          "nearest_m": 5.6,
+          "tested": 174
+        },
+        "c_midboss": {
+          "clear": 0,
+          "nearest_m": 132.64,
+          "tested": 0
+        },
+        "c_plinth": {
+          "clear": 58,
+          "nearest_m": 10.62,
+          "tested": 137
+        },
+        "c_prayer": {
+          "clear": 48,
+          "nearest_m": 8.91,
+          "tested": 131
+        },
+        "c_stone1": {
+          "clear": 0,
+          "nearest_m": 199.91,
+          "tested": 0
+        }
+      }
+    }
+  ],
+  "high-left": [
+    {
+      "map": "a",
+      "samples": 592,
+      "targets": {
+        "a_artisan": {
+          "clear": 0,
+          "nearest_m": 41.83,
+          "tested": 127
+        },
+        "a_fox1": {
+          "clear": 25,
+          "nearest_m": 15.08,
+          "tested": 159
+        },
+        "a_plinth": {
+          "clear": 46,
+          "nearest_m": 7.76,
+          "tested": 114
+        },
+        "a_prayer": {
+          "clear": 33,
+          "nearest_m": 6.67,
+          "tested": 110
+        },
+        "a_stone1": {
+          "clear": 0,
+          "nearest_m": 162.08,
+          "tested": 0
+        }
+      }
+    },
+    {
+      "map": "b",
+      "samples": 895,
+      "targets": {
+        "b_fox1": {
+          "clear": 53,
+          "nearest_m": 4.0,
+          "tested": 174
+        },
+        "b_plinth": {
+          "clear": 12,
+          "nearest_m": 12.03,
+          "tested": 143
+        },
+        "b_prayer": {
+          "clear": 33,
+          "nearest_m": 8.4,
+          "tested": 138
+        },
+        "b_stone1": {
+          "clear": 102,
+          "nearest_m": 4.58,
+          "tested": 172
+        },
+        "b_stone2": {
+          "clear": 0,
+          "nearest_m": 76.95,
+          "tested": 14
+        }
+      }
+    },
+    {
+      "map": "c",
+      "samples": 832,
+      "targets": {
+        "c_fox1": {
+          "clear": 108,
+          "nearest_m": 5.6,
+          "tested": 174
+        },
+        "c_midboss": {
+          "clear": 0,
+          "nearest_m": 178.23,
+          "tested": 0
+        },
+        "c_plinth": {
+          "clear": 58,
+          "nearest_m": 10.62,
+          "tested": 137
+        },
+        "c_prayer": {
+          "clear": 47,
+          "nearest_m": 8.92,
+          "tested": 131
+        },
+        "c_stone1": {
+          "clear": 0,
+          "nearest_m": 230.33,
+          "tested": 0
+        }
+      }
+    }
+  ]
+}

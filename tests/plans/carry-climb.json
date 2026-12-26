@@ -465,16 +465,26 @@
         {
           "op": "floor",
           "id": "b_f3",
-          "from": 0.747,
-          "to": 0.624,
-          "run": false
+          "from": 0.7585,
+          "to": 0.796
         },
         {
           "op": "floor",
-          "id": "b_f4",
-          "from": 1,
-          "to": 0.5056,
-          "run": false
+          "id": "b_f17"
+        },
+        {
+          "op": "floor",
+          "id": "b_f8",
+          "from": 0.3715,
+          "to": 0.82
+        },
+        {
+          "op": "go",
+          "at": [
+            143.3,
+            93.7,
+            -436.2
+          ]
         },
         {
           "op": "use",
@@ -527,11 +537,22 @@
           "r": 0.32
         },
         {
+          "op": "go",
+          "at": [
+            143.3,
+            93.7,
+            -436.2
+          ]
+        },
+        {
           "op": "use",
           "id": "b_plinth",
           "want": {
             "stacked": 1,
-            "carried": ""
+            "carried": "",
+            "pieces": {
+              "a_stone1": "stacked"
+            }
           }
         }
       ]

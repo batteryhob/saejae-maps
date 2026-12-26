@@ -1,0 +1,234 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "b",
+      "entry": "AB",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 25
+        },
+        {
+          "op": "floor",
+          "id": "b_f1",
+          "from": 0.15,
+          "to": 0.543
+        },
+        {
+          "op": "assert",
+          "want": {
+            "hidden": [
+              "b_stone1",
+              "b_stone2",
+              "b_prayer",
+              "b_plinth"
+            ],
+            "save": false,
+            "map": "b",
+            "stacked": 0,
+            "carried": ""
+          }
+        },
+        {
+          "op": "use",
+          "id": "b_fox1",
+          "run": false,
+          "r": 0.85,
+          "want": {
+            "pins": [
+              "b_stone1",
+              "b_stone2"
+            ],
+            "marks": {
+              "found": [
+                "b_fox1"
+              ]
+            },
+            "hidden": [
+              "b_prayer",
+              "b_plinth"
+            ]
+          }
+        },
+        {
+          "op": "floor",
+          "id": "b_f1",
+          "from": 0.543
+        },
+        {
+          "op": "floor",
+          "id": "b_f2",
+          "to": 0.444
+        },
+        {
+          "op": "floor",
+          "id": "b_f6",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "use",
+          "id": "b_stone2",
+          "r": 0.85,
+          "run": false,
+          "want": {
+            "carried": "b_stone2",
+            "stacked": 0,
+            "pins": [
+              "b_stone1"
+            ],
+            "hidden": [
+              "b_stone2"
+            ]
+          }
+        },
+        {
+          "op": "floor",
+          "id": "b_f6"
+        },
+        {
+          "op": "floor",
+          "id": "b_f2",
+          "from": 0.444
+        },
+        {
+          "op": "floor",
+          "id": "b_f8",
+          "to": 0.82
+        },
+        {
+          "op": "use",
+          "id": "b_plinth",
+          "r": 0.85,
+          "run": false,
+          "want": {
+            "carried": "",
+            "stacked": 1,
+            "save": false,
+            "pins": [
+              "b_stone1"
+            ],
+            "hidden": [
+              "b_stone2"
+            ],
+            "pieces": {
+              "b_stone2": "stacked"
+            }
+          }
+        },
+        {
+          "op": "floor",
+          "id": "b_f8",
+          "from": 0.82,
+          "to": 0.3715
+        },
+        {
+          "op": "floor",
+          "id": "b_f17",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "b_f3",
+          "from": 0.796,
+          "to": 0.7585
+        },
+        {
+          "op": "floor",
+          "id": "b_f5",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "use",
+          "id": "b_stone1",
+          "r": 0.85,
+          "run": false,
+          "want": {
+            "carried": "b_stone1",
+            "stacked": 1,
+            "hidden": [
+              "b_stone1",
+              "b_stone2"
+            ]
+          }
+        },
+        {
+          "op": "floor",
+          "id": "b_f5"
+        },
+        {
+          "op": "floor",
+          "id": "b_f3",
+          "from": 0.7585,
+          "to": 0.796
+        },
+        {
+          "op": "floor",
+          "id": "b_f17"
+        },
+        {
+          "op": "floor",
+          "id": "b_f8",
+          "from": 0.3715,
+          "to": 0.82
+        },
+        {
+          "op": "use",
+          "id": "b_plinth",
+          "r": 0.85,
+          "run": false,
+          "want": {
+            "carried": "",
+            "stacked": 2,
+            "save": false,
+            "hidden": [
+              "b_stone1",
+              "b_stone2"
+            ],
+            "pieces": {
+              "b_stone2": "stacked",
+              "b_stone1": "stacked",
+              "b_plinth": "2"
+            }
+          }
+        },
+        {
+          "op": "go",
+          "at": [
+            143.3,
+            93.7,
+            -436.2
+          ]
+        },
+        {
+          "op": "use",
+          "id": "b_prayer",
+          "r": 0.85,
+          "run": false,
+          "want": {
+            "prayer": "b_prayer",
+            "save": true,
+            "stacked": 2,
+            "marks": {
+              "found": [
+                "b_fox1"
+              ]
+            },
+            "hidden": [
+              "b_stone1",
+              "b_stone2"
+            ],
+            "pins": [
+              "b_prayer",
+              "b_plinth"
+            ]
+          }
+        }
+      ],
+      "portals": []
+    }
+  ]
+}

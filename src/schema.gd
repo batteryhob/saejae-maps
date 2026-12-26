@@ -39,12 +39,14 @@ const KOREAN := {"text": "빈 칸이 아닌 문자열", "number": "유한한 수
 const ACTIONS := ["move_left", "move_right", "move_forward", "move_back", "look_left", "look_right", "look_up",
 	"look_down", "attack", "jump", "dodge", "kick", "run", "interact", "map", "menu"]
 const SOLIDS := ["boulder", "pine", "house", "cave"]
-const TOLD := ["stone", "loot", "prayer", "npc"]  # 여우가 알려 주는 종류. 기획서의 숨은 아이템, 기도굴, 장인이다
+const TOLD := ["stone", "npc"]  # 여우가 알려 주는 종류. PER_MAP대로면 맵마다 둘을 합쳐 2개이고 여우는 그 2개를 다 알린다
 const DOORS := {"start": "start", "AB": "portal", "BC": "portal", "BOSS": "gate"}  # 접두사가 없는 id와 그 종류. 이 종류는 이 id만 쓴다
 const PER_MAP := {  # 맵마다 정해진 개수. 종류마다 [최소, 최대]
-	"a": {"start": [1, 1], "house": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "hint": [2, 99]},
-	"b": {"start": [0, 0], "portal": [2, 2], "gate": [0, 0], "stone": [2, 2], "npc": [1, 1]},
-	"c": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [1, 1]}}
+	"a": {"start": [1, 1], "house": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1],
+		"hint": [2, 99]},
+	"b": {"start": [0, 0], "portal": [2, 2], "gate": [0, 0], "stone": [2, 2], "npc": [0, 0]},
+	"c": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [1, 1], "npc": [1, 1]}}
+const ROLES := {"a": "artisan", "c": "midboss"}  # 맵마다 정해진 npc의 role. midboss는 필드 중간보스의 자리만 알리는 중립 표식이다
 const NEIGHBORS := {"a": {"AB": "b"}, "b": {"AB": "a", "BC": "c"}, "c": {"BC": "b"}}
 const ENTRY := {"a": "start", "b": "AB", "c": "BC"}  # 맵마다 정해진 default_entry
 const TAUGHT := {"a": ["look_up", "kick"]}  # 맵의 hint가 반드시 알리는 입력
@@ -681,12 +683,16 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 			if row["pos"] is String:
 				_check_refs(book, id + ".pos", [row["pos"]], ["cone", "fan"])
 		"fox":
-			if (row["reveals"] as Array).is_empty():
-				book.fail(id + ".reveals", "알려 줄 id가 1개 이상이어야 한다")
+			var told: Dictionary = {}
+			for ref: Variant in row["reveals"]:
+				told[ref] = true
+			if told.size() != 2 or (row["reveals"] as Array).size() != 2:
+				book.fail(id + ".reveals", "서로 다른 id를 정확히 2개 적어야 한다")
 			_check_refs(book, id + ".reveals", row["reveals"], TOLD)
 		"npc":
-			if row["role"] != "artisan":
-				book.fail(id + ".role", "artisan이어야 한다")
+			var roles: Array = [ROLES[book.map]] if ROLES.has(book.map) else ROLES.values()
+			if not row["role"] in roles:
+				book.fail(id + ".role", "%s만 적는다" % ", ".join(PackedStringArray(roles)))
 			if (row["lines"] as Array).is_empty():
 				book.fail(id + ".lines", "들려줄 말이 1줄 이상이어야 한다")
 			for text: Variant in row["lines"]:

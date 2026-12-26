@@ -175,10 +175,23 @@
         },
         {
           "op": "floor",
-          "id": "a_f13",
-          "from": 1,
-          "to": 0,
-          "run": false
+          "id": "a_f10"
+        },
+        {
+          "op": "floor",
+          "id": "a_f16",
+          "from": 0,
+          "to": 0.957
+        },
+        {
+          "op": "floor",
+          "id": "a_f22",
+          "to": 0.19
+        },
+        {
+          "op": "floor",
+          "id": "a_f25",
+          "to": 0.56
         },
         {
           "op": "use",
@@ -201,13 +214,6 @@
           "hold": {}
         },
         {
-          "op": "floor",
-          "id": "a_f14",
-          "from": 0,
-          "to": 0.209,
-          "run": false
-        },
-        {
           "op": "use",
           "id": "a_prayer",
           "run": false,
@@ -226,21 +232,15 @@
         },
         {
           "op": "floor",
-          "id": "a_f14",
-          "from": 0.209,
+          "id": "a_f25",
+          "from": 0.68,
           "to": 0
         },
         {
           "op": "floor",
-          "id": "a_f12",
-          "from": 0,
-          "to": 1
-        },
-        {
-          "op": "floor",
-          "id": "a_f16",
-          "from": 0,
-          "to": 0.957
+          "id": "a_f22",
+          "from": 0.19,
+          "to": 0.62
         },
         {
           "op": "portal",
@@ -494,7 +494,11 @@
           "run": false,
           "want": {
             "carried": "b_stone1",
-            "stacked": 1
+            "stacked": 1,
+            "hidden": [
+              "b_stone1",
+              "b_stone2"
+            ]
           }
         },
         {
@@ -507,16 +511,18 @@
         {
           "op": "floor",
           "id": "b_f3",
-          "from": 0.747,
-          "to": 0.624,
-          "run": false
+          "from": 0.7585,
+          "to": 0.796
         },
         {
           "op": "floor",
-          "id": "b_f4",
-          "from": 1,
-          "to": 0.5056,
-          "run": false
+          "id": "b_f17"
+        },
+        {
+          "op": "floor",
+          "id": "b_f8",
+          "from": 0.3715,
+          "to": 0.82
         },
         {
           "op": "use",
@@ -527,8 +533,20 @@
             "carried": "",
             "pieces": {
               "b_stone1": "stacked"
-            }
+            },
+            "hidden": [
+              "b_stone1",
+              "b_stone2"
+            ]
           }
+        },
+        {
+          "op": "go",
+          "at": [
+            143.3,
+            93.7,
+            -436.2
+          ]
         },
         {
           "op": "use",
@@ -541,18 +559,24 @@
           }
         },
         {
+          "op": "go",
+          "at": [
+            143.3,
+            93.7,
+            -436.2
+          ]
+        },
+        {
           "op": "floor",
-          "id": "b_f4",
-          "from": 0.5056,
-          "to": 0,
-          "run": true
+          "id": "b_f8",
+          "from": 0.82,
+          "to": 0
         },
         {
           "op": "floor",
           "id": "b_f2",
-          "from": 0.5675,
-          "to": 0.444,
-          "run": true
+          "from": 1,
+          "to": 0.444
         },
         {
           "op": "floor",
@@ -567,7 +591,11 @@
           "run": false,
           "want": {
             "carried": "b_stone2",
-            "stacked": 2
+            "stacked": 2,
+            "hidden": [
+              "b_stone1",
+              "b_stone2"
+            ]
           }
         },
         {
@@ -622,6 +650,35 @@
           }
         },
         {
+          "op": "floor",
+          "id": "b_f4",
+          "from": 0.5056
+        },
+        {
+          "op": "floor",
+          "id": "b_f3",
+          "from": 0.624,
+          "to": 0.796
+        },
+        {
+          "op": "floor",
+          "id": "b_f17"
+        },
+        {
+          "op": "floor",
+          "id": "b_f8",
+          "from": 0.3715,
+          "to": 0.82
+        },
+        {
+          "op": "go",
+          "at": [
+            143.3,
+            93.7,
+            -436.2
+          ]
+        },
+        {
           "op": "use",
           "id": "b_prayer",
           "run": false,
@@ -633,6 +690,14 @@
           }
         },
         {
+          "op": "go",
+          "at": [
+            143.3,
+            93.7,
+            -436.2
+          ]
+        },
+        {
           "op": "use",
           "id": "b_plinth",
           "run": false,
@@ -642,8 +707,20 @@
             "pieces": {
               "b_stone1": "stacked",
               "b_stone2": "stacked"
-            }
+            },
+            "hidden": [
+              "b_stone1",
+              "b_stone2"
+            ]
           }
+        },
+        {
+          "op": "go",
+          "at": [
+            143.3,
+            93.7,
+            -436.2
+          ]
         },
         {
           "op": "use",
@@ -657,60 +734,22 @@
           }
         },
         {
+          "op": "go",
+          "at": [
+            143.3,
+            93.7,
+            -436.2
+          ]
+        },
+        {
           "op": "hold",
           "ticks": 30
         },
         {
           "op": "floor",
-          "id": "b_f4",
-          "from": 0.5056,
-          "to": 0
-        },
-        {
-          "op": "floor",
-          "id": "b_f2",
-          "from": 0.5675,
-          "to": 1
-        },
-        {
-          "op": "floor",
           "id": "b_f8",
-          "to": 0.71
-        },
-        {
-          "op": "path",
-          "points": [
-            [
-              109,
-              85.5,
-              -419
-            ],
-            [
-              115,
-              87.6,
-              -423
-            ],
-            [
-              123.5,
-              89.8,
-              -428
-            ],
-            [
-              135,
-              93,
-              -439
-            ],
-            [
-              140,
-              94,
-              -444
-            ],
-            [
-              147,
-              98.4,
-              -461
-            ]
-          ]
+          "from": 0.82,
+          "to": 0.906
         },
         {
           "op": "portal",
@@ -813,7 +852,10 @@
           "id": "c_stone1",
           "want": {
             "carried": "c_stone1",
-            "stacked": 3
+            "stacked": 3,
+            "hidden": [
+              "c_stone1"
+            ]
           }
         },
         {
@@ -848,24 +890,16 @@
         },
         {
           "op": "floor",
-          "id": "c_f3",
-          "from": 1,
-          "to": 0.32
+          "id": "c_f13",
+          "to": 0.874
         },
         {
-          "op": "path",
-          "points": [
-            [
-              -29,
-              73.5,
-              -326
-            ],
-            [
-              -18,
-              73.5,
-              -325
-            ]
-          ]
+          "op": "assert",
+          "want": {
+            "carried": "c_stone1",
+            "stacked": 3,
+            "armed": false
+          }
         },
         {
           "op": "use",
@@ -879,20 +913,12 @@
           }
         },
         {
-          "op": "path",
-          "points": [
-            [
-              -11,
-              73.5,
-              -320
-            ],
-            [
-              -7,
-              73.5,
-              -319
-            ]
-          ],
-          "run": false
+          "op": "go",
+          "at": [
+            -26.9,
+            154,
+            -583.3
+          ]
         },
         {
           "op": "use",
@@ -932,6 +958,10 @@
               "b_stone1": "plinth",
               "b_stone2": "plinth",
               "c_stone1": "plinth"
+            },
+            "pieces": {
+              "c_stone1": "stacked",
+              "c_plinth": "4"
             }
           }
         }

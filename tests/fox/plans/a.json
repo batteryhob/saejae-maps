@@ -1,0 +1,23 @@
+{
+  "to_fox": [
+    {"op": "path", "points": [[-7, -0.5, -2.5], [-10, 0, 0.5], [-15.8, 0, 2.5], [-16.2, 0, 4.0]], "r": 0.24}
+  ],
+  "to_prayer": [
+    {"op": "path", "points": [[-16.2, 0, 4.0], [-15.8, 0, 2.5], [-10, 0, 0.5]], "r": 0.24},
+    {"op": "floor", "id": "a_f1", "from": 0.08},
+    {"op": "go", "at": [-95.5, -4.75, -3.0]},
+    {"op": "kick", "id": "a_fire1", "want": {"marks": {"lesson": ["fire"]}}},
+    {"op": "hold", "ticks": 20},
+    {"op": "floor", "id": "a_f3"},
+    {"op": "path", "points": [[-223.5, 2, -46], [-224, 2, -49.7]], "r": 0.18},
+    {"op": "hold", "ticks": 18, "hold": {"look_right": 1.0}},
+    {"op": "hold", "ticks": 30},
+    {"op": "climb", "wall": "a_w1", "steps": [{"name": "attach", "hold": {"move_forward": 1.0}, "ticks": 155, "until": "climb"}, {"name": "rise", "hold": {"move_forward": 1.0}, "ticks": 510, "until": "ground"}, {"name": "recover", "ticks": 190}, {"name": "grip", "hold": {"move_forward": 1.0}, "ticks": 155, "until": "climb"}, {"name": "forward", "hold": {"move_forward": 1.0}, "ticks": 74}, {"name": "right", "hold": {"move_right": 1.0}, "ticks": 226}, {"name": "up", "hold": {"move_forward": 1.0}, "ticks": 700, "until": "ground"}, {"name": "final", "ticks": 160}]},
+    {"op": "floor", "id": "a_f6", "from": 0, "to": 1},
+    {"op": "floor", "id": "a_f9", "from": 0, "to": 1},
+    {"op": "floor", "id": "a_f10", "from": 0, "to": 1},
+    {"op": "floor", "id": "a_f16", "from": 0, "to": 0.957},
+    {"op": "floor", "id": "a_f22", "to": 0.19},
+    {"op": "floor", "id": "a_f25", "to": 0.61}
+  ]
+}

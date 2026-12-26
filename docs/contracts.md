@@ -105,7 +105,7 @@ const DATA := {
 |`gate`|`w`, `requires: ["climb", "fire"]`|C의 `BOSS`다. 조건을 채우고 들어설 때마다 `boss_reached`를 내고, 닿은 기록은 남기지 않는다. 못 채웠으면 남은 조건을 `notice`로 알린다. 보스 장면은 없다|`shut`, `open`|
 |`prayer`, `plinth`|없음|prayer는 기도하면 저장한다. plinth는 든 돌을 쌓고 스테이지 전체 개수를 보인다|`on`. plinth는 `0`~`4`|
 |`stone`, `loot`|loot는 `item: "gotgam"`, `"herb"`, `"sansam"` 중 하나|돌은 한 번에 하나만 든다. loot는 주웠다는 기록만 남긴다. 돌출부 id는 loot의 `pos`에만 쓴다|돌은 `rest`, `carried`, `stacked`. loot는 `there`, `taken`|
-|`fox`, `npc`|fox는 `reveals`, npc는 `role: "artisan"`, `lines: [String]`|여우를 찾으면 `reveals`의 id가 지도에 뜨고 둘레 22 m의 안개가 걷힌다. 아직 못 본 벽과 지형지물의 칸은 남는다. `reveals`에는 stone, loot, prayer, npc만 적는다. npc는 말을 걸 때마다 다음 줄을 들려준다|`hidden`, `found`. npc는 `new`, `met`|
+|`fox`, `npc`|fox는 `reveals`, npc는 `role`과 `lines: [String]`|맵마다 여우 하나가 서로 다른 두 id를 알려 준다. A는 돌과 장인(`artisan`), B는 돌 두 개, C는 돌과 필드 중간보스 자리(`midboss`)다. 안개는 그대로다. 중간보스 자리는 장비 재료를 얻을 곳을 안내하는 표식이다|`hidden`, `found`. npc는 `new`, `met`|
 |`fire`, `dummy`|`arena`|불을 차면 플레이어 반대쪽으로 불씨가 7 m, 좌우 35° 튄다. 그 안에 있는 같은 `arena`의 표적이 3 s 멈춘다. 불은 8 s 뒤 다시 붙고, 그동안은 차지지 않는다 `[가설]`. 표적은 적이 아닌 중립 기둥이며 칼을 맞아도 변하지 않는다|`lit`, `out`. 표적은 `idle`, `stunned`|
 |`lever`, `hint`|lever는 `link`, hint는 `r`, `text`|레버는 link를 영구히 연다. hint는 처음 들어설 때 한 번 뜬다. `{kick}` 같은 토큰은 HUD가 버튼 이름으로 바꾼다. 없는 입력 이름은 오류다. 한 줄에 넘치는 글은 문장마다 줄을 바꾸므로 문장 하나는 한 줄(1280×720에서 720 px)을 넘지 않게 쓴다|`shut`, `open`. hint는 `new`, `seen`|
 
@@ -171,7 +171,7 @@ static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress
 ```
 - `map_root.gd`는 구조 검사, 지면 계산, 높이 검사, 조각, prop, 물리 프레임 2회, prop을 바닥에 붙이기, 플레이어 배치, 물리 프레임 1회, `dress`, `Hud`, `playable`, `map_entered` 순서로 연다. 맵만 열어도 그동안 `traveling`이 true이고 플레이어는 입력을 무시한다. `Veil`은 시작할 때와 `travel_started`에 화면을 가리고, `map_entered` 뒤 0.6 s에 걸쳐 연다. 입력은 `map_entered`부터 받는다.
 - `anchor()`는 prop의 지금 자리, 벽의 꼭대기 중앙, cone과 fan의 설 자리, floor의 가운데 점, arena의 `center`, 지물의 첫 `at`, 다리의 가운데를 준다. 능선, 경로, `rib`, `groove`, 없는 id는 오류다.
-- `pins()`는 `{"id", "kind", "pos"}` 목록이다. 벽(발치 중앙), 출입구, 관문, 기도굴, 기단, 장인, 레버는 안개가 걷히면 뜬다. 돌은 한 번 내려놓아야 뜨고, loot는 안개로는 뜨지 않는다. 여우가 알려 준 id는 안개와 상관없이 뜬다. 챙긴 loot와 들거나 쌓은 돌은 빠진다. HUD는 돌출부 위치를 표시하지 않는다.
+- `pins()`는 `{"id", "kind", "pos"}` 목록이다. 벽(발치 중앙), 출입구, 관문, 기도굴, 기단, 장인(`npc`), 중간보스 자리(`midboss`), 레버는 안개가 걷히면 뜬다. 돌은 여우가 알려 주거나 한 번 내려놓으면 뜬다. 필드 아이템은 안개가 걷혀도 표시하지 않는다. 여우가 알려 준 id는 안개 위에도 뜬다. 작은 지도에서는 화면 범위 안의 표시만 보인다. 챙긴 loot와 들거나 쌓은 돌은 빠진다. HUD는 돌출부 위치를 표시하지 않는다.
 - HUD의 높이는 출발점(`start`)을 0으로 놓은 상대 높이다. `출발점 기준 +139 m`처럼 적으며 해발 고도가 아니다. 서로를 가리키는 같은 id의 출입구를 한자리로 보고 맵마다 따로인 y를 잇는다. 맵을 열 때 `maps/<map>_data.gd`의 `pos.y`로 셈하고 저장하지 않으므로, 출입구나 `start`의 y를 고치면 표시도 따라 바뀐다. 데이터와 `snapshot()`의 y는 그 맵만의 값 그대로다. 이웃 데이터가 없어 `start`까지 이어지지 않으면 `이 맵 기준`으로 그 y를 보인다.
 - `changed`의 `key`는 `lesson`, `taken`, `found`, `met`, `opened`, `hinted`, `stones`, `fog`다. `id`는 `lesson`이면 `climb`이나 `fire`, `opened`면 다리, `fog`면 맵의 이름이고 나머지는 그 prop이다.
 - 충돌 레이어는 1 `world`, 2 `climb`, 3 `player`, 4 `trigger`다. 지면과 지물은 1, 잡히는 벽은 1과 2, 플레이어는 3, prop은 4에 둔다. 소나무 수관은 비운다. 출입구, 관문, hint의 판정은 바닥 아래 2 m부터 위 6 m까지이고, `map_root`가 몸 가운데 한 점으로 물어 `presence()`로 알린다.

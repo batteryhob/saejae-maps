@@ -10,8 +10,6 @@ func _dispatch(c: Dictionary) -> void:
     var tag := str(c.sample)
     var fox_id := scene_id + "_fox1"
     var fox: Node3D = world.call("piece",fox_id)
-    var goal_id: String = fox.get("row").reveals[0]
-    var goal: Node3D = world.call("piece",goal_id)
     var hud := world.get_node("Hud")
     var atlas: Control = hud.get("_atlas") as Control
     var pins: Array = []
@@ -19,31 +17,23 @@ func _dispatch(c: Dictionary) -> void:
         pins.append({"id": p.id,"kind":p.kind,"pos": _xyz(p.pos)})
     var prog: Dictionary = journey.call("snapshot")
     var bounds: Rect2 = world.get("data").bounds
-    var rel: Vector2 = (_xz(goal.global_position) - bounds.position) / 10.0
-    var id := floori(rel.x) + 256 * floori(rel.y)
     var result := {"tick":tick,"step":step,"tag":tag, "full":atlas.get("full"),"paused":paused,
       "camera":_xyz(root.get_camera_3d().global_position),"frame":last_frame,"notices":notices,
       "pins":_pin_ids(),"atlas":pins,"fox":fox_id,"fox_pos":_xyz(fox.global_position),
       "state":fox.call("state"),"prompt":fox.call("prompt"),
-      "goal":goal_id,"goal_pos":_xyz(goal.global_position),"goal_cell":id,
-      "goal_clear":journey.call("is_revealed",scene_id,id),
+      "targets":fox.get("row").reveals,
       "journey":prog,"atlas_size":[atlas.size.x,atlas.size.y],"atlas_visible":atlas.is_visible_in_tree()}
-    if DisplayServer.get_name() != "headless":
+    if DisplayServer.get_name() != "headless" and tag in ["full_before", "full_found"]:
         RenderingServer.force_draw(false,0.0)
         var shot := root.get_texture().get_image()
         if shot and not shot.is_empty():
             result["capture_error"]=shot.save_png(out.path_join(tag+".png"))
         else:
             result["capture_error"]="empty"
-    if tag in ["before","found","restored"]:
-        var actual := []
-        for obj: Node3D in world.get_node("Props").get_children():
-            actual.append({"id":str(obj.name),"pos":_xyz(obj.global_position),"kind":str(obj.get_meta("kind")),"visible":obj.visible})
-        result["props"]=actual
-        var lines := []
-        for row: Dictionary in world.get("data").walls:
-            lines.append({"id":row.id,"line":row.line,"foot":_xyz(world.call("_wall_middle",row,2))})
-        result["walls"]=lines
+    var positions := {}
+    for prop: Node3D in world.get_node("Props").get_children():
+        positions[str(prop.name)] = _xyz(prop.global_position)
+    result["positions"] = positions
     var talk_text: Array = []
     for box in hud.get("_talk").get_children():
         for label: Label in box.find_children("*","Label",true,false):
