@@ -376,6 +376,8 @@ func _draw_limb(i: int, root: Vector3, tip: Vector3, stance: Basis, delta: float
 ## 벽에서 팔꿈치나 무릎이 축의 어느 쪽으로 튀어나올지. 지난 프레임의 쪽에서 굽히고 싶은 쪽 want로 돌리다 바위 앞에 세운다.
 ## 어깨가 짚은 손을 지나칠 때 pole은 축과 나란해지고, want는 짧아졌다가 한두 틱 만에 반대편으로 뒤집힌다. 그대로 따르면
 ## 팔꿈치가 그 사이의 바위를 지난다. 그래서 want가 짧을수록 천천히 따른다. 마디의 길이와 어깨, 손발은 바뀌지 않는다.
+## 팔꿈치는 어깨보다 몸 안쪽으로 들이지 않는다. 머리는 어깨보다 안쪽에서 끄덕이기만 하므로 위팔에 닿지 않는다.
+## 다만 그 자리가 바위에 막히면 바위를 먼저 피한다.
 func _swivel(i: int, root: Vector3, wrist: Vector3, hub: Vector3, out: float, want: Vector3, delta: float) -> Vector3:
 	var along := root.direction_to(wrist)
 	var way := _fold[i].slide(along)
@@ -388,6 +390,16 @@ func _swivel(i: int, root: Vector3, wrist: Vector3, hub: Vector3, out: float, wa
 		turn = 0.0
 	var most := SWIVEL * want.length() * delta
 	turn = clampf(turn, -most, most)
+	# 몸을 가로질러 짚은 손의 want는 머리 쪽을 본다. 팔꿈치가 어깨 바깥에 남는 각을 몸 바깥쪽 aside에서 재고 그 안에서만
+	# 돌린다. 원이 통째로 안쪽이면 가장 바깥에 둔다. 이미 안쪽이면 튀지 않게 SWIVEL의 빠르기로 꺼낸다
+	if i < 2:
+		var aside := (_frame.x * _side(i)).slide(along)
+		var seat := aside.signed_angle_to(way, along)
+		var inward := (root - hub).dot(_frame.x) * _side(i)  # 원의 중심이 어깨에서 안쪽으로 든 거리
+		var rim := out * aside.length()  # 원을 도는 팔꿈치가 옆으로 오가는 반폭
+		if inward > -rim:
+			var limit := maxf(acos(minf(inward / rim, 1.0)), absf(seat) - SWIVEL * delta)
+			turn = clampf(seat + turn, -limit, limit) - seat
 	var fits := func(angle: float) -> bool: return _clears(i, root, wrist, hub, way.rotated(along, angle) * out)
 	if fits.call(turn):
 		return way.rotated(along, turn)

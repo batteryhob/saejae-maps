@@ -54,6 +54,8 @@ const BEAT := FORESIGHT / LOOKS
 const SETTLE := FORESIGHT - BEAT * 0.5  # 다가가는 시간. 두 번 재는 사이에 먼저 막힐 수 있어 반 박자 일찍 닿는다
 const TRUST := 7.0  # 내다볼 때 믿는 가장 빠른 걸음, m/s. 회피는 더 빨라도 4 m에서 끝난다
 const TRUST_TURN := 1.0  # 내다볼 때 믿는 가장 빠른 회전, rad/s. 땅에서 이만큼 돌면 팔 끝이 달리기와 비슷한 5.5 m/s로 지난다
+const CHEST := 1.25  # 발바닥에서 가슴까지. player.gd와 같다
+const FLOOR_LIMIT := deg_to_rad(40.0)  # 걸을 수 있는 가장 가파른 면. player.gd와 같다
 const SLIDE_GAIN := 80.0  # 트인 뒤 물러나는 속도가 느는 빠르기, m/s². 벽에서 스틱으로 올려다볼 때는 약 60이라 걸리지 않는다
 
 var yaw := 0.0  # 0은 북쪽(-z), 양수는 서쪽
@@ -196,15 +198,19 @@ func _foresee(delta: float, inside: Vector3, base: Vector3, arm: Vector3, drift:
 	if delta <= 0.0 or sweep + absf(_turn) * FORESIGHT * arm.length() < 0.05:
 		return ahead  # 거의 멈췄다. 지금 잰 팔로 충분하다
 	var until := FORESIGHT
-	if sweep > 0.001:  # 몸이 막히거나 땅에 닿는 데까지만 내다본다. 그 너머에서 재면 바위 속의 거리로 헛당긴다
-		var hips := inside + Vector3.DOWN * HIPS
+	var hips := inside + Vector3.DOWN * HIPS
+	if sweep > 0.001:  # 골반이 벽이나 땅에 닿는 데까지만 내다본다. 그 너머에서 재면 바위 속의 거리로 헛당긴다
 		until *= hips.distance_to(_clear(hips, hips + run)) / sweep
+	# 땅에서 회전축까지의 높이. 내리막에서 뒤따라오느라 더 뜬 몫은 곧 사라지므로 뺀다
+	var stand := CHEST + minf(base.y - inside.y, GROUND_LIFT)
 	_beat = fposmod(_beat + delta, BEAT)
 	for i in LOOKS:
 		var left := BEAT * (i + 1) - _beat
 		if left > until:
 			break
 		var from := base + drift * left
+		if not _on_wall:  # 내리막이 완만해지거나 오르막이 나오면 몸은 땅을 뚫지 않고 그 위로 간다
+			from.y = maxf(from.y, _ground_below(hips + drift * left) + stand)
 		var room := from.distance_to(_clear(from, from + arm.rotated(Vector3.UP, _turn * left)))
 		ahead.y = minf(ahead.y, room)
 		if room < _reach:
@@ -213,6 +219,17 @@ func _foresee(delta: float, inside: Vector3, base: Vector3, arm: Vector3, drift:
 			var keep := smoothstep(0.0, SETTLE, due) / smoothstep(0.0, SETTLE, due + delta)
 			ahead.x = minf(ahead.x, lerpf(room, _reach, keep))
 	return ahead
+
+
+## 골반에서 발이 놓일 높이까지 내려다봐 닿은 땅의 높이. 땅이 더 낮거나 걸을 수 없게 가파르면 -INF다.
+func _ground_below(hips: Vector3) -> float:
+	_line.from = hips
+	_line.to = hips + Vector3.DOWN * (CHEST - HIPS)
+	var hit := get_world_3d().direct_space_state.intersect_ray(_line)
+	if hit.is_empty() or Vector3.UP.angle_to(hit["normal"]) > FLOOR_LIMIT:
+		return -INF
+	var ground: Vector3 = hit["position"]
+	return ground.y
 
 
 ## 화면에 쓰는 시선의 높이. pitch 그대로이되 골반이 HUD 밑으로 내려가기 전에 멈춘다. 뒤가 높은 비탈처럼
