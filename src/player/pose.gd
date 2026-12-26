@@ -1,8 +1,8 @@
 extends Node3D
 ## 플레이어의 Skin. 관절만 있는 무채색 대역이며 부모의 snapshot()과 carry_point()를 읽기만 한다.
 ##
-## 벽에서는 contacts의 실제 접점에 손발을 놓고 팔꿈치와 무릎을 굽힌다. 멀리 짚은 손발에는 허리를 숙이고 엉덩이를
-## 옮겨 닿는다. 땅에서는 걸음과 바닥 기울기로 발을 놓는다.
+## 벽에서는 contacts의 실제 접점에 손발을 놓고 팔꿈치와 무릎을 굽힌다. 멀리 짚은 손발에는 엉덩이를 옮겨 닿고, 턱을
+## 누르며 올라설 때는 허리를 숙인다. 땅에서는 걸음과 바닥 기울기로 발을 놓는다.
 ## 충돌, 접점, 이동은 여기서 정하지 않는다. 지우거나 아트로 바꿔도 플레이 결과가 같다.
 ##
 ## player.gd는 표현을 모르므로 스스로 붙이지 않는다. blockout.dress()가 kind가 "player"인 조각에
@@ -111,8 +111,8 @@ func _process(delta: float) -> void:
 			var contact: Dictionary = contacts[i]
 			var at: Vector3 = contact["pos"]
 			var outward: Vector3 = contact["normal"]
-			# 접점은 그대로 쓰고 법선만 고르게 편다. 면이 바뀔 때 손목과 발목이 튀지 않는다
-			_palm[i] = outward if _weld[i] == 0.0 else _palm[i].slerp(outward, 1.0 - exp(-25.0 * delta)).normalized()
+			# 접점은 그대로 쓰고 법선만 고르게 편다. 면이 바뀔 때 손목과 발목이 튀지 않는다. 막 닿은 손발은 바로 맞춘다
+			_palm[i] = _turn_toward(_palm[i], outward, 1.0 if _weld[i] == 0.0 else 1.0 - exp(-25.0 * delta))
 			_grip[i] = at + _palm[i] * (HAND_DEPTH if i < 2 else lerpf(FOOT_DEPTH, ANKLE, _level(i)))
 		_weld[i] = move_toward(_weld[i], 1.0 if on_wall else 0.0, delta / 0.12)
 		var offset := stance * _free[i]
@@ -121,12 +121,13 @@ func _process(delta: float) -> void:
 		tips.append((pos + offset).lerp(_grip[i], smoothstep(0.0, 1.0, _weld[i])))
 
 	# 허리를 숙이고, 그래도 모자란 쪽으로 엉덩이를 조금씩 옮기며 손발 넷이 모두 닿는 자리를 찾는다.
-	# 손이 엉덩이 옆을 지날 때 각도가 튀므로 숙이고 펴는 빠르기를 제한한다
+	# 손이 엉덩이 옆을 지날 때 각도가 튀므로 숙이고 펴는 빠르기를 제한한다.
+	# 한 번에 모자란 거리의 0.4를 옮기므로 여덟 번이면 2% 안으로 좁혀진다
 	var hips := home
 	var spine := _frame
 	var least := _bow - 7.0 * delta
 	var most := _bow + 10.0 * delta
-	for _pass in 6:
+	for _pass in 8:
 		_bow = clampf(_stoop(hips, tips), least, most)
 		spine = Basis(_frame.x, -_bow) * _frame
 		var pull := Vector3.ZERO
@@ -211,6 +212,7 @@ static func _step(phase: float, speed: float) -> Vector2:
 # 뼈대 ---------------------------------------------------------------------
 
 ## 두 손이 닿으려면 허리를 얼마나 숙여야 하는지. 벽에서는 거의 0이고, 턱을 누르며 올라설 때 깊이 숙인다.
+## 벽에서 어깨보다 높이 짚은 손에는 숙이지 않는다. 숙이면 머리가 어깨보다 멀리 나가 캡슐 밖의 바위에 묻힌다.
 func _stoop(hips: Vector3, tips: Array[Vector3]) -> float:
 	var bow := 0.0
 	for i in 2:
@@ -223,7 +225,8 @@ func _stoop(hips: Vector3, tips: Array[Vector3]) -> float:
 		# 어깨는 엉덩관절에서 TORSO만큼 떨어진 원을 그린다. 손까지가 팔 길이가 되는 각도를 코사인 법칙으로 구한다
 		var reach := _length(i) - 0.01
 		var share := (far * far + TORSO * TORSO + aside * aside - reach * reach) / (2.0 * TORSO * far)
-		bow = maxf(bow, profile.angle() - acos(clampf(share, -1.0, 1.0)))
+		var need := profile.angle() - acos(clampf(share, -1.0, 1.0))
+		bow = maxf(bow, need * (1.0 - _weld[i] * smoothstep(TORSO * 0.5, TORSO, profile.x)))
 	return minf(bow, BOW)
 
 
@@ -232,6 +235,16 @@ func _joint(i: int, hips: Vector3, spine: Basis) -> Vector3:
 	if i < 2:
 		return hips + spine * Vector3(SHOULDER.x * _side(i), TORSO, 0.0)
 	return hips + _frame * Vector3(HIP.x * _side(i), 0.0, 0.0)
+
+
+## 단위 법선 from을 to 쪽으로 share만큼 짧은 호를 따라 돌린다. to가 ZERO이면 닿은 면을 모르는 것이므로 from을 지킨다.
+## 곧게 선 면에 머물면 둘 사이가 1e-21 rad까지 좁혀진다. Vector3.slerp()는 그 외적을 길이로 나눠 축을 만들다가 단위
+## 길이를 맞추지 못한다. 쿼터니언의 호에는 그 나눗셈이 없어 두 법선이 나란해도 된다.
+static func _turn_toward(from: Vector3, to: Vector3, share: float) -> Vector3:
+	if to.is_zero_approx():
+		return from
+	var arc := Quaternion(from, to.normalized()).normalized()
+	return (Quaternion.IDENTITY.slerp(arc, share) * from).normalized()
 
 
 ## 짚은 면이 윗면에 가까운 정도. 0은 벽이고 1은 바닥이다.
