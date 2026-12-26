@@ -6,13 +6,15 @@ Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개�
 
 ## 억새여우는 두 곳을 알려 준다
 
-각 맵 초반 억새 사이에서 꼬리를 찾아 살펴본다. 지형은 직접 돌아다니며 밝힌다. 여우가 알려 준 장소는 안개 위에 표시되므로 먼 곳은 펼친 지도에서 확인한다. 곶감 같은 필드 아이템은 길을 살피며 직접 줍는다.
+각 맵 초반에 한 마리씩 숨어 있다. 본길 옆으로 갈라진 틈을 살피고, 억새 사이에서 흔들리는 꼬리를 찾아 조사한다. 여우를 지나쳐도 관문까지 갈 수 있다. 여우가 알려 준 두 곳은 안개 위에 표시되고, 지형은 직접 돌아다니며 밝힌다. 곶감 같은 필드 아이템도 길을 살피며 직접 줍는다.
+
+[같은 길에서 본 변경 전후](docs/discovery.md)에는 세 여우의 위치와 발견 장면이 나온다.
 
 |맵|여우가 표시하는 두 곳|플레이 화면|결정 근거|
 |---|---|---|---|
-|감돌벼루|장인과 소원성취돌|[발견 전](docs/views/a-before.png) · [발견 후](docs/views/a-pins.png) · [기도굴](docs/views/a-shrine.png)|[집 모서리와 고개](docs/map-a-poi.md)|
-|도래골|소원성취돌 두 개|[발견 전](docs/views/b-before.png) · [발견 후](docs/views/b-pins.png) · [기도굴](docs/views/b-shrine.png)|[들머리와 두뿔목](docs/map-b-poi.md)|
-|송곳니재|필드 중간보스 자리와 소원성취돌|[발견 전](docs/views/c-before.png) · [발견 후](docs/views/c-pins.png) · [기도굴](docs/views/c-shrine.png)|[굽이와 관문](docs/map-c-poi.md)|
+|감돌벼루|장인과 소원성취돌|[본길](docs/views/a-approach.png) · [곁길](docs/views/a-fox.png) · [지도](docs/views/a-pins.png)|[산자락 사이](docs/map-a-fox.md)|
+|도래골|소원성취돌 두 개|[본길](docs/views/b-approach.png) · [곁길](docs/views/b-fox.png) · [지도](docs/views/b-pins.png)|[둔덕 너머](docs/map-b-fox.md)|
+|송곳니재|필드 중간보스 자리와 소원성취돌|[본길](docs/views/c-approach.png) · [곁길](docs/views/c-fox.png) · [지도](docs/views/c-pins.png)|[둑 뒤 물골](docs/map-c-fox.md)|
 
 기도굴과 기단은 다음 맵으로 가는 길 또는 산군전 입구 직전에 있다. 세 기단에서 같은 적층 수를 볼 수 있다. 필드 중간보스가 설 자리는 지도와 현장에 X로 표시했다. 장비 제작과 중간보스 전투, 재료 지급은 본편에서 연결한다.
 

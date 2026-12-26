@@ -1,9 +1,29 @@
 {
   "to_fox": [
-    {"op": "floor", "id": "b_f1", "from": 0.15, "to": 0.538}
+    {"op": "floor", "id": "b_f1", "from": 0.15, "to": 0.611},
+    {"op": "hold", "ticks": 41, "hold": {"look_left": 1.0}},
+    {"op": "hold", "ticks": 12},
+    {"op": "hold", "ticks": 2, "hold": {"look_up": 1.0}},
+    {"op": "hold", "ticks": 33, "sample": "approach"},
+    {"op": "hold", "ticks": 2, "hold": {"look_down": 1.0}},
+    {"op": "hold", "ticks": 12},
+    {"op": "hold", "ticks": 41, "hold": {"look_right": 1.0}},
+    {"op": "hold", "ticks": 20},
+    {"op": "floor", "id": "b_f18", "from": 0, "to": 0.76},
+    {"op": "path", "points": [[-19.6, 14.1, -36.4]], "r": 0.3},
+    {"op": "hold", "ticks": 28, "hold": {"look_left": 1.0}},
+    {"op": "hold", "ticks": 12},
+    {"op": "hold", "ticks": 8, "hold": {"look_down": 1.0}},
+    {"op": "hold", "ticks": 33, "sample": "search"},
+    {"op": "hold", "ticks": 8, "hold": {"look_up": 1.0}},
+    {"op": "hold", "ticks": 12},
+    {"op": "hold", "ticks": 28, "hold": {"look_right": 1.0}},
+    {"op": "hold", "ticks": 20}
   ],
   "to_prayer": [
-    {"op": "floor", "id": "b_f1", "from": 0.538},
+    {"op": "path", "points": [[-19.6, 14.1, -36.4]], "r": 0.3},
+    {"op": "floor", "id": "b_f18", "from": 0.76, "to": 0},
+    {"op": "floor", "id": "b_f1", "from": 0.611},
     {"op": "floor", "id": "b_f2"},
     {"op": "floor", "id": "b_f8", "to": 0.83},
     {"op": "path", "points": [[140.6, 93.6, -440], [141.8, 93.5, -438], [143, 93.6, -436]]}

@@ -2,9 +2,9 @@
   "b-return": [
     {
       "boss_events": 0,
-      "carry_m": 1000.17717797216,
-      "distance_m": 1881.0117627508,
-      "distance_xz": 1833.76335814083,
+      "carry_m": 1000.27570799086,
+      "distance_m": 1935.53477873094,
+      "distance_xz": 1886.05665177153,
       "error": "",
       "last_frame": {
         "armed": false,
@@ -13,32 +13,32 @@
         "map": "b",
         "on_floor": true,
         "pos": [
-          144.935562133789,
-          93.7500991821289,
-          -437.147216796875
+          144.933547973633,
+          93.7500228881836,
+          -437.147979736328
         ],
         "state": "ground",
-        "tick": 19116
+        "tick": 19739
       },
       "portals": [],
       "saves": [
         "b_prayer"
       ],
-      "seconds": 318.6,
-      "step": 23,
-      "ticks": 19116,
+      "seconds": 328.983333333333,
+      "step": 29,
+      "ticks": 19739,
       "engine_exit": 0,
       "engine_error": false,
       "walls": [],
-      "frames_sha256": "764cb4a61e20b0be63b51fecc345786538dbda332b51cf2dbdc3b2b8aef19eb1"
+      "frames_sha256": "c1bc2ca811f330038f656d40b0ec355d883bb4ac721ae6966828290d89d0361a"
     }
   ],
   "carry-climb": [
     {
       "boss_events": 0,
-      "carry_m": 1637.62251381529,
-      "distance_m": 2456.77810627548,
-      "distance_xz": 2321.28356349575,
+      "carry_m": 1637.79776920751,
+      "distance_m": 2456.95338019077,
+      "distance_xz": 2321.41518318198,
       "error": "",
       "last_frame": {
         "armed": false,
@@ -47,9 +47,9 @@
         "map": "b",
         "on_floor": true,
         "pos": [
-          144.438873291016,
-          93.7013092041016,
-          -436.909942626953
+          144.445938110352,
+          93.7015991210938,
+          -436.908172607422
         ],
         "state": "ground",
         "tick": 30526
@@ -81,19 +81,19 @@
         },
         {
           "wall": "b_w1",
-          "climb_ticks": 2959,
+          "climb_ticks": 2957,
           "vertical_gain_m": [
-            66.65683364868164
+            66.6562671661377
           ],
           "moving_under_two_held": [],
           "still_under_four_held": [],
           "bad_surface_count": 0,
           "short_hold_count": 0,
-          "max_ray_error_m": 0.04000839591026306,
+          "max_ray_error_m": 0.04000844806432724,
           "jumps_over_15cm": []
         }
       ],
-      "frames_sha256": "8af791f1955cc8e134318acd38012508c41e20e5640073e13563ca2639131b53"
+      "frames_sha256": "d8771de5bead54f1ef636b694275bedfb14f340b556e2bc4e8e1616cf4e1b8a4"
     },
     {
       "boss_events": 0,
@@ -129,9 +129,9 @@
   "west-fork": [
     {
       "boss_events": 0,
-      "carry_m": 1471.82714380161,
-      "distance_m": 2689.59148980328,
-      "distance_xz": 2610.65336928819,
+      "carry_m": 1471.82883718633,
+      "distance_m": 2689.69729659916,
+      "distance_xz": 2610.68241965747,
       "error": "",
       "last_frame": {
         "armed": false,
@@ -140,32 +140,32 @@
         "map": "c",
         "on_floor": true,
         "pos": [
-          22.1028327941895,
-          12.4932546615601,
+          22.1028213500977,
+          12.4932508468628,
           -76.3046798706055
         ],
         "state": "ground",
-        "tick": 27048
+        "tick": 27049
       },
       "portals": [
         "b>BC>c"
       ],
       "saves": [],
-      "seconds": 450.8,
+      "seconds": 450.816666666667,
       "step": 27,
-      "ticks": 27048,
+      "ticks": 27049,
       "engine_exit": 0,
       "engine_error": false,
       "walls": [],
-      "frames_sha256": "c3e9c42ad55f7a8ab70d69988214438399b68491338d627d5cfd4f9fe67b22fa"
+      "frames_sha256": "83df88c4791e4e54ce88be1a123324445357b1325fcd6f7a426d2b6168f2090e"
     }
   ],
   "high-left": [
     {
       "boss_events": 1,
       "carry_m": 0.0,
-      "distance_m": 2702.56393259647,
-      "distance_xz": 2478.41252527976,
+      "distance_m": 2702.67892885883,
+      "distance_xz": 2478.48923859053,
       "error": "",
       "last_frame": {
         "armed": false,
@@ -174,21 +174,21 @@
         "map": "c",
         "on_floor": true,
         "pos": [
-          -28.9242172241211,
-          156.663162231445,
-          -603.833679199219
+          -28.9240169525146,
+          156.663101196289,
+          -603.833312988281
         ],
         "state": "ground",
-        "tick": 40131
+        "tick": 40130
       },
       "portals": [
         "a>AB>b",
         "b>BC>c"
       ],
       "saves": [],
-      "seconds": 668.85,
+      "seconds": 668.833333333333,
       "step": 36,
-      "ticks": 40131,
+      "ticks": 40130,
       "engine_exit": 0,
       "engine_error": false,
       "walls": [
@@ -196,33 +196,33 @@
           "wall": "a_w2",
           "climb_ticks": 4311,
           "vertical_gain_m": [
-            95.21550559997559
+            95.21632957458496
           ],
           "moving_under_two_held": [],
           "still_under_four_held": [],
           "bad_surface_count": 0,
           "short_hold_count": 0,
-          "max_ray_error_m": 0.03999833017587662,
+          "max_ray_error_m": 0.0399983711540699,
           "jumps_over_15cm": []
         },
         {
           "wall": "b_w1",
-          "climb_ticks": 2959,
+          "climb_ticks": 2957,
           "vertical_gain_m": [
-            66.65683364868164
+            66.6562671661377
           ],
           "moving_under_two_held": [],
           "still_under_four_held": [],
           "bad_surface_count": 0,
           "short_hold_count": 0,
-          "max_ray_error_m": 0.04000839591026306,
+          "max_ray_error_m": 0.04000844806432724,
           "jumps_over_15cm": []
         },
         {
           "wall": "c_w1",
           "climb_ticks": 3832,
           "vertical_gain_m": [
-            84.9157657623291
+            84.90637588500977
           ],
           "moving_under_two_held": [],
           "still_under_four_held": [],
@@ -232,21 +232,21 @@
           "jumps_over_15cm": []
         }
       ],
-      "frames_sha256": "af384575162e7e755efe780595ee960d40e743ab72be2834fbb85e4d866a6841",
+      "frames_sha256": "715e06e4146b449ecfcf0f71da9eb50ad85060123d694f54e5a549dff691e4a4",
       "by_field": {
         "a": {
           "ticks": 12158,
-          "metres": 730.2424165252177,
+          "metres": 730.2470032412845,
           "climb_ticks": 4311
         },
         "b": {
-          "ticks": 13799,
-          "metres": 1009.6140252069449,
-          "climb_ticks": 2959
+          "ticks": 13798,
+          "metres": 1009.7074913894539,
+          "climb_ticks": 2957
         },
         "c": {
           "ticks": 14087,
-          "metres": 962.7074988502555,
+          "metres": 962.7244419968434,
           "climb_ticks": 3832
         }
       }
@@ -256,8 +256,8 @@
     {
       "boss_events": 1,
       "carry_m": 0.0,
-      "distance_m": 2878.24591660534,
-      "distance_xz": 2751.86447311098,
+      "distance_m": 2878.53161636018,
+      "distance_xz": 2752.07261634914,
       "error": "",
       "last_frame": {
         "armed": false,
@@ -266,21 +266,21 @@
         "map": "c",
         "on_floor": true,
         "pos": [
-          -28.9265022277832,
-          156.663528442383,
-          -603.838684082031
+          -28.8895397186279,
+          156.663452148438,
+          -603.758422851562
         ],
         "state": "ground",
-        "tick": 34607
+        "tick": 34610
       },
       "portals": [
         "a>AB>b",
         "b>BC>c"
       ],
       "saves": [],
-      "seconds": 576.783333333333,
+      "seconds": 576.833333333333,
       "step": 32,
-      "ticks": 34607,
+      "ticks": 34610,
       "engine_exit": 0,
       "engine_error": false,
       "walls": [
@@ -301,31 +301,31 @@
           "wall": "c_w1",
           "climb_ticks": 3674,
           "vertical_gain_m": [
-            75.1548957824707
+            75.15499114990234
           ],
           "moving_under_two_held": [],
           "still_under_four_held": [],
           "bad_surface_count": 0,
           "short_hold_count": 0,
-          "max_ray_error_m": 0.04001155495643616,
+          "max_ray_error_m": 0.040010638535022736,
           "jumps_over_15cm": []
         }
       ],
-      "frames_sha256": "23540715dcdaa187b60b58eefd71f6deb0e9020d24e78224dfdba0e2680705e7",
+      "frames_sha256": "59ad179121f46b27e12cadd5a72fde0cfec0d5035d48f1c0669b5ecfeb86f8fc",
       "by_field": {
         "a": {
           "ticks": 11253,
-          "metres": 992.724863771409,
+          "metres": 992.7248822032482,
           "climb_ticks": 1012
         },
         "b": {
-          "ticks": 8769,
-          "metres": 872.0136670468949,
+          "ticks": 8773,
+          "metres": 872.3945933219545,
           "climb_ticks": 0
         },
         "c": {
-          "ticks": 14498,
-          "metres": 1013.5073943651142,
+          "ticks": 14497,
+          "metres": 1013.4121486383062,
           "climb_ticks": 3674
         }
       }
@@ -335,8 +335,8 @@
     {
       "boss_events": 0,
       "carry_m": 0.0,
-      "distance_m": 3817.69370390603,
-      "distance_xz": 3700.67743623679,
+      "distance_m": 3818.08166370867,
+      "distance_xz": 3700.91125778129,
       "error": "",
       "last_frame": {
         "armed": false,
@@ -345,12 +345,12 @@
         "map": "a",
         "on_floor": true,
         "pos": [
-          -0.0922813341021538,
-          -0.0716374590992928,
-          -0.0648318156599998
+          -0.0923555865883827,
+          -0.0716565102338791,
+          -0.0648872554302216
         ],
         "state": "ground",
-        "tick": 39826
+        "tick": 39830
       },
       "portals": [
         "a>AB>b",
@@ -359,9 +359,9 @@
         "b>AB>a"
       ],
       "saves": [],
-      "seconds": 663.766666666667,
+      "seconds": 663.833333333333,
       "step": 40,
-      "ticks": 39826,
+      "ticks": 39830,
       "engine_exit": 0,
       "engine_error": false,
       "walls": [
@@ -379,15 +379,15 @@
           "jumps_over_15cm": []
         }
       ],
-      "frames_sha256": "6958aa6051479c572a40727830bb1d6367c10f0796b7b5f066942858ca62d0c8"
+      "frames_sha256": "8e0fd5e14e72e42d5d512e41ecdcb021e47964ebad9e87e2c24e68a6227c556a"
     }
   ],
   "stones-loop": [
     {
       "boss_events": 0,
-      "carry_m": 2410.21938487422,
-      "distance_m": 4995.23861319368,
-      "distance_xz": 4781.08394700425,
+      "carry_m": 2410.21825844515,
+      "distance_m": 5105.12328156136,
+      "distance_xz": 4887.57220527301,
       "error": "",
       "last_frame": {
         "armed": false,
@@ -396,12 +396,12 @@
         "map": "c",
         "on_floor": true,
         "pos": [
-          -29.2145957946777,
-          154.314163208008,
+          -29.2146167755127,
+          154.314178466797,
           -584.38427734375
         ],
         "state": "ground",
-        "tick": 61136
+        "tick": 62459
       },
       "portals": [
         "a>AB>b",
@@ -414,9 +414,9 @@
         "b_prayer",
         "c_prayer"
       ],
-      "seconds": 1018.93333333333,
-      "step": 142,
-      "ticks": 61136,
+      "seconds": 1040.98333333333,
+      "step": 159,
+      "ticks": 62459,
       "engine_exit": 0,
       "engine_error": false,
       "walls": [
@@ -450,31 +450,31 @@
           "wall": "b_w1",
           "climb_ticks": 2957,
           "vertical_gain_m": [
-            66.65637969970703
+            66.6560230255127
           ],
           "moving_under_two_held": [],
           "still_under_four_held": [],
           "bad_surface_count": 0,
           "short_hold_count": 0,
-          "max_ray_error_m": 0.04000844806432724,
+          "max_ray_error_m": 0.04000839591026306,
           "jumps_over_15cm": []
         }
       ],
-      "frames_sha256": "5139ec25fb392b8c35e6ed61b4b9f1d560c9a2ce1ad16b4c95081e81164dc973",
+      "frames_sha256": "2f5ae5a1d0c9edf7bf61cb6a80a02fce3d2513e343084af071123880fdbaf13a",
       "by_field": {
         "a": {
-          "ticks": 17250,
-          "metres": 1243.5492385489977,
+          "ticks": 17489,
+          "metres": 1258.7547998050054,
           "climb_ticks": 2630
         },
         "b": {
-          "ticks": 30589,
-          "metres": 2458.391364677218,
+          "ticks": 31210,
+          "metres": 2512.7867540944453,
           "climb_ticks": 2957
         },
         "c": {
-          "ticks": 13210,
-          "metres": 1293.2980284428845,
+          "ticks": 13673,
+          "metres": 1333.581746592213,
           "climb_ticks": 0
         }
       }
@@ -520,9 +520,9 @@
   "stones-waterfall": [
     {
       "boss_events": 0,
-      "carry_m": 2170.40683258558,
-      "distance_m": 5027.06523399404,
-      "distance_xz": 4834.0913963098,
+      "carry_m": 2170.3958331421,
+      "distance_m": 5027.13481347606,
+      "distance_xz": 4834.1134815429,
       "error": "",
       "last_frame": {
         "armed": false,
@@ -531,12 +531,12 @@
         "map": "c",
         "on_floor": true,
         "pos": [
-          -29.2145843505859,
-          154.314163208008,
-          -584.384216308594
+          -29.2146701812744,
+          154.314117431641,
+          -584.384399414062
         ],
         "state": "ground",
-        "tick": 59128
+        "tick": 59127
       },
       "portals": [
         "a>AB>b",
@@ -549,9 +549,9 @@
         "b_prayer",
         "c_prayer"
       ],
-      "seconds": 985.466666666667,
+      "seconds": 985.45,
       "step": 87,
-      "ticks": 59128,
+      "ticks": 59127,
       "engine_exit": 0,
       "engine_error": false,
       "walls": [
@@ -570,19 +570,19 @@
         },
         {
           "wall": "b_w1",
-          "climb_ticks": 2959,
+          "climb_ticks": 2957,
           "vertical_gain_m": [
-            66.65683364868164
+            66.6562671661377
           ],
           "moving_under_two_held": [],
           "still_under_four_held": [],
           "bad_surface_count": 0,
           "short_hold_count": 0,
-          "max_ray_error_m": 0.04000839591026306,
+          "max_ray_error_m": 0.04000844806432724,
           "jumps_over_15cm": []
         }
       ],
-      "frames_sha256": "9714fc5a0864425d83b0d554233718367f94cef0ef20a286bc1049dd01846bdd"
+      "frames_sha256": "e14f094022a9f762c48119dff51f50def273a5542efe7cb51a49173486cc9643"
     },
     {
       "boss_events": 0,

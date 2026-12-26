@@ -74,7 +74,8 @@ const DATA := {
 		{"id": "x_prayer", "kind": "prayer", "pos": Vector3(-16, 14.8, -76), "yaw": 90}, {"id": "x_plinth", "kind": "plinth", "pos": Vector3(-13.5, 14.5, -69), "yaw": 90},
 		{"id": "x_stone1", "kind": "stone", "pos": Vector3(-60, 45, -61)}, {"id": "x_loot1", "kind": "loot", "pos": "x_w1_p3", "item": "sansam"}, {"id": "x_fire1", "kind": "fire", "pos": Vector3(1, 14.8, -70), "arena": "x_a1"},
 		{"id": "x_dummy1", "kind": "dummy", "pos": Vector3(-1, 15.1, -76), "arena": "x_a1"}, {"id": "x_dummy2", "kind": "dummy", "pos": Vector3(4, 15.1, -75.5), "arena": "x_a1"},
-		{"id": "x_fox1", "kind": "fox", "pos": Vector3(-20, 8.2, -24), "reveals": ["x_loot1"]}, {"id": "x_lever1", "kind": "lever", "pos": Vector3(-28, 17.9, -15), "link": "x_l1"}, {"id": "x_hint1", "kind": "hint", "pos": Vector3(0, 15.7, -89), "r": 5.0, "text": "{look_up}로 벽 위를 살피고 솟은 바위를 골라 오르세요."}],
+		{"id": "x_artisan", "kind": "npc", "pos": Vector3(-16, 14.8, -65), "role": "artisan", "lines": ["장비를 지어 주는 곳이오."]},
+		{"id": "x_fox1", "kind": "fox", "pos": Vector3(-20, 8.2, -24), "reveals": ["x_stone1", "x_artisan"]}, {"id": "x_lever1", "kind": "lever", "pos": Vector3(-28, 17.9, -15), "link": "x_l1"}, {"id": "x_hint1", "kind": "hint", "pos": Vector3(0, 15.7, -89), "r": 5.0, "text": "{look_up}로 벽 위를 살피고 솟은 바위를 골라 오르세요."}],
 	"routes": [{"id": "x_main", "kind": "main", "via": ["start", "x_f1", "x_p1", "x_w1", "x_f2", "x_f4", "AB"]}, {"id": "x_return", "kind": "return", "via": ["AB", "x_f4", "x_f2", "x_l1", "x_f1", "start"]},
 		{"id": "x_carry1", "kind": "carry", "via": ["x_stone1", "x_f2", "x_l1", "x_f1", "x_p1", "x_plinth"]}, {"id": "x_carry2", "kind": "carry", "via": ["x_stone1", "x_f2", "x_w1", "x_p1", "x_plinth"]},  # carry2는 같은 돌을 지닌 채 벽을 내려오는 다른 길
 		{"id": "x_side1", "kind": "side", "via": ["x_f1", "x_f3", "x_fox1"]}],
@@ -115,7 +116,7 @@ const DATA := {
 - `carry`는 돌에서 기단이나 출입구까지다. 돌마다 하나 이상 적고, 벽을 지나도 된다. 둘째부터는 골라 갈 수 있는 다른 길이라 없어도 된다. 더 적은 길도 앞뒤 요소가 실제로 닿아야 하고, 한 돌에 같은 `via`를 두 번 적으면 오류다. 걸어서만 옮기는 길은 요구하지 않는다. 이전처럼 `side`로 적은 운반로도 통과한다.
 - `return`의 제한은 돌이 아니라 등반하지 않고 돌아가는 길을 맵마다 남기려는 것이라 그대로다. 플레이어가 꼭 그 길로 가야 한다는 뜻은 아니다. 벽을 타고 돌아가는 길은 `main`이나 `side`로 적는다.
 - 공통 개수는 prayer, plinth, fox 각 1개, 45 m 이상 벽 1개 이상, arena 1개 이상이다. arena마다 fire 1개, dummy 2개 이상, `exits` 2개 이상, `clear` 14 m 이상이다. 14 m는 불씨 7 m, 회피 4 m, 여유 3 m의 합이다 `[가설]`. 45 m 벽은 기력 한 통으로 오르는 40 m를 넘어 돌출부를 골라야 한다. `ways`가 3개 이상이고 그중 2개 이상이 `rim`에 닿는다.
-- 맵별 개수는 A가 start, house, AB, stone 1개, hint 2개 이상, B가 AB, BC, stone 2개, npc 1개, C가 BC, BOSS, stone 1개다. A의 hint는 첫 벽 앞에서 `{look_up}`을, 불 옆에서 `{kick}`을 알린다. `default_entry`는 A가 start, B가 AB, C가 BC다. 두 맵에 같은 좌표열이 있거나, 점이 4개 이상인 좌표열을 옮기고 돌리고 뒤집은 복제가 있으면 오류다. `x`에는 맵별 개수를 적용하지 않는다.
+- 맵별 개수는 A가 start, house, AB, stone 1개, 장인 1명, hint 2개 이상, B가 AB, BC, stone 2개, npc 0개, C가 BC, BOSS, stone 1개, 중간보스 자리 1개다. A의 hint는 첫 벽 앞에서 `{look_up}`을, 불 옆에서 `{kick}`을 알린다. `default_entry`는 A가 start, B가 AB, C가 BC다. 두 맵에 같은 좌표열이 있거나, 점이 4개 이상인 좌표열을 옮기고 돌리고 뒤집은 복제가 있으면 오류다. `x`에는 맵별 개수를 적용하지 않는다.
 - 산속 판정은 `main`이 지나는 floor 위에서 20 m마다 눈높이로 길 양옆의 하늘선 각도를 잰다. 표본의 80%에서 높은 쪽이 35°, 낮은 쪽이 20° 이상이다 `[가설]`. 세로 화각 65°로 수평을 보면 화면 위 끝이 32.5°다. `routes`에 쓰인 바닥에서 걸어서 닿는 면적 중 선언한 floor 밖은 35% 이하다 `[가설]`.
 
 ### 요구마다 확인하는 곳이 다르다

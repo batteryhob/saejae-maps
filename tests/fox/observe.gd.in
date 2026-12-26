@@ -1,6 +1,18 @@
 extends "@BASE@"
 # QA only. Transit owns input and normal scene selection. No world/actor writes.
+var tracking := false
+var tail: Vector3
+var last_m := -1.0
+
+func _blocked(eye: Vector3) -> bool:
+    var ray := PhysicsRayQueryParameters3D.create(eye, tail, 1)
+    return not actor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
 func _next_boundary() -> void:
+    if tracking and travel_m - last_m >= 1.0:
+        last_m = travel_m
+        var eye := actor.global_position + Vector3.UP * 1.6
+        _note("tail_ray", {"metres":travel_m, "blocked":_blocked(eye), "distance_m":eye.distance_to(tail)})
     await process_frame
 
 func _dispatch(c: Dictionary) -> void:
@@ -23,7 +35,16 @@ func _dispatch(c: Dictionary) -> void:
       "state":fox.call("state"),"prompt":fox.call("prompt"),
       "targets":fox.get("row").reveals,
       "journey":prog,"atlas_size":[atlas.size.x,atlas.size.y],"atlas_visible":atlas.is_visible_in_tree()}
-    if DisplayServer.get_name() != "headless" and tag in ["full_before", "full_found"]:
+    if tag == "spawn":
+        tail = fox.global_position + Vector3.UP * 1.4
+        tracking = true
+    elif tag == "before":
+        tracking = false
+    if tag in ["approach", "search"]:
+        var camera := root.get_camera_3d()
+        result["sight"] = {"in_frame":camera.is_position_in_frustum(tail), "blocked":_blocked(camera.global_position),
+                           "distance_m":actor.global_position.distance_to(fox.global_position)}
+    if DisplayServer.get_name() != "headless" and tag in ["approach", "search", "full_before", "full_found"]:
         RenderingServer.force_draw(false,0.0)
         var shot := root.get_texture().get_image()
         if shot and not shot.is_empty():

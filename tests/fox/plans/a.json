@@ -1,10 +1,24 @@
 {
   "to_fox": [
-    {"op": "path", "points": [[-7, -0.5, -2.5], [-10, 0, 0.5], [-15.8, 0, 2.5], [-16.2, 0, 4.0]], "r": 0.24}
+    {"op": "floor", "id": "a_f1", "from": 0.0, "to": 0.585},
+    {"op": "path", "points": [[-62, -8.2, -5]], "r": 0.3},
+    {"op": "hold", "ticks": 46, "hold": {"look_left": 1.0}},
+    {"op": "hold", "ticks": 33, "sample": "approach"},
+    {"op": "hold", "ticks": 46, "hold": {"look_right": 1.0}},
+    {"op": "hold", "ticks": 20},
+    {"op": "path", "points": [[-61.5, -8.25, -2], [-59.5, -8.15, 5], [-58.5, -7.7, 11], [-59.5, -7.45, 13.5]], "r": 0.3},
+    {"op": "hold", "ticks": 33, "hold": {"look_left": 1.0}},
+    {"op": "hold", "ticks": 12},
+    {"op": "hold", "ticks": 4, "hold": {"look_up": 1.0}},
+    {"op": "hold", "ticks": 33, "sample": "search"},
+    {"op": "hold", "ticks": 4, "hold": {"look_down": 1.0}},
+    {"op": "hold", "ticks": 12},
+    {"op": "hold", "ticks": 33, "hold": {"look_right": 1.0}},
+    {"op": "hold", "ticks": 20}
   ],
   "to_prayer": [
-    {"op": "path", "points": [[-16.2, 0, 4.0], [-15.8, 0, 2.5], [-10, 0, 0.5]], "r": 0.24},
-    {"op": "floor", "id": "a_f1", "from": 0.08},
+    {"op": "path", "points": [[-59.5, -7.45, 13.5], [-58.5, -7.7, 11], [-59.5, -8.15, 5], [-61.5, -8.25, -2], [-62, -8.2, -5]], "r": 0.3},
+    {"op": "floor", "id": "a_f1", "from": 0.59},
     {"op": "go", "at": [-95.5, -4.75, -3.0]},
     {"op": "kick", "id": "a_fire1", "want": {"marks": {"lesson": ["fire"]}}},
     {"op": "hold", "ticks": 20},

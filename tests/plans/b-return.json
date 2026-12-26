@@ -13,7 +13,23 @@
           "op": "floor",
           "id": "b_f1",
           "from": 0.15,
-          "to": 0.543
+          "to": 0.611
+        },
+        {
+          "op": "hold",
+          "ticks": 29,
+          "hold": {
+            "look_left": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "floor",
+          "id": "b_f18",
+          "to": 0.83
         },
         {
           "op": "assert",
@@ -53,8 +69,26 @@
         },
         {
           "op": "floor",
+          "id": "b_f18",
+          "from": 0.83,
+          "to": 0
+        },
+        {
+          "op": "hold",
+          "ticks": 29,
+          "hold": {
+            "look_right": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "floor",
           "id": "b_f1",
-          "from": 0.543
+          "from": 0.611,
+          "to": 1
         },
         {
           "op": "floor",

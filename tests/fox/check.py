@@ -111,8 +111,8 @@ def execute(src, dest, route, atlas=False):
             args.append('--entry=' + phase['entry'])
         run(game, dest / 'observe.gd', args, folder, env, atlas and i == 0)
         if atlas and i == 0:
-            for tag in ('full_before', 'full_found'):
-                expect((folder / (tag + '.png')).is_file(), 'Missing atlas capture ' + tag)
+            for tag in ('approach', 'search', 'full_before', 'full_found'):
+                expect((folder / (tag + '.png')).is_file(), 'Missing capture ' + tag)
     prior = dest / 'prior'
     env = profile(prior / 'profile')
     env['FOX_TEST_FIELD'] = route
@@ -167,6 +167,13 @@ def verify(dest, route):
     samples, rows, rb = trace(first)
     spawn, old, new, again = [samples[k] for k in ('spawn', 'before', 'found', 'again')]
     expect(old['fox'] == fox, 'Wrong map')
+    approach, search = samples['approach'], samples['search']
+    expect(approach['tick'] < search['tick'] < old['tick'], 'Missing detour')
+    for snap in (approach, search):
+        expect(snap['state'] == 'hidden' and snap['frame']['focus'] != fox, 'Premature fox prompt')
+    expect(approach['sight']['in_frame'], 'Approach camera not aimed toward the fox')
+    expect(approach['sight']['blocked'], 'Fox visible through the terrain on approach')
+    expect(search['sight']['in_frame'] and not search['sight']['blocked'], 'Fox not visible in pocket')
     expect(old['state'] == 'hidden' and old['frame']['focus'] == fox and old['prompt'], 'No prompt')
     expect(new['state'] == 'found' and not new['prompt'], 'Still interactive')
     expect(old['frame']['pos'] == new['frame']['pos'] == again['frame']['pos'], 'Actor moved')
@@ -215,7 +222,14 @@ def verify(dest, route):
     path_m = [step['metres'] for step in rows('end')]
     prayer = saved['positions'][route + '_prayer']
     portal = saved['positions'][{'a': 'AB', 'b': 'BC', 'c': 'BOSS'}[route]]
+    rays = rows('tail_ray')
+    clear = [r for r in rays if not r['blocked']]
+    expect(rays, 'Missing tail ray records')
     return dict(name=route, fox=fox, targets=goals, rb=rb, hud=new['talk_text'],
+                approach=approach['sight'], search=search['sight'],
+                to_approach_m=round(sum(path_m[:approach['step']]), 2),
+                to_search_m=round(sum(path_m[:search['step']]), 2),
+                eye_samples=len(rays), eye_clear=len(clear), first_clear=clear[0] if clear else None,
                 to_fox_m=round(sum(path_m[:old['step']]), 2), to_prayer_m=round(sum(path_m), 2),
                 prayer_exit_gap_m=round(math.dist(prayer, portal), 2),
                 spawn=len(fog(spawn)), before=len(fog(old)), after=len(fog(new)),
@@ -231,7 +245,7 @@ def main():
     source.add_argument('--project', type=Path)
     source.add_argument('--audit', type=Path, help='Inspect existing traces instead of replaying')
     ap.add_argument('--keep', type=Path, help='New directory for traces, one subdirectory per map')
-    ap.add_argument('--atlas', action='store_true', help='Save two full-map screenshots using X11')
+    ap.add_argument('--atlas', action='store_true', help='Save two player and two map views using X11')
     ap.add_argument('routes', nargs='*', default=list(GOALS))
     args = ap.parse_args()
     if args.atlas and not (args.keep and os.environ.get('DISPLAY')):

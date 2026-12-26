@@ -1,0 +1,246 @@
+{
+  "670b67e": [
+    {
+      "center": 18,
+      "map": "a",
+      "open": 59,
+      "paths": {
+        "a_f1": {
+          "center": 18,
+          "first": [
+            0,
+            -1.5,
+            17.6
+          ],
+          "last": [
+            19,
+            -1.5,
+            19.7
+          ],
+          "nearest": 13.6,
+          "open": 54,
+          "tested": 322
+        },
+        "a_f3": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 95.9,
+          "open": 0,
+          "tested": 0
+        },
+        "a_f5": {
+          "center": 0,
+          "first": [
+            64,
+            1.5,
+            44.2
+          ],
+          "last": [
+            68,
+            1.5,
+            44.9
+          ],
+          "nearest": 41.0,
+          "open": 5,
+          "tested": 384
+        }
+      },
+      "tested": 706
+    },
+    {
+      "center": 56,
+      "map": "b",
+      "open": 168,
+      "paths": {
+        "b_f1": {
+          "center": 56,
+          "first": [
+            81,
+            -1.5,
+            17.1
+          ],
+          "last": [
+            139,
+            1.5,
+            38.0
+          ],
+          "nearest": 2.5,
+          "open": 168,
+          "tested": 564
+        },
+        "b_f2": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 62.8,
+          "open": 0,
+          "tested": 66
+        },
+        "b_f3": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 60.0,
+          "open": 0,
+          "tested": 246
+        }
+      },
+      "tested": 876
+    },
+    {
+      "center": 112,
+      "map": "c",
+      "open": 332,
+      "paths": {
+        "c_f1": {
+          "center": 112,
+          "first": [
+            0,
+            1.5,
+            72.8
+          ],
+          "last": [
+            134,
+            1.5,
+            53.9
+          ],
+          "nearest": 4.1,
+          "open": 332,
+          "tested": 576
+        },
+        "c_f2": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 124.8,
+          "open": 0,
+          "tested": 0
+        },
+        "c_f22": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 169.7,
+          "open": 0,
+          "tested": 0
+        }
+      },
+      "tested": 576
+    }
+  ],
+  "current": [
+    {
+      "center": 3,
+      "map": "a",
+      "open": 9,
+      "paths": {
+        "a_f1": {
+          "center": 3,
+          "first": [
+            48,
+            -1.5,
+            37.0
+          ],
+          "last": [
+            53,
+            1.5,
+            31.7
+          ],
+          "nearest": 13.1,
+          "open": 9,
+          "tested": 330
+        },
+        "a_f3": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 52.3,
+          "open": 0,
+          "tested": 96
+        },
+        "a_f5": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 17.0,
+          "open": 0,
+          "tested": 237
+        }
+      },
+      "tested": 663
+    },
+    {
+      "center": 0,
+      "map": "b",
+      "open": 0,
+      "paths": {
+        "b_f1": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 12.0,
+          "open": 0,
+          "tested": 564
+        },
+        "b_f2": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 59.6,
+          "open": 0,
+          "tested": 218
+        },
+        "b_f3": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 60.0,
+          "open": 0,
+          "tested": 104
+        }
+      },
+      "tested": 886
+    },
+    {
+      "center": 0,
+      "map": "c",
+      "open": 1,
+      "paths": {
+        "c_f1": {
+          "center": 0,
+          "first": [
+            42,
+            1.5,
+            25.6
+          ],
+          "last": [
+            42,
+            1.5,
+            25.6
+          ],
+          "nearest": 17.1,
+          "open": 1,
+          "tested": 506
+        },
+        "c_f2": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 140.0,
+          "open": 0,
+          "tested": 0
+        },
+        "c_f22": {
+          "center": 0,
+          "first": [],
+          "last": [],
+          "nearest": 185.9,
+          "open": 0,
+          "tested": 0
+        }
+      },
+      "tested": 506
+    }
+  ]
+}

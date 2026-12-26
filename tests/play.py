@@ -49,7 +49,7 @@ def validate(plan):
                 raise SystemExit('No climb adapter at ' + str(ADAPTER))
 
 
-def freeze(src, run, plan):
+def freeze(src, run, plan, tail=False):
     dst = run / 'project'
     dst.mkdir()
     for item in ('main.tscn', 'project.godot', 'maps', 'src', 'fonts', 'docs', 'brief.md', 'art', 'pieces'):
@@ -60,6 +60,8 @@ def freeze(src, run, plan):
             shutil.copytree(source, dst / item, ignore=shutil.ignore_patterns('.git', '.godot', '*.tmp'))
     for filename in ('play.py', 'transit.gd'):
         shutil.copyfile(ROOT / filename, run / filename)
+    if tail:
+        shutil.copyfile(ROOT / 'tail_sight.gd', run / 'tail_sight.gd')
     if any(c['op'] == 'climb' for p in plan['runs'] for c in p['steps']):
         shutil.copyfile(ADAPTER, run / 'adapter.gd')
     dump(run / 'plan.json', plan)
@@ -77,6 +79,7 @@ def main():
     parser.add_argument('plan', type=Path)
     parser.add_argument('--source', type=Path, default=PROJECT)
     parser.add_argument('--render', action='store_true', help='Use real rendering for requested climb shots.')
+    parser.add_argument('--tail', action='store_true', help='Observe fox sightlines and interaction focus during playback.')
     parser.add_argument('--timeout', type=int, default=1800, help='Maximum wall seconds per process.')
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text())
@@ -87,7 +90,7 @@ def main():
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     run = Path(tempfile.mkdtemp(prefix=stamp + '-', suffix='-saejae'))
     print(run, flush=True)
-    hashes = freeze(source, run, plan)
+    hashes = freeze(source, run, plan, args.tail)
     version = subprocess.check_output(['godot', '--version'], text=True).strip()
     dump(run / 'manifest.json', {'utc': stamp, 'source': str(source), 'godot': version,
                                  'render': args.render, 'sha256': hashes})
@@ -107,7 +110,8 @@ def main():
         args_godot = ['godot', '--fixed-fps', '60', '--path', str(run / 'project')]
         if not args.render:
             args_godot.append('--headless')
-        args_godot.extend(['--script', str(run / 'transit.gd'), '--', f'--log={folder}'])
+        driver = 'tail_sight.gd' if args.tail else 'transit.gd'
+        args_godot.extend(['--script', str(run / driver), '--', f'--log={folder}'])
         if phase['start'] == 'map':
             args_godot.append('--entry=' + phase['entry'])
         dump(folder / 'argv.json', args_godot)

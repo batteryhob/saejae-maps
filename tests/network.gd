@@ -396,13 +396,6 @@ func junctions():
 			if best < 0.24:
 				record({"id": id, "ok": true, "why": "overlap", "m": sqrt(best)})
 				continue
-			if id == "a_p1~a_fox1":
-				# 초가집을 관통하는 직선 대신 집 앞에서 모서리를 돌아 뒷마당에 들어간다.
-				var bent = [first, Vector3(-7, 0, 0), Vector3(-10, 0, 0.5), Vector3(-15.8, 0, 2.5), second]
-				await walk(id, bent, "+")
-				bent.reverse()
-				await walk(id, bent, "-")
-				continue
 			if to.ends_with("_prayer"):
 				# 굴마다 방향이 다르므로 옆 암벽을 가로지르지 않고 입구를 통과한다.
 				var bent = [first]
