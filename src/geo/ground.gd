@@ -3,16 +3,17 @@ extends RefCounted
 ## 형태마다의 근거와 제약은 docs/terrain.md의 T 번호에 있다.
 ##
 ## 맨산 = base_y와 능선들의 부드러운 최댓값. 데이터가 정한 산이다. 마루에 촘촘히 적은 톱니만 사면으로 내려가며 닳는다. T-12
-## 산   = 맨산 - 물골과 바위 띠. 두 능선이 만나는 골바닥과 길 옆의 낮은 둑은 그대로 두어 새 통로를 내지 않는다
+## 산   = 맨산 - 물골과 바위 띠. 물골 사이에 남은 산이 지능선이다. 두 능선이 만나는 골바닥과 길 옆의 낮은 둑은 그대로 두어 새 통로를 내지 않는다
 ## 지면 = 산을 floor마다의 범위 [y - d, y + d - 물러난 몫]으로 자른 값. d는 계약서의 e * tan(사면)이다
 ## 걷는 어깨로 적은 사면은 산 쪽으로 SHOULDER쯤에서 끝나고 그 뒤로 산이 다시 선다. T-06
 ## 층이 다른 두 floor의 범위가 어긋나면 d의 비율로 잇는다.
-## 침식은 깎기만 한다. 데이터대로 트인 시선은 그대로 트인다. 가린 시선은 마루나 두 길 사이의 코에 기대야 남는다.
-## 길 옆 비탈의 중턱에만 기대면 물러난 자리에서 열릴 수 있다. 돋우는 곳은 둥글린 마루의 양옆뿐이다. T-11
+## 침식은 깎기만 한다. 데이터대로 트인 시선은 그대로 트인다. 돋우는 곳은 둥글린 마루의 양옆뿐이다. T-11
+## 데이터가 가린다고 적은 시선을 침식이 열면 그 앞을 가리던 산만 적은 대로 되돌린다. T-14
 
 const CELL := 1.5
 const CHUNK := 32  # 충돌 구획 한 변의 칸 수. 48 m
-const PLOT := 48  # 작업 하나가 맡는 구획 한 변의 칸 수. 72 m. 절반씩 쪼개며 능선과 floor를 추린다
+const PLOT := 48  # 능선과 floor를 처음 추리는 구획 한 변의 칸 수. 72 m. 여기서 절반씩 쪼개며 다시 추린다
+const SPOT := 12  # 작업 하나가 높이를 내는 칸 수. 18 m. 이만큼 쪼갠 목록으로 골바닥을 먼저 정하고 그 목록을 이어 쓴다
 const BLOCK := 6  # 더 쪼개지 않는 칸 수. 9 m
 const RIDGE_STEP := 8.0
 const FLOOR_STEP := 2.5
@@ -24,16 +25,20 @@ const TOP_END := 11.0
 const BAND_TAN := 3.7320508  # tan 75도
 const SHADOW := 6.0  # 벽 끝에서 이만큼 비켜야 경계 너머의 floor가 온전히 영향을 준다
 
-const GRAIN := 6.0  # 물골과 바위 홈의 바닥을 둥글리는 정도. 너비가 격자 세 칸쯤이라 바닥이 점선으로 끊기지 않는다
-const LEAN := 0.25  # 1 m 내려가는 동안 물골이 옆으로 비끼는 거리
-const SIDE := 1.55  # 마루의 왼쪽과 오른쪽 사면이 서로 다른 물골을 갖게 무늬의 줄을 벌리는 폭
-const RILL := 0.75  # 잔 물골이 큰 물골로 모이며 내려가는 거리. 큰 물골 간격의 배수다
+const LEAN := 0.2  # 1 m 내려가는 동안 물골이 옆으로 비끼는 거리의 최솟값. 마루가 기울면 사면이 가장 급하게 내려가는 쪽을 따라 더 비낀다
+const SIDE := 9.0  # 마루의 왼쪽 골과 오른쪽 골을 서로 반대로 미는 거리. 두 사면의 골이 생선 뼈처럼 마주 서지 않는다
+const FAN := 24.0  # 능선 끝을 도는 사분원을 마루의 이 길이로 친다. 코끝에는 늘 지능선의 등이 온다
+const OUTER := 90.0  # 비낀 물골이 능선 끝을 넘어갈 때 쓸 여분
+const RUNG := 5.0  # 골바닥의 깊이를 정해 두는 간격. 마루에서 멀어지는 거리로 잰다
+const RUNGS := 33  # 그 수. 마루에서 160 m보다 먼 자리는 마지막 값을 쓴다
 const BLEND := 8.0  # 사면의 한 점이 마루의 어느 자리에 딸렸는지를 이 높이차 안의 조각들로 평균한다
-const DEEP := 18.0  # 침식이 산을 낮추는 한계
-const SINK := VALLEY + DEEP * 4.0  # 가장 높은 능선보다 이만큼 낮은 능선은 높이도 침식도 바꾸지 못한다
+const DEEP := 28.0  # 침식이 산을 낮추는 한계
+const SINK := VALLEY + 72.0  # 가장 높은 능선보다 이만큼 낮은 능선은 높이도 침식도 바꾸지 못한다
+const HOLD := 0.92  # tan 42.6도. 물골이 어귀로 가며 얕아지는 동안에도 바닥은 이보다 눕지 않는다. 걷는 한계 40도보다 가파르다
 const BANK := 8.0  # 길 옆에서 이 높이까지의 둑은 조금만 깎는다
 const BASE_REACH := 18.0  # 길이 침식을 붙드는 범위. e * tan(사면)으로 잰다
-const SHEER := 1.0  # tan 45도. 이보다 완만한 산에는 사면을 비껴 파는 잔 물골이 없다
+const FREE := 18.0  # 그 밖에서, 또는 산이 길 옆 벽에 잘리는 모서리 위에서 길이 침식을 놓아주는 범위
+const CALM := 34.0  # 가린 시선을 되살리느라 침식을 재우는 반경. 가운데 12 m는 적은 산 그대로다. T-14
 const STAND := 1.15  # tan 49도. 바위 띠의 단도, 길 옆 비탈에 파인 홈의 바닥도 이보다 눕지 않아 걷는 길이 되지 않는다
 const LEDGE := 14.0  # 바위 띠의 평균 간격
 const SCREE := 0.6  # tan 31도. 비탈 밑에 쌓여 걸을 수 있는 너덜
@@ -82,10 +87,17 @@ var _r_knee := PackedFloat32Array()  # 이보다 낮은 사면에는 마루의 �
 var _r_swell := PackedFloat32Array()  # 둥글림이 사면을 돋우는 한계
 var _r_run := PackedFloat32Array()  # 첫 점부터의 길이
 var _r_long := PackedFloat32Array()  # 선분의 길이. 마지막 점은 0
-var _r_beat := PackedVector4Array()  # [첫 점부터 여기까지 든 큰 물골의 수, 1 m에 드는 수, 잔골의 수, 1 m에 드는 수]. T-01
-var _r_total := PackedFloat32Array()  # 능선의 길이. 아래 셋은 능선 하나 안에서 같다
+var _r_gully := PackedInt32Array()  # 이 점이 든 물골. 사면의 점이 드는 물골을 여기서부터 앞뒤로 찾는다
+var _r_total := PackedFloat32Array()  # 능선의 길이. 여기부터 넷은 능선 하나 안에서 같다
 var _r_lean := PackedFloat32Array()
 var _r_lane := PackedFloat32Array()
+var _r_ends := PackedVector2Array()  # 첫 물골이 시작하고 마지막 물골이 끝나는 자리
+
+# 물골. 능선마다 이어진 칸을 차지하고, 자리는 마루를 따라 온 거리로 적는다. T-01
+var _g_span := PackedVector4Array()  # [앞 등, 골머리, 뒤 등, 지류가 합칠 때까지 마루에서 내려온 거리]
+var _g_fork := PackedVector2Array()  # [왼쪽, 오른쪽] 사면에서 지류가 벌어진 쪽과 몫. -1~1
+var _g_sags := PackedVector4Array()  # 등이 옆 골의 깊이에 견주어 낮아지는 몫. [왼쪽 앞 등, 왼쪽 뒤 등, 오른쪽 앞 등, 오른쪽 뒤 등]
+var _g_beds := PackedVector2Array()  # 물골마다 왼쪽과 오른쪽 바닥을 RUNGS칸씩. [깎는 깊이, 둘째 능선보다 1 m 높을 때마다 깎을 수 있는 깊이]
 
 # pad가 아닌 floor. 배열 규칙은 능선과 같고 번호는 _all.steps에 있다.
 var _f_end := PackedByteArray()  # 1은 길의 첫 점, 2는 마지막 점
@@ -106,10 +118,9 @@ var _f_bend := PackedVector2Array()  # [왼쪽, 오른쪽]으로 굽은 정도 1
 
 var _all := Near.new()  # 맵 전체의 능선, floor, 벽. 구획마다 여기서 추린다
 var _places: Array[Place] = []  # 지면을 깎거나 돋우는 자리를 데이터에 적힌 순서로. 자리의 id를 물을 때 쓴다
-var _parts: Array[PackedFloat32Array] = []
+var _axes: Array[Axis] = []  # _g_beds와 같은 순서의 물길. 바닥을 정하고 나면 비운다
+var _nears: Array[Near] = []  # SPOT 구획마다 추린 목록. 높이를 다 내면 비운다
 var _lock := Mutex.new()
-
-static var _solved: Dictionary[int, PackedFloat32Array] = {}  # 데이터의 해시마다 풀어 둔 높이. 한 번 연 맵으로 돌아오면 산을 다시 세우지 않는다
 
 
 ## 지면의 높이를 정하는 자리 하나.
@@ -182,6 +193,12 @@ class Band extends Place:
 	var cut := PackedVector2Array()  # 벽선을 BACK만큼 뒤로 물린 경계
 	var apron: float
 
+	## 벽선을 따라 u만큼 간 자리에서 벽 앞으로 out만큼 나온 점.
+	func point(u: float, out: float) -> Vector2:
+		var i: int = clampi(run.bsearch(u, false) - 1, 0, line.size() - 2)
+		var ab := line[i + 1] - line[i]
+		return line[i] + (ab * (u - run[i]) - Vector2(ab.y, -ab.x) * out) / ab.length()
+
 	## 벽선에서 본 위치. [뒤로 물러난 거리, 양 끝을 벗어난 거리, 가까운 끝까지의 거리, 발치, 꼭대기, 벽선 위 x, z]
 	func locate(p: Vector2) -> PackedFloat32Array:
 		var out := PackedFloat32Array()
@@ -223,8 +240,54 @@ class Band extends Place:
 		return clampf((Vector2(spot[1], aside).length() - 4.0) / HUSH, 0.0, 1.0)
 
 
+## 능선 하나를 놓는 동안 읽는 마루. 배열은 표본점마다 한 칸이다.
+class Crest:
+	var lane: float  # 능선 id에서 나온 수. 이 능선의 모든 무늬가 따른다
+	var lean: float  # 1 m 내려가는 동안 물골이 마루를 따라 비끼는 거리. 부호는 비끼는 쪽의 반대다
+	var spots := PackedVector2Array()
+	var runs := PackedFloat32Array()  # 마루를 따라 온 거리
+	var ys := PackedFloat32Array()
+
+	func index(run: float) -> int:
+		return clampi(runs.bsearch(run), 0, runs.size() - 1)
+
+	## 마루의 run에서 side 쪽(왼쪽 1, 오른쪽 -1) 사면으로 far만큼 떨어진 점. 능선 끝을 지난 run은 FAN에 걸쳐 코를 돌아간다.
+	func beside(run: float, side: float, far: float) -> Vector2:
+		var n: int = clampi(runs.bsearch(run) - 1, 0, runs.size() - 2)
+		var t: float = clampf((run - runs[n]) / maxf(runs[n + 1] - runs[n], 0.01), 0.0, 1.0)
+		var here := spots[n + 1] - spots[maxi(n - 1, 0)]
+		var next := spots[mini(n + 2, spots.size() - 1)] - spots[n]
+		var along := here.lerp(next, t).normalized()
+		var past: float = clampf((maxf(run - runs[-1], 0.0) + minf(run, 0.0)) / FAN, -1.0, 1.0)
+		var way := Vector2(along.y, -along.x) * side * sqrt(1.0 - past * past) + along * past
+		return spots[n].lerp(spots[n + 1], t) + way * far
+
+	## from과 to 사이에서 앞뒤 24 m를 이은 선보다 가장 솟은(turn이 1) 자리나 가장 꺼진(turn이 -1) 자리. 고른 마루에서는 aim이다.
+	func pick(from: float, to: float, aim: float, turn: float) -> float:
+		var out: float = aim
+		var best: float = 0.0
+		for n: int in range(maxi(index(from), 3), mini(index(to) + 1, runs.size() - 3)):
+			if runs[n] < from or runs[n] > to:
+				continue
+			var score: float = (ys[n] - (ys[n - 3] + ys[n + 3]) * 0.5) * turn - absf(runs[n] - aim) * 0.04
+			if score > best:
+				best = score
+				out = runs[n]
+		return out
+
+
+## 물골 하나가 한쪽 사면을 내려가는 물길.
+class Axis:
+	var ridge: int
+	var crest: Crest
+	var seat: float  # 물길이 떠나는 마루의 자리
+	var side: float  # 왼쪽 사면이면 1, 오른쪽이면 -1
+	var deep: float  # 어귀가 막지 않으면 파는 깊이
+
+
 ## 구획 하나의 지면을 정할 수 있는 것들. 큰 구획의 목록을 작은 구획이 이어받아 다시 추린다.
 class Near:
+	var at := Rect2i()  # 맡은 칸들
 	var flanks: Dictionary[int, PackedInt32Array] = {}  # 능선마다 구획에 닿는 조각. 가장 높을 수 있는 능선은 자리를 평균할 조각까지 든다
 	var peaks := PackedInt32Array()  # 그 가운데 높이를 정할 수 있는 조각. 능선이 끝날 때마다 -1 - 능선 번호로 끊는다
 	var steps := PackedInt32Array()  # 길 선분
@@ -240,22 +303,15 @@ class Near:
 	## 고도가 [from, to]이고 d가 rise보다 큰 floor가 지면을 바꿀 수 있는가.
 	## y + d가 high를 넘고 y - d가 low에 못 미치면 어느 한계도 정하지 못한다. rise가 작으면 침식을 붙들 수 있어 남긴다.
 	func matters(from: float, to: float, rise: float) -> bool:
-		return rise < BASE_REACH + DEEP or from + rise < high or to - rise > low
-
-
-## 작업 하나가 채우는 높이. 스레드마다 제 것만 쓴다.
-class Sheet:
-	var from := Vector2.ZERO
-	var wide: int = 1  # 한 줄의 칸 수
-	var cells := PackedFloat32Array()
-	var pull := Pull.new()
+		return rise < BASE_REACH + FREE or from + rise < high or to - rise > low
 
 
 ## 한 점에 걸린 요구. 점마다 비워 다시 쓴다.
 class Pull:
 	var near: Near
 	var inner: bool = false  # floor 안쪽만 알면 될 때 켠다
-	var still: float = 1.0  # 벽 가까이에서 침식을 재우는 몫
+	var calms := PackedVector2Array()  # 둘레의 침식을 재우는 자리. T-14
+	var still: float = 1.0  # 이 점에 침식을 거는 몫. 벽과 calms 가까이에서 0이다
 	var cap: float = INF  # 지금까지 모은 요구로 지면이 넘을 수 없는 높이
 	var brow: float = INF  # 물러날 수 있는 비탈 가운데 가장 낮은 것의 높이
 	var sum: float = 0.0
@@ -302,13 +358,19 @@ class Pull:
 
 	## 맨산이 bare인 자리에서 물이 더 팔 수 있는 깊이. 길 옆 BANK까지의 둑은 거의 그대로 남아 걸어 넘는 길이
 	## 되거나 시선을 열지 않고, 물골은 길보다 깊어지지 않아 갇히는 구덩이가 생기지 않는다. T-04
-	## BASE_REACH 밖에서는 천천히 놓는다. 한 번에 놓으면 길 옆의 둑이 턱으로 남고 그 뒤가 꺼진다.
-	func spare(bare: float) -> float:
+	## 그보다 높은 산은 길 가장자리에서 STAND로 오른 선에 닿을 만큼 판다. 그래야 골바닥이 길 옆 벽의 홈으로 이어진다. T-10
+	## 길보다 낮은 땅은 내려갈수록 깊어져 바닥이 눕지 않으므로 절반까지 판다.
+	## BASE_REACH 밖이나 벽 위의 모서리를 지나서는 천천히 놓는다. 한 번에 놓으면 길 옆의 둑이 턱으로 남고 그 뒤가 꺼진다.
+	## way를 주면 그쪽에 있는 길만 본다.
+	func spare(bare: float, way: Vector2) -> float:
 		var out: float = DEEP
 		for n: int in ys.size():
-			var bank: float = absf(bare - ys[n])
-			var past: float = maxf(ds[n] - BASE_REACH, 0.0)
-			out = minf(out, minf(bank, BANK) * 0.15 + maxf(bank - BANK, 0.0) * 0.5 + past * past / DEEP)
+			if aways[n].dot(way) > 0.0:
+				continue
+			var bank: float = bare - ys[n]
+			var bite: float = maxf(1.0 - STAND / faces[n].y, 0.0) if bank > 0.0 else 0.5
+			var past: float = maxf(ds[n] - maxf(bank, BASE_REACH), 0.0) / FREE
+			out = minf(out, minf(absf(bank), BANK) * 0.15 + maxf(absf(bank) - BANK, 0.0) * bite + DEEP * past * past)
 		return out
 
 	## losses는 비탈마다 [물러나며 낮아지려는 몫, 그 뒤에 선 마루의 높이]다.
@@ -378,11 +440,7 @@ func setup(data: Dictionary) -> void:
 	var ridges: Array = data["ridges"]
 	for n: int in ridges.size():  # 길과 벽에서 떨어진 만큼 흩뜨리므로 마지막에 놓는다
 		_add_ridge(ridges[n], n)
-	var key: int = data.hash()
-	if not _solved.has(key):
-		_compute()
-		_solved[key] = heights
-	heights = _solved[key].duplicate()
+	_compute(data)
 
 
 ## 제어점을 지나는 Catmull-Rom 곡선을 약 step 간격으로 편다. 한 행은 [x, y, z, 누적 길이, 나머지 열...].
@@ -427,7 +485,8 @@ static func trace(pts: Array, step: float) -> Array[PackedFloat32Array]:
 func _add_ridge(ridge: Dictionary, key: int) -> void:
 	var pts: Array = ridge["pts"]
 	var rows := trace(pts, RIDGE_STEP)
-	var lane: float = float(hash(ridge["id"]) % 997)  # id만 따르므로 다른 능선을 넣거나 빼도 이 능선의 모양은 그대로다
+	var crest := Crest.new()
+	crest.lane = float(hash(ridge["id"]) % 997)  # id만 따르므로 다른 능선을 넣거나 빼도 이 능선의 모양은 그대로다
 	var slack := PackedFloat32Array([0.0])  # 제어점에서 0, 사이에서 1
 	for i: int in pts.size() - 1:
 		var a := Vector2(float(pts[i][0]), float(pts[i][2]))
@@ -435,13 +494,11 @@ func _add_ridge(ridge: Dictionary, key: int) -> void:
 		var count: int = maxi(1, ceili(a.distance_to(b) / RIDGE_STEP))  # trace()와 같은 나눗셈
 		for k: int in range(1, count + 1):
 			slack.append(sin(PI * k / count) * minf(1.0, count / 6.0))
-	var spots := PackedVector2Array()
-	var runs := PackedFloat32Array([0.0])  # 마루를 따라 온 거리
-	var spans := PackedFloat32Array()  # 큰 물골의 간격. 능선 하나 안에서도 마루가 낮아져 사면이 짧은 자리일수록 촘촘하다. T-01
-	var beats := PackedVector2Array([Vector2.ZERO])  # 여기까지 든 큰 물골과 잔골의 수. 사면과 마루의 무늬는 이 값으로 자리를 센다
-	var forms := PackedVector4Array()
 	var lefts := PackedFloat32Array()
 	var rights := PackedFloat32Array()
+	var sways := PackedFloat32Array()  # 마루가 왼쪽으로 비낀 거리
+	var gaps := PackedFloat32Array()  # 골머리가 마루를 파는 깊이의 한계
+	var falls: float = 0.0
 	for n: int in rows.size():
 		var row := rows[n]
 		var a := rows[maxi(n - 1, 0)]
@@ -449,8 +506,8 @@ func _add_ridge(ridge: Dictionary, key: int) -> void:
 		var left := Vector2(b[2] - a[2], a[0] - b[0]).normalized()
 		lefts.append(tan(deg_to_rad(row[4])))
 		rights.append(tan(deg_to_rad(row[5])))
-		# 길 가까운 마루는 시선과 하늘선을 정하므로 1 m 남짓만 파고, 길에서 멀고 높은 마루일수록 크게 흩뜨린다.
-		# 틈은 물골이 시작하는 자리에 난다. 하늘선의 틈 밑으로 골이 이어져야 산줄기가 갈라진 것으로 읽힌다
+		falls += (lefts[n] + rights[n]) * 0.5
+		# 길 가까운 마루는 시선과 하늘선을 정하므로 1 m 남짓만 파고, 길에서 멀고 높은 마루일수록 크게 흩뜨린다
 		var at := Vector2(row[0], row[2])
 		var high: float = row[1] - _base
 		var gap: float = INF
@@ -458,34 +515,44 @@ func _add_ridge(ridge: Dictionary, key: int) -> void:
 			gap = minf(gap, place.away(at) - place.wide)
 		var loose: float = clampf((high - 60.0) * 0.08, 0.0, 10.0) * clampf((gap - 20.0) / 40.0, 0.0, 1.0)
 		loose *= slack[n] * _gain
-		var sway: float = 0.6 * loose * _waves.get_noise_2d(row[3] / 60.0, lane + 40.0)
-		loose += clampf((high - 40.0) * 0.025, 0.0, 1.0) * slack[n] * _gain
-		spots.append(at + left * sway)
-		spans.append(clampf(high * 0.5, 20.0, 56.0))
-		if n > 0:
-			var step: float = spots[n - 1].distance_to(spots[n])
-			runs.append(runs[n - 1] + step)
-			beats.append(beats[n - 1] + _pace((spans[n - 1] + spans[n]) * 0.5) * step)
+		sways.append(0.6 * loose * _waves.get_noise_2d(row[3] / 60.0, crest.lane + 40.0))
+		gaps.append(loose + clampf((high - 40.0) * 0.025, 0.0, 1.0) * slack[n] * _gain)
+		crest.spots.append(at + left * sways[n])
+		crest.runs.append(crest.runs[n - 1] + crest.spots[n - 1].distance_to(crest.spots[n]) if n > 0 else 0.0)
+		crest.ys.append(row[1])
+	# 물은 사면이 가장 급한 쪽으로 흐른다. 마루가 기운 만큼 낮은 끝으로 비끼므로, 마주 보는 지능선의 물골이 사이의 골짜기로 모인다
+	crest.lean = (crest.ys[-1] - crest.ys[0]) / maxf(crest.runs[-1], 1.0) * rows.size() / maxf(falls, 0.1)
+	crest.lean = clampf(absf(crest.lean), LEAN, 0.8) * (-1.0 if crest.lean < 0.0 else 1.0)
+
+	var first: int = _g_span.size()
+	_add_gullies(crest, key)
+	var ends := Vector2(_g_span[first].x, _g_span[-1].z - 0.01)
+	var seats := PackedInt32Array()  # 표본점이 든 물골
+	var forms := PackedVector4Array()
+	var seat: int = first
+	for n: int in rows.size():
+		while crest.runs[n] >= _g_span[seat].z:
+			seat += 1
+		seats.append(seat)
 		# 비낀 쪽 사면이 데이터보다 솟지 않게 비낀 만큼 함께 낮춘다
-		var sink: float = absf(sway) * (lefts[n] if sway > 0.0 else rights[n])
+		var sink: float = absf(sways[n]) * (lefts[n] if sways[n] > 0.0 else rights[n])
+		# 틈은 물골이 시작하는 자리에 난다. 하늘선의 틈 밑으로 골이 이어져야 산줄기가 갈라진 것으로 읽힌다. T-02
+		sink += gaps[n] * _notch(_g_span[seat], crest.runs[n]) * lerpf(0.4, 1.0, _chance(crest.lane, seat - first, 10))
 		# 둥근 정수리와 칼날 마루가 번갈아 나온다. 둥근 마루만 이어지면 능선이 걷는 길이 되므로 반 가까이는 좁게 둔다. T-11
-		var blunt: float = clampf(high * 0.02, 0.0, 2.0)
-		blunt *= smoothstep(-0.1, 0.5, _waves.get_noise_2d(row[3] / 75.0, lane + 120.0))
+		var blunt: float = clampf((rows[n][1] - _base) * 0.02, 0.0, 2.0)
+		blunt *= smoothstep(-0.1, 0.5, _waves.get_noise_2d(rows[n][3] / 75.0, crest.lane + 120.0))
 		var steep: float = (lefts[n] + rights[n]) * 0.5
 		# 격자점은 마루에서 1 m까지 비껴 놓인다. 가파른 마루는 그만큼 낮게 잡혀 톱니가 서므로 걷지 못하는 한도까지 더 둥글린다
 		var tip: float = maxf(1.5 + blunt, steep * 1.1)
 		forms.append(Vector4(
-			row[1] - sink - loose * _saddle(beats[n].x, lane, spans[n]),
-			steep, (lefts[n] - rights[n]) * 0.5, maxf(tip * minf(_gain, 1.0), 0.01)))
-	var ribs := _teeth(rows, lefts, rights, lane)
-	# 지능선은 주능선이 낮아지는 쪽으로 비껴 내려온다
-	var lean: float = -LEAN if forms[0].x > forms[-1].x else LEAN
+			rows[n][1] - sink, steep, (lefts[n] - rights[n]) * 0.5, maxf(tip * minf(_gain, 1.0), 0.01)))
+	var ribs := _teeth(rows, lefts, rights, crest.lane)
 	var pieces := PackedInt32Array()
 	for n: int in rows.size():
 		var m: int = mini(n + 1, rows.size() - 1)
 		if m > n:
 			pieces.append(_r_at.size())
-		var ab := spots[m] - spots[n]
+		var ab := crest.spots[m] - crest.spots[n]
 		var form := forms[n]
 		var next := forms[m]
 		var sharp: float = maxf(maxf(lefts[n], rights[n]), maxf(lefts[m], rights[m]))
@@ -495,7 +562,7 @@ func _add_ridge(ridge: Dictionary, key: int) -> void:
 		var turn: float = maxf(absf(lefts[m] - lefts[n]), absf(rights[m] - rights[n]))
 		var drift: float = (absf(next.x - form.x) + reach * turn) / maxf(ab.length(), 0.01)
 		var soft: float = maxf(form.w, next.w)
-		_r_at.append(spots[n])
+		_r_at.append(crest.spots[n])
 		_r_ab.append(ab)
 		_r_way.append(ab / maxf(ab.length_squared(), 0.0001))
 		_r_left.append(Vector2(ab.y, -ab.x).normalized())
@@ -506,14 +573,73 @@ func _add_ridge(ridge: Dictionary, key: int) -> void:
 		_r_steep.append(Vector2(sharp, drift).length())
 		_r_knee.append(minf(form.x, next.x) - soft * ROUND * sharp)
 		_r_swell.append(soft * 0.28 * sharp)
-		_r_run.append(runs[n])
+		_r_run.append(crest.runs[n])
 		_r_long.append(ab.length())
-		var pace := _pace((spans[n] + spans[m]) * 0.5)
-		_r_beat.append(Vector4(beats[n].x, pace.x, beats[n].y, pace.y))
-		_r_total.append(runs[-1])
-		_r_lean.append(lean)
-		_r_lane.append(lane)
+		_r_gully.append(seats[n])
+		_r_total.append(crest.runs[-1])
+		_r_lean.append(crest.lean)
+		_r_lane.append(crest.lane)
+		_r_ends.append(ends)
 	_all.flanks[key] = pieces
+
+
+## 마루를 고르지 않은 칸으로 나누고 칸마다 물골을 하나씩 둔다. 칸 사이가 지능선의 등이다. T-01
+## 등은 마루가 솟은 자리에, 골머리는 꺼진 자리에 온다. 높은 산일수록 칸이 넓고 골이 깊다.
+## 칸은 능선만 따르므로 길을 옮겨도 그 자리다. 얼마나 깊이 팔지는 _carve()가 어귀를 보고 정한다.
+func _add_gullies(crest: Crest, key: int) -> void:
+	var last: float = crest.runs[-1] + FAN
+	var rims := PackedFloat32Array([-FAN - OUTER, -FAN])  # 등의 자리
+	while rims[-1] < last - 0.01:
+		var from: float = rims[-1]
+		var rest: float = last - from
+		var luck: float = _chance(crest.lane, rims.size(), 0)
+		var wide: float = clampf((crest.ys[crest.index(from + 20.0)] - _base) * 0.35, 28.0, 64.0) * (0.75 + 0.55 * luck)
+		if rest < wide * 1.3:
+			rims.append(last)
+		elif rest < wide * 2.0:
+			rims.append(from + rest * (0.42 + 0.16 * luck))
+		else:
+			rims.append(crest.pick(from + wide * 0.8, from + wide * 1.2, from + wide, 1.0))
+	rims.append(last + OUTER)
+	# 등마다 낮아지는 몫이 달라 지능선이 한 평면에 나란히 서지 않는다. 코의 앞등은 적은 그대로 둔다
+	var sags := PackedVector2Array()  # [왼쪽, 오른쪽]
+	for n: int in rims.size():
+		var luck := Vector2(_chance(crest.lane, n, 1), _chance(crest.lane, n, 2))
+		sags.append(luck * luck * 0.65 if n > 1 and n < rims.size() - 2 else Vector2.ZERO)
+	for n: int in rims.size() - 1:
+		var wide: float = rims[n + 1] - rims[n]
+		var head: float = rims[n] + wide * (0.4 + 0.2 * _chance(crest.lane, n, 3))
+		head = crest.pick(rims[n] + wide * 0.3, rims[n] + wide * 0.7, head, -1.0)
+		var high: float = crest.ys[crest.index(head)] - _base
+		var tight: float = minf(head - rims[n], rims[n + 1] - head)
+		var fork := Vector2.ZERO
+		for side: int in 2:  # 왼쪽, 오른쪽
+			fork[side] = lerpf(0.45, 1.0, _chance(crest.lane, n, 6 + side))
+			if _chance(crest.lane, n, 8 + side) < 0.5:
+				fork[side] = -fork[side]
+			var axis := Axis.new()
+			axis.ridge = key
+			axis.crest = crest
+			axis.side = 1.0 - 2.0 * side
+			axis.seat = head - SIDE * axis.side
+			axis.deep = minf(high * 0.2, tight * 0.9) * lerpf(0.6, 1.0, _chance(crest.lane, n, 4 + side))
+			axis.deep = minf(axis.deep * _gain, DEEP)
+			_axes.append(axis)
+		_g_span.append(Vector4(rims[n], head, rims[n + 1], clampf(wide * 1.2, 34.0, 100.0)))
+		_g_fork.append(fork)
+		_g_sags.append(Vector4(sags[n].x, sags[n + 1].x, sags[n].y, sags[n + 1].y))
+
+
+## 0~1에서 고른 값. 능선의 lane과 두 번호가 같으면 늘 같다.
+static func _chance(lane: float, count: int, salt: int) -> float:
+	return float(hash(Vector3i(int(lane), count, salt)) & 1023) / 1023.0
+
+
+## 골머리가 마루의 at을 파는 정도. 골머리에서 1이고 양쪽 등에 닿기 전에 0이다. T-02
+static func _notch(span: Vector4, at: float) -> float:
+	var half: float = span.z - span.y if at > span.y else span.y - span.x
+	var t: float = maxf(1.0 - absf(at - span.y) / (half * 0.7), 0.0)
+	return t * (0.4 + 0.6 * t)
 
 
 ## 마루의 톱니마다 왼쪽과 오른쪽 사면에서 닳는 높이. 앞뒤 틈을 이은 선보다 솟은 만큼이다. T-12
@@ -657,83 +783,137 @@ static func _behind(line: PackedVector2Array, i: int) -> Vector2:
 	return mid / maxf(mid.dot(n0), 0.5)
 
 
-func _compute() -> void:
-	var across: int = ceili(float(size.x) / PLOT)
-	_parts.resize(across * ceili(float(size.y) / PLOT))
-	var task: int = WorkerThreadPool.add_group_task(_compute_plot, _parts.size(), -1, true, "ground")
-	WorkerThreadPool.wait_for_group_task_completion(task)
+## 목록을 추리고, 그 목록으로 골바닥을 정하고, 다시 그 목록으로 높이를 낸다.
+func _compute(data: Dictionary) -> void:
+	var plots: Array[Rect2i] = []
+	for top: int in range(0, size.y, PLOT):
+		for left: int in range(0, size.x, PLOT):
+			var corner := Vector2i(left, top)
+			plots.append(Rect2i(corner, (size - corner).min(Vector2i(PLOT, PLOT))))
+	var sift := func(n: int) -> Array[Near]:
+		var out: Array[Near] = []
+		_split(_sift(_all, origin, plots[n], CELL), origin, SPOT, out, CELL)
+		return out
+	var spots := Vector2i((Vector2(size) / SPOT).ceil())
+	_nears.resize(spots.x * spots.y)
+	for part: Array in _each(plots.size(), sift):
+		for near: Near in part:
+			var spot := near.at.position / SPOT
+			_nears[spot.y * spots.x + spot.x] = near
+
+	var carve := func(n: int) -> PackedVector2Array: return _carve(_axes[n])
+	for bed: PackedVector2Array in _each(_axes.size(), carve):
+		_g_beds.append_array(bed)
+	_axes.clear()
+
+	var solve := func(n: int) -> PackedFloat32Array: return _solve(_nears[n], origin)
+	var parts := _each(_nears.size(), solve)
 	heights = PackedFloat32Array()
 	for iz: int in size.y:
-		var row: int = iz % PLOT
-		for n: int in across:
-			var wide: int = mini(PLOT, size.x - n * PLOT)
-			var part := _parts[floori(float(iz) / PLOT) * across + n]
+		var row: int = iz % SPOT
+		for n: int in spots.x:
+			var wide: int = mini(SPOT, size.x - n * SPOT)
+			var part: PackedFloat32Array = parts[floori(float(iz) / SPOT) * spots.x + n]
 			heights.append_array(part.slice(row * wide, (row + 1) * wide))
-	_parts.clear()
+	_keep_hidden(data)
+	_nears.clear()
 
 
-## 작업자 스레드에서 돈다. 공용 배열은 읽기만 하고 결과는 제 칸에만 넣는다.
-func _compute_plot(n: int) -> void:
-	var across: int = ceili(float(size.x) / PLOT)
-	var at := Vector2i(n % across, floori(float(n) / across)) * PLOT
-	var part := _solve(origin + Vector2(at) * CELL, (size - at).min(Vector2i(PLOT, PLOT)))
-	_lock.lock()
-	_parts[n] = part
-	_lock.unlock()
+## work(0)부터 work(count - 1)까지의 결과를 순서대로 모은다. 작업자 스레드가 나눠 돌므로 work는 공용 배열을 읽기만 한다.
+func _each(count: int, work: Callable) -> Array:
+	var out: Array = []
+	out.resize(count)
+	if count == 0:
+		return out
+	var job := func(n: int) -> void:
+		var part: Variant = work.call(n)
+		_lock.lock()
+		out[n] = part
+		_lock.unlock()
+	WorkerThreadPool.wait_for_group_task_completion(
+			WorkerThreadPool.add_group_task(job, count, -1, true, "ground"))
+	return out
 
 
-## from에서 CELL 간격으로 count만큼의 높이.
-func _solve(from: Vector2, count: Vector2i) -> PackedFloat32Array:
-	var sheet := Sheet.new()
-	sheet.from = from
-	sheet.wide = count.x
-	sheet.cells.resize(count.x * count.y)
-	_fill(sheet, _all, Vector2i.ZERO, count)
-	return sheet.cells
-
-
-## 구획을 절반씩 쪼개며 목록을 추리고, 가장 작은 구획에서 점마다 높이를 낸다.
-## 점마다 도는 목록이 짧을수록 빨라지고 결과는 같다.
-func _fill(sheet: Sheet, wide: Near, at: Vector2i, count: Vector2i) -> void:
+## from에서 CELL 간격으로 놓인 점 가운데 at에 든 것들의 지면을 정하는 목록. 점에서 slack까지 벗어난 자리에서도 맞는다.
+func _sift(wide: Near, from: Vector2, at: Rect2i, slack: float = 0.01) -> Near:
 	var near := Near.new()
-	var span := Vector2(count - Vector2i.ONE) * CELL
-	var mid := sheet.from + Vector2(at) * CELL + span * 0.5
-	var reach: float = span.length() * 0.5 + 0.01  # 반올림 여유
+	near.at = at
+	var span := Vector2(at.size - Vector2i.ONE) * CELL
+	var mid := from + Vector2(at.position) * CELL + span * 0.5
+	var reach: float = span.length() * 0.5 + slack
 	_sift_peaks(wide, near, mid, reach)
 	_sift_floors(wide, near, mid, reach)
+	return near
+
+
+## near를 절반씩 쪼개며 다시 추려, 한 변이 least칸을 넘지 않는 조각들을 out에 모은다.
+## 점마다 도는 목록이 짧을수록 빨라지고 결과는 같다.
+func _split(near: Near, from: Vector2, least: int, out: Array[Near], slack: float = 0.01) -> void:
+	var count := near.at.size
 	var most: int = maxi(count.x, count.y)
-	if most > BLOCK:
-		var side: int = BLOCK
-		while side * 2 < most:
-			side *= 2
-		for top: int in range(0, count.y, side):
-			for left: int in range(0, count.x, side):
-				var shift := Vector2i(left, top)
-				_fill(sheet, near, at + shift, (count - shift).min(Vector2i(side, side)))
+	if most <= least:
+		out.append(near)
 		return
-	sheet.pull.near = near
-	for iz: int in range(at.y, at.y + count.y):
-		for ix: int in range(at.x, at.x + count.x):
-			sheet.cells[iz * sheet.wide + ix] = _level(sheet.from + Vector2(ix, iz) * CELL, sheet.pull)
+	var side: int = least
+	while side * 2 < most:
+		side *= 2
+	for top: int in range(0, count.y, side):
+		for left: int in range(0, count.x, side):
+			var shift := Vector2i(left, top)
+			var part := Rect2i(near.at.position + shift, (count - shift).min(Vector2i(side, side)))
+			_split(_sift(near, from, part, slack), from, least, out, slack)
 
 
-func _level(p: Vector2, pull: Pull) -> float:
-	var near := pull.near
+## p에서 가장 가까운 격자점이 든 구획의 목록. 맵 밖이면 null이다. _compute()가 도는 동안에만 있다.
+func _near(p: Vector2) -> Near:
+	var spot := Vector2i(((p - origin) / CELL).round())
+	if not Rect2i(Vector2i.ZERO, size).has_point(spot):
+		return null
+	spot /= SPOT
+	return _nears[spot.y * ceili(float(size.x) / SPOT) + spot.x]
+
+
+## wide가 맡은 칸들의 높이. 줄마다 이어 적는다.
+func _solve(wide: Near, from: Vector2, calms: PackedVector2Array = PackedVector2Array()) -> PackedFloat32Array:
+	var pull := Pull.new()
+	pull.calms = calms
+	var parts: Array[Near] = []
+	_split(wide, from, BLOCK, parts)
+	var out := PackedFloat32Array()
+	out.resize(wide.at.get_area())
+	for near: Near in parts:
+		pull.near = near
+		for iz: int in range(near.at.position.y, near.at.end.y):
+			var row: int = (iz - wide.at.position.y) * wide.at.size.x - wide.at.position.x
+			for ix: int in range(near.at.position.x, near.at.end.x):
+				out[row + ix] = _level(from + Vector2(ix, iz) * CELL, pull)
+	return out
+
+
+## p에 걸린 요구를 모은다.
+func _gather(p: Vector2, pull: Pull) -> void:
 	pull.clear()
 	pull.still = minf(_gain, 1.0)
-	for band: Band in near.quiet:
+	for calm: Vector2 in pull.calms:
+		pull.still = minf(pull.still, clampf((p.distance_to(calm) - 12.0) / (CALM - 12.0), 0.0, 1.0))
+	for band: Band in pull.near.quiet:
 		pull.still = minf(pull.still, band.hush(band.locate(p)))
-	for band: Band in near.bands:
+	for band: Band in pull.near.bands:
 		var spot := band.locate(p)
 		pull.still = minf(pull.still, band.hush(spot))
 		_pull_band(p, band, spot, pull)
-	for pad: Pad in near.pads:
+	for pad: Pad in pull.near.pads:
 		_pull_pad(p, pad, pull)
-	_pull_steps(p, near.steps, pull)
+	_pull_steps(p, pull.near.steps, pull)
+
+
+func _level(p: Vector2, pull: Pull) -> float:
+	_gather(p, pull)
 	if pull.weight > 0.0:
 		return pull.sum / pull.weight
 
-	var rock := _mountain(p, near.peaks)
+	var rock := _mountain(p, pull.near.peaks)
 	var bare: float = rock.x
 	var lead: float = rock.y - rock.z  # 가장 높은 능선이 둘째 능선보다 높은 만큼. 골바닥에서 0이다
 	var lid: float = minf(pull.cap, bare)
@@ -745,14 +925,14 @@ func _level(p: Vector2, pull: Pull) -> float:
 	var way := Vector2.ZERO  # 산비탈이 내려가는 쪽
 	var rest: float = 0.0  # 산비탈이 여기서 마루까지 더 오르는 높이
 	if pull.still > 0.0 and lead > 0.0 and (faced or shown):
-		var vein := _erode(p, near.flanks[int(rock.w)], rock.y, shown)
+		var vein := _erode(p, pull.near.flanks[int(rock.w)], rock, shown)
 		var sure: float = minf(lead / VALLEY, 1.0)
 		way = Vector2(vein.z, vein.w)
 		rest = way.length() * sure
 		way = way.normalized()
 		flute = vein.y * sure
 		if shown:
-			cut = minf(vein.x, minf((lead - VALLEY) * 0.25, pull.spare(bare))) * pull.still
+			cut = minf(vein.x, pull.spare(bare, Vector2.ZERO)) * pull.still
 	var plain: float = PLAIN * clampf(1.0 - (bare - _base) / VALLEY, 0.0, 1.0)
 	var losses := PackedVector2Array()
 	for n: int in pull.ys.size():
@@ -985,17 +1165,103 @@ static func _worn(rib: Vector4, t: float, aside: float, far: float) -> float:
 	return full * far * far / (far * far + WEAR * WEAR)
 
 
+## 둘째로 높은 능선 위로 침식할 수 있는 산이 얼마나 남았는가. 두 능선이 만나는 골바닥에서 0이다. T-04
+static func _room(rock: Vector4) -> float:
+	return maxf(minf(rock.y - rock.z, SINK) - VALLEY, 0.0)
+
+
+## 마루에서 far만큼 내려오는 동안 물골이 마루를 따라 비낀 거리. run은 그 점에서 가장 가까운 마루의 자리다.
+## 고르게 비끼면서 저마다 조금씩 휜다. 골머리에서는 0이라 마루의 틈과 어긋나지 않는다.
+func _drift(far: float, run: float, lane: float, lean: float) -> float:
+	return far * lean + 8.0 * minf(far / 30.0, 1.0) * _waves.get_noise_2d(far / 80.0, lane + run / 110.0 + 300.0)
+
+
+## 물길 하나가 마루에서 RUNG m 멀어질 때마다 [깎는 깊이, 둘째 능선보다 1 m 높을 때마다 깎을 수 있는 깊이].
+## 물이 그러듯 어귀의 높이를 먼저 정하고 거슬러 오른다. 바닥이 HOLD보다 눕지 않을 만큼만 파므로 골은 어귀로 갈수록 얕아지고,
+## 걷는 골바닥이나 갇힌 구덩이가 생기지 않는다. 어귀는 산이 길 옆 벽에 잘리는 모서리나 맞은편 능선과 만나는 골바닥이다. T-04
+## 길이 사면을 여러 번 가로지르면 그때마다 어귀가 하나씩 있다.
+func _carve(axis: Axis) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	out.resize(RUNGS)
+	out.fill(Vector2.ZERO)
+	if axis.deep < 0.5:
+		return out
+	var crest := axis.crest
+	var total: float = crest.runs[-1]
+	var bares := PackedFloat32Array()  # 깎기 전의 산
+	var lows := PackedFloat32Array()  # 바닥이 내려갈 수 있는 높이
+	var rooms := PackedFloat32Array()  # 산이 지면에 드러나지 않는 자리는 0
+	var stills := PackedFloat32Array()
+	var base: float = -INF  # 바닥이 이어질 아래쪽의 높이
+	var pull := Pull.new()
+	var run: float = axis.seat
+	var before := Vector2.INF
+	for n: int in RUNGS:
+		var far: float = n * RUNG
+		var lean: float = _drift(far, run, crest.lane + axis.side * 1.5, crest.lean)
+		run = axis.seat - lean
+		# 능선 끝에서는 비낌을 FAN에 걸쳐 거둔다. _erode()와 같은 자리가 나온다
+		if run > total:
+			run = total + (run - total) / maxf(1.0 - lean / FAN, 0.01)
+		elif run < 0.0:
+			run /= maxf(1.0 + lean / FAN, 0.01)
+		var p := crest.beside(run, axis.side, far)
+		var way := p - before if before.is_finite() else Vector2.ZERO
+		before = p
+		pull.near = _near(p) if run > -FAN and run < total + FAN else null
+		if pull.near == null:  # 맵 밖이거나, 비낀 물길이 아직 이 사면에 들지 않았다
+			bares.append(0.0)
+			lows.append(-INF)
+			rooms.append(0.0)
+			stills.append(0.0)
+			continue
+		_gather(p, pull)
+		var rock := _mountain(p, pull.near.peaks)
+		var room: float = _room(rock) if int(rock.w) == axis.ridge else 0.0
+		var up: float = 1.0 - minf(far / (axis.deep * 2.6 + 1.0), 1.0)
+		var spare: float = pull.spare(rock.x, way)
+		var low: float = rock.x - minf(minf(spare, room * 0.4), axis.deep * (1.0 - up * up)) * pull.still
+		var buried: bool = pull.weight > 0.0 or pull.cap < low  # 길이나 그 옆의 벽이 지면이다
+		if buried:
+			low = pull.sum / pull.weight if pull.weight > 0.0 else rock.x - spare
+		if room <= 0.0:
+			base = low
+			break
+		bares.append(rock.x)
+		lows.append(low)
+		rooms.append(0.0 if buried else room)
+		stills.append(pull.still)
+
+	var rise: float = HOLD * RUNG * sqrt(1.0 + crest.lean * crest.lean)
+	for n: int in range(rooms.size() - 1, -1, -1):
+		if rooms[n] <= 0.0:
+			base = lows[n]
+			continue
+		base = minf(maxf(lows[n], base + rise), bares[n])
+		var deep: float = (bares[n] - base) / maxf(stills[n], 0.25)  # 높이를 낼 때 still을 곱한다
+		out[n] = Vector2(deep, deep * 1.15 / rooms[n])
+	# 묻힌 자리는 위아래에서 이어 둔다. 길이 물골을 비스듬히 지나면 물길에서 비킨 자리에는 같은 거리의 바닥이 드러난다
+	var last: int = 0
+	for n: int in range(1, rooms.size()):
+		if rooms[n] <= 0.0:
+			continue
+		for k: int in range(last + 1, n):
+			out[k] = out[last].lerp(out[n], float(k - last) / (n - last))
+		last = n
+	for k: int in range(last + 1, RUNGS):
+		out[k] = out[last]
+	return out
+
+
 ## 능선 하나의 사면에서 [덜어 내는 높이, 물골이면 1이고 지능선의 등이면 0, 내려가는 방향 x, z]. 방향의 길이는 마루까지 더 오르는 높이다.
 ## 덜어 내는 높이는 마루에서 0으로 시작해 내려갈수록 깊어진다. 산이 지면에 드러나는 자리(shown)에서만 구한다. T-01
-## 물골은 사면을 거의 곧게 내려가므로 적은 경사가 크게 눕지 않는다. 40도보다 완만하게 적은 능선은 걷는 둔덕이라 깎지 않는다.
+## 40도보다 완만하게 적은 능선은 걷는 둔덕이라 깎지 않는다.
 ## 마루의 어느 자리에 딸린 사면인지는 가까운 조각들의 평균으로 정한다. 조각마다 따로 정하면 8 m마다 줄무늬가 선다.
-func _erode(p: Vector2, pieces: PackedInt32Array, top: float, shown: bool) -> Vector4:
+func _erode(p: Vector2, pieces: PackedInt32Array, rock: Vector4, shown: bool) -> Vector4:
 	var head: int = pieces[0]
 	var total: float = _r_total[head]
 	var spots := Vector4.ZERO  # 가중치, 마루 위의 자리, 자리의 제곱, 마루까지의 거리
-	var beats := Vector4.ZERO  # 마루의 그 자리에서 _r_beat를 읽은 값
 	var tilts := Vector4.ZERO  # 왼쪽이면 1이고 오른쪽이면 -1, 사면의 tan, 내려가는 방향 x, z
-	var cut: float = 0.0
 	for i: int in pieces:
 		var ap := p - _r_at[i]
 		var along: float = ap.dot(_r_way[i])
@@ -1006,91 +1272,94 @@ func _erode(p: Vector2, pieces: PackedInt32Array, top: float, shown: bool) -> Ve
 		var aside: float = v.dot(_r_left[i])
 		var side: float = aside / gap
 		var steep: float = form.y + side * form.z
-		var w: float = 1.0 - (top - form.x + gap * steep + _worn(_r_rib[i], t, aside, gap)) / BLEND
+		var w: float = 1.0 - (rock.y - form.x + gap * steep + _worn(_r_rib[i], t, aside, gap)) / BLEND
 		if w <= 0.0:
 			continue
 		w *= w
-		var at: float = _r_run[i] + _r_long[i] * along  # 선분을 벗어나도 그 직선 위의 자리로 세어 이웃과 이어진다
-		var past: float = maxf(at - total, minf(at, 0.0))
-		at -= past * (1.0 - 12.0 / maxf(gap, 12.0))  # 능선 끝을 돌 때는 방향만 따른다. 거리를 따르면 코 앞에 가로 단이 선다
-		var beat := _r_beat[i]
-		var on: float = at - _r_run[i]
-		beats += Vector4(beat.x + on * beat.y, beat.y, beat.z + on * beat.w, beat.w) * w
-		spots += Vector4(1.0, at, at * at, gap) * w
+		var seat: float = _r_run[i] + _r_long[i] * along  # 선분을 벗어나도 그 직선 위의 자리로 세어 이웃과 이어진다
+		seat += maxf(seat - total, minf(seat, 0.0)) * (FAN / gap - 1.0)  # 능선 끝을 돌 때는 방향만 따른다. 거리를 따르면 코 앞에 가로 단이 선다
+		spots += Vector4(1.0, seat, seat * seat, gap) * w
 		tilts += Vector4(side, steep, v.x / gap, v.y / gap) * w
-		cut += minf(maxf(form.x - _base, 0.0) * 0.12, 12.0) * w
 	if spots.x <= 0.0:
 		return Vector4.ZERO
-	beats /= spots.x
 	tilts /= spots.x
-	cut /= spots.x
 	spots /= spots.x
 	var far: float = spots.w
 	var fall: float = tilts.y
 	# 굽은 능선 안쪽에서 멀리 떨어진 두 자리가 함께 잡히면 평균한 자리에 뜻이 없다. 그만큼 침식을 줄인다
 	var spread: float = (spots.z - spots.y * spots.y) / 400.0
 	var sense: float = 1.0 / (1.0 + spread * spread)
-	var span: float = 1.0 / beats.y
-	var blunt: float = _blunt(span)
-	var lane: float = _r_lane[head] + tilts.x * SIDE + far / 240.0
-	var down: float = far * _r_lean[head]
-	var seat: float = beats.x + down * beats.y
-	var across: float = _bend(seat, far, lane)
-	var trunk: float = _waves.get_noise_2d(across, lane)  # 0이 큰 물골의 바닥이다
-	var hollow: float = _hollow(trunk, blunt)
-	var bent: float = (across - seat) * span  # 큰 물골이 휜 거리. 잔골도 함께 휜다
-	var rill: float = _gully(beats.z + (down + bent) * beats.w, lane + 20.0, _blunt(1.0 / beats.w))
-	var flute: float = (1.0 - (1.0 - hollow) * (1.0 - 0.7 * rill)) * sense * minf(far / 10.0, 1.0)
-	var out: float = 0.0
-	var bold: float = sense * clampf((fall - 0.85) / 0.35, 0.0, 1.0)
-	cut *= _gain * bold
-	if shown and cut > 0.0:
-		var reach: float = far + cut * 1.6
-		var grown: float = cut * far / reach
-		# 지능선을 다시 나누는 잔골은 낮은 산에서도 음영이 지게 큰 물골의 절반 넘게 파고, 높은 산에서는 3.6 m에서 멈춘다
-		out = hollow * grown + rill * minf(grown * 0.6, 3.6)
-		# 바위 띠와 비껴 모이는 잔 물골은 둘 다 사면을 눕힌다. 겹치면 걷는 칸이 부스러기처럼 흩어지므로 자리를 나눈다
-		var band: float = _patch(p) * minf((fall - STAND) * 10.0, 1.0) if fall > STAND else 0.0
-		# 잔 물골은 지능선의 어깨에서 시작해 내려갈수록 큰 물골로 모인다. 등에서는 사면을 가로지르는 단이 되므로 파지 않는다.
-		# 모이는 각을 더 좁히면 잔골의 너비가 격자 한두 칸이 되어 큰 물골의 바닥을 따라 지퍼처럼 끊긴다
-		var feed: float = clampf((0.5 - absf(trunk)) * 4.0, 0.0, 1.0) * (1.0 - band)
-		if feed > 0.0 and fall > SHEER:
-			var bend: float = sqrt(trunk * trunk + blunt * blunt) * span * 0.025
-			feed *= _gully(far / (span * RILL) + bend, lane + across * 0.9 + 50.0, _blunt(span * RILL))
-			# 잔골 안에서는 합쳐져 얕다. 두 골의 아래쪽 둑이 겹치면 사면이 40도 밑으로 누워 걷는 칸이 점점이 생긴다
-			out += feed * (1.0 - 0.6 * rill) * minf(grown * 0.35, (fall - SHEER) * span * 0.1)
-		# 바위 띠는 등과 코에 드러나고 물골에서는 묻힌다
-		out = minf(out + _ledge(p, top - out, fall, band) * (1.0 - 0.7 * hollow), DEEP)
+	var bold: float = sense * clampf((fall - 0.84) * 8.0, 0.0, 1.0)
+
+	# 어느 물골의 어디인가
+	var lane: float = _r_lane[head] + tilts.x * 1.5
+	var past: float = clampf(maxf(spots.y - total, -spots.y) / FAN, 0.0, 1.0)  # 능선 끝을 돌아간 정도
+	var at: float = spots.y + SIDE * tilts.x + _drift(far, spots.y, lane, _r_lean[head]) * (1.0 - past)
+	at = clampf(at, _r_ends[head].x, _r_ends[head].y)
+	var k: int = _r_gully[head]
+	while at >= _g_span[k].z:
+		k += 1
+	while at < _g_span[k].x:
+		k -= 1
+	var span := _g_span[k]
+	var x: float = at - span.y
+	var half: float = span.z - span.y if x > 0.0 else span.y - span.x
+	# 등은 넓고 둥글며 골은 좁다. 이웃한 물골과 만나는 등에서 0이다
+	var inward: float = 1.0 - (sqrt(x * x + 6.0) - 2.45) / (sqrt(half * half + 6.0) - 2.45)
+	var hollow: float = inward * (0.4 + 0.6 * inward)
+	# 골머리가 둘이면 내려가며 하나로 모인다
+	var left: float = 0.5 + 0.5 * tilts.x
+	var fork: float = lerpf(_g_fork[k].y, _g_fork[k].x, left) * maxf(1.0 - far / span.w, 0.0)
+	var arm: float = span.z - span.y if fork > 0.0 else span.y - span.x
+	var branch: float = 1.0 - absf(x - fork * 0.55 * arm) / (0.42 * arm)
+	if branch > 0.0:
+		hollow = maxf(hollow, 0.75 * branch * (0.4 + 0.6 * branch))
 	var way := Vector2(tilts.z, tilts.w).normalized() * maxf(far * fall * bold, 0.001)
-	return Vector4(out, flute, way.x, way.y)
+	var flute: float = hollow * sense * minf(far / 10.0, 1.0)
+	if not shown:
+		return Vector4(0.0, flute, way.x, way.y)
 
-
-## 큰 물골의 간격이 span일 때 마루 1 m에 드는 큰 물골과 잔골의 수. 잔골의 간격은 14 m보다 좁아지지 않는다.
-static func _pace(span: float) -> Vector2:
-	return Vector2(1.0 / span, 1.0 / maxf(span / 2.6, 14.0))
-
-
-## 이웃한 물골이 나란한 빗살이 되지 않게 저마다 다르게 휘며 내려가다 만나거나 갈라진다. at은 큰 물골의 수로 센 마루의 자리다.
-func _bend(at: float, far: float, lane: float) -> float:
-	return at + 0.12 * _waves.get_noise_2d(far / 75.0, lane + at * 0.6 + 300.0)
-
-
-## 마루의 이 자리에서 갈라지는 물골의 깊이 0~1. 한쪽 사면의 골머리에서는 얕고 두 사면의 골머리가 등을 맞대면 깊다. T-02
-func _saddle(at: float, lane: float, span: float) -> float:
-	var heads := Vector2.ZERO
+	# 골바닥과 양옆의 등을 잇는다
+	var rung: float = minf(far / RUNG, RUNGS - 1.001)
+	var step: int = int(rung)
+	var along_rim: float = (at - span.x) / (span.z - span.x)
+	var sags := _g_sags[k]
+	var dig := Vector2.ZERO  # _g_beds와 같은 [깊이, 깊이의 한계]
+	var body: float = 0.0  # 골바닥이 양옆의 등보다 낮은 깊이
 	for n: int in 2:
-		var row: float = lane + SIDE * (1.0 - 2.0 * n)
-		heads[n] = _gully(_bend(at, 0.0, row), row, _blunt(span))
-	return 0.6 * maxf(heads.x, heads.y) + 0.4 * minf(heads.x, heads.y)
+		var share: float = left if n == 0 else 1.0 - left
+		if share < 0.0001:
+			continue
+		var row: int = (k * 2 + n) * RUNGS + step
+		var bed := _g_beds[row].lerp(_g_beds[row + 1], rung - step)
+		var rim := Vector2.ZERO
+		var sag: float = (sags.x if n == 0 else sags.z) * (1.0 - along_rim)
+		if sag > 0.0:
+			rim += bed.min(_g_beds[row - RUNGS * 2].lerp(_g_beds[row - RUNGS * 2 + 1], rung - step)) * sag
+		sag = (sags.y if n == 0 else sags.w) * along_rim
+		if sag > 0.0:
+			rim += bed.min(_g_beds[row + RUNGS * 2].lerp(_g_beds[row + RUNGS * 2 + 1], rung - step)) * sag
+		dig += rim.lerp(bed, hollow) * share
+		body += (bed.x - rim.x) * share
+	var out: float = dig.x
+	# 바위 띠와 비껴 모이는 잔골은 둘 다 사면을 눕힌다. 겹치면 걷는 칸이 부스러기처럼 흩어지므로 자리를 나눈다
+	var band: float = clampf(_broad(p), 0.0, 1.0) * minf((fall - STAND) * 10.0, 1.0) if fall > STAND else 0.0
+	if half > 14.0 and body > 4.0:  # 골의 옆면을 타고 바닥으로 모이는 잔골. 등과 바닥에서는 0이다
+		var u: float = minf(absf(x) / half, 1.0)
+		var rill: float = _gully(
+				(far + 1.7 * absf(x)) / 46.0, lane + (k % 40) * 5.3 + (52.1 if x > 0.0 else 50.0), 0.13)
+		out += rill * 4.0 * u * (1.0 - u) * minf((body - 4.0) * 0.3, 6.0) * (1.0 - band)
+	out *= bold
+	# 바위 띠는 등과 코에 드러나고 골바닥에서는 묻힌다. 띠가 바닥까지 가면 바닥이 HOLD보다 눕는다. 마루의 고도는 그대로 둔다
+	out += _ledge(p, rock.y - out, fall, band) * (1.0 - hollow) * minf(far / 10.0, 1.0)
+	# 맞은편 능선과 만나는 골바닥에서 0이 되게 한다. 마주 보는 두 사면에서 바닥이 HOLD를 지키는 몫까지는 어디서나 판다
+	var hold: float = 0.5 * maxf(1.0 - HOLD / maxf(fall, 0.1), 0.0)
+	out = minf(out, minf(DEEP, _room(rock) * maxf(dig.y, hold)))
+	return Vector4(out, flute, way.x, way.y)
 
 
 func _gully(x: float, lane: float, blunt: float) -> float:
 	return _hollow(_waves.get_noise_2d(x, lane), blunt)
-
-
-## 노이즈 한 칸이 unit m일 때 물골 바닥에 줄 둥글림.
-static func _blunt(unit: float) -> float:
-	return clampf(GRAIN / unit, 0.08, 0.4)
 
 
 ## 0은 지능선의 등, 1은 그 사이 물골의 바닥. 등은 둥글고, 바닥은 blunt가 작을수록 V자로 꺾인다.
@@ -1109,9 +1378,9 @@ func _ledge(p: Vector2, y: float, fall: float, band: float) -> float:
 	return LEDGE * soft * minf(u, (1.0 - u) * 2.0)
 
 
-## 바위 띠가 드러나는 정도. 맵의 절반쯤에 90 m 안팎의 덩어리로 있다.
-func _patch(p: Vector2) -> float:
-	return clampf(_waves.get_noise_2d(p.x / 90.0 + 31.0, p.y / 90.0) * 2.0, 0.0, 1.0)
+## 90 m 안팎의 덩어리로 바뀌는 값. 0보다 크면 바위 띠와 홈이 드러난 코이고, 작으면 매끈하게 누운 자락이다. T-03, T-13
+func _broad(p: Vector2) -> float:
+	return _waves.get_noise_2d(p.x / 90.0 + 31.0, p.y / 90.0) * 2.0
 
 
 # 길 옆 비탈 ----------------------------------------------------------------
@@ -1139,25 +1408,29 @@ func _recess(p: Vector2, pull: Pull, n: int, flute: float) -> float:
 	var rise: float = maxf(minf(out, scree) * SCREE, minf(out, skirt) * SKIRT - scree * (SKIRT - SCREE))
 	var up: float = out - skirt
 	if up > 0.0:
-		var wall: float = up * SKIRT + (fall - SKIRT) * up * up / (up + 0.8)
+		# 벽은 덩어리마다 다르게 선다. 코는 적은 각도로 서고 홈과 띠가 드러난다. 그 사이의 자락과 골 어귀는 매끈하게 뒤로 눕는다. T-13
+		var broad: float = _broad(p)
+		var cove: float = clampf(-broad, 0.0, 1.0)
+		var lean: float = lerpf(fall, maxf(fall * 0.72, minf(fall, STAND)), 0.8 * maxf(cove, flute))
+		var wall: float = up * SKIRT + (lean - SKIRT) * up * up / (up + 0.8)
 		# 홈의 바닥은 STAND로 오르다가 SLOT만큼 깊어지면 앞면과 나란히 선다. 가파른 벽일수록 빨리 깊어진다
-		var slot: float = minf(wall, maxf(up * STAND, (up - SLOT * (1.0 + flute)) * fall))
+		var slot: float = minf(wall, maxf(up * STAND, (up - SLOT * (1.0 + flute)) * lean))
 		# 앞면은 넓고 그 사이의 홈은 좁다. 밑동에서 조금만 비끼게 해 자로 그은 줄이 되지 않게 한다
 		var cleft: float = 0.0
-		if pull.opens[n] > 0.0:
+		if pull.opens[n] > 0.0 and cove < 1.0:
 			var root := (p - pull.aways[n] * out * 0.88) / CLEFT
 			cleft = smoothstep(0.45, 0.95, _gully(root.x + side, root.y - 60.0, 0.1))
 			cleft *= pull.opens[n] * (1.0 - 0.6 * minf(bay / 2.5, 1.0))  # 너덜이 쌓인 자리에서는 얕다
 			# 홈마다 머리의 높이가 다르다. 절반쯤은 30 m가 되기 전에 가파르게 막히고 몇 줄만 높은 벽의 윗선까지 간다
 			var tall: float = clampf(0.5 + _waves.get_noise_2d(root.x * 0.4 + side, root.y * 0.4 + 90.0), 0.0, 1.0)
 			tall = 8.0 + 80.0 * tall * tall
-			cleft *= clampf((tall - rise - slot) / (tall * 0.4), 0.0, 1.0)
+			cleft *= clampf((tall - rise - slot) / (tall * 0.4), 0.0, 1.0) * (1.0 - cove)
 		var share: float = maxf(maxf(flute, cleft * 0.95), maxf(wide * 0.3, nook * 0.45))
 		rise += lerpf(wall, slot, share)
-		var steep: float = lerpf(fall, STAND, share) * 0.9
-		if steep > STAND:
+		var steep: float = lerpf(lean, STAND, share) * 0.9
+		if steep > STAND and broad > 0.0:
 			var y: float = pull.ys[n] + pull.ups[n] - out * fall
-			rise -= _ledge(p, y + rise, steep, _patch(p)) * minf(up / 6.0, 1.0)
+			rise -= _ledge(p, y + rise, steep, minf(broad, 1.0)) * minf(up / 6.0, 1.0)
 	return clampf(out * fall - rise, 0.0, minf(out * fall, LOSS))
 
 
@@ -1295,6 +1568,87 @@ static func _seen(p: Vector2, q: Vector2, y: float, cuts: Array[Band], own: Band
 	return seen
 
 
+# 가린 시선 ------------------------------------------------------------------
+
+## 데이터가 가린다고 적은 시선을 침식이 열었으면 그 앞을 가리던 산만 적은 대로 되돌린다. T-14
+## 적은 산으로도 열리는 시선은 배치의 문제다. 그대로 두고 검사가 알리게 한다.
+func _keep_hidden(data: Dictionary) -> void:
+	var spots := _targets(data)
+	var eyes := PackedVector3Array()
+	var goals := PackedVector3Array()
+	for beat: Dictionary in data.get("beats", []):
+		for id: String in beat["hide"]:
+			if spots.has(id):
+				eyes.append(beat["pos"] + Vector3.UP * 1.6)
+				goals.append(spots[id] + Vector3.UP)
+	var cover := func(n: int) -> Vector2: return _cover(eyes[n], goals[n])
+	var calms := PackedVector2Array()
+	for calm: Vector2 in _each(eyes.size(), cover):
+		if calm.is_finite():
+			calms.append(calm)
+
+	var rects: Array[Rect2i] = []
+	for calm: Vector2 in calms:
+		var from := Vector2i(((calm - origin) / CELL - Vector2.ONE * CALM / CELL).floor())
+		var rect := Rect2i(from, Vector2i.ONE * (ceili(CALM * 2.0 / CELL) + 2))
+		rects.append(rect.intersection(Rect2i(Vector2i.ZERO, size)))
+	var solve := func(n: int) -> PackedFloat32Array: return _solve(_sift(_all, origin, rects[n]), origin, calms)
+	var parts := _each(rects.size(), solve)
+	for n: int in rects.size():
+		var part: PackedFloat32Array = parts[n]
+		var wide: int = rects[n].size.x
+		for i: int in part.size():
+			var at := rects[n].position + Vector2i(i % wide, floori(float(i) / wide))
+			heights[at.y * size.x + at.x] = part[i]
+
+
+## 시선의 표적이 될 수 있는 것들의 자리. 규칙은 map_root.gd의 anchor()와 같다.
+## 벽 전체와 발판에 얹은 물건처럼 벽의 모양까지 셈해야 하는 것은 없다. 원뿔과 부채꼴은 뿌리와 끝의 가운데로 어림한다.
+func _targets(data: Dictionary) -> Dictionary:
+	var out := {}
+	for row: Dictionary in data.get("props", []):
+		if row["pos"] is Vector3:
+			out[row["id"]] = row["pos"]
+	for row: Dictionary in data.get("arenas", []):
+		out[row["id"]] = row["center"]
+	for row: Dictionary in data.get("solids", []):
+		out[row["id"]] = Vector3(row["at"][0][0], row["at"][0][1], row["at"][0][2])
+	for row: Dictionary in data["floors"]:
+		if row["kind"] != "pad":
+			var mid: Array = row["pts"][row["pts"].size() >> 1]
+			out[row["id"]] = Vector3(mid[0], mid[1], mid[2])
+	for n: int in _all.bands.size():
+		for bump: Dictionary in data["walls"][n].get("relief", []):
+			if bump["kind"] in ["cone", "fan"]:
+				var at := _all.bands[n].point(bump["u"], bump["out"] * 0.5)
+				out[bump["id"]] = Vector3(at.x, bump["y"], at.y)
+	return out
+
+
+## 눈과 표적 사이가 열렸으면, 적은 산이 그 선을 가장 높이 막는 자리. 닫혀 있거나 적은 산으로도 열리면 Vector2.INF다.
+func _cover(eye: Vector3, goal: Vector3) -> Vector2:
+	var steps: int = floori(eye.distance_to(goal) - 3.5)  # 표적의 3 m 앞부터는 가린 것으로 치지 않는다
+	for n: int in range(1, steps + 1):
+		var q := eye.move_toward(goal, n)
+		if height(q.x, q.z) > q.y + 0.3:
+			return Vector2.INF
+	var pull := Pull.new()
+	var out := Vector2.INF
+	var best: float = 0.6
+	for n: int in range(1, steps + 1):
+		var q := eye.move_toward(goal, n)
+		var p := Vector2(q.x, q.z)
+		pull.near = _near(p)
+		if pull.near == null:
+			continue
+		pull.calms = PackedVector2Array([p])  # 적은 산 그대로
+		var over: float = _level(p, pull) - q.y
+		if over > best:
+			best = over
+			out = p
+	return out
+
+
 # 조회와 충돌 ----------------------------------------------------------------
 
 ## 충돌 면의 높이. bounds 밖은 같은 규칙으로 그 점만 계산한다.
@@ -1302,7 +1656,8 @@ func height(x: float, z: float) -> float:
 	var gx: float = (x - origin.x) / cell
 	var gz: float = (z - origin.y) / cell
 	if gx < 0.0 or gz < 0.0 or gx > size.x - 1 or gz > size.y - 1:
-		return _solve(Vector2(x, z), Vector2i.ONE)[0]
+		var p := Vector2(x, z)
+		return _solve(_sift(_all, p, Rect2i(0, 0, 1, 1)), p)[0]
 	var ix: int = mini(int(gx), size.x - 2)
 	var iz: int = mini(int(gz), size.y - 2)
 	var fx: float = gx - ix
@@ -1359,15 +1714,9 @@ func build(piece: Node3D) -> void:
 	for iz: int in range(0, size.y - 1, CHUNK):
 		for ix: int in range(0, size.x - 1, CHUNK):
 			spots.append(Vector2i(ix, iz))
-	var soups: Array[PackedVector3Array] = []
-	soups.resize(spots.size())
-	var weave := func(n: int) -> void:
-		var faces := _faces(spots[n], (spots[n] + Vector2i(CHUNK, CHUNK)).min(size - Vector2i.ONE))
-		_lock.lock()
-		soups[n] = faces
-		_lock.unlock()
-	WorkerThreadPool.wait_for_group_task_completion(
-			WorkerThreadPool.add_group_task(weave, spots.size(), -1, true, "ground"))
+	var weave := func(n: int) -> PackedVector3Array:
+		return _faces(spots[n], (spots[n] + Vector2i(CHUNK, CHUNK)).min(size - Vector2i.ONE))
+	var soups := _each(spots.size(), weave)
 	for n: int in spots.size():
 		var shape := ConcavePolygonShape3D.new()
 		shape.set_faces(soups[n])
