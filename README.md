@@ -38,6 +38,8 @@ Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개�
 
 [![송곳니재 동선과 누적 이동 거리별 높이](docs/views/c-routes.png)](docs/views/c-routes.png)
 
+[돌을 든 채 골 입구에서](docs/views/c-carry-start.png) · [비탈을 돌아](docs/views/c-carry-turn.png) · [다음 길을 보는 장면](docs/views/c-carry-exit.png) · [48초와 56초 시야 비교](docs/validation.md#송곳니재)
+
 ## 실행
 
 저장소 루트에서 첫 명령으로 전체 여정을 시작한다. 아래 세 명령은 개별 맵을 빈 진행 상태로 열 때 사용한다.

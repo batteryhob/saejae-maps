@@ -224,9 +224,9 @@
   "stones-loop": [
     {
       "boss_events": 0,
-      "carry_m": 1423.14420176763,
-      "distance_m": 4528.49015286134,
-      "distance_xz": 4319.32278695477,
+      "carry_m": 1428.5083743101,
+      "distance_m": 4533.85406566539,
+      "distance_xz": 4324.80866392476,
       "error": "",
       "last_frame": {
         "armed": false,
@@ -235,12 +235,12 @@
         "map": "c",
         "on_floor": true,
         "pos": [
-          -7.04511117935181,
+          -7.04533672332764,
           73.5009994506836,
-          -315.959533691406
+          -315.959777832031
         ],
         "state": "ground",
-        "tick": 60067
+        "tick": 60147
       },
       "portals": [
         "a>AB>b",
@@ -253,9 +253,9 @@
         "b_prayer",
         "c_prayer"
       ],
-      "seconds": 1001.11666666667,
+      "seconds": 1002.45,
       "step": 118,
-      "ticks": 60067,
+      "ticks": 60147,
       "engine_exit": 0,
       "engine_error": false,
       "walls": [
@@ -299,7 +299,7 @@
           "jumps_over_15cm": []
         }
       ],
-      "frames_sha256": "36e1050444c82227b2b92827f8fd31f9908fdb782a34319a9e94028ad90bfe3d",
+      "frames_sha256": "b9fe83a32a872a1b1d4f1ce0e17972f8cbaa54bd978491afc284abdf4a87d283",
       "by_field": {
         "a": {
           "ticks": 16752,
@@ -312,8 +312,8 @@
           "climb_ticks": 2959
         },
         "c": {
-          "ticks": 15646,
-          "metres": 1269.4757777626617,
+          "ticks": 15726,
+          "metres": 1274.8396905370594,
           "climb_ticks": 0
         }
       }

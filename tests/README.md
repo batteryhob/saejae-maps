@@ -5,10 +5,13 @@
 ```sh
 python3 tests/check.py
 python3 tests/play.py tests/plans/round-trip.json
+python3 tests/play.py tests/plans/portals20.json
 python3 tests/play.py tests/plans/gate-left.json
 python3 tests/play.py tests/plans/gate-right.json
 python3 tests/play.py tests/plans/stones-loop.json
 ```
+
+`portals20.json`은 한 프로세스에서 A→B→C→B→A 순서로 다섯 차례 오간다. 첫 출발과 마지막 귀환 외에는 A의 출입구 근처에서 돌아선다. 이 검사는 전환 순서와 복귀를 판정한다. [메모리 비교](../docs/validation.md#맵을-반복해서-열-때-쓰는-메모리)를 재현하려면 실행 중인 Godot 프로세스의 Linux `/proc/<PID>/status`에서 `VmRSS`, `VmHWM`, `RssAnon`을 1초마다 읽고 각 `[load a]` 직후의 첫 표본을 기록한다.
 
 ## 판정 범위
 

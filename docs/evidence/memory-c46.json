@@ -1,0 +1,133 @@
+{
+  "source_manifest": "source.json",
+  "source_manifest_sha256": "29214be5490904935cc12ad5fad0ab4d5fde15d8edecb25cf23c90096b896407",
+  "compared_against": "c9198025571e179add45e3e178c445233a77f418",
+  "engine": "Godot 4.7.2 headless, Linux, 60 Hz",
+  "sampling": "VmRSS, RssAnon and VmHWM at ~1 s intervals. First sample after each load message, plus maximum observed VmHWM.",
+  "round_trip": {
+    "portal_count": 4,
+    "ticks": 39810,
+    "seconds": 663.5,
+    "distance_m": 3815.07,
+    "frames_sha256": "60d32065ff0f2391174e2beb90fdae9fc3bc38dd7106d5a22d859e21239a6733",
+    "first_samples": {
+      "a": {
+        "rss_mib": 165.5,
+        "anon_mib": 129.9
+      },
+      "ab": {
+        "rss_mib": 181.9,
+        "anon_mib": 145.9
+      },
+      "abc": {
+        "rss_mib": 199.6,
+        "anon_mib": 163.7
+      },
+      "abcb": {
+        "rss_mib": 200.9,
+        "anon_mib": 164.9
+      },
+      "abcba": {
+        "rss_mib": 201.5,
+        "anon_mib": 165.6
+      }
+    },
+    "peak_observed_mib": 201.5,
+    "last_sample_mib": 172.7
+  },
+  "repeat": {
+    "portal_count": 20,
+    "ticks": 123054,
+    "seconds": 2050.9,
+    "distance_m": 12038.13,
+    "frames_sha256": "6d58e14938ddb0de398c450cc9b9761201f827bb492a56d70d3b01a4cdfc2b22",
+    "first_samples": {
+      "a": {
+        "rss_mib": 164.5,
+        "anon_mib": 128.8
+      },
+      "ab": {
+        "rss_mib": 182.5,
+        "anon_mib": 146.6
+      },
+      "abc": {
+        "rss_mib": 199.1,
+        "anon_mib": 163.2
+      },
+      "abcb": {
+        "rss_mib": 199.1,
+        "anon_mib": 163.2
+      },
+      "abcba": {
+        "rss_mib": 199.8,
+        "anon_mib": 163.8
+      },
+      "abcbab": {
+        "rss_mib": 200.2,
+        "anon_mib": 164.2
+      },
+      "abcbabc": {
+        "rss_mib": 200.5,
+        "anon_mib": 164.6
+      },
+      "abcbabcb": {
+        "rss_mib": 200.5,
+        "anon_mib": 164.6
+      },
+      "abcbabcba": {
+        "rss_mib": 200.5,
+        "anon_mib": 164.6
+      },
+      "abcbabcbab": {
+        "rss_mib": 200.5,
+        "anon_mib": 164.6
+      },
+      "abcbabcbabc": {
+        "rss_mib": 200.6,
+        "anon_mib": 164.6
+      },
+      "abcbabcbabcb": {
+        "rss_mib": 200.6,
+        "anon_mib": 164.6
+      },
+      "abcbabcbabcba": {
+        "rss_mib": 200.6,
+        "anon_mib": 164.6
+      },
+      "abcbabcbabcbab": {
+        "rss_mib": 200.6,
+        "anon_mib": 164.6
+      },
+      "abcbabcbabcbabc": {
+        "rss_mib": 200.6,
+        "anon_mib": 164.6
+      },
+      "abcbabcbabcbabcb": {
+        "rss_mib": 200.6,
+        "anon_mib": 164.6
+      },
+      "abcbabcbabcbabcba": {
+        "rss_mib": 200.9,
+        "anon_mib": 165.0
+      },
+      "abcbabcbabcbabcbab": {
+        "rss_mib": 200.9,
+        "anon_mib": 165.0
+      },
+      "abcbabcbabcbabcbabc": {
+        "rss_mib": 201.3,
+        "anon_mib": 165.4
+      },
+      "abcbabcbabcbabcbabcb": {
+        "rss_mib": 201.3,
+        "anon_mib": 165.4
+      },
+      "abcbabcbabcbabcbabcba": {
+        "rss_mib": 201.4,
+        "anon_mib": 165.5
+      }
+    },
+    "peak_observed_mib": 201.4,
+    "last_sample_mib": 201.4
+  }
+}
