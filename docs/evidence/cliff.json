@@ -1,0 +1,1317 @@
+{
+  "hashes": {
+    "adapter.gd": "93cf40fceab28eb056d246989bb9c41cc521b31588d8f08bf245cc7f10b88c4c",
+    "plan.json": "c31633be7724875dc4c6e552ad223bba6b76684377e7c85fd86a2c934ca718a2",
+    "play.py": "f1a5e69135c56c0d24272709d9731ce0005e11a73913061e1e3af3387dc32318",
+    "fonts/NanumGothic-Bold.ttf": "f96298f9fb18e364d2370f4c3ce948ac67a2b61af992d7234bc15c42b033c674",
+    "fonts/OFL.txt": "90f6a909ffb2af7f6422ea20042a26180fe5520cba80bbbf75a5e660320d7924",
+    "main.tscn": "f95fb72858d3d8d2db4e52ce0403eb9a15927c66f3d588bd2b28655e78075883",
+    "maps/a.tscn": "676eea8a3f5f2b53e58543254035dc451566537c532b24523b77916012be7013",
+    "maps/a_data.gd": "39f9045340b3be7373ddc461944f7fcec4125328ca7c4bae7a1ade10a7c66084",
+    "maps/b.tscn": "27ff7b4deeaf51e792c74d25e4384c63eb83b29fa12014d9a8a5a9a0be38bae4",
+    "maps/b_data.gd": "6e0cd381873f213e24779e359396927e0c25f5e71073cb47dd13e86da2c05914",
+    "maps/c.tscn": "4a3e897a466900fe83c5f252bc3f01b3b6a65a2775f1289c5b6c816db986cc73",
+    "maps/c_data.gd": "d5bfb73fbbe2f4b70c84f397c048464dd09d31afae260ca38f8928888f315dbd",
+    "project.godot": "1199b36ffb27e2f7f423664c0d590f4c236a710601e7e393c0ce5dc36ba20c1a",
+    "src/geo/ground.gd": "e682119a4b4c358631fff0843d76e95daa96d950d9d412cb431d3450ea3af818",
+    "src/geo/solids.gd": "adba8eedfaafe847c456adde94a8cb50d0e5a818c680cc7dd4996bb8449b8b77",
+    "src/geo/wall.gd": "af1f1ca161662cdcaa7bcf22fdef7ac7ac88270d8a81dc495605b47427cdfb79",
+    "src/journey.gd": "11accc9bd5ef0061a8d657f33dc1d82ea956c2bdcbbcbdc47278d323a577aaec",
+    "src/main.gd": "64872459d3c97c2743685b84bd87818c1ab73d0fe777a48bb49862afe7750717",
+    "src/map_root.gd": "9fec8ba5ff516d29afe0ca0ef5566033d222e50b27639f8bb54334fc0f17e6e4",
+    "src/player/camera.gd": "b4dfecfac12ad407ec3fd2aeab18ab6b127d683abf3f5759383ced0d9d66ec91",
+    "src/player/player.gd": "5ec72a39890bcd59835a4c10a8de936554b7001ce67112319bde4e669c1041a5",
+    "src/player/pose.gd": "7046eb512a3c2b1c00ab74ad571aee28b836a0f5df2595bdb7460c76e1bab6e9",
+    "src/props/dummy.gd": "67a1b8f1b3dbd4370ad01635d2508cd7ab687e67190f49dfd07ee568b0eabfc6",
+    "src/props/fire.gd": "9396f1b18aef123c4acc09abefb7b3f6ebaae08399c248f0a36478c1e647e113",
+    "src/props/fox.gd": "582dcc4221929e682cd4680a53ef7a62f7d1bc338b2d280f5de30bebfbf17f16",
+    "src/props/gate.gd": "5268deabed6e4bb1d0ad16aa36ccb151d18deb66c08662a48cf8911cfd10797d",
+    "src/props/hint.gd": "307eef3af841a0285972fb4c0642278c1f24ad4c84e1544cc235eb81bff55269",
+    "src/props/lever.gd": "fda1e6caeed61f3e1d01d31718a9e31cc090a4190d54b23e70de30f943782a5b",
+    "src/props/loot.gd": "7998fc8c126e718bfaf940e2e8b0f4b2902fc8c7f7c50f1d8cd11eedeb91dac6",
+    "src/props/npc.gd": "41384ed46c5e5345ce884e4d5299b140b7e2afe509ecd4fa68703148f8928b99",
+    "src/props/plinth.gd": "8b6f8f80d6cf64a9da3fb78291c252f44781ec9f9f9e95a16f6e1adf6dde11b7",
+    "src/props/portal.gd": "7737bb85057e1b002c5f11229e19799efdcc290ee1767302c027e32c13c691ae",
+    "src/props/prayer.gd": "78809a636d2df0f34256ad039df5eeeb67e777ec05dd2f70006e204e454a60fe",
+    "src/props/prop.gd": "cbf4999ab4535e89ab80448a7947f3cdc792405a431d4f819822a2355757f02c",
+    "src/props/start.gd": "db96a6b0b921309dd5f2adbf4ebfe2441e293e20201201cc2d9077cb8422de6b",
+    "src/props/stone.gd": "7f30f57669f4f241e9ca1f01d3ddbed13269cde60afe68e870db55e4d8e2c94b",
+    "src/schema.gd": "424cae93ca0e84058eb6608c48b36f441e04cf75ec665e6ee6dff541458acecf",
+    "src/view/atlas.gd": "68997dbe8790b938d7c91941e7324beb5cc70369be28bf02c02df015f43512d6",
+    "src/view/blockout.gd": "c814b46133283e12c1031eaec0dc68728ca63cc9a51bca91ef756cb0ed6b50c9",
+    "src/view/hud.gd": "8eb24a878ee7581f97954f3afc1f561c0745c78e159d5fed9a00da616810d934",
+    "src/view/veil.gd": "476b46bd72e90aa0aa79eac5cab5ecc51ea6d273bc1dc2941524d1e3c72616bd",
+    "transit.gd": "f8dc22190ed0e4e43a555422b329f51bb4cac5657a0378ba37b396b2e05e4823",
+    "cliff.gd": "2f90189f960e2fa5be879bbf51e5f469eb4325876e81c5d469436ee6bac4ae7a",
+    "relief.gd": "f9ad8a9da3ea14d7e1d0d711378f51b90ccbc54302ef689778dffbd1b51ec898"
+  },
+  "frames_sha256": "fb4268cbb759a0bbc0ff1b6edb2447f620ee13c4f3b857e721019da3cc253eb5",
+  "relief_sha256": "7e248db9ebb3fcefc965302b92bb49bff5d780b0b500ebd572a7c50da0bcde1b",
+  "ticks": 41128,
+  "boss_events": 1,
+  "fields": {
+    "a": {
+      "section_count": 115,
+      "median_lower_side_m": 10.68,
+      "both20": 39,
+      "one_side_below5": 34,
+      "wall_heights_m": {
+        "a_w1": 24.0,
+        "a_w2": 99.5,
+        "a_w6": 36.5,
+        "a_w3": 35.0,
+        "a_w4": 33.0,
+        "a_w5": 14.0
+      },
+      "cone": 16,
+      "fan": 4,
+      "support_slopes_deg": [
+        25.42,
+        33.45
+      ],
+      "relief": {
+        "count": 20,
+        "min_centre_drop_m": 1.016,
+        "min_side_drop_m": 1.021
+      },
+      "supported": 20,
+      "clear": 20
+    },
+    "b": {
+      "section_count": 181,
+      "median_lower_side_m": 15.49,
+      "both20": 69,
+      "one_side_below5": 51,
+      "wall_heights_m": {
+        "b_w1": 67.9,
+        "b_w2": 49.6,
+        "b_w3": 38.5,
+        "b_w4": 52.4,
+        "b_w5": 53.3,
+        "b_w6": 15.5,
+        "b_w7": 27.2
+      },
+      "cone": 23,
+      "fan": 7,
+      "support_slopes_deg": [
+        21.27,
+        30.15
+      ],
+      "relief": {
+        "count": 30,
+        "min_centre_drop_m": 1.015,
+        "min_side_drop_m": 0.864
+      },
+      "supported": 30,
+      "clear": 30
+    },
+    "c": {
+      "section_count": 168,
+      "median_lower_side_m": 12.88,
+      "both20": 48,
+      "one_side_below5": 50,
+      "wall_heights_m": {
+        "c_w0": 22.5,
+        "c_w1": 88.1,
+        "c_w2": 61.6,
+        "c_w3": 37.0,
+        "c_w4": 49.8,
+        "c_w5": 39.2,
+        "c_w6": 21.5
+      },
+      "cone": 21,
+      "fan": 8,
+      "support_slopes_deg": [
+        21.64,
+        31.04
+      ],
+      "relief": {
+        "count": 29,
+        "min_centre_drop_m": 1.106,
+        "min_side_drop_m": 1.051
+      },
+      "supported": 29,
+      "clear": 29
+    }
+  },
+  "climbs": [
+    {
+      "id": "a_w2",
+      "ticks": 4569,
+      "at_rest": 254,
+      "lateral_inputs": 2350,
+      "topped_m": [
+        95.216
+      ],
+      "grip_shortfalls": 0,
+      "max_climb_step_m": 0.0274,
+      "four_grip_labels": [
+        "a_w2_inspect1_normal",
+        "a_w2_inspect1_up",
+        "a_w2_inspect3_normal",
+        "a_w2_inspect3_up"
+      ],
+      "first_climb": [
+        -8.363502502441406,
+        -10.998998641967773,
+        -46.009010314941406
+      ],
+      "last_climb": [
+        -6.985800743103027,
+        82.92938995361328,
+        -46.087623596191406
+      ],
+      "mantle_to_ground": 6,
+      "pairs": [
+        {
+          "name": "a_w2_base",
+          "delta_m": 0.0,
+          "added": [
+            "a_w2_p1",
+            "a_w2_p2",
+            "a_w2_p4",
+            "a_w2_p6"
+          ]
+        },
+        {
+          "name": "a_w2_inspect1",
+          "delta_m": 0.0,
+          "added": [
+            "a_w2_p1",
+            "a_w2_p2",
+            "a_w2_p3",
+            "a_w2_p4",
+            "a_w2_p5",
+            "a_w2_p6"
+          ]
+        },
+        {
+          "name": "a_w2_inspect3",
+          "delta_m": 0.0,
+          "added": [
+            "a_w2_p3",
+            "a_w2_p4",
+            "a_w2_p6",
+            "a_w2_p8",
+            "a_w2_p9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b_w1",
+      "ticks": 3088,
+      "at_rest": 257,
+      "lateral_inputs": 1129,
+      "topped_m": [
+        66.656
+      ],
+      "grip_shortfalls": 0,
+      "max_climb_step_m": 0.0269,
+      "four_grip_labels": [
+        "b_w1_inspect1_normal",
+        "b_w1_inspect1_up",
+        "b_w1_inspect3_normal",
+        "b_w1_inspect3_up"
+      ],
+      "first_climb": [
+        -47.515380859375,
+        17.196287155151367,
+        -262.6764831542969
+      ],
+      "last_climb": [
+        -49.85072326660156,
+        82.47208404541016,
+        -254.4989776611328
+      ],
+      "mantle_to_ground": 4,
+      "pairs": [
+        {
+          "name": "b_w1_base",
+          "delta_m": 0.0,
+          "added": [
+            "b_w1_p1",
+            "b_w1_p2",
+            "b_w1_p3",
+            "b_w1_p4",
+            "b_w1_p5"
+          ]
+        },
+        {
+          "name": "b_w1_inspect1",
+          "delta_m": 0.0,
+          "added": [
+            "b_w1_p1",
+            "b_w1_p2",
+            "b_w1_p3",
+            "b_w1_p4",
+            "b_w1_p5"
+          ]
+        },
+        {
+          "name": "b_w1_inspect3",
+          "delta_m": 0.0,
+          "added": [
+            "b_w1_p4",
+            "b_w1_p5",
+            "b_w1_p6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_w1",
+      "ticks": 3832,
+      "at_rest": 379,
+      "lateral_inputs": 1475,
+      "topped_m": [
+        84.918
+      ],
+      "grip_shortfalls": 0,
+      "max_climb_step_m": 0.0291,
+      "four_grip_labels": [
+        "c_w1_inspect1_normal",
+        "c_w1_inspect1_up",
+        "c_w1_inspect2_normal",
+        "c_w1_inspect2_up",
+        "c_w1_inspect6_normal",
+        "c_w1_inspect6_up"
+      ],
+      "first_climb": [
+        45.36484146118164,
+        27.545270919799805,
+        -255.4163055419922
+      ],
+      "last_climb": [
+        70.4237060546875,
+        111.13410949707031,
+        -258.4111633300781
+      ],
+      "mantle_to_ground": 5,
+      "pairs": [
+        {
+          "name": "c_w1_base",
+          "delta_m": 0.0,
+          "added": [
+            "c_w1_p1",
+            "c_w1_p2",
+            "c_w1_p6",
+            "c_w1_p7",
+            "c_w1_p9"
+          ]
+        },
+        {
+          "name": "c_w1_inspect1",
+          "delta_m": 0.0,
+          "added": [
+            "c_w1_p1",
+            "c_w1_p2",
+            "c_w1_p6",
+            "c_w1_p7",
+            "c_w1_p8"
+          ]
+        },
+        {
+          "name": "c_w1_inspect2",
+          "delta_m": 0.0,
+          "added": [
+            "c_w1_p10",
+            "c_w1_p6",
+            "c_w1_p7",
+            "c_w1_p8"
+          ]
+        },
+        {
+          "name": "c_w1_inspect6",
+          "delta_m": 0.0,
+          "added": [
+            "c_w1_p10",
+            "c_w1_p7",
+            "c_w1_p8"
+          ]
+        }
+      ]
+    }
+  ],
+  "images": {
+    "a_w2_base_normal": {
+      "camera": [
+        -1.34678268432617,
+        -8.73354911804199,
+        -37.674934387207
+      ],
+      "fov": 65.0,
+      "name": "a_w2_base_normal",
+      "pitch_deg": -8.00000025452181,
+      "player": [
+        -4.83933734893799,
+        -10.9989986419678,
+        -41.8541870117188
+      ],
+      "requested_pitch_deg": -8.0,
+      "sample_rect_px": {},
+      "state": "ground",
+      "visible": {},
+      "wall": "a_w2",
+      "yaw_deg": 39.8851509463757,
+      "png_sha256": "0d312d8079a53b64706813ff5df331b2d15e6a094d7b43186d45c0b273f1352c",
+      "tick": 1619,
+      "map": "a"
+    },
+    "a_w2_base_up": {
+      "camera": [
+        -3.96021747589111,
+        -10.7999801635742,
+        -40.8022117614746
+      ],
+      "fov": 72.0,
+      "name": "a_w2_base_up",
+      "pitch_deg": 57.5000034389001,
+      "player": [
+        -4.83933734893799,
+        -10.9989986419678,
+        -41.8541870117188
+      ],
+      "requested_pitch_deg": 57.5,
+      "sample_rect_px": {
+        "a_w2_p1": [
+          639,
+          234,
+          723,
+          312
+        ],
+        "a_w2_p2": [
+          797,
+          23,
+          899,
+          98
+        ],
+        "a_w2_p4": [
+          700,
+          39,
+          739,
+          76
+        ],
+        "a_w2_p6": [
+          638,
+          89,
+          653,
+          103
+        ]
+      },
+      "state": "ground",
+      "visible": {
+        "a_w2_p1": 15,
+        "a_w2_p2": 14,
+        "a_w2_p4": 13,
+        "a_w2_p6": 14
+      },
+      "wall": "a_w2",
+      "yaw_deg": 39.8851509463757,
+      "png_sha256": "dbbbba42c9aef4a042377af18b6e2fbc5d07e57e544a73974f345724c68bdd37",
+      "tick": 1694,
+      "map": "a"
+    },
+    "a_w2_inspect1_normal": {
+      "camera": [
+        -7.32194995880127,
+        -4.64731597900391,
+        -43.0354232788086
+      ],
+      "fov": 65.0,
+      "name": "a_w2_inspect1_normal",
+      "pitch_deg": -0.64081124873248,
+      "player": [
+        -8.38149547576904,
+        -5.82149028778076,
+        -46.0545768737793
+      ],
+      "requested_pitch_deg": -0.640811166556702,
+      "sample_rect_px": {},
+      "state": "climb",
+      "visible": {},
+      "wall": "a_w2",
+      "yaw_deg": 19.5908445059035,
+      "png_sha256": "bea7003ebc8bfc7272494c9f49d0802b2d874b2cc79f6477e640142347f73229",
+      "tick": 2115,
+      "map": "a"
+    },
+    "a_w2_inspect1_up": {
+      "camera": [
+        -6.05583238601685,
+        -10.0634517669678,
+        -39.477954864502
+      ],
+      "fov": 65.0,
+      "name": "a_w2_inspect1_up",
+      "pitch_deg": 57.5000097949353,
+      "player": [
+        -8.38149547576904,
+        -5.82149028778076,
+        -46.0545768737793
+      ],
+      "requested_pitch_deg": 57.5,
+      "sample_rect_px": {
+        "a_w2_p1": [
+          639,
+          242,
+          733,
+          326
+        ],
+        "a_w2_p2": [
+          833,
+          89,
+          954,
+          148
+        ],
+        "a_w2_p3": [
+          916,
+          21,
+          961,
+          42
+        ],
+        "a_w2_p4": [
+          717,
+          41,
+          768,
+          70
+        ],
+        "a_w2_p5": [
+          1124,
+          22,
+          1202,
+          57
+        ],
+        "a_w2_p6": [
+          638,
+          55,
+          655,
+          70
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "a_w2_p1": 15,
+        "a_w2_p2": 14,
+        "a_w2_p3": 10,
+        "a_w2_p4": 14,
+        "a_w2_p5": 13,
+        "a_w2_p6": 14
+      },
+      "wall": "a_w2",
+      "yaw_deg": 19.5908445059035,
+      "png_sha256": "6b0f79afa7869870d3c10b68c7fef30e8e740b3a40c12f7d713262143dc6213a",
+      "tick": 2185,
+      "map": "a"
+    },
+    "a_w2_inspect3_normal": {
+      "camera": [
+        13.3398752212524,
+        27.5217361450195,
+        -45.5036888122559
+      ],
+      "fov": 65.0,
+      "name": "a_w2_inspect3_normal",
+      "pitch_deg": 2.10815337781e-21,
+      "player": [
+        13.420313835144,
+        26.3721981048584,
+        -48.7026748657227
+      ],
+      "requested_pitch_deg": 2.10815339891e-21,
+      "sample_rect_px": {
+        "a_w2_p5": [
+          1175,
+          480,
+          1246,
+          716
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "a_w2_p5": 4
+      },
+      "wall": "a_w2",
+      "yaw_deg": -1.44033873630702,
+      "png_sha256": "6e5c1a942f23a6b0bea336b39dc339a4e2f3297d8cd41749e4498cbacceaab9b",
+      "tick": 4481,
+      "map": "a"
+    },
+    "a_w2_inspect3_up": {
+      "camera": [
+        13.2449054718018,
+        22.1281661987305,
+        -41.7265319824219
+      ],
+      "fov": 65.0,
+      "name": "a_w2_inspect3_up",
+      "pitch_deg": 57.5000034389001,
+      "player": [
+        13.420313835144,
+        26.3721981048584,
+        -48.7026748657227
+      ],
+      "requested_pitch_deg": 57.5,
+      "sample_rect_px": {
+        "a_w2_p3": [
+          628,
+          238,
+          714,
+          332
+        ],
+        "a_w2_p4": [
+          392,
+          87,
+          486,
+          131
+        ],
+        "a_w2_p5": [
+          1006,
+          689,
+          1156,
+          717
+        ],
+        "a_w2_p6": [
+          342,
+          47,
+          384,
+          77
+        ],
+        "a_w2_p8": [
+          888,
+          197,
+          968,
+          240
+        ],
+        "a_w2_p9": [
+          902,
+          157,
+          934,
+          185
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "a_w2_p3": 15,
+        "a_w2_p4": 11,
+        "a_w2_p5": 5,
+        "a_w2_p6": 14,
+        "a_w2_p8": 13,
+        "a_w2_p9": 9
+      },
+      "wall": "a_w2",
+      "yaw_deg": -1.44033873630702,
+      "png_sha256": "97bb88bca0cfc11e52acea3d2aedcf06f6953bc4b39a1e757f3636ea1f178888",
+      "tick": 4551,
+      "map": "a"
+    },
+    "a_w2_top": {
+      "camera": [
+        -4.70264625549316,
+        85.6874313354492,
+        -42.1172790527344
+      ],
+      "chest": {
+        "blocked": 0,
+        "max_delta_m": 0.266201436519623,
+        "min_distance_m": 3.16893291473389,
+        "outside": 0,
+        "ticks": 4906
+      },
+      "fov": 65.0,
+      "name": "a_w2_top",
+      "pitch_deg": 0.0,
+      "player": [
+        -7.44442415237427,
+        84.1874465942383,
+        -46.8851585388184
+      ],
+      "requested_pitch_deg": 0.0,
+      "sample_rect_px": {},
+      "state": "ground",
+      "visible": {},
+      "wall": "a_w2",
+      "yaw_deg": 29.9011592710772,
+      "png_sha256": "85594723fe7951c5b51535274809a8b4b79b5257b36b05eeb9acaa8d0653d3b3",
+      "tick": 8180,
+      "map": "a"
+    },
+    "b_w1_base_normal": {
+      "camera": [
+        -55.1126747131348,
+        19.4732131958008,
+        -264.587524414062
+      ],
+      "fov": 65.0,
+      "name": "b_w1_base_normal",
+      "pitch_deg": -8.00000025452181,
+      "player": [
+        -49.8307075500488,
+        17.2077655792236,
+        -263.259063720703
+      ],
+      "requested_pitch_deg": -8.0,
+      "sample_rect_px": {},
+      "state": "ground",
+      "visible": {},
+      "wall": "b_w1",
+      "yaw_deg": -104.117963731709,
+      "png_sha256": "222383e618af64c0e5789bff1fa48890c96f5ba0fafb60e706d7ac86660134b5",
+      "tick": 17416,
+      "map": "b"
+    },
+    "b_w1_base_up": {
+      "camera": [
+        -51.1558723449707,
+        17.4110660552979,
+        -263.592346191406
+      ],
+      "fov": 72.0,
+      "name": "b_w1_base_up",
+      "pitch_deg": 57.5000034389001,
+      "player": [
+        -49.8307075500488,
+        17.2077655792236,
+        -263.259063720703
+      ],
+      "requested_pitch_deg": 57.5,
+      "sample_rect_px": {
+        "b_w1_p1": [
+          594,
+          109,
+          688,
+          185
+        ],
+        "b_w1_p2": [
+          975,
+          44,
+          1278,
+          150
+        ],
+        "b_w1_p3": [
+          490,
+          75,
+          609,
+          100
+        ],
+        "b_w1_p4": [
+          314,
+          32,
+          385,
+          66
+        ],
+        "b_w1_p5": [
+          715,
+          67,
+          747,
+          90
+        ]
+      },
+      "state": "ground",
+      "visible": {
+        "b_w1_p1": 13,
+        "b_w1_p2": 14,
+        "b_w1_p3": 11,
+        "b_w1_p4": 12,
+        "b_w1_p5": 13
+      },
+      "wall": "b_w1",
+      "yaw_deg": -104.117963731709,
+      "png_sha256": "c2a6a4b9c978f1a462fc7f53a3b335d2a6b8db4ca3732b48b60eee7c8f958ff7",
+      "tick": 17491,
+      "map": "b"
+    },
+    "b_w1_inspect1_normal": {
+      "camera": [
+        -50.6566734313965,
+        23.042932510376,
+        -263.149932861328
+      ],
+      "fov": 65.0,
+      "name": "b_w1_inspect1_normal",
+      "pitch_deg": -1.2398364967722,
+      "player": [
+        -47.4949913024902,
+        21.8384761810303,
+        -262.661285400391
+      ],
+      "requested_pitch_deg": -1.23983653285313,
+      "sample_rect_px": {},
+      "state": "climb",
+      "visible": {},
+      "wall": "b_w1",
+      "yaw_deg": -98.521930881465,
+      "png_sha256": "9de1a6ef0fccaaa55ffb5c9154f4274bc4ec0eeed51eb0b3632ca48160f46685",
+      "tick": 17848,
+      "map": "b"
+    },
+    "b_w1_inspect1_up": {
+      "camera": [
+        -54.3891487121582,
+        17.5984954833984,
+        -263.709228515625
+      ],
+      "fov": 65.0,
+      "name": "b_w1_inspect1_up",
+      "pitch_deg": 57.5000034389001,
+      "player": [
+        -47.4949913024902,
+        21.8384761810303,
+        -262.661285400391
+      ],
+      "requested_pitch_deg": 57.5,
+      "sample_rect_px": {
+        "b_w1_p1": [
+          591,
+          195,
+          688,
+          282
+        ],
+        "b_w1_p2": [
+          987,
+          85,
+          1245,
+          225
+        ],
+        "b_w1_p3": [
+          478,
+          99,
+          604,
+          144
+        ],
+        "b_w1_p4": [
+          295,
+          93,
+          367,
+          136
+        ],
+        "b_w1_p5": [
+          722,
+          65,
+          756,
+          92
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "b_w1_p1": 15,
+        "b_w1_p2": 14,
+        "b_w1_p3": 14,
+        "b_w1_p4": 14,
+        "b_w1_p5": 13
+      },
+      "wall": "b_w1",
+      "yaw_deg": -98.521930881465,
+      "png_sha256": "76ee04950fa96e3706506176d07f38b26fafd6a88c2ca65073fc96c60f680dbf",
+      "tick": 17918,
+      "map": "b"
+    },
+    "b_w1_inspect3_normal": {
+      "camera": [
+        -51.9364624023438,
+        48.7185745239258,
+        -266.763153076172
+      ],
+      "fov": 65.0,
+      "name": "b_w1_inspect3_normal",
+      "pitch_deg": 3.75296639108097e-12,
+      "player": [
+        -48.7407608032227,
+        47.5699119567871,
+        -266.928894042969
+      ],
+      "requested_pitch_deg": 3.75296637632008e-12,
+      "sample_rect_px": {
+        "b_w1_p3": [
+          100,
+          26,
+          1014,
+          552
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "b_w1_p3": 12
+      },
+      "wall": "b_w1",
+      "yaw_deg": -87.0311558062286,
+      "png_sha256": "f4000918fb85347a1cc84b158973d759cd33739b69096cf225c9ef83810b7acb",
+      "tick": 19276,
+      "map": "b"
+    },
+    "b_w1_inspect3_up": {
+      "camera": [
+        -55.7097434997559,
+        43.3258781433105,
+        -266.567443847656
+      ],
+      "fov": 65.0,
+      "name": "b_w1_inspect3_up",
+      "pitch_deg": 57.5000034389001,
+      "player": [
+        -48.7407608032227,
+        47.5699119567871,
+        -266.928894042969
+      ],
+      "requested_pitch_deg": 57.5,
+      "sample_rect_px": {
+        "b_w1_p3": [
+          374,
+          439,
+          809,
+          712
+        ],
+        "b_w1_p4": [
+          41,
+          655,
+          41,
+          655
+        ],
+        "b_w1_p5": [
+          910,
+          121,
+          1005,
+          189
+        ],
+        "b_w1_p6": [
+          8,
+          181,
+          8,
+          181
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "b_w1_p3": 15,
+        "b_w1_p4": 1,
+        "b_w1_p5": 15,
+        "b_w1_p6": 1
+      },
+      "wall": "b_w1",
+      "yaw_deg": -87.0311558062286,
+      "png_sha256": "e3025f43dffaef41d7ffd58c33c100ea2013e2330271202deb474218a483fcfd",
+      "tick": 19346,
+      "map": "b"
+    },
+    "b_w1_top": {
+      "camera": [
+        -54.507698059082,
+        85.3231430053711,
+        -255.57649230957
+      ],
+      "chest": {
+        "blocked": 0,
+        "max_delta_m": 0.266199976205826,
+        "min_distance_m": 3.17876791954041,
+        "outside": 0,
+        "ticks": 3312
+      },
+      "fov": 65.0,
+      "name": "b_w1_top",
+      "pitch_deg": 1.8559516365e-22,
+      "player": [
+        -49.1492538452148,
+        83.8231582641602,
+        -254.336669921875
+      ],
+      "requested_pitch_deg": 1.8559514784e-22,
+      "sample_rect_px": {},
+      "state": "ground",
+      "visible": {},
+      "wall": "b_w1",
+      "yaw_deg": -103.027561597789,
+      "png_sha256": "c8636a8d73cc0a986531683d9ebb2a5563db5019ae6e51fdd5518a194937d04f",
+      "tick": 21927,
+      "map": "b"
+    },
+    "c_w1_base_normal": {
+      "camera": [
+        45.2947845458984,
+        29.7615222930908,
+        -246.017135620117
+      ],
+      "fov": 65.0,
+      "name": "c_w1_base_normal",
+      "pitch_deg": -8.00000111668598,
+      "player": [
+        45.2947807312012,
+        27.4960670471191,
+        -251.463623046875
+      ],
+      "requested_pitch_deg": -8.0,
+      "sample_rect_px": {},
+      "state": "ground",
+      "visible": {},
+      "wall": "c_w1",
+      "yaw_deg": 1.00179122619507e-05,
+      "png_sha256": "2ea8822e11174e6448b680ba9166d0a5475dc95b4a16b032d9bf92433b30c408",
+      "tick": 30753,
+      "map": "c"
+    },
+    "c_w1_base_up": {
+      "camera": [
+        45.2947845458984,
+        27.6790218353271,
+        -250.075729370117
+      ],
+      "fov": 72.0,
+      "name": "c_w1_base_up",
+      "pitch_deg": 57.5000034389001,
+      "player": [
+        45.2947807312012,
+        27.4960670471191,
+        -251.463623046875
+      ],
+      "requested_pitch_deg": 57.5,
+      "sample_rect_px": {
+        "c_w1_p1": [
+          580,
+          189,
+          693,
+          297
+        ],
+        "c_w1_p2": [
+          801,
+          141,
+          890,
+          189
+        ],
+        "c_w1_p6": [
+          864,
+          105,
+          909,
+          131
+        ],
+        "c_w1_p7": [
+          833,
+          106,
+          848,
+          112
+        ],
+        "c_w1_p9": [
+          1153,
+          182,
+          1227,
+          210
+        ]
+      },
+      "state": "ground",
+      "visible": {
+        "c_w1_p1": 15,
+        "c_w1_p2": 15,
+        "c_w1_p6": 12,
+        "c_w1_p7": 4,
+        "c_w1_p9": 15
+      },
+      "wall": "c_w1",
+      "yaw_deg": 1.00179122619507e-05,
+      "png_sha256": "30e0bc4588543d8b11158cb97b9891492911c5970053e33ea295b6a1caa83492",
+      "tick": 30828,
+      "map": "c"
+    },
+    "c_w1_inspect1_normal": {
+      "camera": [
+        46.4052047729492,
+        34.4196319580078,
+        -252.089767456055
+      ],
+      "fov": 65.0,
+      "name": "c_w1_inspect1_normal",
+      "pitch_deg": -0.384804304761297,
+      "player": [
+        45.4736137390137,
+        33.2533187866211,
+        -255.150909423828
+      ],
+      "requested_pitch_deg": -0.38480427237083,
+      "sample_rect_px": {},
+      "state": "climb",
+      "visible": {},
+      "wall": "c_w1",
+      "yaw_deg": 16.6671956697526,
+      "png_sha256": "e8823873a56ceebc80b826054127fd0126ed1d61cdbe616b3287c5b557a5c0c8",
+      "tick": 31252,
+      "map": "c"
+    },
+    "c_w1_inspect1_up": {
+      "camera": [
+        47.4884796142578,
+        29.0105209350586,
+        -248.47151184082
+      ],
+      "fov": 65.0,
+      "name": "c_w1_inspect1_up",
+      "pitch_deg": 57.5000034389001,
+      "player": [
+        45.4736137390137,
+        33.2533187866211,
+        -255.150909423828
+      ],
+      "requested_pitch_deg": 57.5,
+      "sample_rect_px": {
+        "c_w1_p1": [
+          561,
+          246,
+          700,
+          372
+        ],
+        "c_w1_p2": [
+          829,
+          80,
+          937,
+          149
+        ],
+        "c_w1_p6": [
+          899,
+          3,
+          964,
+          28
+        ],
+        "c_w1_p7": [
+          867,
+          12,
+          885,
+          24
+        ],
+        "c_w1_p8": [
+          1082,
+          39,
+          1128,
+          60
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "c_w1_p1": 15,
+        "c_w1_p2": 15,
+        "c_w1_p6": 13,
+        "c_w1_p7": 5,
+        "c_w1_p8": 10
+      },
+      "wall": "c_w1",
+      "yaw_deg": 16.6671956697526,
+      "png_sha256": "893a45712dadf67bd4b9178cedd741e097aaf9a8bbf631f9253f219e7e35a828",
+      "tick": 31322,
+      "map": "c"
+    },
+    "c_w1_inspect2_normal": {
+      "camera": [
+        57.2870826721191,
+        57.7103614807129,
+        -251.996841430664
+      ],
+      "fov": 65.0,
+      "name": "c_w1_inspect2_normal",
+      "pitch_deg": 5.30005252138588e-14,
+      "player": [
+        57.267894744873,
+        56.5622062683105,
+        -255.196762084961
+      ],
+      "requested_pitch_deg": 5.30005261015693e-14,
+      "sample_rect_px": {
+        "c_w1_p2": [
+          372,
+          20,
+          854,
+          693
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "c_w1_p2": 12
+      },
+      "wall": "c_w1",
+      "yaw_deg": 0.343755167045507,
+      "png_sha256": "e8f220cad2da9af42e9f0b1bdc0ee106c0cbe24003e919253953c321299fcbdd",
+      "tick": 32815,
+      "map": "c"
+    },
+    "c_w1_inspect2_up": {
+      "camera": [
+        57.309757232666,
+        52.318172454834,
+        -248.218551635742
+      ],
+      "fov": 65.0,
+      "name": "c_w1_inspect2_up",
+      "pitch_deg": 57.5000034389001,
+      "player": [
+        57.267894744873,
+        56.5622062683105,
+        -255.196762084961
+      ],
+      "requested_pitch_deg": 57.5,
+      "sample_rect_px": {
+        "c_w1_p10": [
+          939,
+          209,
+          967,
+          225
+        ],
+        "c_w1_p2": [
+          517,
+          452,
+          731,
+          620
+        ],
+        "c_w1_p6": [
+          825,
+          175,
+          916,
+          242
+        ],
+        "c_w1_p7": [
+          801,
+          135,
+          844,
+          169
+        ],
+        "c_w1_p8": [
+          1038,
+          252,
+          1102,
+          292
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "c_w1_p10": 3,
+        "c_w1_p2": 10,
+        "c_w1_p6": 12,
+        "c_w1_p7": 12,
+        "c_w1_p8": 13
+      },
+      "wall": "c_w1",
+      "yaw_deg": 0.343755167045507,
+      "png_sha256": "3cce7a3a12096a4da46c7654c8f4b45b187955206aee426b878d2a63e038a990",
+      "tick": 32885,
+      "map": "c"
+    },
+    "c_w1_inspect6_normal": {
+      "camera": [
+        66.1385726928711,
+        71.338264465332,
+        -252.257873535156
+      ],
+      "fov": 65.0,
+      "name": "c_w1_inspect6_normal",
+      "pitch_deg": 1.44718622116771e-07,
+      "player": [
+        65.9199142456055,
+        70.1902770996094,
+        -255.450378417969
+      ],
+      "requested_pitch_deg": 1.44718616613118e-07,
+      "sample_rect_px": {
+        "c_w1_p6": [
+          889,
+          15,
+          965,
+          46
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "c_w1_p6": 2
+      },
+      "wall": "c_w1",
+      "yaw_deg": 3.91855281409741,
+      "png_sha256": "31ab65f78a6aa91fb453060b3cdf45ed7f1ae7e7a793fdb88d486d10f3d56b8a",
+      "tick": 33885,
+      "map": "c"
+    },
+    "c_w1_inspect6_up": {
+      "camera": [
+        66.3967895507812,
+        65.9462356567383,
+        -248.488357543945
+      ],
+      "fov": 65.0,
+      "name": "c_w1_inspect6_up",
+      "pitch_deg": 57.5000034389001,
+      "player": [
+        65.9199142456055,
+        70.1902770996094,
+        -255.450378417969
+      ],
+      "requested_pitch_deg": 57.5,
+      "sample_rect_px": {
+        "c_w1_p10": [
+          891,
+          285,
+          951,
+          348
+        ],
+        "c_w1_p6": [
+          594,
+          318,
+          761,
+          490
+        ],
+        "c_w1_p7": [
+          697,
+          179,
+          761,
+          240
+        ],
+        "c_w1_p8": [
+          1049,
+          324,
+          1146,
+          386
+        ]
+      },
+      "state": "climb",
+      "visible": {
+        "c_w1_p10": 11,
+        "c_w1_p6": 15,
+        "c_w1_p7": 13,
+        "c_w1_p8": 15
+      },
+      "wall": "c_w1",
+      "yaw_deg": 3.91855281409741,
+      "png_sha256": "301802abea04dcf9fe00f282cd4735a2aa767b6a4068001aee259d7edd84f2ce",
+      "tick": 33955,
+      "map": "c"
+    },
+    "c_w1_top": {
+      "camera": [
+        72.451789855957,
+        113.933441162109,
+        -253.972534179688
+      ],
+      "chest": {
+        "blocked": 0,
+        "max_delta_m": 0.266200006008148,
+        "min_distance_m": 3.13456201553345,
+        "outside": 0,
+        "ticks": 4113
+      },
+      "fov": 65.0,
+      "name": "c_w1_top",
+      "pitch_deg": 6.25403831356e-20,
+      "player": [
+        70.1660385131836,
+        112.433456420898,
+        -258.97509765625
+      ],
+      "requested_pitch_deg": 6.254037811061e-20,
+      "sample_rect_px": {},
+      "state": "ground",
+      "visible": {},
+      "wall": "c_w1",
+      "yaw_deg": 24.5564660827847,
+      "png_sha256": "aebfc21dce799d2eaf2caa1cdaf44419f9cc7dd76ceefdf3b91892dedf4145c6",
+      "tick": 36362,
+      "map": "c"
+    }
+  },
+  "errors": [],
+  "matched_headless": {
+    "ticks": 41128,
+    "frames_sha256": "fb4268cbb759a0bbc0ff1b6edb2447f620ee13c4f3b857e721019da3cc253eb5",
+    "images": 23,
+    "eyes_compared": true
+  }
+}

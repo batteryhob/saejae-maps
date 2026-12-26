@@ -1,0 +1,20 @@
+{
+  "runtime": "db9d792f6725cf14021a9156800f0c12ad7dc530cc670943aae1e0b60a6239dc",
+  "godot": "Godot Engine v4.7.2.stable.official.ed1daf0bf",
+  "source": "git archive of staged project before review documents were packaged",
+  "preflight": "empty HOME, XDG data, cache, config and TMPDIR, no .godot directory",
+  "checks": {
+    "editor_import": "--headless --editor --import, exit 0",
+    "menu": "default scene, --headless --fixed-fps 60 --quit-after 140, exit 0",
+    "first_scene": "res://maps/a.tscn at start, --headless --fixed-fps 60 --quit-after 140, exit 0",
+    "error_lines": 0,
+    "loader": {
+      "controls": 6,
+      "invalid": 15,
+      "failures": 0,
+      "loader_sha256": "9fec8ba5ff516d29afe0ca0ef5566033d222e50b27639f8bb54334fc0f17e6e4"
+    },
+    "default_action": "FIRST_LAUNCH PASS res://main.tscn -> ui_accept -> a/start"
+  },
+  "scope": "Fresh launch, virtual action and entry only. No human playtest, GPU benchmark or hardware input."
+}

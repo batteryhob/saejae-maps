@@ -140,3 +140,66 @@ godot --headless --path . --script tests/carry_save.gd
 - `walls`는 설계한 각 등반 경로의 첫 돌출부 아래부터 붙기를 시도한다. 젖은 부분에 막히면 옆의 마른 면을 찾는다. 기록의 `requested`는 시작 기준점이고 `u`는 실제 진입 위치다. 3 m 이상 오른 뒤 세 손발 이상 접촉, 허리와 손 사이의 돌 위치 변화, 놓은 뒤 소지를 확인한다. 첫 돌출부가 같으면 진입 구간은 겹친다.
 - `tops`는 15개 벽에서 방향 전환과 쉬기를 포함해 정상에 서는 입력이다. 나머지 5개 벽은 `high-left`, `stones-loop`, `carry-climb`의 연속 입력으로 검사한다. 한 벽에서 모든 돌출부의 조합을 완주했다는 뜻은 아니다.
 - `carry_save.gd`는 디스크를 건드리지 않고 이전 바닥 기록, 운반과 적층 기록, 잘못된 돌 ID, 두 개 동시 운반 등을 검사한다.
+
+## 아트 착수 전 검사
+
+- [각 맵의 절벽과 골짜기](cliff/README.md)에서 등반 중 접촉과 올려다보기를 재현한다.
+- [시험 모델 교체와 전투터](handoff/README.md)에서 카메라·충돌·저장을 대조하고 발차기와 접근·이탈을 확인한다.
+- [시야와 수관, 능선 측정](viewpoints/README.md)에서 화면에 보이는 임시 수관과 겹친 봉우리를 확인한다.
+
+### 곁길 보상과 바탕의 차이 재기
+
+Godot 4.7.2, 화면을 띄울 수 있는 환경, Python 3.10 이상, Pillow를 사용한다. 아래 명령은 저장소 최상위 기준이다.
+
+```sh
+python3 -B tests/item_view.py --out ../item-normal
+python3 -B tests/item_view.py --turns --out ../item-turns
+```
+
+- 첫 번째 실행은 `tests/plans/sight-b.json`을 수정하지 않는다. 다섯 지점에서 게임 화면을 그린 뒤 같은 물리 틱 안에서 곶감의 표현 노드 `Skin`만 숨기고 다시 보인다. 상호작용과 충돌은 그대로다. 이동 기록이 `tests/shots.py`의 같은 입력과 일치하는지 `frames_sha256`으로 대조한다.
+- 두 번째 실행은 같은 계획에서 갈림 전 `approach`에 도착하면 오른쪽 스틱을 23틱 돌려 밑턱을 향한 채 `facing`을 찍고 되돌린다. `branch`에서 진행을 멈춘 채 왼쪽 5틱, 오른쪽 10틱, 왼쪽 5틱으로 돌아와 위 5틱을 조작한다. 각 방향에서 32틱 기다린다. 상하좌우 회전 속도 차이와 가감속 때문에 같은 각도로 정확히 돌아오지 않는다. 세 방향 표본의 위치와 실제 각도는 별도로 남긴다. 이 실행은 곶감을 줍기 전에 끝난다.
+- 각 결과의 `report.json`에서 `control`은 복원 후 원본과 다른 RGB 화소 수다. 0이 아니면 실행을 중단한다. `changed`는 숨겼을 때 화면 전체에서 달라진 수다. 그림자가 투영 경계 밖까지 이어질 수 있어, 메시들의 바운딩 박스를 화면에 투영해 바깥쪽으로 정수화한 직사각형 안과 밖을 `within`과 `outside`로 나눈다. 안쪽에도 받침과 그림자가 섞일 수 있다. `delta24`는 안쪽에서 Pillow의 8비트 회색조 밝기 차이가 24 이상인 수다. 약 9% 밝기 차이를 기준으로 미세한 차이를 제외한 비교값이다. 사람의 인지율이나 합격선은 아니다.
+- `affected_xywh`는 차이가 난 전체 범위, `inside`는 투영 경계가 화면 안에 온전히 드는지, `blocked`는 기준점 위 19 cm와 카메라 사이에 지형 충돌 레이어 1이 걸리는지 기록한다. 기준점 한 곳의 차폐만으로 전체가 가려졌다고 판정하지 않는다.
+- 다른 맵은 `--source`로 프로젝트를, `--plan`으로 단일 맵 입력을, `--item`과 `--centre`로 물건 ID와 중심 높이(m)를, `--shots`로 물건을 줍기 전 촬영점들을 지정한다. 추가 회전은 도래골 전용이다. 다른 갈림에서는 방향과 회전 구간을 해당 맵의 실제 접근 각도에 맞춘 별도 입력 계획을 쓴다.
+
+### 현재 높이와 지형을 정북에서 다시 보기
+
+화면이 있는 환경에서 저장소를 깨끗한 임시 폴더에 풀어 그 폴더에서 실행한다. 아래는 감돌벼루다. 도래골과 송곳니재는 각각 `QA_MAP=b`, `QA_MAP=c`와 해상도 `960x1200`을 쓴다. 별도 출력 폴더를 만든다.
+
+```sh
+out="$(mktemp -d)"
+HOME="$out" XDG_DATA_HOME="$out/data" QA_ORTHO=isolated QA_MAP=a QA_OUT="$out" QA_TILT=yes \
+  godot --path . --resolution 1152x960 --rendering-method gl_compatibility --audio-driver Dummy \
+  --fixed-fps 60 --script "$PWD/tests/overhead.gd" --quit-after 300
+```
+
+장면에서 조작이 가능한지 확인한 뒤 외부 직교 카메라로 촬영한다. HUD와 거리 안개만 감추며 지형과 플레이어 위치는 유지한다. `north`는 위가 북쪽(−Z)이고 `relief`, `sides`는 높이를 보는 사선 시점이다. `*-ortho.json`에 카메라 배율, 방향과 저장 결과가 남는다. 화면을 띄우지 않는 `--headless`로 촬영할 수 없다.
+
+### 인계 시점의 입력과 화면
+
+[인계판의 화면과 이동 기록](../docs/evidence/art-paths.json)에 각 계획의 물리 입력 결과와 사진 해시를 묶었다. `wayfinding.json`과 `side-trips.json`의 `current`는 이전 제작 기록인 839af67의 데이터와 입력을 가리킨다. 839af67과 현행 도래골을 비교할 때 장면과 좌표가 같은 지점은 `approach`, `choice`, `branch`, `reveal`이다. 곶감의 위치가 바뀌어 `reward`부터 달라진다. 예전에는 b_f10의 80%까지 가서 멀리 있는 곶감을 주웠다. 지금은 73%에서 곶감 쪽으로, 돌아올 때는 선반 끝을 생략하고 47% 지점으로 향한다.
+
+```sh
+python3 -B tests/play.py tests/plans/direct-b.json
+python3 -B tests/item_view.py --plan tests/plans/direct-b.json --out ../item-direct
+python3 -B tests/item_view.py --plan tests/plans/reward-recovery-b.json --out ../item-recovery --shots reward left right down
+```
+
+첫 경로는 선반 안쪽에서 곧장 다가가 곶감을 줍고 복귀한다. 마지막은 같은 자리에서 물건을 줍기 전에 멈추고 시점을 바꾼다. [곶감 가림과 회복](../docs/evidence/item-views.json)의 `direct`와 `recovery`를 대조한다.
+
+```sh
+python3 -B tests/play.py tests/plans/reward-recovery-c.json
+python3 -B tests/item_view.py --plan tests/plans/reward-recovery-c.json --item c_loot2 --out ../item-c --shots top reward left right centre near lower
+```
+
+[송곳니재 추가 대조](../docs/evidence/item-c.json)는 같은 `reward` 화면에서 카메라만 좌우로 돌리고 수거 직전 위아래로 각도를 바꾼다. `centre`는 되돌리는 조작 뒤의 실제 방향이며 최초 방향과 수치가 다르다. 각 사진에서 `control`이 0인지, 물건의 화면상 범위 내부에서 바뀐 화소 `within`과 바깥의 변화 `outside`가 얼마인지 구분한다. 전체 화면 변화에는 그림자 등이 포함될 수 있다. 화면 한 점에서 가렸더라도 경로 전체의 도달 여부와 수거 여부는 따로 확인한다.
+
+### 빈 프로필에서 새로 시작
+
+아래는 Linux 예시다. 시작 장면을 프로젝트 설정에서 읽어 연다. 기존 저장이 있으면 중단한다. 기본 선택에서 `ui_accept`를 한 번만 보내고 `map_entered`가 한 번 오며 도착점이 `a/start`이고 전환과 정지가 풀렸는지 검사한다. 실제 키보드와 게임패드 장치의 동작은 별도다. 다른 빌드의 첫 지점이 바뀌면 명령 끝에 `-- 맵ID/진입ID`를 추가한다.
+
+```sh
+profile="$(mktemp -d)"
+HOME="$profile" XDG_CACHE_HOME="$profile/cache" XDG_CONFIG_HOME="$profile/conf" XDG_DATA_HOME="$profile/data" \
+  godot --headless --path . --fixed-fps 60 --script "$PWD/tests/first_launch.gd"
+```

@@ -1,6 +1,6 @@
 {
   "high-left": {
-    "frames_sha256": "ced298bd4f0ad010c1bf2d3c4060a9285bbc945b5bb05cd1f875e3cb706e5003",
+    "frames_sha256": "1c58711e1c04283e1b511c5872b528d27e501b23a285f381741d11c081011ef0",
     "ticks": 40130,
     "boss_events": 1,
     "floor_ticks": {
@@ -24,7 +24,7 @@
     }
   },
   "gate-right": {
-    "frames_sha256": "e274c17639419512eefde145c14cbf06ea6ac2b1ad910f81d44654da7c9923db",
+    "frames_sha256": "428e440ea873367123baf8670fe42050d4cc4075b96a0acbe8cd855e2eaf14fa",
     "ticks": 34610,
     "boss_events": 1,
     "floor_ticks": {
@@ -48,8 +48,8 @@
     }
   },
   "stones-loop": {
-    "frames_sha256": "7a82bd72e632432eb794475c31891eab37c076d994aafb94ca9f04c8f56eaa14",
-    "ticks": 62459,
+    "frames_sha256": "702f3c95b28170895ffe96abc794665c55fd34476ca585b5abc9fdab3d90354f",
+    "ticks": 62461,
     "boss_events": 0,
     "floor_ticks": {
       "a_f23": 0,

@@ -2,14 +2,14 @@
   "stones-loop": {
     "stone": "b_stone2",
     "outbound": {
-      "start_tick": 32724,
-      "end_tick": 38919,
-      "metres": 616.407
+      "start_tick": 32726,
+      "end_tick": 38921,
+      "metres": 616.433
     },
     "carrying": {
-      "start_tick": 38919,
-      "end_tick": 48268,
-      "metres": 800.677
+      "start_tick": 38921,
+      "end_tick": 48270,
+      "metres": 800.68
     }
   },
   "b-return": {
@@ -17,12 +17,12 @@
     "outbound": {
       "start_tick": 11819,
       "end_tick": 15732,
-      "metres": 385.352
+      "metres": 385.345
     },
     "carrying": {
       "start_tick": 15732,
       "end_tick": 19664,
-      "metres": 385.443
+      "metres": 385.451
     }
   }
 }

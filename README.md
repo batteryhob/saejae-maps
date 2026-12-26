@@ -1,16 +1,18 @@
 # 문경새재 · 1스테이지 탐험맵
 
-Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개의 독립된 그레이박스**다. 초가집에서 출발해 산군전 입구 신호까지 진행한다. 아트 제작 전 지형과 동선을 검토하는 버전이다. 모닥불과 표적은 전투터 검사용이며 본편의 적 AI, 전투와 보스전은 별도다.
+**[아트 투입 판정과 세 맵의 실제 화면](docs/art-handoff.md)** · [사계절 그림과 조망점 대조](docs/vistas.md) · [대표 절벽에서 위 보기](docs/cliff-review.md) · [다음 스테이지 검수 스킬](.agents/skills/saejae-level-review/SKILL.md)
 
-[갈림길 변경 전후](docs/wayfinding.md) · [여우와 기도굴 검수](docs/discovery.md) · [전체 길 검수](docs/polish.md) · [테스트 재현](tests/README.md) · [본편 연동](docs/contracts.md) · [아트와 충돌 교체](docs/replacement.md)
+Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개의 독립된 그레이박스**다. 초가집에서 출발해 산군전 입구 신호까지 진행한다. 지형과 동선을 기준으로 아트 제작을 시작할 수 있는 인계판이다. 모닥불과 표적은 전투터 검사용이며 본편의 적 AI, 전투와 보스전은 별도다.
+
+[이전 갈림길 검수](docs/wayfinding.md) · [여우와 기도굴 검수](docs/discovery.md) · [전체 길 검수](docs/polish.md) · [테스트 재현](tests/README.md) · [본편 연동](docs/contracts.md) · [아트와 충돌 교체](docs/replacement.md)
 
 ## 갈림길 세 곳에서 길을 고르는 순간
 
-[같은 자리에서 본 변경 전후와 귀환 경로](docs/wayfinding.md)에서 곁길이 처음 보이는 지점부터 장인이나 곶감을 거쳐 본길과 다시 만나는 과정까지 볼 수 있다. 아래는 각 입구에서 실제 입력으로 이동한 화면이다. ZIP을 풀어 `docs/compare.html`을 열면 인터넷 연결 없이 이전·현재, 목적지, 귀로, 상공과 전체 동선을 전환할 수 있다.
+[같은 자리에서 본 변경 전후와 귀환 경로](docs/art-handoff.md)에서 곁길이 처음 보이는 지점부터 장인이나 곶감을 거쳐 본길과 다시 만나는 과정까지 볼 수 있다. 아래는 각 입구에서 실제 입력으로 이동한 화면이다. ZIP을 풀어 `docs/compare.html`을 열면 인터넷 연결 없이 이전·현재, 목적지, 귀로, 상공과 전체 동선을 전환할 수 있다.
 
 |감돌벼루 · 어느 벽을 탈까|도래골 · 선반에 들를까|송곳니재 · 서쪽 골로 먼저 갈까|
 |---|---|---|
-|[![마른폭포 소](docs/views/a-way-choice.png)](docs/views/a-way-choice.png)|[![밑턱 어귀](docs/views/b-way-choice.png)](docs/views/b-way-choice.png)|[![서쪽 골](docs/views/c-fork-fork.png)](docs/views/c-fork-fork.png)|
+|[![마른폭포 소](docs/views/a-way-choice.png)](docs/views/a-way-choice.png)|[![밑턱 어귀](docs/views/review/sight-b-choice.png)](docs/views/review/sight-b-choice.png)|[![서쪽 골](docs/views/review/fork-c-fork.png)](docs/views/review/fork-c-fork.png)|
 |[상공](docs/views/a-north.png) · [전체 동선](docs/views/a-network.png)|[상공](docs/views/b-north.png) · [전체 동선](docs/views/b-network.png)|[상공](docs/views/c-north.png) · [전체 동선](docs/views/c-network.png)|
 
 ## 억새여우는 두 곳을 알려 준다
@@ -93,3 +95,13 @@ godot --path . res://maps/c.tscn
 - [저장 호환](docs/save-compat.md) · [불러오기](docs/load.md) · [검수 실행 결과](docs/evidence/routes.json)
 
 맵별 제작 부록은 바꾼 순서와 당시 가설을 담는다. 현행 좌표는 `maps/*_data.gd`, 검수 결과는 [탐험](docs/discovery.md)과 [동선](docs/polish.md)을 기준으로 본다.
+
+## 인계판을 확인하거나 다음 스테이지를 시작하기
+
+저장소 루트에서 아래 명령으로 판정 당시와 같은 실행 코드, 검사, 입력과 증거인지 확인한다. 세 맵의 플레이를 다시 실행하는 절차는 [검사 안내](tests/README.md)에 있다.
+
+```sh
+python3 -B .agents/skills/saejae-level-review/scripts/stage.py verify docs/evidence/stage1-review.json
+```
+
+다음 단계에서는 Codex에 `$saejae-level-review`, Claude Code에 `/saejae-level-review`로 같은 절차를 지정할 수 있다. 저장소의 [검수 지침](AGENTS.md)과 [제작 지침](CLAUDE.md)에서도 스킬을 연결한다. 새 스테이지의 세 맵을 지정하고 빈 판정표로 시작한다. 이 단계의 수치와 판정을 이어받지 않는다.

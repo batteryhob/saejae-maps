@@ -1,0 +1,207 @@
+"""Portable Saejae art-handoff ledger. Run from a Godot repository root."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+FIELD = ("sources", "relief", "wayfinding", "traversal", "encounters", "discovery", "art")
+SHARED = ("return", "optional", "persistence", "replacement", "clean_import")
+RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art")
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def file(name, *, marker=False):
+    p = Path(name)
+    require(not p.is_absolute() and p.resolve().is_relative_to(Path.cwd()), f"Outside project: {p}")
+    require(p.is_file() and (p.stat().st_size or (marker and p.name == ".gdignore")), f"Missing or empty: {p}")
+    return p
+
+
+def files(names):
+    result = {}
+    for folder in map(Path, names):
+        for p in ([folder] if folder.is_file() else sorted(folder.rglob("*"))):
+            if p.is_file() and p.suffix not in {".uid", ".import", ".pyc"} and "__pycache__" not in p.parts:
+                result[p.as_posix()] = sha(file(p, marker=True))
+    return result
+
+
+def fingerprint(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def save(path, data):
+    path.parent.mkdir(exist_ok=True, parents=True)
+    with path.open("x", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def blank(keys):
+    return {k: {"verdict": "open", "observation": "", "evidence": []} for k in keys}
+
+
+def new(stage, ids):
+    require(stage in range(1, 6), "Set --stage 1..5")
+    require(ids and len(set(ids)) == 3 and all(re.fullmatch("[a-z][a-z0-9]*", n) for n in ids),
+            "Use three distinct field IDs without underscores in traversal order")
+    return {"stage": stage, "reviewer": "", "boundary": "greybox-to-art", "runtime": "",
+            "fields": [{"id": n, "path": f"maps/{n}_data.gd", "gates": blank(FIELD)} for n in ids],
+            "common": blank(SHARED), "unverified": [], "playtest": "unmeasured"}
+
+
+def inspect(spec, bind=False):
+    ids = [row["id"] for row in spec["fields"]]
+    require(len(ids) == 3 and spec["boundary"] == "greybox-to-art", "Invalid scope")
+    new(spec["stage"], ids)
+    paths = [file(row["path"]).as_posix() for row in spec["fields"]]
+    require(all(p.startswith("maps/") and p.endswith(".gd") for p in paths), "Expected maps/*.gd")
+    if bind:
+        for n in ids:
+            file("maps/"+n+".tscn")
+        file("src/map_root.gd")
+    with tempfile.TemporaryDirectory() as name:
+        tmp = Path(name)
+        for k in RUNTIME:
+            path = Path(k)
+            if path.is_file():
+                shutil.copyfile(path, tmp / k)
+            elif path.is_dir():
+                shutil.copytree(path, tmp / k)
+        env = dict(os.environ, HOME=name, XDG_CONFIG_HOME=name+"/config",
+                   XDG_DATA_HOME=name+"/data", XDG_CACHE_HOME=name+"/cache")
+        cmd = ["godot", "--headless", "--path", name, "--script", str(HERE/"inspect.gd"), "--", *paths]
+        if bind:
+            cmd.insert(-len(paths), "--bind")
+        r = subprocess.run(cmd, env=env, text=True, capture_output=True, timeout=90)
+        lines = [s for s in r.stdout.splitlines() if s.startswith("STAGE_DATA ")]
+        require(not r.returncode and len(lines) == 1 and "ERROR:" not in r.stderr+r.stdout,
+                "Godot inspection failed: " + r.stderr[:800])
+        info = json.loads(lines[0].removeprefix("STAGE_DATA "))
+    validate(ids, info)
+    return info
+
+
+def validate(ids, info):
+    require([m["id"] for m in info] == ids, "Field mismatch")
+    combinations, stones, doors, used = [], set(), set(), set()
+    for i, m in enumerate(info):
+        n = ids[i]
+        require(all(m[t] > 0 for t in ("walls", "arenas", "routes", "beats")), n+" incomplete")
+        require(all(len(m[t]) == 1 for t in ("prayers", "plinths", "foxes")), n+" facilities")
+        require(len(m["targets"]) == 2 and len({t[0] for t in m["targets"]}) == 2, n+" fox")
+        owned = m["owned"] + m["special"]
+        require(all(p.startswith(n+"_") for p in m["owned"]), n+" ownership mismatch")
+        require(len(owned) == len(set(owned)) and not used.intersection(owned), n+" duplicate prop")
+        used.update(owned)
+        require(set(m["foxes"]+m["prayers"]+m["plinths"]+m["stones"]) <= set(m["owned"]),
+                n+" missing local prop")
+        for role in ("artisan", "midboss"):
+            expected = sorted(k for k, kind in m["targets"] if kind == role)
+            actual = sorted(k for k, kind in m["npcs"].items() if kind == role)
+            require(actual == expected and set(actual) <= set(m["owned"]), n+" NPC mismatch")
+        local = [k for k, kind in m["targets"] if kind == "stone"]
+        require(sorted(local) == sorted(m["stones"]) and not (set(local) & stones), n+" stones")
+        stones.update(local)
+        combinations.append(tuple(sorted(kind for _, kind in m["targets"])))
+        peers = [ids[j] for j in range(3) if abs(j-i) == 1]
+        require(sorted(m["portals"].values()) == sorted(peers), n+" neighbours")
+        for door, dest in m["portals"].items():
+            require(info[ids.index(dest)]["portals"].get(door) == n, n+" door "+door)
+            doors.add(door)
+    require(not doors.intersection(used), "Portal and prop share ID")
+    require(len(doors) == 2 and len(stones) == 4 and sorted(combinations) ==
+            [("artisan","stone"), ("midboss","stone"), ("stone","stone")], "Stage distribution")
+
+
+def evidence(spec, excluded=()):
+    proofs = {}
+    ignored = {Path(p).resolve() for p in excluded}
+
+    def add(ref):
+        actual = file(ref).resolve()
+        name = actual.relative_to(Path.cwd()).as_posix()
+        proofs[name] = sha(actual)
+        return actual not in ignored
+
+    def check(owner, gates, names):
+        require(set(gates) == set(names), owner+" gate list")
+        for name, row in gates.items():
+            label = owner+"."+name
+            require(row["verdict"] == "pass" and row["observation"].strip(), label+" pending")
+            refs = row["evidence"]
+            require(isinstance(refs, list) and refs, label+" lacks evidence")
+            require(any([add(ref) for ref in refs]), label+" needs separate results")
+    for field in spec["fields"]:
+        check(field["id"], field["gates"], FIELD)
+    check("stage", spec["common"], SHARED)
+    require(spec["reviewer"].strip(), "Reviewer missing")
+    require(spec["playtest"] in ("unmeasured", "measured"), "Playtest status")
+    if spec["playtest"] == "measured":
+        key = spec["playtest_record"]
+        require(add(key), "Playtest needs separate results")
+    return proofs
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["init", "scan", "seal", "verify"])
+    parser.add_argument("ledger", type=Path)
+    parser.add_argument("--stage", type=int)
+    parser.add_argument("--maps", nargs=3)
+    args = parser.parse_args()
+    p = args.ledger
+    if args.action == "init":
+        save(p, new(args.stage, args.maps))
+        print("Created an unapproved worksheet", p)
+        return
+    spec = json.loads(p.read_text(encoding="utf-8"))
+    for name in RUNTIME[:2]:
+        file(name)
+    source = files(RUNTIME)
+    runtime = fingerprint(source)
+    print("runtime", runtime)
+    info = inspect(spec, bind=args.action != "scan")
+    print(json.dumps(info, ensure_ascii=False, indent=2))
+    if args.action == "scan":
+        print("Layout inventory only. No playtest or approval.")
+        return
+    require(spec["runtime"] == runtime, "Wrong build. Review the changed sources first.")
+    tests = files(["tests"])
+    require(any(k.endswith((".gd", ".py")) for k in tests), "No QA scripts")
+    lock = p.with_suffix(".lock.json")
+    refs = evidence(spec, [*source, *tests, p, lock, *HERE.glob("*.py"), *HERE.glob("*.gd")])
+    record = {"review": sha(p), "runtime": source, "inventory": info,
+              "tests": tests, "evidence": refs, "review_tool": {
+                  t.name: sha(t) for t in HERE.iterdir() if t.suffix in (".gd", ".py")
+              }}
+    if args.action == "seal":
+        save(lock, record)
+        print("Sealed review evidence", lock)
+    else:
+        expected = json.loads(lock.read_text(encoding="utf-8"))
+        dirty = [k for k in record if record[k] != expected.get(k)]
+        require(not dirty, "Changed since review: "+", ".join(dirty))
+        print("Matched sealed evidence for stage", spec["stage"], "playtest", spec["playtest"])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, KeyError, ValueError, TypeError, subprocess.SubprocessError) as err:
+        sys.exit("STOP: "+str(err))

@@ -1,0 +1,2106 @@
+{
+  "loader_sha256": "9fec8ba5ff516d29afe0ca0ef5566033d222e50b27639f8bb54334fc0f17e6e4",
+  "runs": {
+    "controls": {
+      "queries": {
+        "700": {
+          "1": [
+            "/root/A/Pieces/a_house/solid",
+            [
+              "/root/A/Pieces/a_house/solid"
+            ]
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "705": {
+          "1": [
+            "/root/A/Pieces/a_w4/grip",
+            [
+              "/root/A/Pieces/a_w4/grip"
+            ]
+          ],
+          "2": [
+            "/root/A/Pieces/a_w4/grip",
+            [
+              "/root/A/Pieces/a_w4/grip"
+            ]
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "710": {
+          "1": [
+            "/root/A/Pieces/a_w4/slick",
+            [
+              "/root/A/Pieces/a_w4/slick"
+            ]
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "715": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "720": {
+          "1": [
+            "/root/A/Pieces/a_pine2/solid",
+            [
+              "/root/A/Pieces/a_pine2/solid"
+            ]
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "725": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "730": {
+          "1": [
+            "/root/A/Pieces/a_cave/solid",
+            [
+              "/root/A/Pieces/a_cave/solid"
+            ]
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "735": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "740": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "745": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "750": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "755": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "760": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "765": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "770": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "775": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "780": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "785": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "790": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "795": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "800": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "805": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "810": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "815": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "820": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "825": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "830": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "835": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "840": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "845": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "850": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "855": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "860": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        }
+      },
+      "scenes": {
+        "a_cave": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "res://pieces/a/a_cave.tscn",
+          "shapes": [
+            "BoxShape3D"
+          ],
+          "visible": true
+        },
+        "a_hint1": {
+          "bodies": [
+            [
+              "Area3D",
+              8,
+              0
+            ]
+          ],
+          "class": "Area3D",
+          "mode": 0,
+          "path": "res://pieces/a/a_hint1.tscn",
+          "shapes": [
+            "BoxShape3D"
+          ],
+          "visible": true
+        },
+        "a_house": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "res://pieces/a/a_house.tscn",
+          "shapes": [
+            "BoxShape3D"
+          ],
+          "visible": true
+        },
+        "a_l1": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 4,
+          "path": "res://pieces/a/a_l1.tscn",
+          "shapes": [
+            "BoxShape3D"
+          ],
+          "visible": false
+        },
+        "a_pine2": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              0,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "res://pieces/a/a_pine2.tscn",
+          "shapes": [
+            "BoxShape3D",
+            "BoxShape3D"
+          ],
+          "visible": true
+        },
+        "a_w4": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              3,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "res://pieces/a/a_w4.tscn",
+          "shapes": [
+            "BoxShape3D",
+            "BoxShape3D"
+          ],
+          "visible": true
+        }
+      },
+      "version": "4.7.2-stable (official)",
+      "messages": [
+        "WARNING: map a: a_cave 교체 장면에 꺼졌거나 비어서 닿지 않는 것이 있다(Unused/Shape): res://pieces/a/a_cave.tscn",
+        "WARNING: blockout: 삼각면이 아닌 충돌은 그리지 않는다. art 장면을 함께 넣는다: a_w4",
+        "WARNING: blockout: 삼각면이 아닌 충돌은 그리지 않는다. art 장면을 함께 넣는다: a_w4",
+        "WARNING: blockout: 삼각면이 아닌 충돌은 그리지 않는다. art 장면을 함께 넣는다: a_house",
+        "WARNING: blockout: 삼각면이 아닌 충돌은 그리지 않는다. art 장면을 함께 넣는다: a_cave",
+        "WARNING: blockout: 삼각면이 아닌 충돌은 그리지 않는다. art 장면을 함께 넣는다: a_cave",
+        "WARNING: blockout: 삼각면이 아닌 충돌은 그리지 않는다. art 장면을 함께 넣는다: a_pine2",
+        "WARNING: blockout: 삼각면이 아닌 충돌은 그리지 않는다. art 장면을 함께 넣는다: a_pine2",
+        "WARNING: blockout: 삼각면이 아닌 충돌은 그리지 않는다. art 장면을 함께 넣는다: a_l1"
+      ],
+      "failures": []
+    },
+    "invalid": {
+      "queries": {
+        "700": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "705": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "710": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "715": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "720": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "725": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "730": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "735": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "740": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "745": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "750": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "755": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "760": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "765": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "770": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "775": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "780": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "785": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "790": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "795": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "800": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "805": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "810": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "815": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "820": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "825": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "830": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "835": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "840": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "845": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "850": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "855": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        },
+        "860": {
+          "1": [
+            "",
+            []
+          ],
+          "2": [
+            "",
+            []
+          ],
+          "8": [
+            "",
+            []
+          ]
+        }
+      },
+      "scenes": {
+        "a_cave": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "a_hint1": {
+          "bodies": [
+            [
+              "Area3D",
+              8,
+              0
+            ]
+          ],
+          "class": "Area3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "CylinderShape3D"
+          ],
+          "visible": true
+        },
+        "a_hint2": {
+          "bodies": [
+            [
+              "Area3D",
+              8,
+              0
+            ]
+          ],
+          "class": "Area3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "CylinderShape3D"
+          ],
+          "visible": true
+        },
+        "a_house": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "a_l1": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 4,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D"
+          ],
+          "visible": false
+        },
+        "a_pine1": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              0,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "a_pine2": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              0,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "a_pine4": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              0,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "a_w1": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              3,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "a_w2": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              3,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "a_w3": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              3,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "a_w4": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              3,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "a_w5": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              3,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "a_w6": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              3,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        },
+        "ground": {
+          "bodies": [
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ],
+            [
+              "StaticBody3D",
+              1,
+              0
+            ]
+          ],
+          "class": "Node3D",
+          "mode": 0,
+          "path": "",
+          "shapes": [
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D",
+            "ConcavePolygonShape3D"
+          ],
+          "visible": true
+        }
+      },
+      "version": "4.7.2-stable (official)",
+      "messages": [
+        "ERROR: map a: ground 교체 장면을 쓰지 않는다. 지면은 물체를 루트가 아니라 그 아래에 둔다: res://pieces/a/ground.tscn",
+        "ERROR: map a: a_w1 교체 장면을 쓰지 않는다. world와 climb 레이어를 함께 켠 StaticBody3D가 없다: res://pieces/a/a_w1.tscn",
+        "ERROR: map a: a_w2 교체 장면을 쓰지 않는다. 젖은 면에 쓸, world 레이어만 켠 StaticBody3D가 없다: res://pieces/a/a_w2.tscn",
+        "ERROR: map a: a_w6 교체 장면을 쓰지 않는다. StaticBody3D가 아닌 충돌이 있다(Actor: CharacterBody3D): res://pieces/a/a_w6.tscn",
+        "ERROR: map a: a_w3 교체 장면을 쓰지 않는다. world 레이어 없이 climb 레이어를 켠 StaticBody3D가 있다(solid): res://pieces/a/a_w3.tscn",
+        "ERROR: map a: a_w4 교체 장면을 쓰지 않는다. world 레이어 없이 climb 레이어를 켠 StaticBody3D가 있다(ClimbOnly): res://pieces/a/a_w4.tscn",
+        "ERROR: map a: a_w5 교체 장면을 쓰지 않는다. SubViewport가 들어 있다(Island): res://pieces/a/a_w5.tscn",
+        "ERROR: map a: a_house 교체 장면을 쓰지 않는다. world 레이어 없이 climb 레이어를 켠 StaticBody3D가 있다(ClimbOnly): res://pieces/a/a_house.tscn",
+        "ERROR: map a: a_cave 교체 장면을 쓰지 않는다. 벽이 아닌데 climb 레이어가 켜져 있다(solid): res://pieces/a/a_cave.tscn",
+        "ERROR: map a: a_pine1 교체 장면을 쓰지 않는다. StaticBody3D가 아닌 충돌이 있다(Extra: Area3D): res://pieces/a/a_pine1.tscn",
+        "ERROR: map a: a_pine2 교체 장면을 쓰지 않는다. world 레이어 없이 climb 레이어를 켠 StaticBody3D가 있다(Crown): res://pieces/a/a_pine2.tscn",
+        "ERROR: map a: a_pine4 교체 장면을 쓰지 않는다. process_mode가 Inherit이 아니다(solid): res://pieces/a/a_pine4.tscn",
+        "ERROR: map a: a_l1 교체 장면을 쓰지 않는다. disable_mode가 Remove가 아니다(solid): res://pieces/a/a_l1.tscn",
+        "ERROR: map a: a_hint1 교체 장면을 쓰지 않는다. 루트 말고도 충돌이 있다(Other: Area3D): res://pieces/a/a_hint1.tscn",
+        "ERROR: map a: a_hint2 교체 장면을 쓰지 않는다. 루트 말고도 충돌이 있다(Extra: StaticBody3D): res://pieces/a/a_hint2.tscn"
+      ],
+      "failures": []
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # 첫 갈림길에서 무엇이 보이고, 왜 옆길로 갈까
 
+> 이 문서의 ‘현재’와 비교 측정치는 [839af67](https://github.com/batteryhob/saejae-maps/tree/839af67fee2f2861724d80b72aeb6e24e0fd32ca)의 작업 기록이다. [해당 판의 입력](https://github.com/batteryhob/saejae-maps/tree/839af67fee2f2861724d80b72aeb6e24e0fd32ca/tests/plans)으로 재현한다. 도래골 곶감과 송곳니재 암릉의 후속 수정은 [아트 인계 검수](art-handoff.md)에 있다.
+
 세 맵에서 한 곳씩 정해 **갈림 전, 방향을 튼 직후, 목적지, 본길 복귀**를 이어서 검수했다. 아래 화면은 Godot에서 캐릭터가 입구부터 달리고 시점을 바꾸며 찍은 것이다. 이전 판은 `eda5eba`다. 플레이 화면을 누르면 1280×720 원본이 열린다. ZIP을 풀고 `docs/compare.html`을 열면 같은 크기로 전환해 볼 수 있다.
 
 |맵|본길에서 눈에 들어와야 하는 것|먼저 들러 볼 이유|위에서 보기|

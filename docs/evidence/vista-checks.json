@@ -1,0 +1,183 @@
+{
+  "trace_sha256": {
+    "high-left": "1c58711e1c04283e1b511c5872b528d27e501b23a285f381741d11c081011ef0",
+    "gate-right": "428e440ea873367123baf8670fe42050d4cc4075b96a0acbe8cd855e2eaf14fa",
+    "cliff": "fb4268cbb759a0bbc0ff1b6edb2447f620ee13c4f3b857e721019da3cc253eb5"
+  },
+  "location_type": "Stationary after reaching input trace coordinates. Yaw and pitch independently set.",
+  "sampled_reached_positions": {
+    "a": 145,
+    "b": 185,
+    "c": 196
+  },
+  "controls": [
+    "initial in separate profile",
+    "fresh copy",
+    "fresh copy after editor import"
+  ],
+  "views": [
+    {
+      "id": "a-s1",
+      "route": "high-left",
+      "tick": 7539,
+      "floor": "a_w2",
+      "png_sha256": "8673c75d6a4f4275cc95e68afe85b64d186ece465801324c2a00913e4807ff82",
+      "physics_grid_sha256": "1c820ac52e83871232fb8011925b9450dea937c4dc60a0d91ee4ef8a2b3b043d",
+      "equal_captures": 3
+    },
+    {
+      "id": "a-s2",
+      "route": "cliff",
+      "tick": 10890,
+      "floor": "a_f16",
+      "png_sha256": "6880442a107b19a31c015d258d1760e1e4ae51fa060abb35e81a32bdeab6ba40",
+      "physics_grid_sha256": "6c2160beaa61671fd2f63bf6f4592f9dc4a0395044b5e3f39b55b4496cbf9dfb",
+      "equal_captures": 3
+    },
+    {
+      "id": "a-s3",
+      "route": "cliff",
+      "tick": 11337,
+      "floor": "a_f16",
+      "png_sha256": "61efb53291bda6d1f5e6d21d4a133350cde2694ad8cdcb5471f3013eb1535e9a",
+      "physics_grid_sha256": "d9b5cf286b425282078c8da5f42cec9314a6d2635fc6fbe37b7981777ecb4b8a",
+      "equal_captures": 3
+    },
+    {
+      "id": "a-s4",
+      "route": "high-left",
+      "tick": 8327,
+      "floor": "a_f15",
+      "png_sha256": "20fd9c4b3aee947aec142fa24548805b4b808dfd99bd3c7fa47739b2a40b6b84",
+      "physics_grid_sha256": "0f82a6beb22677985871b621a31285b924b270c289d6f8173f0e8af9ff8923a0",
+      "equal_captures": 3
+    },
+    {
+      "id": "a-s5",
+      "route": "cliff",
+      "tick": 9190,
+      "floor": "a_f15",
+      "png_sha256": "729314bd3284c3eb93ccfaa0663257fae3de120cfc78c0505b08e5064b44e6e8",
+      "physics_grid_sha256": "4f618658b0a0ca39c2efbcdd1579bbb957e6f40ba076e6e80fdd82859927e576",
+      "equal_captures": 3
+    },
+    {
+      "id": "a-s6",
+      "route": "high-left",
+      "tick": 12175,
+      "floor": "a_f22",
+      "png_sha256": "ad3cae22f1a3b881bfb249f7187c65105a8a478728b156d68a23c2b6c38a5c7a",
+      "physics_grid_sha256": "855b1abd1aa839914cac9d242cc61d2f17ac3a7707d371869877228e9f00681a",
+      "equal_captures": 3
+    },
+    {
+      "id": "b-s1",
+      "route": "cliff",
+      "tick": 22498,
+      "floor": "b_w1",
+      "png_sha256": "f460410e5556d27580ee4fb4a2849f059b8ac017684dce515a971af3cb73b272",
+      "physics_grid_sha256": "5cfe9ac1b48dcf84ed5420f92230e3fa8f69f174539c61f08ce5eace99f477f0",
+      "equal_captures": 3
+    },
+    {
+      "id": "b-s2",
+      "route": "gate-right",
+      "tick": 19229,
+      "floor": "b_f8",
+      "png_sha256": "ae625e26618c7873797de23a61fdbe0b2f93fdbf575504f4a8f2e25ca1c262cc",
+      "physics_grid_sha256": "9afbcc95715d5771b5d20416a8c6ac159eaa48aa27aa2b21e30f3f5fb75bd143",
+      "equal_captures": 3
+    },
+    {
+      "id": "b-s3",
+      "route": "cliff",
+      "tick": 23208,
+      "floor": "b_f5",
+      "png_sha256": "767e573033db0cf57b0912873dc4d88dda93b41c365f96fea905cbb616e4bc0e",
+      "physics_grid_sha256": "02ce3711563b70b73d0bd85f584530f78b14ae32e52239e7ee601b4ca112c3c1",
+      "equal_captures": 3
+    },
+    {
+      "id": "b-s4",
+      "route": "cliff",
+      "tick": 24597,
+      "floor": "b_f17",
+      "png_sha256": "759186f2a7dbbe89d519ae0b7bd7d034fefb5c9e000ed30b04c2f141fecfddc5",
+      "physics_grid_sha256": "45c59f35ff596175bba18b39c3056e6154ef124d8a715cdf9fc5ab4b107f0df2",
+      "equal_captures": 3
+    },
+    {
+      "id": "b-s5",
+      "route": "high-left",
+      "tick": 24685,
+      "floor": "b_f8",
+      "png_sha256": "30bf6dce57b8cc90102b08457e9c7df7e39036f14f8ec62cedc2c2446b361538",
+      "physics_grid_sha256": "ad75a3e93056ba297760af735cd90e0d9bab3a458cc7c07a0d208682661cb42f",
+      "equal_captures": 3
+    },
+    {
+      "id": "b-s6",
+      "route": "cliff",
+      "tick": 23772,
+      "floor": "b_f5",
+      "png_sha256": "f489db179ca6bc8a584c98d13e48330cf9593cf57c71d56c2de33470bea5d6c5",
+      "physics_grid_sha256": "9f31c40671b67cfda4be0a9f07c3ecd85ac86171c1b91baf84b2eeb45eb0ab82",
+      "equal_captures": 3
+    },
+    {
+      "id": "c-s1",
+      "route": "cliff",
+      "tick": 36535,
+      "floor": "c_f5",
+      "png_sha256": "b37eeb572a7481ac978ac7819ab3aa7dd163dd2117f903cb7f2b7f1dcfd5250d",
+      "physics_grid_sha256": "65f320b427814ea958a876c20818b7770f8189decad1d1b81acc055afcb09131",
+      "equal_captures": 3
+    },
+    {
+      "id": "c-s2",
+      "route": "gate-right",
+      "tick": 31904,
+      "floor": "c_f5",
+      "png_sha256": "74959ade17baec9f0663ebfc17bb2f95316163e0dfc096b6bf41d58430eceab9",
+      "physics_grid_sha256": "45cfc2f7587b753e9306058892dd399b528e030961cb34d4e10b6ff4e58fb3b5",
+      "equal_captures": 3
+    },
+    {
+      "id": "c-s3",
+      "route": "high-left",
+      "tick": 36386,
+      "floor": "c_f5",
+      "png_sha256": "b4d3dc9d8d7f5976cd8112ad5ebbe719efdbf07a3cadf1b1da46d8efa7c53af6",
+      "physics_grid_sha256": "605208bb08a72ef35c181c03bc242da175b5e986cd61d3347c5a84a93838e67c",
+      "equal_captures": 3
+    },
+    {
+      "id": "c-s4",
+      "route": "cliff",
+      "tick": 39766,
+      "floor": "c_f13",
+      "png_sha256": "1c628a252c326918f8717ba3541c8dce703af9902b77509a682bf948b616e8b6",
+      "physics_grid_sha256": "4289236980e2ad5c4c01fb752af05b95e4905f705b9a43118995fe24eb554c3e",
+      "equal_captures": 3
+    },
+    {
+      "id": "c-s5",
+      "route": "cliff",
+      "tick": 36946,
+      "floor": "c_f5",
+      "png_sha256": "bf62c2a59a24425f37b022999cadec83ad02117caf0859df0972a2cf24e46f7e",
+      "physics_grid_sha256": "57686e6b0b92049604e8a91b581ef81abeb116f31aa1b9fedb516ef84f3adbd4",
+      "equal_captures": 3
+    },
+    {
+      "id": "c-s6",
+      "route": "gate-right",
+      "tick": 27778,
+      "floor": "c_w1",
+      "png_sha256": "e1a19d7e98c771dea65911601cff137beacf24f46707924b0deb6bf099b5127f",
+      "physics_grid_sha256": "8fe1cbe6784c54e7ec2514251ebb88a3ba962f1626499ca3dfad9767000f262f",
+      "equal_captures": 3
+    }
+  ],
+  "limit": "1st collision layer only, 32 by 18 rays per viewpoint. No art assets or subjective pass rates measured."
+}

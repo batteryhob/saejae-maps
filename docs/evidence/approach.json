@@ -64,7 +64,7 @@
     },
     {
       "map": "c",
-      "samples": 833,
+      "samples": 834,
       "targets": {
         "c_fox1": {
           "clear": 0,
@@ -73,22 +73,22 @@
         },
         "c_midboss": {
           "clear": 0,
-          "nearest_m": 178.13,
+          "nearest_m": 178.3,
           "tested": 0
         },
         "c_plinth": {
-          "clear": 58,
-          "nearest_m": 10.63,
-          "tested": 137
+          "clear": 59,
+          "nearest_m": 10.62,
+          "tested": 138
         },
         "c_prayer": {
           "clear": 48,
-          "nearest_m": 8.92,
+          "nearest_m": 8.91,
           "tested": 132
         },
         "c_stone1": {
           "clear": 0,
-          "nearest_m": 230.32,
+          "nearest_m": 230.33,
           "tested": 0
         }
       }
@@ -137,12 +137,12 @@
         },
         "b_plinth": {
           "clear": 12,
-          "nearest_m": 12.26,
-          "tested": 154
+          "nearest_m": 12.25,
+          "tested": 153
         },
         "b_prayer": {
           "clear": 44,
-          "nearest_m": 8.53,
+          "nearest_m": 8.54,
           "tested": 148
         },
         "b_stone1": {

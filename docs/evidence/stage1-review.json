@@ -1,0 +1,441 @@
+{
+  "stage": 1,
+  "reviewer": "Codex · Godot 4.7.2 · 2026-12-26",
+  "boundary": "greybox-to-art",
+  "runtime": "db9d792f6725cf14021a9156800f0c12ad7dc530cc670943aae1e0b60a6239dc",
+  "fields": [
+    {
+      "id": "a",
+      "path": "maps/a_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "하류 물가 사진의 밝은 바닥과 바위의 가림을 H-08에서 대조했다. 소로 쪽 벽 밑동은 먼저 보이고 장인은 올라간 뒤 만난다.",
+          "evidence": [
+            "docs/map-a-build.md",
+            "docs/art-handoff.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "감돌벼루 두 관문행에서 각각 111·181개 지상 단면을 조사했다. 양쪽이 20 m 이상 오른 단면 38·142개와 한쪽이 5 m 미만인 단면 37·13개를 상공·플레이 시점과 대조했다.",
+          "evidence": [
+            "docs/evidence/sections.json",
+            "docs/views/a-north.png",
+            "docs/views/a-relief.png",
+            "docs/views/a-network.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "모서리 앞 먼 바닥 표본 0/5에서 갈라진 뒤 5/5로 바뀌었다. 장인을 만나 a_f16으로 복귀했다.",
+          "evidence": [
+            "docs/evidence/art-lines.json",
+            "docs/evidence/art-paths.json",
+            "docs/views/a-way-choice.png",
+            "docs/art-handoff.md",
+            "docs/views/review/gravel-a-gravel_in.png",
+            "docs/views/review/gravel-a-gravel_out.png",
+            "docs/views/review/gravel-a-inside.png",
+            "docs/views/review/gravel-a-rejoin.png",
+            "docs/views/review/gravel-a-streamend.png",
+            "docs/views/review/gravel-a-streamstart.png",
+            "docs/views/a-way-approach-old.png",
+            "docs/views/a-way-approach.png",
+            "docs/views/a-way-branch-old.png",
+            "docs/views/a-way-branch.png",
+            "docs/views/a-way-choice-old.png",
+            "docs/views/a-way-rejoin.png",
+            "docs/views/a-way-reveal-old.png",
+            "docs/views/a-way-reveal.png",
+            "docs/views/a-way-reward.png",
+            "docs/views/a-way-top.png"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "경로 20개를 나눠 지상 이동 66건, 연결 89건, 등반 진입 15건을 확인했다. a_w2 상승 95.22 m. 정지한 손발 네 곳과 이동 중 두 곳 이상을 대조했다.",
+          "evidence": [
+            "docs/evidence/network.json",
+            "docs/evidence/cliff.json",
+            "docs/cliff-review.md",
+            "docs/views/cliff/a_w2_inspect1_normal.png",
+            "docs/views/cliff/a_w2_inspect1_up.png",
+            "docs/evidence/polish-checks.txt",
+            "docs/evidence/cliff-relief.json",
+            "docs/views/cliff/a_w2_base_normal.png",
+            "docs/views/cliff/a_w2_base_up.png",
+            "docs/views/cliff/a_w2_inspect3_normal.png",
+            "docs/views/cliff/a_w2_inspect3_up.png",
+            "docs/views/cliff/a_w2_top.png"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "전투터 3곳, 경계 왕복 11방향. 유효 발차기와 회피 9건, 거리·방향 실패 입력 6건. 유효 입력 직전 모닥불과 표적의 화면 진입과 지형 가림을 검사했다. 광선 누락 4점은 좌우 미세 이동과 몸통 횡단 8회로 대조했다.",
+          "evidence": [
+            "docs/evidence/handoff.json",
+            "tests/handoff/README.md",
+            "docs/field-review.md"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "장인과 돌 하나를 여우가 표시했다. 두 관문행에서 여우와 상호작용하지 않았다. 지도에 표식만 더해지고 안개는 걸어서 걷혔다.",
+          "evidence": [
+            "docs/evidence/fox.jsonl",
+            "docs/evidence/tail.json",
+            "docs/evidence/tail-pixels.json",
+            "docs/evidence/approach.json",
+            "docs/views/a-before.png",
+            "docs/views/a-pins.png",
+            "docs/discovery.md",
+            "docs/evidence/lanes.json",
+            "docs/views/a-fox.png",
+            "docs/views/a-approach.png"
+          ]
+        },
+        "art": {
+          "verdict": "pass",
+          "observation": "시험 표현 38개를 교체했다. 원본·교체·복구 310틱 기록이 일치했다. 보이도록 지정한 눈높이 31개와 카메라 24개 광선에 임시 수관이 걸리지 않았다. 사용자 그림을 기준으로 실제 주행에서 도달한 조망점 6곳을 같은 카메라로 재촬영해 이미지와 지형 거리 격자 일치를 확인했다.",
+          "evidence": [
+            "docs/evidence/canopy.json",
+            "docs/evidence/handoff.json",
+            "docs/replacement.md",
+            "docs/vistas.md",
+            "docs/views/vistas/guide.html",
+            "docs/evidence/vistas.json",
+            "docs/evidence/vista-checks.json",
+            "docs/views/vistas/a-s1.png",
+            "docs/views/vistas/a-s2.png",
+            "docs/views/vistas/a-s3.png",
+            "docs/views/vistas/a-s4.png",
+            "docs/views/vistas/a-s5.png",
+            "docs/views/vistas/a-s6.png"
+          ]
+        }
+      }
+    },
+    {
+      "id": "b",
+      "path": "maps/b_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "책바위 길과 CEDEC 055의 명암과 모서리에서 드러나는 순서를 B6-1·2에 적용했다. 일찍 노출된 후보를 반려했다.",
+          "evidence": [
+            "docs/map-b-build.md",
+            "docs/art-handoff.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "도래골 두 관문행에서 각각 169·166개 지상 단면을 조사했다. 양쪽이 20 m 이상 오른 단면 77·114개와 한쪽이 5 m 미만인 단면 43·4개를 상공·플레이 시점과 대조했다.",
+          "evidence": [
+            "docs/evidence/sections.json",
+            "docs/views/b-north.png",
+            "docs/views/b-relief.png",
+            "docs/views/b-network.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "물건 쪽을 향해도 본길에서 0 px였다. 꺾었을 때 밝기 차 24 이상인 화소 46→105. 곧게 접근하면 몸과 겹치며 제자리에서 좌우로 돌려 확인할 수 있다. 두 귀로 모두 b_f3에 합류했다.",
+          "evidence": [
+            "docs/evidence/art-lines.json",
+            "docs/evidence/art-paths.json",
+            "docs/evidence/item-views.json",
+            "docs/art-handoff.md",
+            "docs/views/review/direct-b-reward.png",
+            "docs/views/review/recovery-left.png",
+            "docs/views/review/recovery-right.png",
+            "docs/views/review/side-b-arrival.png",
+            "docs/views/review/side-b-base.png",
+            "docs/views/review/side-b-crest.png",
+            "docs/views/review/side-b-joined.png",
+            "docs/views/review/side-b-lip.png",
+            "docs/views/review/side-b-main.png",
+            "docs/views/review/side-b-post.png",
+            "docs/views/review/side-b-ramp.png",
+            "docs/views/review/side-b-turn.png",
+            "docs/views/review/sight-b-ahead.png",
+            "docs/views/review/sight-b-approach.png",
+            "docs/views/review/sight-b-back.png",
+            "docs/views/review/sight-b-branch.png",
+            "docs/views/review/sight-b-choice.png",
+            "docs/views/review/sight-b-rejoin.png",
+            "docs/views/review/sight-b-reveal.png",
+            "docs/views/review/sight-b-reward.png",
+            "docs/views/b-way-ahead.png",
+            "docs/views/b-way-approach-old.png",
+            "docs/views/b-way-approach.png",
+            "docs/views/b-way-back.png",
+            "docs/views/b-way-branch-old.png",
+            "docs/views/b-way-branch.png",
+            "docs/views/b-way-choice-old.png",
+            "docs/views/b-way-choice.png",
+            "docs/views/b-way-rejoin.png",
+            "docs/views/b-way-reveal-old.png",
+            "docs/views/b-way-reveal.png",
+            "docs/views/b-way-reward.png"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "경로 18개를 나눠 지상 이동 69건, 연결 85건, 등반 진입 22건을 확인했다. b_w1 상승 66.66 m. 정지한 손발 네 곳과 이동 중 두 곳 이상을 대조했다.",
+          "evidence": [
+            "docs/evidence/network.json",
+            "docs/evidence/cliff.json",
+            "docs/cliff-review.md",
+            "docs/views/cliff/b_w1_inspect1_normal.png",
+            "docs/views/cliff/b_w1_inspect1_up.png",
+            "docs/evidence/polish-checks.txt",
+            "docs/evidence/headings.json",
+            "docs/evidence/slope.json",
+            "docs/evidence/cliff-relief.json",
+            "docs/views/cliff/b_w1_base_normal.png",
+            "docs/views/cliff/b_w1_base_up.png",
+            "docs/views/cliff/b_w1_inspect3_normal.png",
+            "docs/views/cliff/b_w1_inspect3_up.png",
+            "docs/views/cliff/b_w1_top.png"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "전투터 2곳, 경계 왕복 8방향. 유효 발차기와 회피 6건, 거리·방향 실패 입력 4건. 유효 입력 직전 모닥불과 표적의 화면 진입과 지형 가림을 검사했다.",
+          "evidence": [
+            "docs/evidence/handoff.json",
+            "tests/handoff/README.md",
+            "docs/field-review.md"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "돌 두 개를 여우가 표시했다. 두 관문행에서 여우와 상호작용하지 않았다. 지도에 표식만 더해지고 안개는 걸어서 걷혔다.",
+          "evidence": [
+            "docs/evidence/fox.jsonl",
+            "docs/evidence/tail.json",
+            "docs/evidence/tail-pixels.json",
+            "docs/evidence/approach.json",
+            "docs/views/b-before.png",
+            "docs/views/b-pins.png",
+            "docs/discovery.md",
+            "docs/evidence/lanes.json",
+            "docs/views/b-fox.png",
+            "docs/views/b-approach.png"
+          ]
+        },
+        "art": {
+          "verdict": "pass",
+          "observation": "시험 표현 25개를 교체했다. 원본·교체·복구 243틱 기록이 일치했다. 보이도록 지정한 눈높이 46개와 카메라 26개 광선에 임시 수관이 걸리지 않았다. 사용자 그림을 기준으로 실제 주행에서 도달한 조망점 6곳을 같은 카메라로 재촬영해 이미지와 지형 거리 격자 일치를 확인했다.",
+          "evidence": [
+            "docs/evidence/canopy.json",
+            "docs/evidence/handoff.json",
+            "docs/replacement.md",
+            "docs/vistas.md",
+            "docs/views/vistas/guide.html",
+            "docs/evidence/vistas.json",
+            "docs/evidence/vista-checks.json",
+            "docs/views/vistas/b-s1.png",
+            "docs/views/vistas/b-s2.png",
+            "docs/views/vistas/b-s3.png",
+            "docs/views/vistas/b-s4.png",
+            "docs/views/vistas/b-s5.png",
+            "docs/views/vistas/b-s6.png"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c",
+      "path": "maps/c_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "공룡능선의 두 봉우리 사이 홈을 C-47에서 대조했다. 첫 시도 4 px를 반려하고 작은 이의 실측 68.13→78.47 m를 확인했다.",
+          "evidence": [
+            "docs/map-c-build.md",
+            "docs/art-handoff.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "송곳니재 두 관문행에서 각각 163·171개 지상 단면을 조사했다. 양쪽이 20 m 이상 오른 단면 50·50개와 한쪽이 5 m 미만인 단면 45·47개를 상공·플레이 시점과 대조했다.",
+          "evidence": [
+            "docs/evidence/sections.json",
+            "docs/views/c-north.png",
+            "docs/views/c-relief.png",
+            "docs/views/c-network.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "서쪽 밝은 바닥 표본 3/5→5/5. 올려다봤을 때 두 이의 홈은 실제 주행 화면에서 43 px, 지형 단면에서 44 px였다. 윗길과 턱밑마당 진입을 모두 확인했다. 직진 시 곶감과 몸이 완전히 겹쳤다. 왼쪽으로 약 13° 돌리면 범위 안에서 235 px가 드러났고 수거 후 합류했다.",
+          "evidence": [
+            "docs/evidence/art-lines.json",
+            "docs/evidence/art-paths.json",
+            "docs/evidence/crests.json",
+            "docs/art-handoff.md",
+            "docs/views/review/c-first-up.png",
+            "docs/views/review/fork-c-back.png",
+            "docs/views/review/fork-c-cliff.png",
+            "docs/views/review/fork-c-down.png",
+            "docs/views/review/fork-c-early.png",
+            "docs/views/review/fork-c-earlyup.png",
+            "docs/views/review/fork-c-fork.png",
+            "docs/views/review/fork-c-look.png",
+            "docs/views/review/fork-c-wall0.png",
+            "docs/views/review/fork-c-west.png",
+            "docs/views/review/fork-c-yard.png",
+            "docs/views/review/recovery-c-left.png",
+            "docs/views/review/recovery-c-lower.png",
+            "docs/views/review/recovery-c-near.png",
+            "docs/views/review/recovery-c-right.png",
+            "docs/views/review/sight-c-branch.png",
+            "docs/views/review/sight-c-choice.png",
+            "docs/views/review/sight-c-rejoin.png",
+            "docs/views/review/sight-c-reveal.png",
+            "docs/views/review/sight-c-reward.png",
+            "docs/views/review/sight-c-up.png",
+            "docs/views/review/sight-c-wall.png",
+            "docs/views/c-way-branch-old.png",
+            "docs/views/c-way-branch.png",
+            "docs/views/c-way-choice-old.png",
+            "docs/views/c-way-choice.png",
+            "docs/views/c-way-rejoin.png",
+            "docs/views/c-way-reveal-old.png",
+            "docs/views/c-way-reveal.png",
+            "docs/views/c-way-reward.png",
+            "docs/views/c-way-up-old.png",
+            "docs/views/c-way-up.png",
+            "docs/views/c-way-wall.png",
+            "docs/evidence/item-c.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "경로 16개를 나눠 지상 이동 76건, 연결 82건, 등반 진입 18건을 확인했다. c_w1 상승 84.92 m. 정지한 손발 네 곳과 이동 중 두 곳 이상을 대조했다.",
+          "evidence": [
+            "docs/evidence/network.json",
+            "docs/evidence/cliff.json",
+            "docs/cliff-review.md",
+            "docs/views/cliff/c_w1_inspect1_normal.png",
+            "docs/views/cliff/c_w1_inspect1_up.png",
+            "docs/evidence/polish-checks.txt",
+            "docs/evidence/cliff-relief.json",
+            "docs/views/cliff/c_w1_base_normal.png",
+            "docs/views/cliff/c_w1_base_up.png",
+            "docs/views/cliff/c_w1_inspect2_normal.png",
+            "docs/views/cliff/c_w1_inspect2_up.png",
+            "docs/views/cliff/c_w1_inspect6_normal.png",
+            "docs/views/cliff/c_w1_inspect6_up.png",
+            "docs/views/cliff/c_w1_top.png"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "전투터 3곳, 경계 왕복 11방향. 유효 발차기와 회피 9건, 거리·방향 실패 입력 6건. 유효 입력 직전 모닥불과 표적의 화면 진입과 지형 가림을 검사했다.",
+          "evidence": [
+            "docs/evidence/handoff.json",
+            "tests/handoff/README.md",
+            "docs/field-review.md"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "중간보스 자리와 돌 하나를 여우가 표시했다. 두 관문행에서 여우와 상호작용하지 않았다. 지도에 표식만 더해지고 안개는 걸어서 걷혔다.",
+          "evidence": [
+            "docs/evidence/fox.jsonl",
+            "docs/evidence/tail.json",
+            "docs/evidence/tail-pixels.json",
+            "docs/evidence/approach.json",
+            "docs/views/c-before.png",
+            "docs/views/c-pins.png",
+            "docs/discovery.md",
+            "docs/evidence/lanes.json",
+            "docs/views/c-fox.png",
+            "docs/views/c-approach.png"
+          ]
+        },
+        "art": {
+          "verdict": "pass",
+          "observation": "시험 표현 27개를 교체했다. 원본·교체·복구 310틱 기록이 일치했다. 보이도록 지정한 눈높이 58개와 카메라 27개 광선에 임시 수관이 걸리지 않았다. 사용자 그림을 기준으로 실제 주행에서 도달한 조망점 6곳을 같은 카메라로 재촬영해 이미지와 지형 거리 격자 일치를 확인했다.",
+          "evidence": [
+            "docs/evidence/canopy.json",
+            "docs/evidence/handoff.json",
+            "docs/replacement.md",
+            "docs/vistas.md",
+            "docs/views/vistas/guide.html",
+            "docs/evidence/vistas.json",
+            "docs/evidence/vista-checks.json",
+            "docs/views/vistas/c-s1.png",
+            "docs/views/vistas/c-s2.png",
+            "docs/views/vistas/c-s3.png",
+            "docs/views/vistas/c-s4.png",
+            "docs/views/vistas/c-s5.png",
+            "docs/views/vistas/c-s6.png"
+          ]
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "pass",
+      "observation": "감돌벼루→도래골→송곳니재를 거쳐 같은 문으로 역순 복귀했다. 세 기도굴과 마지막 산군전 입구의 신호를 확인했다.",
+      "evidence": [
+        "docs/evidence/routes.json",
+        "docs/evidence/source.json",
+        "docs/evidence/network.json"
+      ]
+    },
+    "optional": {
+      "verdict": "pass",
+      "observation": "high-left와 gate-right가 별도 수집 없이 관문에 도달했다. 장인·밑턱·서쪽 곁길로 새지 않았는지 바닥과 벽 기록을 대조했다.",
+      "evidence": [
+        "docs/evidence/optional.json",
+        "docs/evidence/routes.json",
+        "docs/polish.md"
+      ]
+    },
+    "persistence": {
+      "verdict": "pass",
+      "observation": "여우를 조사한 경로와 모두 생략한 경로에서 돌 네 개를 쌓고 다시 불러왔다. 손·허리 전환, 발도 후 재수거와 다른 기단에서의 상태를 확인했다.",
+      "evidence": [
+        "docs/evidence/routes.json",
+        "docs/evidence/polish-checks.txt",
+        "docs/evidence/b-return.json",
+        "tests/plans/stones-loop.json",
+        "tests/plans/stones-waterfall.json",
+        "tests/plans/carry-climb.json"
+      ]
+    },
+    "replacement": {
+      "verdict": "pass",
+      "observation": "세 맵에서 시험 장면의 비정상 카메라·충돌을 차단하고 원복했다. 감돌벼루에서 교체 충돌 정상 6건과 잘못된 15건의 수납·거부를 대조했다.",
+      "evidence": [
+        "docs/evidence/handoff.json",
+        "docs/evidence/loader.json",
+        "tests/collision/README.md",
+        "docs/contracts.md"
+      ]
+    },
+    "clean_import": {
+      "verdict": "pass",
+      "observation": "별도 ZIP과 빈 프로필에서 에디터 임포트, 제목에서 확인 입력 한 번으로 감돌벼루 시작점에 진입하는 동작을 확인했다. 문서 CSV 임포트를 차단하고 시험 장면 21건을 재검사했다.",
+      "evidence": [
+        "docs/evidence/clean-import.json",
+        "docs/evidence/source.json",
+        "docs/.gdignore",
+        "tests/first_launch.gd",
+        "docs/compare.html"
+      ]
+    }
+  },
+  "unverified": [
+    "처음 보는 사람의 길 찾기, 여우 발견률, 우회 선택률과 등반 피로",
+    "본편 적 AI와 보스전, 전투 밸런스, 전체 10시간 분량과 실기 성능",
+    "최종 모델·애니메이션·광원·이펙트 교체 뒤의 충돌, 시야, 소요 시간과 기억 용량"
+  ],
+  "playtest": "unmeasured"
+}

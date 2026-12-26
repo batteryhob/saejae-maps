@@ -1,0 +1,1438 @@
+{
+  "a": {
+    "a-probe0": {
+      "839af67": {
+        "player_xyz": [
+          -62.52,
+          -8.799,
+          -10.87
+        ],
+        "camera_xyz": [
+          -66.409,
+          -6.733,
+          -7.022
+        ],
+        "in_frame_clear": [
+          3,
+          4
+        ],
+        "near_samples": 2,
+        "far_samples": 0
+      },
+      "current": {
+        "player_xyz": [
+          -62.52,
+          -8.799,
+          -10.87
+        ],
+        "camera_xyz": [
+          -66.409,
+          -6.733,
+          -7.022
+        ],
+        "in_frame_clear": [
+          3,
+          4
+        ],
+        "near_samples": 2,
+        "far_samples": 0
+      }
+    },
+    "a-probe1": {
+      "839af67": {
+        "player_xyz": [
+          -58.5,
+          -9.362,
+          -17.0
+        ],
+        "camera_xyz": [
+          -62.3,
+          -7.287,
+          -13.065
+        ],
+        "in_frame_clear": [
+          3,
+          4
+        ],
+        "near_samples": 2,
+        "far_samples": 0
+      },
+      "current": {
+        "player_xyz": [
+          -58.5,
+          -9.362,
+          -17.0
+        ],
+        "camera_xyz": [
+          -62.3,
+          -7.287,
+          -13.065
+        ],
+        "in_frame_clear": [
+          3,
+          4
+        ],
+        "near_samples": 2,
+        "far_samples": 0
+      }
+    },
+    "a-probe2": {
+      "839af67": {
+        "player_xyz": [
+          -55.85,
+          -9.621,
+          -20.26
+        ],
+        "camera_xyz": [
+          -59.644,
+          -7.555,
+          -16.318
+        ],
+        "in_frame_clear": [
+          3,
+          4
+        ],
+        "near_samples": 2,
+        "far_samples": 0
+      },
+      "current": {
+        "player_xyz": [
+          -55.85,
+          -9.621,
+          -20.26
+        ],
+        "camera_xyz": [
+          -59.644,
+          -7.555,
+          -16.318
+        ],
+        "in_frame_clear": [
+          3,
+          4
+        ],
+        "near_samples": 2,
+        "far_samples": 0
+      }
+    },
+    "a-probe3": {
+      "839af67": {
+        "player_xyz": [
+          -55.0,
+          -9.696,
+          -21.0
+        ],
+        "camera_xyz": [
+          -58.73,
+          -7.621,
+          -17.0
+        ],
+        "in_frame_clear": [
+          3,
+          4
+        ],
+        "near_samples": 2,
+        "far_samples": 0
+      },
+      "current": {
+        "player_xyz": [
+          -55.0,
+          -9.696,
+          -21.0
+        ],
+        "camera_xyz": [
+          -58.73,
+          -7.621,
+          -17.0
+        ],
+        "in_frame_clear": [
+          3,
+          4
+        ],
+        "near_samples": 2,
+        "far_samples": 0
+      }
+    },
+    "a-probe4": {
+      "839af67": {
+        "player_xyz": [
+          -52.0,
+          -9.853,
+          -22.3
+        ],
+        "camera_xyz": [
+          -55.8,
+          -7.778,
+          -18.365
+        ],
+        "in_frame_clear": [
+          2,
+          3,
+          4
+        ],
+        "near_samples": 3,
+        "far_samples": 0
+      },
+      "current": {
+        "player_xyz": [
+          -52.0,
+          -9.853,
+          -22.3
+        ],
+        "camera_xyz": [
+          -55.8,
+          -7.778,
+          -18.365
+        ],
+        "in_frame_clear": [
+          2,
+          3,
+          4
+        ],
+        "near_samples": 3,
+        "far_samples": 0
+      }
+    },
+    "a-probe5": {
+      "839af67": {
+        "player_xyz": [
+          -48.62,
+          -10.155,
+          -25.21
+        ],
+        "camera_xyz": [
+          -52.414,
+          -8.089,
+          -21.268
+        ],
+        "in_frame_clear": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "near_samples": 4,
+        "far_samples": 0
+      },
+      "current": {
+        "player_xyz": [
+          -48.62,
+          -10.155,
+          -25.21
+        ],
+        "camera_xyz": [
+          -52.414,
+          -8.089,
+          -21.268
+        ],
+        "in_frame_clear": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "near_samples": 4,
+        "far_samples": 0
+      }
+    },
+    "a-probe6": {
+      "839af67": {
+        "player_xyz": [
+          -43.0,
+          -10.508,
+          -28.0
+        ],
+        "camera_xyz": [
+          -46.66,
+          -8.433,
+          -23.935
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "near_samples": 5,
+        "far_samples": 5
+      },
+      "current": {
+        "player_xyz": [
+          -43.0,
+          -10.508,
+          -28.0
+        ],
+        "camera_xyz": [
+          -46.66,
+          -8.433,
+          -23.935
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "near_samples": 5,
+        "far_samples": 5
+      }
+    },
+    "aw0": {
+      "839af67": {
+        "player_xyz": [
+          -62.5,
+          -8.81,
+          -11.0
+        ],
+        "camera_xyz": [
+          -65.792,
+          -6.736,
+          -6.632
+        ],
+        "in_frame_clear": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "lower_wall_samples": 4,
+        "span_px": 28.8
+      },
+      "current": {
+        "player_xyz": [
+          -62.5,
+          -8.81,
+          -11.0
+        ],
+        "camera_xyz": [
+          -65.792,
+          -6.736,
+          -6.632
+        ],
+        "in_frame_clear": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "lower_wall_samples": 4,
+        "span_px": 28.8
+      }
+    },
+    "aw1": {
+      "839af67": {
+        "player_xyz": [
+          -55.85,
+          -9.621,
+          -20.26
+        ],
+        "camera_xyz": [
+          -59.644,
+          -7.555,
+          -16.318
+        ],
+        "in_frame_clear": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "lower_wall_samples": 3,
+        "span_px": 23.7
+      },
+      "current": {
+        "player_xyz": [
+          -55.85,
+          -9.621,
+          -20.26
+        ],
+        "camera_xyz": [
+          -59.644,
+          -7.555,
+          -16.318
+        ],
+        "in_frame_clear": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "lower_wall_samples": 3,
+        "span_px": 23.7
+      }
+    },
+    "aw2": {
+      "839af67": {
+        "player_xyz": [
+          -55.0,
+          -9.696,
+          -21.0
+        ],
+        "camera_xyz": [
+          -58.73,
+          -7.621,
+          -17.0
+        ],
+        "in_frame_clear": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "lower_wall_samples": 3,
+        "span_px": 24.2
+      },
+      "current": {
+        "player_xyz": [
+          -55.0,
+          -9.696,
+          -21.0
+        ],
+        "camera_xyz": [
+          -58.73,
+          -7.621,
+          -17.0
+        ],
+        "in_frame_clear": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "lower_wall_samples": 3,
+        "span_px": 24.2
+      }
+    },
+    "aw3": {
+      "839af67": {
+        "player_xyz": [
+          -48.62,
+          -10.155,
+          -25.21
+        ],
+        "camera_xyz": [
+          -52.414,
+          -8.089,
+          -21.268
+        ],
+        "in_frame_clear": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "lower_wall_samples": 7,
+        "span_px": 90.0
+      },
+      "current": {
+        "player_xyz": [
+          -48.62,
+          -10.155,
+          -25.21
+        ],
+        "camera_xyz": [
+          -52.414,
+          -8.089,
+          -21.268
+        ],
+        "in_frame_clear": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "lower_wall_samples": 7,
+        "span_px": 90.0
+      }
+    },
+    "aw4": {
+      "839af67": {
+        "player_xyz": [
+          -47.5,
+          -10.188,
+          -25.0
+        ],
+        "camera_xyz": [
+          -51.368,
+          -8.113,
+          -21.132
+        ],
+        "in_frame_clear": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "lower_wall_samples": 9,
+        "span_px": 125.4
+      },
+      "current": {
+        "player_xyz": [
+          -47.5,
+          -10.188,
+          -25.0
+        ],
+        "camera_xyz": [
+          -51.368,
+          -8.113,
+          -21.132
+        ],
+        "in_frame_clear": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "lower_wall_samples": 9,
+        "span_px": 125.4
+      }
+    },
+    "aw5": {
+      "839af67": {
+        "player_xyz": [
+          -38.33,
+          -10.712,
+          -29.57
+        ],
+        "camera_xyz": [
+          -39.746,
+          -8.646,
+          -24.286
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          18
+        ],
+        "lower_wall_samples": 16,
+        "span_px": 275.9
+      },
+      "current": {
+        "player_xyz": [
+          -38.33,
+          -10.712,
+          -29.57
+        ],
+        "camera_xyz": [
+          -39.746,
+          -8.646,
+          -24.286
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          18
+        ],
+        "lower_wall_samples": 16,
+        "span_px": 275.9
+      }
+    }
+  },
+  "b": {
+    "b-probe0": {
+      "839af67": {
+        "player_xyz": [
+          75.5,
+          42.56,
+          -178.0
+        ],
+        "camera_xyz": [
+          72.516,
+          43.581,
+          -173.405
+        ],
+        "in_frame_clear": [],
+        "near_samples": 0,
+        "far_samples": 0,
+        "item_xyz": [
+          103.0,
+          46.688,
+          -177.0
+        ],
+        "item_in_frame": false,
+        "item_clear": false
+      },
+      "current": {
+        "player_xyz": [
+          75.5,
+          42.56,
+          -178.0
+        ],
+        "camera_xyz": [
+          72.516,
+          43.58,
+          -173.405
+        ],
+        "in_frame_clear": [],
+        "near_samples": 0,
+        "far_samples": 0,
+        "item_xyz": [
+          96.2,
+          46.65,
+          -180.8
+        ],
+        "item_in_frame": true,
+        "item_clear": false
+      }
+    },
+    "b-probe1": {
+      "839af67": {
+        "player_xyz": [
+          75.34,
+          42.935,
+          -178.99
+        ],
+        "camera_xyz": [
+          72.437,
+          43.936,
+          -174.345
+        ],
+        "in_frame_clear": [],
+        "near_samples": 0,
+        "far_samples": 0,
+        "item_xyz": [
+          103.0,
+          46.688,
+          -177.0
+        ],
+        "item_in_frame": false,
+        "item_clear": false
+      },
+      "current": {
+        "player_xyz": [
+          75.34,
+          42.935,
+          -178.99
+        ],
+        "camera_xyz": [
+          72.437,
+          43.936,
+          -174.345
+        ],
+        "in_frame_clear": [],
+        "near_samples": 0,
+        "far_samples": 0,
+        "item_xyz": [
+          96.2,
+          46.65,
+          -180.8
+        ],
+        "item_in_frame": true,
+        "item_clear": false
+      }
+    },
+    "b-probe2": {
+      "839af67": {
+        "player_xyz": [
+          77.0,
+          44.789,
+          -183.0
+        ],
+        "camera_xyz": [
+          74.087,
+          46.097,
+          -178.339
+        ],
+        "in_frame_clear": [
+          0
+        ],
+        "near_samples": 1,
+        "far_samples": 0,
+        "item_xyz": [
+          103.0,
+          46.688,
+          -177.0
+        ],
+        "item_in_frame": false,
+        "item_clear": false
+      },
+      "current": {
+        "player_xyz": [
+          77.0,
+          44.789,
+          -183.0
+        ],
+        "camera_xyz": [
+          74.087,
+          46.097,
+          -178.339
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "near_samples": 5,
+        "far_samples": 0,
+        "item_xyz": [
+          96.2,
+          46.65,
+          -180.8
+        ],
+        "item_in_frame": false,
+        "item_clear": false
+      }
+    },
+    "b-probe3": {
+      "839af67": {
+        "player_xyz": [
+          78.93,
+          46.159,
+          -185.86
+        ],
+        "camera_xyz": [
+          76.14,
+          48.109,
+          -181.142
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "near_samples": 4,
+        "far_samples": 0,
+        "item_xyz": [
+          103.0,
+          46.688,
+          -177.0
+        ],
+        "item_in_frame": false,
+        "item_clear": false
+      },
+      "current": {
+        "player_xyz": [
+          78.93,
+          46.158,
+          -185.86
+        ],
+        "camera_xyz": [
+          76.14,
+          48.109,
+          -181.142
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "near_samples": 5,
+        "far_samples": 0,
+        "item_xyz": [
+          96.2,
+          46.65,
+          -180.8
+        ],
+        "item_in_frame": false,
+        "item_clear": false
+      }
+    },
+    "b-probe4": {
+      "839af67": {
+        "player_xyz": [
+          81.0,
+          46.282,
+          -190.0
+        ],
+        "camera_xyz": [
+          76.69,
+          48.357,
+          -186.632
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "near_samples": 5,
+        "far_samples": 0,
+        "item_xyz": [
+          103.0,
+          46.688,
+          -177.0
+        ],
+        "item_in_frame": false,
+        "item_clear": false
+      },
+      "current": {
+        "player_xyz": [
+          81.0,
+          46.292,
+          -190.0
+        ],
+        "camera_xyz": [
+          76.69,
+          48.367,
+          -186.632
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9
+        ],
+        "near_samples": 5,
+        "far_samples": 4,
+        "item_xyz": [
+          96.2,
+          46.65,
+          -180.8
+        ],
+        "item_in_frame": false,
+        "item_clear": false
+      }
+    },
+    "b-probe5": {
+      "839af67": {
+        "player_xyz": [
+          85.11,
+          46.306,
+          -192.05
+        ],
+        "camera_xyz": [
+          80.008,
+          48.591,
+          -193.948
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9
+        ],
+        "near_samples": 5,
+        "far_samples": 3,
+        "item_xyz": [
+          103.0,
+          46.688,
+          -177.0
+        ],
+        "item_in_frame": true,
+        "item_clear": false
+      },
+      "current": {
+        "player_xyz": [
+          85.11,
+          46.302,
+          -192.05
+        ],
+        "camera_xyz": [
+          80.008,
+          48.586,
+          -193.948
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "near_samples": 5,
+        "far_samples": 5,
+        "item_xyz": [
+          96.2,
+          46.65,
+          -180.8
+        ],
+        "item_in_frame": true,
+        "item_clear": true
+      }
+    },
+    "b-probe6": {
+      "839af67": {
+        "player_xyz": [
+          90.0,
+          46.347,
+          -192.5
+        ],
+        "camera_xyz": [
+          85.828,
+          48.612,
+          -196.001
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "near_samples": 5,
+        "far_samples": 5,
+        "item_xyz": [
+          103.0,
+          46.688,
+          -177.0
+        ],
+        "item_in_frame": true,
+        "item_clear": true
+      },
+      "current": {
+        "player_xyz": [
+          90.0,
+          46.345,
+          -192.5
+        ],
+        "camera_xyz": [
+          85.828,
+          48.61,
+          -196.001
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "near_samples": 5,
+        "far_samples": 5,
+        "item_xyz": [
+          96.2,
+          46.65,
+          -180.8
+        ],
+        "item_in_frame": true,
+        "item_clear": true
+      }
+    },
+    "b-probe7": {
+      "839af67": {
+        "player_xyz": [
+          95.92,
+          46.361,
+          -193.02
+        ],
+        "camera_xyz": [
+          93.482,
+          48.645,
+          -197.888
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "near_samples": 5,
+        "far_samples": 5,
+        "item_xyz": [
+          103.0,
+          46.688,
+          -177.0
+        ],
+        "item_in_frame": true,
+        "item_clear": true
+      },
+      "current": {
+        "player_xyz": [
+          95.92,
+          46.35,
+          -193.02
+        ],
+        "camera_xyz": [
+          93.482,
+          48.634,
+          -197.888
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "near_samples": 5,
+        "far_samples": 5,
+        "item_xyz": [
+          96.2,
+          46.65,
+          -180.8
+        ],
+        "item_in_frame": true,
+        "item_clear": true
+      }
+    }
+  },
+  "c": {
+    "c-probe0": {
+      "839af67": {
+        "player_xyz": [
+          18.25,
+          15.896,
+          -130.26
+        ],
+        "camera_xyz": [
+          16.326,
+          17.99,
+          -125.142
+        ],
+        "in_frame_clear": [
+          3,
+          4,
+          11
+        ],
+        "near_samples": 2,
+        "far_samples": 0
+      },
+      "current": {
+        "player_xyz": [
+          18.25,
+          15.896,
+          -130.26
+        ],
+        "camera_xyz": [
+          16.326,
+          17.99,
+          -125.142
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          11
+        ],
+        "near_samples": 5,
+        "far_samples": 3
+      }
+    },
+    "c-probe1": {
+      "839af67": {
+        "player_xyz": [
+          21.0,
+          16.96,
+          -139.0
+        ],
+        "camera_xyz": [
+          19.303,
+          18.748,
+          -133.776
+        ],
+        "in_frame_clear": [
+          3,
+          4,
+          11
+        ],
+        "near_samples": 2,
+        "far_samples": 0
+      },
+      "current": {
+        "player_xyz": [
+          21.0,
+          16.96,
+          -139.0
+        ],
+        "camera_xyz": [
+          19.303,
+          18.748,
+          -133.776
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11
+        ],
+        "near_samples": 5,
+        "far_samples": 4
+      }
+    },
+    "c-probe2": {
+      "839af67": {
+        "player_xyz": [
+          25.0,
+          17.973,
+          -146.2
+        ],
+        "camera_xyz": [
+          23.398,
+          19.952,
+          -140.96
+        ],
+        "in_frame_clear": [
+          1,
+          2,
+          3,
+          4,
+          9,
+          11
+        ],
+        "near_samples": 4,
+        "far_samples": 1
+      },
+      "current": {
+        "player_xyz": [
+          25.0,
+          17.973,
+          -146.2
+        ],
+        "camera_xyz": [
+          23.398,
+          19.952,
+          -140.96
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11
+        ],
+        "near_samples": 5,
+        "far_samples": 5
+      }
+    },
+    "c-probe3": {
+      "839af67": {
+        "player_xyz": [
+          26.34,
+          18.249,
+          -148.02
+        ],
+        "camera_xyz": [
+          24.695,
+          19.71,
+          -142.772
+        ],
+        "in_frame_clear": [
+          1,
+          2,
+          3,
+          4,
+          8,
+          9,
+          11,
+          12
+        ],
+        "near_samples": 4,
+        "far_samples": 2
+      },
+      "current": {
+        "player_xyz": [
+          26.34,
+          18.248,
+          -148.02
+        ],
+        "camera_xyz": [
+          24.695,
+          19.71,
+          -142.772
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12
+        ],
+        "near_samples": 5,
+        "far_samples": 5
+      }
+    },
+    "c-probe4": {
+      "839af67": {
+        "player_xyz": [
+          26.34,
+          18.249,
+          -148.02
+        ],
+        "camera_xyz": [
+          24.689,
+          18.016,
+          -142.751
+        ],
+        "in_frame_clear": [
+          2,
+          3,
+          4,
+          9,
+          10,
+          11,
+          12
+        ],
+        "near_samples": 3,
+        "far_samples": 1
+      },
+      "current": {
+        "player_xyz": [
+          26.34,
+          18.248,
+          -148.02
+        ],
+        "camera_xyz": [
+          24.689,
+          18.016,
+          -142.751
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "near_samples": 5,
+        "far_samples": 5
+      }
+    },
+    "c-probe5": {
+      "839af67": {
+        "player_xyz": [
+          28.0,
+          18.661,
+          -151.0
+        ],
+        "camera_xyz": [
+          26.582,
+          20.641,
+          -145.708
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11
+        ],
+        "near_samples": 5,
+        "far_samples": 5
+      },
+      "current": {
+        "player_xyz": [
+          28.0,
+          18.661,
+          -151.0
+        ],
+        "camera_xyz": [
+          26.582,
+          20.641,
+          -145.708
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11
+        ],
+        "near_samples": 5,
+        "far_samples": 5
+      }
+    },
+    "c-probe6": {
+      "839af67": {
+        "player_xyz": [
+          31.59,
+          19.418,
+          -155.35
+        ],
+        "camera_xyz": [
+          31.877,
+          21.245,
+          -149.867
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11
+        ],
+        "near_samples": 5,
+        "far_samples": 5
+      },
+      "current": {
+        "player_xyz": [
+          31.59,
+          19.402,
+          -155.35
+        ],
+        "camera_xyz": [
+          31.877,
+          21.228,
+          -149.867
+        ],
+        "in_frame_clear": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11
+        ],
+        "near_samples": 5,
+        "far_samples": 5
+      }
+    }
+  }
+}

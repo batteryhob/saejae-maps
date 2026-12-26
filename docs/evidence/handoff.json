@@ -1,0 +1,1219 @@
+{
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "script_sha256": {
+    "probe.py": "00275e1e81dde9b882689aee6572d3c7fe1e04733ddb915b6485af9d047cf2e3",
+    "field.gd": "db9ac4cf3ea5cf535b009c08947d407270a04c1d257b590676706fdf6ac0e6a9"
+  },
+  "fields": {
+    "a": {
+      "map_sha256": "39f9045340b3be7373ddc461944f7fcec4125328ca7c4bae7a1ade10a7c66084",
+      "visual_probe": {
+        "cases": {
+          "a_a1": {
+            "aim": "a_dummy10",
+            "air_ticks": 0,
+            "dodge_ticks": 20,
+            "expected": [
+              "a_dummy10"
+            ],
+            "fire": "a_fire1",
+            "fire_clear": true,
+            "hit": [
+              "a_dummy10"
+            ],
+            "strafe": "move_left",
+            "target_clear": true,
+            "travel_xz_m": 4.221
+          },
+          "a_a2": {
+            "aim": "a_dummy12",
+            "air_ticks": 0,
+            "dodge_ticks": 20,
+            "expected": [
+              "a_dummy12",
+              "a_dummy4",
+              "a_dummy13"
+            ],
+            "fire": "a_fire2",
+            "fire_clear": true,
+            "hit": [
+              "a_dummy12",
+              "a_dummy4",
+              "a_dummy13"
+            ],
+            "strafe": "move_left",
+            "target_clear": true,
+            "travel_xz_m": 4.226
+          },
+          "a_a3": {
+            "aim": "a_dummy9",
+            "air_ticks": 0,
+            "dodge_ticks": 20,
+            "expected": [
+              "a_dummy9",
+              "a_dummy14",
+              "a_dummy15"
+            ],
+            "fire": "a_fire3",
+            "fire_clear": true,
+            "hit": [
+              "a_dummy9",
+              "a_dummy14",
+              "a_dummy15"
+            ],
+            "strafe": "move_left",
+            "target_clear": true,
+            "travel_xz_m": 4.226
+          }
+        },
+        "field": "a",
+        "fire": "a_fire1",
+        "issues": [],
+        "pieces": 55,
+        "selected": [
+          "AB",
+          "Sky",
+          "a_artisan",
+          "a_cave",
+          "a_dummy1",
+          "a_dummy10",
+          "a_dummy11",
+          "a_dummy12",
+          "a_dummy13",
+          "a_dummy14",
+          "a_dummy15",
+          "a_dummy16",
+          "a_dummy2",
+          "a_dummy3",
+          "a_dummy4",
+          "a_dummy5",
+          "a_dummy6",
+          "a_dummy7",
+          "a_dummy8",
+          "a_dummy9",
+          "a_fire1",
+          "a_fire2",
+          "a_fire3",
+          "a_fox1",
+          "a_hint1",
+          "a_house",
+          "a_l1",
+          "a_lever1",
+          "a_loot1",
+          "a_pine1",
+          "a_plinth",
+          "a_prayer",
+          "a_rock1",
+          "a_stone1",
+          "a_w1",
+          "ground",
+          "player",
+          "start"
+        ],
+        "sha256": "eb2772706c00c943306c0be5e29dd33130d6e1c2e867ac432ade494e3256b354",
+        "stone": "a_stone1",
+        "ticks": 310
+      },
+      "trace_sha256": {
+        "plain": "eb2772706c00c943306c0be5e29dd33130d6e1c2e867ac432ade494e3256b354",
+        "swap": "eb2772706c00c943306c0be5e29dd33130d6e1c2e867ac432ade494e3256b354",
+        "restored": "eb2772706c00c943306c0be5e29dd33130d6e1c2e867ac432ade494e3256b354"
+      },
+      "yards": {
+        "a_a1": {
+          "blocked_above": 0,
+          "controls": [
+            {
+              "facing_dot": 1.0,
+              "fire": "lit",
+              "reach_m": 2.7,
+              "test": "far"
+            },
+            {
+              "facing_dot": -1.0,
+              "fire": "lit",
+              "reach_m": 1.4,
+              "test": "behind"
+            }
+          ],
+          "kicks": [
+            {
+              "aim": "a_dummy10",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "a_dummy10"
+              ],
+              "fire": "a_fire1",
+              "fire_clear": true,
+              "hit": [
+                "a_dummy10"
+              ],
+              "strafe": "move_left",
+              "target_clear": true,
+              "travel_xz_m": 4.221
+            },
+            {
+              "aim": "a_dummy2",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "a_dummy2"
+              ],
+              "fire": "a_fire1",
+              "fire_clear": true,
+              "hit": [
+                "a_dummy2"
+              ],
+              "strafe": "move_right",
+              "target_clear": true,
+              "travel_xz_m": 4.227
+            },
+            {
+              "aim": "a_dummy11",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "a_dummy11"
+              ],
+              "fire": "a_fire1",
+              "fire_clear": true,
+              "hit": [
+                "a_dummy11"
+              ],
+              "strafe": "move_forward",
+              "target_clear": true,
+              "travel_xz_m": 4.226
+            }
+          ],
+          "max_slope": 6.11,
+          "miss_checks": [],
+          "radii": [
+            [
+              "a_f1",
+              136,
+              144,
+              0
+            ],
+            [
+              "a_f3",
+              136,
+              144,
+              0
+            ],
+            [
+              "a_f4",
+              136,
+              143,
+              0
+            ]
+          ],
+          "samples": 897,
+          "steep": 0
+        },
+        "a_a2": {
+          "blocked_above": 0,
+          "controls": [
+            {
+              "facing_dot": 1.0,
+              "fire": "lit",
+              "reach_m": 2.7,
+              "test": "far"
+            },
+            {
+              "facing_dot": -1.0,
+              "fire": "lit",
+              "reach_m": 1.4,
+              "test": "behind"
+            }
+          ],
+          "kicks": [
+            {
+              "aim": "a_dummy12",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "a_dummy12",
+                "a_dummy4",
+                "a_dummy13"
+              ],
+              "fire": "a_fire2",
+              "fire_clear": true,
+              "hit": [
+                "a_dummy12",
+                "a_dummy4",
+                "a_dummy13"
+              ],
+              "strafe": "move_left",
+              "target_clear": true,
+              "travel_xz_m": 4.226
+            },
+            {
+              "aim": "a_dummy4",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "a_dummy12",
+                "a_dummy4",
+                "a_dummy13"
+              ],
+              "fire": "a_fire2",
+              "fire_clear": true,
+              "hit": [
+                "a_dummy12",
+                "a_dummy4",
+                "a_dummy13"
+              ],
+              "strafe": "move_right",
+              "target_clear": true,
+              "travel_xz_m": 4.227
+            },
+            {
+              "aim": "a_dummy6",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "a_dummy6"
+              ],
+              "fire": "a_fire2",
+              "fire_clear": true,
+              "hit": [
+                "a_dummy6"
+              ],
+              "strafe": "move_forward",
+              "target_clear": true,
+              "travel_xz_m": 4.227
+            }
+          ],
+          "max_slope": 8.27,
+          "miss_checks": [],
+          "radii": [
+            [
+              "a_f6",
+              136,
+              143,
+              0
+            ],
+            [
+              "a_f7",
+              136,
+              143,
+              0
+            ],
+            [
+              "a_f9",
+              136,
+              143,
+              0
+            ],
+            [
+              "a_f11",
+              136,
+              144,
+              0
+            ]
+          ],
+          "samples": 897,
+          "steep": 0
+        },
+        "a_a3": {
+          "blocked_above": 0,
+          "controls": [
+            {
+              "facing_dot": 1.0,
+              "fire": "lit",
+              "reach_m": 2.7,
+              "test": "far"
+            },
+            {
+              "facing_dot": -1.0,
+              "fire": "lit",
+              "reach_m": 1.4,
+              "test": "behind"
+            }
+          ],
+          "kicks": [
+            {
+              "aim": "a_dummy9",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "a_dummy9",
+                "a_dummy14",
+                "a_dummy15"
+              ],
+              "fire": "a_fire3",
+              "fire_clear": true,
+              "hit": [
+                "a_dummy9",
+                "a_dummy14",
+                "a_dummy15"
+              ],
+              "strafe": "move_left",
+              "target_clear": true,
+              "travel_xz_m": 4.226
+            },
+            {
+              "aim": "a_dummy14",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "a_dummy9",
+                "a_dummy14"
+              ],
+              "fire": "a_fire3",
+              "fire_clear": true,
+              "hit": [
+                "a_dummy9",
+                "a_dummy14"
+              ],
+              "strafe": "move_right",
+              "target_clear": true,
+              "travel_xz_m": 4.22
+            },
+            {
+              "aim": "a_dummy8",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "a_dummy8"
+              ],
+              "fire": "a_fire3",
+              "fire_clear": true,
+              "hit": [
+                "a_dummy8"
+              ],
+              "strafe": "move_forward",
+              "target_clear": true,
+              "travel_xz_m": 4.227
+            }
+          ],
+          "max_slope": 8.11,
+          "miss_checks": [
+            {
+              "max_height_delta_m": 0.000102996826171875,
+              "miss_xz": [
+                18.0000019073486,
+                -130.0
+              ],
+              "offset_mm": 0.0019073486328125,
+              "polar_xz": [
+                18.0,
+                -130.0
+              ],
+              "walks": [
+                {
+                  "air_ticks": 0,
+                  "beyond_m": 1.1448974609375,
+                  "nearest_m": 0.0475361980497837
+                },
+                {
+                  "air_ticks": 0,
+                  "beyond_m": 1.14899063110352,
+                  "nearest_m": 0.0495116487145424
+                }
+              ]
+            },
+            {
+              "max_height_delta_m": 0.000102996826171875,
+              "miss_xz": [
+                18.0000019073486,
+                -129.0
+              ],
+              "offset_mm": 0.0019073486328125,
+              "polar_xz": [
+                18.0,
+                -129.0
+              ],
+              "walks": [
+                {
+                  "air_ticks": 0,
+                  "beyond_m": 1.1448974609375,
+                  "nearest_m": 0.0475211106240749
+                },
+                {
+                  "air_ticks": 0,
+                  "beyond_m": 1.14899635314941,
+                  "nearest_m": 0.049515463411808
+                }
+              ]
+            },
+            {
+              "max_height_delta_m": 0.000102996826171875,
+              "miss_xz": [
+                18.0000019073486,
+                -128.0
+              ],
+              "offset_mm": 0.0019073486328125,
+              "polar_xz": [
+                18.0,
+                -128.0
+              ],
+              "walks": [
+                {
+                  "air_ticks": 0,
+                  "beyond_m": 1.14483642578125,
+                  "nearest_m": 0.0474752821028233
+                },
+                {
+                  "air_ticks": 0,
+                  "beyond_m": 1.14899635314941,
+                  "nearest_m": 0.0495177768170834
+                }
+              ]
+            },
+            {
+              "max_height_delta_m": 0.000102996826171875,
+              "miss_xz": [
+                18.0000019073486,
+                -127.0
+              ],
+              "offset_mm": 0.0019073486328125,
+              "polar_xz": [
+                18.0,
+                -127.0
+              ],
+              "walks": [
+                {
+                  "air_ticks": 0,
+                  "beyond_m": 1.14479064941406,
+                  "nearest_m": 0.0474675409495831
+                },
+                {
+                  "air_ticks": 0,
+                  "beyond_m": 1.14899635314941,
+                  "nearest_m": 0.0495192110538483
+                }
+              ]
+            }
+          ],
+          "radii": [
+            [
+              "a_f10",
+              136,
+              143,
+              0
+            ],
+            [
+              "a_f11",
+              136,
+              144,
+              0
+            ],
+            [
+              "a_f12",
+              136,
+              144,
+              0
+            ],
+            [
+              "a_f16",
+              136,
+              143,
+              0
+            ]
+          ],
+          "samples": 897,
+          "steep": 0
+        }
+      }
+    },
+    "b": {
+      "map_sha256": "6e0cd381873f213e24779e359396927e0c25f5e71073cb47dd13e86da2c05914",
+      "visual_probe": {
+        "cases": {
+          "b_a1": {
+            "aim": "b_dummy1",
+            "air_ticks": 0,
+            "dodge_ticks": 20,
+            "expected": [
+              "b_dummy1"
+            ],
+            "fire": "b_fire1",
+            "fire_clear": true,
+            "hit": [
+              "b_dummy1"
+            ],
+            "strafe": "move_left",
+            "target_clear": true,
+            "travel_xz_m": 4.226
+          },
+          "b_a2": {
+            "aim": "b_dummy5",
+            "air_ticks": 0,
+            "dodge_ticks": 20,
+            "expected": [
+              "b_dummy5"
+            ],
+            "fire": "b_fire2",
+            "fire_clear": true,
+            "hit": [
+              "b_dummy5"
+            ],
+            "strafe": "move_left",
+            "target_clear": true,
+            "travel_xz_m": 4.227
+          }
+        },
+        "field": "b",
+        "fire": "b_fire1",
+        "issues": [],
+        "pieces": 41,
+        "selected": [
+          "AB",
+          "Sky",
+          "b_cave",
+          "b_dummy1",
+          "b_dummy2",
+          "b_dummy3",
+          "b_dummy4",
+          "b_dummy5",
+          "b_dummy6",
+          "b_dummy7",
+          "b_dummy8",
+          "b_fire1",
+          "b_fire2",
+          "b_fox1",
+          "b_l1",
+          "b_loot1",
+          "b_pine1",
+          "b_plinth",
+          "b_prayer",
+          "b_rock1",
+          "b_stone1",
+          "b_stone2",
+          "b_w1",
+          "ground",
+          "player"
+        ],
+        "sha256": "4924b0c0b58f1a40ad7ba9e6e6abbd5793a8daa0374aacdb321ae72cd8642b08",
+        "stone": "b_stone1",
+        "ticks": 243
+      },
+      "trace_sha256": {
+        "plain": "4924b0c0b58f1a40ad7ba9e6e6abbd5793a8daa0374aacdb321ae72cd8642b08",
+        "swap": "4924b0c0b58f1a40ad7ba9e6e6abbd5793a8daa0374aacdb321ae72cd8642b08",
+        "restored": "4924b0c0b58f1a40ad7ba9e6e6abbd5793a8daa0374aacdb321ae72cd8642b08"
+      },
+      "yards": {
+        "b_a1": {
+          "blocked_above": 0,
+          "controls": [
+            {
+              "facing_dot": 1.0,
+              "fire": "lit",
+              "reach_m": 2.7,
+              "test": "far"
+            },
+            {
+              "facing_dot": -1.0,
+              "fire": "lit",
+              "reach_m": 1.4,
+              "test": "behind"
+            }
+          ],
+          "kicks": [
+            {
+              "aim": "b_dummy1",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "b_dummy1"
+              ],
+              "fire": "b_fire1",
+              "fire_clear": true,
+              "hit": [
+                "b_dummy1"
+              ],
+              "strafe": "move_left",
+              "target_clear": true,
+              "travel_xz_m": 4.226
+            },
+            {
+              "aim": "b_dummy2",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "b_dummy2"
+              ],
+              "fire": "b_fire1",
+              "fire_clear": true,
+              "hit": [
+                "b_dummy2"
+              ],
+              "strafe": "move_right",
+              "target_clear": true,
+              "travel_xz_m": 4.221
+            },
+            {
+              "aim": "b_dummy3",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "b_dummy3"
+              ],
+              "fire": "b_fire1",
+              "fire_clear": true,
+              "hit": [
+                "b_dummy3"
+              ],
+              "strafe": "move_forward",
+              "target_clear": true,
+              "travel_xz_m": 4.217
+            }
+          ],
+          "max_slope": 7.03,
+          "miss_checks": [],
+          "radii": [
+            [
+              "b_f2",
+              136,
+              143,
+              0
+            ],
+            [
+              "b_f4",
+              136,
+              144,
+              0
+            ],
+            [
+              "b_w1",
+              136,
+              143,
+              0
+            ],
+            [
+              "b_w7",
+              136,
+              144,
+              0
+            ]
+          ],
+          "samples": 897,
+          "steep": 0
+        },
+        "b_a2": {
+          "blocked_above": 0,
+          "controls": [
+            {
+              "facing_dot": 1.0,
+              "fire": "lit",
+              "reach_m": 2.7,
+              "test": "far"
+            },
+            {
+              "facing_dot": -1.0,
+              "fire": "lit",
+              "reach_m": 1.4,
+              "test": "behind"
+            }
+          ],
+          "kicks": [
+            {
+              "aim": "b_dummy5",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "b_dummy5"
+              ],
+              "fire": "b_fire2",
+              "fire_clear": true,
+              "hit": [
+                "b_dummy5"
+              ],
+              "strafe": "move_left",
+              "target_clear": true,
+              "travel_xz_m": 4.227
+            },
+            {
+              "aim": "b_dummy6",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "b_dummy6"
+              ],
+              "fire": "b_fire2",
+              "fire_clear": true,
+              "hit": [
+                "b_dummy6"
+              ],
+              "strafe": "move_right",
+              "target_clear": true,
+              "travel_xz_m": 4.226
+            },
+            {
+              "aim": "b_dummy7",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "b_dummy7"
+              ],
+              "fire": "b_fire2",
+              "fire_clear": true,
+              "hit": [
+                "b_dummy7"
+              ],
+              "strafe": "move_forward",
+              "target_clear": true,
+              "travel_xz_m": 4.227
+            }
+          ],
+          "max_slope": 4.08,
+          "miss_checks": [],
+          "radii": [
+            [
+              "b_f3",
+              136,
+              143,
+              0
+            ],
+            [
+              "b_f4",
+              136,
+              143,
+              0
+            ],
+            [
+              "b_f7",
+              136,
+              143,
+              0
+            ],
+            [
+              "b_w2",
+              136,
+              144,
+              0
+            ]
+          ],
+          "samples": 897,
+          "steep": 0
+        }
+      }
+    },
+    "c": {
+      "map_sha256": "d5bfb73fbbe2f4b70c84f397c048464dd09d31afae260ca38f8928888f315dbd",
+      "visual_probe": {
+        "cases": {
+          "c_a1": {
+            "aim": "c_dummy1",
+            "air_ticks": 0,
+            "dodge_ticks": 20,
+            "expected": [
+              "c_dummy1"
+            ],
+            "fire": "c_fire1",
+            "fire_clear": true,
+            "hit": [
+              "c_dummy1"
+            ],
+            "strafe": "move_left",
+            "target_clear": true,
+            "travel_xz_m": 4.222
+          },
+          "c_a2": {
+            "aim": "c_dummy4",
+            "air_ticks": 0,
+            "dodge_ticks": 20,
+            "expected": [
+              "c_dummy4"
+            ],
+            "fire": "c_fire2",
+            "fire_clear": true,
+            "hit": [
+              "c_dummy4"
+            ],
+            "strafe": "move_left",
+            "target_clear": true,
+            "travel_xz_m": 4.225
+          },
+          "c_a3": {
+            "aim": "c_dummy7",
+            "air_ticks": 0,
+            "dodge_ticks": 20,
+            "expected": [
+              "c_dummy7"
+            ],
+            "fire": "c_fire3",
+            "fire_clear": true,
+            "hit": [
+              "c_dummy7"
+            ],
+            "strafe": "move_left",
+            "target_clear": true,
+            "travel_xz_m": 4.227
+          }
+        },
+        "field": "c",
+        "fire": "c_fire1",
+        "issues": [],
+        "pieces": 40,
+        "selected": [
+          "BC",
+          "BOSS",
+          "Sky",
+          "c_cave",
+          "c_dummy1",
+          "c_dummy2",
+          "c_dummy3",
+          "c_dummy4",
+          "c_dummy5",
+          "c_dummy6",
+          "c_dummy7",
+          "c_dummy8",
+          "c_dummy9",
+          "c_fire1",
+          "c_fire2",
+          "c_fire3",
+          "c_fox1",
+          "c_loot1",
+          "c_midboss",
+          "c_pine2",
+          "c_plinth",
+          "c_prayer",
+          "c_rock1",
+          "c_stone1",
+          "c_w0",
+          "ground",
+          "player"
+        ],
+        "sha256": "2abc67ece7aaf14ef56cb7201d66da9771de47fe1ed1833d7b552cb0e0fa8d11",
+        "stone": "c_stone1",
+        "ticks": 310
+      },
+      "trace_sha256": {
+        "plain": "2abc67ece7aaf14ef56cb7201d66da9771de47fe1ed1833d7b552cb0e0fa8d11",
+        "swap": "2abc67ece7aaf14ef56cb7201d66da9771de47fe1ed1833d7b552cb0e0fa8d11",
+        "restored": "2abc67ece7aaf14ef56cb7201d66da9771de47fe1ed1833d7b552cb0e0fa8d11"
+      },
+      "yards": {
+        "c_a1": {
+          "blocked_above": 0,
+          "controls": [
+            {
+              "facing_dot": 1.0,
+              "fire": "lit",
+              "reach_m": 2.7,
+              "test": "far"
+            },
+            {
+              "facing_dot": -1.0,
+              "fire": "lit",
+              "reach_m": 1.4,
+              "test": "behind"
+            }
+          ],
+          "kicks": [
+            {
+              "aim": "c_dummy1",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "c_dummy1"
+              ],
+              "fire": "c_fire1",
+              "fire_clear": true,
+              "hit": [
+                "c_dummy1"
+              ],
+              "strafe": "move_left",
+              "target_clear": true,
+              "travel_xz_m": 4.222
+            },
+            {
+              "aim": "c_dummy2",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "c_dummy2"
+              ],
+              "fire": "c_fire1",
+              "fire_clear": true,
+              "hit": [
+                "c_dummy2"
+              ],
+              "strafe": "move_right",
+              "target_clear": true,
+              "travel_xz_m": 4.184
+            },
+            {
+              "aim": "c_dummy3",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "c_dummy3"
+              ],
+              "fire": "c_fire1",
+              "fire_clear": true,
+              "hit": [
+                "c_dummy3"
+              ],
+              "strafe": "move_forward",
+              "target_clear": true,
+              "travel_xz_m": 4.211
+            }
+          ],
+          "max_slope": 16.78,
+          "miss_checks": [],
+          "radii": [
+            [
+              "c_f1",
+              137,
+              144,
+              0
+            ],
+            [
+              "c_f2",
+              136,
+              143,
+              0
+            ],
+            [
+              "c_f8",
+              137,
+              144,
+              0
+            ],
+            [
+              "c_f22",
+              136,
+              143,
+              0
+            ],
+            [
+              "c_f23",
+              136,
+              143,
+              0
+            ]
+          ],
+          "samples": 897,
+          "steep": 0
+        },
+        "c_a2": {
+          "blocked_above": 0,
+          "controls": [
+            {
+              "facing_dot": 1.0,
+              "fire": "lit",
+              "reach_m": 2.7,
+              "test": "far"
+            },
+            {
+              "facing_dot": -1.0,
+              "fire": "lit",
+              "reach_m": 1.4,
+              "test": "behind"
+            }
+          ],
+          "kicks": [
+            {
+              "aim": "c_dummy4",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "c_dummy4"
+              ],
+              "fire": "c_fire2",
+              "fire_clear": true,
+              "hit": [
+                "c_dummy4"
+              ],
+              "strafe": "move_left",
+              "target_clear": true,
+              "travel_xz_m": 4.225
+            },
+            {
+              "aim": "c_dummy5",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "c_dummy5"
+              ],
+              "fire": "c_fire2",
+              "fire_clear": true,
+              "hit": [
+                "c_dummy5"
+              ],
+              "strafe": "move_right",
+              "target_clear": true,
+              "travel_xz_m": 4.225
+            },
+            {
+              "aim": "c_dummy6",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "c_dummy6"
+              ],
+              "fire": "c_fire2",
+              "fire_clear": true,
+              "hit": [
+                "c_dummy6"
+              ],
+              "strafe": "move_forward",
+              "target_clear": true,
+              "travel_xz_m": 4.222
+            }
+          ],
+          "max_slope": 10.5,
+          "miss_checks": [],
+          "radii": [
+            [
+              "c_f19",
+              136,
+              143,
+              0
+            ],
+            [
+              "c_f20",
+              136,
+              144,
+              0
+            ],
+            [
+              "c_f11",
+              137,
+              144,
+              0
+            ]
+          ],
+          "samples": 897,
+          "steep": 0
+        },
+        "c_a3": {
+          "blocked_above": 0,
+          "controls": [
+            {
+              "facing_dot": 1.0,
+              "fire": "lit",
+              "reach_m": 2.7,
+              "test": "far"
+            },
+            {
+              "facing_dot": -1.0,
+              "fire": "lit",
+              "reach_m": 1.4,
+              "test": "behind"
+            }
+          ],
+          "kicks": [
+            {
+              "aim": "c_dummy7",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "c_dummy7"
+              ],
+              "fire": "c_fire3",
+              "fire_clear": true,
+              "hit": [
+                "c_dummy7"
+              ],
+              "strafe": "move_left",
+              "target_clear": true,
+              "travel_xz_m": 4.227
+            },
+            {
+              "aim": "c_dummy8",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "c_dummy8"
+              ],
+              "fire": "c_fire3",
+              "fire_clear": true,
+              "hit": [
+                "c_dummy8"
+              ],
+              "strafe": "move_right",
+              "target_clear": true,
+              "travel_xz_m": 4.218
+            },
+            {
+              "aim": "c_dummy9",
+              "air_ticks": 0,
+              "dodge_ticks": 20,
+              "expected": [
+                "c_dummy9"
+              ],
+              "fire": "c_fire3",
+              "fire_clear": true,
+              "hit": [
+                "c_dummy9"
+              ],
+              "strafe": "move_forward",
+              "target_clear": true,
+              "travel_xz_m": 4.204
+            }
+          ],
+          "max_slope": 12.28,
+          "miss_checks": [],
+          "radii": [
+            [
+              "c_f2",
+              137,
+              144,
+              0
+            ],
+            [
+              "c_f3",
+              137,
+              144,
+              0
+            ],
+            [
+              "c_w2",
+              137,
+              144,
+              0
+            ]
+          ],
+          "samples": 897,
+          "steep": 0
+        }
+      }
+    }
+  },
+  "source_sha256": {
+    "fonts/NanumGothic-Bold.ttf": "f96298f9fb18e364d2370f4c3ce948ac67a2b61af992d7234bc15c42b033c674",
+    "fonts/OFL.txt": "90f6a909ffb2af7f6422ea20042a26180fe5520cba80bbbf75a5e660320d7924",
+    "main.tscn": "f95fb72858d3d8d2db4e52ce0403eb9a15927c66f3d588bd2b28655e78075883",
+    "maps/a.tscn": "676eea8a3f5f2b53e58543254035dc451566537c532b24523b77916012be7013",
+    "maps/a_data.gd": "39f9045340b3be7373ddc461944f7fcec4125328ca7c4bae7a1ade10a7c66084",
+    "maps/b.tscn": "27ff7b4deeaf51e792c74d25e4384c63eb83b29fa12014d9a8a5a9a0be38bae4",
+    "maps/b_data.gd": "6e0cd381873f213e24779e359396927e0c25f5e71073cb47dd13e86da2c05914",
+    "maps/c.tscn": "4a3e897a466900fe83c5f252bc3f01b3b6a65a2775f1289c5b6c816db986cc73",
+    "maps/c_data.gd": "d5bfb73fbbe2f4b70c84f397c048464dd09d31afae260ca38f8928888f315dbd",
+    "project.godot": "1199b36ffb27e2f7f423664c0d590f4c236a710601e7e393c0ce5dc36ba20c1a",
+    "src/geo/ground.gd": "e682119a4b4c358631fff0843d76e95daa96d950d9d412cb431d3450ea3af818",
+    "src/geo/solids.gd": "adba8eedfaafe847c456adde94a8cb50d0e5a818c680cc7dd4996bb8449b8b77",
+    "src/geo/wall.gd": "af1f1ca161662cdcaa7bcf22fdef7ac7ac88270d8a81dc495605b47427cdfb79",
+    "src/journey.gd": "11accc9bd5ef0061a8d657f33dc1d82ea956c2bdcbbcbdc47278d323a577aaec",
+    "src/main.gd": "64872459d3c97c2743685b84bd87818c1ab73d0fe777a48bb49862afe7750717",
+    "src/map_root.gd": "9fec8ba5ff516d29afe0ca0ef5566033d222e50b27639f8bb54334fc0f17e6e4",
+    "src/player/camera.gd": "b4dfecfac12ad407ec3fd2aeab18ab6b127d683abf3f5759383ced0d9d66ec91",
+    "src/player/player.gd": "5ec72a39890bcd59835a4c10a8de936554b7001ce67112319bde4e669c1041a5",
+    "src/player/pose.gd": "7046eb512a3c2b1c00ab74ad571aee28b836a0f5df2595bdb7460c76e1bab6e9",
+    "src/props/dummy.gd": "67a1b8f1b3dbd4370ad01635d2508cd7ab687e67190f49dfd07ee568b0eabfc6",
+    "src/props/fire.gd": "9396f1b18aef123c4acc09abefb7b3f6ebaae08399c248f0a36478c1e647e113",
+    "src/props/fox.gd": "582dcc4221929e682cd4680a53ef7a62f7d1bc338b2d280f5de30bebfbf17f16",
+    "src/props/gate.gd": "5268deabed6e4bb1d0ad16aa36ccb151d18deb66c08662a48cf8911cfd10797d",
+    "src/props/hint.gd": "307eef3af841a0285972fb4c0642278c1f24ad4c84e1544cc235eb81bff55269",
+    "src/props/lever.gd": "fda1e6caeed61f3e1d01d31718a9e31cc090a4190d54b23e70de30f943782a5b",
+    "src/props/loot.gd": "7998fc8c126e718bfaf940e2e8b0f4b2902fc8c7f7c50f1d8cd11eedeb91dac6",
+    "src/props/npc.gd": "41384ed46c5e5345ce884e4d5299b140b7e2afe509ecd4fa68703148f8928b99",
+    "src/props/plinth.gd": "8b6f8f80d6cf64a9da3fb78291c252f44781ec9f9f9e95a16f6e1adf6dde11b7",
+    "src/props/portal.gd": "7737bb85057e1b002c5f11229e19799efdcc290ee1767302c027e32c13c691ae",
+    "src/props/prayer.gd": "78809a636d2df0f34256ad039df5eeeb67e777ec05dd2f70006e204e454a60fe",
+    "src/props/prop.gd": "cbf4999ab4535e89ab80448a7947f3cdc792405a431d4f819822a2355757f02c",
+    "src/props/start.gd": "db96a6b0b921309dd5f2adbf4ebfe2441e293e20201201cc2d9077cb8422de6b",
+    "src/props/stone.gd": "7f30f57669f4f241e9ca1f01d3ddbed13269cde60afe68e870db55e4d8e2c94b",
+    "src/schema.gd": "424cae93ca0e84058eb6608c48b36f441e04cf75ec665e6ee6dff541458acecf",
+    "src/view/atlas.gd": "68997dbe8790b938d7c91941e7324beb5cc70369be28bf02c02df015f43512d6",
+    "src/view/blockout.gd": "c814b46133283e12c1031eaec0dc68728ca63cc9a51bca91ef756cb0ed6b50c9",
+    "src/view/hud.gd": "8eb24a878ee7581f97954f3afc1f561c0745c78e159d5fed9a00da616810d934",
+    "src/view/veil.gd": "476b46bd72e90aa0aa79eac5cab5ecc51ea6d273bc1dc2941524d1e3c72616bd"
+  }
+}
