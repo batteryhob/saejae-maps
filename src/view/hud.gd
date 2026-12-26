@@ -9,7 +9,8 @@ const Atlas := preload("res://src/view/atlas.gd")
 const FONT_PATH := "res://fonts/NanumGothic-Bold.ttf"
 const INK := Color(0.08, 0.08, 0.08)
 const CHALK := Color(0.96, 0.96, 0.96)
-const TALK_WIDTH := 720.0
+const TALK_WIDTH := 720.0  # 알림 한 줄의 폭
+const TALK_SIZE := 22
 const LOW_STAMINA := 0.25
 
 const TOKEN := "\\{([a-z_]+)\\}(?:(으로|로|을|를|은|는|이|가|과|와)(?![가-힣]))?"
@@ -41,6 +42,8 @@ var _root := Control.new()
 var _font := FontFile.new()
 var _atlas: Atlas
 var _height: Label
+var _height_from := "이 맵 기준"  # 높이를 재는 곳. 출발점까지 이어지면 "출발점 기준"이다
+var _height_zero := 0.0  # 그곳이 이 맵의 y로 몇 m인지
 var _below := VBoxContainer.new()  # 화면 아래에 쌓는 것들
 var _talk := VBoxContainer.new()
 var _prompt := HBoxContainer.new()
@@ -73,6 +76,10 @@ func setup(map: Node3D) -> void:
 	_full = (player.get_script() as GDScript).get_script_constant_map().get("STAMINA", 100.0)
 	var progress: Dictionary = _journey.snapshot()
 	_climbed = "climb" in progress["marks"]["lesson"]
+	var start_y: Variant = _start_y(map.data)
+	if start_y != null:
+		_height_from = "출발점 기준"
+		_height_zero = start_y
 	_build()
 	_turn_to("")
 
@@ -98,10 +105,42 @@ func _process(_delta: float) -> void:
 	var now: Dictionary = _map.player.snapshot()
 	var climbing: bool = now["state"] in ["climb", "mantle"]
 	var pos: Vector3 = now["pos"]
-	_height.text = "고도 %d m" % roundi(pos.y)
+	var rise := roundi(pos.y - _height_zero)
+	_height.text = "%s %s m" % [_height_from, "%+d" % rise if rise != 0 else "0"]
 	_show_prompt(now["focus"])
 	_show_stamina(now["stamina"], climbing)
 	_show_aside(climbing, now["carrying"])
+
+
+# 출발점에서 잰 높이 ----------------------------------------------------------
+
+## 출발점이 이 맵의 y로 몇 m인지. 이웃 맵은 서로를 가리키는 같은 id의 출입구를 한자리로 보고 잇는다.
+## 맵 데이터만 읽으므로 어느 맵을 먼저 열어도, 다시 들러도 같다. 출발점까지 이어지지 않으면 null이다.
+static func _start_y(data: Dictionary, passed: Array = []) -> Variant:
+	var doors: Array[Dictionary] = []
+	for row: Dictionary in data.get("props", []):
+		if row["kind"] == "start":
+			return row["pos"].y
+		if row["kind"] == "portal" and not row["to"] in passed:
+			doors.append(row)
+	for door in doors:
+		var beyond := _data_of(door["to"])
+		for twin: Dictionary in beyond.get("props", []):
+			if twin["id"] != door["id"] or twin["to"] != data["map"]:
+				continue
+			var there: Variant = _start_y(beyond, passed + [data["map"]])
+			if there != null:
+				return there + door["pos"].y - twin["pos"].y
+	return null
+
+
+## 이웃 맵의 데이터. 그 맵이 없으면 비어 있다.
+static func _data_of(map_id: String) -> Dictionary:
+	var path := "res://maps/%s_data.gd" % map_id
+	if not ResourceLoader.exists(path):
+		return {}
+	var script := load(path) as Script
+	return script.get_script_constant_map().get("DATA", {}) if script != null else {}
 
 
 # 화면 아래 -----------------------------------------------------------------
@@ -135,13 +174,16 @@ func _show_aside(climbing: bool, carrying: bool) -> void:
 
 
 ## 같은 말이 다시 오면 겹쳐 쌓지 않고 처음부터 센다. 쉬는 동안에는 시간이 멈춘다.
+## 한 줄에 넘치면 문장마다 줄을 바꾼다. 엔진은 한글을 글자 사이에서도 끊어 "요."만 다음 줄에 남기기도 한다.
 func _say(text: String) -> void:
 	for old: Node in _talk.get_children():
 		if old.get_meta(&"said") == text or _talk.get_child_count() > 2:
 			_talk.remove_child(old)
 			old.queue_free()
-	var label := _label(text, 22)
-	if _font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 22).x > TALK_WIDTH:
+	var label := _label(text, TALK_SIZE)
+	if _overflows(label):
+		_word(label, text.replace(". ", ".\n"))
+	if _overflows(label):  # 문장 하나가 한 줄보다 길 때만 엔진에 맡긴다
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size.x = TALK_WIDTH
 		label.size.x = TALK_WIDTH  # 폭을 먼저 알아야 첫 프레임부터 줄 수가 맞는다
@@ -154,6 +196,11 @@ func _say(text: String) -> void:
 	life.tween_interval(clampf(1.8 + text.length() * 0.075, 3.0, 9.0))
 	life.tween_property(box, ^"modulate:a", 0.0, 0.35)
 	life.tween_callback(box.queue_free)
+
+
+## 가장 긴 줄이 알림 한 줄의 폭을 넘는가
+func _overflows(label: Label) -> bool:
+	return _font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, TALK_SIZE).x > TALK_WIDTH
 
 
 ## 맵에 들어설 때 이름을 잠깐 띄운다.

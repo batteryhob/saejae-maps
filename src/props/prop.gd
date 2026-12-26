@@ -1,11 +1,17 @@
 extends Area3D
 ## 맵에 놓인 물건 하나. kind마다 이 파일을 잇는 파일이 하나씩 있다.
 ##
-## 입력은 플레이어만 읽어 아래 함수로 보낸다. 플레이어가 지킬 순서는 이렇다.
-##   interact  가까운 순서로 prompt()가 비지 않은 첫 prop에 interact(). 하나도 없으면 map.drop_carried()
+## 입력은 플레이어만 읽어 아래 함수로 보낸다. 본편 플레이어로 바꿔도 이 순서를 지킨다.
+##   interact  발에서 0.5 m 안에 들 수 있는 돌이 있으면, 더 가까운 prop이 있어도 그 돌에 interact().
+##             없으면 앞쪽에서 가까운 순서로 prompt()가 비지 않은 첫 prop에 interact(). 하나도 없으면 map.drop_carried()
 ##   attack    먼저 map.drop_carried(), 그다음 가까운 순서로 hit()이 true를 줄 때까지
 ##   kick      가까운 순서로 kick()이 true를 줄 때까지
+## 들 수 있는 돌은 meta "kind"가 "stone"이고 prompt()가 비지 않은 prop이다. 기도 자리는 늘 쓸 수 있어서,
+## 가까운 순서만 따르면 그 위에 놓인 돌을 들 수 없다. 닿는 거리와 각도는 docs/contracts.md 7절에 있다.
 ## portal, gate, hint는 판정이 넓지만 prompt()가 비고 kick()과 hit()이 false라 앞의 물건을 가로채지 않는다.
+##
+## 플레이어는 CharacterBody3D, prop은 Area3D다. 둘 다 원점이 바닥이고 -Z가 앞이다. kick()과 hit()에는 플레이어 발의
+## 월드 좌표를 준다. map.player.carry_point()의 -Z도 몸의 앞이어야 한다. 돌을 들고 내려놓는 쪽이 거기서 나온다.
 ##
 ## 오래가는 상태는 Journey에만 있고 state()가 그때그때 읽는다. 곧 되돌아오는 상태(불, 표적)만 prop이 갖는다.
 ## 처음 상태는 state()로 읽고, 그 뒤의 변화는 state_changed로 듣는다.
