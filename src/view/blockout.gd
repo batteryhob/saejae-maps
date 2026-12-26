@@ -9,6 +9,7 @@ extends RefCounted
 ## id, 판정, 충돌은 조각에 남아 있어 바뀌지 않는다. 아트 장면에 딸려 온 충돌은 끄고 카메라는 지운다. docs/replacement.md
 
 const POSE_PATH := "res://src/player/pose.gd"
+const LAYER_WORLD := 1 << 0
 
 # 면의 밝기(선형). 같은 빛에서 걷는 면, 잡히는 벽, 막힌 사면, 젖은 벽 순으로 밝다.
 const WALK := 0.5
@@ -69,6 +70,38 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = vec3(0.36);
+	ROUGHNESS = 1.0;
+}
+"""
+
+## 표적에는 충돌이 없어 플레이어가 기둥 속이나 바로 뒤에 선다. 카메라에서 몸을 보는 길에 든 면만 비운다.
+## 몸은 발밑(body) 위 0.3~1.5 m의 축으로 본다. 축 둘레 0.35 m는 다 비우고 0.6 m까지 점점이 잇는다.
+## 양옆 윤곽은 남겨 표적이 어디 있는지 알린다. 해의 그림자는 평행 투영으로 그리므로 거기서는 비우지 않는다.
+const TARGET := """
+shader_type spatial;
+render_mode diffuse_burley, specular_disabled;
+
+uniform vec4 shade : source_color;
+uniform vec3 body;
+
+void fragment() {
+	if (PROJECTION_MATRIX[3][3] == 0.0) {
+		vec3 ray = normalize(VERTEX);
+		vec3 low = (VIEW_MATRIX * vec4(body + vec3(0.0, 0.3, 0.0), 1.0)).xyz;
+		vec3 rise = (VIEW_MATRIX * vec4(0.0, 1.2, 0.0, 0.0)).xyz;
+		float lean = dot(ray, rise);
+		float t = (lean * dot(ray, low) - dot(rise, low)) / max(dot(rise, rise) - lean * lean, 0.0001);
+		vec3 near = low + rise * clamp(t, 0.0, 1.0);
+		float along = dot(ray, near);
+		float hides = smoothstep(0.0, 0.15, along - length(VERTEX));
+		hides *= 1.0 - smoothstep(0.35, 0.6, distance(near, ray * along));
+		vec3 side = normalize(cross((VIEW_MATRIX * MODEL_MATRIX[1]).xyz, ray));
+		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+		if (grain < hides && abs(dot(normalize(NORMAL), side)) < 0.85) {
+			discard;
+		}
+	}
+	ALBEDO = shade.rgb;
 	ROUGHNESS = 1.0;
 }
 """
@@ -506,11 +539,37 @@ class Proxy extends Node3D:
 		for part: Node3D in _when:
 			part.visible = state in _when[part]
 		if embers != null and state == "out":
+			_settle_embers()
 			var burst := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 			burst.tween_callback(embers.show)
 			burst.tween_property(embers, ^"scale", Vector3.ONE, 0.3).from(Vector3.ONE * 0.05)
 			burst.tween_interval(0.9)
 			burst.tween_callback(embers.hide)
+
+	## 불씨마다 다 퍼졌을 때의 자리에서 바닥을 찾아 높이를 맞춘다. 불의 높이로 고르게 펴면 오르막에서 땅에 묻힌다.
+	## 불을 찰 때 한 번만 잰다. 불에서 45° 안에 바닥이 없으면 불의 높이로 둔다.
+	func _settle_embers() -> void:
+		var space := get_world_3d().direct_space_state
+		for ember: Node3D in embers.get_children():
+			ember.position.y = 0.0
+			var spot := to_global(ember.position)
+			var reach := Vector3.UP * ember.position.length()
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(spot + reach, spot - reach, LAYER_WORLD))
+			if not hit.is_empty():
+				ember.position.y = to_local(hit["position"]).y
+
+
+## 표적의 대역. TARGET이 비울 자리를 알도록 플레이어의 발밑을 넘긴다. 표적들이 재질 하나를 함께 쓴다.
+class Target extends Proxy:
+	var _player: Node3D
+	var _tone: ShaderMaterial
+
+	func _init(player: Node3D, tone: ShaderMaterial) -> void:
+		_player = player
+		_tone = tone
+
+	func _process(_delta: float) -> void:
+		_tone.set_shader_parameter(&"body", _player.global_position)
 
 
 ## map_root가 조각과 플레이어를 모두 세운 뒤 한 번 부른다. 이미 Skin이 있는 조각은 건드리지 않는다.
@@ -618,6 +677,11 @@ static func _tones() -> Dictionary:
 	tones["chalk"] = _plain(0.93, 0.12)
 	tones["glow"] = _plain(1.0, 1.0)
 	tones["reed"] = _plain(0.45)
+	var target := ShaderMaterial.new()  # 먹과 같은 빛깔이다
+	target.shader = Shader.new()
+	target.shader.code = TARGET
+	target.set_shader_parameter(&"shade", tones["ink"].albedo_color)
+	tones["target"] = target
 	return tones
 
 
@@ -688,7 +752,7 @@ static func _body(tones: Dictionary) -> Node3D:
 
 ## 물건이 무엇이고 지금 어떤 상태인지만 알린다. 앞은 -Z이고 원점은 바닥이다. start와 hint는 보이지 않는다.
 static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
-	var skin := Proxy.new()
+	var skin: Proxy = Target.new(piece.map.player, tones["target"]) if kind == "dummy" else Proxy.new()
 	var ink: Material = tones["ink"]
 	var chalk: Material = tones["chalk"]
 	match kind:
@@ -729,7 +793,7 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 			for lean: float in [0.0, 14.0]:
 				var post := Proxy.new()
 				post.rotation_degrees = Vector3(lean, 0.0, 0.0)
-				post.put(_post(0.35, 0.3, 1.8, ink), Vector3(0.0, 0.9, 0.0))
+				post.put(_post(0.35, 0.3, 1.8, tones["target"]), Vector3(0.0, 0.9, 0.0))
 				post.put(_post(0.35, 0.35, 0.14, chalk), Vector3(0.0, 1.35, 0.0))
 				if lean > 0.0:
 					post.put(_ring(0.42, tones["glow"]), Vector3(0.0, 2.1, 0.0))
@@ -811,6 +875,7 @@ static func _reeds(id: String, tone: Material) -> MultiMeshInstance3D:
 
 
 ## 차면 fire.gd가 불씨가 튄 쪽을 앞으로 돌린다. 튄 자리는 실제로 표적을 멈추는 거리와 각도까지만 놓는다.
+## 그 판정은 높낮이를 보지 않는다. 여기서는 평면의 자리만 정하고 높이는 찰 때 _settle_embers()가 바닥에서 잰다.
 static func _stand_in_fire(skin: Proxy, piece: Node3D, tones: Dictionary) -> void:
 	for turn: float in [0.0, 60.0, 120.0]:
 		var stick := _post(0.07, 0.07, 1.0, tones["ink"])
@@ -826,9 +891,9 @@ static func _stand_in_fire(skin: Proxy, piece: Node3D, tones: Dictionary) -> voi
 		for side: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 			var ember := _ball(0.16, 0.16, tones["glow"])
 			var away := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(side * spread))
-			ember.position = away * reach * far + Vector3.UP * 0.12
+			ember.position = away * reach * far
 			skin.embers.add_child(ember)
-	skin.put(skin.embers, Vector3.ZERO)
+	skin.put(skin.embers, Vector3.UP * 0.12)  # 불씨가 바닥에서 뜨는 높이. 퍼지는 동안에도 줄지 않는다
 	skin.embers.hide()
 
 
