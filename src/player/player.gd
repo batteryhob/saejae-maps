@@ -53,7 +53,8 @@ const FRONT := 0.3  # 앞쪽으로 치는 범위. 정면에서 좌우 73°까지
 
 const STAMINA := 100.0
 const STAMINA_GAIN := 40.0
-const STAMINA_COST := 4.0
+const STAMINA_COST := 4.0  # 스틱을 끝까지 밀어 움직이는 동안 초당. 살살 밀면 _effort()가 간 거리로 센다
+const CREEP := 0.2  # m/s. 이보다 느린 걸음은 모아서 센다. 막힌 채 밀면 몸이 0.04 m/s로 제자리에서 떨린다
 
 const WALL_FROM := deg_to_rad(50.0)  # 붙을 수 있는 면의 기울기
 const WALL_TO := deg_to_rad(120.0)
@@ -217,6 +218,7 @@ var _path_up := false
 var _beat := 0.0  # 지금 박자에서 흐른 시간
 var _beat_from := Vector3.ZERO
 var _glide := Vector2.ZERO  # 마지막으로 민 벽 스틱. 놓은 뒤에는 떠 있던 손발이 짚을 때까지 이쪽으로 잦아든다
+var _creep := Vector3.ZERO  # CREEP보다 느리게 간 걸음의 합. 아직 기력을 내지 않은 몫이다
 var _latch := Vector2.ZERO  # 붙는 순간 누르고 있던 스틱. 놓을 때까지 오르거나 내리는 뜻으로 읽는다
 var _latch_rise := 0.0
 var _mirrored := false  # 벽에서 바깥을 돌아보고 있어 화면의 좌우가 몸과 반대다
@@ -630,6 +632,7 @@ func _begin_wall(face: Dictionary, normal: Vector3) -> void:
 func _leave_wall() -> void:
 	_wall = ""
 	_glide = Vector2.ZERO
+	_creep = Vector3.ZERO
 	_path.clear()
 	for limb in _limbs:
 		limb.drop()
@@ -699,8 +702,9 @@ func _tick_climb(delta: float) -> void:
 	_crawl(pull, stick != Vector2.ZERO, delta)
 	var moved := global_position - before
 	var drift := moved / delta if pull != Vector2.ZERO else Vector3.ZERO
-	if drift.length() > 0.2:
-		_stamina = maxf(_stamina - STAMINA_COST * delta, 0.0)
+	var effort := _effort(drift, delta)
+	if effort > 0.0:
+		_stamina = maxf(_stamina - STAMINA_COST * effort, 0.0)
 		if _stamina == 0.0:
 			_let_go("stamina")
 			return
@@ -716,6 +720,25 @@ func _aloft(delta: float) -> float:
 		if limb.swing < 1.0:
 			share = maxf(share, 1.0 - limb.swing - delta / limb.time)
 	return share if share > 1.0 - TOUCHDOWN else 0.0
+
+
+## 이 틱에 기력을 쓸 시간. 끝까지 밀어 움직이면 delta 그대로이고, 살살 밀면 같은 거리에 같은 기력이 든다.
+## 그래서 어떤 세기로 밀거나 끊어 밀어도 한 통은 위로 40 m다.
+## CREEP보다 느린 걸음은 벡터로 모은다. 천천히 오른 만큼은 빠짐없이 내고, 제자리에서 떨리는 걸음은 서로 지워진다.
+func _effort(drift: Vector3, delta: float) -> float:
+	if drift.length() > CREEP:
+		return clampf(_climb_time(drift * delta), _glide.length() * delta, delta)
+	_creep += drift * delta
+	if _creep.length() <= CREEP * delta:
+		return 0.0
+	var time := _climb_time(_creep)
+	_creep = Vector3.ZERO
+	return time
+
+
+## 스틱을 끝까지 밀어 벽에서 way만큼 가는 데 걸리는 시간
+static func _climb_time(way: Vector3) -> float:
+	return Vector2(_flat(way).length() / CLIMB_SIDE, way.y / (CLIMB_UP if way.y > 0.0 else CLIMB_DOWN)).length()
 
 
 ## 스틱이 가리키는 쪽으로 간다. 짚을 곳이 없으면 옆과 위아래 가운데 갈 수 있는 쪽만 남긴다.
