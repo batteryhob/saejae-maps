@@ -1,47 +1,101 @@
 {
   "stage": 2,
-  "reviewer": "",
+  "reviewer": "Codex · Godot 4.7.2 그레이박스 기술 검수",
   "boundary": "greybox-to-art",
-  "runtime": "",
+  "runtime": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
   "fields": [
     {
       "id": "d",
       "path": "maps/d_data.gd",
       "gates": {
         "sources": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "m37의 물길과 드러난 바위, m12의 물가에 선 암벽을 각각 여울과 주벽으로 옮긴 근거와 고도 자료를 대조했다.",
+          "evidence": [
+            "docs/map-d.md",
+            "docs/spring/review.md",
+            "docs/spring/sources.md"
+          ]
         },
         "relief": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "물길과 산등의 굽이, 위에서 다시 보이는 첫 여울을 대조했다. 주행선 세 개의 하늘선 기준 충족률은 97·91·95%다. 입구에서 출구와 기도굴로 향한 고정·보정 직진 4회는 모두 도달하지 못했다.",
+          "evidence": [
+            "docs/spring/ground/d.json",
+            "docs/spring/ground/d.md",
+            "docs/spring/validation.json",
+            "docs/spring/views/d-network.svg",
+            "docs/spring/views/d-north.png",
+            "docs/spring/views/d-sides.png"
+          ]
         },
         "wayfinding": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "36개 시선 일치. 첫 여울의 곶감과 벽 위 돌출부를 보며 주행했고 주 경로에서 여우 꼬리는 노출되지 않았다.",
+          "evidence": [
+            "docs/spring/handoff.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/views/d-network.svg",
+            "docs/spring/views/d-north.png",
+            "docs/spring/views/d-ortho.json",
+            "docs/spring/views/d-relief.png",
+            "docs/spring/views/d-run-d_cave.png",
+            "docs/spring/views/d-run-d_entry.png",
+            "docs/spring/views/d-run-d_exit.png",
+            "docs/spring/views/d-run-d_ford1.png",
+            "docs/spring/views/d-run-d_ford2.png",
+            "docs/spring/views/d-run-d_w1_base.png",
+            "docs/spring/views/d-run-d_w1_hang_up.png",
+            "docs/spring/views/d-run-d_w1_rim.png",
+            "docs/spring/views/d-run.json",
+            "docs/spring/views/d-sides.png",
+            "docs/spring/views/d-sight.json",
+            "docs/spring/views/d-vista.json",
+            "docs/spring/views/d-vista.png"
+          ]
         },
         "traversal": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "바닥 46회·합류 72회. 주벽과 보조벽 정상행 7개, 주벽을 포함해 돌을 운반하는 경로를 확인했다.",
+          "evidence": [
+            "docs/spring/ground/d.json",
+            "docs/spring/ground/d.md",
+            "docs/spring/travel/d.json",
+            "docs/spring/travel/d.md"
+          ]
         },
         "encounters": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "전투터 3곳에서 카메라 5409프레임을 대조했다. 돌차기 48개 조합에서 지정 방향의 표적 기절과 옆·뒤·거리 실패를 구별했다. 시험 표적을 사용했다.",
+          "evidence": [
+            "docs/spring/ground/d.json",
+            "docs/spring/ground/d.md",
+            "docs/spring/travel/d.json",
+            "docs/spring/travel/d.md"
+          ]
         },
         "discovery": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "여우가 중간보스와 돌을 가리켰고 안개 203칸을 유지했다. 보급품 7개를 각각 줍고 돌을 발도 후 재수거했다.",
+          "evidence": [
+            "docs/spring/loot/README.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/travel/cross.json",
+            "docs/spring/travel/d.json",
+            "docs/spring/travel/d.md",
+            "docs/spring/validation.json"
+          ]
         },
         "art": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "바위 6개·수관 3개 대역. 교체·원복 501틱 동일, 여울과 주벽 앞의 보호 공간을 정했다.",
+          "evidence": [
+            "docs/spring/ground/d.json",
+            "docs/spring/ground/d.md",
+            "docs/spring/handoff.md",
+            "docs/spring/loot/views.json",
+            "docs/spring/views/d-vista.json"
+          ]
         }
       }
     },
@@ -50,39 +104,97 @@
       "path": "maps/e_data.gd",
       "gates": {
         "sources": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "m62의 낮은 바위판과 m35·m52의 굽이 뒤 차폐를 확인했다. 권금성은 문경새재와 구분해 형태만 참고했다.",
+          "evidence": [
+            "docs/map-e.md",
+            "docs/spring/review.md",
+            "docs/spring/sources.md"
+          ]
         },
         "relief": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "두 굽이 안쪽에서 산자락 뒤로 길이 사라지고 주벽 뒤로 열렸다. 하늘선 기준 84%다. 입구에서 출구와 기도굴로 향한 고정·보정 직진 4회는 모두 도달하지 못했다.",
+          "evidence": [
+            "docs/spring/ground/e.json",
+            "docs/spring/ground/e.md",
+            "docs/spring/validation.json",
+            "docs/spring/views/e-network.svg",
+            "docs/spring/views/e-north.png",
+            "docs/spring/views/e-sides.png"
+          ]
         },
         "wayfinding": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "22개 시선 일치. 윗굽이에서 기도굴을 가리고 −33.8°로 내리면 곁골의 돌 방향으로 세 각도의 시야가 통했다.",
+          "evidence": [
+            "docs/spring/handoff.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/views/e-angles.json",
+            "docs/spring/views/e-b6-cave-0.png",
+            "docs/spring/views/e-b6-stone-0-l.png",
+            "docs/spring/views/e-b6-stone-1.png",
+            "docs/spring/views/e-network.svg",
+            "docs/spring/views/e-north.png",
+            "docs/spring/views/e-ortho.json",
+            "docs/spring/views/e-relief.png",
+            "docs/spring/views/e-run-de_in.png",
+            "docs/spring/views/e-run-ef_mouth.png",
+            "docs/spring/views/e-run-ridge.png",
+            "docs/spring/views/e-run-turn_1.png",
+            "docs/spring/views/e-run-turn_2.png",
+            "docs/spring/views/e-run-w1_base.png",
+            "docs/spring/views/e-run-w1_base_up.png",
+            "docs/spring/views/e-run-w1_rim.png",
+            "docs/spring/views/e-run.json",
+            "docs/spring/views/e-sides.png",
+            "docs/spring/views/e-sight.json",
+            "docs/spring/views/e-vista.json",
+            "docs/spring/views/e-vista.png"
+          ]
         },
         "traversal": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "바닥 42회·합류 56회. 정상행 5개와 다른 벽을 내린 뒤 주벽을 오르는 운반을 확인했다.",
+          "evidence": [
+            "docs/spring/ground/e.json",
+            "docs/spring/ground/e.md",
+            "docs/spring/travel/e.json",
+            "docs/spring/travel/e.md"
+          ]
         },
         "encounters": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "전투터 3곳에서 카메라 5343프레임을 대조했다. 돌차기 48개 조합에서 지정 방향의 표적 기절과 옆·뒤·거리 실패를 구별했다. 시험 표적을 사용했다.",
+          "evidence": [
+            "docs/spring/ground/e.json",
+            "docs/spring/ground/e.md",
+            "docs/spring/travel/e.json",
+            "docs/spring/travel/e.md"
+          ]
         },
         "discovery": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "여우가 장인과 돌을 표시하고 안개 82칸을 유지했다. 장인 접근과 일반 아이템 4개 회수를 확인했다.",
+          "evidence": [
+            "docs/spring/loot/README.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/travel/cross.json",
+            "docs/spring/travel/e.json",
+            "docs/spring/travel/e.md",
+            "docs/spring/validation.json"
+          ]
         },
         "art": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "바위 6개 대역. 교체·원복 501틱 동일. 수관 대역이 없어 나무 투입 직후 가림 검사가 남는다.",
+          "evidence": [
+            "docs/spring/ground/e.json",
+            "docs/spring/ground/e.md",
+            "docs/spring/handoff.md",
+            "docs/spring/loot/views.json",
+            "docs/spring/views/e-vista.json"
+          ]
         }
       }
     },
@@ -91,70 +203,165 @@
       "path": "maps/f_data.gd",
       "gates": {
         "sources": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "m39의 문루 뒤로 솟은 산과 옆 성벽, m11의 길, m12의 수문 옆 단차를 구분했다. 마지막 세 점의 높이만 바꾼 이유도 기록했다.",
+          "evidence": [
+            "docs/map-f.md",
+            "docs/spring/review.md",
+            "docs/spring/sources.md"
+          ]
         },
         "relief": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "정상 조망은 유지하고 관문 뒤 세 점을 올렸다. 능선 기준 충족이 33/43에서 35/43으로 바뀌었다. 입구에서 출구와 기도굴로 향한 고정·보정 직진 4회는 모두 도달하지 못했다.",
+          "evidence": [
+            "docs/spring/ground/f.json",
+            "docs/spring/ground/f.md",
+            "docs/spring/validation.json",
+            "docs/spring/views/f-network.svg",
+            "docs/spring/views/f-north.png",
+            "docs/spring/views/f-sides.png"
+          ]
         },
         "wayfinding": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "22개 시선 일치. 여우 골 두 번째 굽이 전후를 분리했다. 벼랑에서 −65°로 내려다보면 돌 쪽이 열리고 내리막 오른쪽 12°에서 전투터 중심은 다시 가린다.",
+          "evidence": [
+            "docs/spring/handoff.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/views/f-angles.json",
+            "docs/spring/views/f-f-b11-f-stone2-0.png",
+            "docs/spring/views/f-f-b11-f-stone2-1-l.png",
+            "docs/spring/views/f-f-b12-f-a2-1.png",
+            "docs/spring/views/f-network.svg",
+            "docs/spring/views/f-north.png",
+            "docs/spring/views/f-ortho.json",
+            "docs/spring/views/f-relief.png",
+            "docs/spring/views/f-run-f_bridge_start_2.png",
+            "docs/spring/views/f-run-f_entry.png",
+            "docs/spring/views/f-run-f_fork_approach.png",
+            "docs/spring/views/f-run-f_gate_open.png",
+            "docs/spring/views/f-run-f_gate_shut.png",
+            "docs/spring/views/f-run-f_pass.png",
+            "docs/spring/views/f-run-f_skirt_return.png",
+            "docs/spring/views/f-run-f_skirt_taken.png",
+            "docs/spring/views/f-run-f_w1_base.png",
+            "docs/spring/views/f-run-f_w1_hang_up.png",
+            "docs/spring/views/f-run-f_w1_rim.png",
+            "docs/spring/views/f-run-tick_00012571.png",
+            "docs/spring/views/f-run.json",
+            "docs/spring/views/f-sides.png",
+            "docs/spring/views/f-sight.json",
+            "docs/spring/views/f-vista.json",
+            "docs/spring/views/f-vista.png"
+          ]
         },
         "traversal": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "바닥 42회·합류 60회·정상행 9개. f_f8에서 돌을 든 10회가 통과했다. f_f9 중앙은 바위가 막아 북쪽으로 왕복했다. 일방 낙차는 하행과 역행 차단을 구분했다.",
+          "evidence": [
+            "docs/spring/ground/f.json",
+            "docs/spring/ground/f.md",
+            "docs/spring/ground/ridge.json",
+            "docs/spring/travel/f.json",
+            "docs/spring/travel/f.md"
+          ]
         },
         "encounters": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "전투터 2곳에서 카메라 4896프레임을 대조했다. 돌차기 32개 조합에서 지정 방향의 표적 기절과 옆·뒤·거리 실패를 구별했다. 시험 표적을 사용했다.",
+          "evidence": [
+            "docs/spring/ground/f.json",
+            "docs/spring/ground/f.md",
+            "docs/spring/travel/f.json",
+            "docs/spring/travel/f.md"
+          ]
         },
         "discovery": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "여우가 돌 두 곳만 가리키고 안개 146칸을 유지했다. 일반 물건 6개와 두 방향에서 곶감·치마 순서로 줍기를 검사했다.",
+          "evidence": [
+            "docs/spring/loot/README.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/travel/cross.json",
+            "docs/spring/travel/f.json",
+            "docs/spring/travel/f.md",
+            "docs/spring/validation.json"
+          ]
         },
         "art": {
-          "verdict": "open",
-          "observation": "",
-          "evidence": []
+          "verdict": "pass",
+          "observation": "바위 4개·수관 4개 대역. 교체·원복 501틱과 다리 지지면의 개폐 대조를 확인했다. 문 뒤 변경 전후 39개 구도를 비교했다.",
+          "evidence": [
+            "docs/spring/ground/f.json",
+            "docs/spring/ground/f.md",
+            "docs/spring/handoff.md",
+            "docs/spring/loot/views.json",
+            "docs/spring/views/f-vista.json"
+          ]
         }
       }
     }
   ],
   "common": {
     "return": {
-      "verdict": "open",
-      "observation": "",
-      "evidence": []
+      "verdict": "pass",
+      "observation": "새 게임 D→E→F와 F 관문에서 E를 거쳐 D 시작점까지의 복귀가 통과했다. 닫힌 관문과 치마 획득 후 인계 신호 1회를 확인했다.",
+      "evidence": [
+        "docs/spring/handoff.md",
+        "docs/spring/travel/README.md",
+        "docs/spring/travel/cross.json",
+        "docs/spring/travel/cross.md",
+        "docs/spring/validation.json"
+      ]
     },
     "optional": {
-      "verdict": "open",
-      "observation": "",
-      "evidence": []
+      "verdict": "pass",
+      "observation": "세 주벽 경유 47,606틱과 벽 접촉 없는 경로 37,626틱 모두 치마만으로 통과했다. 선택 보상·기도·여우는 요구되지 않았다.",
+      "evidence": [
+        "docs/spring/handoff.md",
+        "docs/spring/travel/README.md",
+        "docs/spring/travel/cross.json",
+        "docs/spring/travel/cross.md",
+        "docs/spring/validation.json"
+      ]
     },
     "persistence": {
-      "verdict": "open",
-      "observation": "",
-      "evidence": []
+      "verdict": "pass",
+      "observation": "여우 0회와 3회 경로 모두 다른 맵의 기단을 사용해 네 돌을 쌓았다. 저장·종료·재개 후 관문이 열렸다. 단계별 저장 검사 89건이 통과했다.",
+      "evidence": [
+        "docs/spring/handoff.md",
+        "docs/spring/travel/README.md",
+        "docs/spring/travel/cross.json",
+        "docs/spring/travel/cross.md",
+        "docs/spring/validation.json"
+      ]
     },
     "replacement": {
-      "verdict": "open",
-      "observation": "",
-      "evidence": []
+      "verdict": "pass",
+      "observation": "정상 모델과 불량 물리·카메라·표현 조각의 채택·거부, 원복 후 주행과 다리 지지를 세 맵 사본으로 대조했다.",
+      "evidence": [
+        "docs/spring/ground/d.json",
+        "docs/spring/ground/e.json",
+        "docs/spring/ground/f.json",
+        "docs/spring/ground/ridge.json",
+        "docs/spring/handoff.md",
+        "docs/spring/validation.json"
+      ]
     },
     "clean_import": {
-      "verdict": "open",
-      "observation": "",
-      "evidence": []
+      "verdict": "pass",
+      "observation": "실행본 d6506a9의 공개 ZIP 578개 파일 일치. 빈 프로필에서 에디터 임포트와 D·E·F 진입을 확인했다. 1스테이지 구조·지면·윗면 7개 검사도 통과했다.",
+      "evidence": [
+        "docs/spring/handoff.md",
+        "docs/spring/validation.json"
+      ]
     }
   },
-  "unverified": [],
+  "unverified": [
+    "초행자의 발견률·선택 동선·등반 피로와 실제 분량, 전체 10시간 달성 여부",
+    "본편 캐릭터와 몹 AI·보스전·제작 시스템 연동 및 전투 밸런스",
+    "최종 수관과 잎·애니메이션·광원 교체 뒤의 가림과 기기별 성능. E는 수관 시험용 대역이 없다."
+  ],
   "playtest": "unmeasured"
 }

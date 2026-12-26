@@ -1,6 +1,8 @@
 # 문경새재 · 봄 1관과 새재 초입
 
-이 브랜치의 2스테이지는 **그레이박스 검수 중**이다. 타이틀에서 좌우로 2스테이지를 골라 새로 시작한다. [검수 현황](docs/spring/review.md) · [자료와 관찰 근거](docs/spring/sources.md) · [1스테이지 인수판](https://github.com/batteryhob/saejae-maps/tree/fe85634c6270efc00e156994a68b786be6372cda)
+**2스테이지 탐험맵 세 곳의 그레이박스 기술 검수를 통과했다.** [게임 화면과 상공도](docs/spring/screens.md) · [아트팀 인계와 남은 검증](docs/spring/handoff.md)
+
+타이틀에서 좌우로 2스테이지를 골라 새로 시작한다. [검수 현황](docs/spring/review.md) · [자료와 관찰 근거](docs/spring/sources.md) · [1스테이지 인수판](https://github.com/batteryhob/saejae-maps/tree/fe85634c6270efc00e156994a68b786be6372cda)
 
 |봄 1관|오르는 길|억새여우의 두 표시|
 |---|---|---|
