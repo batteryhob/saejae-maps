@@ -11,6 +11,7 @@ TESTS = Path(__file__).resolve().parent
 CASES = {
     'floor': ('abc', {}),
     'joins': ('abc', {}),
+    'slope': ('b', {'ONLY': 'b_f20'}),
     'walls': ('abc', {}),
     'tops': ('abc', {}),
     'opened': ('a', {'ONLY': 'a_f3'}),
@@ -36,6 +37,14 @@ def run(folder, mode, letter):
     rows = [json.loads(line) for line in report.read_text().splitlines()] if report.exists() else []
     bad = [row['id'] for row in rows if not row['ok'] or row['lost']]
     ok = rows and not (result.returncode or 'ERROR:' in log.read_text() or bad)
+    if mode == 'slope':
+        expected = {'+', '-'} | {f'{x} {way}' for x in (-1.0, -0.5, 0.5, 1.0)
+                                 for way in ('ascent', 'descent')}
+        directions = {r['direction'] for r in rows if r['id'] == 'b_f20'}
+        ok = ok and len(rows) == len(expected) and directions == expected
+        for row in rows:
+            print(row['direction'], row['why'] or 'ok', 'air', row['air'],
+                  'peak_deg', round(row['max_underfoot'], 2), 'at', row['steep_at'])
     print(name, len(rows), 'PASS' if ok else 'FAIL', *bad, flush=True)
     return bool(ok)
 
@@ -46,7 +55,7 @@ def main():
     parser.add_argument('--field', choices=list('abc'))
     parser.add_argument('modes', nargs='*')
     args = parser.parse_args()
-    modes = args.modes or list(CASES)
+    modes = args.modes or [name for name in CASES if name != 'slope']
     if any(m not in CASES for m in modes):
         parser.error('Modes are ' + ', '.join(CASES))
     jobs = [(m, letter) for m in modes for letter in CASES[m][0]

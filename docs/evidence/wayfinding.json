@@ -1,0 +1,1626 @@
+{
+  "a": {
+    "eda5eba": {
+      "map": "a",
+      "entry": "start",
+      "plan_sha256": "cad14505cd1f3b08e1c87f34a4bf94d006cc8825aabd4e6ae1ba31942ae93fde",
+      "data_sha256": "c505348f29e42e87cacba2f1777ee3f70dc0e265ac69abc2bacffe461fd66a53",
+      "frames_sha256": "5b6a2ef3cb6d4b9fbaa1659cb53e01404f6dc90ee79e61bdfa74700d9947ea37",
+      "tick_count": 6182,
+      "metres": 360.323,
+      "shots": [
+        {
+          "name": "mouth",
+          "tick": 652,
+          "step": 5,
+          "metres": 55.105,
+          "pos": [
+            -52.138,
+            -8.122,
+            -13.089
+          ],
+          "floor": "a_f1",
+          "yaw": 96.78,
+          "pitch": -8.0,
+          "focus": ""
+        },
+        {
+          "name": "before",
+          "tick": 1023,
+          "step": 10,
+          "metres": 81.841,
+          "pos": [
+            -62.517,
+            -8.798,
+            -10.875
+          ],
+          "floor": "a_f5",
+          "yaw": -45.34,
+          "pitch": -5.89,
+          "focus": ""
+        },
+        {
+          "name": "approach",
+          "tick": 1173,
+          "step": 13,
+          "metres": 93.542,
+          "pos": [
+            -55.845,
+            -9.62,
+            -20.255
+          ],
+          "floor": "a_f5",
+          "yaw": -43.94,
+          "pitch": -5.89,
+          "focus": ""
+        },
+        {
+          "name": "choice",
+          "tick": 1293,
+          "step": 15,
+          "metres": 102.343,
+          "pos": [
+            -48.621,
+            -10.155,
+            -25.212
+          ],
+          "floor": "a_f5",
+          "yaw": -43.94,
+          "pitch": -5.89,
+          "focus": ""
+        },
+        {
+          "name": "branch",
+          "tick": 1449,
+          "step": 18,
+          "metres": 113.543,
+          "pos": [
+            -38.333,
+            -10.711,
+            -29.574
+          ],
+          "floor": "a_f5",
+          "yaw": -15.01,
+          "pitch": -5.89,
+          "focus": ""
+        },
+        {
+          "name": "reveal",
+          "tick": 1621,
+          "step": 23,
+          "metres": 123.893,
+          "pos": [
+            -39.84,
+            -10.909,
+            -38.989
+          ],
+          "floor": "a_f23",
+          "yaw": 5.63,
+          "pitch": 18.28,
+          "focus": ""
+        },
+        {
+          "name": "foot",
+          "tick": 1975,
+          "step": 30,
+          "metres": 141.46,
+          "pos": [
+            -32.292,
+            -10.999,
+            -52.963
+          ],
+          "floor": "a_w6",
+          "yaw": -28.9,
+          "pitch": -7.71,
+          "focus": ""
+        },
+        {
+          "name": "top",
+          "tick": 3869,
+          "step": 35,
+          "metres": 183.247,
+          "pos": [
+            -35.935,
+            24.177,
+            -57.356
+          ],
+          "floor": "a_w6",
+          "yaw": -110.16,
+          "pitch": -9.87,
+          "focus": ""
+        },
+        {
+          "name": "trail",
+          "tick": 4404,
+          "step": 43,
+          "metres": 228.14,
+          "pos": [
+            -1.445,
+            27.908,
+            -82.69
+          ],
+          "floor": "a_f14",
+          "yaw": -52.6,
+          "pitch": -3.33,
+          "focus": ""
+        },
+        {
+          "name": "reward",
+          "tick": 4670,
+          "step": 48,
+          "metres": 247.439,
+          "pos": [
+            12.829,
+            28.511,
+            -95.161
+          ],
+          "floor": "a_f14",
+          "yaw": -123.88,
+          "pitch": -5.44,
+          "focus": ""
+        },
+        {
+          "name": "back",
+          "tick": 4846,
+          "step": 53,
+          "metres": 255.639,
+          "pos": [
+            18.823,
+            29.001,
+            -89.625
+          ],
+          "floor": "a_p7",
+          "yaw": -12.93,
+          "pitch": -7.56,
+          "focus": "a_artisan"
+        },
+        {
+          "name": "returning",
+          "tick": 5151,
+          "step": 58,
+          "metres": 279.133,
+          "pos": [
+            24.934,
+            29.304,
+            -106.429
+          ],
+          "floor": "a_p5",
+          "yaw": -64.4,
+          "pitch": -2.58,
+          "focus": ""
+        },
+        {
+          "name": "merge",
+          "tick": 5705,
+          "step": 63,
+          "metres": 325.822,
+          "pos": [
+            33.584,
+            36.037,
+            -131.975
+          ],
+          "floor": "a_f12",
+          "yaw": 40.89,
+          "pitch": -7.56,
+          "focus": ""
+        },
+        {
+          "name": "ahead",
+          "tick": 5904,
+          "step": 68,
+          "metres": 335.923,
+          "pos": [
+            30.038,
+            36.692,
+            -141.397
+          ],
+          "floor": "a_p4",
+          "yaw": -95.56,
+          "pitch": -2.58,
+          "focus": ""
+        },
+        {
+          "name": "rejoin",
+          "tick": 6182,
+          "step": 71,
+          "metres": 360.323,
+          "pos": [
+            53.97,
+            39.263,
+            -138.397
+          ],
+          "floor": "a_f16",
+          "yaw": -98.83,
+          "pitch": -2.58,
+          "focus": ""
+        }
+      ],
+      "uses": [
+        {
+          "id": "a_artisan",
+          "tick": 4759,
+          "step": 49,
+          "state": "met"
+        }
+      ],
+      "marks": [
+        [
+          "hinted",
+          "a_hint7"
+        ],
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "met",
+          "a_artisan"
+        ]
+      ],
+      "end_floor": "a_f16",
+      "images": {
+        "approach": {
+          "file": "a-way-approach-old.png",
+          "sha256": "82f34a00a89758e9e153ddd919a562f80075ad76515cb4d8b4fae68be6578e9c"
+        },
+        "choice": {
+          "file": "a-way-choice-old.png",
+          "sha256": "2dedcbd92eb5141b2dae3893526d101106aad8bdd879e245f12b32b824d5f77a"
+        },
+        "branch": {
+          "file": "a-way-branch-old.png",
+          "sha256": "e24b5f47ed1c8e0f7f7a062627c53ac7b5ebb6d37144643e03c7ad26d1a80f5a"
+        },
+        "reveal": {
+          "file": "a-way-reveal-old.png",
+          "sha256": "84cceecb7d6bb2a4edd9cb57977d6a4cb566354686a8e3b2404f07440fead538"
+        }
+      }
+    },
+    "current": {
+      "map": "a",
+      "entry": "start",
+      "plan_sha256": "cad14505cd1f3b08e1c87f34a4bf94d006cc8825aabd4e6ae1ba31942ae93fde",
+      "data_sha256": "39f9045340b3be7373ddc461944f7fcec4125328ca7c4bae7a1ade10a7c66084",
+      "frames_sha256": "ca4cb99c70d423545ae6263ce5c90160c5ce656c71bc9178cb11be8c6c75a381",
+      "tick_count": 6182,
+      "metres": 360.327,
+      "shots": [
+        {
+          "name": "mouth",
+          "tick": 652,
+          "step": 5,
+          "metres": 55.105,
+          "pos": [
+            -52.138,
+            -8.122,
+            -13.089
+          ],
+          "floor": "a_f1",
+          "yaw": 96.78,
+          "pitch": -8.0,
+          "focus": ""
+        },
+        {
+          "name": "before",
+          "tick": 1023,
+          "step": 10,
+          "metres": 81.841,
+          "pos": [
+            -62.517,
+            -8.798,
+            -10.875
+          ],
+          "floor": "a_f5",
+          "yaw": -45.34,
+          "pitch": -5.89,
+          "focus": ""
+        },
+        {
+          "name": "approach",
+          "tick": 1173,
+          "step": 13,
+          "metres": 93.542,
+          "pos": [
+            -55.845,
+            -9.62,
+            -20.255
+          ],
+          "floor": "a_f5",
+          "yaw": -43.94,
+          "pitch": -5.89,
+          "focus": ""
+        },
+        {
+          "name": "choice",
+          "tick": 1293,
+          "step": 15,
+          "metres": 102.343,
+          "pos": [
+            -48.621,
+            -10.154,
+            -25.212
+          ],
+          "floor": "a_f5",
+          "yaw": -43.94,
+          "pitch": -5.89,
+          "focus": ""
+        },
+        {
+          "name": "branch",
+          "tick": 1449,
+          "step": 18,
+          "metres": 113.543,
+          "pos": [
+            -38.333,
+            -10.715,
+            -29.573
+          ],
+          "floor": "a_f5",
+          "yaw": -15.01,
+          "pitch": -5.89,
+          "focus": ""
+        },
+        {
+          "name": "reveal",
+          "tick": 1621,
+          "step": 23,
+          "metres": 123.893,
+          "pos": [
+            -39.839,
+            -10.876,
+            -38.987
+          ],
+          "floor": "a_f23",
+          "yaw": 5.63,
+          "pitch": 18.28,
+          "focus": ""
+        },
+        {
+          "name": "foot",
+          "tick": 1975,
+          "step": 30,
+          "metres": 141.46,
+          "pos": [
+            -32.293,
+            -10.999,
+            -52.962
+          ],
+          "floor": "a_w6",
+          "yaw": -28.9,
+          "pitch": -7.71,
+          "focus": ""
+        },
+        {
+          "name": "top",
+          "tick": 3869,
+          "step": 35,
+          "metres": 183.252,
+          "pos": [
+            -35.937,
+            24.177,
+            -57.356
+          ],
+          "floor": "a_w6",
+          "yaw": -110.16,
+          "pitch": -9.87,
+          "focus": ""
+        },
+        {
+          "name": "trail",
+          "tick": 4404,
+          "step": 43,
+          "metres": 228.145,
+          "pos": [
+            -1.448,
+            27.908,
+            -82.686
+          ],
+          "floor": "a_f14",
+          "yaw": -52.6,
+          "pitch": -3.33,
+          "focus": ""
+        },
+        {
+          "name": "reward",
+          "tick": 4670,
+          "step": 48,
+          "metres": 247.444,
+          "pos": [
+            12.825,
+            28.511,
+            -95.158
+          ],
+          "floor": "a_f14",
+          "yaw": -123.88,
+          "pitch": -5.44,
+          "focus": ""
+        },
+        {
+          "name": "back",
+          "tick": 4846,
+          "step": 53,
+          "metres": 255.643,
+          "pos": [
+            18.822,
+            29.001,
+            -89.626
+          ],
+          "floor": "a_p7",
+          "yaw": -12.93,
+          "pitch": -7.56,
+          "focus": "a_artisan"
+        },
+        {
+          "name": "returning",
+          "tick": 5151,
+          "step": 58,
+          "metres": 279.137,
+          "pos": [
+            24.934,
+            29.304,
+            -106.429
+          ],
+          "floor": "a_p5",
+          "yaw": -64.4,
+          "pitch": -2.58,
+          "focus": ""
+        },
+        {
+          "name": "merge",
+          "tick": 5705,
+          "step": 63,
+          "metres": 325.827,
+          "pos": [
+            33.584,
+            36.037,
+            -131.974
+          ],
+          "floor": "a_f12",
+          "yaw": 40.89,
+          "pitch": -7.56,
+          "focus": ""
+        },
+        {
+          "name": "ahead",
+          "tick": 5904,
+          "step": 68,
+          "metres": 335.927,
+          "pos": [
+            30.038,
+            36.692,
+            -141.397
+          ],
+          "floor": "a_p4",
+          "yaw": -95.56,
+          "pitch": -2.58,
+          "focus": ""
+        },
+        {
+          "name": "rejoin",
+          "tick": 6182,
+          "step": 71,
+          "metres": 360.327,
+          "pos": [
+            53.97,
+            39.263,
+            -138.397
+          ],
+          "floor": "a_f16",
+          "yaw": -98.83,
+          "pitch": -2.58,
+          "focus": ""
+        }
+      ],
+      "uses": [
+        {
+          "id": "a_artisan",
+          "tick": 4759,
+          "step": 49,
+          "state": "met"
+        }
+      ],
+      "marks": [
+        [
+          "hinted",
+          "a_hint7"
+        ],
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "met",
+          "a_artisan"
+        ]
+      ],
+      "end_floor": "a_f16",
+      "images": {
+        "approach": {
+          "file": "a-way-approach.png",
+          "sha256": "a88a4aaabf52fb80d685050ac7bf1b7baabf40baedcd90f485c7689f02f9e5a6"
+        },
+        "choice": {
+          "file": "a-way-choice.png",
+          "sha256": "e8ac11c0616effae7f43c673fa3cd01787370cdcc690cd98e2ca630abdd37a06"
+        },
+        "branch": {
+          "file": "a-way-branch.png",
+          "sha256": "cf5cbc8a07f24820aec3db2bf9451507bce7434df3712e9cb0c1240d124b112c"
+        },
+        "reveal": {
+          "file": "a-way-reveal.png",
+          "sha256": "99e65fa6982e702b9e273a418ae744049c0b9edde5f692f816eb475507a00bc5"
+        },
+        "top": {
+          "file": "a-way-top.png",
+          "sha256": "64a59b00cf688a7feedeba19c489ffd4a3593a817eeb51a76ec10bcde4f7d5a6"
+        },
+        "reward": {
+          "file": "a-way-reward.png",
+          "sha256": "ac393e4e3b975729f02918ba1ee245b9db1cea6e5ee7c5018588a53d06fba7ae"
+        },
+        "rejoin": {
+          "file": "a-way-rejoin.png",
+          "sha256": "ec6e4393e51be8eed3a1d1fde03af5a29117764e4fe79c1e19b5bd24763dee37"
+        }
+      }
+    }
+  },
+  "b": {
+    "eda5eba": {
+      "map": "b",
+      "entry": "AB",
+      "plan_sha256": "257c84dad0bbb490b0c83c340af805bb6786f406a1090d69cbc8a31f6a052d2c",
+      "data_sha256": "2ee7967438da4aa3b4290b7035e6e9c481c31de933cf5b487a7e8d285f92977d",
+      "frames_sha256": "f2f51442c75e5d79db2f225a421f7e0fa6b18731d698d514a8aa7a35bb40d55b",
+      "tick_count": 6015,
+      "metres": 505.354,
+      "shots": [
+        {
+          "name": "dry",
+          "tick": 1792,
+          "step": 11,
+          "metres": 158.593,
+          "pos": [
+            -4.068,
+            -12.224,
+            -91.925
+          ],
+          "floor": "b_f1",
+          "yaw": -87.12,
+          "pitch": 0.18,
+          "focus": ""
+        },
+        {
+          "name": "rise",
+          "tick": 3093,
+          "step": 16,
+          "metres": 280.596,
+          "pos": [
+            105.859,
+            3.287,
+            -92.408
+          ],
+          "floor": "b_f3",
+          "yaw": 1.16,
+          "pitch": 5.16,
+          "focus": ""
+        },
+        {
+          "name": "before",
+          "tick": 4020,
+          "step": 21,
+          "metres": 368.0,
+          "pos": [
+            79.944,
+            33.238,
+            -157.472
+          ],
+          "floor": "b_f3",
+          "yaw": 13.81,
+          "pitch": 8.66,
+          "focus": ""
+        },
+        {
+          "name": "approach",
+          "tick": 4339,
+          "step": 26,
+          "metres": 393.397,
+          "pos": [
+            75.343,
+            42.935,
+            -178.987
+          ],
+          "floor": "b_f3",
+          "yaw": -32.0,
+          "pitch": 5.16,
+          "focus": ""
+        },
+        {
+          "name": "choice",
+          "tick": 4475,
+          "step": 31,
+          "metres": 401.797,
+          "pos": [
+            78.933,
+            46.159,
+            -185.858
+          ],
+          "floor": "b_f3",
+          "yaw": -30.59,
+          "pitch": -4.71,
+          "focus": ""
+        },
+        {
+          "name": "branch",
+          "tick": 4644,
+          "step": 37,
+          "metres": 410.984,
+          "pos": [
+            85.107,
+            46.306,
+            -192.051
+          ],
+          "floor": "b_f10",
+          "yaw": -110.38,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "reveal",
+          "tick": 4803,
+          "step": 40,
+          "metres": 421.982,
+          "pos": [
+            95.919,
+            46.36,
+            -193.024
+          ],
+          "floor": "b_f10",
+          "yaw": -153.36,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "reward",
+          "tick": 4926,
+          "step": 43,
+          "metres": 430.182,
+          "pos": [
+            100.678,
+            46.426,
+            -186.514
+          ],
+          "floor": "b_f10",
+          "yaw": -174.0,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "back",
+          "tick": 5135,
+          "step": 48,
+          "metres": 438.982,
+          "pos": [
+            102.764,
+            46.491,
+            -177.966
+          ],
+          "floor": "b_p15",
+          "yaw": 24.05,
+          "pitch": 8.71,
+          "focus": ""
+        },
+        {
+          "name": "exit",
+          "tick": 5390,
+          "step": 53,
+          "metres": 456.877,
+          "pos": [
+            95.325,
+            46.354,
+            -193.247
+          ],
+          "floor": "b_f10",
+          "yaw": 78.35,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "rejoin",
+          "tick": 5569,
+          "step": 58,
+          "metres": 467.277,
+          "pos": [
+            85.079,
+            46.307,
+            -192.012
+          ],
+          "floor": "b_f10",
+          "yaw": 7.06,
+          "pitch": -3.24,
+          "focus": ""
+        },
+        {
+          "name": "ahead",
+          "tick": 6015,
+          "step": 63,
+          "metres": 505.354,
+          "pos": [
+            84.727,
+            55.266,
+            -218.666
+          ],
+          "floor": "b_f3",
+          "yaw": -24.66,
+          "pitch": 0.26,
+          "focus": ""
+        }
+      ],
+      "uses": [
+        {
+          "id": "b_loot4",
+          "tick": 5021,
+          "step": 44,
+          "state": "taken"
+        }
+      ],
+      "marks": [
+        [
+          "taken",
+          "b_loot4"
+        ]
+      ],
+      "end_floor": "b_f3",
+      "images": {
+        "approach": {
+          "file": "b-way-approach-old.png",
+          "sha256": "43144e0832d544f0a1d2b3a100f7c3a0a894095d4bd854c323aaf20b270e78aa"
+        },
+        "choice": {
+          "file": "b-way-choice-old.png",
+          "sha256": "ff6dfdca3d5ba97386bfbee538d7f3ecf3554c0fe9eb6fb444d9b4f80f10d76b"
+        },
+        "branch": {
+          "file": "b-way-branch-old.png",
+          "sha256": "0b53a697c1ad199fc76a5767ce23ee6d77d3d564061e0f0419c3ccc0415726fe"
+        },
+        "reveal": {
+          "file": "b-way-reveal-old.png",
+          "sha256": "f544dd160fdf7ba07610397a1004acac8aa37351aa48356f02947be6afda37c2"
+        }
+      }
+    },
+    "current": {
+      "map": "b",
+      "entry": "AB",
+      "plan_sha256": "257c84dad0bbb490b0c83c340af805bb6786f406a1090d69cbc8a31f6a052d2c",
+      "data_sha256": "263636cc0c4cd4b80bd61fcff6e978811d3a87cf35a91ae8797a5606494913b1",
+      "frames_sha256": "b85805a88367edd7a354e8a28197fd706eb9a2b5744aaa8d63d09b982cc34cb4",
+      "tick_count": 6015,
+      "metres": 505.353,
+      "shots": [
+        {
+          "name": "dry",
+          "tick": 1792,
+          "step": 11,
+          "metres": 158.593,
+          "pos": [
+            -4.068,
+            -12.224,
+            -91.925
+          ],
+          "floor": "b_f1",
+          "yaw": -87.12,
+          "pitch": 0.18,
+          "focus": ""
+        },
+        {
+          "name": "rise",
+          "tick": 3093,
+          "step": 16,
+          "metres": 280.596,
+          "pos": [
+            105.859,
+            3.287,
+            -92.408
+          ],
+          "floor": "b_f3",
+          "yaw": 1.16,
+          "pitch": 5.16,
+          "focus": ""
+        },
+        {
+          "name": "before",
+          "tick": 4020,
+          "step": 21,
+          "metres": 368.0,
+          "pos": [
+            79.944,
+            33.238,
+            -157.472
+          ],
+          "floor": "b_f3",
+          "yaw": 13.81,
+          "pitch": 8.66,
+          "focus": ""
+        },
+        {
+          "name": "approach",
+          "tick": 4339,
+          "step": 26,
+          "metres": 393.397,
+          "pos": [
+            75.342,
+            42.935,
+            -178.987
+          ],
+          "floor": "b_f3",
+          "yaw": -32.0,
+          "pitch": 5.16,
+          "focus": ""
+        },
+        {
+          "name": "choice",
+          "tick": 4475,
+          "step": 31,
+          "metres": 401.797,
+          "pos": [
+            78.933,
+            46.158,
+            -185.859
+          ],
+          "floor": "b_f3",
+          "yaw": -30.59,
+          "pitch": -4.71,
+          "focus": ""
+        },
+        {
+          "name": "branch",
+          "tick": 4644,
+          "step": 37,
+          "metres": 410.984,
+          "pos": [
+            85.107,
+            46.301,
+            -192.051
+          ],
+          "floor": "b_f10",
+          "yaw": -110.38,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "reveal",
+          "tick": 4803,
+          "step": 40,
+          "metres": 421.982,
+          "pos": [
+            95.919,
+            46.35,
+            -193.024
+          ],
+          "floor": "b_f10",
+          "yaw": -153.36,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "reward",
+          "tick": 4926,
+          "step": 43,
+          "metres": 430.182,
+          "pos": [
+            100.678,
+            46.417,
+            -186.514
+          ],
+          "floor": "b_f10",
+          "yaw": -174.0,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "back",
+          "tick": 5135,
+          "step": 48,
+          "metres": 438.982,
+          "pos": [
+            102.764,
+            46.459,
+            -177.966
+          ],
+          "floor": "b_p15",
+          "yaw": 24.05,
+          "pitch": 8.71,
+          "focus": ""
+        },
+        {
+          "name": "exit",
+          "tick": 5390,
+          "step": 53,
+          "metres": 456.877,
+          "pos": [
+            95.325,
+            46.347,
+            -193.247
+          ],
+          "floor": "b_f10",
+          "yaw": 78.35,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "rejoin",
+          "tick": 5569,
+          "step": 58,
+          "metres": 467.277,
+          "pos": [
+            85.079,
+            46.303,
+            -192.012
+          ],
+          "floor": "b_f10",
+          "yaw": 7.06,
+          "pitch": -3.24,
+          "focus": ""
+        },
+        {
+          "name": "ahead",
+          "tick": 6015,
+          "step": 63,
+          "metres": 505.353,
+          "pos": [
+            84.726,
+            55.266,
+            -218.666
+          ],
+          "floor": "b_f3",
+          "yaw": -24.66,
+          "pitch": 0.26,
+          "focus": ""
+        }
+      ],
+      "uses": [
+        {
+          "id": "b_loot4",
+          "tick": 5021,
+          "step": 44,
+          "state": "taken"
+        }
+      ],
+      "marks": [
+        [
+          "taken",
+          "b_loot4"
+        ]
+      ],
+      "end_floor": "b_f3",
+      "images": {
+        "approach": {
+          "file": "b-way-approach.png",
+          "sha256": "092711e89beef6c8637d035df65ff010bc16b5ef71774de6698a65ad692c0ed2"
+        },
+        "choice": {
+          "file": "b-way-choice.png",
+          "sha256": "3eee567099aafeebbd4d87f773925147d832b342ed085496ad9991ea3cc8c9cb"
+        },
+        "branch": {
+          "file": "b-way-branch.png",
+          "sha256": "8d4bc835d4dfede0f5ff4268cfc165f0847de7d906880282f3bdee49faa6f33d"
+        },
+        "reveal": {
+          "file": "b-way-reveal.png",
+          "sha256": "2cd98a57846782fbf65f27f5acd822895ee83291438525ea1b8cb0879cd6ee4c"
+        },
+        "reward": {
+          "file": "b-way-reward.png",
+          "sha256": "acc04964e2de89cab80de1189ce6b8ad4b0d73990de4587ec371ac2f5ff99984"
+        },
+        "back": {
+          "file": "b-way-back.png",
+          "sha256": "f5ef626a9f7f9c6f12dc376e59e334f219e7c88a465fe39280cdafaed298e67d"
+        },
+        "rejoin": {
+          "file": "b-way-rejoin.png",
+          "sha256": "261b891e19ed29ffb38471139aa9fe9694db6f8b8fd813c10ae73d6acd82d49d"
+        },
+        "ahead": {
+          "file": "b-way-ahead.png",
+          "sha256": "32db39d7fbd1cb6658ada9a602358d4d6d4571c0412a623699660d1935b06e3e"
+        }
+      }
+    }
+  },
+  "c": {
+    "eda5eba": {
+      "map": "c",
+      "entry": "BC",
+      "plan_sha256": "b33d2b6d5bee6473038d69a8516dd7d6f8f38eab190c0f4b1415e5b3b19b4e08",
+      "data_sha256": "c18eed00c5a5ace8c421197d58d8986635c8cddd4d73c4064cc6dce6122aa608",
+      "frames_sha256": "bfd5abc449d28912c812694a5a9f8696f30c49b4e26241a345cf029d5b57739b",
+      "tick_count": 11097,
+      "metres": 761.866,
+      "shots": [
+        {
+          "name": "mountain",
+          "tick": 1300,
+          "step": 8,
+          "metres": 115.205,
+          "pos": [
+            43.902,
+            16.572,
+            -79.887
+          ],
+          "floor": "c_f1",
+          "yaw": 0.0,
+          "pitch": 12.53,
+          "focus": ""
+        },
+        {
+          "name": "before",
+          "tick": 1946,
+          "step": 13,
+          "metres": 173.303,
+          "pos": [
+            18.246,
+            15.896,
+            -130.264
+          ],
+          "floor": "c_f1",
+          "yaw": -20.63,
+          "pitch": -6.19,
+          "focus": ""
+        },
+        {
+          "name": "choice",
+          "tick": 2200,
+          "step": 18,
+          "metres": 193.603,
+          "pos": [
+            26.342,
+            18.248,
+            -148.015
+          ],
+          "floor": "c_f1",
+          "yaw": -17.37,
+          "pitch": 0.35,
+          "focus": ""
+        },
+        {
+          "name": "up",
+          "tick": 2244,
+          "step": 20,
+          "metres": 193.603,
+          "pos": [
+            26.342,
+            18.248,
+            -148.015
+          ],
+          "floor": "c_f1",
+          "yaw": -17.37,
+          "pitch": 19.07,
+          "focus": ""
+        },
+        {
+          "name": "branch",
+          "tick": 2434,
+          "step": 29,
+          "metres": 202.703,
+          "pos": [
+            31.594,
+            19.418,
+            -155.349
+          ],
+          "floor": "c_f1",
+          "yaw": 2.97,
+          "pitch": -3.42,
+          "focus": ""
+        },
+        {
+          "name": "reveal",
+          "tick": 2633,
+          "step": 32,
+          "metres": 219.104,
+          "pos": [
+            30.06,
+            21.245,
+            -171.472
+          ],
+          "floor": "c_f24",
+          "yaw": 8.37,
+          "pitch": -3.42,
+          "focus": ""
+        },
+        {
+          "name": "exit",
+          "tick": 2817,
+          "step": 37,
+          "metres": 230.304,
+          "pos": [
+            28.213,
+            23.196,
+            -182.332
+          ],
+          "floor": "c_f2",
+          "yaw": 68.33,
+          "pitch": 3.13,
+          "focus": ""
+        },
+        {
+          "name": "rise",
+          "tick": 3439,
+          "step": 40,
+          "metres": 288.205,
+          "pos": [
+            -24.348,
+            32.827,
+            -194.72
+          ],
+          "floor": "c_f2",
+          "yaw": 42.19,
+          "pitch": 3.13,
+          "focus": ""
+        },
+        {
+          "name": "wall",
+          "tick": 4212,
+          "step": 46,
+          "metres": 358.49,
+          "pos": [
+            -47.027,
+            46.902,
+            -253.865
+          ],
+          "floor": "c_p3",
+          "yaw": 73.91,
+          "pitch": 23.65,
+          "focus": ""
+        },
+        {
+          "name": "foot",
+          "tick": 4756,
+          "step": 52,
+          "metres": 395.89,
+          "pos": [
+            -83.245,
+            50.743,
+            -261.691
+          ],
+          "floor": "c_w2",
+          "yaw": 84.02,
+          "pitch": -7.82,
+          "focus": ""
+        },
+        {
+          "name": "top",
+          "tick": 7818,
+          "step": 57,
+          "metres": 465.66,
+          "pos": [
+            -84.891,
+            110.325,
+            -270.709
+          ],
+          "floor": "c_w2",
+          "yaw": -5.34,
+          "pitch": -4.98,
+          "focus": ""
+        },
+        {
+          "name": "reward",
+          "tick": 8131,
+          "step": 62,
+          "metres": 491.779,
+          "pos": [
+            -88.582,
+            111.544,
+            -291.721
+          ],
+          "floor": "c_f16",
+          "yaw": -10.74,
+          "pitch": -8.47,
+          "focus": ""
+        },
+        {
+          "name": "after",
+          "tick": 8272,
+          "step": 67,
+          "metres": 499.279,
+          "pos": [
+            -87.176,
+            111.958,
+            -299.075
+          ],
+          "floor": "c_f16",
+          "yaw": -42.46,
+          "pitch": -6.36,
+          "focus": ""
+        },
+        {
+          "name": "returning",
+          "tick": 10236,
+          "step": 75,
+          "metres": 685.082,
+          "pos": [
+            -30.566,
+            118.897,
+            -452.939
+          ],
+          "floor": "c_f16",
+          "yaw": -62.28,
+          "pitch": 0.19,
+          "focus": ""
+        },
+        {
+          "name": "merge",
+          "tick": 10645,
+          "step": 78,
+          "metres": 722.283,
+          "pos": [
+            4.926,
+            119.898,
+            -458.01
+          ],
+          "floor": "c_f16",
+          "yaw": -52.16,
+          "pitch": 0.19,
+          "focus": ""
+        },
+        {
+          "name": "rejoin",
+          "tick": 11097,
+          "step": 83,
+          "metres": 761.866,
+          "pos": [
+            33.422,
+            122.608,
+            -479.941
+          ],
+          "floor": "c_f13",
+          "yaw": -31.53,
+          "pitch": -3.31,
+          "focus": ""
+        }
+      ],
+      "uses": [
+        {
+          "id": "c_loot2",
+          "tick": 8213,
+          "step": 63,
+          "state": "taken"
+        }
+      ],
+      "marks": [
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "taken",
+          "c_loot2"
+        ]
+      ],
+      "end_floor": "c_f13",
+      "images": {
+        "choice": {
+          "file": "c-way-choice-old.png",
+          "sha256": "f4fb64ec06f246b1c848e60f9e5faf2fe8df04d5600501b8c52530c9b54b598b"
+        },
+        "up": {
+          "file": "c-way-up-old.png",
+          "sha256": "911f81ec2969feb51d221335de22064e9d9ec6b43af7e89ae0387d04f51de6e8"
+        },
+        "branch": {
+          "file": "c-way-branch-old.png",
+          "sha256": "5e966b02935bbae995862f0c51c38f625ecf629a7c6651030c9ec71f891672cd"
+        },
+        "reveal": {
+          "file": "c-way-reveal-old.png",
+          "sha256": "43a76b6177176a31fabc9d2fabbee778b6aa7e2c9468e65868952aeba3af895d"
+        }
+      }
+    },
+    "current": {
+      "map": "c",
+      "entry": "BC",
+      "plan_sha256": "b33d2b6d5bee6473038d69a8516dd7d6f8f38eab190c0f4b1415e5b3b19b4e08",
+      "data_sha256": "d74a105f2635e6bbbde1543c7279570d80d4fcc2a895ae49961e3e8800ad7285",
+      "frames_sha256": "be33e80f0a0b22462fb11f0d0dd85b65619a8aa1356f2771ca281dd3056598bc",
+      "tick_count": 11097,
+      "metres": 761.866,
+      "shots": [
+        {
+          "name": "mountain",
+          "tick": 1300,
+          "step": 8,
+          "metres": 115.205,
+          "pos": [
+            43.902,
+            16.572,
+            -79.887
+          ],
+          "floor": "c_f1",
+          "yaw": 0.0,
+          "pitch": 12.53,
+          "focus": ""
+        },
+        {
+          "name": "before",
+          "tick": 1946,
+          "step": 13,
+          "metres": 173.303,
+          "pos": [
+            18.246,
+            15.896,
+            -130.264
+          ],
+          "floor": "c_f1",
+          "yaw": -20.63,
+          "pitch": -6.19,
+          "focus": ""
+        },
+        {
+          "name": "choice",
+          "tick": 2200,
+          "step": 18,
+          "metres": 193.603,
+          "pos": [
+            26.341,
+            18.248,
+            -148.015
+          ],
+          "floor": "c_f1",
+          "yaw": -17.37,
+          "pitch": 0.35,
+          "focus": ""
+        },
+        {
+          "name": "up",
+          "tick": 2244,
+          "step": 20,
+          "metres": 193.603,
+          "pos": [
+            26.341,
+            18.248,
+            -148.015
+          ],
+          "floor": "c_f1",
+          "yaw": -17.37,
+          "pitch": 19.07,
+          "focus": ""
+        },
+        {
+          "name": "branch",
+          "tick": 2434,
+          "step": 29,
+          "metres": 202.703,
+          "pos": [
+            31.595,
+            19.402,
+            -155.351
+          ],
+          "floor": "c_f1",
+          "yaw": 2.97,
+          "pitch": -3.42,
+          "focus": ""
+        },
+        {
+          "name": "reveal",
+          "tick": 2625,
+          "step": 32,
+          "metres": 218.303,
+          "pos": [
+            30.203,
+            21.114,
+            -170.697
+          ],
+          "floor": "c_f24",
+          "yaw": 8.37,
+          "pitch": -3.42,
+          "focus": ""
+        },
+        {
+          "name": "exit",
+          "tick": 2817,
+          "step": 37,
+          "metres": 230.303,
+          "pos": [
+            28.213,
+            23.196,
+            -182.334
+          ],
+          "floor": "c_f2",
+          "yaw": 68.33,
+          "pitch": 3.13,
+          "focus": ""
+        },
+        {
+          "name": "rise",
+          "tick": 3439,
+          "step": 40,
+          "metres": 288.205,
+          "pos": [
+            -24.349,
+            32.827,
+            -194.72
+          ],
+          "floor": "c_f2",
+          "yaw": 42.19,
+          "pitch": 3.13,
+          "focus": ""
+        },
+        {
+          "name": "wall",
+          "tick": 4212,
+          "step": 46,
+          "metres": 358.49,
+          "pos": [
+            -47.027,
+            46.902,
+            -253.865
+          ],
+          "floor": "c_p3",
+          "yaw": 73.91,
+          "pitch": 23.65,
+          "focus": ""
+        },
+        {
+          "name": "foot",
+          "tick": 4756,
+          "step": 52,
+          "metres": 395.89,
+          "pos": [
+            -83.245,
+            50.743,
+            -261.691
+          ],
+          "floor": "c_w2",
+          "yaw": 84.02,
+          "pitch": -7.82,
+          "focus": ""
+        },
+        {
+          "name": "top",
+          "tick": 7818,
+          "step": 57,
+          "metres": 465.66,
+          "pos": [
+            -84.891,
+            110.325,
+            -270.71
+          ],
+          "floor": "c_w2",
+          "yaw": -5.34,
+          "pitch": -4.98,
+          "focus": ""
+        },
+        {
+          "name": "reward",
+          "tick": 8131,
+          "step": 62,
+          "metres": 491.779,
+          "pos": [
+            -88.582,
+            111.544,
+            -291.721
+          ],
+          "floor": "c_f16",
+          "yaw": -10.74,
+          "pitch": -8.47,
+          "focus": ""
+        },
+        {
+          "name": "after",
+          "tick": 8272,
+          "step": 67,
+          "metres": 499.278,
+          "pos": [
+            -87.176,
+            111.958,
+            -299.075
+          ],
+          "floor": "c_f16",
+          "yaw": -42.46,
+          "pitch": -6.36,
+          "focus": ""
+        },
+        {
+          "name": "returning",
+          "tick": 10236,
+          "step": 75,
+          "metres": 685.081,
+          "pos": [
+            -30.566,
+            118.897,
+            -452.939
+          ],
+          "floor": "c_f16",
+          "yaw": -62.28,
+          "pitch": 0.19,
+          "focus": ""
+        },
+        {
+          "name": "merge",
+          "tick": 10645,
+          "step": 78,
+          "metres": 722.283,
+          "pos": [
+            4.926,
+            119.897,
+            -458.01
+          ],
+          "floor": "c_f16",
+          "yaw": -52.16,
+          "pitch": 0.19,
+          "focus": ""
+        },
+        {
+          "name": "rejoin",
+          "tick": 11097,
+          "step": 83,
+          "metres": 761.866,
+          "pos": [
+            33.422,
+            122.608,
+            -479.941
+          ],
+          "floor": "c_f13",
+          "yaw": -31.53,
+          "pitch": -3.31,
+          "focus": ""
+        }
+      ],
+      "uses": [
+        {
+          "id": "c_loot2",
+          "tick": 8213,
+          "step": 63,
+          "state": "taken"
+        }
+      ],
+      "marks": [
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "taken",
+          "c_loot2"
+        ]
+      ],
+      "end_floor": "c_f13",
+      "images": {
+        "choice": {
+          "file": "c-way-choice.png",
+          "sha256": "0f91a056c958bf158cd05bd1b4ccc21d7881a553e61134422617028c2d888993"
+        },
+        "up": {
+          "file": "c-way-up.png",
+          "sha256": "f3e11d65069e68051125a4a218e3ace39c4c6e84b4a970caa77856969edd9b19"
+        },
+        "branch": {
+          "file": "c-way-branch.png",
+          "sha256": "3730da8ddb1ef808872bb226332efd16ef7bd34e8027d92ea2beb2b53497e98a"
+        },
+        "reveal": {
+          "file": "c-way-reveal.png",
+          "sha256": "714c77d7b496f75c2b7ca4b38fbdb68e60a9b1115696db64da93cdf3a93e0a8c"
+        },
+        "wall": {
+          "file": "c-way-wall.png",
+          "sha256": "93c3417d09cd6460097a8fda2bb14cba90e35856d63025bff4f5cad1b031baa3"
+        },
+        "reward": {
+          "file": "c-way-reward.png",
+          "sha256": "dac9413f62d6a2419638021546dccdc86411a939d7dfc545a9ffb59245c37f55"
+        },
+        "rejoin": {
+          "file": "c-way-rejoin.png",
+          "sha256": "0594170ac157fb79cef254def32822675c08cfecb2a62839136649209df86a02"
+        }
+      }
+    }
+  }
+}

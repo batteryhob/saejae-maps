@@ -67,6 +67,8 @@ func walk(id, points, direction):
 	var air = 0
 	var reach = 0
 	var path = 0.0
+	var max_underfoot := 0.0
+	var steep_at := Vector3.ZERO
 	var n = 0
 	for target in points:
 		var attempts = 0
@@ -86,9 +88,13 @@ func walk(id, points, direction):
 			if span.length() > 1.0:
 				failure = "reset"
 				break
+			var pose = a.snapshot()
 			if not a.is_on_floor():
 				air += 1
-			if a.snapshot().state in ["climb", "mantle"]:
+			elif pose.slope > max_underfoot:
+				max_underfoot = pose.slope
+				steep_at = a.global_position
+			if pose.state in ["climb", "mantle"]:
 				failure = "wall"
 				break
 		if failure != "":
@@ -104,6 +110,8 @@ func walk(id, points, direction):
 			"samples": points.size(),
 			"m": snapped(path, 0.01),
 			"air": air,
+			"max_underfoot": max_underfoot,
+			"steep_at": str(steep_at),
 			"ticks": n,
 			"at": str(a.global_position),
 			"goal": str(points[min(reach, points.size() - 1)])
@@ -166,15 +174,23 @@ func test_floor(row):
 			journey.mark("opened", row.id)
 		for k in 17:
 			pts.append(row.from.lerp(row.to, k / 16.0))
-	if row.id == "c_f6":
-		for offset in [-1.4, -0.75, 0.75, 1.4]:
+	# 오르막 진행 방향에서 본 횡방향 거리다. 음수는 왼쪽, 양수는 오른쪽이다.
+	var slope_case: bool = row.id == "b_f20" and OS.get_environment("MODE") == "slope"
+	if row.id == "c_f6" or slope_case:
+		var offsets := [-1.0, -0.5, 0.5, 1.0] if slope_case else [-1.4, -0.75, 0.75, 1.4]
+		for offset in offsets:
 			var xx = []
 			for i in pts.size():
 				var dir = pts[min(i + 1, pts.size() - 1)] - pts[max(i - 1, 0)]
 				var pp = pts[i] + Vector3(-dir.z, 0, dir.x).normalized() * offset
 				pp.y = w.ground.height(pp.x, pp.z)
 				xx.append(pp)
-			await walk(row.id, xx, str(offset))
+			if slope_case:
+				await walk(row.id, xx, str(offset) + " ascent")
+				xx.reverse()
+				await walk(row.id, xx, str(offset) + " descent")
+			else:
+				await walk(row.id, xx, str(offset))
 	await walk(row.id, pts, "+")
 	pts.reverse()
 	await walk(row.id, pts, "-")

@@ -2,27 +2,27 @@
   "high-left": [
     {
       "map": "a",
-      "samples": 589,
+      "samples": 590,
       "targets": {
         "a_artisan": {
           "clear": 0,
           "nearest_m": 41.83,
-          "tested": 127
+          "tested": 126
         },
         "a_fox1": {
           "clear": 0,
-          "nearest_m": 17.77,
+          "nearest_m": 17.71,
           "tested": 141
         },
         "a_plinth": {
-          "clear": 45,
+          "clear": 46,
           "nearest_m": 7.76,
-          "tested": 113
+          "tested": 114
         },
         "a_prayer": {
-          "clear": 34,
+          "clear": 33,
           "nearest_m": 6.66,
-          "tested": 110
+          "tested": 111
         },
         "a_stone1": {
           "clear": 0,
@@ -64,7 +64,7 @@
     },
     {
       "map": "c",
-      "samples": 834,
+      "samples": 833,
       "targets": {
         "c_fox1": {
           "clear": 0,
@@ -78,12 +78,12 @@
         },
         "c_plinth": {
           "clear": 58,
-          "nearest_m": 10.62,
-          "tested": 138
+          "nearest_m": 10.63,
+          "tested": 137
         },
         "c_prayer": {
-          "clear": 47,
-          "nearest_m": 8.91,
+          "clear": 48,
+          "nearest_m": 8.92,
           "tested": 132
         },
         "c_stone1": {

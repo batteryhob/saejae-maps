@@ -2,7 +2,16 @@
 
 Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개의 독립된 그레이박스**다. 초가집에서 출발해 산군전 입구 신호까지 진행한다. 아트 제작 전 지형과 동선을 검토하는 버전이다. 모닥불과 표적은 전투터 검사용이며 본편의 적 AI, 전투와 보스전은 별도다.
 
-[여우와 기도굴 검수](docs/discovery.md) · [전체 길 검수](docs/polish.md) · [테스트 재현](tests/README.md) · [본편 연동](docs/contracts.md) · [아트와 충돌 교체](docs/replacement.md)
+[갈림길 변경 전후](docs/wayfinding.md) · [여우와 기도굴 검수](docs/discovery.md) · [전체 길 검수](docs/polish.md) · [테스트 재현](tests/README.md) · [본편 연동](docs/contracts.md) · [아트와 충돌 교체](docs/replacement.md)
+
+## 갈림길 세 곳에서 길을 고르는 순간
+
+[같은 자리에서 본 변경 전후와 귀환 경로](docs/wayfinding.md)에서 곁길이 처음 보이는 지점부터 장인이나 곶감을 거쳐 본길과 다시 만나는 과정까지 볼 수 있다. 아래는 각 입구에서 실제 입력으로 이동한 화면이다. ZIP을 풀어 `docs/compare.html`을 열면 인터넷 연결 없이 이전·현재, 목적지, 귀로, 상공과 전체 동선을 전환할 수 있다.
+
+|감돌벼루 · 어느 벽을 탈까|도래골 · 선반에 들를까|송곳니재 · 서쪽 골로 먼저 갈까|
+|---|---|---|
+|[![마른폭포 소](docs/views/a-way-choice.png)](docs/views/a-way-choice.png)|[![밑턱 어귀](docs/views/b-way-choice.png)](docs/views/b-way-choice.png)|[![서쪽 골](docs/views/c-fork-fork.png)](docs/views/c-fork-fork.png)|
+|[상공](docs/views/a-north.png) · [전체 동선](docs/views/a-network.png)|[상공](docs/views/b-north.png) · [전체 동선](docs/views/b-network.png)|[상공](docs/views/c-north.png) · [전체 동선](docs/views/c-network.png)|
 
 ## 억새여우는 두 곳을 알려 준다
 
@@ -32,7 +41,7 @@ Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개�
 
 ### 01 감돌벼루
 
-초입에서 골짜기로 내려가 모닥불을 지나면 서쪽으로 돌아가는 길과 큰벼루를 타는 길을 비교할 수 있다. [갈림길 가까이](docs/views/a-fork.png)에서 두 입구를 볼 수 있다. 이전 버전의 [같은 벽에서 몸 가까이 본 화면](docs/views/a-close.png)과 [그대로 멈춰 위를 본 화면](docs/views/a-look.png)을 보면 다음 돌출부가 어디서 드러나는지 알 수 있다.
+초입에서 골짜기로 내려가 모닥불을 지나면 서쪽으로 돌아가는 길과 큰벼루를 타는 길을 비교할 수 있다. [갈림길 가까이](docs/views/a-way-choice.png)에서 두 입구를 볼 수 있다. 이전 버전의 [같은 벽에서 몸 가까이 본 화면](docs/views/a-close.png)과 [그대로 멈춰 위를 본 화면](docs/views/a-look.png)을 보면 다음 돌출부가 어디서 드러나는지 알 수 있다.
 
 ![감돌벼루에서 큰 벽을 올라 본 산세](docs/views/a-play.png)
 

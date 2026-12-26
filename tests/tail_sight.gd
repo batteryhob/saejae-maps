@@ -10,6 +10,13 @@ var probes := PackedVector3Array()
 var query := PhysicsRayQueryParameters3D.new()
 
 
+func _initialize() -> void:
+	# Headless Godot starts with a square viewport even with --resolution.
+	if DisplayServer.get_name() == "headless":
+		root.set_deferred("size", Vector2i(1280, 720))
+	super()
+
+
 func _setup_tail(fox: Node3D) -> void:
 	tail = fox.get_node("Skin").get("tail")
 	if not tail or tail.get_child_count() != 3:
@@ -41,7 +48,8 @@ func _pulse(actions: Dictionary, allow_cross := false) -> void:
 		return
 	var space := cam.get_world_3d().direct_space_state
 	if not fields.has(scene_id):
-		fields[scene_id] = {"ticks": 0, "nearest_m": INF, "clear": 0, "framed": 0, "focus": 0}
+		fields[scene_id] = {"aspect": root.get_visible_rect().size.aspect(),
+			"ticks": 0, "nearest_m": INF, "clear": 0, "framed": 0, "focus": 0}
 	var result: Dictionary = fields[scene_id]
 	result.ticks += 1
 	var distance := actor.global_position.distance_to(fox.global_position)

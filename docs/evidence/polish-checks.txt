@@ -1,13 +1,13 @@
 schema-all PASS SCHEMA_UNIT negative examples=93 faults=0
-terrain-a PASS TERRAIN_UNIT rays=44938 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00059378550791 worst_at=(32.24173, -2.580658, -57.87131) failures=0
+terrain-a PASS TERRAIN_UNIT rays=44938 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00056326792978 worst_at=(32.24173, -2.580627, -57.87131) failures=0
 terrain-b PASS TERRAIN_UNIT rays=49378 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00039883493446 worst_at=(69.8457, 22.80817, -154.5672) failures=0
 terrain-c PASS TERRAIN_UNIT rays=52282 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.0005235464011 worst_at=(167.4171, 89.81064, -293.8322) failures=0
 cap-a PASS CAP_UNIT rays=52080 missing=0 steps>0.125=0 max_dy=0.07129669189453 at=(28.99186, 86.05298, -59.63386) bad_profiles=0 apron_drift=0 examples=[]
 cap-b PASS CAP_UNIT rays=79422 missing=0 steps>0.125=0 max_dy=0.06370544433594 at=(-60.33868, 79.84082, -303.5271) bad_profiles=0 apron_drift=0 examples=[]
 cap-c PASS CAP_UNIT rays=99696 missing=0 steps>0.125=0 max_dy=0.08791351318359 at=(68.57047, 111.0378, -268.1428) bad_profiles=0 apron_drift=0 examples=[]
-a PASS SIGHT total=53 mismatches=0
+a PASS SIGHT total=61 mismatches=0
 b PASS SIGHT total=78 mismatches=0
-c PASS SIGHT total=76 mismatches=0
+c PASS SIGHT total=79 mismatches=0
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 stone decode PASS 6

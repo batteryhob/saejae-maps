@@ -1,0 +1,113 @@
+{
+  "map": "a",
+  "entry": "start",
+  "plan_sha256": "8fef9337a35201967112ceac147054fd0bc4ea8e12b10782ef9d9f1525b60d3b",
+  "data_sha256": "39f9045340b3be7373ddc461944f7fcec4125328ca7c4bae7a1ade10a7c66084",
+  "frames_sha256": "5e2be940a2bb06b7753adc164d5c6a034a95d2783ae9592942dfdf651b396288",
+  "tick_count": 4760,
+  "metres": 459.071,
+  "shots": [
+    {
+      "name": "streamend",
+      "tick": 2142,
+      "step": 3,
+      "metres": 207.628,
+      "pos": [
+        52.923,
+        -11.151,
+        -51.468
+      ],
+      "floor": "a_f5",
+      "yaw": 50.0,
+      "pitch": -8.0,
+      "focus": ""
+    },
+    {
+      "name": "streamstart",
+      "tick": 3535,
+      "step": 5,
+      "metres": 344.428,
+      "pos": [
+        -61.01,
+        -8.586,
+        -0.053
+      ],
+      "floor": "a_f5",
+      "yaw": 50.0,
+      "pitch": -8.0,
+      "focus": ""
+    },
+    {
+      "name": "gravel_in",
+      "tick": 3941,
+      "step": 8,
+      "metres": 383.51,
+      "pos": [
+        -45.874,
+        -10.396,
+        -32.316
+      ],
+      "floor": "a_f5",
+      "yaw": 50.0,
+      "pitch": -8.0,
+      "focus": ""
+    },
+    {
+      "name": "inside",
+      "tick": 4056,
+      "step": 10,
+      "metres": 393.511,
+      "pos": [
+        -39.81,
+        -10.925,
+        -40.249
+      ],
+      "floor": "a_f23",
+      "yaw": 50.0,
+      "pitch": -8.0,
+      "focus": ""
+    },
+    {
+      "name": "gravel_out",
+      "tick": 4351,
+      "step": 14,
+      "metres": 420.683,
+      "pos": [
+        -46.199,
+        -10.335,
+        -31.739
+      ],
+      "floor": "a_f5",
+      "yaw": 50.0,
+      "pitch": -8.0,
+      "focus": ""
+    },
+    {
+      "name": "rejoin",
+      "tick": 4760,
+      "step": 16,
+      "metres": 459.071,
+      "pos": [
+        -61.016,
+        -8.586,
+        -0.088
+      ],
+      "floor": "a_f5",
+      "yaw": 50.0,
+      "pitch": -8.0,
+      "focus": ""
+    }
+  ],
+  "uses": [],
+  "marks": [
+    [
+      "hinted",
+      "a_hint3"
+    ],
+    [
+      "hinted",
+      "a_hint7"
+    ]
+  ],
+  "end_floor": "a_f5"
+}

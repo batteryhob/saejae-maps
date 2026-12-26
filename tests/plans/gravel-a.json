@@ -1,0 +1,21 @@
+{
+ "runs":[{"start":"map","map":"a","entry":"start","no_prayer":true,"steps":[
+  {"op":"hold","ticks":25},
+  {"op":"floor","id":"a_f1","from":0,"to":0.49},
+  {"op":"floor","id":"a_f5","from":0,"to":1},
+  {"op":"hold","ticks":25,"shot":"streamend"},
+  {"op":"floor","id":"a_f5","from":1,"to":0},
+  {"op":"hold","ticks":25,"shot":"streamstart"},
+  {"op":"floor","id":"a_f5","from":0,"to":0.238},
+  {"op":"path","points":[[-46,-10.3,-32]],"r":0.1},
+  {"op":"hold","ticks":15,"shot":"gravel_in"},
+  {"op":"path","points":[[-40,-10.8,-40]],"r":0.1},
+  {"op":"hold","ticks":15,"shot":"inside"},
+  {"op":"floor","id":"a_f23","from":0.5,"to":1},
+  {"op":"floor","id":"a_f23","from":1,"to":0.51},
+  {"op":"path","points":[[-40,-10.8,-40],[-46,-10.3,-32]],"r":0.1},
+  {"op":"hold","ticks":15,"shot":"gravel_out"},
+  {"op":"floor","id":"a_f5","from":0.238,"to":0},
+  {"op":"hold","ticks":25,"shot":"rejoin"}
+ ]}]
+}

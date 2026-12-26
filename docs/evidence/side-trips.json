@@ -1,0 +1,968 @@
+{
+  "side-b": {
+    "current": {
+      "map": "b",
+      "entry": "AB",
+      "plan_sha256": "ed8606a172797128a341e59e2ed9dc6a89da8db36bfa556025b91c665ebeb00d",
+      "data_sha256": "263636cc0c4cd4b80bd61fcff6e978811d3a87cf35a91ae8797a5606494913b1",
+      "frames_sha256": "f1c16867a05e3f314b221fed55ef63cca9f5bc63b3a50b87eb7b8907aca34adf",
+      "tick_count": 6384,
+      "metres": 510.825,
+      "shots": [
+        {
+          "name": "dry",
+          "tick": 1792,
+          "step": 11,
+          "metres": 158.593,
+          "pos": [
+            -4.068,
+            -12.224,
+            -91.925
+          ],
+          "floor": "b_f1",
+          "yaw": -87.12,
+          "pitch": 0.18,
+          "focus": ""
+        },
+        {
+          "name": "rise",
+          "tick": 3093,
+          "step": 16,
+          "metres": 280.596,
+          "pos": [
+            105.859,
+            3.287,
+            -92.408
+          ],
+          "floor": "b_f3",
+          "yaw": 1.16,
+          "pitch": 5.16,
+          "focus": ""
+        },
+        {
+          "name": "before",
+          "tick": 4020,
+          "step": 21,
+          "metres": 368.0,
+          "pos": [
+            79.944,
+            33.238,
+            -157.472
+          ],
+          "floor": "b_f3",
+          "yaw": 13.81,
+          "pitch": 8.66,
+          "focus": ""
+        },
+        {
+          "name": "approach",
+          "tick": 4339,
+          "step": 26,
+          "metres": 393.397,
+          "pos": [
+            75.342,
+            42.935,
+            -178.987
+          ],
+          "floor": "b_f3",
+          "yaw": -32.0,
+          "pitch": 5.16,
+          "focus": ""
+        },
+        {
+          "name": "choice",
+          "tick": 4475,
+          "step": 31,
+          "metres": 401.797,
+          "pos": [
+            78.933,
+            46.158,
+            -185.859
+          ],
+          "floor": "b_f3",
+          "yaw": -30.59,
+          "pitch": -4.71,
+          "focus": ""
+        },
+        {
+          "name": "branch",
+          "tick": 4644,
+          "step": 37,
+          "metres": 410.984,
+          "pos": [
+            85.107,
+            46.301,
+            -192.051
+          ],
+          "floor": "b_f10",
+          "yaw": -110.38,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "reveal",
+          "tick": 4803,
+          "step": 40,
+          "metres": 421.982,
+          "pos": [
+            95.919,
+            46.35,
+            -193.024
+          ],
+          "floor": "b_f10",
+          "yaw": -153.36,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "reward",
+          "tick": 4926,
+          "step": 43,
+          "metres": 430.182,
+          "pos": [
+            100.678,
+            46.417,
+            -186.514
+          ],
+          "floor": "b_f10",
+          "yaw": -174.0,
+          "pitch": -8.21,
+          "focus": ""
+        },
+        {
+          "name": "back",
+          "tick": 5135,
+          "step": 48,
+          "metres": 438.982,
+          "pos": [
+            102.764,
+            46.459,
+            -177.966
+          ],
+          "floor": "b_p15",
+          "yaw": 24.05,
+          "pitch": 8.71,
+          "focus": ""
+        },
+        {
+          "name": "post",
+          "tick": 5189,
+          "step": 52,
+          "metres": 438.982,
+          "pos": [
+            102.764,
+            46.459,
+            -177.966
+          ],
+          "floor": "b_p15",
+          "yaw": 31.74,
+          "pitch": 0.52,
+          "focus": ""
+        },
+        {
+          "name": "turn",
+          "tick": 5402,
+          "step": 55,
+          "metres": 456.877,
+          "pos": [
+            95.325,
+            46.347,
+            -193.247
+          ],
+          "floor": "b_f10",
+          "yaw": 35.01,
+          "pitch": 0.52,
+          "focus": ""
+        },
+        {
+          "name": "base",
+          "tick": 5511,
+          "step": 60,
+          "metres": 461.377,
+          "pos": [
+            90.833,
+            46.344,
+            -193.51
+          ],
+          "floor": "b_f10",
+          "yaw": -2.33,
+          "pitch": 7.07,
+          "focus": ""
+        },
+        {
+          "name": "ramp",
+          "tick": 5657,
+          "step": 65,
+          "metres": 470.076,
+          "pos": [
+            91.411,
+            46.555,
+            -202.163
+          ],
+          "floor": "b_f20",
+          "yaw": 18.3,
+          "pitch": 15.25,
+          "focus": ""
+        },
+        {
+          "name": "crest",
+          "tick": 5843,
+          "step": 70,
+          "metres": 481.447,
+          "pos": [
+            91.067,
+            51.707,
+            -211.681
+          ],
+          "floor": "b_f20",
+          "yaw": -52.98,
+          "pitch": 14.34,
+          "focus": ""
+        },
+        {
+          "name": "lip",
+          "tick": 6022,
+          "step": 75,
+          "metres": 492.135,
+          "pos": [
+            97.76,
+            56.649,
+            -218.097
+          ],
+          "floor": "b_f20",
+          "yaw": 6.97,
+          "pitch": 7.8,
+          "focus": ""
+        },
+        {
+          "name": "arrival",
+          "tick": 6173,
+          "step": 80,
+          "metres": 500.23,
+          "pos": [
+            95.413,
+            59.248,
+            -225.149
+          ],
+          "floor": "b_f20",
+          "yaw": 52.78,
+          "pitch": -3.8,
+          "focus": ""
+        },
+        {
+          "name": "joined",
+          "tick": 6297,
+          "step": 85,
+          "metres": 505.629,
+          "pos": [
+            90.368,
+            59.107,
+            -227.05
+          ],
+          "floor": "b_f3",
+          "yaw": -4.35,
+          "pitch": 1.17,
+          "focus": ""
+        },
+        {
+          "name": "main",
+          "tick": 6384,
+          "step": 88,
+          "metres": 510.825,
+          "pos": [
+            91.619,
+            59.51,
+            -232.052
+          ],
+          "floor": "b_f3",
+          "yaw": -4.35,
+          "pitch": -2.32,
+          "focus": ""
+        }
+      ],
+      "uses": [
+        {
+          "id": "b_loot4",
+          "tick": 5021,
+          "step": 44,
+          "state": "taken"
+        }
+      ],
+      "marks": [
+        [
+          "taken",
+          "b_loot4"
+        ]
+      ],
+      "end_floor": "b_f3",
+      "images": {
+        "post": {
+          "file": "b-side-post.png",
+          "sha256": "aea25639c7d90f6ec0f9a573cd2445be21627485510488d11ad49b9cc66c1380"
+        },
+        "turn": {
+          "file": "b-side-turn.png",
+          "sha256": "a0ba1506819da8e79c8559c62353878216b35870fe7a42fab30f26544dc56f99"
+        },
+        "base": {
+          "file": "b-side-base.png",
+          "sha256": "aadf5fd9985dd0477a604606e7821881d21d3d4916fcabfe4e64be8794b79887"
+        },
+        "ramp": {
+          "file": "b-side-ramp.png",
+          "sha256": "05f8b5a066e00db122a7e8e17fdb8e5dba20e4ee6ea7acb666253acd215209f1"
+        },
+        "crest": {
+          "file": "b-side-crest.png",
+          "sha256": "7e2f6ccf4f7106795aed35cc3814df6464268dc6d208b451cd47293bc88a1609"
+        },
+        "lip": {
+          "file": "b-side-lip.png",
+          "sha256": "e474f10ee3a2c457e3556e638d9670787ce8e2275f45f65f6203d667dc8d1f37"
+        },
+        "arrival": {
+          "file": "b-side-arrival.png",
+          "sha256": "9acaf1068eda6872af4089e130a227280998a9c1c83006e887325c072af65054"
+        },
+        "main": {
+          "file": "b-side-main.png",
+          "sha256": "07c87f6478ef8601493c67df4e0d27bc2d1f3096f44c1f94d25718373e214b67"
+        }
+      }
+    }
+  },
+  "fork-c": {
+    "current": {
+      "map": "c",
+      "entry": "BC",
+      "plan_sha256": "445fa75222ad460668f0e335dd8dd8fc59125dedc67c58e063f08ced8463865f",
+      "data_sha256": "d74a105f2635e6bbbde1543c7279570d80d4fcc2a895ae49961e3e8800ad7285",
+      "frames_sha256": "012779d7fc38464e48a7d0d64ca6fd34189f9b5485dce25857a07bb5edab8f97",
+      "tick_count": 5233,
+      "metres": 384.421,
+      "shots": [
+        {
+          "name": "mountain",
+          "tick": 1300,
+          "step": 8,
+          "metres": 115.205,
+          "pos": [
+            43.902,
+            16.572,
+            -79.887
+          ],
+          "floor": "c_f1",
+          "yaw": 0.0,
+          "pitch": 12.53,
+          "focus": ""
+        },
+        {
+          "name": "before",
+          "tick": 1946,
+          "step": 13,
+          "metres": 173.303,
+          "pos": [
+            18.246,
+            15.896,
+            -130.264
+          ],
+          "floor": "c_f1",
+          "yaw": -20.63,
+          "pitch": -6.19,
+          "focus": ""
+        },
+        {
+          "name": "south",
+          "tick": 2020,
+          "step": 18,
+          "metres": 175.202,
+          "pos": [
+            17.979,
+            15.942,
+            -132.143
+          ],
+          "floor": "c_f1",
+          "yaw": -15.23,
+          "pitch": 5.41,
+          "focus": ""
+        },
+        {
+          "name": "early",
+          "tick": 2143,
+          "step": 23,
+          "metres": 182.303,
+          "pos": [
+            21.558,
+            16.903,
+            -138.198
+          ],
+          "floor": "c_f1",
+          "yaw": -16.63,
+          "pitch": -4.46,
+          "focus": ""
+        },
+        {
+          "name": "earlyup",
+          "tick": 2192,
+          "step": 25,
+          "metres": 182.303,
+          "pos": [
+            21.558,
+            16.903,
+            -138.198
+          ],
+          "floor": "c_f1",
+          "yaw": -16.63,
+          "pitch": 23.35,
+          "focus": ""
+        },
+        {
+          "name": "fork",
+          "tick": 2344,
+          "step": 29,
+          "metres": 191.203,
+          "pos": [
+            25.048,
+            17.988,
+            -146.313
+          ],
+          "floor": "c_f1",
+          "yaw": -16.63,
+          "pitch": -4.46,
+          "focus": ""
+        },
+        {
+          "name": "look",
+          "tick": 2394,
+          "step": 31,
+          "metres": 191.203,
+          "pos": [
+            25.048,
+            17.988,
+            -146.313
+          ],
+          "floor": "c_f1",
+          "yaw": -16.63,
+          "pitch": 25.18,
+          "focus": ""
+        },
+        {
+          "name": "left",
+          "tick": 2562,
+          "step": 38,
+          "metres": 199.804,
+          "pos": [
+            30.129,
+            19.036,
+            -153.173
+          ],
+          "floor": "c_f1",
+          "yaw": 0.03,
+          "pitch": -0.81,
+          "focus": ""
+        },
+        {
+          "name": "west",
+          "tick": 2816,
+          "step": 43,
+          "metres": 219.802,
+          "pos": [
+            29.872,
+            21.425,
+            -172.516
+          ],
+          "floor": "c_f24",
+          "yaw": 7.72,
+          "pitch": 7.37,
+          "focus": ""
+        },
+        {
+          "name": "pass",
+          "tick": 2987,
+          "step": 48,
+          "metres": 229.901,
+          "pos": [
+            28.217,
+            23.193,
+            -182.309
+          ],
+          "floor": "c_f2",
+          "yaw": 67.67,
+          "pitch": 3.88,
+          "focus": ""
+        },
+        {
+          "name": "back",
+          "tick": 3222,
+          "step": 54,
+          "metres": 243.595,
+          "pos": [
+            15.822,
+            25.873,
+            -186.778
+          ],
+          "floor": "c_f2",
+          "yaw": -147.38,
+          "pitch": 4.78,
+          "focus": ""
+        },
+        {
+          "name": "descent",
+          "tick": 3468,
+          "step": 63,
+          "metres": 256.994,
+          "pos": [
+            28.009,
+            23.241,
+            -182.538
+          ],
+          "floor": "c_f2",
+          "yaw": -169.87,
+          "pitch": -12.07,
+          "focus": ""
+        },
+        {
+          "name": "down",
+          "tick": 3622,
+          "step": 66,
+          "metres": 268.997,
+          "pos": [
+            30.16,
+            21.154,
+            -170.934
+          ],
+          "floor": "c_f24",
+          "yaw": -173.14,
+          "pitch": -12.07,
+          "focus": ""
+        },
+        {
+          "name": "mouth",
+          "tick": 3813,
+          "step": 71,
+          "metres": 282.598,
+          "pos": [
+            31.993,
+            19.628,
+            -157.559
+          ],
+          "floor": "c_f1",
+          "yaw": -167.73,
+          "pitch": -0.47,
+          "focus": ""
+        },
+        {
+          "name": "wall0",
+          "tick": 3982,
+          "step": 76,
+          "metres": 291.598,
+          "pos": [
+            35.576,
+            19.06,
+            -149.325
+          ],
+          "floor": "c_w0",
+          "yaw": -116.27,
+          "pitch": 23.7,
+          "focus": ""
+        },
+        {
+          "name": "second",
+          "tick": 4400,
+          "step": 85,
+          "metres": 313.122,
+          "pos": [
+            23.252,
+            17.628,
+            -144.017
+          ],
+          "floor": "c_f1",
+          "yaw": -34.84,
+          "pitch": 3.82,
+          "focus": ""
+        },
+        {
+          "name": "yard",
+          "tick": 4865,
+          "step": 90,
+          "metres": 354.323,
+          "pos": [
+            46.992,
+            21.731,
+            -177.303
+          ],
+          "floor": "c_f1",
+          "yaw": -31.57,
+          "pitch": -6.05,
+          "focus": ""
+        },
+        {
+          "name": "cliff",
+          "tick": 5233,
+          "step": 95,
+          "metres": 384.421,
+          "pos": [
+            67.024,
+            22.85,
+            -199.047
+          ],
+          "floor": "c_f1",
+          "yaw": -5.43,
+          "pitch": 12.67,
+          "focus": ""
+        }
+      ],
+      "uses": [],
+      "marks": [],
+      "end_floor": "c_f1",
+      "images": {
+        "early": {
+          "file": "c-fork-early.png",
+          "sha256": "3e81bfcd00991ed1a2d4d100f463050fe64c5f43e3b0eb8bc4dfc9142fabac90"
+        },
+        "earlyup": {
+          "file": "c-fork-earlyup.png",
+          "sha256": "da259dc946679de64aef8cc6ebc881765441faf64ea765bc13189d62b5292b2a"
+        },
+        "fork": {
+          "file": "c-fork-fork.png",
+          "sha256": "27e89c28c8ef96ddffb7f39f43e549935a63a9ef67b20f3821c5a6e852e0b32f"
+        },
+        "look": {
+          "file": "c-fork-look.png",
+          "sha256": "5aed12c966973b926f5b3ba594553dc71ad40624a924fb5f6684c3b8eaa9e5a6"
+        },
+        "west": {
+          "file": "c-fork-west.png",
+          "sha256": "bb20f191d608768d3f1ef2d10baca42809ba002fc1cb2d160f98b2216b7aabe0"
+        },
+        "back": {
+          "file": "c-fork-back.png",
+          "sha256": "f9485c88bbcba363ac8deca5632eac50d46f0a587f5f49223364c329b609a291"
+        },
+        "down": {
+          "file": "c-fork-down.png",
+          "sha256": "bcbce4f2a96e227ea6b94b4b0f1f4efeee63191d6c43d3183bcbf3168e0dedfa"
+        },
+        "wall0": {
+          "file": "c-fork-wall0.png",
+          "sha256": "89edf61620abf2c69b88bd19468362df704210e76ad7dda8dcfcc92619db11a6"
+        },
+        "yard": {
+          "file": "c-fork-yard.png",
+          "sha256": "8f38aa2ee14c55643b1ddb8d4794c0c78086a129e850dbe3137c3d366b88262e"
+        },
+        "cliff": {
+          "file": "c-fork-cliff.png",
+          "sha256": "6db92eaad712408baf5f704ca3631d11c79b2c578d85a12734c4332f93dafc40"
+        }
+      }
+    },
+    "eda5eba": {
+      "map": "c",
+      "entry": "BC",
+      "plan_sha256": "445fa75222ad460668f0e335dd8dd8fc59125dedc67c58e063f08ced8463865f",
+      "data_sha256": "c18eed00c5a5ace8c421197d58d8986635c8cddd4d73c4064cc6dce6122aa608",
+      "frames_sha256": "a5ffd0b76db4a828f368799d109c4d12e0f88282600d4e6f90f9f9de4ad1a0c2",
+      "tick_count": 5232,
+      "metres": 384.346,
+      "shots": [
+        {
+          "name": "mountain",
+          "tick": 1300,
+          "step": 8,
+          "metres": 115.205,
+          "pos": [
+            43.902,
+            16.572,
+            -79.887
+          ],
+          "floor": "c_f1",
+          "yaw": 0.0,
+          "pitch": 12.53,
+          "focus": ""
+        },
+        {
+          "name": "before",
+          "tick": 1946,
+          "step": 13,
+          "metres": 173.303,
+          "pos": [
+            18.246,
+            15.896,
+            -130.264
+          ],
+          "floor": "c_f1",
+          "yaw": -20.63,
+          "pitch": -6.19,
+          "focus": ""
+        },
+        {
+          "name": "south",
+          "tick": 2020,
+          "step": 18,
+          "metres": 175.202,
+          "pos": [
+            17.979,
+            15.942,
+            -132.143
+          ],
+          "floor": "c_f1",
+          "yaw": -15.23,
+          "pitch": 5.41,
+          "focus": ""
+        },
+        {
+          "name": "early",
+          "tick": 2143,
+          "step": 23,
+          "metres": 182.303,
+          "pos": [
+            21.558,
+            16.903,
+            -138.198
+          ],
+          "floor": "c_f1",
+          "yaw": -16.63,
+          "pitch": -4.46,
+          "focus": ""
+        },
+        {
+          "name": "earlyup",
+          "tick": 2192,
+          "step": 25,
+          "metres": 182.303,
+          "pos": [
+            21.558,
+            16.903,
+            -138.198
+          ],
+          "floor": "c_f1",
+          "yaw": -16.63,
+          "pitch": 23.35,
+          "focus": ""
+        },
+        {
+          "name": "fork",
+          "tick": 2344,
+          "step": 29,
+          "metres": 191.203,
+          "pos": [
+            25.048,
+            17.988,
+            -146.313
+          ],
+          "floor": "c_f1",
+          "yaw": -16.63,
+          "pitch": -4.46,
+          "focus": ""
+        },
+        {
+          "name": "look",
+          "tick": 2394,
+          "step": 31,
+          "metres": 191.203,
+          "pos": [
+            25.048,
+            17.988,
+            -146.313
+          ],
+          "floor": "c_f1",
+          "yaw": -16.63,
+          "pitch": 25.18,
+          "focus": ""
+        },
+        {
+          "name": "left",
+          "tick": 2562,
+          "step": 38,
+          "metres": 199.804,
+          "pos": [
+            30.128,
+            19.038,
+            -153.173
+          ],
+          "floor": "c_f1",
+          "yaw": 0.03,
+          "pitch": -0.81,
+          "focus": ""
+        },
+        {
+          "name": "west",
+          "tick": 2815,
+          "step": 43,
+          "metres": 219.701,
+          "pos": [
+            29.891,
+            21.406,
+            -172.407
+          ],
+          "floor": "c_f24",
+          "yaw": 7.72,
+          "pitch": 7.37,
+          "focus": ""
+        },
+        {
+          "name": "pass",
+          "tick": 2987,
+          "step": 48,
+          "metres": 229.9,
+          "pos": [
+            28.219,
+            23.192,
+            -182.296
+          ],
+          "floor": "c_f2",
+          "yaw": 67.67,
+          "pitch": 3.88,
+          "focus": ""
+        },
+        {
+          "name": "back",
+          "tick": 3222,
+          "step": 54,
+          "metres": 243.594,
+          "pos": [
+            15.829,
+            25.872,
+            -186.779
+          ],
+          "floor": "c_f2",
+          "yaw": -147.38,
+          "pitch": 4.78,
+          "focus": ""
+        },
+        {
+          "name": "descent",
+          "tick": 3467,
+          "step": 63,
+          "metres": 256.893,
+          "pos": [
+            27.925,
+            23.254,
+            -182.577
+          ],
+          "floor": "c_f2",
+          "yaw": -169.87,
+          "pitch": -12.07,
+          "focus": ""
+        },
+        {
+          "name": "down",
+          "tick": 3623,
+          "step": 66,
+          "metres": 269.096,
+          "pos": [
+            30.183,
+            21.132,
+            -170.801
+          ],
+          "floor": "c_f24",
+          "yaw": -173.14,
+          "pitch": -12.07,
+          "focus": ""
+        },
+        {
+          "name": "mouth",
+          "tick": 3812,
+          "step": 71,
+          "metres": 282.497,
+          "pos": [
+            31.986,
+            19.636,
+            -157.623
+          ],
+          "floor": "c_f1",
+          "yaw": -167.73,
+          "pitch": -0.47,
+          "focus": ""
+        },
+        {
+          "name": "wall0",
+          "tick": 3981,
+          "step": 76,
+          "metres": 291.497,
+          "pos": [
+            35.551,
+            19.064,
+            -149.382
+          ],
+          "floor": "c_w0",
+          "yaw": -116.27,
+          "pitch": 23.7,
+          "focus": ""
+        },
+        {
+          "name": "second",
+          "tick": 4398,
+          "step": 85,
+          "metres": 312.947,
+          "pos": [
+            23.231,
+            17.624,
+            -143.99
+          ],
+          "floor": "c_f1",
+          "yaw": -34.84,
+          "pitch": 3.82,
+          "focus": ""
+        },
+        {
+          "name": "yard",
+          "tick": 4863,
+          "step": 90,
+          "metres": 354.148,
+          "pos": [
+            46.976,
+            21.731,
+            -177.272
+          ],
+          "floor": "c_f1",
+          "yaw": -31.57,
+          "pitch": -6.05,
+          "focus": ""
+        },
+        {
+          "name": "cliff",
+          "tick": 5232,
+          "step": 95,
+          "metres": 384.346,
+          "pos": [
+            67.073,
+            22.854,
+            -199.09
+          ],
+          "floor": "c_f1",
+          "yaw": -5.43,
+          "pitch": 12.67,
+          "focus": ""
+        }
+      ],
+      "uses": [],
+      "marks": [],
+      "end_floor": "c_f1",
+      "images": {
+        "early": {
+          "file": "c-fork-early-old.png",
+          "sha256": "39e3741017d0089815e390eeab8b83d72892022f115965dc9a0347935fcbefe7"
+        },
+        "earlyup": {
+          "file": "c-fork-earlyup-old.png",
+          "sha256": "c6411638d09dc4c07386e83958eae8a2b7671373bb641a66a41435edd2ae4470"
+        },
+        "fork": {
+          "file": "c-fork-fork-old.png",
+          "sha256": "8ffdc3e8a8d8b821d281b320af3f5e5e554f506641034d5df3c3250f7fb620c5"
+        },
+        "look": {
+          "file": "c-fork-look-old.png",
+          "sha256": "554c6018e33af30627db85ba504b56e1c79232283c59840ef66fd4a0546a4903"
+        },
+        "back": {
+          "file": "c-fork-back-old.png",
+          "sha256": "6d12843a784af33445519e74a5e9eb5e60a63d3b47dd52a895422e646cc175c0"
+        }
+      }
+    }
+  }
+}

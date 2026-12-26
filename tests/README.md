@@ -49,6 +49,29 @@ python3 -B tests/fox/check.py --project .
 
 [세 맵의 여우 검사](fox/README.ko.md)는 조사 전후와 저장 후 이어하기에서 안개 칸과 지도 표시를 비교한다. 장인을 먼저 만났거나 돌을 챙긴 뒤 조사하는 경우도 포함한다.
 
+### 세 갈림길에서 실제 입력과 화면 대조하기
+
+```sh
+python3 -B tests/play.py tests/plans/sight-a.json
+python3 -B tests/play.py tests/plans/sight-b.json
+python3 -B tests/play.py tests/plans/sight-c.json
+python3 -B tests/play.py tests/plans/gravel-a.json
+python3 -B tests/play.py tests/plans/side-b.json
+python3 -B tests/play.py tests/plans/fork-c.json
+```
+
+각 맵의 입구에서 출발해 선택 경로에 들어가고 보상에 접근한 뒤 합류한다. 화면이 있는 환경에서는 같은 경로의 일부 또는 모든 촬영점을 남길 수 있다. 저장소 바깥에 새 출력 디렉터리를 지정한다.
+
+```sh
+python3 -B tests/shots.py tests/plans/sight-a.json --out ../walk-a --only approach choice branch reveal
+python3 -B tests/shots.py tests/plans/sight-b.json --out ../walk-b --only choice branch reveal back
+python3 -B tests/shots.py tests/plans/sight-c.json --out ../walk-c --only choice up branch wall
+```
+
+`--only`를 빼면 해당 입력에서 `shot`을 지정한 모든 위치를 촬영한다. 이동과 시점 조작은 입력 계획을 그대로 따른다. 1280×720의 게임 화면은 `000-map/`에, 해당 맵 데이터·입력 계획·프레임 기록의 SHA-256과 촬영 시점은 `shots.json`에 저장한다. [비교 기록](../docs/evidence/wayfinding.json)의 이전 판을 재현하려면 현재 검사에 `--source`로 `eda5eba`의 프로젝트 디렉터리를 지정한다.
+
+[카메라 고정 비교, 직선 주행과 도래골 오르막 왕복](viewpoints/README.md)은 별도 측정이다.
+
 ### 본길에서 여우가 보이는지 확인하기
 
 ```sh
@@ -60,7 +83,15 @@ python3 -B tests/play.py --tail tests/plans/stones-loop.json
 
 `--tail`은 매 실행 폴더의 `tail.json`에 맵별로 여우를 찾기 전의 플레이를 기록한다. 현재 게임 카메라에서 흔들리는 꼬리를 이루는 타원체 세 개에 각각 일곱 점씩 물리 광선을 쏜다. `clear`는 지형에 막히지 않은 점이 하나라도 있는 틱 수, `framed`는 그 점이 카메라 시야 안에도 들어온 틱 수, `focus`는 실제 상호작용 대상으로 잡힌 틱 수다. 억새와 사람, 대기 효과 때문에 화면에서 얼마나 잘 구분되는지는 별도 검수한다.
 
-`high-left`와 `gate-right`는 초반 기본 시점으로 출발한다. `fox-turns`는 각 맵을 따로 시작해 첫 길의 굽이에서 오른쪽 스틱으로 진행 방향에 맞게 시점을 돌려 가며 왕복한다. 세 입력의 `framed`와 `focus`가 이번 배치의 0에서 늘면 해당 경로와 첫 노출 순간을 검토한다. `stones-loop`에서는 곁길에 들어선 뒤 `first_framed`가 `first_focus`보다 먼저 찍혀야 한다. `--tail`은 측정값을 기록하며 노출 자체를 실행 오류로 처리하지 않는다.
+`high-left`와 `gate-right`는 초반 기본 시점으로 출발한다. `fox-turns`는 각 맵을 따로 시작해 첫 길의 굽이에서 오른쪽 스틱으로 진행 방향에 맞게 시점을 돌려 가며 왕복한다. 화면비는 헤드리스 모드에서도 1280×720으로 맞추고 `aspect`에 기록한다. 각 경로의 `framed`와 `focus`를 [이전 기록](../docs/evidence/tail.json)과 대조한다. 값이 늘면 해당 경로와 첫 노출 순간을 검토한다. 화면 범위에 들어온 점은 미니맵 뒤에 가려질 수도 있다. `stones-loop`에서는 곁길에 들어선 뒤 `first_framed`가 `first_focus`보다 먼저 찍혀야 한다. `--tail`은 측정값을 기록하며 노출 자체를 실행 오류로 처리하지 않는다.
+
+X11과 ImageMagick의 `compare`, `convert`가 있는 환경에서는 같은 틱을 꼬리 표시, 숨김, 복원 순서로 그려 화소 차이도 확인한다. 출력 폴더는 새로 만든다.
+
+```sh
+python3 -B tests/tail_pixels.py . ../fox-pixels abc
+```
+
+`fox-turns`에서 카메라와 지형 검사를 모두 통과한 첫 번째, 9번째, 17번째, 20번째 및 마지막 틱이 대상이다. 해당 순번이 없으면 건너뛴다. 화면이 있는 실행과 없는 실행의 입력·관찰 기록이 모두 일치해야 한다. 각 맵의 `pixels.json`에 꼬리를 숨겼을 때(`changed`)와 복원했을 때(`control`) 원본과 다른 화소 수가 기록된다. 복원 후에는 0이어야 한다.
 
 카메라를 옆으로 돌려 볼 수 있는 지점까지 점검하려면 아래 검사를 실행한다.
 

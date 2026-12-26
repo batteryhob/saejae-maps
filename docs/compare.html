@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문경새재 · 세 갈림길에서</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ec;color:#172d2a;font:100%/1.65 system-ui,"Noto Sans KR",sans-serif;word-break:keep-all}
+main{width:min(980px,94%);margin:auto;padding:2.5rem 0 3rem}
+a{color:inherit;text-underline-offset:.3rem}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2rem,4vw,3rem);margin:.2em 0;letter-spacing:-.04em}
+h2{font-size:clamp(1.38rem,3vw,2rem);line-height:1.35;letter-spacing:-.03em}
+header p,section p{max-width:45em}
+header{margin-bottom:2em}
+small{font-size:.84rem;font-weight:650;letter-spacing:.07em;color:#40675a}
+nav{display:flex;flex-wrap:wrap;gap:.45rem 1.5rem;font-size:.95rem;margin-top:1rem}
+section{margin:0 0 3rem;border-top:1px solid #87988d;padding-top:1.5rem}
+section p{margin:.65rem 0 1.25rem}
+fieldset{border:0;padding:0;min-inline-size:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:0}
+input,legend{position:absolute;width:1px;height:1px;opacity:0}
+label{cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;background:#e1e4dc;font-weight:600;min-height:44px;font-size:.93rem}
+input:checked+label{background:#1b463b;color:white}
+input:focus-visible+label,a:focus-visible{outline:3px solid #c57123;outline-offset:1px}
+figure{margin:0;display:none;grid-column:1/-1;background:#192321;color:#f9f9f2}
+img{display:block;width:100%;height:auto;max-height:82vh;object-fit:contain}
+figcaption{padding:.75em 1em;font-size:.94rem}
+input.v0:checked~figure.v0{display:block}
+input.v1:checked~figure.v1{display:block}
+input.v2:checked~figure.v2{display:block}
+input.v3:checked~figure.v3{display:block}
+input.v4:checked~figure.v4{display:block}
+input.v5:checked~figure.v5{display:block}
+@media (max-width:640px){fieldset{grid-template-columns:repeat(3,1fr)}main{padding-top:1.5em}section p,header p{font-size:.94em}}
+@media print{input,label,nav{display:none}figure{display:block;break-inside:avoid}img{max-height:45vh}figcaption{color:#222}}
+</style>
+</head>
+<body>
+<main id="start">
+<header>
+<small>문경새재　/　1스테이지 탐험맵　/　그레이박스</small>
+<h1>세 갈림길에서</h1>
+<p>먼저 길을 골라 보고 ‘이전’을 눌러 같은 자리에서 무엇이 달라졌는지 비교해 봐. ‘목적지’와 ‘귀로’를 누르면 곁길이 어디로 이어지는지 볼 수 있어. 그림을 누르면 원본이 열려.</p>
+<nav aria-label="맵 선택"><a href="#a">01 감돌벼루</a><a href="#b">02 도래골</a><a href="#c">03 송곳니재</a></nav>
+</header>
+<section id="a">
+<small>01　감돌벼루</small>
+<h2>왼쪽 벽을 올라가면</h2>
+<p>정면 기둥 왼쪽의 물 자국 아래를 살펴봐. 마른폭포 소 쪽에서 약 36 m의 난간벽을 오르면 먹금틈 너머로 장인을 만날 수 있어.</p>
+<fieldset>
+<legend>감돌벼루 보기</legend>
+<input type="radio" name="a-view" class="v0" id="a-0" checked><label for="a-0">현재</label>
+<input type="radio" name="a-view" class="v1" id="a-1"><label for="a-1">이전</label>
+<input type="radio" name="a-view" class="v2" id="a-2"><label for="a-2">목적지</label>
+<input type="radio" name="a-view" class="v3" id="a-3"><label for="a-3">귀로</label>
+<input type="radio" name="a-view" class="v4" id="a-4"><label for="a-4">상공</label>
+<input type="radio" name="a-view" class="v5" id="a-5"><label for="a-5">전체 동선</label>
+<figure class="v0"><a href="views/a-way-choice.png"><img src="views/a-way-choice.png" alt="감돌벼루 현재"></a><figcaption>벽 밑동과 바닥 사이로 진입할 곳이 보인다. 장인은 아직 보이지 않는다.</figcaption></figure>
+<figure class="v1"><a href="views/a-way-choice-old.png"><img src="views/a-way-choice-old.png" alt="감돌벼루 이전"></a><figcaption>왼쪽 바위 아래에 벽 밑동이 가려진다.</figcaption></figure>
+<figure class="v2"><a href="views/a-way-reward.png"><img src="views/a-way-reward.png" alt="감돌벼루 목적지"></a><figcaption>난간벽을 올라가 만난 장인.</figcaption></figure>
+<figure class="v3"><a href="views/a-way-rejoin.png"><img src="views/a-way-rejoin.png" alt="감돌벼루 귀로"></a><figcaption>입구에서 약 360 m를 이동해 고갯길에 다시 붙었다.</figcaption></figure>
+<figure class="v4"><a href="views/a-north.png"><img src="views/a-north.png" alt="감돌벼루 상공"></a><figcaption>북쪽이 위다. 지형과 고저차를 살펴보는 수직 시점이다.</figcaption></figure>
+<figure class="v5"><a href="views/a-network.png"><img src="views/a-network.png" alt="감돌벼루 전체 동선"></a><figcaption>전체 길과 등반 위치를 표시한 검수용 도면이다.</figcaption></figure>
+</fieldset>
+<nav><a href="views/a-relief.png">사선으로 본 산세</a><a href="#start">처음으로</a></nav>
+</section>
+<section id="b">
+<small>02　도래골</small>
+<h2>곶감을 주운 뒤 고르는 두 길</h2>
+<p>바위 왼쪽이 본길이야. 오른쪽 선반에서 곶감을 챙기면 돌아서서 어귀까지 조금 내려와. 본길을 다시 타거나 좁은 오르막을 따라 새밭재로 올라갈 수 있어.</p>
+<fieldset>
+<legend>도래골 보기</legend>
+<input type="radio" name="b-view" class="v0" id="b-0" checked><label for="b-0">현재</label>
+<input type="radio" name="b-view" class="v1" id="b-1"><label for="b-1">이전</label>
+<input type="radio" name="b-view" class="v2" id="b-2"><label for="b-2">목적지</label>
+<input type="radio" name="b-view" class="v3" id="b-3"><label for="b-3">귀로</label>
+<input type="radio" name="b-view" class="v4" id="b-4"><label for="b-4">상공</label>
+<input type="radio" name="b-view" class="v5" id="b-5"><label for="b-5">전체 동선</label>
+<figure class="v0"><a href="views/b-way-choice.png"><img src="views/b-way-choice.png" alt="도래골 현재"></a><figcaption>좁은 오르막이 바위 오른쪽을 감싼다.</figcaption></figure>
+<figure class="v1"><a href="views/b-way-choice-old.png"><img src="views/b-way-choice-old.png" alt="도래골 이전"></a><figcaption>바위 오른쪽이 끊겨 보인다.</figcaption></figure>
+<figure class="v2"><a href="views/b-way-back.png"><img src="views/b-way-back.png" alt="도래골 목적지"></a><figcaption>곶감을 주운 뒤 뒤돌아본 선반.</figcaption></figure>
+<figure class="v3"><a href="views/b-side-ramp.png"><img src="views/b-side-ramp.png" alt="도래골 귀로"></a><figcaption>새로 이어진 목을 오르는 길. 다시 본길과 만난다.</figcaption></figure>
+<figure class="v4"><a href="views/b-north.png"><img src="views/b-north.png" alt="도래골 상공"></a><figcaption>북쪽이 위다. 지형과 고저차를 살펴보는 수직 시점이다.</figcaption></figure>
+<figure class="v5"><a href="views/b-network.png"><img src="views/b-network.png" alt="도래골 전체 동선"></a><figcaption>전체 길과 등반 위치를 표시한 검수용 도면이다.</figcaption></figure>
+</fieldset>
+<nav><a href="views/b-relief.png">사선으로 본 산세</a><a href="#start">처음으로</a></nav>
+</section>
+<section id="c">
+<small>03　송곳니재</small>
+<h2>마당 앞에서 서쪽 골로</h2>
+<p>왼쪽 비탈 끝의 밝은 바닥을 따라가면 서쪽 골로 먼저 들어가. 덧니벽을 올라 윗길로 갈 수도 있고, 중간에 내려와 턱밑마당을 거칠 수도 있어.</p>
+<fieldset>
+<legend>송곳니재 보기</legend>
+<input type="radio" name="c-view" class="v0" id="c-0" checked><label for="c-0">현재</label>
+<input type="radio" name="c-view" class="v1" id="c-1"><label for="c-1">이전</label>
+<input type="radio" name="c-view" class="v2" id="c-2"><label for="c-2">목적지</label>
+<input type="radio" name="c-view" class="v3" id="c-3"><label for="c-3">귀로</label>
+<input type="radio" name="c-view" class="v4" id="c-4"><label for="c-4">상공</label>
+<input type="radio" name="c-view" class="v5" id="c-5"><label for="c-5">전체 동선</label>
+<figure class="v0"><a href="views/c-fork-fork.png"><img src="views/c-fork-fork.png" alt="송곳니재 현재"></a><figcaption>모서리 뒤로 올라가는 바닥이 마당과 나뉜다.</figcaption></figure>
+<figure class="v1"><a href="views/c-fork-fork-old.png"><img src="views/c-fork-fork-old.png" alt="송곳니재 이전"></a><figcaption>왼쪽 사면이 안쪽 바닥을 가린다.</figcaption></figure>
+<figure class="v2"><a href="views/c-way-reward.png"><img src="views/c-way-reward.png" alt="송곳니재 목적지"></a><figcaption>서쪽 골에서 덧니벽을 거쳐 도착한 윗길의 곶감.</figcaption></figure>
+<figure class="v3"><a href="views/c-fork-back.png"><img src="views/c-fork-back.png" alt="송곳니재 귀로"></a><figcaption>다른 선택을 확인한 장면이다. 서쪽 골에서 돌아서면 중앙에 아랫니턱이 보인다.</figcaption></figure>
+<figure class="v4"><a href="views/c-north.png"><img src="views/c-north.png" alt="송곳니재 상공"></a><figcaption>북쪽이 위다. 지형과 고저차를 살펴보는 수직 시점이다.</figcaption></figure>
+<figure class="v5"><a href="views/c-network.png"><img src="views/c-network.png" alt="송곳니재 전체 동선"></a><figcaption>전체 길과 등반 위치를 표시한 검수용 도면이다.</figcaption></figure>
+</fieldset>
+<nav><a href="views/c-relief.png">사선으로 본 산세</a><a href="#start">처음으로</a></nav>
+</section>
+<footer>Godot 4.7.2에서 이동 입력으로 촬영했다. 이전 판은 eda5eba다. 관찰 화면은 길을 알기 전 플레이어의 선택률을 보여 주지 않는다.</footer>
+</main>
+</body>
+</html>
