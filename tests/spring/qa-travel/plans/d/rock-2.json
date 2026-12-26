@@ -1,0 +1,82 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "d",
+      "entry": "start",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "d_entry",
+          "want": {
+            "map": "d",
+            "entry": "start",
+            "state": "ground",
+            "save": false
+          }
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.02,
+          "to": 0.518
+        },
+        {
+          "op": "hold",
+          "ticks": 21,
+          "sample": "d_ford1"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.518,
+          "to": 0.55
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.55,
+          "to": 0.806
+        },
+        {
+          "op": "floor",
+          "id": "d_f5",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "hold",
+          "ticks": 19,
+          "sample": "d_mid_entry"
+        },
+        {
+          "op": "rock_suite",
+          "id": "d_kick2",
+          "target": "d_dummy3",
+          "map": "d",
+          "limit": 6500
+        },
+        {
+          "op": "assert",
+          "want": {
+            "map": "d",
+            "state": "ground",
+            "pieces": {
+              "d_kick2": "set",
+              "d_dummy3": "idle",
+              "d_dummy4": "idle",
+              "d_dummy5": "idle"
+            }
+          }
+        }
+      ],
+      "no_collection": true,
+      "no_prayer": true,
+      "portals": [],
+      "minimum": {
+        "kickrock": 5
+      }
+    }
+  ]
+}
