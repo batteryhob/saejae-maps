@@ -1,0 +1,31 @@
+
+func dump_ground():
+	var g=level.ground
+	var desc={"field":id,"origin":[g.origin.x,g.origin.y],"size":[g.size.x,g.size.y],"cell":g.cell,
+		"trails":{},"yards":{},"arenas":{},"walls":{},"props":{},"solids":{},"links":{},"marks":{}}
+	for r in level.data.floors:
+		if r.kind=="pad":
+			desc.yards[r.id]=r.poly
+		else:
+			var line=[]
+			for q in g.get_script().trace(r.pts,0.5):
+				line.append([q[0],q[2],q[4],q[5],g.height(q[0],q[2])])
+			desc.trails[r.id]=line
+	for r in level.data.arenas:
+		desc.arenas[r.id]=[r.center.x,r.center.z,r.clear]
+	for r in level.data.walls:
+		desc.walls[r.id]={"line":r.line,"apron":r.apron}
+	for r in level.data.links:
+		desc.links[r.id]=[[r.from.x,r.from.z],[r.to.x,r.to.z],r.w]
+	for r in level.data.props:
+		desc.props[r.id]=[vec(level.anchor(r.id)),r.kind,r.get("w",0)]
+	for r in level.data.solids:
+		desc.solids[r.id]={"at":r.at,"size":vec(r.size)}
+	for r in level.data.beats:
+		desc.marks[r.id]=vec(r.pos)
+	var bytes=FileAccess.open(out.path_join("heights.f32"),FileAccess.WRITE)
+	bytes.store_buffer(g.heights.to_byte_array())
+	bytes.close()
+	var dest=FileAccess.open(out.path_join("geom.json"),FileAccess.WRITE)
+	dest.store_string(JSON.stringify(desc))
+	dest.close()

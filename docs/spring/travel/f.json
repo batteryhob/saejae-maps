@@ -1,0 +1,1353 @@
+{
+  "engine": [
+    "4.7.2.stable.official.ed1daf0bf"
+  ],
+  "mode": "headless",
+  "physics_hz": 60,
+  "viewport": [
+    1280,
+    720
+  ],
+  "inputs": [
+    "InputEventJoypadMotion",
+    "InputEventJoypadButton"
+  ],
+  "area": "f",
+  "title": "감투바위재",
+  "maps": {
+    "F09": {
+      "file": "maps/f_data.gd",
+      "sha256": "ed3ba4de09957e96853bc03dd913720c79ec12c5ae4fd816d3c14e34e57a885e"
+    },
+    "F11": {
+      "file": "maps/f_data.gd",
+      "sha256": "665f53a99fc92bdab32140914894217c7e1887f7c3af4995e18b9766f955b617"
+    },
+    "F14": {
+      "file": "maps/f_data.gd",
+      "sha256": "680ea73cf468b1e1174a4c5c5ab0ff6bb8ae0f057fdfe30a1637de113645a191"
+    }
+  },
+  "verified_profiles": 14,
+  "processes": 15,
+  "ticks_with_replays": 194458,
+  "metres_with_replays": 15754.36,
+  "rock_cases": 32,
+  "activations": 20,
+  "floor_ids": [
+    "f_f1",
+    "f_f10",
+    "f_f11",
+    "f_f12",
+    "f_f2",
+    "f_f3",
+    "f_f4",
+    "f_f5",
+    "f_f6",
+    "f_f7",
+    "f_f8",
+    "f_f9",
+    "f_p1",
+    "f_p2",
+    "f_p3",
+    "f_p4",
+    "f_w1",
+    "f_w2",
+    "f_w3"
+  ],
+  "verified": {
+    "carry-2": {
+      "plan": "plans/f/carry-2.json",
+      "plan_sha256": "b158743aff2d0c976bdf7520382f76cc81536fed7ca53babb079662e9bd989fa",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 15104,
+          "metres": 1462.44,
+          "commands": 47,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f12",
+            "f_f9",
+            "f_f12",
+            "f_p2",
+            "f_f9",
+            "f_p3"
+          ],
+          "held_ticks": {
+            "f_stone2": 2103
+          },
+          "carry_metres": 198.77,
+          "run_carry_ticks": 1919,
+          "tail_framed": {
+            "f": 0
+          },
+          "actions": [
+            [
+              "f_stone2",
+              "carried",
+              0
+            ],
+            [
+              "f_plinth",
+              "1",
+              1
+            ],
+            [
+              "f_prayer",
+              "on",
+              1
+            ]
+          ],
+          "saves": [
+            "f_prayer"
+          ],
+          "boss_events": 0,
+          "frames_sha256": "f5b7b377f968a9839cb2ebbe236a52151bb6bdd88f2145cbcd2ae64a87b638fe",
+          "events_sha256": "e50e2ed24c891f970445c871a3b3896ec5d15ca040d0ba8846f08a206fa8a019",
+          "min_stamina": 100.0,
+          "max_attachment_gap_m": 0.1719
+        }
+      ]
+    },
+    "fox": {
+      "plan": "plans/f/fox.json",
+      "plan_sha256": "2c5a82bf719ed2c77f58496c642e49b1bf89dcf406b7933c03e96594a4e385d7",
+      "game_sha256": "9234fce659b06d3d6af882375e8bda2bfeabbb0986933959bb8524404161a64e",
+      "revisions": [
+        "F14"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 4169,
+          "metres": 390.8,
+          "commands": 25,
+          "floor_sequence": [
+            "f_f1",
+            "f_f7",
+            "f_f1",
+            "f_p1"
+          ],
+          "fox_audit": [
+            [
+              "f_fox1",
+              [
+                "f_stone1",
+                "f_stone2"
+              ],
+              146
+            ]
+          ],
+          "tail_framed": {
+            "f": 95
+          },
+          "actions": [
+            [
+              "f_fox1",
+              "found",
+              0
+            ]
+          ],
+          "boss_events": 0,
+          "frames_sha256": "fd808138be1d37048dfa86ac9de5d0ea7b3c3d5fef81bb101a1158033567b72e",
+          "events_sha256": "f9e287025b1dfa2cf91ea93f84b3e54e7dbf257c5533bec0b541cdc8d26d7eb4",
+          "min_stamina": 100.0
+        }
+      ]
+    },
+    "gully": {
+      "plan": "plans/f/gully.json",
+      "plan_sha256": "cf34f7b06133f517db32abda41f8af88317aa082ee4f810fbc193511d07b8c45",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 16265,
+          "metres": 1606.54,
+          "commands": 25,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f11",
+            "f_f1"
+          ],
+          "tail_framed": {
+            "f": 0
+          },
+          "boss_events": 0,
+          "frames_sha256": "4ab3b5ab8d53213d3056edaa9a90d77c01ee1fa7f8283cebd594de5a2af672bf",
+          "events_sha256": "095d414c819ab65fc0f2c5de8b5beff1bbbab6ede8d7f7b1a01d3b9bf3ea14a8",
+          "min_stamina": 100.0
+        }
+      ]
+    },
+    "main": {
+      "plan": "plans/f/main.json",
+      "plan_sha256": "1de996b7ad6f88e6859ed494f706c983c0365143d0e15335ea4c91f8833cb8df",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 22046,
+          "metres": 1633.83,
+          "commands": 70,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f2",
+            "f_w1",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f10",
+            "f_p3",
+            "f_f9",
+            "f_p2",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f10"
+          ],
+          "wall_ticks": {
+            "f_w1": 4710
+          },
+          "tail_framed": {
+            "f": 0
+          },
+          "actions": [
+            [
+              "f_skirt",
+              "taken",
+              0
+            ]
+          ],
+          "gate": [
+            "shut",
+            "open"
+          ],
+          "boss_events": 1,
+          "frames_sha256": "761d095e36aab0ae7710ba5f90e430379665a2385206749c95fad39958a054d5",
+          "events_sha256": "9d4fc0700b1268c22d6444eca5882cfd58adf7dd7ad1cf1633fc5adad142b360",
+          "min_stamina": 35.133,
+          "contact": {
+            "f_w1": {
+              "verified_ticks": 4696,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                105.206
+              ],
+              "slips": []
+            }
+          }
+        }
+      ]
+    },
+    "ravine": {
+      "plan": "plans/f/ravine.json",
+      "plan_sha256": "ac987cf7bf37ccacbd5b2d89c762a29eca4cf5758b0898be8d24258314c9217f",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 12327,
+          "metres": 1088.62,
+          "commands": 26,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f3",
+            "f_f4",
+            "f_w2",
+            "f_f9",
+            "f_f12",
+            "f_p2"
+          ],
+          "wall_ticks": {
+            "f_w2": 1065
+          },
+          "tail_framed": {
+            "f": 0
+          },
+          "boss_events": 0,
+          "frames_sha256": "9329d438d6e890e03c753b354ab0213cf80f7682f19b2491ded98360419b2aa3",
+          "events_sha256": "21b27e6d1be2f444791ddd646daa959209919f3d133c36971a80c2d800a3cc7d",
+          "min_stamina": 59.667,
+          "contact": {
+            "f_w2": {
+              "verified_ticks": 1065,
+              "min_verified_contacts": 2,
+              "topped_m": [],
+              "slips": []
+            }
+          }
+        }
+      ]
+    },
+    "walk": {
+      "plan": "plans/f/walk.json",
+      "plan_sha256": "e4548f403f0ccad02fcac2412537e542f63537bde476d888f745ece81777b2ef",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 18613,
+          "metres": 1807.0,
+          "commands": 54,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f10",
+            "f_p3",
+            "f_f9",
+            "f_p2",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f10"
+          ],
+          "tail_framed": {
+            "f": 0
+          },
+          "actions": [
+            [
+              "f_skirt",
+              "taken",
+              0
+            ]
+          ],
+          "gate": [
+            "shut",
+            "open"
+          ],
+          "boss_events": 1,
+          "frames_sha256": "a7817b5907fe6eab969bf1af1facee3731fb498ed9e2ca3ddd1754f356c68509",
+          "events_sha256": "ee01d3afd810bb46b4f3a8af74101f59446d478cb0a9bf56aed08355b2fc2e79",
+          "min_stamina": 100.0
+        }
+      ]
+    },
+    "carry-1-down": {
+      "plan": "plans/f/carry-1-down.json",
+      "plan_sha256": "587e9949604c106b85ea5bd4061d3d820fcab8883c3a3e12c2ac072a1500c197",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 17283,
+          "metres": 1316.43,
+          "commands": 56,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_w3",
+            "f_p4",
+            "f_w3",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3"
+          ],
+          "wall_ticks": {
+            "f_w3": 3000
+          },
+          "held_ticks": {
+            "f_stone1": 8778
+          },
+          "carry_metres": 718.35,
+          "run_carry_ticks": 6524,
+          "waist_ticks": 1307,
+          "tail_framed": {
+            "f": 0
+          },
+          "actions": [
+            [
+              "f_stone1",
+              "carried",
+              0
+            ],
+            [
+              "f_plinth",
+              "1",
+              1
+            ]
+          ],
+          "boss_events": 0,
+          "frames_sha256": "10e42972bb7a8b76226bdbb609ca80fec4dddd8bbf7d3629e55cb6e4a61fa0ef",
+          "events_sha256": "48a8adf92e60f2a9e94bde1ed0be86cc63dcb46ef15b9e1c2e3757700f189820",
+          "min_stamina": 37.933,
+          "max_attachment_gap_m": 0.1597,
+          "contact": {
+            "f_w3": {
+              "verified_ticks": 2986,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                45.065
+              ],
+              "slips": []
+            }
+          }
+        }
+      ]
+    },
+    "carry-2-up": {
+      "plan": "plans/f/carry-2-up.json",
+      "plan_sha256": "b42262b1e4262af671b0f9bc3f73ec86677e34018cd5f991e52d45fe6e8e89f6",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 18876,
+          "metres": 1618.75,
+          "commands": 65,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f12",
+            "f_f9",
+            "f_w2",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3"
+          ],
+          "wall_ticks": {
+            "f_w2": 1685
+          },
+          "held_ticks": {
+            "f_stone2": 6073
+          },
+          "carry_metres": 364.96,
+          "run_carry_ticks": 2981,
+          "waist_ticks": 1820,
+          "tail_framed": {
+            "f": 0
+          },
+          "actions": [
+            [
+              "f_stone2",
+              "carried",
+              0
+            ],
+            [
+              "f_plinth",
+              "1",
+              1
+            ]
+          ],
+          "boss_events": 0,
+          "frames_sha256": "6d77276e1a62e2207b47c4f26247a68d7697ad608eb3fcff524091f2c4af7ad4",
+          "events_sha256": "2701b2a5964f26444c7265be0238d6cdf738a9fc7429d6b412755f0b5c911fa4",
+          "min_stamina": 54.933,
+          "max_attachment_gap_m": 0.1719,
+          "contact": {
+            "f_w2": {
+              "verified_ticks": 1671,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                40.009
+              ],
+              "slips": []
+            }
+          }
+        }
+      ]
+    },
+    "wall-left": {
+      "plan": "plans/f/wall-left.json",
+      "plan_sha256": "66cb690df6accb4d3ae23b272f3cdceea826fac4eb7fb4f2dd3df98a988c6b94",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 12864,
+          "metres": 668.69,
+          "commands": 29,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f2",
+            "f_w1",
+            "f_f3"
+          ],
+          "wall_ticks": {
+            "f_w1": 5252
+          },
+          "tail_framed": {
+            "f": 0
+          },
+          "boss_events": 0,
+          "frames_sha256": "ab559cde5a36e093f9a1b28447a72d43294ad513a69c21e68f09b82421892329",
+          "events_sha256": "1bd6ce152188cd6374bbfd83bb3a4c5271cb4c0b84db7626b6c36f4a7985c357",
+          "min_stamina": 46.867,
+          "contact": {
+            "f_w1": {
+              "verified_ticks": 5238,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                104.972
+              ],
+              "slips": []
+            }
+          }
+        }
+      ]
+    },
+    "rock-1-far": {
+      "plan": "plans/f/rock-1-far.json",
+      "plan_sha256": "7821a4337a8ac71699a5809c208ab8cd92b389aecf6c5e9a263b2b60e7c89eda",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 6256,
+          "metres": 323.38,
+          "commands": 11,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1"
+          ],
+          "tail_framed": {
+            "f": 0
+          },
+          "boss_events": 0,
+          "frames_sha256": "5440fe0f8c653f2e353a3c25de109ce64c561a06a07c8349fbc99af74b3cb0f6",
+          "events_sha256": "92d60e624428fc3c2377b7ad3697144651a27f2bc771d5e50eb7058c5440ff0c",
+          "min_stamina": 100.0,
+          "rock_suites": [
+            {
+              "accepted": 5,
+              "carried": "",
+              "cases": [
+                "outside_left",
+                "outside_right",
+                "outside_back",
+                "target_left",
+                "target_right",
+                "target_back",
+                "front",
+                "reuse"
+              ],
+              "end_tick": 6256,
+              "id": "f_kickrock1",
+              "target": "f_dummy2"
+            }
+          ],
+          "rock_cases": [
+            {
+              "case": "outside_left",
+              "stunned": [],
+              "start": 2908,
+              "end": 2937
+            },
+            {
+              "case": "outside_right",
+              "stunned": [],
+              "start": 3055,
+              "end": 3084
+            },
+            {
+              "case": "outside_back",
+              "stunned": [],
+              "start": 3202,
+              "end": 3231
+            },
+            {
+              "case": "target_left",
+              "stunned": [],
+              "start": 3363,
+              "end": 3858,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "target_right",
+              "stunned": [],
+              "start": 4001,
+              "end": 4496,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "target_back",
+              "stunned": [],
+              "start": 4628,
+              "end": 5123,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "front",
+              "stunned": [
+                "f_dummy1",
+                "f_dummy2"
+              ],
+              "start": 5266,
+              "end": 5761,
+              "reset_ticks": 481,
+              "stun_ticks": {
+                "f_dummy1": 181,
+                "f_dummy2": 181
+              }
+            },
+            {
+              "case": "reuse",
+              "stunned": [
+                "f_dummy1",
+                "f_dummy2"
+              ],
+              "start": 5761,
+              "end": 6256,
+              "reset_ticks": 481,
+              "stun_ticks": {
+                "f_dummy1": 181,
+                "f_dummy2": 181
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "rock-1": {
+      "plan": "plans/f/rock-1.json",
+      "plan_sha256": "76c8a663b0dc508459b70abdd26870c0f01181714f9d454adeec304cd81ca545",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 6264,
+          "metres": 324.18,
+          "commands": 11,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1"
+          ],
+          "tail_framed": {
+            "f": 0
+          },
+          "boss_events": 0,
+          "frames_sha256": "fc30a2328ef77c02bd89f0867bc9db8291c153c7a1908f23d63566d5fafb2227",
+          "events_sha256": "e98408f2e7704889711a8b32c1c40ec66293e71cc87fae51a2089899a449f591",
+          "min_stamina": 100.0,
+          "rock_suites": [
+            {
+              "accepted": 5,
+              "carried": "",
+              "cases": [
+                "outside_left",
+                "outside_right",
+                "outside_back",
+                "target_left",
+                "target_right",
+                "target_back",
+                "front",
+                "reuse"
+              ],
+              "end_tick": 6264,
+              "id": "f_kickrock1",
+              "target": "f_dummy1"
+            }
+          ],
+          "rock_cases": [
+            {
+              "case": "outside_left",
+              "stunned": [],
+              "start": 2916,
+              "end": 2945
+            },
+            {
+              "case": "outside_right",
+              "stunned": [],
+              "start": 3063,
+              "end": 3092
+            },
+            {
+              "case": "outside_back",
+              "stunned": [],
+              "start": 3210,
+              "end": 3239
+            },
+            {
+              "case": "target_left",
+              "stunned": [],
+              "start": 3371,
+              "end": 3866,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "target_right",
+              "stunned": [],
+              "start": 4009,
+              "end": 4504,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "target_back",
+              "stunned": [],
+              "start": 4636,
+              "end": 5131,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "front",
+              "stunned": [
+                "f_dummy1"
+              ],
+              "start": 5274,
+              "end": 5769,
+              "reset_ticks": 481,
+              "stun_ticks": {
+                "f_dummy1": 181
+              }
+            },
+            {
+              "case": "reuse",
+              "stunned": [
+                "f_dummy1"
+              ],
+              "start": 5769,
+              "end": 6264,
+              "reset_ticks": 481,
+              "stun_ticks": {
+                "f_dummy1": 181
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "rock-2-far": {
+      "plan": "plans/f/rock-2-far.json",
+      "plan_sha256": "6219d1512b1dadc8acd97286b004c7830ce313b27d7830bd65ee716f869f0781",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 14689,
+          "metres": 1154.32,
+          "commands": 24,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f3",
+            "f_f4",
+            "f_p2"
+          ],
+          "tail_framed": {
+            "f": 0
+          },
+          "boss_events": 0,
+          "frames_sha256": "6356ee1e355d700db36c4e2cb15201b8f8143d15e34819161d93b7302e064510",
+          "events_sha256": "facdca70bd8929db42d37aed4563f22834d99d63e45a8c53c278173697ea469f",
+          "min_stamina": 100.0,
+          "rock_suites": [
+            {
+              "accepted": 5,
+              "carried": "",
+              "cases": [
+                "outside_left",
+                "outside_right",
+                "outside_back",
+                "target_left",
+                "target_right",
+                "target_back",
+                "front",
+                "reuse"
+              ],
+              "end_tick": 14689,
+              "id": "f_kickrock2",
+              "target": "f_dummy4"
+            }
+          ],
+          "rock_cases": [
+            {
+              "case": "outside_left",
+              "stunned": [],
+              "start": 11341,
+              "end": 11370
+            },
+            {
+              "case": "outside_right",
+              "stunned": [],
+              "start": 11488,
+              "end": 11517
+            },
+            {
+              "case": "outside_back",
+              "stunned": [],
+              "start": 11635,
+              "end": 11664
+            },
+            {
+              "case": "target_left",
+              "stunned": [],
+              "start": 11796,
+              "end": 12291,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "target_right",
+              "stunned": [],
+              "start": 12434,
+              "end": 12929,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "target_back",
+              "stunned": [],
+              "start": 13061,
+              "end": 13556,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "front",
+              "stunned": [
+                "f_dummy3",
+                "f_dummy4"
+              ],
+              "start": 13699,
+              "end": 14194,
+              "reset_ticks": 481,
+              "stun_ticks": {
+                "f_dummy3": 181,
+                "f_dummy4": 181
+              }
+            },
+            {
+              "case": "reuse",
+              "stunned": [
+                "f_dummy3",
+                "f_dummy4"
+              ],
+              "start": 14194,
+              "end": 14689,
+              "reset_ticks": 481,
+              "stun_ticks": {
+                "f_dummy3": 181,
+                "f_dummy4": 181
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "rock-2": {
+      "plan": "plans/f/rock-2.json",
+      "plan_sha256": "b8b3cea8bd9f519603b4c8dd7dfd99a1102f28a7e18ce30b3ed128ba02da8074",
+      "game_sha256": "d4e86ded069da1bb9f69cb2cee424694038143c27268fe5732600ff97c2688e5",
+      "revisions": [
+        "F09"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 14697,
+          "metres": 1155.08,
+          "commands": 24,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f3",
+            "f_f4",
+            "f_p2"
+          ],
+          "tail_framed": {
+            "f": 0
+          },
+          "boss_events": 0,
+          "frames_sha256": "bf9813950f84d6df092e77b609b8bcab19c69d7e25ef87d67eddf5c8398783f7",
+          "events_sha256": "63853de4409bbe70edaf9410455a6dab3970687c0ffba3cfc26d979e96d01427",
+          "min_stamina": 100.0,
+          "rock_suites": [
+            {
+              "accepted": 5,
+              "carried": "",
+              "cases": [
+                "outside_left",
+                "outside_right",
+                "outside_back",
+                "target_left",
+                "target_right",
+                "target_back",
+                "front",
+                "reuse"
+              ],
+              "end_tick": 14697,
+              "id": "f_kickrock2",
+              "target": "f_dummy3"
+            }
+          ],
+          "rock_cases": [
+            {
+              "case": "outside_left",
+              "stunned": [],
+              "start": 11347,
+              "end": 11376
+            },
+            {
+              "case": "outside_right",
+              "stunned": [],
+              "start": 11496,
+              "end": 11525
+            },
+            {
+              "case": "outside_back",
+              "stunned": [],
+              "start": 11643,
+              "end": 11672
+            },
+            {
+              "case": "target_left",
+              "stunned": [],
+              "start": 11804,
+              "end": 12299,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "target_right",
+              "stunned": [],
+              "start": 12442,
+              "end": 12937,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "target_back",
+              "stunned": [],
+              "start": 13069,
+              "end": 13564,
+              "reset_ticks": 481,
+              "stun_ticks": {}
+            },
+            {
+              "case": "front",
+              "stunned": [
+                "f_dummy3"
+              ],
+              "start": 13707,
+              "end": 14202,
+              "reset_ticks": 481,
+              "stun_ticks": {
+                "f_dummy3": 181
+              }
+            },
+            {
+              "case": "reuse",
+              "stunned": [
+                "f_dummy3"
+              ],
+              "start": 14202,
+              "end": 14697,
+              "reset_ticks": 481,
+              "stun_ticks": {
+                "f_dummy3": 181
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "carry-1": {
+      "plan": "plans/f/carry-1.json",
+      "plan_sha256": "ee0d52dcf7a6dadd39fce1420193b638a068d08ebf5dc3526d8b8b6a96af31ba",
+      "game_sha256": "c2fa3d8b31823ebb50a4386be400998aea4c53407303f4258b5dc21d20bc031d",
+      "revisions": [
+        "F11"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 14243,
+          "metres": 1141.5,
+          "commands": 55,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_w3",
+            "f_p4",
+            "f_f8",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3"
+          ],
+          "wall_ticks": {
+            "f_w3": 1806
+          },
+          "held_ticks": {
+            "f_stone1": 5540
+          },
+          "carry_metres": 533.53,
+          "run_carry_ticks": 5252,
+          "tail_framed": {
+            "f": 0
+          },
+          "actions": [
+            [
+              "f_stone1",
+              "carried",
+              0
+            ],
+            [
+              "f_skirt",
+              "taken",
+              0
+            ],
+            [
+              "f_plinth",
+              "1",
+              1
+            ],
+            [
+              "f_prayer",
+              "on",
+              1
+            ]
+          ],
+          "saves": [
+            "f_prayer"
+          ],
+          "boss_events": 0,
+          "frames_sha256": "9110e068ecaca6a5b65054c2eeb7008d5ea8fac75d02d1555aba9785dbb5808b",
+          "events_sha256": "b8fe0ff9a58729f634c282cea992e1eed97531a4c8aff17e45a8e449451ad0ed",
+          "min_stamina": 49.733,
+          "max_attachment_gap_m": 0.172,
+          "contact": {
+            "f_w3": {
+              "verified_ticks": 1792,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                45.065
+              ],
+              "slips": []
+            }
+          }
+        },
+        {
+          "mode": "resume",
+          "arrivals": [
+            [
+              "f",
+              "f_prayer"
+            ]
+          ],
+          "ticks": 762,
+          "metres": 62.8,
+          "commands": 6,
+          "floor_sequence": [
+            "f_p3",
+            "f_f10"
+          ],
+          "tail_framed": {
+            "f": 0
+          },
+          "resume_checks": 1,
+          "gate": [
+            "open"
+          ],
+          "boss_events": 1,
+          "frames_sha256": "66999b6f0c69ac27839f75439e21469512deb866e557d513c07313e2768977aa",
+          "events_sha256": "ab164fc7f6b4755d5a576b89d54437948dc70da41d98fc22c17339acce72d20a",
+          "min_stamina": 100.0
+        }
+      ]
+    }
+  },
+  "issues": [
+    {
+      "case": "carry-1",
+      "build": "F09",
+      "type": "movement",
+      "reason": "no approach progress",
+      "note": "F09의 f_f8 중앙 오르막에서 이동이 멈췄다. 발밑 경사는 22.44°였지만 충돌면은 41.31°였다. FLOOR_LIMIT 40°를 넘는다.",
+      "tick": 9222,
+      "step": 31,
+      "last_position_m": [
+        74.286,
+        147.556,
+        -257.476
+      ],
+      "floor": "f_f8",
+      "held": "f_stone1",
+      "obstruction": {
+        "collisions": [
+          [
+            "F/Pieces/ground/ground_224_160",
+            [
+              0.461543947458267,
+              0.751077234745026,
+              -0.472080677747726
+            ]
+          ]
+        ],
+        "goal": [
+          73.8175964355469,
+          147.808166503906,
+          -256.976654052734
+        ]
+      }
+    },
+    {
+      "case": "rock-1",
+      "build": "F09",
+      "type": "plan",
+      "reason": "first follow an input route to within 8.5 m of the kickrock",
+      "note": "전투터 중앙에서 검사를 시작하면 돌까지 8.5 m를 넘는다. 돌 근처까지 이동 입력을 추가하고 같은 거리 기준으로 다시 검사했다.",
+      "tick": 2722,
+      "step": 7,
+      "last_position_m": [
+        0.0,
+        30.004,
+        -138.037
+      ],
+      "floor": "f_p1",
+      "held": ""
+    },
+    {
+      "case": "rock-1-far",
+      "build": "F09",
+      "type": "plan",
+      "reason": "first follow an input route to within 8.5 m of the kickrock",
+      "note": "전투터 중앙에서 검사를 시작하면 돌까지 8.5 m를 넘는다. 돌 근처까지 이동 입력을 추가하고 같은 거리 기준으로 다시 검사했다.",
+      "tick": 2722,
+      "step": 7,
+      "last_position_m": [
+        0.0,
+        30.004,
+        -138.037
+      ],
+      "floor": "f_p1",
+      "held": ""
+    },
+    {
+      "case": "rock-2",
+      "build": "F09",
+      "type": "plan",
+      "reason": "first follow an input route to within 8.5 m of the kickrock",
+      "note": "전투터 중앙에서 검사를 시작하면 돌까지 8.5 m를 넘는다. 돌 근처까지 이동 입력을 추가하고 같은 거리 기준으로 다시 검사했다.",
+      "tick": 11079,
+      "step": 20,
+      "last_position_m": [
+        -179.993,
+        126.81,
+        -288.076
+      ],
+      "floor": "f_p2",
+      "held": ""
+    }
+  ],
+  "prefix_only": {
+    "plan": "plans/f/carry-1-save.json",
+    "plan_sha256": "40d126c8a584f0677db21dac42d0ee28cac70b5bfe250179d0c23fd6d988f107",
+    "same_steps_as": "carry-1",
+    "phase": 0
+  }
+}
