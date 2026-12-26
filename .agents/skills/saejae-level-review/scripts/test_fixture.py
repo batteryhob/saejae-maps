@@ -1,4 +1,5 @@
 """Exercise the CLI in a disposable second-stage inventory, without shipping map assets."""
+import copy
 import json
 from pathlib import Path
 import subprocess
@@ -7,7 +8,7 @@ import tempfile
 from stage import new
 
 TOOL = Path(__file__).with_name("stage.py").resolve()
-IDS = ["spring", "spring2", "spring3"]
+IDS = list("def")
 
 
 def run(root, *args, failure=None):
@@ -61,20 +62,20 @@ def main(root):
         if variant == "wrong_kind":
             second[3]["kind"] = "loot"
         elif variant == "extra":
-            second.append(dict(id="spring2_other", kind="npc", role="artisan"))
+            second.append(dict(id="e_other", kind="npc", role="artisan"))
         elif variant == "owner":
-            second[3]["id"] = second[4]["reveals"][1] = "spring3_other"
+            second[3]["id"] = second[4]["reveals"][1] = "f_other"
         elif variant == "fox":
-            second[4]["id"] = "spring_fox"
+            second[4]["id"] = "d_fox"
         write(root, fields)
         run(root, "scan", "gate.json", failure=expected)
     write(root, inventory())
     spec["reviewer"] = "fixture"
-    for gates in [m["gates"] for m in spec["fields"]] + [spec["common"]]:
-        for row in gates.values():
-            row.update(observation="synthetic test only", verdict="pass", evidence=["proof.txt"])
+    for i, gates in enumerate([m["gates"] for m in spec["fields"]] + [spec["common"]]):
+        for name, row in gates.items():
+            row.update(observation=f"synthetic test only {i} {name}", verdict="pass", evidence=["proof.txt"])
     (root/"proof.txt").write_text("synthetic 1")
-    for failure in ("maps/spring.tscn", "root mismatch", "data mismatch", "No QA scripts"):
+    for failure in ("maps/d.tscn", "root mismatch", "data mismatch", "No QA scripts"):
         spec["runtime"] = run(root, "scan", "gate.json").splitlines()[0].split()[1]
         (root/"gate.json").write_text(json.dumps(spec))
         run(root, "seal", "gate.json", failure=failure)
@@ -85,7 +86,7 @@ def main(root):
         else:
             for n in IDS:
                 target = IDS[0] if failure == "root mismatch" else n
-                binding = '' if failure == "maps/spring.tscn" else 'script = ExtResource("root")\n'
+                binding = '' if failure == "maps/d.tscn" else 'script = ExtResource("root")\n'
                 (root/"maps"/(n+".tscn")).write_text(
                     '[gd_scene format=3]\n[ext_resource type="Script" path="res://src/map_root.gd" id="root"]\n'
                     '[ext_resource type="Script" path="res://maps/'
@@ -98,11 +99,83 @@ def main(root):
         run(root, "seal", "gate.json", failure="needs separate results")
     one["evidence"] = ["proof.txt"]
     (root/"gate.json").write_text(json.dumps(spec))
+    run(root, "seal", "gate.json", failure="One file")
+    (root/"proof2.txt").write_text("secondary test result")
+    one["evidence"] = ["proof2.txt"]
+    (root/"gate.json").write_text(json.dumps(spec))
+    run(root, "status", "gate.json", failure="")
+    run(root, "seal", "gate.json", failure="Unmeasured")
+    spec.update(playtest="measured", survey="survey.json", scale_record="scale.json",
+                playtest_record="players.json")
+    data = {n: dict(walkable_m2=100000, off_main_m2=50000, off_main_gt6_m2=40000, core3_m2=60000,
+                    floors_m=10000, off_main_floors_m=5000, off_main_core6_m2=9000,
+                    arenas=10, routes={"side":50},
+                    core6_m2=20000, walls=10, ways=30, stage=1 if n in "abc" else 2) for n in "abcdef"}
+    data["e"]["walkable_m2"] = 90000
+    scale, players = {}, {}
+    for previous, n in zip("abc", IDS):
+        scale[n] = dict(verdict="pass", previous=previous, choice="branch", combat="space",
+                        budget="paced", comparison="test", direct_m=10, direct_s=2, side_m=3, side_s=1,
+                        route_evidence=n+"-route.json", baseline_losses=[], losses=["walkable_m2"] if n=="e" else [],
+                        resolution="retested", reason="fixture", retest_evidence=n+"-retest.json")
+        scale[n]["return"] = "loop"
+        players[n] = dict(kind="human-first-play", unaided=True, completed=True,
+                          first_s=10, explore_s=5, choice=n+" option", fatigue="no strain during fixture", landmark="cliff",
+                          value="test", notes=n+"-notes.json", verdict="pass")
+        players[n]["return"] = "loop"
+        def emit(suffix, kind, **values):
+            (root/(n+"-"+suffix+".json")).write_text(json.dumps(dict(
+                stage=2, runtime=spec["runtime"], id=n, kind=kind, **values)))
+        emit("notes", "observer-log", first_s=10, explore_s=5, observed="synthetic", reported="example")
+        emit("route", "input-replay", direct_m=10, direct_s=2, side_m=3, side_s=1,
+             direct_plan="direct", side_plan="detour", optional_skipped=True, rejoined=True)
+        emit("retest", "comparison", losses=scale[n]["losses"], verdict="pass",
+             control="before", candidate="after", result="example")
+    def record(filename, fields):
+        (root/filename).write_text(json.dumps(dict(stage=2, runtime=spec["runtime"], fields=fields)))
+    record("survey.json", data)
+    record("scale.json", scale)
+    record("players.json", players)
+    def reject(expected):
+        (root/"gate.json").write_text(json.dumps(spec))
+        run(root, "seal", "gate.json", failure=expected)
+        assert not (root/"gate.lock.json").exists()
+    spec["unverified"] = ["first exposure"]
+    reject("Unresolved")
+    spec["unverified"] = []
+    for filename, rows, key, attr, val, expected in [
+        ("scale.json",scale,"e","route_evidence","scale.json","Repeated evidence"),
+        ("scale.json",scale,"e","retest_evidence","d-retest.json","wrong comparison"),
+        ("scale.json",scale,"e","direct_s",5,"route evidence inconsistent"),
+        ("players.json",players,"f","first_s",3,"inconsistent session"),
+        ("scale.json",scale,"d","baseline_losses",["ways"],"previous version comparison"),
+        ("scale.json",scale,"e","losses",[],"missing comparison"),
+        ("scale.json",scale,"e","resolution","hold","unresolved contraction"),
+        ("scale.json",scale,"f","previous","b","invalid predecessor"),
+        ("scale.json",scale,"f","side_s",0,"route measurement"),
+        ("players.json",players,"f","kind","bot","missing first play"),
+        ("players.json",players,"d","unaided",False,"missing first play"),
+        ("players.json",players,"e","first_s",float("nan"),"incomplete human"),
+        ("players.json",players,"f","notes","d-notes.json","Repeated evidence"),
+    ]:
+        bad=copy.deepcopy(rows)
+        bad[key][attr]=val
+        record(filename,bad)
+        reject(expected)
+        record(filename,rows)
+    record("players.json",{"d":players["d"]})
+    reject("coverage")
+    record("players.json",players)
+    (root/"survey.json").write_text(json.dumps(dict(runtime="other build",fields=data)))
+    reject("wrong build")
+    record("survey.json",data)
+    (root/"gate.json").write_text(json.dumps(spec))
     run(root, "seal", "gate.json")
     run(root, "verify", "gate.json")
+    run(root, "status", "gate.json")
     (root/"proof.txt").write_text("synthetic 2")
     run(root, "verify", "gate.json", failure="Changed since review")
-    print("Inventory, scene bindings, missing tests and altered evidence verified in a temporary project.")
+    print("Inventory, build, evidence, loss comparisons and first-play guard tests OK.")
 
 
 if __name__ == "__main__":

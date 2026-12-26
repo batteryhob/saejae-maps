@@ -1,0 +1,448 @@
+{
+  "cell_m": 1.5,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "fields": {
+    "a": {
+      "arena_radii_m": {
+        "a_a1": 14.0,
+        "a_a2": 14.0,
+        "a_a3": 14.0
+      },
+      "arenas": 3,
+      "bounds_m": [
+        561.0,
+        450.0
+      ],
+      "bounds_m2": 252450.0,
+      "cells": 13817,
+      "components": {
+        "all": {
+          "count": 2,
+          "largest_m2": 21564.0
+        },
+        "core3": {
+          "count": 81,
+          "largest_m2": 5694.75
+        },
+        "core6": {
+          "count": 57,
+          "largest_m2": 1136.25
+        }
+      },
+      "core3_m2": 15939.0,
+      "core6_m2": 5699.25,
+      "floor_kinds": {
+        "gully": 5,
+        "pad": 7,
+        "shelf": 8,
+        "stream": 2,
+        "trail": 10
+      },
+      "floors_m": 2259.95,
+      "grid_sha256": "24f4f8d6b503251d41997e1859fc8555fdc6abad7ecb9739163ec6da4445359e",
+      "main_m": {
+        "a_main1": 925.84,
+        "a_main2": 591.56,
+        "a_main3": 564.96
+      },
+      "off_main_core6_m2": 796.5,
+      "off_main_declared_m2": 6358.5,
+      "off_main_floors_m": 895.61,
+      "off_main_gt6_m2": 10071.0,
+      "off_main_m2": 14904.0,
+      "routes": {
+        "carry": 2,
+        "main": 3,
+        "return": 2,
+        "side": 13
+      },
+      "stage": 1,
+      "title": "감돌벼루",
+      "undeclared_m2": 8545.5,
+      "walkable_m2": 31088.25,
+      "walls": 6,
+      "ways": 15
+    },
+    "b": {
+      "arena_radii_m": {
+        "b_a1": 14.0,
+        "b_a2": 14.0
+      },
+      "arenas": 2,
+      "bounds_m": [
+        500.0,
+        620.0
+      ],
+      "bounds_m2": 310000.0,
+      "cells": 14681,
+      "components": {
+        "all": {
+          "count": 3,
+          "largest_m2": 32325.75
+        },
+        "core3": {
+          "count": 96,
+          "largest_m2": 5332.5
+        },
+        "core6": {
+          "count": 74,
+          "largest_m2": 2225.25
+        }
+      },
+      "core3_m2": 16677.0,
+      "core6_m2": 5661.0,
+      "floor_kinds": {
+        "gully": 3,
+        "pad": 14,
+        "shelf": 10,
+        "trail": 6
+      },
+      "floors_m": 2505.7,
+      "grid_sha256": "8b6148cf14dbd3a088db13f6a07e219946cd462f1b33cbfff06602fbccbd22bf",
+      "main_m": {
+        "b_main": 823.74
+      },
+      "off_main_core6_m2": 1014.75,
+      "off_main_declared_m2": 10982.25,
+      "off_main_floors_m": 937.12,
+      "off_main_gt6_m2": 11092.5,
+      "off_main_m2": 15468.75,
+      "routes": {
+        "carry": 2,
+        "main": 1,
+        "return": 1,
+        "side": 14
+      },
+      "stage": 1,
+      "title": "도래골",
+      "undeclared_m2": 4486.5,
+      "walkable_m2": 33032.25,
+      "walls": 7,
+      "ways": 22
+    },
+    "c": {
+      "arena_radii_m": {
+        "c_a1": 14,
+        "c_a2": 14,
+        "c_a3": 14
+      },
+      "arenas": 3,
+      "bounds_m": [
+        490.0,
+        680.0
+      ],
+      "bounds_m2": 333200.0,
+      "cells": 21941,
+      "components": {
+        "all": {
+          "count": 4,
+          "largest_m2": 49097.25
+        },
+        "core3": {
+          "count": 81,
+          "largest_m2": 23044.5
+        },
+        "core6": {
+          "count": 122,
+          "largest_m2": 2522.25
+        }
+      },
+      "core3_m2": 27078.75,
+      "core6_m2": 10498.5,
+      "floor_kinds": {
+        "gully": 12,
+        "pad": 11,
+        "shelf": 9,
+        "trail": 6
+      },
+      "floors_m": 3093.07,
+      "grid_sha256": "032306090f6cb723c13e567edd43fe2fb8e34d4d97e70a2f7826af6cfa948975",
+      "main_m": {
+        "c_main": 999.53
+      },
+      "off_main_core6_m2": 5823.0,
+      "off_main_declared_m2": 25722.0,
+      "off_main_floors_m": 2112.99,
+      "off_main_gt6_m2": 32676.75,
+      "off_main_m2": 35678.25,
+      "routes": {
+        "carry": 1,
+        "main": 1,
+        "return": 1,
+        "side": 13
+      },
+      "stage": 1,
+      "title": "송곳니재",
+      "undeclared_m2": 9956.25,
+      "walkable_m2": 49367.25,
+      "walls": 7,
+      "ways": 18
+    },
+    "d": {
+      "arena_radii_m": {
+        "d_a1": 14.0,
+        "d_a2": 14.0,
+        "d_a3": 14.0
+      },
+      "arenas": 3,
+      "bounds_m": [
+        474.0,
+        726.0
+      ],
+      "bounds_m2": 344124.0,
+      "cells": 15332,
+      "components": {
+        "all": {
+          "count": 1,
+          "largest_m2": 34497.0
+        },
+        "core3": {
+          "count": 5,
+          "largest_m2": 19527.75
+        },
+        "core6": {
+          "count": 108,
+          "largest_m2": 1757.25
+        }
+      },
+      "core3_m2": 19876.5,
+      "core6_m2": 7231.5,
+      "floor_kinds": {
+        "gully": 1,
+        "pad": 5,
+        "shelf": 3,
+        "stream": 3,
+        "trail": 6
+      },
+      "floors_m": 2266.19,
+      "grid_sha256": "0f3cd09b702576eb02320da0ded31850d065b494bdfdf8ab06a670dfc4482b72",
+      "main_m": {
+        "d_main1": 744.81,
+        "d_main2": 906.08,
+        "d_main3": 730.94
+      },
+      "off_main_core6_m2": 1536.75,
+      "off_main_declared_m2": 7967.25,
+      "off_main_floors_m": 809.62,
+      "off_main_gt6_m2": 9686.25,
+      "off_main_m2": 14253.75,
+      "routes": {
+        "carry": 2,
+        "main": 3,
+        "return": 2,
+        "side": 11
+      },
+      "stage": 2,
+      "title": "너럭여울",
+      "undeclared_m2": 6286.5,
+      "walkable_m2": 34497.0,
+      "walls": 3,
+      "ways": 10
+    },
+    "e": {
+      "arena_radii_m": {
+        "e_a1": 16.0,
+        "e_a2": 18.0,
+        "e_a3": 15.0
+      },
+      "arenas": 3,
+      "bounds_m": [
+        480.0,
+        636.0
+      ],
+      "bounds_m2": 305280.0,
+      "cells": 9831,
+      "components": {
+        "all": {
+          "count": 1,
+          "largest_m2": 22119.75
+        },
+        "core3": {
+          "count": 26,
+          "largest_m2": 10408.5
+        },
+        "core6": {
+          "count": 6,
+          "largest_m2": 2171.25
+        }
+      },
+      "core3_m2": 11965.5,
+      "core6_m2": 5364.0,
+      "floor_kinds": {
+        "gully": 3,
+        "pad": 5,
+        "shelf": 3,
+        "trail": 5
+      },
+      "floors_m": 1433.38,
+      "grid_sha256": "4091375a951aac124d6ae68ad974f2d97ec73a7ebf91a8a4bd9a6dacd9f059db",
+      "main_m": {
+        "e_main": 602.74
+      },
+      "off_main_core6_m2": 1460.25,
+      "off_main_declared_m2": 8129.25,
+      "off_main_floors_m": 822.49,
+      "off_main_gt6_m2": 9738.0,
+      "off_main_m2": 11520.0,
+      "routes": {
+        "carry": 2,
+        "main": 1,
+        "return": 1,
+        "side": 4
+      },
+      "stage": 2,
+      "title": "겹굽이벼랑",
+      "undeclared_m2": 3390.75,
+      "walkable_m2": 22119.75,
+      "walls": 2,
+      "ways": 8
+    },
+    "f": {
+      "arena_radii_m": {
+        "f_a1": 14,
+        "f_a2": 18
+      },
+      "arenas": 2,
+      "bounds_m": [
+        520.0,
+        640.0
+      ],
+      "bounds_m2": 332800.0,
+      "cells": 12897,
+      "components": {
+        "all": {
+          "count": 2,
+          "largest_m2": 27229.5
+        },
+        "core3": {
+          "count": 37,
+          "largest_m2": 7989.75
+        },
+        "core6": {
+          "count": 64,
+          "largest_m2": 2756.25
+        }
+      },
+      "core3_m2": 16105.5,
+      "core6_m2": 5634.0,
+      "floor_kinds": {
+        "gully": 3,
+        "pad": 4,
+        "shelf": 3,
+        "stream": 1,
+        "trail": 5
+      },
+      "floors_m": 2043.49,
+      "grid_sha256": "a885e8068860bf456c92115f9f843cb33d610a919acf2d7d73ed21f3d3c42c9e",
+      "main_m": {
+        "f_main": 854.21
+      },
+      "off_main_core6_m2": 688.5,
+      "off_main_declared_m2": 11054.25,
+      "off_main_floors_m": 1262.35,
+      "off_main_gt6_m2": 12777.75,
+      "off_main_m2": 15043.5,
+      "routes": {
+        "carry": 4,
+        "main": 1,
+        "return": 1,
+        "side": 4
+      },
+      "stage": 2,
+      "title": "감투바위재",
+      "undeclared_m2": 3989.25,
+      "walkable_m2": 29018.25,
+      "walls": 3,
+      "ways": 10
+    }
+  },
+  "inputs": {
+    "fonts/NanumGothic-Bold.ttf": "f96298f9fb18e364d2370f4c3ce948ac67a2b61af992d7234bc15c42b033c674",
+    "fonts/OFL.txt": "90f6a909ffb2af7f6422ea20042a26180fe5520cba80bbbf75a5e660320d7924",
+    "main.tscn": "f95fb72858d3d8d2db4e52ce0403eb9a15927c66f3d588bd2b28655e78075883",
+    "maps/a.tscn": "676eea8a3f5f2b53e58543254035dc451566537c532b24523b77916012be7013",
+    "maps/a_data.gd": "39f9045340b3be7373ddc461944f7fcec4125328ca7c4bae7a1ade10a7c66084",
+    "maps/b.tscn": "27ff7b4deeaf51e792c74d25e4384c63eb83b29fa12014d9a8a5a9a0be38bae4",
+    "maps/b_data.gd": "6e0cd381873f213e24779e359396927e0c25f5e71073cb47dd13e86da2c05914",
+    "maps/c.tscn": "4a3e897a466900fe83c5f252bc3f01b3b6a65a2775f1289c5b6c816db986cc73",
+    "maps/c_data.gd": "d5bfb73fbbe2f4b70c84f397c048464dd09d31afae260ca38f8928888f315dbd",
+    "maps/d.tscn": "209644b7a2ff603c8e0a645126da511e29b7c5a87c2820279576b0049a93838f",
+    "maps/d_data.gd": "143438fde791a64b023d10dff305f31708964ad4bd94f4d44abbbdd056c0387c",
+    "maps/e.tscn": "2d71839e2705c40f4b4871f2e3f1bd1a2e9d85d71f6b15c2c5c1b659ba58e27d",
+    "maps/e_data.gd": "663037dbf75eee01184c129b1fdc2e700a34e26c1245cad98b872a21b2a21381",
+    "maps/f.tscn": "f62653db125131138c2885628d1851a3998c6d7f30b0028a87ca4c6e8756c9cd",
+    "maps/f_data.gd": "e9b1398c4519ea66ba0b36442238b4ce573788d303f4641209d3ba1ef3fae828",
+    "project.godot": "1199b36ffb27e2f7f423664c0d590f4c236a710601e7e393c0ce5dc36ba20c1a",
+    "src/geo/ground.gd": "e682119a4b4c358631fff0843d76e95daa96d950d9d412cb431d3450ea3af818",
+    "src/geo/solids.gd": "adba8eedfaafe847c456adde94a8cb50d0e5a818c680cc7dd4996bb8449b8b77",
+    "src/geo/wall.gd": "af1f1ca161662cdcaa7bcf22fdef7ac7ac88270d8a81dc495605b47427cdfb79",
+    "src/journey.gd": "9798b70740c4d7ab2147b8124387a21116e7349579daed3ea76c47d466bd3387",
+    "src/main.gd": "af07396a67ad5302b2353b834b66052b091d3adfecaa3db6ef7dbeb8aa73b91a",
+    "src/map_root.gd": "bd4b535e68a8fbdcec4834fdc8aa494c43f082ef25b6c5495a1726b6a2f84fc1",
+    "src/player/camera.gd": "b4dfecfac12ad407ec3fd2aeab18ab6b127d683abf3f5759383ced0d9d66ec91",
+    "src/player/player.gd": "5ec72a39890bcd59835a4c10a8de936554b7001ce67112319bde4e669c1041a5",
+    "src/player/pose.gd": "7046eb512a3c2b1c00ab74ad571aee28b836a0f5df2595bdb7460c76e1bab6e9",
+    "src/props/dummy.gd": "5000a6e088790698bfe15a746850fd122ec2f22e82c8e863da077667b3b32fae",
+    "src/props/fire.gd": "9396f1b18aef123c4acc09abefb7b3f6ebaae08399c248f0a36478c1e647e113",
+    "src/props/fox.gd": "582dcc4221929e682cd4680a53ef7a62f7d1bc338b2d280f5de30bebfbf17f16",
+    "src/props/gate.gd": "af60318e382398a7e01ab858df40cd1e25b72e9b81ee32749b951a1fafb86285",
+    "src/props/hint.gd": "307eef3af841a0285972fb4c0642278c1f24ad4c84e1544cc235eb81bff55269",
+    "src/props/kickrock.gd": "21efd82b6991043907c385a25e0a07fe80bec1fab86881af9908872edd552919",
+    "src/props/lever.gd": "fda1e6caeed61f3e1d01d31718a9e31cc090a4190d54b23e70de30f943782a5b",
+    "src/props/loot.gd": "b0752cc93395c8e3bad44817bf23e798a8aea6d52ce863d56910fedc9f3e847a",
+    "src/props/npc.gd": "41384ed46c5e5345ce884e4d5299b140b7e2afe509ecd4fa68703148f8928b99",
+    "src/props/plinth.gd": "8b6f8f80d6cf64a9da3fb78291c252f44781ec9f9f9e95a16f6e1adf6dde11b7",
+    "src/props/portal.gd": "7737bb85057e1b002c5f11229e19799efdcc290ee1767302c027e32c13c691ae",
+    "src/props/prayer.gd": "78809a636d2df0f34256ad039df5eeeb67e777ec05dd2f70006e204e454a60fe",
+    "src/props/prop.gd": "386192083e8d159dc73050c30ce1c08686cb6dd04bdb4c39d289c89d6a80b527",
+    "src/props/start.gd": "db96a6b0b921309dd5f2adbf4ebfe2441e293e20201201cc2d9077cb8422de6b",
+    "src/props/stone.gd": "7f30f57669f4f241e9ca1f01d3ddbed13269cde60afe68e870db55e4d8e2c94b",
+    "src/schema.gd": "c33b3d851bafbeca1f2aa43099303391f6b9d3d598b0b8d73f02cb6f0ea9e45f",
+    "src/view/atlas.gd": "9063d54df20d65302d1c9e87648cce20cf961d9960458ffb38a4fa20a5293cbe",
+    "src/view/blockout.gd": "1c44a818ae273c75773ab54bb6710becb3d91994009ab98ea961cf1250afa355",
+    "src/view/hud.gd": "c2cfdd40a5071c3a54a437137641b59015ce03b17221abf34a368f4700bab65d",
+    "src/view/veil.gd": "476b46bd72e90aa0aa79eac5cab5ecc51ea6d273bc1dc2941524d1e3c72616bd"
+  },
+  "runtime": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
+  "stages": {
+    "1": {
+      "arenas": 8,
+      "bounds_m2": 895650.0,
+      "cells": 50439,
+      "core3_m2": 59694.75,
+      "core6_m2": 21858.75,
+      "floors_m": 7858.72,
+      "off_main_core6_m2": 7634.25,
+      "off_main_declared_m2": 43062.75,
+      "off_main_floors_m": 3945.72,
+      "off_main_gt6_m2": 53840.25,
+      "off_main_m2": 66051.0,
+      "undeclared_m2": 22988.25,
+      "walkable_m2": 113487.75,
+      "walls": 20,
+      "ways": 55
+    },
+    "2": {
+      "arenas": 8,
+      "bounds_m2": 982204.0,
+      "cells": 38060,
+      "core3_m2": 47947.5,
+      "core6_m2": 18229.5,
+      "floors_m": 5743.06,
+      "off_main_core6_m2": 3685.5,
+      "off_main_declared_m2": 27150.75,
+      "off_main_floors_m": 2894.46,
+      "off_main_gt6_m2": 32202.0,
+      "off_main_m2": 40817.25,
+      "undeclared_m2": 13666.5,
+      "walkable_m2": 85635.0,
+      "walls": 8,
+      "ways": 28
+    }
+  },
+  "tools": {
+    "chart.py": "a3aa9a2d51f75fe5ec51598d4ff8e0aba2b64a6407943e38788409f8ceb8f545",
+    "grid.gd": "345eb43e395794e3ab1b6ac9ac9794d8fdd5c5820c484c767aa80ff83e0b5e76",
+    "run.py": "7a8d69f7cf8813fe25d4915b3cdc6054e15925a4ae500540209dc32c24e2e65c"
+  }
+}

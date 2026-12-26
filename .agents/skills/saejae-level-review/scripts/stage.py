@@ -10,9 +10,13 @@ import subprocess
 import sys
 import tempfile
 
+from experience import ready, text
+
 HERE = Path(__file__).resolve().parent
-FIELD = ("sources", "relief", "wayfinding", "traversal", "encounters", "discovery", "art")
-SHARED = ("return", "optional", "persistence", "replacement", "clean_import")
+FIELD = ("sources", "relief", "wayfinding", "traversal", "encounters", "discovery", "art",
+         "space", "exploration", "pacing")
+SHARED = ("return", "optional", "persistence", "replacement", "clean_import",
+          "progression", "first_play")
 RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art")
 
 
@@ -58,11 +62,12 @@ def blank(keys):
 
 def new(stage, ids):
     require(stage in range(1, 6), "Set --stage 1..5")
-    require(ids and len(set(ids)) == 3 and all(re.fullmatch("[a-z][a-z0-9]*", n) for n in ids),
+    require(ids and len(ids) == 3 and len(set(ids)) == 3 and all(re.fullmatch("[a-z][a-z0-9]*", n) for n in ids),
             "Use three distinct field IDs without underscores in traversal order")
     return {"stage": stage, "reviewer": "", "boundary": "greybox-to-art", "runtime": "",
             "fields": [{"id": n, "path": f"maps/{n}_data.gd", "gates": blank(FIELD)} for n in ids],
-            "common": blank(SHARED), "unverified": [], "playtest": "unmeasured"}
+            "common": blank(SHARED), "unverified": [], "playtest": "unmeasured",
+            "survey": "", "scale_record": "", "playtest_record": ""}
 
 
 def inspect(spec, bind=False):
@@ -139,28 +144,31 @@ def evidence(spec, excluded=()):
         proofs[name] = sha(actual)
         return actual not in ignored
 
+    observations = set()
+
     def check(owner, gates, names):
         require(set(gates) == set(names), owner+" gate list")
         for name, row in gates.items():
             label = owner+"."+name
-            require(row["verdict"] == "pass" and row["observation"].strip(), label+" pending")
+            require(row["verdict"] == "pass" and text(row["observation"]), label+" pending")
+            note = row["observation"].strip()
+            require(note not in observations, label+" repeats another verdict")
+            observations.add(note)
             refs = row["evidence"]
             require(isinstance(refs, list) and refs, label+" lacks evidence")
             require(any([add(ref) for ref in refs]), label+" needs separate results")
     for field in spec["fields"]:
         check(field["id"], field["gates"], FIELD)
     check("stage", spec["common"], SHARED)
-    require(spec["reviewer"].strip(), "Reviewer missing")
-    require(spec["playtest"] in ("unmeasured", "measured"), "Playtest status")
-    if spec["playtest"] == "measured":
-        key = spec["playtest_record"]
-        require(add(key), "Playtest needs separate results")
+    require(text(spec["reviewer"]), "Reviewer missing")
+    require(len(proofs) > 1, "One file cannot cover the full review")
+    ready(spec, add)
     return proofs
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["init", "scan", "seal", "verify"])
+    parser.add_argument("action", choices=["init", "scan", "status", "seal", "verify"])
     parser.add_argument("ledger", type=Path)
     parser.add_argument("--stage", type=int)
     parser.add_argument("--maps", nargs=3)
@@ -177,7 +185,25 @@ def main():
     runtime = fingerprint(source)
     print("runtime", runtime)
     info = inspect(spec, bind=args.action != "scan")
-    print(json.dumps(info, ensure_ascii=False, indent=2))
+    if args.action == "status":
+        reasons = []
+        for field in spec["fields"] + [{"id": "shared", "gates": spec["common"]}]:
+            gates = field["gates"]
+            names = SHARED if field["id"] == "shared" else FIELD
+            pending = [k for k in names if gates.get(k, {}).get("verdict") != "pass"]
+            if pending:
+                reasons.append(field["id"]+" "+", ".join(pending))
+        if spec.get("playtest") != "measured":
+            reasons.append("Human first play unmeasured")
+        if spec["runtime"] != runtime:
+            reasons.append("Stale runtime")
+        for gap in spec["unverified"]:
+            reasons.append(str(gap))
+        if reasons:
+            print("ART HOLD", *reasons, sep="\n")
+            sys.exit(2)
+    else:
+        print(json.dumps(info, ensure_ascii=False, indent=2))
     if args.action == "scan":
         print("Layout inventory only. No playtest or approval.")
         return
@@ -186,14 +212,20 @@ def main():
     require(any(k.endswith((".gd", ".py")) for k in tests), "No QA scripts")
     lock = p.with_suffix(".lock.json")
     refs = evidence(spec, [*source, *tests, p, lock, *HERE.glob("*.py"), *HERE.glob("*.gd")])
+    # The integrated build ships an independent Godot measurement. Recompute it before sealing.
+    survey_tool = Path("tests/reaudit/space/run.py")
+    if survey_tool.is_file() and spec["stage"] in (1, 2):
+        subprocess.run([sys.executable, "-B", str(survey_tool), "--check", spec["survey"]],
+                       check=True, timeout=600)
     record = {"review": sha(p), "runtime": source, "inventory": info,
               "tests": tests, "evidence": refs, "review_tool": {
-                  t.name: sha(t) for t in HERE.iterdir() if t.suffix in (".gd", ".py")
+                  t.name: sha(t) for t in HERE.iterdir() if t.suffix in (".gd", ".py", ".json")
               }}
     if args.action == "seal":
         save(lock, record)
         print("Sealed review evidence", lock)
     else:
+        require(lock.is_file(), "ART HOLD: no verified seal")
         expected = json.loads(lock.read_text(encoding="utf-8"))
         dirty = [k for k in record if record[k] != expected.get(k)]
         require(not dirty, "Changed since review: "+", ".join(dirty))

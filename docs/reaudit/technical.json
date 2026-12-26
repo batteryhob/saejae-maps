@@ -1,0 +1,1075 @@
+{
+  "contracts": [
+    "TITLE [1, 2, 1]",
+    "STAGE_QUEST 13 failures=0",
+    "STAGE_INTEGRITY 41 failures=0",
+    "STAGE_SLOTS 89 failures=0"
+  ],
+  "fields": {
+    "a": {
+      "descent": {
+        "air": [
+          [
+            "a_f8~a_f3",
+            "down",
+            47
+          ]
+        ],
+        "ids": [
+          "a_f8~a_f3"
+        ],
+        "rows": 1
+      },
+      "floor": {
+        "air": [
+          [
+            "a_f16",
+            "-",
+            9
+          ]
+        ],
+        "ids": [
+          "a_f1",
+          "a_f10",
+          "a_f11",
+          "a_f12",
+          "a_f13",
+          "a_f14",
+          "a_f15",
+          "a_f16",
+          "a_f17",
+          "a_f18",
+          "a_f19",
+          "a_f20",
+          "a_f21",
+          "a_f22",
+          "a_f23",
+          "a_f24",
+          "a_f25",
+          "a_f26",
+          "a_f3",
+          "a_f4",
+          "a_f5",
+          "a_f6",
+          "a_f7",
+          "a_f8",
+          "a_f9",
+          "a_l1",
+          "a_p1",
+          "a_p2",
+          "a_p3",
+          "a_p4",
+          "a_p5",
+          "a_p6",
+          "a_p7"
+        ],
+        "rows": 66
+      },
+      "joins": {
+        "air": [],
+        "ids": [
+          "a_f10~a_p4",
+          "a_f11~a_p3",
+          "a_f12~a_p4",
+          "a_f13~a_p5",
+          "a_f14~a_p5",
+          "a_f14~a_p7",
+          "a_f15~a_f16",
+          "a_f15~a_loot4",
+          "a_f16~a_f17",
+          "a_f16~a_f22",
+          "a_f18~a_f16",
+          "a_f18~a_loot3",
+          "a_f19~a_f21",
+          "a_f19~a_p3",
+          "a_f19~a_stone1",
+          "a_f1~a_f26",
+          "a_f1~a_f5",
+          "a_f1~a_p2",
+          "a_f21~a_p6",
+          "a_f22~a_f25",
+          "a_f25~a_plinth",
+          "a_f25~a_prayer",
+          "a_f26~a_fox1",
+          "a_f4~a_f3",
+          "a_f5~a_f23",
+          "a_f6~a_f20",
+          "a_f6~a_f24",
+          "a_f6~a_f7",
+          "a_f6~a_f8",
+          "a_f6~a_p3",
+          "a_f7~a_loot2",
+          "a_f7~a_p3",
+          "a_f8~a_l1",
+          "a_f8~a_lever1",
+          "a_f9~a_p6",
+          "a_l1~a_f3",
+          "a_p1~a_f1",
+          "a_p2~a_f3",
+          "a_p2~a_f4",
+          "a_p2~a_fire1",
+          "a_p3~a_f9",
+          "a_p3~a_fire2",
+          "a_p4~a_f11",
+          "a_p4~a_f16",
+          "a_p4~a_fire3",
+          "a_p5~a_f12",
+          "a_p6~a_f10",
+          "a_p6~a_f13",
+          "a_p7~a_artisan"
+        ],
+        "rows": 89
+      },
+      "opened": {
+        "air": [],
+        "ids": [
+          "a_f3"
+        ],
+        "rows": 2
+      },
+      "tops": {
+        "air": [],
+        "ids": [
+          "a_w4",
+          "a_w5",
+          "a_w6"
+        ],
+        "rows": 3
+      },
+      "traces": {
+        "plain": "661d3b8781634fa652af3a507e93790835a135bcb9da05920a726d168c93e56c",
+        "restored": "661d3b8781634fa652af3a507e93790835a135bcb9da05920a726d168c93e56c",
+        "swap": "661d3b8781634fa652af3a507e93790835a135bcb9da05920a726d168c93e56c"
+      },
+      "walls": {
+        "air": [],
+        "ids": [
+          "a_w1",
+          "a_w2",
+          "a_w3",
+          "a_w4",
+          "a_w5",
+          "a_w6"
+        ],
+        "rows": 15
+      },
+      "yards": {
+        "a_a1": {
+          "blocked_above": 0,
+          "max_slope": 6.11,
+          "samples": 897,
+          "steep": 0
+        },
+        "a_a2": {
+          "blocked_above": 0,
+          "max_slope": 8.27,
+          "samples": 897,
+          "steep": 0
+        },
+        "a_a3": {
+          "blocked_above": 0,
+          "max_slope": 8.11,
+          "samples": 897,
+          "steep": 0
+        }
+      }
+    },
+    "b": {
+      "floor": {
+        "air": [],
+        "ids": [
+          "b_f1",
+          "b_f10",
+          "b_f11",
+          "b_f12",
+          "b_f13",
+          "b_f14",
+          "b_f15",
+          "b_f16",
+          "b_f17",
+          "b_f18",
+          "b_f2",
+          "b_f20",
+          "b_f3",
+          "b_f4",
+          "b_f5",
+          "b_f6",
+          "b_f7",
+          "b_f8",
+          "b_f9",
+          "b_l1",
+          "b_p10",
+          "b_p11",
+          "b_p12",
+          "b_p13",
+          "b_p14",
+          "b_p15",
+          "b_p18",
+          "b_p19",
+          "b_p20",
+          "b_p3",
+          "b_p4",
+          "b_p5",
+          "b_p7",
+          "b_p9"
+        ],
+        "rows": 69
+      },
+      "joins": {
+        "air": [],
+        "ids": [
+          "b_f10~b_f20",
+          "b_f10~b_loot4",
+          "b_f10~b_p15",
+          "b_f13~b_f15",
+          "b_f13~b_p14",
+          "b_f14~b_loot3",
+          "b_f15~b_l1",
+          "b_f16~b_p10",
+          "b_f17~b_f8",
+          "b_f18~b_fox1",
+          "b_f1~b_f18",
+          "b_f1~b_f2",
+          "b_f20~b_f3",
+          "b_f2~b_f14",
+          "b_f2~b_fire1",
+          "b_f2~b_p18",
+          "b_f2~b_p5",
+          "b_f2~b_p7",
+          "b_f3~b_f10",
+          "b_f3~b_f11",
+          "b_f3~b_f17",
+          "b_f3~b_f9",
+          "b_f3~b_fire2",
+          "b_f3~b_p9",
+          "b_f4~b_p5",
+          "b_f5~b_f3",
+          "b_f5~b_stone1",
+          "b_f6~b_f2",
+          "b_f6~b_stone2",
+          "b_f7~b_loot1",
+          "b_f7~b_p9",
+          "b_f8~b_p20",
+          "b_f8~b_p4",
+          "b_f8~b_p4~bend",
+          "b_f8~b_p7",
+          "b_l1~b_f16",
+          "b_p10~b_f4",
+          "b_p11~b_f5",
+          "b_p13~b_f7",
+          "b_p14~b_f6",
+          "b_p19~b_f8",
+          "b_p20~b_plinth",
+          "b_p20~b_prayer",
+          "b_p4~b_p19",
+          "b_p7~b_f3",
+          "b_p9~b_f4"
+        ],
+        "rows": 85
+      },
+      "slope": {
+        "air": [],
+        "ids": [
+          "b_f20"
+        ],
+        "rows": 10
+      },
+      "tops": {
+        "air": [],
+        "ids": [
+          "b_w2",
+          "b_w3",
+          "b_w4",
+          "b_w5",
+          "b_w6",
+          "b_w7"
+        ],
+        "rows": 6
+      },
+      "traces": {
+        "plain": "0c44c26587ba2a022531e259da15261085a211407e925936587bbc4648cad7ec",
+        "restored": "0c44c26587ba2a022531e259da15261085a211407e925936587bbc4648cad7ec",
+        "swap": "0c44c26587ba2a022531e259da15261085a211407e925936587bbc4648cad7ec"
+      },
+      "walls": {
+        "air": [],
+        "ids": [
+          "b_w1",
+          "b_w2",
+          "b_w3",
+          "b_w4",
+          "b_w5",
+          "b_w6",
+          "b_w7"
+        ],
+        "rows": 22
+      },
+      "yards": {
+        "b_a1": {
+          "blocked_above": 0,
+          "max_slope": 7.03,
+          "samples": 897,
+          "steep": 0
+        },
+        "b_a2": {
+          "blocked_above": 0,
+          "max_slope": 4.08,
+          "samples": 897,
+          "steep": 0
+        }
+      }
+    },
+    "c": {
+      "floor": {
+        "air": [],
+        "ids": [
+          "c_f1",
+          "c_f10",
+          "c_f11",
+          "c_f12",
+          "c_f13",
+          "c_f14",
+          "c_f15",
+          "c_f16",
+          "c_f17",
+          "c_f18",
+          "c_f19",
+          "c_f2",
+          "c_f20",
+          "c_f21",
+          "c_f22",
+          "c_f23",
+          "c_f24",
+          "c_f25",
+          "c_f3",
+          "c_f4",
+          "c_f5",
+          "c_f6",
+          "c_f7",
+          "c_f8",
+          "c_f9",
+          "c_p1",
+          "c_p10",
+          "c_p11",
+          "c_p2",
+          "c_p2a",
+          "c_p3",
+          "c_p4",
+          "c_p5",
+          "c_p6",
+          "c_p7",
+          "c_p8"
+        ],
+        "rows": 76
+      },
+      "joins": {
+        "air": [
+          [
+            "c_f21~c_f18",
+            "+",
+            4
+          ]
+        ],
+        "ids": [
+          "c_f10~c_f8",
+          "c_f11~c_p2",
+          "c_f12~c_f11",
+          "c_f12~c_stone1",
+          "c_f13~c_p11",
+          "c_f15~c_p11",
+          "c_f16~c_loot2",
+          "c_f16~c_p5",
+          "c_f17~c_p10",
+          "c_f18~c_f9",
+          "c_f19~c_p2a",
+          "c_f1~c_f24",
+          "c_f1~c_f25",
+          "c_f1~c_fire1",
+          "c_f1~c_p1",
+          "c_f20~c_f9",
+          "c_f21~c_f18",
+          "c_f24~c_f2",
+          "c_f25~c_fox1",
+          "c_f2~c_f4",
+          "c_f2~c_p3",
+          "c_f3~c_p5",
+          "c_f4~c_p4",
+          "c_f5~c_p5",
+          "c_f6~c_f5",
+          "c_f8~c_p10",
+          "c_f9~c_f11",
+          "c_p10~c_f1",
+          "c_p11~c_plinth",
+          "c_p11~c_prayer",
+          "c_p1~c_f2",
+          "c_p1~c_f22",
+          "c_p1~c_f23",
+          "c_p2a~c_f8",
+          "c_p2~c_f19",
+          "c_p2~c_f20",
+          "c_p2~c_fire2",
+          "c_p2~c_p8",
+          "c_p3~c_f3",
+          "c_p3~c_fire3",
+          "c_p5~c_f11",
+          "c_p5~c_f13",
+          "c_p5~c_f14",
+          "c_p6~c_f7",
+          "c_p8~c_midboss"
+        ],
+        "rows": 82
+      },
+      "tops": {
+        "air": [],
+        "ids": [
+          "c_loot3",
+          "c_w0",
+          "c_w2",
+          "c_w3",
+          "c_w4",
+          "c_w5",
+          "c_w6"
+        ],
+        "rows": 7
+      },
+      "traces": {
+        "plain": "54bcfa6e97ef3f5a57acb76e55106807b41c15c25685831e7cf0f5a59798f479",
+        "restored": "54bcfa6e97ef3f5a57acb76e55106807b41c15c25685831e7cf0f5a59798f479",
+        "swap": "54bcfa6e97ef3f5a57acb76e55106807b41c15c25685831e7cf0f5a59798f479"
+      },
+      "walls": {
+        "air": [],
+        "ids": [
+          "c_w0",
+          "c_w1",
+          "c_w2",
+          "c_w3",
+          "c_w4",
+          "c_w5",
+          "c_w6"
+        ],
+        "rows": 18
+      },
+      "yards": {
+        "c_a1": {
+          "blocked_above": 0,
+          "max_slope": 16.78,
+          "samples": 897,
+          "steep": 0
+        },
+        "c_a2": {
+          "blocked_above": 0,
+          "max_slope": 10.5,
+          "samples": 897,
+          "steep": 0
+        },
+        "c_a3": {
+          "blocked_above": 0,
+          "max_slope": 12.28,
+          "samples": 897,
+          "steep": 0
+        }
+      }
+    },
+    "d": {
+      "direct_obstacle_checks": [],
+      "directional_checks": [],
+      "ground": {
+        "cap": {
+          "air_ticks": 0,
+          "markers": [
+            "CAP_UNIT rays=54777 missing=0 steps>0.125=0 max_dy=0.06419372558594 at=(92.60651, 86.38998, 16.30292) bad_profiles=0 apron_drift=0 examples=[]"
+          ],
+          "metres": 0,
+          "rows": 0
+        },
+        "check": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE d ok=true schema=[] built=[]"
+          ],
+          "metres": 0,
+          "rows": 1
+        },
+        "floors": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE d floors rows=46"
+          ],
+          "metres": 5027.5,
+          "rows": 46
+        },
+        "joins": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE d joins rows=72"
+          ],
+          "metres": 802.96,
+          "rows": 72
+        },
+        "slope": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE d slope rows=10"
+          ],
+          "metres": 2435.37,
+          "rows": 10
+        },
+        "straight": {
+          "air_ticks": 2770,
+          "markers": [
+            "QA_DONE d straight rows=4"
+          ],
+          "metres": 640.83,
+          "rows": 4
+        },
+        "terrain": {
+          "air_ticks": 0,
+          "markers": [
+            "TERRAIN_UNIT rays=52216 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00047847760462 worst_at=(27.99655, 87.09177, -148.2782) failures=0"
+          ],
+          "metres": 0,
+          "rows": 0
+        },
+        "tops": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE d tops rows=3"
+          ],
+          "metres": 0,
+          "rows": 3
+        },
+        "walls": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE d walls rows=10"
+          ],
+          "metres": 0,
+          "rows": 10
+        }
+      },
+      "join_ownership_review": [],
+      "recorded_vs_expected": {
+        "cap": [
+          1,
+          1
+        ],
+        "floors": [
+          46,
+          46
+        ],
+        "joins": [
+          72,
+          72
+        ],
+        "slope": [
+          10,
+          10
+        ],
+        "straight": [
+          4,
+          4
+        ],
+        "terrain": [
+          1,
+          1
+        ],
+        "tops": [
+          3,
+          3
+        ],
+        "walls": [
+          10,
+          10
+        ]
+      },
+      "replacement": {
+        "canopy": {
+          "camera_rays": 9,
+          "crown_groups": 1,
+          "eye_rays": 11,
+          "issues": [],
+          "mismatched": [],
+          "missed_observer": [
+            "d_b5-d_w1_p2",
+            "d_b6-d_w1_p11"
+          ],
+          "negative_clearance": [],
+          "ok": true,
+          "rc": 0,
+          "targets": 36
+        },
+        "space": {
+          "approaches": 10,
+          "arenas": 3,
+          "crossings": 10,
+          "ground_samples": 2691,
+          "issues": [],
+          "moved_approaches": [],
+          "ok": true,
+          "rc": 0,
+          "walls": 3
+        }
+      },
+      "rim_routes": {
+        "d_w1": {
+          "all_ways": true,
+          "landed": [
+            1,
+            2,
+            3
+          ],
+          "tested": [
+            1,
+            2,
+            3
+          ]
+        },
+        "d_w2": {
+          "all_ways": true,
+          "landed": [
+            1,
+            2
+          ],
+          "tested": [
+            1,
+            2
+          ]
+        },
+        "d_w3": {
+          "all_ways": true,
+          "landed": [
+            1,
+            2
+          ],
+          "tested": [
+            1,
+            2
+          ]
+        }
+      },
+      "sample_warnings": [],
+      "untested_invalid": [
+        "link-not-removed"
+      ]
+    },
+    "e": {
+      "direct_obstacle_checks": [],
+      "directional_checks": [],
+      "ground": {
+        "cap": {
+          "air_ticks": 0,
+          "markers": [
+            "CAP_UNIT rays=36456 missing=0 steps>0.125=0 max_dy=0.05747222900391 at=(-26.87927, 104.5803, 8.865602) bad_profiles=0 apron_drift=0 examples=[]"
+          ],
+          "metres": 0,
+          "rows": 0
+        },
+        "check": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE e ok=true schema=[] built=[]"
+          ],
+          "metres": 0,
+          "rows": 1
+        },
+        "floors": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE e floors rows=42"
+          ],
+          "metres": 3369.44,
+          "rows": 42
+        },
+        "joins": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE e joins rows=56"
+          ],
+          "metres": 745.18,
+          "rows": 56
+        },
+        "slope": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE e slope rows=10"
+          ],
+          "metres": 2958.38,
+          "rows": 10
+        },
+        "straight": {
+          "air_ticks": 918,
+          "markers": [
+            "QA_DONE e straight rows=4"
+          ],
+          "metres": 667.75,
+          "rows": 4
+        },
+        "terrain": {
+          "air_ticks": 0,
+          "markers": [
+            "TERRAIN_UNIT rays=48862 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00128893276619 worst_at=(-119.9474, 143.1958, -17.80475) failures=0"
+          ],
+          "metres": 0,
+          "rows": 0
+        },
+        "tops": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE e tops rows=2"
+          ],
+          "metres": 0,
+          "rows": 2
+        },
+        "walls": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE e walls rows=8"
+          ],
+          "metres": 0,
+          "rows": 8
+        }
+      },
+      "join_ownership_review": [],
+      "recorded_vs_expected": {
+        "cap": [
+          1,
+          1
+        ],
+        "floors": [
+          42,
+          42
+        ],
+        "joins": [
+          56,
+          56
+        ],
+        "slope": [
+          10,
+          10
+        ],
+        "straight": [
+          4,
+          4
+        ],
+        "terrain": [
+          1,
+          1
+        ],
+        "tops": [
+          2,
+          2
+        ],
+        "walls": [
+          8,
+          8
+        ]
+      },
+      "replacement": {
+        "canopy": {
+          "camera_rays": 5,
+          "crown_groups": 0,
+          "eye_rays": 6,
+          "issues": [],
+          "mismatched": [],
+          "missed_observer": [
+            "e_b6-e_stone1"
+          ],
+          "negative_clearance": [],
+          "ok": true,
+          "rc": 0,
+          "targets": 22
+        },
+        "space": {
+          "approaches": 8,
+          "arenas": 3,
+          "crossings": 10,
+          "ground_samples": 3139,
+          "issues": [],
+          "moved_approaches": [],
+          "ok": true,
+          "rc": 0,
+          "walls": 2
+        }
+      },
+      "rim_routes": {
+        "e_w1": {
+          "all_ways": true,
+          "landed": [
+            1,
+            2,
+            3
+          ],
+          "tested": [
+            1,
+            2,
+            3
+          ]
+        },
+        "e_w2": {
+          "all_ways": true,
+          "landed": [
+            1,
+            2
+          ],
+          "tested": [
+            1,
+            2
+          ]
+        }
+      },
+      "sample_warnings": [],
+      "untested_invalid": [
+        "bad-crown",
+        "link-not-removed"
+      ]
+    },
+    "f": {
+      "direct_obstacle_checks": [
+        {
+          "at": "(-57.42434, 122.4561, -360.3472)",
+          "direct_ok": false,
+          "direction": "+",
+          "expected_block": true,
+          "hit_position": "(-57.59002, 123.1061, -359.9857)",
+          "id": "f_f9",
+          "obstacle": "f_rock3",
+          "route_ok": true,
+          "via": "north of f_rock3, z=-362",
+          "why": "blocked"
+        },
+        {
+          "at": "(-58.75891, 122.3995, -360.5271)",
+          "direct_ok": false,
+          "direction": "-",
+          "expected_block": true,
+          "hit_position": "(-58.71743, 123.0495, -360.1223)",
+          "id": "f_f9",
+          "obstacle": "f_rock3",
+          "route_ok": true,
+          "via": "north of f_rock3, z=-362",
+          "why": "blocked"
+        }
+      ],
+      "directional_checks": [
+        {
+          "air": 50,
+          "direction": "+",
+          "negative_controls": 0,
+          "pair": "f_f11~f_f1",
+          "result": "down",
+          "sampled_floors": {
+            "": 7,
+            "f_f1": 19,
+            "f_f11": 90
+          }
+        },
+        {
+          "air": 432,
+          "direction": "-",
+          "negative_controls": 2,
+          "pair": "f_f11~f_f1",
+          "result": "blocked_up",
+          "sampled_floors": {
+            "f_f1": 470
+          }
+        }
+      ],
+      "ground": {
+        "cap": {
+          "air_ticks": 0,
+          "markers": [
+            "CAP_UNIT rays=46500 missing=0 steps>0.125=0 max_dy=0.06454467773438 at=(-55.91491, 161.4342, -345.8324) bad_profiles=0 apron_drift=0 examples=[]"
+          ],
+          "metres": 0,
+          "rows": 0
+        },
+        "check": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE f ok=true schema=[] built=[]"
+          ],
+          "metres": 0,
+          "rows": 1
+        },
+        "floors": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE f floors rows=42"
+          ],
+          "metres": 4529.16,
+          "rows": 42
+        },
+        "joins": {
+          "air_ticks": 482,
+          "markers": [
+            "QA_DONE f joins rows=60"
+          ],
+          "metres": 820.18,
+          "rows": 60
+        },
+        "slope": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE f slope rows=10"
+          ],
+          "metres": 614.65,
+          "rows": 10
+        },
+        "straight": {
+          "air_ticks": 1147,
+          "markers": [
+            "QA_DONE f straight rows=4"
+          ],
+          "metres": 509.57,
+          "rows": 4
+        },
+        "terrain": {
+          "air_ticks": 0,
+          "markers": [
+            "TERRAIN_UNIT rays=51274 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.0011003225431 worst_at=(43.86111, 118.4888, -237.0139) failures=0"
+          ],
+          "metres": 0,
+          "rows": 0
+        },
+        "tops": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE f tops rows=3"
+          ],
+          "metres": 0,
+          "rows": 3
+        },
+        "walls": {
+          "air_ticks": 0,
+          "markers": [
+            "QA_DONE f walls rows=10"
+          ],
+          "metres": 0,
+          "rows": 10
+        }
+      },
+      "join_ownership_review": [],
+      "recorded_vs_expected": {
+        "cap": [
+          1,
+          1
+        ],
+        "floors": [
+          42,
+          42
+        ],
+        "joins": [
+          60,
+          60
+        ],
+        "slope": [
+          10,
+          10
+        ],
+        "straight": [
+          4,
+          4
+        ],
+        "terrain": [
+          1,
+          1
+        ],
+        "tops": [
+          3,
+          3
+        ],
+        "walls": [
+          10,
+          10
+        ]
+      },
+      "replacement": {
+        "canopy": {
+          "camera_rays": 6,
+          "crown_groups": 2,
+          "eye_rays": 10,
+          "issues": [],
+          "mismatched": [],
+          "missed_observer": [
+            "f_b5-f_w1",
+            "f_b8-f_w3",
+            "f_b11-f_stone2",
+            "f_b12-f_a2"
+          ],
+          "negative_clearance": [],
+          "ok": true,
+          "rc": 0,
+          "targets": 22
+        },
+        "space": {
+          "approaches": 10,
+          "arenas": 2,
+          "crossings": 7,
+          "ground_samples": 2050,
+          "issues": [],
+          "moved_approaches": [],
+          "ok": true,
+          "rc": 0,
+          "walls": 3
+        }
+      },
+      "rim_routes": {
+        "f_w1": {
+          "all_ways": true,
+          "landed": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tested": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "f_w2": {
+          "all_ways": true,
+          "landed": [
+            1,
+            2
+          ],
+          "tested": [
+            1,
+            2
+          ]
+        },
+        "f_w3": {
+          "all_ways": true,
+          "landed": [
+            1,
+            2,
+            3
+          ],
+          "tested": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "sample_warnings": [],
+      "untested_invalid": []
+    }
+  },
+  "plan_inventory_only": [
+    "56 plan files validated. No playback."
+  ],
+  "runtime": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
+  "units": [
+    "schema-all PASS SCHEMA_UNIT negative examples=93 faults=0",
+    "terrain-a PASS TERRAIN_UNIT rays=44938 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00056326792978 worst_at=(32.24173, -2.580627, -57.87131) failures=0",
+    "terrain-b PASS TERRAIN_UNIT rays=49378 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00039883493446 worst_at=(69.8457, 22.80817, -154.5672) failures=0",
+    "terrain-c PASS TERRAIN_UNIT rays=52282 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.0005235464011 worst_at=(167.4171, 89.81064, -293.8322) failures=0",
+    "cap-a PASS CAP_UNIT rays=52080 missing=0 steps>0.125=0 max_dy=0.07129669189453 at=(28.99186, 86.05298, -59.63386) bad_profiles=0 apron_drift=0 examples=[]",
+    "cap-b PASS CAP_UNIT rays=79422 missing=0 steps>0.125=0 max_dy=0.06370544433594 at=(-60.33868, 79.84082, -303.5271) bad_profiles=0 apron_drift=0 examples=[]",
+    "cap-c PASS CAP_UNIT rays=99696 missing=0 steps>0.125=0 max_dy=0.08791351318359 at=(68.57047, 111.0378, -268.1428) bad_profiles=0 apron_drift=0 examples=[]"
+  ]
+}
