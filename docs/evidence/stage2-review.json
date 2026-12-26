@@ -1,0 +1,160 @@
+{
+  "stage": 2,
+  "reviewer": "",
+  "boundary": "greybox-to-art",
+  "runtime": "",
+  "fields": [
+    {
+      "id": "d",
+      "path": "maps/d_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "relief": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "e",
+      "path": "maps/e_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "relief": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "f",
+      "path": "maps/f_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "relief": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "",
+          "evidence": []
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "open",
+      "observation": "",
+      "evidence": []
+    },
+    "optional": {
+      "verdict": "open",
+      "observation": "",
+      "evidence": []
+    },
+    "persistence": {
+      "verdict": "open",
+      "observation": "",
+      "evidence": []
+    },
+    "replacement": {
+      "verdict": "open",
+      "observation": "",
+      "evidence": []
+    },
+    "clean_import": {
+      "verdict": "open",
+      "observation": "",
+      "evidence": []
+    }
+  },
+  "unverified": [],
+  "playtest": "unmeasured"
+}
