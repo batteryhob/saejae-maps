@@ -8,7 +8,7 @@ func state() -> String:
 	return "stunned" if _left > 0.0 else "idle"
 
 
-## 불씨를 맞았다. fire가 부른다.
+## 불씨나 찬 돌을 맞았다. fire와 kickrock이 부른다.
 func stun() -> void:
 	_hold(STUN)
 

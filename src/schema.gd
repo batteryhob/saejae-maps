@@ -3,7 +3,7 @@ extends RefCounted
 ##
 ## check        데이터만 보고 막는 구조 오류
 ## check_built  계산한 지면과 대조해 막는 오류
-## check_stage  세 맵 사이의 오류
+## check_stage  한 스테이지를 이루는 세 맵의 오류. 맵마다 check를 다시 돌리고 맵 사이를 대조한다
 ## report       계약서에 [가설]로 적힌 목표의 측정값. 합격을 판정하지 않으며 부팅을 막지 않는다
 
 const Ground := preload("res://src/geo/ground.gd")
@@ -31,8 +31,8 @@ const BEAT := {"id": "text", "why": "text", "pos": "vec3", "see": "list", "hide"
 const PROP := {"id": "text", "kind": "text", "pos": "vec3"}
 const PROP_MORE := {"start": {}, "portal": {"to": "text", "w": "number"}, "gate": {"w": "number", "requires": "list"},
 	"prayer": {}, "plinth": {}, "stone": {}, "loot": {"pos": "place", "item": "text"}, "fox": {"reveals": "list"},
-	"npc": {"role": "text", "lines": "list"}, "fire": {"arena": "text"}, "dummy": {"arena": "text"},
-	"lever": {"link": "text"}, "hint": {"r": "number", "text": "text"}}
+	"npc": {"role": "text", "lines": "list"}, "fire": {"arena": "text"}, "kickrock": {"arena": "text"},
+	"dummy": {"arena": "text"}, "lever": {"link": "text"}, "hint": {"r": "number", "text": "text"}}
 const KOREAN := {"text": "빈 칸이 아닌 문자열", "number": "유한한 수", "flag": "true나 false", "list": "배열",
 	"rect": "Rect2", "vec2": "유한한 Vector2", "vec3": "유한한 Vector3", "place": "유한한 Vector3나 돌출부 id"}
 
@@ -40,21 +40,36 @@ const ACTIONS := ["move_left", "move_right", "move_forward", "move_back", "look_
 	"look_down", "attack", "jump", "dodge", "kick", "run", "interact", "map", "menu"]
 const SOLIDS := ["boulder", "pine", "house", "cave"]
 const TOLD := ["stone", "npc"]  # 여우가 알려 주는 종류. PER_MAP대로면 맵마다 둘을 합쳐 2개이고 여우는 그 2개를 다 알린다
-const DOORS := {"start": "start", "AB": "portal", "BC": "portal", "BOSS": "gate"}  # 접두사가 없는 id와 그 종류. 이 종류는 이 id만 쓴다
+# 스테이지마다 다른 규칙. 맵은 제 글자가 든 행 하나만 따르고, 어느 행에도 없는 시험 맵은 첫 행을 따른다
+#   doors     접두사가 없는 id와 그 종류. 이 종류는 이 id만 쓴다
+#   kicked    전투터마다 하나씩 두는 차는 지물의 종류. 다른 스테이지의 것은 쓰지 못한다
+#   requires  관문의 조건. 맵의 것을 정렬해 견주므로 알파벳순으로 적는다
+#   quest     관문이 찾는 loot의 id와 item. 이 item은 이 id에만 둔다
+const STAGES := [
+	{"maps": ["a", "b", "c"], "doors": {"start": "start", "AB": "portal", "BC": "portal", "BOSS": "gate"},
+		"kicked": "fire", "requires": ["climb", "fire"], "quest": {}},
+	{"maps": ["d", "e", "f"], "doors": {"start": "start", "DE": "portal", "EF": "portal", "BOSS": "gate"},
+		"kicked": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}}]
+const KICKED := {"fire": "불", "kickrock": "차는 돌"}  # 오류에 적는 이름. 차는 돌은 소원성취돌(stone)과 다른 종류다
 const PER_MAP := {  # 맵마다 정해진 개수. 종류마다 [최소, 최대]
 	"a": {"start": [1, 1], "house": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1],
 		"hint": [2, 99]},
 	"b": {"start": [0, 0], "portal": [2, 2], "gate": [0, 0], "stone": [2, 2], "npc": [0, 0]},
-	"c": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [1, 1], "npc": [1, 1]}}
-const ROLES := {"a": "artisan", "c": "midboss"}  # 맵마다 정해진 npc의 role. midboss는 필드 중간보스의 자리만 알리는 중립 표식이다
-const NEIGHBORS := {"a": {"AB": "b"}, "b": {"AB": "a", "BC": "c"}, "c": {"BC": "b"}}
-const ENTRY := {"a": "start", "b": "AB", "c": "BC"}  # 맵마다 정해진 default_entry
-const TAUGHT := {"a": ["look_up", "kick"]}  # 맵의 hint가 반드시 알리는 입력
+	"c": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [1, 1], "npc": [1, 1]},
+	"d": {"start": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1]},
+	"e": {"start": [0, 0], "portal": [2, 2], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1]},
+	"f": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [2, 2], "npc": [0, 0]}}
+const ROLES := {"a": "artisan", "c": "midboss", "d": "midboss", "e": "artisan"}  # 맵마다 정해진 npc의 role. midboss는 필드 중간보스의 자리만 알리는 중립 표식이다
+const NEIGHBORS := {"a": {"AB": "b"}, "b": {"AB": "a", "BC": "c"}, "c": {"BC": "b"},
+	"d": {"DE": "e"}, "e": {"DE": "d", "EF": "f"}, "f": {"EF": "e"}}
+const ENTRY := {"a": "start", "b": "AB", "c": "BC", "d": "start", "e": "DE", "f": "EF"}  # 맵마다 정해진 default_entry
+const TAUGHT := {"a": {"look_up": 99, "kick": 99}, "d": {"kick": 1}}  # 맵의 hint가 반드시 알리는 입력과 그 hint의 최대 개수
 
 
 ## 검사 한 번의 기록. 형식이 맞는 행만 rows에 남아 뒤의 검사가 안심하고 읽는다.
 class Book:
 	var map: String
+	var stage: Dictionary = STAGES[0]  # 이 맵이 따르는 STAGES의 행
 	var out: Array[String] = []
 	var rows: Dictionary = {}  # 목록 이름 -> 행 배열
 	var kinds: Dictionary = {}  # id -> 종류. prop과 solid는 제 kind, 나머지는 floor, wall, link처럼 적는다
@@ -80,11 +95,12 @@ class Book:
 		if files.has(file):
 			fail(id + ".id", "%s와 대소문자만 달라 아트 파일이 겹친다" % files[file])
 		files[file] = id
-		if DOORS.has(id):
-			if DOORS[id] != kind:
-				fail(id + ".id", "%s 전용 id다" % DOORS[id])
-		elif kind in DOORS.values():
-			fail(id + ".id", "%s의 id는 start, AB, BC, BOSS 가운데 하나여야 한다" % kind)
+		var doors: Dictionary = stage["doors"]
+		if doors.has(id):
+			if doors[id] != kind:
+				fail(id + ".id", "%s 전용 id다" % doors[id])
+		elif kind in doors.values():
+			fail(id + ".id", "%s의 id는 %s 가운데 하나여야 한다" % [kind, ", ".join(PackedStringArray(doors.keys()))])
 		elif not id.begins_with(map + "_"):
 			fail(id + ".id", "%s_로 시작해야 한다" % map)
 		elif id == map + "_":
@@ -203,6 +219,9 @@ static func _read(data: Dictionary) -> Book:
 	if not _fields(book, "data", data, MAP):
 		return book
 	book.map = data["map"]
+	for stage: Dictionary in STAGES:
+		if book.map in stage["maps"]:
+			book.stage = stage
 	var plain := {"ridges": RIDGE, "walls": WALL, "solids": SOLID, "links": LINK, "arenas": ARENA,
 		"routes": ROUTE, "beats": BEAT}
 	for list: String in ["ridges", "floors", "walls", "solids", "links", "arenas", "props", "routes", "beats"]:
@@ -632,7 +651,9 @@ static func _check_arena(book: Book, row: Dictionary) -> void:
 		book.fail(id + ".exits", "서로 다른 출구가 2개 이상이어야 한다")
 	if clear < 14.0 - EPS:
 		book.fail(id + ".clear", "14 m 이상이어야 한다")
-	var tally := {"fire": 0, "dummy": 0}
+	var kicked: String = book.stage["kicked"]
+	var called: String = KICKED[kicked]
+	var tally := {kicked: 0, "dummy": 0}
 	for prop: Dictionary in book.rows["props"]:
 		if prop["pos"] is String:
 			continue
@@ -642,17 +663,18 @@ static func _check_arena(book: Book, row: Dictionary) -> void:
 			tally[kind] += 1
 			if not near:
 				book.fail(prop["id"] + ".pos", "%s의 clear 안에 있어야 한다" % id)
-		elif near and not kind in ["fire", "dummy", "hint"]:  # hint는 몸체 없는 판정이라 싸움을 막지 않는다
-			book.fail(prop["id"] + ".pos", "%s의 clear 안에는 불과 표적만 둔다" % id)
-	if tally["fire"] != 1 or tally["dummy"] < 2:
-		book.fail(id + ".props", "불 %d개, 표적 %d개다. 불 1개와 표적 2개 이상이어야 한다" % [tally["fire"], tally["dummy"]])
+		elif near and not kind in [kicked, "dummy", "hint"]:  # hint는 몸체 없는 판정이라 싸움을 막지 않는다
+			book.fail(prop["id"] + ".pos", "%s의 clear 안에는 %s과 표적만 둔다" % [id, called])
+	if tally[kicked] != 1 or tally["dummy"] < 2:
+		book.fail(id + ".props", "%s %d개, 표적 %d개다. %s 1개와 표적 2개 이상이어야 한다" % [
+			called, tally[kicked], tally["dummy"], called])
 	for solid: Dictionary in book.rows["solids"]:
 		var size: Vector3 = solid["size"]
 		if not _table(Book.new(), "", solid["at"], 4, 1):
 			continue  # 형식 오류는 _check_pieces가 알린다
 		for at: Array in solid["at"]:
 			if Vector2(at[0], at[2]).distance_to(_flat(center)) - minf(size.x, size.z) * 0.5 < clear:
-				book.fail(solid["id"] + ".at", "%s의 clear 안에는 불과 표적만 둔다" % id)
+				book.fail(solid["id"] + ".at", "%s의 clear 안에는 %s과 표적만 둔다" % [id, called])
 
 
 static func _flat(p: Vector3) -> Vector2:
@@ -670,15 +692,18 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 	match kind:
 		"portal":
 			var to: String = (NEIGHBORS.get(book.map, {}) as Dictionary).get(id, row["to"])
-			if row["to"] != to or not NEIGHBORS.has(row["to"]) or row["to"] == book.map:
+			if row["to"] != to or not row["to"] in book.stage["maps"] or row["to"] == book.map:
 				book.fail(id + ".to", "%s로 이어질 수 없다" % row["to"])
 		"gate":
 			var requires: Array = (row["requires"] as Array).duplicate()
 			requires.sort()
-			if requires != ["climb", "fire"]:
-				book.fail(id + ".requires", "[\"climb\", \"fire\"]여야 한다")
+			if requires != book.stage["requires"]:
+				book.fail(id + ".requires", "%s여야 한다" % [book.stage["requires"]])
 		"loot":
-			if not row["item"] in ["gotgam", "herb", "sansam"]:
+			var quest: String = (book.stage["quest"] as Dictionary).get(id, "")
+			if quest != "" and row["item"] != quest:
+				book.fail(id + ".item", "%s여야 한다" % quest)
+			elif quest == "" and not row["item"] in ["gotgam", "herb", "sansam"]:
 				book.fail(id + ".item", "gotgam, herb, sansam 가운데 하나여야 한다")
 			if row["pos"] is String:
 				_check_refs(book, id + ".pos", [row["pos"]], ["cone", "fan"])
@@ -690,7 +715,7 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 				book.fail(id + ".reveals", "서로 다른 id를 정확히 2개 적어야 한다")
 			_check_refs(book, id + ".reveals", row["reveals"], TOLD)
 		"npc":
-			var roles: Array = [ROLES[book.map]] if ROLES.has(book.map) else ROLES.values()
+			var roles: Array = [ROLES[book.map]] if ROLES.has(book.map) else ["artisan", "midboss"]
 			if not row["role"] in roles:
 				book.fail(id + ".role", "%s만 적는다" % ", ".join(PackedStringArray(roles)))
 			if (row["lines"] as Array).is_empty():
@@ -700,7 +725,9 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 					_check_tokens(book, id + ".lines", text)
 				else:
 					book.fail(id + ".lines", "빈 칸이 아닌 문자열만 적는다")
-		"fire", "dummy":
+		"fire", "kickrock", "dummy":
+			if KICKED.has(kind) and kind != book.stage["kicked"]:
+				book.fail(id + ".kind", "이 스테이지에서 차는 지물은 %s뿐이다" % book.stage["kicked"])
 			_check_refs(book, id + ".arena", [row["arena"]], ["arena"])
 		"lever":
 			_check_refs(book, id + ".link", [row["link"]], ["link"])
@@ -732,6 +759,7 @@ static func _check_refs(book: Book, where: String, refs: Array, allowed: Array) 
 ## return은 돌과 상관없이 등반하지 않고 돌아가는 길이라 벽을 지나지 않는다.
 static func _check_routes(book: Book) -> void:
 	var tally := {"main": 0, "return": 0, "carry": 0, "side": 0}
+	var ends: Array = (book.stage["doors"] as Dictionary).values()  # main과 return의 양 끝에 올 종류
 	var carried: Dictionary = {}  # 돌 id -> 그 돌에서 시작하는 carry의 via 배열
 	for row: Dictionary in book.rows["routes"]:
 		var where: String = row["id"] + ".via"
@@ -761,7 +789,7 @@ static func _check_routes(book: Book) -> void:
 			if ways.has(via):
 				book.fail(where, "이 돌의 다른 carry와 같은 길이다")
 			ways.append(via)
-		elif kind != "side" and (via[0] == via[-1] or not first in DOORS.values() or not last in DOORS.values()):
+		elif kind != "side" and (via[0] == via[-1] or not first in ends or not last in ends):
 			book.fail(where, "서로 다른 start, 출입구, 관문을 이어야 한다")
 	for kind: String in ["main", "return"]:
 		if tally[kind] == 0:
@@ -784,13 +812,18 @@ static func _check_counts(book: Book) -> void:
 	for door: String in NEIGHBORS.get(book.map, {}):
 		if not book.by_id.has(door):
 			book.fail("%s.%s" % [book.map, door], "출입구가 없다")
-	var said: String = ""
-	for row: Dictionary in book.rows["props"]:
-		if row["kind"] == "hint":
-			said += row["text"]
-	for action: String in TAUGHT.get(book.map, []):
-		if not said.contains("{%s}" % action):
+	for id: String in book.stage["quest"]:
+		if id.begins_with(book.map + "_") and book.kinds.get(id, "") != "loot":
+			book.fail("%s.%s" % [book.map, id], "관문이 찾는 loot가 없다")
+	var taught: Dictionary = TAUGHT.get(book.map, {})
+	for action: String in taught:
+		var said: int = 0
+		for row: Dictionary in book.rows["props"]:
+			said += int(row["kind"] == "hint" and (row["text"] as String).contains("{%s}" % action))
+		if said == 0:
 			book.fail(book.map + ".hint", "{%s}을 알리는 hint가 없다" % action)
+		elif said > taught[action]:
+			book.fail(book.map + ".hint", "{%s}을 알리는 hint가 %d개다. %d개여야 한다" % [action, said, taught[action]])
 	var tall: int = 0
 	for id: String in book.lines:
 		tall += int(_tallest(book.lines[id]) >= 45.0)
@@ -1247,25 +1280,32 @@ static func _check_margin(book: Book, data: Dictionary, plots: Dictionary, groun
 static func check_stage(maps: Array) -> PackedStringArray:
 	var out := PackedStringArray()
 	var books: Dictionary = {}
+	var stage: Dictionary = {}  # 처음 읽힌 맵의 스테이지. 다른 스테이지의 맵이 섞이면 그 맵이 오류다
 	for n: int in maps.size():
 		var book := _survey(maps[n]) if maps[n] is Dictionary else Book.new()
 		if book.rows.is_empty():
 			out.append("stage.maps[%d]: check를 먼저 통과한 맵 데이터여야 한다" % n)
-		elif books.has(book.map) or not NEIGHBORS.has(book.map):
-			out.append("stage.%s: a, b, c가 한 번씩만 있어야 한다" % book.map)
-		else:
-			books[book.map] = book
+			continue
+		if stage.is_empty():
+			stage = book.stage
+		if books.has(book.map) or not book.map in stage["maps"]:
+			out.append("stage.%s: %s가 한 번씩만 있어야 한다" % [book.map, ", ".join(PackedStringArray(stage["maps"]))])
+			continue
+		books[book.map] = book
+		out.append_array(check(maps[n]))
+	if stage.is_empty():
+		stage = STAGES[0]
 	var stones: int = 0
 	var owners: Dictionary = {}
 	var figures: Dictionary = {}
-	for map: String in NEIGHBORS:
+	for map: String in stage["maps"]:
 		if not books.has(map):
 			out.append("stage.%s: 맵이 없다" % map)
 			continue
 		var book: Book = books[map]
 		stones += book.count("stone")
 		for id: String in book.by_id:
-			if owners.has(id) and DOORS.get(id, "") != "portal":
+			if owners.has(id) and (stage["doors"] as Dictionary).get(id, "") != "portal":
 				out.append("%s.id: %s와 %s에 모두 있다" % [id, owners[id], map])
 			owners[id] = map
 		for door: String in NEIGHBORS[map]:
@@ -1295,6 +1335,9 @@ static func _figures(rows: Array, z: int) -> PackedStringArray:
 	var spots := PackedStringArray()
 	var turns := PackedStringArray()
 	for n: int in rows.size():
+		if not rows[n] is Array or (rows[n] as Array).size() <= z \
+				or not _typed(rows[n][0], "number") or not _typed(rows[n][z], "number"):
+			return PackedStringArray()  # 형식 오류는 check가 알린다
 		var p := Vector2(rows[n][0], rows[n][z])
 		spots.append("%.1f,%.1f" % [p.x, p.y])
 		if n == 0:

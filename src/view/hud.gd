@@ -28,6 +28,10 @@ const CHOICES := [  # [항목, 고르면 되묻는 말]
 const CONTROLS := [["{move_forward}", "걷기, 벽에서 옮겨 짚기"], ["{look_up}", "둘러보기"], ["{run}", "달리기"],
 	["{attack}", "칼, 든 돌은 떨어진다"], ["{jump}", "뛰기"], ["{dodge}", "피하기, 벽에서 손 놓기"], ["{kick}", "발차기"],
 	["{interact}", "살피기, 돌 들고 놓기"], ["{map}", "지도"], ["{menu}", "쉬기"]]
+const ENDINGS := {  # 관문이 있는 맵 → 조건을 채우고 관문에 섰을 때의 말. 보스 장면은 본편 몫이다
+	"c": "산군전 앞에 섰다. 1스테이지 탐험은 여기까지다.",
+	"f": "성황신의 치마를 들고 성황신전 앞에 섰다. 2스테이지 탐험은 여기까지다.",
+}
 const MAKERS := {  # 기기 이름에 들어 있는 말. 여기에 없으면 xbox로 본다
 	"sony": ["ps3", "ps4", "ps5", "playstation", "sony", "dualshock", "dualsense"],
 	"nintendo": ["nintendo", "switch", "joy-con"],
@@ -85,7 +89,7 @@ func setup(map: Node3D) -> void:
 
 	_journey.notice.connect(_say)
 	_journey.saved.connect(_say.bind("기도를 마쳤다. 여기까지 저장했다.").unbind(1))
-	_journey.boss_reached.connect(_say.bind("산군전 앞에 섰다. 1스테이지 탐험은 여기까지다."))
+	_journey.boss_reached.connect(_say.bind(ENDINGS.get(map.data["map"], ENDINGS["c"])))
 	_journey.map_entered.connect(_announce.unbind(2))
 	_journey.travel_started.connect(_turn_to.bind("").unbind(3))
 	_journey.changed.connect(_on_changed)

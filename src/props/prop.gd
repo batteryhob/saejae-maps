@@ -11,9 +11,10 @@ extends Area3D
 ## portal, gate, hint는 판정이 넓지만 prompt()가 비고 kick()과 hit()이 false라 앞의 물건을 가로채지 않는다.
 ##
 ## 플레이어는 CharacterBody3D, prop은 Area3D다. 둘 다 원점이 바닥이고 -Z가 앞이다. kick()과 hit()에는 플레이어 발의
-## 월드 좌표를 준다. map.player.carry_point()의 -Z도 몸의 앞이어야 한다. 돌을 들고 내려놓는 쪽이 거기서 나온다.
+## 월드 좌표를 준다. map.player.carry_point()의 -Z도 몸의 앞이어야 한다. 돌을 들고 내려놓는 쪽과 찬 돌(kickrock)이
+## 굴러가는 쪽이 거기서 나온다.
 ##
-## 오래가는 상태는 Journey에만 있고 state()가 그때그때 읽는다. 곧 되돌아오는 상태(불, 표적)만 prop이 갖는다.
+## 오래가는 상태는 Journey에만 있고 state()가 그때그때 읽는다. 곧 되돌아오는 상태(불, 차는 돌, 표적)만 prop이 갖는다.
 ## 처음 상태는 state()로 읽고, 그 뒤의 변화는 state_changed로 듣는다.
 
 signal state_changed(state: String)
@@ -30,7 +31,7 @@ var id: String
 var journey: Node
 
 var _told := ""  # 마지막으로 알린 상태
-var _left := 0.0  # 곧 되돌아오는 상태의 남은 시간. fire와 dummy만 쓴다
+var _left := 0.0  # 곧 되돌아오는 상태의 남은 시간. fire, kickrock, dummy만 쓴다
 
 
 ## map_root가 트리에 붙인 직후 한 번 부른다.

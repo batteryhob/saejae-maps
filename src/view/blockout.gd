@@ -520,7 +520,7 @@ class Beyond:
 ## 놓인 물건의 대역. 조각이 알린 상태에 맞춰 보일 부분만 바꾼다. 판정과 시간은 조각이 갖는다.
 class Proxy extends Node3D:
 	var tail: Node3D  # 억새여우의 꼬리. 살랑거려서 억새와 구별된다
-	var embers: Node3D  # 모닥불을 찬 순간 튀는 불씨
+	var embers: Node3D  # 찬 순간 튀는 것. 모닥불의 불씨, 차는 돌의 부스러기
 	var _when: Dictionary = {}  # 부분 → 보이는 상태 목록. 여기에 없는 부분은 늘 보인다
 
 	func _ready() -> void:
@@ -570,6 +570,38 @@ class Target extends Proxy:
 
 	func _process(_delta: float) -> void:
 		_tone.set_shader_parameter(&"body", _player.global_position)
+
+
+## 차는 돌의 대역. 차이면 조각이 남긴 path를 그대로 굴러가 그 끝에 잠깐 남고, 다시 찰 수 있을 때 제자리에 돌아와 있다.
+## 판정은 찬 순간 조각이 이미 끝냈다. 양옆의 부스러기는 표적을 멈추는 폭이며, 막혀서 짧게 굴렀으면 거기까지만 보인다.
+class Rock extends Proxy:
+	const RISE := 0.3  # 바닥에서 돌의 가운데까지
+	var rolling: Node3D  # 굴러가는 동안에만 보이는 돌
+	var _piece: Node3D
+
+	func _init(piece: Node3D) -> void:
+		_piece = piece
+
+	func on_state(state: String) -> void:
+		super(state)
+		if state != "out":
+			return
+		for chip: Node3D in embers.get_children():
+			chip.visible = -chip.position.z <= _piece.run
+		_roll(0.0)
+		rolling.show()
+		var roll := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		roll.tween_method(_roll, 0.0, _piece.path.size() - 1.0, 0.3)  # 부스러기가 퍼지는 시간과 같다
+		roll.tween_interval(0.9)
+		roll.tween_callback(rolling.hide)
+
+	## at은 path의 몇 번째 점까지 왔는가이다. 간 거리만큼 앞으로 구른다.
+	func _roll(at: float) -> void:
+		var path: PackedVector3Array = _piece.path
+		var n := int(at)
+		var spot := path[n].lerp(path[mini(n + 1, path.size() - 1)], at - n)
+		rolling.position = to_local(spot) + Vector3.UP * RISE
+		rolling.rotation.x = -at * _piece.STEP / RISE
 
 
 ## map_root가 조각과 플레이어를 모두 세운 뒤 한 번 부른다. 이미 Skin이 있는 조각은 건드리지 않는다.
@@ -752,7 +784,14 @@ static func _body(tones: Dictionary) -> Node3D:
 
 ## 물건이 무엇이고 지금 어떤 상태인지만 알린다. 앞은 -Z이고 원점은 바닥이다. start와 hint는 보이지 않는다.
 static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
-	var skin: Proxy = Target.new(piece.map.player, tones["target"]) if kind == "dummy" else Proxy.new()
+	var skin: Proxy
+	match kind:
+		"dummy":
+			skin = Target.new(piece.map.player, tones["target"])
+		"kickrock":
+			skin = Rock.new(piece)
+		_:
+			skin = Proxy.new()
 	var ink: Material = tones["ink"]
 	var chalk: Material = tones["chalk"]
 	match kind:
@@ -792,6 +831,8 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 				skin.put(_slab(Vector3(0.6, 0.4, 0.35), chalk), Vector3(0.0, 0.2, -0.8))
 		"fire":
 			_stand_in_fire(skin, piece, tones)
+		"kickrock":
+			_stand_in_rock(skin, piece, tones)
 		"dummy":  # 서 있으면 멀쩡하고, 멈춘 동안 뒤로 젖혀지며 머리 위에 고리가 뜬다
 			for lean: float in [0.0, 14.0]:
 				var post := Proxy.new()
@@ -827,6 +868,11 @@ static func _stand_in_item(skin: Proxy, item: String, ink: Material, chalk: Mate
 				root.rotation_degrees = Vector3(16.0, turn, 0.0)
 				skin.put(root, Vector3(0.0, 0.24, 0.0))
 			skin.put(_ball(0.22, 0.1, ink), Vector3(0.0, 0.46, 0.0))
+		"skirt":  # 횃대에 걸린 치마. 사람 키에 가까운 종 모양이라 발치에 놓인 먹을 것과 멀리서도 갈린다
+			skin.put(_post(0.04, 0.04, 1.5, ink), Vector3(0.0, 0.75, 0.0))
+			skin.put(_slab(Vector3(1.0, 0.06, 0.06), ink), Vector3(0.0, 1.46, 0.0))
+			skin.put(_post(0.5, 0.17, 0.95, chalk), Vector3(0.0, 0.85, 0.0))
+			skin.put(_post(0.2, 0.19, 0.12, ink), Vector3(0.0, 1.32, 0.0))
 
 
 ## 필드 중간보스가 설 자리. 바닥의 X는 지도의 표시와 같은 모양이고, 네 끝의 낮은 말뚝은 멀리서 자리를 알린다.
@@ -911,6 +957,39 @@ static func _stand_in_fire(skin: Proxy, piece: Node3D, tones: Dictionary) -> voi
 			skin.embers.add_child(ember)
 	skin.put(skin.embers, Vector3.UP * 0.12)  # 불씨가 바닥에서 뜨는 높이. 퍼지는 동안에도 줄지 않는다
 	skin.embers.hide()
+
+
+## 차는 돌은 어둡고 모난 덩어리라 희고 둥근 소원성취돌과 갈린다. 넓은 받침은 돌이 나간 동안에도 남아 돌아올 자리를 알린다.
+## 받침은 기운 바닥에서 뜨지 않도록 아래로 묻힌다. 부스러기는 실제로 표적을 멈추는 폭의 양 끝에만 놓는다.
+static func _stand_in_rock(skin: Rock, piece: Node3D, tones: Dictionary) -> void:
+	skin.put(_post(0.6, 0.52, 0.3, tones["ink"]), Vector3(0.0, -0.09, 0.0))
+	skin.put(_lump(tones), Vector3.UP * Rock.RISE, ["set"])
+	skin.rolling = _lump(tones)
+	skin.put(skin.rolling, Vector3.UP * Rock.RISE)
+	skin.rolling.hide()
+	var reach: float = piece.REACH
+	var wide: float = piece.HALF_WIDTH
+	skin.embers = Node3D.new()
+	for n: int in range(1, 6):
+		for side: float in [-1.0, 1.0]:
+			var chip := _slab(Vector3(0.24, 0.1, 0.16), tones["chalk"])
+			chip.rotation_degrees = Vector3(0.0, n * 47.0 * side, 0.0)
+			chip.position = Vector3(wide * side, 0.0, reach * n / -5.0)
+			skin.embers.add_child(chip)
+	skin.put(skin.embers, Vector3.UP * 0.06)
+	skin.embers.hide()
+
+
+## 모난 돌 한 덩이. 먹빛 덩어리 밖으로 분필빛 모서리가 비어져 나온다. 원점은 가운데다.
+static func _lump(tones: Dictionary) -> Node3D:
+	var lump := Node3D.new()
+	for part: Array in [
+			[Vector3(0.66, 0.5, 0.56), Vector3(16.0, 24.0, 9.0), "ink"],
+			[Vector3(0.52, 0.5, 0.48), Vector3(-24.0, 66.0, 20.0), "chalk"]]:
+		var face := _slab(part[0], tones[part[2]])
+		face.rotation_degrees = part[1]
+		lump.add_child(face)
+	return lump
 
 
 static func _post(bottom: float, top: float, tall: float, tone: Material) -> MeshInstance3D:

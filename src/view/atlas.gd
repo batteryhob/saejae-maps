@@ -20,9 +20,10 @@ const FOG := Color(0.16, 0.16, 0.16)
 const RIM := Color(0.46, 0.46, 0.46)  # 표시 원판의 테. 안개에 원판이 묻히지 않을 만큼만 밝고 그 안의 그림보다 어둡다
 const GREY := Color(0.62, 0.62, 0.62)
 const CHALK := Color(0.96, 0.96, 0.96)
-const NAMES := {"portal": "이웃 맵으로 가는 길", "gate": "산군전 입구", "prayer": "기도굴", "plinth": "돌을 쌓는 기단",
+const NAMES := {"portal": "이웃 맵으로 가는 길", "gate": "보스전 입구", "prayer": "기도굴", "plinth": "돌을 쌓는 기단",
 	"wall": "등반벽", "lever": "레버", "npc": "장인", "midboss": "필드 중간보스 자리", "stone": "소원성취돌",
 	"loot": "숨은 물건"}
+const GATES := {"c": "산군전 입구", "f": "성황신전 입구"}  # 관문이 있는 맵 → NAMES의 gate 대신 부르는 이름
 
 var full := false
 
@@ -370,8 +371,11 @@ func _draw_legend(frame: Rect2, zoom: float) -> void:
 	var y := 112.0
 	for kind: String in NAMES:
 		if _pins.any(func(pin: Dictionary) -> bool: return pin["kind"] == kind):
+			var title: String = NAMES[kind]
+			if kind == "gate":
+				title = GATES.get(_map.data["map"], title)
 			_draw_mark(kind, Vector2(left + 10.0, y), 0.0)
-			_write(NAMES[kind], Vector2(left + 32.0, y + 6.0), 18, CHALK)
+			_write(title, Vector2(left + 32.0, y + 6.0), 18, CHALK)
 			y += 34.0
 	var end := Vector2(left + 100.0 * zoom, size.y - 12.0)
 	draw_line(Vector2(left, end.y), end, GREY, 2.0)
