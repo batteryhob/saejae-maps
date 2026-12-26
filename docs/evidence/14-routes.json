@@ -1,0 +1,858 @@
+{
+  "high-left": [
+    {
+      "boss_events": 1,
+      "carry_m": 0.0,
+      "distance_m": 2702.58115330851,
+      "distance_xz": 2478.41872520229,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "c_f13",
+        "map": "c",
+        "on_floor": true,
+        "pos": [
+          -28.9241752624512,
+          156.663177490234,
+          -603.833557128906
+        ],
+        "state": "ground",
+        "tick": 40131
+      },
+      "portals": [
+        "a>AB>b",
+        "b>BC>c"
+      ],
+      "saves": [],
+      "seconds": 668.85,
+      "step": 36,
+      "ticks": 40131,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "a_w2",
+          "climb_ticks": 4311,
+          "vertical_gain_m": [
+            95.21632957458496
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.039998289197683334,
+          "jumps_over_15cm": []
+        },
+        {
+          "wall": "b_w1",
+          "climb_ticks": 2959,
+          "vertical_gain_m": [
+            66.65683364868164
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.04000839591026306,
+          "jumps_over_15cm": []
+        },
+        {
+          "wall": "c_w1",
+          "climb_ticks": 3832,
+          "vertical_gain_m": [
+            84.90432739257812
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.04001003876328468,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "e357beadfbdb79228a5f604a3aa4d8b882e904599ea59ce88baaee9a82308e83",
+      "by_field": {
+        "a": {
+          "ticks": 12158,
+          "metres": 730.2486278024328,
+          "climb_ticks": 4311
+        },
+        "b": {
+          "ticks": 13799,
+          "metres": 1009.6145551841381,
+          "climb_ticks": 2959
+        },
+        "c": {
+          "ticks": 14087,
+          "metres": 962.7179784599628,
+          "climb_ticks": 3832
+        }
+      }
+    }
+  ],
+  "gate-right": [
+    {
+      "boss_events": 1,
+      "carry_m": 0.0,
+      "distance_m": 2876.16977685574,
+      "distance_xz": 2750.24821062018,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "c_f13",
+        "map": "c",
+        "on_floor": true,
+        "pos": [
+          -28.8900032043457,
+          156.663513183594,
+          -603.759399414062
+        ],
+        "state": "ground",
+        "tick": 34590
+      },
+      "portals": [
+        "a>AB>b",
+        "b>BC>c"
+      ],
+      "saves": [],
+      "seconds": 576.5,
+      "step": 32,
+      "ticks": 34590,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "a_w1",
+          "climb_ticks": 1023,
+          "vertical_gain_m": [
+            23.480164289474487
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.040004219859838486,
+          "jumps_over_15cm": []
+        },
+        {
+          "wall": "c_w1",
+          "climb_ticks": 3665,
+          "vertical_gain_m": [
+            75.14710807800293
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.040008626878261566,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "af7d2ba1f269cffbf852e577dc021c8fa5dbff67fda7c30e94ce1ad44495efc1",
+      "by_field": {
+        "a": {
+          "ticks": 11245,
+          "metres": 990.8373419536046,
+          "climb_ticks": 1023
+        },
+        "b": {
+          "ticks": 8769,
+          "metres": 872.0131496089197,
+          "climb_ticks": 0
+        },
+        "c": {
+          "ticks": 14489,
+          "metres": 1013.3192933388209,
+          "climb_ticks": 3665
+        }
+      }
+    }
+  ],
+  "round-trip": [
+    {
+      "boss_events": 0,
+      "carry_m": 0.0,
+      "distance_m": 3815.07387847389,
+      "distance_xz": 3698.43395849302,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "a_p1",
+        "map": "a",
+        "on_floor": true,
+        "pos": [
+          -0.0460095331072807,
+          -0.0672578066587448,
+          -0.0324004031717777
+        ],
+        "state": "ground",
+        "tick": 39810
+      },
+      "portals": [
+        "a>AB>b",
+        "b>BC>c",
+        "c>BC>b",
+        "b>AB>a"
+      ],
+      "saves": [],
+      "seconds": 663.5,
+      "step": 40,
+      "ticks": 39810,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "a_w1",
+          "climb_ticks": 1023,
+          "vertical_gain_m": [
+            23.480164289474487
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.040004219859838486,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "5cb7c133e6e8518afb9bf73f9977bc69de6c4faff4f803eb0237e3395112022c"
+    }
+  ],
+  "stones-loop": [
+    {
+      "boss_events": 0,
+      "carry_m": 1423.14420176763,
+      "distance_m": 4528.49018399639,
+      "distance_xz": 4319.32281013539,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "c_p4",
+        "map": "c",
+        "on_floor": true,
+        "pos": [
+          -7.04511117935181,
+          73.5009994506836,
+          -315.959533691406
+        ],
+        "state": "ground",
+        "tick": 60067
+      },
+      "portals": [
+        "a>AB>b",
+        "b>BC>c"
+      ],
+      "saves": [
+        "a_prayer",
+        "b_prayer",
+        "b_prayer",
+        "b_prayer",
+        "c_prayer"
+      ],
+      "seconds": 1001.11666666667,
+      "step": 118,
+      "ticks": 60067,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "a_w1",
+          "climb_ticks": 1023,
+          "vertical_gain_m": [
+            23.480164289474487
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.040004219859838486,
+          "jumps_over_15cm": []
+        },
+        {
+          "wall": "a_w3",
+          "climb_ticks": 1623,
+          "vertical_gain_m": [
+            34.39381408691406
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.04000634700059891,
+          "jumps_over_15cm": []
+        },
+        {
+          "wall": "b_w1",
+          "climb_ticks": 2959,
+          "vertical_gain_m": [
+            66.65683364868164
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.04000839591026306,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "90a8fa39748960725a44267c597d9c507b9eaf20cabb80887c1befa979663c02",
+      "by_field": {
+        "a": {
+          "ticks": 16752,
+          "metres": 1186.3930296344647,
+          "climb_ticks": 2646
+        },
+        "b": {
+          "ticks": 27582,
+          "metres": 2072.621398215741,
+          "climb_ticks": 2959
+        },
+        "c": {
+          "ticks": 15646,
+          "metres": 1269.4757777626617,
+          "climb_ticks": 0
+        }
+      }
+    },
+    {
+      "boss_events": 0,
+      "carry_m": 0.0,
+      "distance_m": 0.0,
+      "distance_xz": 0.0,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "c_p4",
+        "map": "c",
+        "on_floor": true,
+        "pos": [
+          -7.0,
+          73.5,
+          -315.0
+        ],
+        "state": "ground",
+        "tick": 70
+      },
+      "portals": [],
+      "saves": [],
+      "seconds": 1.16666666666667,
+      "step": 1,
+      "ticks": 70,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [],
+      "frames_sha256": "e38a4beb62460f0089bdba19a18579fe31aa3bf9304f8a8aa19467987eba8f20",
+      "by_field": {
+        "c": {
+          "ticks": 37,
+          "metres": 0.0,
+          "climb_ticks": 0
+        }
+      }
+    }
+  ],
+  "stones-waterfall": [
+    {
+      "boss_events": 0,
+      "carry_m": 1423.23091892526,
+      "distance_m": 4863.15608889819,
+      "distance_xz": 4669.61030544936,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "c_p4",
+        "map": "c",
+        "on_floor": true,
+        "pos": [
+          -7.04511117935181,
+          73.5009994506836,
+          -315.959533691406
+        ],
+        "state": "ground",
+        "tick": 61505
+      },
+      "portals": [
+        "a>AB>b",
+        "b>BC>c"
+      ],
+      "saves": [
+        "a_prayer",
+        "b_prayer",
+        "b_prayer",
+        "b_prayer",
+        "c_prayer"
+      ],
+      "seconds": 1025.08333333333,
+      "step": 78,
+      "ticks": 61505,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "a_w1",
+          "climb_ticks": 1023,
+          "vertical_gain_m": [
+            23.480164289474487
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.040004219859838486,
+          "jumps_over_15cm": []
+        },
+        {
+          "wall": "b_w1",
+          "climb_ticks": 2959,
+          "vertical_gain_m": [
+            66.65683364868164
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.04000839591026306,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "6a91280dbcfc167a0de1bb7a21aab1c7978cf27003da8128dbfa6ff00eee4bea"
+    },
+    {
+      "boss_events": 0,
+      "carry_m": 0.0,
+      "distance_m": 0.0,
+      "distance_xz": 0.0,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "c_p4",
+        "map": "c",
+        "on_floor": true,
+        "pos": [
+          -7.0,
+          73.5,
+          -315.0
+        ],
+        "state": "ground",
+        "tick": 70
+      },
+      "portals": [],
+      "saves": [],
+      "seconds": 1.16666666666667,
+      "step": 1,
+      "ticks": 70,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [],
+      "frames_sha256": "e38a4beb62460f0089bdba19a18579fe31aa3bf9304f8a8aa19467987eba8f20"
+    }
+  ],
+  "gate-left": [
+    {
+      "boss_events": 1,
+      "carry_m": 0.0,
+      "distance_m": 2825.56846154691,
+      "distance_xz": 2688.84762369196,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "c_f13",
+        "map": "c",
+        "on_floor": true,
+        "pos": [
+          -28.9241752624512,
+          156.663177490234,
+          -603.833557128906
+        ],
+        "state": "ground",
+        "tick": 34188
+      },
+      "portals": [
+        "a>AB>b",
+        "b>BC>c"
+      ],
+      "saves": [],
+      "seconds": 569.8,
+      "step": 32,
+      "ticks": 34188,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "a_w1",
+          "climb_ticks": 1023,
+          "vertical_gain_m": [
+            23.480164289474487
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.040004219859838486,
+          "jumps_over_15cm": []
+        },
+        {
+          "wall": "c_w1",
+          "climb_ticks": 3832,
+          "vertical_gain_m": [
+            84.90432739257812
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.04001003876328468,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "93653555c844da1fe3d494f90477ee60594a5d828faf5e66540a235f66503467"
+    }
+  ],
+  "high-right": [
+    {
+      "boss_events": 1,
+      "carry_m": 0.0,
+      "distance_m": 3013.77118180878,
+      "distance_xz": 2838.83555229035,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "c_f13",
+        "map": "c",
+        "on_floor": true,
+        "pos": [
+          -28.8900032043457,
+          156.663513183594,
+          -603.759399414062
+        ],
+        "state": "ground",
+        "tick": 39620
+      },
+      "portals": [
+        "a>AB>b",
+        "b>BC>c"
+      ],
+      "saves": [],
+      "seconds": 660.333333333333,
+      "step": 40,
+      "ticks": 39620,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "a_w1",
+          "climb_ticks": 1023,
+          "vertical_gain_m": [
+            23.480164289474487
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.040004219859838486,
+          "jumps_over_15cm": []
+        },
+        {
+          "wall": "b_w1",
+          "climb_ticks": 2959,
+          "vertical_gain_m": [
+            66.65683364868164
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.04000839591026306,
+          "jumps_over_15cm": []
+        },
+        {
+          "wall": "c_w1",
+          "climb_ticks": 3665,
+          "vertical_gain_m": [
+            75.14710807800293
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.040008626878261566,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "a0a13fc0ae823eea0b15526122eb6bc0096acaab8dbbb551dc2fd4efa50e78c3"
+    }
+  ],
+  "homeward": [
+    {
+      "boss_events": 0,
+      "carry_m": 0.0,
+      "distance_m": 1058.9057599185,
+      "distance_xz": 1024.50999358948,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "a_p1",
+        "map": "a",
+        "on_floor": true,
+        "pos": [
+          -0.0530965775251389,
+          -0.0679403692483902,
+          -0.0373401418328285
+        ],
+        "state": "ground",
+        "tick": 10750
+      },
+      "portals": [],
+      "saves": [],
+      "seconds": 179.166666666667,
+      "step": 22,
+      "ticks": 10750,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [],
+      "frames_sha256": "003be57a3568fbac178acc13a9d22e318ebde78b970e5153470aead1d9e49605"
+    }
+  ],
+  "high-wall": [
+    {
+      "boss_events": 0,
+      "carry_m": 0.0,
+      "distance_m": 730.248624037951,
+      "distance_xz": 645.447282100838,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "b_f1",
+        "map": "b",
+        "on_floor": true,
+        "pos": [
+          3.54970622062683,
+          6.77226066589355,
+          18.1537799835205
+        ],
+        "state": "ground",
+        "tick": 12195
+      },
+      "portals": [
+        "a>AB>b"
+      ],
+      "saves": [],
+      "seconds": 203.25,
+      "step": 10,
+      "ticks": 12195,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "a_w2",
+          "climb_ticks": 4311,
+          "vertical_gain_m": [
+            95.21632957458496
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.039998289197683334,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "daa941e7f22a97de2cc9356343f8ea4ecc1fc678386bccd405a327317876f65a"
+    }
+  ],
+  "summit-left": [
+    {
+      "boss_events": 1,
+      "carry_m": 0.0,
+      "distance_m": 962.717976133805,
+      "distance_xz": 892.029938013573,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "c_f13",
+        "map": "c",
+        "on_floor": true,
+        "pos": [
+          -28.9241752624512,
+          156.663177490234,
+          -603.833557128906
+        ],
+        "state": "ground",
+        "tick": 14092
+      },
+      "portals": [],
+      "saves": [],
+      "seconds": 234.866666666667,
+      "step": 11,
+      "ticks": 14092,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "c_w1",
+          "climb_ticks": 3832,
+          "vertical_gain_m": [
+            84.90432739257812
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.04001003876328468,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "eca71ced310f965e5a323ddef8d838004b3a34387cc226f36f5dce6591e8392d"
+    }
+  ],
+  "summit-right": [
+    {
+      "boss_events": 1,
+      "carry_m": 0.0,
+      "distance_m": 1013.31929144263,
+      "distance_xz": 953.430524941792,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "c_f13",
+        "map": "c",
+        "on_floor": true,
+        "pos": [
+          -28.8900032043457,
+          156.663513183594,
+          -603.759399414062
+        ],
+        "state": "ground",
+        "tick": 14494
+      },
+      "portals": [],
+      "saves": [],
+      "seconds": 241.566666666667,
+      "step": 11,
+      "ticks": 14494,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "c_w1",
+          "climb_ticks": 3665,
+          "vertical_gain_m": [
+            75.14710807800293
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.040008626878261566,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "426956fc796fb933d33640406c5e7e651eae1b2a8d0f40690eea479a17a74bbc"
+    }
+  ],
+  "look-up": [
+    {
+      "boss_events": 0,
+      "carry_m": 0.0,
+      "distance_m": 284.445116998162,
+      "distance_xz": 220.633704151631,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "a_w2",
+        "map": "a",
+        "on_floor": true,
+        "pos": [
+          -7.44461965560913,
+          84.1873931884766,
+          -46.8850250244141
+        ],
+        "state": "ground",
+        "tick": 7822
+      },
+      "portals": [],
+      "saves": [],
+      "seconds": 130.366666666667,
+      "step": 6,
+      "ticks": 7822,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "a_w2",
+          "climb_ticks": 4442,
+          "vertical_gain_m": [
+            95.21628379821777
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.039998289197683334,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "3c3f6f3a1ad58511847a3b32f7285ee6ed0ae67b34f9ad8af0467a6e2d43ce4b"
+    }
+  ],
+  "upper-wall": [
+    {
+      "boss_events": 0,
+      "carry_m": 0.0,
+      "distance_m": 284.445177302696,
+      "distance_xz": 220.632784667236,
+      "error": "",
+      "last_frame": {
+        "armed": false,
+        "carried": "",
+        "floor": "a_w2",
+        "map": "a",
+        "on_floor": true,
+        "pos": [
+          -7.44445037841797,
+          84.1874389648438,
+          -46.8851203918457
+        ],
+        "state": "ground",
+        "tick": 7691
+      },
+      "portals": [],
+      "saves": [],
+      "seconds": 128.183333333333,
+      "step": 6,
+      "ticks": 7691,
+      "engine_exit": 0,
+      "engine_error": false,
+      "walls": [
+        {
+          "wall": "a_w2",
+          "climb_ticks": 4311,
+          "vertical_gain_m": [
+            95.21632957458496
+          ],
+          "moving_under_two_held": [],
+          "still_under_four_held": [],
+          "bad_surface_count": 0,
+          "short_hold_count": 0,
+          "max_ray_error_m": 0.039998289197683334,
+          "jumps_over_15cm": []
+        }
+      ],
+      "frames_sha256": "ebb4c4c0092550bf08a43c9b9862c378ddc7a5870a6d6b5ccb067a5117e5f51c"
+    }
+  ]
+}
