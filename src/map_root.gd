@@ -570,12 +570,17 @@ static func _collides(node: Node) -> bool:
 
 
 ## 딛고 잡을 물체의 레이어가 어긋난 이유. 벽의 잡히는 면만 world와 climb을 함께 켜고, 젖은 면(wet)과 나머지는 world만 켠다.
+## climb은 world로 맞은 면에만 통하는 표시다. world 없이 켠 물체는 몸도 손도 닿지 않으므로, 제대로 된 물체가 함께 있거나 모양이 비었어도 버린다.
 static func _layer_flaw(nodes: Array, kind: String, wet: bool, idle: Array[String]) -> String:
 	var grip := ""  # world와 climb을 켠 물체
 	var plain := false  # world만 켠 물체가 있는가
 	for node: Node in nodes:
 		var body := node as StaticBody3D
-		if body == null or not _has_shape(body, false, idle):
+		if body == null:
+			continue
+		if (body.collision_layer & (LAYER_WORLD | LAYER_CLIMB)) == LAYER_CLIMB:
+			return "world 레이어 없이 climb 레이어를 켠 StaticBody3D가 있다(%s)" % body.name
+		if not _has_shape(body, false, idle):
 			continue
 		if (body.collision_layer & LAYER_WORLD) == 0:
 			if kind != "pine":  # 수관은 보이기만 하는 부피라 레이어를 비운다
