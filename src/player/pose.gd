@@ -2,7 +2,8 @@ extends Node3D
 ## 플레이어의 Skin. 관절만 있는 무채색 대역이며 부모의 snapshot()과 carry_point()를 읽기만 한다.
 ##
 ## 벽에서는 contacts의 실제 접점에 손발을 놓고 팔꿈치와 무릎을 굽힌다. 멀리 짚은 손발에는 엉덩이를 옮겨 닿고, 턱을
-## 누르며 올라설 때는 허리를 숙인다. 땅에서는 걸음과 바닥 기울기로 발을 놓는다.
+## 누르며 올라설 때는 허리를 숙인다. 그렇게 옮긴 몸이 바위에 묻히지 않도록 벽에 붙은 동안에는 바위의 충돌 면도 질의로
+## 읽는다. 땅에서는 걸음과 바닥 기울기로 발을 놓는다.
 ## 충돌, 접점, 이동은 여기서 정하지 않는다. 지우거나 아트로 바꿔도 플레이 결과가 같다.
 ##
 ## player.gd는 표현을 모르므로 스스로 붙이지 않는다. blockout.dress()가 kind가 "player"인 조각에
@@ -21,7 +22,10 @@ const FOOT_DEPTH := 0.14  # 벽을 앞꿈치로 디딜 때 접점에서 발목�
 const HUG := 0.12  # 매달린 몸통을 캡슐의 축보다 벽 쪽으로 붙이는 거리. 몸통은 캡슐 안에 남아 바위에 묻히지 않는다
 const LEAN := 0.35  # 멀리 짚은 손발을 따라 엉덩이가 옮겨 가는 한계
 const BOW := 1.7  # 턱을 누르며 허리를 숙이는 한계(rad). 수평보다 조금 더 숙인다
+const GAP := 0.005  # 엉덩이, 몸통, 머리와 바위 사이에 남기는 틈
+const STRETCH := 1.2  # 몸이 바위에 막혀 모자란 팔다리를 늘이는 한계. 손발을 접점에서 떼는 대신 쓴다
 const TOO_CLOSE := 0.75  # 카메라가 이보다 가까우면 화면을 가리지 않게 숨는다
+const LAYER_WORLD := 1 << 0
 
 var _player: Node3D
 var _state := ""
@@ -46,6 +50,8 @@ var _hips: MeshInstance3D
 var _head: MeshInstance3D
 var _nose: MeshInstance3D
 var _blade: MeshInstance3D
+var _solids: Array[PhysicsShapeQueryParameters3D] = []  # 엉덩이, 몸통, 머리. 그린 상자보다 사방으로 GAP만큼 크다
+var _line := PhysicsRayQueryParameters3D.new()
 
 
 func _ready() -> void:
@@ -64,6 +70,16 @@ func _ready() -> void:
 		_uppers.append(_part(_rod(bones.x, 0.05 if hand else 0.075), shade))
 		_lowers.append(_part(_rod(bones.y, 0.042 if hand else 0.058), shade))
 		_tips.append(_part(_box(Vector3(0.09, 0.1, 0.06) if hand else Vector3(0.1, 0.07, 0.2)), shade))
+	for part: MeshInstance3D in [_hips, _torso, _head]:
+		var box := BoxShape3D.new()
+		box.size = (part.mesh as BoxMesh).size + Vector3.ONE * GAP * 2.0
+		box.margin = 0.001  # 기본값은 상자의 모서리를 둥글려 몸의 모서리가 빠진다
+		var solid := PhysicsShapeQueryParameters3D.new()
+		solid.shape = box
+		solid.collision_mask = LAYER_WORLD
+		_solids.append(solid)
+	_line.collision_mask = LAYER_WORLD
+	_line.hit_back_faces = false
 
 
 func _process(delta: float) -> void:
@@ -130,31 +146,37 @@ func _process(delta: float) -> void:
 	for _pass in 8:
 		_bow = clampf(_stoop(hips, tips), least, most)
 		spine = Basis(_frame.x, -_bow) * _frame
-		var pull := Vector3.ZERO
-		for i in 4:
-			var to := tips[i] - _joint(i, hips, spine)
-			pull += to.normalized() * maxf(to.length() - _length(i), 0.0)
+		var pull := _pull(hips, spine, tips)
 		if pull.is_zero_approx():
 			break
 		hips = home + (hips + pull * 0.4 - home).limit_length(LEAN)
 
+	# 그 자리가 바위 속이면 허리는 그대로 두고 몸을 바위 앞으로 꺼낸다. 꺼낼 때마다 그 거리 안에서만 손발 쪽으로 다시
+	# 당기므로 면을 따라 미끄러지고, 막 닿기 시작할 때도 튀지 않는다. 뒤의 네 번은 꺼내기만 해서 바위 밖에서 끝난다
+	var pitch: float = now["cam_pitch"]
+	var nod := deg_to_rad(clampf(pitch, -40.0, 75.0)) * (0.7 if on_wall else 0.3)
+	for n in (12 if _weld[0] > 0.0 else 0):
+		var push := _push_out(_trunk(hips, spine, nod), pos)
+		if push.is_zero_approx():
+			break
+		hips += push
+		if n < 8:
+			hips += (_pull(hips, spine, tips) * 0.4).limit_length(push.length())
+
 	for i in 4:
 		_draw_limb(i, _joint(i, hips, spine), tips[i], stance)
-	var chest := hips - spine.y * HIP.y
-	_torso.global_transform = Transform3D(spine, chest - spine.y * 0.02)
-	_hips.global_transform = Transform3D(_frame, hips)
-	var pitch: float = now["cam_pitch"]
-	var look := _frame.slerp(spine, 0.5) * Basis(Vector3.RIGHT, deg_to_rad(clampf(pitch, -40.0, 75.0)) * (0.7 if on_wall else 0.3))
-	var face := chest + spine.y * 0.4
-	_head.global_transform = Transform3D(look, face)
-	_nose.global_transform = Transform3D(look, face - look.z * 0.13)
+	var trunk := _trunk(hips, spine, nod)
+	_hips.global_transform = trunk[0]
+	_torso.global_transform = trunk[1]
+	_head.global_transform = trunk[2]
+	_nose.global_transform = trunk[2].translated_local(Vector3.FORWARD * 0.13)
 	var aim := -stance.z
 	if state == "swing":  # 휘두르는 동안 막대가 손이 도는 쪽을 가리켜야 닿는 범위가 읽힌다
 		aim = (stance * Vector3(_free[1].x, 0.0, _free[1].z)).normalized()
 	_blade.visible = armed
 	_blade.global_transform = Transform3D(Basis.looking_at(aim), tips[1] + aim * 0.45)
 	var eye := get_viewport().get_camera_3d()
-	visible = eye == null or eye.global_position.distance_to(chest) > TOO_CLOSE
+	visible = eye == null or eye.global_position.distance_to(hips - spine.y * HIP.y) > TOO_CLOSE
 
 
 # 자세 ---------------------------------------------------------------------
@@ -237,6 +259,52 @@ func _joint(i: int, hips: Vector3, spine: Basis) -> Vector3:
 	return hips + _frame * Vector3(HIP.x * _side(i), 0.0, 0.0)
 
 
+## 닿지 않는 손발이 몸을 끌어당기는 쪽. 길이는 모자란 거리를 더한 것이다.
+func _pull(hips: Vector3, spine: Basis, tips: Array[Vector3]) -> Vector3:
+	var pull := Vector3.ZERO
+	for i in 4:
+		var to := tips[i] - _joint(i, hips, spine)
+		pull += to.normalized() * maxf(to.length() - _length(i), 0.0)
+	return pull
+
+
+## 엉덩이, 몸통, 머리 상자의 자리. 바위에 묻혔는지 잴 때와 그릴 때 같은 것을 쓴다.
+func _trunk(hips: Vector3, spine: Basis, nod: float) -> Array[Transform3D]:
+	var chest := hips - spine.y * HIP.y
+	var look := _frame.slerp(spine, 0.5) * Basis(Vector3.RIGHT, nod)
+	return [Transform3D(_frame, hips), Transform3D(spine, chest - spine.y * 0.02), Transform3D(look, chest + spine.y * 0.4)]
+
+
+## 상자들을 바위에서 꺼내려면 몸을 얼마나 옮겨야 하는지. 상자마다 가장 깊이 든 면 하나만 보므로 되풀이해 부른다.
+## 상자 질의는 상자의 중심이 이미 지나친 면을 세지 않는다. 그런 면은 캡슐의 축에서 엉덩이, 몸통, 머리로 이은 레이로 먼저
+## 찾는다. 축은 늘 바위 밖에 있고 나머지 구간은 몸속이므로, 레이에 걸린 면은 몸이 정말로 지나친 면이다.
+func _push_out(trunk: Array[Transform3D], pos: Vector3) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var push := Vector3.ZERO
+	_line.from = Vector3(pos.x, trunk[0].origin.y, pos.z)
+	for i in 3:
+		var at := trunk[i].translated(push)
+		_line.to = at.origin
+		var hit := space.intersect_ray(_line)
+		if not hit.is_empty():
+			var face: Vector3 = hit["normal"]
+			var entry: Vector3 = hit["position"]
+			at.origin += face * (face.dot(entry - at.origin) + GAP)
+		_solids[i].transform = at
+		hit = space.get_rest_info(_solids[i])
+		if not hit.is_empty():
+			var out: Vector3 = hit["normal"]
+			var spot: Vector3 = hit["point"]
+			# spot에서 바위 속으로 곧게 들어가 상자의 세 쌍 면을 벗어나는 거리. 가장 짧은 것이 상자가 묻힌 깊이다
+			var way := out * at.basis
+			var half := (_solids[i].shape as BoxShape3D).size * 0.5
+			var exits := (half + spot * at * way.sign()) / way.abs()
+			at.origin += out * maxf(exits[exits.min_axis_index()], 0.0)
+		push = at.origin - trunk[i].origin
+		_line.from = at.origin
+	return push
+
+
 ## 단위 법선 from을 to 쪽으로 share만큼 짧은 호를 따라 돌린다. to가 ZERO이면 닿은 면을 모르는 것이므로 from을 지킨다.
 ## 곧게 선 면에 머물면 둘 사이가 1e-21 rad까지 좁혀진다. Vector3.slerp()는 그 외적을 길이로 나눠 축을 만들다가 단위
 ## 길이를 맞추지 못한다. 쿼터니언의 호에는 그 나눗셈이 없어 두 법선이 나란해도 된다.
@@ -284,6 +352,8 @@ func _draw_limb(i: int, root: Vector3, tip: Vector3, stance: Basis) -> void:
 	var on_top := Vector3(side * 0.5, 0.5, 0.8) if hand else Vector3(side * 0.15, 0.5, -1.0)
 	var pole := (stance * on_ground).lerp(_frame * on_wall.lerp(on_top, _level(i)), _weld[i])
 	var to := tip - root
+	var grow := clampf(to.length() / (bones.x + bones.y - 0.002), 1.0, lerpf(1.0, STRETCH, _weld[i]))
+	bones *= grow
 	var span := clampf(to.length(), absf(bones.x - bones.y) + 0.05, bones.x + bones.y - 0.002)
 	var along := to.normalized() if to.length() > 0.001 else Vector3.DOWN
 	var near := (bones.x * bones.x - bones.y * bones.y + span * span) / (2.0 * span)
@@ -291,15 +361,16 @@ func _draw_limb(i: int, root: Vector3, tip: Vector3, stance: Basis) -> void:
 	var bend := pole.slide(along)
 	var elbow := root + along * near + (bend.normalized() * out if bend.length() > 0.001 else Vector3.ZERO)
 	var wrist := root + along * span
-	_lay(_uppers[i], root, elbow)
-	_lay(_lowers[i], elbow, wrist)
+	_lay(_uppers[i], root, elbow, grow)
+	_lay(_lowers[i], elbow, wrist, grow)
 	var turn := _plane(i) if _weld[i] > 0.5 else stance
 	_tips[i].global_transform = Transform3D(turn, wrist - turn.z * (0.02 if hand else 0.05) - turn.y * (0.0 if hand else 0.035))
 
 
-static func _lay(part: MeshInstance3D, from: Vector3, to: Vector3) -> void:
+static func _lay(part: MeshInstance3D, from: Vector3, to: Vector3, grow: float) -> void:
 	var along := (to - from).normalized()
-	part.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, along)), (from + to) * 0.5)
+	var turn := Basis(Quaternion(Vector3.UP, along)) * Basis.from_scale(Vector3(1.0, grow, 1.0))
+	part.global_transform = Transform3D(turn, (from + to) * 0.5)
 
 
 static func _box(size: Vector3) -> BoxMesh:
