@@ -1,0 +1,90 @@
+{
+  "source": "98a0bc9",
+  "runtime": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
+  "fields": {
+    "a": {
+      "walkable_m2": 31088.25,
+      "off_main_m2": 14904.0,
+      "off_main_gt6_m2": 10071.0,
+      "core3_m2": 15939.0,
+      "core6_m2": 5699.25,
+      "walls": 6,
+      "ways": 15,
+      "floors_m": 2259.95,
+      "off_main_floors_m": 895.61,
+      "off_main_core6_m2": 796.5,
+      "arenas": 3,
+      "side": 13
+    },
+    "b": {
+      "walkable_m2": 33032.25,
+      "off_main_m2": 15468.75,
+      "off_main_gt6_m2": 11092.5,
+      "core3_m2": 16677.0,
+      "core6_m2": 5661.0,
+      "walls": 7,
+      "ways": 22,
+      "floors_m": 2505.7,
+      "off_main_floors_m": 937.12,
+      "off_main_core6_m2": 1014.75,
+      "arenas": 2,
+      "side": 14
+    },
+    "c": {
+      "walkable_m2": 49367.25,
+      "off_main_m2": 35678.25,
+      "off_main_gt6_m2": 32676.75,
+      "core3_m2": 27078.75,
+      "core6_m2": 10498.5,
+      "walls": 7,
+      "ways": 18,
+      "floors_m": 3093.07,
+      "off_main_floors_m": 2112.99,
+      "off_main_core6_m2": 5823.0,
+      "arenas": 3,
+      "side": 13
+    },
+    "d": {
+      "walkable_m2": 34497.0,
+      "off_main_m2": 14253.75,
+      "off_main_gt6_m2": 9686.25,
+      "core3_m2": 19876.5,
+      "core6_m2": 7231.5,
+      "walls": 3,
+      "ways": 10,
+      "floors_m": 2266.19,
+      "off_main_floors_m": 809.62,
+      "off_main_core6_m2": 1536.75,
+      "arenas": 3,
+      "side": 11
+    },
+    "e": {
+      "walkable_m2": 22119.75,
+      "off_main_m2": 11520.0,
+      "off_main_gt6_m2": 9738.0,
+      "core3_m2": 11965.5,
+      "core6_m2": 5364.0,
+      "walls": 2,
+      "ways": 8,
+      "floors_m": 1433.38,
+      "off_main_floors_m": 822.49,
+      "off_main_core6_m2": 1460.25,
+      "arenas": 3,
+      "side": 4
+    },
+    "f": {
+      "walkable_m2": 29018.25,
+      "off_main_m2": 15043.5,
+      "off_main_gt6_m2": 12777.75,
+      "core3_m2": 16105.5,
+      "core6_m2": 5634.0,
+      "walls": 3,
+      "ways": 10,
+      "floors_m": 2043.49,
+      "off_main_floors_m": 1262.35,
+      "off_main_core6_m2": 688.5,
+      "arenas": 2,
+      "side": 4
+    }
+  }
+}

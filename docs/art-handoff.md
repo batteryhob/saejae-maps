@@ -1,10 +1,10 @@
-# 1스테이지 아트 인계 검수
+# 1스테이지 · 아트 투입 보류와 기술 검수 기록
 
-**감돌벼루·도래골·송곳니재 세 맵의 지형을 기준으로 아트 제작에 착수할 수 있다.** 길과 충돌을 유지하고 먼저 한 구간에 소나무·바위·재질을 적용한다. 같은 플레이 위치에서 갈림길, 보상, 절벽과 적의 공격을 읽을 공간이 남는지 대조한 뒤 범위를 넓힌다. 이번 인계판에는 최종 아트를 넣지 않았다.
+**세 맵 모두 아트 착수 보류.** [재검수와 해결할 문제](https://github.com/batteryhob/saejae-maps/tree/stage-2/docs/reaudit)를 우선한다. 아래 화면과 시험은 fe85634의 기술 기록이다. 이 기록만으로 지형을 확정하거나 아트 제작을 시작하지 않는다.
 
 2026-12-26 · Godot 4.7.2 · 실행본 `db9d792f6725` · [맵별 판정과 미측정 항목](acceptance.md)
 
-[26개 항목 판정](evidence/stage1-review.json) · [확인한 실행본과 증거의 해시](evidence/stage1-review.lock.json) · [재현 명령](../tests/README.md) · [다음 스테이지 검수 스킬](../.agents/skills/saejae-level-review/SKILL.md)
+[종전 26개 항목 기록](evidence/history/stage1-review.json) · [확인한 실행본과 증거의 해시](evidence/history/stage1-review.lock.json) · [재현 명령](../tests/README.md) · [다음 스테이지 검수 스킬](../.agents/skills/saejae-level-review/SKILL.md)
 
 |구간|플레이어 시점|정북 상공|경로와 고저차|
 |---|---|---|---|

@@ -1,8 +1,10 @@
 # 문경새재 · 1스테이지 탐험맵
 
+**1스테이지 세 맵 모두 아트 투입 보류** · [여섯 맵 비교와 재검수 결과](https://github.com/batteryhob/saejae-maps/tree/stage-2/docs/reaudit) · [1스테이지 판정](docs/evidence/stage1-review.json)
+
 **[아트 투입 판정과 세 맵의 실제 화면](docs/art-handoff.md)** · [사계절 그림과 조망점 대조](docs/vistas.md) · [대표 절벽에서 위 보기](docs/cliff-review.md) · [다음 스테이지 검수 스킬](.agents/skills/saejae-level-review/SKILL.md)
 
-Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개의 독립된 그레이박스**다. 초가집에서 출발해 산군전 입구 신호까지 진행한다. 지형과 동선을 기준으로 아트 제작을 시작할 수 있는 인계판이다. 모닥불과 표적은 전투터 검사용이며 본편의 적 AI, 전투와 보스전은 별도다.
+Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개의 독립된 그레이박스**다. 초가집에서 출발해 산군전 입구 신호까지 진행한다. 지형과 동선의 보류 사유는 재검수표에 있다. 모닥불과 표적은 전투터 검사용이며 본편의 적 AI, 전투와 보스전은 별도다.
 
 [이전 갈림길 검수](docs/wayfinding.md) · [여우와 기도굴 검수](docs/discovery.md) · [전체 길 검수](docs/polish.md) · [테스트 재현](tests/README.md) · [본편 연동](docs/contracts.md) · [아트와 충돌 교체](docs/replacement.md)
 
@@ -96,12 +98,13 @@ godot --path . res://maps/c.tscn
 
 맵별 제작 부록은 바꾼 순서와 당시 가설을 담는다. 현행 좌표는 `maps/*_data.gd`, 검수 결과는 [탐험](docs/discovery.md)과 [동선](docs/polish.md)을 기준으로 본다.
 
-## 인계판을 확인하거나 다음 스테이지를 시작하기
+## 아트 보류 사유 확인
 
-저장소 루트에서 아래 명령으로 판정 당시와 같은 실행 코드, 검사, 입력과 증거인지 확인한다. 세 맵의 플레이를 다시 실행하는 절차는 [검사 안내](tests/README.md)에 있다.
+`status`는 현재 판정에서 종료값 2와 보류 사유를 반환한다. 과거 기록은 과거 실행본에서만 검증한다. [검사 재현 절차](tests/README.md)
 
 ```sh
-python3 -B .agents/skills/saejae-level-review/scripts/stage.py verify docs/evidence/stage1-review.json
+tool=.agents/skills/saejae-level-review/scripts/stage.py
+python3 -B "$tool" status docs/evidence/stage1-review.json
 ```
 
 다음 단계에서는 Codex에 `$saejae-level-review`, Claude Code에 `/saejae-level-review`로 같은 절차를 지정할 수 있다. 저장소의 [검수 지침](AGENTS.md)과 [제작 지침](CLAUDE.md)에서도 스킬을 연결한다. 새 스테이지의 세 맵을 지정하고 빈 판정표로 시작한다. 이 단계의 수치와 판정을 이어받지 않는다.

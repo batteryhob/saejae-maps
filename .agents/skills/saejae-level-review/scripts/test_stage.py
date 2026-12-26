@@ -69,7 +69,7 @@ class StageTest(unittest.TestCase):
     def test_unreviewed(self):
         with self.assertRaises(ValueError):
             evidence(new(2, list("def")))
-        for invalid in [list("ddd"), ["d_spring","e","f"], ["d","e"]]:
+        for invalid in [list("ddd"), list("defe"), ["d_spring","e","f"], ["d","e"]]:
             with self.assertRaises(ValueError):
                 new(2, invalid)
 
