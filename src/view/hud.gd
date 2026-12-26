@@ -26,7 +26,7 @@ const CHOICES := [  # [항목, 고르면 되묻는 말]
 	["마지막 기도 자리로", "기도한 뒤의 일은 사라진다. 한 번 더"],
 	["게임 끝내기", "기도한 뒤의 일은 남지 않는다. 한 번 더"]]
 const CONTROLS := [["{move_forward}", "걷기, 벽에서 옮겨 짚기"], ["{look_up}", "둘러보기"], ["{run}", "달리기"],
-	["{attack}", "칼"], ["{jump}", "뛰기"], ["{dodge}", "피하기, 벽에서 손 놓기"], ["{kick}", "발차기"],
+	["{attack}", "칼, 든 돌은 떨어진다"], ["{jump}", "뛰기"], ["{dodge}", "피하기, 벽에서 손 놓기"], ["{kick}", "발차기"],
 	["{interact}", "살피기, 돌 들고 놓기"], ["{map}", "지도"], ["{menu}", "쉬기"]]
 const MAKERS := {  # 기기 이름에 들어 있는 말. 여기에 없으면 xbox로 본다
 	"sony": ["ps3", "ps4", "ps5", "playstation", "sony", "dualshock", "dualsense"],
@@ -165,10 +165,12 @@ func _show_stamina(left: float, climbing: bool) -> void:
 
 func _show_aside(climbing: bool, carrying: bool) -> void:
 	var raw := ""
-	if carrying:
-		raw = "돌을 든 동안에는 벽에 붙지 못하고 달리지 못한다.  {interact} 내려놓기"
-	elif climbing and not _climbed:
+	if climbing and not _climbed:
 		raw = "{move_forward} 옮겨 짚기    {look_up} 위아래 살피기    {dodge} 손 놓기"
+	elif climbing and carrying:
+		raw = "돌은 허리에 찼다. 올라서면 다시 손에 든다."
+	elif carrying:
+		raw = "{interact} 돌 내려놓기    {attack} 칼 뽑기, 돌은 떨어진다"
 	_aside.visible = raw != ""
 	_word(_aside, raw)
 
@@ -230,6 +232,8 @@ func _on_slipped(reason: String) -> void:
 func _on_changed(key: String, id: String) -> void:
 	if key == "lesson" and id == "climb":
 		_climbed = true
+	elif key == "stones" and _journey.carried() == id:
+		_say("소원성취돌을 들었다. 달리고 뛰고 벽을 올라도 놓치지 않는다.")
 
 
 # 지도와 쉬는 화면 ------------------------------------------------------------

@@ -722,9 +722,11 @@ static func _check_refs(book: Book, where: String, refs: Array, allowed: Array) 
 			book.fail(where, "%s의 종류는 %s다. %s만 적는다" % [ref, book.kinds[ref], ", ".join(PackedStringArray(allowed))])
 
 
+## carry는 돌마다 하나 이상이고 벽을 지나도 된다. 둘째부터는 골라 갈 수 있는 다른 길이다.
+## return은 돌과 상관없이 등반하지 않고 돌아가는 길이라 벽을 지나지 않는다.
 static func _check_routes(book: Book) -> void:
 	var tally := {"main": 0, "return": 0, "carry": 0, "side": 0}
-	var carried: Array = []
+	var carried: Dictionary = {}  # 돌 id -> 그 돌에서 시작하는 carry의 via 배열
 	for row: Dictionary in book.rows["routes"]:
 		var where: String = row["id"] + ".via"
 		var kind: String = row["kind"]
@@ -744,20 +746,23 @@ static func _check_routes(book: Book) -> void:
 			walls += int(book.kinds.get(ref, "") == "wall")
 		if kind == "main" and walls == 0:
 			book.fail(where, "벽을 하나 이상 지나야 한다")
-		if (kind == "return" or kind == "carry") and walls > 0:
+		if kind == "return" and walls > 0:
 			book.fail(where, "벽을 지나지 않아야 한다")
 		if kind == "carry":
-			carried.append(via[0])
+			var ways: Array = carried.get_or_add(via[0], [])
 			if first != "stone" or not last in ["plinth", "portal"]:
 				book.fail(where, "돌에서 시작해 기단이나 출입구에서 끝나야 한다")
+			if ways.has(via):
+				book.fail(where, "이 돌의 다른 carry와 같은 길이다")
+			ways.append(via)
 		elif kind != "side" and (via[0] == via[-1] or not first in DOORS.values() or not last in DOORS.values()):
 			book.fail(where, "서로 다른 start, 출입구, 관문을 이어야 한다")
 	for kind: String in ["main", "return"]:
 		if tally[kind] == 0:
 			book.fail(book.map + ".routes", "%s 경로가 없다" % kind)
 	for row: Dictionary in book.rows["props"]:
-		if row["kind"] == "stone" and carried.count(row["id"]) != 1:
-			book.fail(row["id"] + ".pos", "이 돌에서 시작하는 carry 경로가 하나 있어야 한다")
+		if row["kind"] == "stone" and not carried.has(row["id"]):
+			book.fail(row["id"] + ".pos", "이 돌에서 시작하는 carry 경로가 하나 이상 있어야 한다")
 
 
 static func _check_counts(book: Book) -> void:

@@ -590,21 +590,16 @@ func _same(a: Variant, b: Variant) -> bool:
 func _check_save(disk: Dictionary, live: Dictionary, resumed: bool) -> void:
 	_note("resume_check" if resumed else "save_check", disk)
 	for key in ["v", "map", "prayer", "marks", "fog", "stones"]:
-		if key == "stones" and not resumed and live.carried != "":
-			var grounded: Dictionary = disk.get("stones", {}).duplicate(true)
-			var spot: Dictionary = grounded.get(live.carried, {})
-			if spot.get("at") != "ground" or spot.get("map") != scene_id:
-				_fail("carried stone not set on ground in save")
-				return
-			var remaining: Dictionary = live.stones.duplicate(true)
-			grounded.erase(live.carried)
-			remaining.erase(live.carried)
-			if not _same(grounded, remaining):
-				_fail("other stone records changed during save")
-		elif not _same(disk.get(key), live[key]):
+		if not _same(disk.get(key), live[key]):
 			_fail("save mismatch " + str(key))
-	if resumed and live.carried != "":
-		_fail("still holding a stone after resume")
+	var carried := ""
+	for id in disk.get("stones", {}):
+		if disk.stones[id].at == "carried":
+			if carried != "":
+				_fail("multiple stones in hand in save")
+			carried = id
+	if live.carried != carried:
+		_fail("carried stone differs from save")
 
 func _pin_ids() -> Array:
 	var ids := []

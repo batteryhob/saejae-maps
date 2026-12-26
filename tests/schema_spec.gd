@@ -1,5 +1,5 @@
 extends SceneTree
-# Independent negative tests and audit output, read-only on submitted source.
+# Independent negative tests, a climbing carry test and audit output, read-only on submitted source.
 var faults := 0
 var schema
 var examples := 0
@@ -38,6 +38,8 @@ func _test():
 		print(letter, " built issues=", errors.size())
 		for msg in errors:
 			print("  ", msg)
+		if errors.is_empty():
+			carry_tests(data, ground)
 		for msg in schema.report(data, ground):
 			print("estimate ", msg)
 	if label == "all":
@@ -74,6 +76,56 @@ func check_stage(rows: Array, label: String):
 		print("UNCAUGHT ", label)
 
 
+# A stone may go over a wall, and by more than one way. Every way still has to connect on the ground.
+func carry_tests(data: Dictionary, ground):
+	var climb := climbing_carry(data)
+	var errors: PackedStringArray = schema.check(climb)
+	errors.append_array(schema.check_built(climb, ground))
+	print(data.map, " climbing carry issues=", errors.size())
+	for msg in errors:
+		print("  ", msg)
+	faults += int(not errors.is_empty())
+
+	var leap: Dictionary = data.duplicate(true)
+	leap.routes.append({"id": data.map + "_leap", "kind": "carry",
+		"via": [props_of(leap, "stone")[0].id, leap.walls[0].id, props_of(leap, "plinth")[0].id]})
+	errors = schema.check(leap)
+	if not errors.is_empty():
+		faults += 1
+		print("REFUSED optional second carry over a wall")
+		for msg in errors:
+			print("  ", msg)
+	examples += 1
+	if schema.check_built(leap, ground).is_empty():
+		faults += 1
+		print("UNCAUGHT disconnected second carry")
+
+
+# A main route that passed already climbs a wall on this ground.
+# With the stones at its first door and the plinth at its last, the same path carries them.
+func climbing_carry(data: Dictionary) -> Dictionary:
+	var trial: Dictionary = data.duplicate(true)
+	var main: Array = trial.routes.filter(func(row): return row.kind == "main")[0].via
+	var doors := {}
+	for prop in trial.props:
+		if prop.id in [main[0], main[-1]]:
+			doors[prop.id] = prop.pos
+	var stones := props_of(trial, "stone")
+	var plinth: Dictionary = props_of(trial, "plinth")[0]
+	var moved: Array = stones.map(func(stone): return stone.id) + [plinth.id]
+	trial["routes"] = trial.routes.filter(func(row): return not row.via.any(func(id): return id in moved))
+	plinth["pos"] = doors[main[-1]]
+	for stone in stones:
+		stone["pos"] = doors[main[0]]
+		trial.routes.append({"id": stone.id + "_climb", "kind": "carry",
+			"via": [stone.id] + main.slice(1, -1) + [plinth.id]})
+	return trial
+
+
+func props_of(data: Dictionary, kind: String) -> Array:
+	return data.props.filter(func(prop): return prop.kind == kind)
+
+
 func negative_tests(data: Dictionary):
 	if data.get("ridges", []).is_empty():
 		print("QA FAILURE: no authored ridges in current build of ",data.map)
@@ -88,6 +140,10 @@ func negative_tests(data: Dictionary):
 		"bad wall",
 		"broken arena",
 		"missing routes",
+		"stone without carry",
+		"carry to nowhere",
+		"repeated carry",
+		"climbing return",
 		"untyped",
 		"bad coordinate"
 	]:
@@ -111,6 +167,22 @@ func negative_tests(data: Dictionary):
 				trial["arenas"][0].floor = "absent"
 			"missing routes":
 				trial["routes"] = []
+			"stone without carry":
+				trial["routes"] = trial.routes.filter(func(row): return row.kind != "carry")
+			"carry to nowhere":
+				for row in trial.routes:
+					if row.kind == "carry":
+						row.via.pop_back()
+			"repeated carry":
+				for row in data.routes:
+					if row.kind == "carry":
+						var again: Dictionary = row.duplicate(true)
+						again["id"] = row.id + "_again"
+						trial.routes.append(again)
+			"climbing return":
+				for row in trial.routes:
+					if row.kind == "return":
+						row.via.insert(1, trial.walls[0].id)
 			"untyped":
 				trial["ridges"][0].pts = "incorrect"
 			"bad coordinate":

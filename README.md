@@ -2,25 +2,25 @@
 
 Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개의 독립된 그레이박스**다. 초가집에서 출발해 산군전 입구 신호까지 진행한다. 아트 제작 전 지형과 동선을 검토하는 버전이다. 모닥불과 표적은 전투터 검사용이며 본편의 적 AI, 전투와 보스전은 별도다.
 
-[실행과 검수](docs/validation.md) · [테스트 재현](tests/README.md) · [본편 연동](docs/contracts.md) · [아트와 충돌 교체](docs/replacement.md)
+[전체 길 검수](docs/polish.md) · [이전 버전](docs/validation.md) · [테스트 재현](tests/README.md) · [본편 연동](docs/contracts.md) · [아트와 충돌 교체](docs/replacement.md)
 
 ## 크기와 동선
 
-세 맵의 사각 경계 합계는 약 0.896 km²다. 이 중 입구나 등반 후 착지부와 이어지는 보행 지면의 수평 면적은 약 0.115 km²로 추정한다. 산 사이 길은 겹쳐 보여도 높이가 다르다. 동선 그림은 같은 축척이고, 초록 실선과 주황 점선은 실제 두 번의 입력 기록이다. 아래 그래프는 각 맵의 입구를 기준으로 잰 고도다. 운반 그림에서는 돌을 들고 걸은 길만 노란색으로 표시했다.
+세 맵의 사각 경계 합계는 약 0.896 km²다. 전체 동선에는 길과 다리, 마당, 등반벽, 돌을 표시했다. 모든 길을 거칠 필요는 없다. 두 경로 비교 그림은 실제 관문행 입력 두 건과 입구 기준 고도 변화를 보여 준다. 운반 그림은 네 돌을 모아 기단에 쌓은 경로다.
 
 |구간|사각 경계|플레이 화면|상공 화면|설계 기록|
 |---|---:|---|---|---|
-|01 감돌벼루|561 × 450 m|[큰벼루 위](docs/views/a-play.png)|[수직](docs/views/a-north.png) · [사선](docs/views/a-relief.png) · [동선](docs/views/a-routes.png) · [운반](docs/views/a-stones.png)|[H 계열](docs/map-a-build.md)|
-|02 도래골|500 × 620 m|[벽에서 위로](docs/views/b-play.png) · [마루](docs/views/b-rim.png)|[수직](docs/views/b-north.png) · [사선](docs/views/b-relief.png) · [동선](docs/views/b-routes.png) · [운반](docs/views/b-stones.png)|[k 계열](docs/map-b-build.md)|
-|03 송곳니재|490 × 680 m|[두 봉우리](docs/views/c-play.png)|[수직](docs/views/c-north.png) · [사선](docs/views/c-relief.png) · [동선](docs/views/c-routes.png) · [운반](docs/views/c-stones.png)|[C 계열](docs/map-c-build.md)|
+|01 감돌벼루|561 × 450 m|[큰벼루 위](docs/views/a-play.png)|[수직](docs/views/a-north.png) · [사선](docs/views/a-relief.png) · [전체 동선](docs/views/a-network.png) · [두 경로 비교](docs/views/a-routes.png) · [운반](docs/views/a-stones.png)|[H 계열](docs/map-a-build.md)|
+|02 도래골|500 × 620 m|[벽에서 위로](docs/views/b-play.png) · [마루](docs/views/b-rim.png)|[수직](docs/views/b-north.png) · [사선](docs/views/b-relief.png) · [전체 동선](docs/views/b-network.png) · [두 경로 비교](docs/views/b-routes.png) · [운반](docs/views/b-stones.png)|[k 계열](docs/map-b-build.md)|
+|03 송곳니재|490 × 680 m|[두 봉우리](docs/views/c-play.png)|[수직](docs/views/c-north.png) · [사선](docs/views/c-relief.png) · [전체 동선](docs/views/c-network.png) · [두 경로 비교](docs/views/c-routes.png) · [운반](docs/views/c-stones.png)|[C 계열](docs/map-c-build.md)|
 
 ### 01 감돌벼루
 
-초입에서 골짜기로 내려가 모닥불을 지나면 서쪽으로 돌아가는 길과 큰벼루를 타는 길을 비교할 수 있다. [같은 벽에서 몸 가까이 본 화면](docs/views/a-close.png)과 [그대로 멈춰 위를 본 화면](docs/views/a-look.png)을 보면 다음 돌출부가 어디서 드러나는지 알 수 있다.
+초입에서 골짜기로 내려가 모닥불을 지나면 서쪽으로 돌아가는 길과 큰벼루를 타는 길을 비교할 수 있다. [갈림길 가까이](docs/views/a-fork.png)에서 두 입구를 볼 수 있다. 이전 버전의 [같은 벽에서 몸 가까이 본 화면](docs/views/a-close.png)과 [그대로 멈춰 위를 본 화면](docs/views/a-look.png)을 보면 다음 돌출부가 어디서 드러나는지 알 수 있다.
 
 ![감돌벼루에서 큰 벽을 올라 본 산세](docs/views/a-play.png)
 
-[![감돌벼루 동선과 누적 이동 거리별 높이](docs/views/a-routes.png)](docs/views/a-routes.png)
+[![감돌벼루 전체 동선](docs/views/a-network.png)](docs/views/a-network.png)
 
 ### 02 도래골
 
@@ -28,17 +28,17 @@ Godot 4.7.2에서 감돌벼루, 도래골, 송곳니재를 오가는 **세 개�
 
 ![도래골에서 벽에 붙은 채 올려다보는 모습](docs/views/b-play.png)
 
-[![도래골 동선과 누적 이동 거리별 높이](docs/views/b-routes.png)](docs/views/b-routes.png)
+[![도래골 전체 동선](docs/views/b-network.png)](docs/views/b-network.png)
 
 ### 03 송곳니재
 
-두 송곳니가 보였다가 가려지는 고갯길이다. 벽의 왼쪽과 오른쪽을 오를 때 만나는 길이 다르다. 돌을 들면 벽에 붙을 수 없어 동쪽 골이나 아래쪽 길로 걸어 돌아와야 한다.
+두 송곳니가 보였다가 가려지는 고갯길이다. 마당에 들어가기 전에 왼쪽으로 갈라지는 길은 서쪽 골로 이어진다. 벽의 왼쪽과 오른쪽을 오를 때 만나는 길이 다르다. 돌을 든 채 벽을 탈 수 있다. 동쪽 골과 아래쪽 길은 돌아오며 탐험할 때 선택할 수 있다.
 
 ![송곳니재 마루에서 보이는 두 봉우리](docs/views/c-play.png)
 
-[![송곳니재 동선과 누적 이동 거리별 높이](docs/views/c-routes.png)](docs/views/c-routes.png)
+[![송곳니재 전체 동선](docs/views/c-network.png)](docs/views/c-network.png)
 
-[돌을 든 채 골 입구에서](docs/views/c-carry-start.png) · [비탈을 돌아](docs/views/c-carry-turn.png) · [다음 길을 보는 장면](docs/views/c-carry-exit.png) · [48초와 56초 시야 비교](docs/validation.md#송곳니재)
+이전 버전의 [돌을 든 채 골 입구에서](docs/views/c-carry-start.png) · [비탈을 돌아](docs/views/c-carry-turn.png) · [다음 길을 보는 장면](docs/views/c-carry-exit.png) · [48초와 56초 시야 비교](docs/validation.md#송곳니재)
 
 ## 실행
 
@@ -58,7 +58,7 @@ godot --path . res://maps/c.tscn
 |발도 · 점프 · 회피 · 발차기|X · Y · B · A|마우스 왼쪽 · Space · Q · F|
 |상호작용 · 지도 · 메뉴|RB · View · Menu|E · M · Esc|
 
-벽을 향해 밀어 붙은 뒤 위와 옆으로 움직인다. 회피를 누르면 손을 놓는다. 솟은 바위에 올라 서서 기력을 회복한다. 모닥불을 차서 표적을 멈추고, 벽을 10 m 이상 올라 정상에 서면 산군전 입구를 열 수 있다. 소원성취돌 네 개는 선택 사항이다. 돌은 하나씩 운반하고 발도하면 내려놓는다. 기도굴에서 저장할 수 있다.
+벽을 향해 밀어 붙은 뒤 위와 옆으로 움직인다. 회피를 누르면 손을 놓는다. 솟은 바위에 올라 서서 기력을 회복한다. 모닥불을 차서 표적을 멈추고, 벽을 10 m 이상 올라 정상에 서면 산군전 입구를 열 수 있다. 소원성취돌 네 개는 선택 사항이다. 돌은 한 번에 하나만 든다. 달리거나 점프해도 손에 남고, 등반할 때는 허리에 찬다. 발도하면 떨어뜨린다. 돌을 든 채 기도하면 이어 할 때도 손에 남는다. 기도굴에서 저장할 수 있다.
 
 ## 인계 자료
 
@@ -67,4 +67,4 @@ godot --path . res://maps/c.tscn
 - [지형](docs/terrain.md) · [암벽과 돌출부](docs/rock.md) · [카메라](docs/peek-check.md) · [조망과 능선](docs/horizon.md)
 - [저장 호환](docs/save-compat.md) · [불러오기](docs/load.md) · [검수 실행 결과](docs/evidence/routes.json)
 
-맵별 제작 부록은 바꾼 순서와 당시 가설을 담는다. 현행 좌표는 `maps/*_data.gd`, 검수 결과는 [인계 기록](docs/validation.md)을 기준으로 본다.
+맵별 제작 부록은 바꾼 순서와 당시 가설을 담는다. 현행 좌표는 `maps/*_data.gd`, 검수 결과는 [인계 기록](docs/polish.md)을 기준으로 본다.

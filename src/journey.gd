@@ -232,16 +232,11 @@ func is_revealed(map_id: String, cell: int) -> bool:
 
 # 저장 ---------------------------------------------------------------------
 
-## 디스크에 쓰는 유일한 길. spot은 든 돌을 저장본에 내려놓을 자리이고 null이면 데이터의 자리다.
+## 디스크에 쓰는 유일한 길. 든 돌은 든 채로 적으므로 이어 하면 기도굴 앞에서 다시 손에 있다.
 ## 쓰기에 실패하면 이전 저장과 _prayer가 그대로 남는다.
-func pray(prayer_id: String, spot: Variant) -> void:
+func pray(prayer_id: String) -> void:
 	var out := _pack()
 	out["prayer"] = prayer_id
-	var held := carried()
-	if held != "":
-		out["stones"].erase(held)
-		if spot != null:
-			out["stones"][held] = _pack_stone({"at": "ground", "map": _map, "pos": spot})
 	var error := _write(JSON.stringify(out, "", true, true))
 	if error != OK:
 		push_error("journey: 저장하지 못했다: %s" % error_string(error))
@@ -345,11 +340,15 @@ static func _unpack(text: String) -> Dictionary:
 			if not (id is String):
 				return {}
 			state["marks"][key][id] = true
+	var held := 0
 	for id: String in raw["stones"]:
 		var record := _unpack_stone(raw["stones"][id])
 		if record.is_empty() or not _is_placed(id.get_slice("_", 0), id, "stone"):  # 출신 맵은 id 앞글자다
 			return {}
 		state["stones"][id] = record
+		held += int(record["at"] == "carried")
+	if held > 1:  # 한 번에 하나만 든다
+		return {}
 	for map_id: String in raw["fog"]:
 		var cells: Variant = raw["fog"][map_id]
 		if not (cells is Array):
@@ -363,13 +362,13 @@ static func _unpack(text: String) -> Dictionary:
 	return state
 
 
-## 저장본에는 ground와 plinth만 있다. 든 돌은 내려놓은 것으로 저장하기 때문이다.
+## 든 돌과 쌓은 돌에는 자리가 없다. 든 돌은 이어 한 플레이어를 따라간다.
 ## 없는 맵에 놓인 돌은 어느 맵에서도 다시 나타나지 않으므로 깨진 저장으로 다룬다.
 static func _unpack_stone(raw: Variant) -> Dictionary:
 	if not (raw is Dictionary) or not (raw.get("at") is String):
 		return {}
-	if raw["at"] == "plinth":
-		return {"at": "plinth"}
+	if raw["at"] in ["carried", "plinth"]:
+		return {"at": raw["at"]}
 	var pos: Variant = raw.get("pos")
 	if raw["at"] != "ground" or _map_data(raw.get("map")).is_empty() or not (pos is Array) or pos.size() != 3:
 		return {}

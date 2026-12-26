@@ -83,6 +83,9 @@ const HAND_SPOTS: Array[Vector2] = [
 const FOOT_SPOTS: Array[Vector2] = [
 	Vector2(0.17, -0.9), Vector2(0.17, -0.83), Vector2(0.17, -0.55), Vector2(0.06, -0.83), Vector2(0.06, -0.55), Vector2(0.17, -1.05), Vector2(0.06, -0.3)]
 const REST := Vector2(0.26, -0.39)  # 벽에서 뗀 손이 쉬는 몸 옆
+const IN_HAND := Vector3(-0.3, 1.0, -0.2)  # 작은 돌을 쥔 왼손. 발바닥에서 몸 방향으로 잰다. 칼은 오른손에 든다
+const AT_WAIST := Vector3(-0.1, -0.3, 0.06)  # 벽에서 돌을 차는 허리 뒤. 가슴에서 잰다. 캡슐 안이라 바위에 묻히지 않는다
+const STOW_TIME := 0.2  # 돌이 손과 허리 사이를 오가는 시간
 const SHOULDER := Vector2(0.19, 0.17)
 const HIP := Vector2(0.1, -0.32)
 const ARM := 1.0  # 어깨에서 짚는 곳까지. 팔 0.65 m에 몸을 벽으로 기울이는 거리를 더했다
@@ -223,6 +226,8 @@ var _latch := Vector2.ZERO  # 붙는 순간 누르고 있던 스틱. 놓을 때�
 var _latch_rise := 0.0
 var _mirrored := false  # 벽에서 바깥을 돌아보고 있어 화면의 좌우가 몸과 반대다
 var _last_team := 1
+var _stow := 0.0  # 돌을 지니는 자리. 0은 손, 1은 허리
+var _belt := Basis.IDENTITY  # 허리의 방향. 벽의 기울기를 부드럽게 따른다
 
 var _limbs: Array[Limb] = []
 var _line := PhysicsRayQueryParameters3D.new()
@@ -283,16 +288,20 @@ func place(at: Transform3D) -> void:
 	_latch = Vector2.ZERO
 	_ascent = ""
 	_leave_wall()
+	_stow = 0.0
+	_belt = Basis(Vector3.UP, facing)
 	_peak = global_position.y
 	_safe = global_transform
 	_go(State.GROUND)
 	camera.snap(facing, _chest())
 
 
-## 든 돌이 놓일 자리. -Z가 몸의 앞이다.
+## 지닌 돌의 자리. 걷고 달리고 뛸 때는 왼손, 벽에 붙어 있는 동안에는 허리 뒤다. -Z가 몸의 앞이다.
 func carry_point() -> Transform3D:
 	var facing := Basis(Vector3.UP, rotation.y)
-	return Transform3D(facing, global_position + facing * Vector3(0.0, 1.0, -0.42))
+	var hand := global_position + facing * IN_HAND
+	var waist := _chest() + _belt * AT_WAIST
+	return Transform3D(facing, hand.lerp(waist, smoothstep(0.0, 1.0, _stow)))
 
 
 ## 읽기 전용. 각도는 도, yaw 0은 북쪽(-z)이고 양수는 서쪽이다. contacts는 늘 넷이고 벽 밖에서는 held가 모두 false다.
@@ -341,6 +350,7 @@ func _physics_process(delta: float) -> void:
 		_tick(delta)
 		if _carrying():
 			_armed = false
+		_stow_stone(delta)
 		if global_position.y < _kill_y:
 			place(_safe)
 			before = global_position
@@ -397,7 +407,7 @@ func _read_run(delta: float) -> void:
 		_run_press = 0.0
 	if _stick() == Vector2.ZERO:
 		_run_on = false
-	_running = (_run_on or _run_press > 0.0) and not _carrying()
+	_running = _run_on or _run_press > 0.0
 
 
 ## x는 오른쪽, y는 뒤쪽이다. 길이는 1을 넘지 않는다.
@@ -448,7 +458,7 @@ func _walk(wish: Vector3, delta: float) -> void:
 		return
 	if is_on_floor():
 		_note_ground(delta)
-	if wish.length() < 0.3 or _stamina <= 0.0 or _carrying():
+	if wish.length() < 0.3 or _stamina <= 0.0:
 		_push = 0.0
 	elif not _press_wall(wish.normalized(), delta) and is_on_floor() and not _running:
 		_step_over_edge(wish.normalized())
@@ -578,7 +588,7 @@ func _press_wall(way: Vector3, delta: float) -> bool:
 
 ## 공중에서는 닿기만 하면 붙는다.
 func _catch_wall() -> bool:
-	if _regrip > 0.0 or _stamina <= 0.0 or _carrying():
+	if _regrip > 0.0 or _stamina <= 0.0:
 		return false
 	for i in get_slide_collision_count():
 		var bump := get_slide_collision(i)
@@ -1424,6 +1434,13 @@ const UNDERFOOT := 0.5  # 발밑으로 치는 거리. 이 안의 prop은 방향�
 
 func _carrying() -> bool:
 	return _journey.carried() != ""
+
+
+## 돌은 움직임을 막지 않고 지니는 자리만 바뀐다. 손을 놓치거나 턱에 올라서면 다시 손으로 온다. 놓는 것은 attack과 interact뿐이다.
+func _stow_stone(delta: float) -> void:
+	_stow = move_toward(_stow, 1.0 if _on_wall() else 0.0, delta / STOW_TIME)
+	var lean := _wall_basis(_normal) if _state == State.CLIMB else Basis(Vector3.UP, rotation.y)
+	_belt = _belt.slerp(lean, 1.0 - exp(-14.0 * delta)).orthonormalized()
 
 
 ## 지금 interact를 받을 prop. 화면 안내와 _interact()가 이 답 하나를 쓴다.

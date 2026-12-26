@@ -6,9 +6,9 @@ func prompt() -> String:
 	return "기도하기"
 
 
+## 든 돌은 기도해도, 저장을 이어 해도 손에 남는다.
 func interact() -> void:
-	# 든 돌은 손에 남기고, 저장본에만 내려놓은 자리로 적는다
-	journey.pray(id, map.drop_spot() if journey.carried() != "" else null)
+	journey.pray(id)
 
 
 func _size() -> Vector2:

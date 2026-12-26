@@ -52,6 +52,7 @@ const FOG_PERIOD := 0.25
 const TOLD_REACH := 22.0  # 여우가 걷어 주는 둘레. C의 펼친 지도에서 표시 하나가 가리는 반지름 11 m의 두 배다 [가설]
 const LANDMARKS: Array[String] = ["portal", "gate", "prayer", "plinth", "npc", "lever"]  # 벽처럼 안개가 걷히면 지도에 뜬다
 const DROP_AHEAD := 0.9
+const DROP_NEAR := 0.45  # 벼랑 끝에 걸터서면 몸의 축이 0.23 m까지 허공에 나간다. 그때 뒤와 옆에서 바닥을 찾는 거리
 const DROP_CLEARANCE := 0.3  # 돌의 반지름
 const JUMP_HEIGHT := 1.2
 
@@ -278,43 +279,30 @@ func snapshot() -> Dictionary:
 
 ## 든 돌을 내려놓는다. 플레이어가 attack과, 받을 물건이 없는 interact에서 부른다. 빈손이면 아무 일도 없다.
 func drop_carried() -> void:
-	var id: String = _journey.carried()
-	if id == "":
-		return
-	var spot: Variant = drop_spot()
-	if spot == null:
-		_journey.send_home(id)
-	else:
-		_journey.set_down(data["map"], spot)
+	if _journey.carried() != "":
+		_journey.set_down(data["map"], drop_spot())
 
 
-## 몸 앞 0.9 m에서 아래로 찾은 자리(Vector3). 아래가 비었거나 kill_y까지 바닥이 없으면 null이다.
-## 앞이 설 수 없는 비탈이거나 되찾으러 갈 수 없는 곳이면 발밑을 본다. 돌을 잃는 자리는 만들지 않는다.
-func drop_spot() -> Variant:
+## 든 돌을 놓을 자리. 몸 앞, 발밑, 둘레 순으로 발에서 점프로 닿는 높이 안의 바닥을 찾는다.
+## 돌출부나 벼랑 끝에서 칼을 뽑아도 돌이 벽 아래로 떨어지지 않는다. 둘레가 다 비었으면 마지막으로 안전하게 선 자리다.
+func drop_spot() -> Vector3:
 	var chest := player.global_position + Vector3.UP
 	var ahead: Vector3 = -player.carry_point().basis.z
 	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized()
-	var reach := DROP_AHEAD
-	var block := _ray(chest, chest + ahead * (DROP_AHEAD + DROP_CLEARANCE))
-	if not block.is_empty():  # 앞이 벽이면 벽 속으로 넣지 않고 그 앞에 놓는다
-		reach = maxf(chest.distance_to(block["position"]) - DROP_CLEARANCE, 0.0)
-	for from: Vector3 in [chest + ahead * reach, chest]:
-		var hit := _ray(from, Vector3(from.x, data["kill_y"], from.z))
-		if hit.is_empty():
-			return null
-		if _is_floor(hit) and _can_return_to(hit):
+	var beside := ahead.cross(Vector3.UP)
+	for step: Vector3 in [ahead * DROP_AHEAD, Vector3.ZERO, ahead * -DROP_NEAR, beside * DROP_NEAR, beside * -DROP_NEAR]:
+		var from := chest
+		if step != Vector3.ZERO:
+			var way := step.normalized()
+			var reach := step.length()
+			var block := _ray(chest, chest + way * (reach + DROP_CLEARANCE))
+			if not block.is_empty():  # 막혔으면 벽 속으로 넣지 않고 그 앞에 놓는다
+				reach = maxf(chest.distance_to(block["position"]) - DROP_CLEARANCE, 0.0)
+			from += way * reach
+		var hit := _ray(from, from + Vector3.DOWN * (1.0 + JUMP_HEIGHT))
+		if _is_floor(hit):
 			return hit["position"]
-	return null
-
-
-## 플레이어가 지금 선 높이에서 점프로 닿거나, 길이 이어진다고 선언한 자리인가
-func _can_return_to(hit: Dictionary) -> bool:
-	var pos: Vector3 = hit["position"]
-	if player.global_position.y - pos.y <= JUMP_HEIGHT:
-		return true
-	if not piece("ground").is_ancestor_of(hit["collider"]):  # 벽 꼭대기, 돌출부, 다리
-		return true
-	return ground.floor_at(pos.x, pos.z) != ""
+	return on_floor(_journey.carried(), player.snapshot()["safe"])
 
 
 # prop이 쓰는 자리 계산 -------------------------------------------------------
@@ -557,7 +545,7 @@ func _flaw(root: Node, id: String, kind: String, idle: Array[String]) -> String:
 
 	if not root is Node3D:
 		return "루트가 Node3D가 아니다"
-	if kind == "ground" and root is CollisionObject3D:  # _can_return_to()는 맞은 물체가 지면의 자손인지 본다
+	if kind == "ground" and root is CollisionObject3D:  # 구획별 물체를 묶는 빈 루트다. docs/replacement.md
 		return "지면은 물체를 루트가 아니라 그 아래에 둔다"
 	return _layer_flaw(nodes, kind, not _rows.get(id, {}).get("slick", []).is_empty(), idle)
 

@@ -1,5 +1,8 @@
 extends "res://src/props/prop.gd"
 ## 소원성취돌. 어디에 있는지는 Journey의 기록이 정하고, 이 파일은 기록대로 자리와 판정을 맞춘다.
+## 든 돌은 전투로 칼을 뽑을 때까지 플레이어를 따라간다. 손과 허리 중 어디인지는 carry_point()가 정한다.
+
+const HELD_SIZE := 0.35  # 바닥에 놓인 크기에 대한 비율. 손에 쥐면 지름 0.2 m 남짓이다 [가설]
 
 var _home: Variant = null  # 이 맵이 데이터로 가진 돌이면 원래 자리(Vector3), 다른 맵에서 온 돌이면 null
 
@@ -45,7 +48,8 @@ func _apply(now: String) -> void:
 
 
 func _process(_delta: float) -> void:
-	global_transform = map.player.carry_point()
+	var spot: Transform3D = map.player.carry_point()
+	global_transform = spot.scaled_local(Vector3.ONE * HELD_SIZE)
 
 
 func _size() -> Vector2:

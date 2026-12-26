@@ -25,6 +25,7 @@ const BOW := 1.7  # 턱을 누르며 허리를 숙이는 한계(rad). 수평보�
 const GAP := 0.005  # 엉덩이, 몸통, 머리와 바위 사이에 남기는 틈
 const STRETCH := 1.2  # 몸이 바위에 막혀 모자란 팔다리를 늘이는 한계. 손발을 접점에서 떼는 대신 쓴다
 const SWIVEL := 15.0  # 벽에서 팔꿈치와 무릎이 도는 빠르기(rad/s). 축에 수직으로 잰 pole의 길이를 곱해 쓴다
+const GRASP := Vector3(0.0, -0.02, 0.0)  # 쥔 돌의 밑에서 왼손의 손목까지
 # 바위에 막힌 팔꿈치와 무릎이 지금 자리에서 빈자리를 찾는 차례(rad). 양쪽을 번갈아 넓힌다
 const SEARCH: Array[float] = [0.0, 0.15, -0.15, 0.3, -0.3, 0.5, -0.5, 0.8, -0.8, 1.2, -1.2]
 const TOO_CLOSE := 0.75  # 카메라가 이보다 가까우면 화면을 가리지 않게 숨는다
@@ -38,6 +39,7 @@ var _frame := Basis.IDENTITY
 var _height := CHEST
 var _hug := 0.0
 var _bow := 0.0  # 지금 허리를 숙인 각도
+var _holding := 0.0  # 돌을 든 뒤로 흐른 시간. 빈손이면 0이다
 
 # 순서는 contacts와 같다. hand_l, hand_r, foot_l, foot_r
 var _free: Array[Vector3] = [Vector3(-0.25, 0.85, 0.0), Vector3(0.25, 0.85, 0.0), Vector3(-0.1, ANKLE, 0.0), Vector3(0.1, ANKLE, 0.0)]
@@ -115,17 +117,18 @@ func _process(delta: float) -> void:
 
 	_phase = fposmod(_phase + delta * speed / maxf(_half_stride(speed) * 4.0, 0.2), 1.0)
 	var pose := _free_pose(speed, armed)
-	if now["carrying"]:
+	_holding = _holding + delta if now["carrying"] else 0.0
+	if _holding > 0.0:  # 왼손이 돌을 받친다. 벽을 떠나면 허리로 가서 돌과 함께 돌아온다. 오른손은 그대로 흔든다
 		var stone: Transform3D = _player.carry_point()
-		var front := stance.inverse() * (stone.origin - pos)
-		pose[0] = front + Vector3(-0.26, 0.0, 0.0)
-		pose[1] = front + Vector3(0.26, 0.0, 0.0)
+		pose[0] = stance.inverse() * (stone.origin - pos) + GRASP
 
 	var contacts: Array = now["contacts"]
 	var tips: Array[Vector3] = []
 	for i in 4:
 		# 걸음은 발이 미끄러지지 않게 바로 따르고, state가 막 바뀌었을 때만 부드럽게 잇는다
 		var rate := 16.0 if i < 2 else lerpf(14.0, 240.0, clampf(_time / 0.25, 0.0, 1.0))
+		if i == 0:  # 돌을 쥔 손도 막 들었을 때만 부드럽게 잇고 그 뒤로는 돌에서 떨어지지 않는다
+			rate = lerpf(16.0, 240.0, clampf(_holding / 0.25, 0.0, 1.0))
 		_free[i] = _free[i].lerp(pose[i], 1.0 - exp(-rate * delta))
 		if on_wall:
 			var contact: Dictionary = contacts[i]

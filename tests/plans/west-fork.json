@@ -1,0 +1,203 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "entry": "AB",
+      "map": "b",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 25
+        },
+        {
+          "op": "floor",
+          "id": "b_f1",
+          "from": 0.15,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "b_f2",
+          "from": 0,
+          "to": 0.444
+        },
+        {
+          "op": "floor",
+          "id": "b_f6",
+          "from": 1,
+          "to": 0,
+          "run": true
+        },
+        {
+          "op": "use",
+          "id": "b_stone2",
+          "run": false,
+          "want": {
+            "carried": "b_stone2",
+            "stacked": 0
+          }
+        },
+        {
+          "op": "floor",
+          "id": "b_f6",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "b_f2",
+          "from": 0.444,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "b_f8",
+          "to": 0.71
+        },
+        {
+          "op": "path",
+          "points": [
+            [
+              109,
+              85.5,
+              -419
+            ],
+            [
+              115,
+              87.6,
+              -423
+            ],
+            [
+              123.5,
+              89.8,
+              -428
+            ],
+            [
+              135,
+              93,
+              -439
+            ],
+            [
+              140,
+              94,
+              -444
+            ],
+            [
+              147,
+              98.4,
+              -461
+            ]
+          ]
+        },
+        {
+          "op": "portal",
+          "id": "BC",
+          "to": "c"
+        },
+        {
+          "op": "hold",
+          "ticks": 25
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.052,
+          "to": 0.73
+        },
+        {
+          "op": "floor",
+          "id": "c_f24",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "c_f2",
+          "from": 0.15,
+          "to": 0.29
+        },
+        {
+          "op": "floor",
+          "id": "c_f4",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "path",
+          "points": [
+            [
+              -12,
+              73.5,
+              -320
+            ],
+            [
+              -9,
+              73.5,
+              -322
+            ]
+          ]
+        },
+        {
+          "op": "use",
+          "id": "c_plinth",
+          "want": {
+            "stacked": 1,
+            "carried": "",
+            "pieces": {
+              "b_stone2": "stacked"
+            }
+          }
+        },
+        {
+          "op": "path",
+          "points": [
+            [
+              -12,
+              73.5,
+              -320
+            ],
+            [
+              -14,
+              73.5,
+              -315
+            ]
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "c_f4",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "c_f2",
+          "from": 0.29,
+          "to": 0.15
+        },
+        {
+          "op": "floor",
+          "id": "c_f24",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.73,
+          "to": 0.35
+        },
+        {
+          "op": "assert",
+          "want": {
+            "map": "c",
+            "stacked": 1
+          }
+        }
+      ],
+      "portals": [
+        "b>BC>c"
+      ]
+    }
+  ]
+}
