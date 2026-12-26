@@ -6,6 +6,8 @@ extends Node3D
 ##
 ## 아트 교체는 표현 담당이 art/<map>/<id>.tscn으로 하고, 충돌 교체는 여기서 pieces/<map>/<id>.tscn으로 한다.
 ## 두 경우 모두 id, 진행 상태, 연결은 데이터와 Journey에 남아 있어 바뀌지 않는다. docs/replacement.md
+##
+## 데이터만으로 정해지는 지면, 벽, 충돌은 맵을 떠나도 남겨 두고 다시 열 때 쓴다. docs/load.md
 
 signal playable()
 
@@ -33,6 +35,8 @@ const PROPS := {
 const BLOCKOUT_PATH := "res://src/view/blockout.gd"
 const HUD_PATH := "res://src/view/hud.gd"
 
+const KEPT := 3  # 셈해 둔 것을 남기는 맵의 수. 한 스테이지의 세 맵을 오가는 동안에는 버리지 않는다
+
 const LAYER_WORLD := 1 << 0
 const LAYER_CLIMB := 1 << 1
 const LAYER_TRIGGER := 1 << 3
@@ -54,7 +58,7 @@ const JUMP_HEIGHT := 1.2
 @export var data_script: Script
 
 var data: Dictionary = {}
-var ground: RefCounted
+var ground: RefCounted  # ground와 walls는 다음 방문이 다시 쓴다. 읽기만 한다
 var walls: Dictionary = {}  # 벽 id → wall.gd
 var player: CharacterBody3D
 
@@ -63,12 +67,44 @@ var _lists: Dictionary = {}  # id → 그 행이 있는 목록. 돌출부는 "re
 var _entry := ""
 var _open := false
 var _fog_clock := 0.0
+var _made: Made
+var _checking := -1  # 높이 검사를 맡긴 작업. 없거나 이미 거뒀으면 -1이다
+var _spent := {}  # 단계 → 걸린 ms
+var _lapped := 0  # 마지막으로 잰 시각
+
+static var _kept: Array[Made] = []  # 최근에 연 맵부터
 
 @onready var _journey: Node = get_node(^"/root/Journey")
 
 
+## 데이터만으로 정해지는 것. 진행 상태, prop, 표현은 담지 않으므로 방문끼리 섞일 것이 없다.
+class Made:
+	var data: Dictionary
+	var ground := Ground.new()
+	var walls := {}
+	var faults := PackedStringArray(["높이 검사를 끝내지 못했다"])  # 높이 검사의 결과. 검사가 끝나야 바뀐다
+	var shells: Dictionary[String, PackedScene] = {}  # 조각 id → 빌더가 세운 충돌
+	var walls_ms := 0  # 아래 둘은 작업자 스레드에서 걸린 시간
+	var check_ms := 0
+
+	func carve(rows: Array) -> void:
+		var from := Time.get_ticks_msec()
+		for row: Dictionary in rows:
+			var wall := Wall.new()
+			wall.setup(row)
+			walls[row["id"]] = wall
+		walls.make_read_only()
+		walls_ms = Time.get_ticks_msec() - from
+
+	func inspect(copy: Dictionary) -> void:
+		var from := Time.get_ticks_msec()
+		faults = Schema.check_built(copy, ground)
+		check_ms = Time.get_ticks_msec() - from
+
+
 func _ready() -> void:
 	add_to_group("map")
+	_journey.tree_exiting.connect(_forget)  # Journey는 게임이 꺼질 때 트리를 떠난다. 여는 도중에 꺼도 놓는다
 	if data_script != null:
 		data = data_script.get_script_constant_map().get("DATA", {})
 	var wishes: PackedStringArray = _journey.begin(data.get("map", ""))
@@ -78,17 +114,22 @@ func _ready() -> void:
 
 	if data.is_empty():
 		push_error("map: data_script에 const DATA가 없다: %s" % scene_file_path)
-	if data.is_empty() or _report(Schema.check(data)):
+	_lapped = Time.get_ticks_msec()
+	_made = _recall()
+	var fresh := _made == null
+	if data.is_empty() or (fresh and _report(Schema.check(data))):
 		get_tree().quit(2)
 		return
-	var clock := Time.get_ticks_msec()
+	_lap("구조 검사")
+	var clock := _lapped
 	_index()
-	ground = Ground.new()
-	ground.setup(data)
-	_report(Schema.check_built(data, ground))
-	var ground_ms := Time.get_ticks_msec() - clock
+	if fresh:
+		_calculate()
+	ground = _made.ground
+	walls = _made.walls
 
 	_build_pieces()
+	_lap("조각")
 	_build_props()
 	# 새 충돌이 물리 공간에 들어간 뒤에야 레이로 바닥을 찾을 수 있다
 	await get_tree().physics_frame
@@ -101,8 +142,19 @@ func _ready() -> void:
 	_place_player()
 	# settle()이 옮긴 판정은 이 틱이 끝나야 물리 공간에 닿는다. 그 전에 열면 모두 태어난 원점에 겹친 채 잡힌다
 	await get_tree().physics_frame
+	_lap("배치")
 	_dress()
-	print("[map %s] 지면 %d ms, 전체 %d ms, 시작 %s" % [data["map"], ground_ms, Time.get_ticks_msec() - clock, _entry])
+	_lap("표현")
+	_finish_check()
+	_lap("검사 대기")
+	_report(_made.faults)  # 다시 연 맵도 같은 오류를 알린다
+	_remember()
+	print("[map %s] 지면 %d ms, 전체 %d ms, 시작 %s" % [
+			data["map"], _spent.get("지면", 0), Time.get_ticks_msec() - clock, _entry])
+	if fresh:
+		_spent["벽(스레드)"] = _made.walls_ms
+		_spent["높이 검사(스레드)"] = _made.check_ms
+	print("[load %s] %s, ms %s" % [data["map"], "새로 셈함" if fresh else "셈해 둔 것을 씀", _spent])
 	_open = true
 	playable.emit()
 	_journey.arrive(_entry)
@@ -117,6 +169,11 @@ func _physics_process(delta: float) -> void:
 	if _fog_clock <= 0.0:
 		_fog_clock = FOG_PERIOD
 		_journey.reveal(data["map"], _cells_around(player.global_position))
+
+
+## 여는 도중에 맵이 사라져도 맡긴 검사를 거둔다.
+func _exit_tree() -> void:
+	_finish_check()
 
 
 # 공개 조회 -----------------------------------------------------------------
@@ -297,6 +354,58 @@ func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
+# 셈하고 남기기 -------------------------------------------------------------
+
+## 같은 데이터로 셈해 둔 것. 없으면 null이다.
+func _recall() -> Made:
+	for made: Made in _kept:
+		if made.data == data:
+			return made
+	return null
+
+
+## 지면과 벽을 셈하고 높이 검사를 맡긴다. 맡긴 검사는 _finish_check()가 거둔다.
+## 벽을 지면보다 먼저 맡긴다. 지면의 작업이 남은 스레드를 채우고, 벽이 끝나면 그 스레드도 이어받는다.
+## 벽과 검사는 차례로 돌며 사본을 읽는다. 데이터의 배열 하나를 두 스레드가 함께 읽는 때가 없다.
+func _calculate() -> void:
+	var copy := data.duplicate(true)
+	_made = Made.new()
+	_made.data = data
+	var carving := WorkerThreadPool.add_task(Callable(_made, &"carve").bind(copy["walls"]), true, "walls")
+	_made.ground.setup(data)
+	_lap("지면")
+	WorkerThreadPool.wait_for_task_completion(carving)
+	_lap("벽 대기")
+	_checking = WorkerThreadPool.add_task(Callable(_made, &"inspect").bind(copy), true, "check_built")
+
+
+## 맡긴 검사가 끝나기를 기다린다. 작업 하나는 한 번만 거둘 수 있다.
+func _finish_check() -> void:
+	if _checking != -1:
+		WorkerThreadPool.wait_for_task_completion(_checking)
+		_checking = -1
+
+
+## 다 연 맵만 남긴다. 가장 오래전에 연 것부터 버려 KEPT장을 넘지 않는다.
+func _remember() -> void:
+	_kept.erase(_made)
+	_kept.push_front(_made)
+	if _kept.size() > KEPT:
+		_kept.resize(KEPT)
+
+
+## 충돌 모양을 물리 서버가 닫히기 전에 놓는다.
+func _forget() -> void:
+	_kept.clear()
+
+
+## 앞에서 잰 뒤로 주 스레드가 보낸 시간을 적는다.
+func _lap(title: String) -> void:
+	var now := Time.get_ticks_msec()
+	_spent[title] = now - _lapped
+	_lapped = now
+
+
 # 세우기 -------------------------------------------------------------------
 
 ## 검사 결과를 알리고, 오류가 있으면 true를 준다.
@@ -325,9 +434,7 @@ func _index() -> void:
 func _build_pieces() -> void:
 	_raise("ground", "ground", Callable(ground, &"build"))
 	for row: Dictionary in _list("walls"):
-		var wall: RefCounted = Wall.new()
-		wall.setup(row)
-		walls[row["id"]] = wall
+		var wall: RefCounted = walls[row["id"]]
 		_raise(row["id"], "wall", Callable(wall, &"build"))
 	for row: Dictionary in _list("solids"):
 		_raise(row["id"], row["kind"], func(node: Node3D) -> void: Solids.build(row, node))
@@ -340,13 +447,28 @@ func _build_pieces() -> void:
 ## 조각 하나를 세운다. 쓸 수 있는 교체 장면이 있으면 빌더를 부르지 않는다.
 func _raise(id: String, kind: String, build: Callable) -> void:
 	var node := _replacement(id, kind)
-	var built := node == null
-	if built:
-		node = Node3D.new()
+	if node == null:
+		node = _unfold(id, build)
 	_tag(node, id, kind)
 	_folder("Pieces").add_child(node)
-	if built:
-		build.call(node)
+
+
+## 빌더가 세운 충돌만 든 조각. 처음 세운 것을 PackedScene으로 남기고 다음부터는 그것을 펼친다.
+## 펼친 조각은 모양 자원을 함께 쓰므로 삼각면을 다시 만들지 않는다. id, 다리의 열림, Skin은 담은 뒤에 붙어 남지 않는다.
+func _unfold(id: String, build: Callable) -> Node3D:
+	if _made.shells.has(id):
+		return _made.shells[id].instantiate() as Node3D
+	var node := Node3D.new()
+	build.call(node)
+	for part: Node in node.find_children("*", "", true, false):
+		part.owner = node  # 조각을 owner로 둔 노드만 담긴다
+	var shell := PackedScene.new()
+	var error := shell.pack(node)
+	if error == OK:
+		_made.shells[id] = shell
+	else:
+		push_warning("map %s: %s 조각을 남기지 못해 다시 열 때 새로 세운다: %s" % [data["map"], id, error_string(error)])
+	return node
 
 
 func _build_props() -> void:
