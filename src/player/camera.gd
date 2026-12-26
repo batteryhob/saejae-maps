@@ -2,13 +2,14 @@ extends Camera3D
 ## 플레이어를 따르는 카메라. player가 물리 틱마다 look()과 follow()를 차례로 부른다.
 ##
 ## 보는 방향은 yaw와 pitch뿐이고 이동 입력도 이 yaw를 기준으로 삼는다.
-## 거리는 구를 쓸어 정한다. 구는 늘 플레이어의 캡슐 안에서 출발하므로 고르지 않은 암벽 곁에서도
-## 바위 속에서 시작하지 않는다.
+## 거리는 구를 쓸어 정한다. 구는 플레이어의 캡슐 안에서 출발하므로 고르지 않은 암벽 곁에서도
+## 바위 속에서 시작하지 않는다. 움직이거나 시점을 돌리는 동안에는 곧 놓일 자리에서도 미리 재서 막히기 전에
+## 나눠 다가간다. 그래도 이번 틱에 몸에서 잰 거리를 넘지는 않는다.
 ## 벽에서 위를 보게 하는 것은 사용자의 입력뿐이다. 올려다볼수록 카메라가 몸 아래로 물러나, 몸은 화면 아래쪽
 ## HUD 위에 남고 그 위로 벽이 천정까지 들어온다. 직접 고른 시야는 다시 움직여도 잠시 지킨 뒤 천천히 몸 높이로 돌린다.
 ##
 ## 거리와 각도는 모두 [가설]이다. 화각 65°, 땅 5.5 m, 벽 3.2 m는 docs/contracts.md 7절의 값이다.
-## 올려다볼 때의 값은 docs/peek-check.md에서, HUD 한도와 시야를 지키는 시간은 docs/climb-camera.md에서 정했다.
+## 올려다볼 때와 미리 다가갈 때의 값은 docs/peek-check.md에서, HUD 한도와 시야를 지키는 시간은 docs/climb-camera.md에서 정했다.
 
 const LAYER_WORLD := 1 << 0
 const FOV := 65.0  # 뒤가 트였으면 올려다봐도 그대로다. 넓히면 먼 바위가 그만큼 작아진다
@@ -46,6 +47,15 @@ const RETURN_RATE := 1.8
 const LID_RATE := 6.0
 const SWING_SPEED := 5.0  # 절벽 위에서 내려설 때 몸 뒤로 도는 속도, rad/s
 
+# 움직이거나 시점을 돌리는 동안에는 곧 놓일 자리의 거리를 미리 재고, 막힐 때까지 남은 시간에 나눠 다가간다
+const FORESIGHT := 0.5  # 내다보는 시간, s. 짧으면 급히 당기고 길면 방향을 바꿀 때 헛당긴다
+const LOOKS := 5  # 그 사이에 재는 횟수. 달려도 0.6 m마다라 구의 지름을 더하면 굵기 0.2 m인 줄기도 빠지지 않는다
+const BEAT := FORESIGHT / LOOKS
+const SETTLE := FORESIGHT - BEAT * 0.5  # 다가가는 시간. 두 번 재는 사이에 먼저 막힐 수 있어 반 박자 일찍 닿는다
+const TRUST := 7.0  # 내다볼 때 믿는 가장 빠른 걸음, m/s. 회피는 더 빨라도 4 m에서 끝난다
+const TRUST_TURN := 1.0  # 내다볼 때 믿는 가장 빠른 회전, rad/s. 땅에서 이만큼 돌면 팔 끝이 달리기와 비슷한 5.5 m/s로 지난다
+const SLIDE_GAIN := 80.0  # 트인 뒤 물러나는 속도가 느는 빠르기, m/s². 벽에서 스틱으로 올려다볼 때는 약 60이라 걸리지 않는다
+
 var yaw := 0.0  # 0은 북쪽(-z), 양수는 서쪽
 var pitch := GROUND_PITCH  # 양수는 위
 var swinging := false  # 몸 뒤로 도는 중
@@ -61,6 +71,11 @@ var _pivot := Vector3.ZERO
 var _reach := GROUND_ARM
 var _cramped := 0.0  # 뒤가 막힌 정도. 0은 트인 자리, 1은 올려다보는 평지
 var _lid := PITCH_UP  # 골반이 HUD 위에 남는 가장 높은 시선
+var _here := Vector3.ZERO  # 지난 틱의 inside
+var _aim := 0.0  # 지난 틱의 yaw
+var _turn := 0.0  # 사용자가 시점을 돌리는 속도, rad/s
+var _slide := 0.0  # 카메라가 물러나는 속도, m/s. 다가올 때는 음수다
+var _beat := 0.0  # 내다보는 순간은 BEAT마다 하나씩 시간에 고정한다. 마지막 하나가 지난 뒤로 흐른 시간
 var _ball := PhysicsShapeQueryParameters3D.new()
 var _line := PhysicsRayQueryParameters3D.new()
 
@@ -94,6 +109,8 @@ func snap(facing: float, inside: Vector3) -> void:
 	_reach = GROUND_ARM
 	_cramped = 0.0
 	_lid = PITCH_UP
+	_turn = 0.0
+	_slide = 0.0
 	_pivot = inside + Vector3.UP * GROUND_LIFT
 	follow(0.0, inside, Vector3.ZERO, false)
 
@@ -122,9 +139,11 @@ func look(delta: float) -> void:
 ## 몸을 따라간다. inside는 캡슐 안의 점이고 wall은 붙어 있는 벽의 법선이다. 땅에서는 ZERO를 받는다.
 func follow(delta: float, inside: Vector3, wall: Vector3, moving: bool) -> void:
 	_mouse = Vector2.ZERO  # 입력이 막힌 동안 모인 움직임이 나중에 한꺼번에 돌지 않게 한다
+	var turned := angle_difference(_aim, yaw)  # 지난 틱 뒤로 사용자가 돌린 각도. 벽을 따라 도는 것은 들지 않는다
 	var now_on_wall := wall != Vector3.ZERO
 	if now_on_wall:
 		_turn_with_wall(delta, wall, moving)
+	_aim = yaw
 	_on_wall = now_on_wall
 	_cling = move_toward(_cling, 1.0 if now_on_wall else 0.0, delta / BLEND_TIME)
 	var blend := smoothstep(0.0, 1.0, _cling)
@@ -132,23 +151,68 @@ func follow(delta: float, inside: Vector3, wall: Vector3, moving: bool) -> void:
 	var goal := inside + Vector3.UP * lerpf(GROUND_LIFT, WALL_LIFT, blend) + _outward * WALL_GAP * blend
 	var lag := _pivot - goal
 	lag *= Vector3(exp(-30.0 * delta), exp(-14.0 * delta), exp(-30.0 * delta))
+	var before := _pivot
 	_pivot = goal + lag.limit_length(MAX_LAG)
+	var drift := Vector3.ZERO
+	if delta > 0.0:
+		# 착지한 뒤나 벽에 붙는 동안 회전축만 뒤따라가는 움직임과 낮은 턱에서 몸만 덜컥하는 움직임은 곧 끝난다.
+		# 둘이 함께 간 만큼만 앞으로도 이어진다고 본다
+		var went := inside - _here
+		drift = ((_pivot - before).clamp(went.min(Vector3.ZERO), went.max(Vector3.ZERO)) / delta).limit_length(TRUST)
+		_turn = lerpf(_turn, clampf(turned / delta, -TRUST_TURN, TRUST_TURN), 1.0 - exp(-12.0 * delta))  # 마우스는 틱마다 고르지 않다
+	_here = inside
 
 	var peek := smoothstep(PEEK_FROM, PITCH_UP, pitch)
 	var tuck := peek * lerpf(PEEK, CRAMPED_PEEK, _cramped)
 	var back := Basis.from_euler(Vector3(pitch - tuck, yaw, 0.0)) * Vector3.BACK
 	var length := lerpf(lerpf(GROUND_ARM, WALL_ARM - WALL_GAP, blend), PEEK_ARM, peek)
 	var base := _clear(inside, _pivot)
-	var room := base.distance_to(_clear(base, base + back * maxf(length, _reach)))
+	var arm := back * maxf(length, _reach)
+	var room := base.distance_to(_clear(base, base + arm))
+	var ahead := _foresee(delta, inside, base, arm, drift)
 	var weight := 1.0 - exp(-ARM_RATE * delta)
-	# 막히면 바로 당기고 트이면 천천히 물린다. 요철을 지날 때마다 화면이 튀지 않는다.
-	# 시선을 따라 늘고 줄 때도 같은 빠르기라, 올려다볼 때와 내릴 때 화면이 똑같이 움직인다
-	_reach = minf(room, lerpf(_reach, minf(room, length), weight))
+	# 시선을 따라 늘고 줄 때는 양쪽이 같은 빠르기라, 올려다볼 때와 내릴 때 화면이 똑같이 움직인다.
+	# 막혔다 트이면 속도를 올리며 물러나고, 곧 다시 막힐 자리면 그만큼만 물러난다
+	var rest := minf(room, length)
+	if rest > _reach:
+		rest = clampf(ahead.y, _reach, rest)
+	if delta > 0.0:
+		_slide = minf((rest - _reach) * weight / delta, maxf(_slide, 0.0) + SLIDE_GAIN * delta)
+	# 막힐 자리에는 ahead.x를 따라 미리 다가간다. 미리 보지 못한 것이 들어오면 바로 room까지 당겨 바위를 지나지 않는다
+	_reach = minf(_reach + _slide * delta, minf(room, ahead.x))
 	var blocked := smoothstep(0.0, CRAMPED, 1.0 - room / length)
-	_cramped = maxf(blocked, lerpf(_cramped, blocked, weight))
+	var closing := smoothstep(0.0, CRAMPED, 1.0 - minf(room, ahead.y) / length)  # 화각도 막히기 전부터 옮긴다
+	_cramped = maxf(blocked, lerpf(_cramped, closing, weight))
 	fov = lerpf(FOV, CRAMPED_FOV, _cramped * peek)
 	var eye := base + back * _reach
 	global_transform = Transform3D(Basis.from_euler(Vector3(_sight(delta, eye, inside), yaw, 0.0)), eye)
+
+
+## 지금처럼 움직이고 돌면 곧 놓일 팔을 미리 잰다. x는 이번 틱에 허용하는 거리, y는 그동안 가장 짧을 거리다.
+func _foresee(delta: float, inside: Vector3, base: Vector3, arm: Vector3, drift: Vector3) -> Vector2:
+	var ahead := Vector2(INF, INF)
+	var run := drift * FORESIGHT
+	var sweep := run.length()
+	if delta <= 0.0 or sweep + absf(_turn) * FORESIGHT * arm.length() < 0.05:
+		return ahead  # 거의 멈췄다. 지금 잰 팔로 충분하다
+	var until := FORESIGHT
+	if sweep > 0.001:  # 몸이 막히거나 땅에 닿는 데까지만 내다본다. 그 너머에서 재면 바위 속의 거리로 헛당긴다
+		var hips := inside + Vector3.DOWN * HIPS
+		until *= hips.distance_to(_clear(hips, hips + run)) / sweep
+	_beat = fposmod(_beat + delta, BEAT)
+	for i in LOOKS:
+		var left := BEAT * (i + 1) - _beat
+		if left > until:
+			break
+		var from := base + drift * left
+		var room := from.distance_to(_clear(from, from + arm.rotated(Vector3.UP, _turn * left)))
+		ahead.y = minf(ahead.y, room)
+		if room < _reach:
+			# 남은 거리를 남은 시간의 smoothstep에 맞춰 줄인다. 천천히 떠나 제때 멈추고, 늦게 본 것은 남은 만큼 서두른다
+			var due := maxf(left - BEAT * 0.5, 0.0)
+			var keep := smoothstep(0.0, SETTLE, due) / smoothstep(0.0, SETTLE, due + delta)
+			ahead.x = minf(ahead.x, lerpf(room, _reach, keep))
+	return ahead
 
 
 ## 화면에 쓰는 시선의 높이. pitch 그대로이되 골반이 HUD 밑으로 내려가기 전에 멈춘다. 뒤가 높은 비탈처럼
