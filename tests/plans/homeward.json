@@ -1,0 +1,149 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "a",
+      "entry": "AB",
+      "no_prayer": true,
+      "no_collection": true,
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 25
+        },
+        {
+          "op": "floor",
+          "id": "a_f22",
+          "from": 0.616,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "a_f16",
+          "from": 0.976,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "a_f10",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "a_f9",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "a_f6",
+          "from": 1,
+          "to": 0.04
+        },
+        {
+          "op": "floor",
+          "id": "a_f8",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "assert",
+          "want": {
+            "pieces": {
+              "a_l1": "shut",
+              "a_lever1": "shut"
+            }
+          }
+        },
+        {
+          "op": "use",
+          "id": "a_lever1"
+        },
+        {
+          "op": "assert",
+          "want": {
+            "pieces": {
+              "a_l1": "open",
+              "a_lever1": "open"
+            }
+          }
+        },
+        {
+          "op": "bridge",
+          "id": "a_l1"
+        },
+        {
+          "op": "floor",
+          "id": "a_f3",
+          "from": 0.752,
+          "to": 0.7
+        },
+        {
+          "op": "hold",
+          "ticks": 24
+        },
+        {
+          "op": "floor",
+          "id": "a_f3",
+          "from": 0.7,
+          "to": 0.752
+        },
+        {
+          "op": "bridge",
+          "id": "a_l1",
+          "reverse": true
+        },
+        {
+          "op": "go",
+          "at": [
+            -229.5,
+            8.7,
+            -14
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 24
+        },
+        {
+          "op": "bridge",
+          "id": "a_l1"
+        },
+        {
+          "op": "assert",
+          "want": {
+            "pieces": {
+              "a_l1": "open",
+              "a_lever1": "open"
+            }
+          }
+        },
+        {
+          "op": "floor",
+          "id": "a_f3",
+          "from": 0.752,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "a_f1",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 60
+        }
+      ]
+    }
+  ]
+}

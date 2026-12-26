@@ -1,0 +1,371 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "c",
+      "entry": "BC",
+      "no_collection": true,
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 200,
+          "hold": {},
+          "sample": "spawn"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "full_spawn"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "mini_spawn"
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.052,
+          "to": 0.849
+        },
+        {
+          "op": "go",
+          "at": [
+            54,
+            22.5,
+            -190
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "c_f2",
+          "from": 0,
+          "to": 0.33
+        },
+        {
+          "op": "floor",
+          "id": "c_f4",
+          "from": 0,
+          "to": 0.212
+        },
+        {
+          "op": "hold",
+          "ticks": 24,
+          "hold": {},
+          "sample": "approach"
+        },
+        {
+          "op": "go",
+          "at": "c_fox1",
+          "r": 1.85,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 24,
+          "hold": {},
+          "sample": "before"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "full_before"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "mini_before"
+        },
+        {
+          "op": "use",
+          "id": "c_fox1",
+          "run": false,
+          "approach": false
+        },
+        {
+          "op": "hold",
+          "ticks": 16,
+          "hold": {},
+          "sample": "found"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "full_found"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "mini_found"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "interact": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "hold": {},
+          "sample": "again"
+        },
+        {
+          "op": "assert",
+          "want": {
+            "pins": [
+              "c_prayer"
+            ],
+            "pieces": {
+              "c_fox1": "found"
+            },
+            "marks": {
+              "found": [
+                "c_fox1"
+              ]
+            }
+          }
+        },
+        {
+          "op": "floor",
+          "id": "c_f4",
+          "from": 0.274,
+          "to": 0.59
+        },
+        {
+          "op": "hold",
+          "ticks": 12,
+          "hold": {},
+          "sample": "near"
+        },
+        {
+          "op": "floor",
+          "id": "c_f4",
+          "from": 0.59,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -14,
+            73.5,
+            -320
+          ]
+        },
+        {
+          "op": "go",
+          "at": [
+            -7,
+            73.5,
+            -319
+          ]
+        },
+        {
+          "op": "use",
+          "id": "c_prayer",
+          "run": false,
+          "want": {
+            "save": true,
+            "prayer": "c_prayer"
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 28,
+          "hold": {},
+          "sample": "saved"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "full_saved"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "mini_saved"
+        }
+      ]
+    },
+    {
+      "start": "resume",
+      "no_collection": true,
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 200,
+          "hold": {},
+          "sample": "restored"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "full_restored"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "mini_restored"
+        },
+        {
+          "op": "assert",
+          "want": {
+            "pins": [
+              "c_prayer"
+            ],
+            "pieces": {
+              "c_fox1": "found"
+            },
+            "marks": {
+              "found": [
+                "c_fox1"
+              ]
+            },
+            "save": true,
+            "prayer": "c_prayer"
+          }
+        },
+        {
+          "op": "go",
+          "at": [
+            -7,
+            73.5,
+            -319
+          ]
+        },
+        {
+          "op": "go",
+          "at": [
+            -14,
+            73.5,
+            -320
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "c_f4",
+          "from": 1,
+          "to": 0.282
+        },
+        {
+          "op": "hold",
+          "ticks": 62,
+          "hold": {
+            "look_right": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 18,
+          "hold": {}
+        },
+        {
+          "op": "go",
+          "at": "c_fox1",
+          "r": 1.65,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 24,
+          "hold": {},
+          "sample": "revisit"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "interact": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "hold": {},
+          "sample": "repeated"
+        }
+      ]
+    }
+  ]
+}

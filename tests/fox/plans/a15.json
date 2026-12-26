@@ -1,0 +1,432 @@
+{
+  "runs": [
+    {
+      "start": "new",
+      "no_collection": true,
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 200,
+          "hold": {},
+          "sample": "spawn"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "full_spawn"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "mini_spawn"
+        },
+        {
+          "op": "floor",
+          "id": "a_f1",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "a_f4",
+          "from": 0,
+          "to": 0.44
+        },
+        {
+          "op": "go",
+          "at": [
+            -147,
+            12,
+            20
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 9,
+          "hold": {
+            "look_right": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 24,
+          "hold": {},
+          "sample": "approach"
+        },
+        {
+          "op": "go",
+          "at": "a_fox1",
+          "r": 1.85,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 24,
+          "hold": {},
+          "sample": "before"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "full_before"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "mini_before"
+        },
+        {
+          "op": "use",
+          "id": "a_fox1",
+          "run": false,
+          "approach": false
+        },
+        {
+          "op": "hold",
+          "ticks": 16,
+          "hold": {},
+          "sample": "found"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "full_found"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "mini_found"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "interact": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "hold": {},
+          "sample": "again"
+        },
+        {
+          "op": "assert",
+          "want": {
+            "pins": [
+              "a_stone1"
+            ],
+            "pieces": {
+              "a_fox1": "found"
+            },
+            "marks": {
+              "found": [
+                "a_fox1"
+              ]
+            }
+          }
+        },
+        {
+          "op": "go",
+          "at": [
+            -147,
+            12,
+            20
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "a_f4",
+          "from": 0.45,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "a_f3",
+          "from": 0.564,
+          "to": 0.72
+        },
+        {
+          "op": "hold",
+          "ticks": 15,
+          "hold": {},
+          "sample": "near"
+        },
+        {
+          "op": "floor",
+          "id": "a_f3",
+          "from": 0.72,
+          "to": 1
+        },
+        {
+          "op": "hold",
+          "ticks": 9,
+          "hold": {
+            "look_left": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "hold": {}
+        },
+        {
+          "op": "path",
+          "points": [
+            [
+              -223.5,
+              2,
+              -46
+            ],
+            [
+              -224,
+              2,
+              -49.7
+            ]
+          ],
+          "r": 0.18
+        },
+        {
+          "op": "hold",
+          "ticks": 18,
+          "hold": {
+            "look_right": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 30
+        },
+        {
+          "op": "climb",
+          "wall": "a_w1",
+          "steps": [
+            {
+              "name": "attach",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 155,
+              "until": "climb"
+            },
+            {
+              "name": "rise",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 510,
+              "until": "ground"
+            },
+            {
+              "name": "recover",
+              "ticks": 190
+            },
+            {
+              "name": "grip",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 155,
+              "until": "climb"
+            },
+            {
+              "name": "forward",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 74
+            },
+            {
+              "name": "right",
+              "hold": {
+                "move_right": 1.0
+              },
+              "ticks": 226
+            },
+            {
+              "name": "up",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 700,
+              "until": "ground"
+            },
+            {
+              "name": "final",
+              "ticks": 160
+            }
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "a_f6",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "a_f9",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "a_f13",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "a_f14",
+          "from": 0,
+          "to": 0.209
+        },
+        {
+          "op": "use",
+          "id": "a_prayer",
+          "run": false,
+          "want": {
+            "save": true,
+            "prayer": "a_prayer"
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 28,
+          "hold": {},
+          "sample": "saved"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "full_saved"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "mini_saved"
+        }
+      ]
+    },
+    {
+      "start": "resume",
+      "no_collection": true,
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 200,
+          "hold": {},
+          "sample": "restored"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "full_restored"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {},
+          "sample": "mini_restored"
+        },
+        {
+          "op": "assert",
+          "want": {
+            "pins": [
+              "a_stone1"
+            ],
+            "pieces": {
+              "a_fox1": "found"
+            },
+            "marks": {
+              "found": [
+                "a_fox1"
+              ]
+            },
+            "save": true,
+            "prayer": "a_prayer"
+          }
+        }
+      ]
+    }
+  ]
+}

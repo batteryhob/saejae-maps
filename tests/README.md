@@ -1,0 +1,41 @@
+# 1스테이지 탐험맵 검수 재현
+
+저장소 최상위에서 실행한다. Godot 4.7.2의 `godot` 명령과 Python 3.10 이상을 사용한다. Python 패키지를 추가할 필요는 없다. 아래 명령은 첫 줄에 임시 폴더를 출력한다. 실행마다 게임 사본과 저장 프로필을 따로 만든다. 같은 계획 안의 새 게임과 이어하기만 해당 실행의 프로필을 공유한다.
+
+```sh
+python3 tests/check.py
+python3 tests/play.py tests/plans/round-trip.json
+python3 tests/play.py tests/plans/gate-left.json
+python3 tests/play.py tests/plans/gate-right.json
+python3 tests/play.py tests/plans/stones-loop.json
+```
+
+## 판정 범위
+
+- `check.py`는 구조와 조립 후의 오류, 누락·중복·일방통행·다섯째 돌 같은 잘못된 입력 34종 및 지면 충돌과 등반벽 위아래 이음새를 검사한다. 한 종류만 실행하려면 `--check schema`, `--check terrain`, `--check cap` 중 하나를 붙인다. `estimate` 행은 설계 검토용 추정치다.
+- `play.py`는 초당 물리 처리 60회로 실제 장면에서 동작한다. 지상에서는 경유점과 현재 위치 차이를 읽어 방향과 달리기를 조절한다. 벽에서는 계획에 적힌 스틱과 버튼을 지정된 틱 수만큼 입력한다. 장면 입장 후 플레이어 위치와 진행 상태를 검사 코드가 직접 바꾸지 않는다.
+- 계획의 `start`가 `new`이면 처음부터, `resume`이면 앞에서 기도한 저장부터, `map`이면 지정된 맵의 진입점에서 시작한다. 이동 중에는 출입구 순서, 운반, 저장과 복구를 확인한다. `gate`는 보스전 진입 신호까지만 검사한다.
+- 성공 판정에 운영체제 종료 코드 0과 엔진 오류 없음이 모두 필요하다. 경로가 막히면 임시 폴더의 `results.json`과 각 실행 폴더의 `engine.log`, `frames.jsonl`, `result.json`을 함께 본다. 계획을 수정할 때는 원래 실패한 경로를 보존하고 지면 고도 변화, 경로 변경, 실제 충돌을 먼저 구분한다.
+- 길을 아는 자동 입력이다. `seconds`는 입력 틱 수를 환산한 값이며 첫 플레이 시간, 전투 소요 시간, 장치 성능을 뜻하지 않는다. 손발과 몸의 접촉, 시야의 답답함과 다음 목표를 찾는 체감은 화면과 실제 조작으로 별도 검수한다.
+
+[제작 계약과 입력](../docs/contracts.md) · [인수 검수 기준](../docs/acceptance.md)
+
+## 조각을 교체할 때
+
+```sh
+python3 -B tests/collision/probe.py
+python3 tests/skin_check.py
+python3 tests/skin_check.py --adversarial
+```
+
+- [충돌 검사](collision/README.md)는 정상 장면 여섯 개를 받아들이는지, 잘못 만든 열다섯 개를 정확한 이유와 함께 버리는지 확인한다. 일부러 낸 오류는 시험 중의 예상 출력이다.
+- `skin_check.py`는 임시 사본에서 A→B→C→B→A를 두 번 실행한다. 두 번째 실행에만 각 맵 첫 모닥불의 그림을 스크립트 없는 빈 장면으로 바꾼다. 다섯 번 모두 실제로 교체된 경로를 읽었는지, 두 실행의 틱별 기록과 최종 결과가 바이트 단위로 일치하는지 검사한다. 원래 작업 트리의 `art/`는 양쪽 모두 제외한다.
+- 선택 검사 `--adversarial`은 빈 장면에 규격 밖의 카메라와 거대 충돌 상자를 넣는다. 경고와 바이트 일치를 모두 요구한다. 잘못된 장면을 넣었을 때 위치가 1 mm 남짓 달라진 이력이 있다. 이때는 실패로 끝나며 임시 경로의 `comparison.json`으로 차이를 추적한다. 이 입력은 인계용 장면으로 쓰면 안 된다.
+
+## 억새여우와 지도
+
+```sh
+python3 -B tests/fox/check.py --project .
+```
+
+[네 경로 검사](fox/README.ko.md)는 조사 전후의 안개 칸과 지도 핀, 저장 후 이어하기, 장인을 먼저 만난 경우를 확인한다.
