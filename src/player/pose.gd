@@ -2,8 +2,8 @@ extends Node3D
 ## 플레이어의 Skin. 관절만 있는 무채색 대역이며 부모의 snapshot()과 carry_point()를 읽기만 한다.
 ##
 ## 벽에서는 contacts의 실제 접점에 손발을 놓고 팔꿈치와 무릎을 굽힌다. 멀리 짚은 손발에는 엉덩이를 옮겨 닿고, 턱을
-## 누르며 올라설 때는 허리를 숙인다. 그렇게 옮긴 몸이 바위에 묻히지 않도록 벽에 붙은 동안에는 바위의 충돌 면도 질의로
-## 읽는다. 땅에서는 걸음과 바닥 기울기로 발을 놓는다.
+## 누르며 올라설 때는 허리를 숙인다. 그렇게 옮긴 몸과 굽힌 마디가 바위에 묻히지 않도록 벽에 붙은 동안에는 바위의 충돌
+## 면도 질의로 읽는다. 땅에서는 걸음과 바닥 기울기로 발을 놓는다.
 ## 충돌, 접점, 이동은 여기서 정하지 않는다. 지우거나 아트로 바꿔도 플레이 결과가 같다.
 ##
 ## player.gd는 표현을 모르므로 스스로 붙이지 않는다. blockout.dress()가 kind가 "player"인 조각에
@@ -24,6 +24,9 @@ const LEAN := 0.35  # 멀리 짚은 손발을 따라 엉덩이가 옮겨 가는 
 const BOW := 1.7  # 턱을 누르며 허리를 숙이는 한계(rad). 수평보다 조금 더 숙인다
 const GAP := 0.005  # 엉덩이, 몸통, 머리와 바위 사이에 남기는 틈
 const STRETCH := 1.2  # 몸이 바위에 막혀 모자란 팔다리를 늘이는 한계. 손발을 접점에서 떼는 대신 쓴다
+const SWIVEL := 15.0  # 벽에서 팔꿈치와 무릎이 도는 빠르기(rad/s). 축에 수직으로 잰 pole의 길이를 곱해 쓴다
+# 바위에 막힌 팔꿈치와 무릎이 지금 자리에서 빈자리를 찾는 차례(rad). 양쪽을 번갈아 넓힌다
+const SEARCH: Array[float] = [0.0, 0.15, -0.15, 0.3, -0.3, 0.5, -0.5, 0.8, -0.8, 1.2, -1.2]
 const TOO_CLOSE := 0.75  # 카메라가 이보다 가까우면 화면을 가리지 않게 숨는다
 const LAYER_WORLD := 1 << 0
 
@@ -41,6 +44,7 @@ var _free: Array[Vector3] = [Vector3(-0.25, 0.85, 0.0), Vector3(0.25, 0.85, 0.0)
 var _grip: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 var _palm: Array[Vector3] = [Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK]  # 손바닥과 발바닥이 닿은 면의 법선
 var _weld: Array[float] = [0.0, 0.0, 0.0, 0.0]  # 0은 땅의 자세, 1은 접점
+var _fold: Array[Vector3] = [Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK]  # 팔꿈치와 무릎이 축에서 튀어나온 쪽
 
 var _uppers: Array[MeshInstance3D] = []
 var _lowers: Array[MeshInstance3D] = []
@@ -164,7 +168,7 @@ func _process(delta: float) -> void:
 			hips += (_pull(hips, spine, tips) * 0.4).limit_length(push.length())
 
 	for i in 4:
-		_draw_limb(i, _joint(i, hips, spine), tips[i], stance)
+		_draw_limb(i, _joint(i, hips, spine), tips[i], stance, delta)
 	var trunk := _trunk(hips, spine, nod)
 	_hips.global_transform = trunk[0]
 	_torso.global_transform = trunk[1]
@@ -341,7 +345,7 @@ static func _length(i: int) -> float:
 
 
 ## 어깨와 손목, 엉덩관절과 발목 사이에 마디 둘을 접어 넣는다.
-func _draw_limb(i: int, root: Vector3, tip: Vector3, stance: Basis) -> void:
+func _draw_limb(i: int, root: Vector3, tip: Vector3, stance: Basis, delta: float) -> void:
 	var hand := i < 2
 	var bones := ARM if hand else LEG
 	var side := _side(i)
@@ -358,13 +362,62 @@ func _draw_limb(i: int, root: Vector3, tip: Vector3, stance: Basis) -> void:
 	var along := to.normalized() if to.length() > 0.001 else Vector3.DOWN
 	var near := (bones.x * bones.x - bones.y * bones.y + span * span) / (2.0 * span)
 	var out := sqrt(maxf(bones.x * bones.x - near * near, 0.0))
-	var bend := pole.slide(along)
-	var elbow := root + along * near + (bend.normalized() * out if bend.length() > 0.001 else Vector3.ZERO)
+	var hub := root + along * near  # 팔꿈치는 축에 수직인 원을 돈다. 그 중심이고 out이 반지름이다
 	var wrist := root + along * span
+	var want := pole.slide(along)
+	_fold[i] = want.normalized() if _weld[i] == 0.0 else _swivel(i, root, wrist, hub, out, want, delta)
+	var elbow := hub + _fold[i] * out
 	_lay(_uppers[i], root, elbow, grow)
 	_lay(_lowers[i], elbow, wrist, grow)
 	var turn := _plane(i) if _weld[i] > 0.5 else stance
 	_tips[i].global_transform = Transform3D(turn, wrist - turn.z * (0.02 if hand else 0.05) - turn.y * (0.0 if hand else 0.035))
+
+
+## 벽에서 팔꿈치나 무릎이 축의 어느 쪽으로 튀어나올지. 지난 프레임의 쪽에서 굽히고 싶은 쪽 want로 돌리다 바위 앞에 세운다.
+## 어깨가 짚은 손을 지나칠 때 pole은 축과 나란해지고, want는 짧아졌다가 한두 틱 만에 반대편으로 뒤집힌다. 그대로 따르면
+## 팔꿈치가 그 사이의 바위를 지난다. 그래서 want가 짧을수록 천천히 따른다. 마디의 길이와 어깨, 손발은 바뀌지 않는다.
+func _swivel(i: int, root: Vector3, wrist: Vector3, hub: Vector3, out: float, want: Vector3, delta: float) -> Vector3:
+	var along := root.direction_to(wrist)
+	var way := _fold[i].slide(along)
+	if way.length() < 0.1:
+		return want.normalized()
+	way = way.normalized()
+	var turn := way.signed_angle_to(want, along)
+	# 몸 안쪽으로 뒤집힌 want를 따라가면 팔꿈치가 목을 지난다. want가 돌아올 때까지 제 쪽에 둔다
+	if i < 2 and absf(turn) > PI * 0.5 and want.dot(_frame.x) * _side(i) < 0.0:
+		turn = 0.0
+	var most := SWIVEL * want.length() * delta
+	turn = clampf(turn, -most, most)
+	var fits := func(angle: float) -> bool: return _clears(i, root, wrist, hub, way.rotated(along, angle) * out)
+	if fits.call(turn):
+		return way.rotated(along, turn)
+	# 막혔으면 가까운 빈자리를 찾고, 막힌 각과의 사이를 반씩 좁혀 바위 바로 앞에 선다.
+	# SEARCH의 두 칸 앞은 같은 쪽에서 방금 막힌 각이다
+	var back := -1.0 if turn > 0.0 else 1.0
+	for k in SEARCH.size():
+		var open: float = SEARCH[k] * back
+		if not fits.call(open):
+			continue
+		var shut: float = turn if k == 0 else SEARCH[maxi(k - 2, 0)] * back
+		for _half in 5:
+			var middle := (open + shut) * 0.5
+			if fits.call(middle):
+				open = middle
+			else:
+				shut = middle
+		return way.rotated(along, open)
+	return want.normalized()  # 가까이에 빈자리가 없다
+
+
+## 팔꿈치가 hub에서 bend만큼 나간 자리에 있을 때 마디 둘이 바위에 걸리지 않는지. 마디는 굵으므로 팔꿈치보다 바깥쪽과 짚은
+## 면 쪽으로 HAND_DEPTH씩 더 나간 점까지 손목과 어깨에서 레이를 쏜다.
+func _clears(i: int, root: Vector3, wrist: Vector3, hub: Vector3, bend: Vector3) -> bool:
+	_line.to = hub + bend + (bend.normalized() - _palm[i]) * HAND_DEPTH
+	for from: Vector3 in [wrist, root]:
+		_line.from = from
+		if not get_world_3d().direct_space_state.intersect_ray(_line).is_empty():
+			return false
+	return true
 
 
 static func _lay(part: MeshInstance3D, from: Vector3, to: Vector3, grow: float) -> void:
