@@ -1,0 +1,468 @@
+{
+  "close_bark_sets": 16,
+  "compared": 46,
+  "files": [
+    {
+      "leaf_triangles": 6600,
+      "lod": 0,
+      "mesh_sha256": "8bdffdb35c19ebf12e8e1b9852eca96bf6893d6ee92448b87b5338fc4a7cdff5",
+      "path": "res://plants/pine_0_0.res",
+      "size": "(10.10375, 9.089927, 7.920682)",
+      "triangles": 13839,
+      "vertices": 14271,
+      "wood_triangles": 7239
+    },
+    {
+      "leaf_triangles": 600,
+      "lod": 1,
+      "mesh_sha256": "92eac6b01c396b3a0871770164e3e22c427066069a8f93cd482c758292fc39db",
+      "path": "res://plants/pine_1_0.res",
+      "size": "(10.01141, 9.159369, 7.86042)",
+      "triangles": 1946,
+      "vertices": 2458,
+      "wood_triangles": 1346
+    },
+    {
+      "leaf_triangles": 120,
+      "lod": 2,
+      "mesh_sha256": "22ded801249a7be82bb542cb1c3c88f9b0ccf8c2395bc9f66ae8bead1174e634",
+      "path": "res://plants/pine_2_0.res",
+      "size": "(10.15485, 9.425859, 7.470041)",
+      "triangles": 498,
+      "vertices": 559,
+      "wood_triangles": 378
+    },
+    {
+      "leaf_triangles": 6930,
+      "lod": 0,
+      "mesh_sha256": "80b9279d46380daa223c08c876eebc48e56cfefd7770bcaf99a8efb1acd20414",
+      "path": "res://plants/pine_0_1.res",
+      "size": "(9.987677, 9.498265, 7.903125)",
+      "triangles": 14587,
+      "vertices": 15022,
+      "wood_triangles": 7657
+    },
+    {
+      "leaf_triangles": 630,
+      "lod": 1,
+      "mesh_sha256": "974bc6d3f6c406abfe9fb4e1bacf971070f4c8c03126952c03c9f3860b66ba96",
+      "path": "res://plants/pine_1_1.res",
+      "size": "(10.10684, 9.636412, 7.835014)",
+      "triangles": 2036,
+      "vertices": 2562,
+      "wood_triangles": 1406
+    },
+    {
+      "leaf_triangles": 126,
+      "lod": 2,
+      "mesh_sha256": "5f480b5a8a7ddeafac7ddc23336cefd02d701db1a33f10107f06ef17a14aa7ec",
+      "path": "res://plants/pine_2_1.res",
+      "size": "(9.814318, 9.965027, 7.853171)",
+      "triangles": 488,
+      "vertices": 561,
+      "wood_triangles": 362
+    },
+    {
+      "leaf_triangles": 6930,
+      "lod": 0,
+      "mesh_sha256": "5268aa7a12f9ce3ff63e3cd35ee451d31039fb98e985277d74484c62651a269f",
+      "path": "res://plants/pine_0_2.res",
+      "size": "(9.840896, 8.642554, 8.095437)",
+      "triangles": 14563,
+      "vertices": 15001,
+      "wood_triangles": 7633
+    },
+    {
+      "leaf_triangles": 630,
+      "lod": 1,
+      "mesh_sha256": "bc67701a33eedd10433b5a8f36221be94d20b38b4a60926f03f5f0ecc28e68b4",
+      "path": "res://plants/pine_1_2.res",
+      "size": "(9.887449, 8.690555, 8.072963)",
+      "triangles": 2004,
+      "vertices": 2545,
+      "wood_triangles": 1374
+    },
+    {
+      "leaf_triangles": 126,
+      "lod": 2,
+      "mesh_sha256": "3b42a0dd1d68c4cc6ccfeb8ae54985daf4cedebdeccbbe3379fb259ff37c2531",
+      "path": "res://plants/pine_2_2.res",
+      "size": "(9.881034, 9.08608, 8.203857)",
+      "triangles": 546,
+      "vertices": 594,
+      "wood_triangles": 420
+    },
+    {
+      "leaf_triangles": 6966,
+      "lod": 0,
+      "mesh_sha256": "750555e24a04da381747517395ccb8428736b1635bf8a48cd042e4d48cc3a6a1",
+      "path": "res://plants/maple_0_0.res",
+      "size": "(8.844468, 7.391963, 7.307141)",
+      "triangles": 14895,
+      "vertices": 17713,
+      "wood_triangles": 7929
+    },
+    {
+      "leaf_triangles": 860,
+      "lod": 1,
+      "mesh_sha256": "6f414a99779dd80f06160d0ef0fb25482c88cb9e27a8012f0393b4ba5137c75f",
+      "path": "res://plants/maple_1_0.res",
+      "size": "(8.518298, 7.567199, 7.285496)",
+      "triangles": 2228,
+      "vertices": 3691,
+      "wood_triangles": 1368
+    },
+    {
+      "leaf_triangles": 172,
+      "lod": 2,
+      "mesh_sha256": "2e02ae7b4f38497b15f292d8fc7bb9007f1c8e6b0700947afa2932898cbc5a7d",
+      "path": "res://plants/maple_2_0.res",
+      "size": "(8.776691, 8.003146, 7.022035)",
+      "triangles": 544,
+      "vertices": 790,
+      "wood_triangles": 372
+    },
+    {
+      "leaf_triangles": 6642,
+      "lod": 0,
+      "mesh_sha256": "9cf01b83a7a7c12e907496eb1986d6ade15b039bdebbb4c71abc48794c8d1e21",
+      "path": "res://plants/maple_0_1.res",
+      "size": "(9.244362, 7.348067, 8.495159)",
+      "triangles": 14417,
+      "vertices": 17029,
+      "wood_triangles": 7775
+    },
+    {
+      "leaf_triangles": 820,
+      "lod": 1,
+      "mesh_sha256": "c3ff7560b7e91b56b64d886ee8750fdcaee6f1b2153a1d2e7adbf257870195c2",
+      "path": "res://plants/maple_1_1.res",
+      "size": "(9.287082, 7.501026, 8.343188)",
+      "triangles": 2184,
+      "vertices": 3563,
+      "wood_triangles": 1364
+    },
+    {
+      "leaf_triangles": 164,
+      "lod": 2,
+      "mesh_sha256": "cc04c8f80123cfb6c5bd4afa34eade90ef2feebb93b463f615662a0320b98dee",
+      "path": "res://plants/maple_2_1.res",
+      "size": "(9.197834, 7.922216, 7.724329)",
+      "triangles": 530,
+      "vertices": 762,
+      "wood_triangles": 366
+    },
+    {
+      "leaf_triangles": 6966,
+      "lod": 0,
+      "mesh_sha256": "1cac66ee6e4a1f927dba90f18f70eeae4ce32bfbdde422d9c48678377e71d08e",
+      "path": "res://plants/maple_0_2.res",
+      "size": "(9.215937, 7.612479, 8.318478)",
+      "triangles": 14879,
+      "vertices": 17704,
+      "wood_triangles": 7913
+    },
+    {
+      "leaf_triangles": 860,
+      "lod": 1,
+      "mesh_sha256": "172390f44e19523296b3187051903191a344c1e908310cab984bb4ee3c25fe44",
+      "path": "res://plants/maple_1_2.res",
+      "size": "(8.982247, 7.798629, 8.289766)",
+      "triangles": 2216,
+      "vertices": 3667,
+      "wood_triangles": 1356
+    },
+    {
+      "leaf_triangles": 172,
+      "lod": 2,
+      "mesh_sha256": "b2163c5868673e038fa1e2726482ee8595276328a4b956d083a264cdca9836a7",
+      "path": "res://plants/maple_2_2.res",
+      "size": "(8.924265, 8.113976, 7.975972)",
+      "triangles": 544,
+      "vertices": 790,
+      "wood_triangles": 372
+    },
+    {
+      "leaf_triangles": 3870,
+      "lod": 0,
+      "mesh_sha256": "7f3eeaf92e914553b29fd1050fe45490d5a13894ef3d6825675ae6a958c9eb7d",
+      "path": "res://plants/oak_0_0.res",
+      "size": "(9.359418, 8.041972, 8.177799)",
+      "triangles": 12547,
+      "vertices": 14191,
+      "wood_triangles": 8677
+    },
+    {
+      "leaf_triangles": 860,
+      "lod": 1,
+      "mesh_sha256": "d61dd630f8a8867e57617e071860976db93db577eaa9d117a9b36772829faa98",
+      "path": "res://plants/oak_1_0.res",
+      "size": "(9.555984, 8.353181, 8.144843)",
+      "triangles": 2324,
+      "vertices": 3712,
+      "wood_triangles": 1464
+    },
+    {
+      "leaf_triangles": 172,
+      "lod": 2,
+      "mesh_sha256": "c3066a0025612272e52fd929721028c7ab747b2e60654fdd50628b0886838595",
+      "path": "res://plants/oak_2_0.res",
+      "size": "(9.527174, 8.735756, 8.109713)",
+      "triangles": 610,
+      "vertices": 811,
+      "wood_triangles": 438
+    },
+    {
+      "leaf_triangles": 3690,
+      "lod": 0,
+      "mesh_sha256": "428604061a899e18e756fd1aa909498b5f2620f38241a710e466aede7f16acc7",
+      "path": "res://plants/oak_0_1.res",
+      "size": "(7.572171, 9.229307, 7.667519)",
+      "triangles": 12117,
+      "vertices": 13634,
+      "wood_triangles": 8427
+    },
+    {
+      "leaf_triangles": 820,
+      "lod": 1,
+      "mesh_sha256": "7c7cd672fb824b41e4e7a711debcdc0ea603d1fcb81c792731898359f571fd29",
+      "path": "res://plants/oak_1_1.res",
+      "size": "(7.708558, 9.534115, 7.672095)",
+      "triangles": 2324,
+      "vertices": 3592,
+      "wood_triangles": 1504
+    },
+    {
+      "leaf_triangles": 164,
+      "lod": 2,
+      "mesh_sha256": "919ca12b5d98bc97edf2521f499d62b83927116771f3b8a188388f7ff0949576",
+      "path": "res://plants/oak_2_1.res",
+      "size": "(7.382509, 9.757455, 7.343844)",
+      "triangles": 596,
+      "vertices": 783,
+      "wood_triangles": 432
+    },
+    {
+      "leaf_triangles": 3870,
+      "lod": 0,
+      "mesh_sha256": "04ac3366c07b13e5d460ae9e6211266a71e2704059979fc6ea497f72e71ef888",
+      "path": "res://plants/oak_0_2.res",
+      "size": "(9.49859, 8.634033, 7.909153)",
+      "triangles": 12551,
+      "vertices": 14191,
+      "wood_triangles": 8681
+    },
+    {
+      "leaf_triangles": 860,
+      "lod": 1,
+      "mesh_sha256": "a382ffc32ba6c105c9ea939f536eec1099e3b8d46a5080cb98d09f6ce808c3f3",
+      "path": "res://plants/oak_1_2.res",
+      "size": "(9.520334, 9.047734, 7.855535)",
+      "triangles": 2378,
+      "vertices": 3760,
+      "wood_triangles": 1518
+    },
+    {
+      "leaf_triangles": 172,
+      "lod": 2,
+      "mesh_sha256": "ed3989ad9af5f0b97b17c94b8ed281d22cae922fbd9b02b13bc101eeeb3801af",
+      "path": "res://plants/oak_2_2.res",
+      "size": "(9.121206, 9.325377, 7.900714)",
+      "triangles": 610,
+      "vertices": 811,
+      "wood_triangles": 438
+    },
+    {
+      "leaf_triangles": 6450,
+      "lod": 0,
+      "mesh_sha256": "31a246406dc59e11ece1a15020dcbb91f09f22b3a6aa39cedf4135aa162f09e7",
+      "path": "res://plants/cherry_0_0.res",
+      "size": "(8.923223, 8.045012, 7.214799)",
+      "triangles": 14771,
+      "vertices": 17034,
+      "wood_triangles": 8321
+    },
+    {
+      "leaf_triangles": 860,
+      "lod": 1,
+      "mesh_sha256": "421238aba4ec1d71394be7ad09e49891e7f4fa8c82212c36a1cdb0f9d9a2e17f",
+      "path": "res://plants/cherry_1_0.res",
+      "size": "(8.856561, 8.088324, 7.436716)",
+      "triangles": 2306,
+      "vertices": 3710,
+      "wood_triangles": 1446
+    },
+    {
+      "leaf_triangles": 172,
+      "lod": 2,
+      "mesh_sha256": "47aa06743d2ccc654b69694fb162c551d290b8a8aa42a658c55e12437590c50a",
+      "path": "res://plants/cherry_2_0.res",
+      "size": "(8.867229, 8.27954, 6.888116)",
+      "triangles": 544,
+      "vertices": 790,
+      "wood_triangles": 372
+    },
+    {
+      "leaf_triangles": 6150,
+      "lod": 0,
+      "mesh_sha256": "8f3abe93e29691e95293914e6766dad8ca8f102920e668fa1e3dc1d4edf05cc6",
+      "path": "res://plants/cherry_0_1.res",
+      "size": "(7.202726, 8.262029, 7.813508)",
+      "triangles": 14407,
+      "vertices": 16440,
+      "wood_triangles": 8257
+    },
+    {
+      "leaf_triangles": 820,
+      "lod": 1,
+      "mesh_sha256": "6e56e095c3f826d394f995d35d3b59bc4d1544035fcea30b850c582836e25067",
+      "path": "res://plants/cherry_1_1.res",
+      "size": "(7.072281, 8.335052, 8.003699)",
+      "triangles": 2222,
+      "vertices": 3542,
+      "wood_triangles": 1402
+    },
+    {
+      "leaf_triangles": 164,
+      "lod": 2,
+      "mesh_sha256": "1ea6a6823df16b17a294e9d3fdfe6cd8d56db1911e5838f9e31f70d33ce9aa71",
+      "path": "res://plants/cherry_2_1.res",
+      "size": "(6.622479, 8.625131, 7.68751)",
+      "triangles": 530,
+      "vertices": 762,
+      "wood_triangles": 366
+    },
+    {
+      "leaf_triangles": 6450,
+      "lod": 0,
+      "mesh_sha256": "5c375e2083fd7fa7f8d60abeac910c8ed39f043dd618087db6cbff8eca6c5fe8",
+      "path": "res://plants/cherry_0_2.res",
+      "size": "(10.09849, 7.666129, 10.52389)",
+      "triangles": 15071,
+      "vertices": 17207,
+      "wood_triangles": 8621
+    },
+    {
+      "leaf_triangles": 860,
+      "lod": 1,
+      "mesh_sha256": "8a18ded4ce1ced0375fc3b5d7c986af1d889c04fae1ded0a786c36990f23bc62",
+      "path": "res://plants/cherry_1_2.res",
+      "size": "(10.38556, 7.926346, 10.48854)",
+      "triangles": 2332,
+      "vertices": 3742,
+      "wood_triangles": 1472
+    },
+    {
+      "leaf_triangles": 172,
+      "lod": 2,
+      "mesh_sha256": "dea3240dea9dee59b69eccfcfccca8dea83f4b6867489494b24ebe0841519acf",
+      "path": "res://plants/cherry_2_2.res",
+      "size": "(10.59124, 8.285862, 10.14628)",
+      "triangles": 544,
+      "vertices": 790,
+      "wood_triangles": 372
+    },
+    {
+      "leaf_triangles": 3870,
+      "lod": 0,
+      "mesh_sha256": "30b25bc4427d63028adf73706bdc16511a31b338bf93842cb46cc7c25d5e9bcf",
+      "path": "res://plants/gold_0_0.res",
+      "size": "(7.548856, 9.233524, 5.803524)",
+      "triangles": 11743,
+      "vertices": 13740,
+      "wood_triangles": 7873
+    },
+    {
+      "leaf_triangles": 860,
+      "lod": 1,
+      "mesh_sha256": "c4a66426226dfcccd5579de4ba4f79ce1f7b712c6f745e3d04810aa01a0fffb8",
+      "path": "res://plants/gold_1_0.res",
+      "size": "(7.461609, 9.479011, 5.692949)",
+      "triangles": 2388,
+      "vertices": 3774,
+      "wood_triangles": 1528
+    },
+    {
+      "leaf_triangles": 172,
+      "lod": 2,
+      "mesh_sha256": "c3e93aabdd532c0232e4643043221b68e02d664d292c9c4339693cc2755cddd3",
+      "path": "res://plants/gold_2_0.res",
+      "size": "(7.413883, 9.709087, 5.718835)",
+      "triangles": 544,
+      "vertices": 790,
+      "wood_triangles": 372
+    },
+    {
+      "leaf_triangles": 3690,
+      "lod": 0,
+      "mesh_sha256": "e952581ddc48591587d0d060d2f3ddbebd8b8346bc8a28b91d1c64af469682af",
+      "path": "res://plants/gold_0_1.res",
+      "size": "(7.518884, 8.363161, 7.816932)",
+      "triangles": 11373,
+      "vertices": 13221,
+      "wood_triangles": 7683
+    },
+    {
+      "leaf_triangles": 820,
+      "lod": 1,
+      "mesh_sha256": "1e171f276073c09b3b38a34d797c284f3867dbb1f47f08ab0527eea51dc8d3e8",
+      "path": "res://plants/gold_1_1.res",
+      "size": "(7.679708, 8.567098, 7.865828)",
+      "triangles": 2176,
+      "vertices": 3550,
+      "wood_triangles": 1356
+    },
+    {
+      "leaf_triangles": 164,
+      "lod": 2,
+      "mesh_sha256": "144ffb4545d0f112a8df4a35cd545a5d720259ae2374428dda880ba263ee4ac2",
+      "path": "res://plants/gold_2_1.res",
+      "size": "(8.104056, 8.727009, 7.64321)",
+      "triangles": 530,
+      "vertices": 762,
+      "wood_triangles": 366
+    },
+    {
+      "leaf_triangles": 3870,
+      "lod": 0,
+      "mesh_sha256": "b1126b4ac359f1292e6e5d6629f8bffe9b8c0f6771e8a752def9684ec4eb7079",
+      "path": "res://plants/gold_0_2.res",
+      "size": "(7.187829, 8.203976, 7.393629)",
+      "triangles": 11765,
+      "vertices": 13754,
+      "wood_triangles": 7895
+    },
+    {
+      "leaf_triangles": 860,
+      "lod": 1,
+      "mesh_sha256": "bf184f713164c01aeaa3fbd43b02f707f5ca7a2579b831423589375866177ff2",
+      "path": "res://plants/gold_1_2.res",
+      "size": "(7.186337, 8.52958, 7.35675)",
+      "triangles": 2248,
+      "vertices": 3694,
+      "wood_triangles": 1388
+    },
+    {
+      "leaf_triangles": 172,
+      "lod": 2,
+      "mesh_sha256": "8c4b7a720a6a3f4c651184fec88517e951c9592734231ae9a2cfd024928efed1",
+      "path": "res://plants/gold_2_2.res",
+      "size": "(7.153259, 8.75915, 7.538477)",
+      "triangles": 544,
+      "vertices": 790,
+      "wood_triangles": 372
+    },
+    {
+      "leaf_triangles": 9234,
+      "lod": 0,
+      "mesh_sha256": "e12763ce698a4a003a5cee861547b7b5e00d13385f840d0be4909d0f548967dd",
+      "path": "res://art/d/looks/maple_0_1.res",
+      "size": "(7.570704, 8.115933, 7.878119)",
+      "triangles": 19037,
+      "vertices": 22928,
+      "wood_triangles": 9803
+    }
+  ],
+  "loaded": 46,
+  "problems": []
+}

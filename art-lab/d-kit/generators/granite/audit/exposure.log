@@ -1,0 +1,13 @@
+talus_0  min visible / isolated  97.13%  top, 6/6 front, 6/6 back
+talus_1  min visible / isolated  95.28%  top, 9/9 front, 8/9 back
+talus_2  min visible / isolated  95.20%  top, 13/13 front, 13/13 back
+gravel_0  min visible / isolated  100.00%  top, 11/11 front, 11/11 back
+gravel_1  min visible / isolated  100.00%  top, 16/16 front, 16/16 back
+gravel_2  min visible / isolated  99.98%  top, 21/21 front, 21/21 back
+tor_0  min visible / isolated  94.41%  top, 3/3 front, 2/3 back
+tor_1  min visible / isolated  98.25%  top, 4/4 front, 3/4 back
+tor_2  min visible / isolated  87.71%  top, 5/5 front, 5/5 back
+bedrock_0  min visible / isolated  100.00%  top, 2/2 front, 2/2 back
+bedrock_1  min visible / isolated  99.98%  top, 3/3 front, 3/3 back
+bedrock_2  min visible / isolated  99.85%  top, 4/4 front, 4/4 back
+TOTAL 97/97 components visible from above, min coverage 87.71%

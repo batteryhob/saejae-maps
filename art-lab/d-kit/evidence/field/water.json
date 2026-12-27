@@ -1,0 +1,16 @@
+{
+  "four_neighbors": 1,
+  "eight_neighbors": 1,
+  "cells": 13710,
+  "pixel_spacing_m": 0.5,
+  "width_min_m": 1.465,
+  "width_max_m": 2.727,
+  "added_centerline_m": 68.432,
+  "samples": 265,
+  "samples_inside": 265,
+  "height_loss_m": 7.558,
+  "positive_steps_1cm": 0,
+  "positive_steps_any": 0,
+  "total_ascent_m": 0.0,
+  "local_rebound_m": 0.0
+}

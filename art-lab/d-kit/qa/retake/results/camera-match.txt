@@ -1,0 +1,10 @@
+falls photo 2 max camera XYZ (m), yaw, pitch (deg) [0.0, 4.617820358987501e-06, 0.0]
+falls reverse vs rewound forward (m), reported only 0.24764111905942052
+falls film 110 max camera XYZ (m), yaw, pitch (deg) [0.0, 4.978933802135543e-06, 1.3340209825685179e-08]
+streamside photo 2 max camera XYZ (m), yaw, pitch (deg) [0.0, 0.0, 0.0]
+streamside reverse vs rewound forward (m), reported only 0.19932887673390232
+streamside film 88 max camera XYZ (m), yaw, pitch (deg) [0.0, 4.95002180400661e-06, 8.140671026168889e-09]
+shelf photo 1 max camera XYZ (m), yaw, pitch (deg) [0.0, 4.0512571928275065e-06, 0.0]
+shelf reverse vs rewound forward (m), reported only 1.0000000003174137e-05
+shelf film 480 max camera XYZ (m), yaw, pitch (deg) [0.0, 4.975098001125389e-06, 0.0]
+extra bank steps, max radius from start 1.9299998707512938

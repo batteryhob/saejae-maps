@@ -1,0 +1,2 @@
+shelf 12s x[1090,1280) y[0,190) mean |ΔRGB| on 8-bit values vs pre-root-fix image
+first try 13.4171, white tint 0.0012

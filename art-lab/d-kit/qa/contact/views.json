@@ -1,0 +1,446 @@
+[
+  {
+    "key": "zelkova",
+    "paths": [
+      "res://plants/zelkova_0_0.res",
+      "res://plants/zelkova_0_1.res",
+      "res://plants/zelkova_0_2.res"
+    ],
+    "pitch_deg": 8.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 16.547257681906
+  },
+  {
+    "key": "hornbeam",
+    "paths": [
+      "res://plants/hornbeam_0_0.res",
+      "res://plants/hornbeam_0_1.res",
+      "res://plants/hornbeam_0_2.res"
+    ],
+    "pitch_deg": 8.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 12.5699518504971
+  },
+  {
+    "key": "willow",
+    "paths": [
+      "res://plants/willow_0_0.res",
+      "res://plants/willow_0_1.res",
+      "res://plants/willow_0_2.res"
+    ],
+    "pitch_deg": 8.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 13.268730985376
+  },
+  {
+    "key": "talus",
+    "paths": [
+      "res://art/d/stone/talus_0.res",
+      "res://art/d/stone/talus_1.res",
+      "res://art/d/stone/talus_2.res"
+    ],
+    "pitch_deg": 38.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.35657015464681
+  },
+  {
+    "key": "gravel",
+    "paths": [
+      "res://art/d/stone/gravel_0.res",
+      "res://art/d/stone/gravel_1.res",
+      "res://art/d/stone/gravel_2.res"
+    ],
+    "pitch_deg": 38.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.33891596189349
+  },
+  {
+    "key": "bedrock",
+    "paths": [
+      "res://art/d/stone/bedrock_0.res",
+      "res://art/d/stone/bedrock_1.res",
+      "res://art/d/stone/bedrock_2.res"
+    ],
+    "pitch_deg": 38.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.41286493603126
+  },
+  {
+    "key": "tor",
+    "paths": [
+      "res://art/d/stone/tor_0.res",
+      "res://art/d/stone/tor_1.res",
+      "res://art/d/stone/tor_2.res"
+    ],
+    "pitch_deg": 24.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.42935677653267
+  },
+  {
+    "key": "rockfern",
+    "paths": [
+      "res://plants/rockfern_0_0.res",
+      "res://plants/rockfern_0_1.res",
+      "res://plants/rockfern_0_2.res"
+    ],
+    "pitch_deg": 49.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 0.490067411527966
+  },
+  {
+    "key": "clubmat",
+    "paths": [
+      "res://plants/clubmat_0_0.res",
+      "res://plants/clubmat_0_1.res",
+      "res://plants/clubmat_0_2.res"
+    ],
+    "pitch_deg": 49.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 0.797234698038398
+  },
+  {
+    "key": "hosta",
+    "paths": [
+      "res://plants/hosta_0_0.res",
+      "res://plants/hosta_0_1.res",
+      "res://plants/hosta_0_2.res"
+    ],
+    "pitch_deg": 25.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.05909562396432
+  },
+  {
+    "key": "rhodo",
+    "paths": [
+      "res://plants/rhodo_0_0.res",
+      "res://plants/rhodo_0_1.res",
+      "res://plants/rhodo_0_2.res"
+    ],
+    "pitch_deg": 17.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.94702491074979
+  },
+  {
+    "key": "daylily",
+    "paths": [
+      "res://plants/daylily_0_0.res",
+      "res://plants/daylily_0_1.res",
+      "res://plants/daylily_0_2.res"
+    ],
+    "pitch_deg": 25.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.3091943935006
+  },
+  {
+    "key": "maple",
+    "paths": [
+      "res://plants/maple_0_0.res",
+      "res://plants/maple_0_1.res",
+      "res://plants/maple_0_2.res",
+      "res://art/d/looks/maple_0_1.res"
+    ],
+    "pitch_deg": 8.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0,
+      -82.0
+    ],
+    "view_height_m": 15.7593342803773
+  },
+  {
+    "key": "slab",
+    "paths": [
+      "res://art/d/stone/slab_0.res",
+      "res://art/d/stone/slab_1.res",
+      "res://art/d/stone/slab_2.res"
+    ],
+    "pitch_deg": 24.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.4890625843635
+  },
+  {
+    "key": "reed",
+    "paths": [
+      "res://art/d/reed/reed_0_0.res",
+      "res://art/d/reed/reed_0_1.res",
+      "res://art/d/reed/reed_0_2.res"
+    ],
+    "pitch_deg": 17.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.70069486125858
+  },
+  {
+    "key": "pine",
+    "paths": [
+      "res://plants/pine_0_0.res",
+      "res://plants/pine_0_1.res",
+      "res://plants/pine_0_2.res"
+    ],
+    "pitch_deg": 8.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 14.7524646699647
+  },
+  {
+    "key": "birch",
+    "paths": [
+      "res://art/d/birch/birch_0_0.res",
+      "res://art/d/birch/birch_0_1.res",
+      "res://art/d/birch/birch_0_2.res"
+    ],
+    "pitch_deg": 8.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 11.0287115245522
+  },
+  {
+    "key": "bamboo",
+    "paths": [
+      "res://art/d/looks/bamboo.res"
+    ],
+    "pitch_deg": 8.0,
+    "turns_deg": [
+      12.0
+    ],
+    "view_height_m": 6.96256317778262
+  },
+  {
+    "key": "berry",
+    "paths": [
+      "res://art/d/looks/berry.res"
+    ],
+    "pitch_deg": 17.0,
+    "turns_deg": [
+      12.0
+    ],
+    "view_height_m": 1.11658684686272
+  },
+  {
+    "key": "cherry",
+    "paths": [
+      "res://plants/cherry_0_0.res",
+      "res://plants/cherry_0_1.res",
+      "res://plants/cherry_0_2.res"
+    ],
+    "pitch_deg": 8.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 11.8060552375221
+  },
+  {
+    "key": "oak",
+    "paths": [
+      "res://plants/oak_0_0.res",
+      "res://plants/oak_0_1.res",
+      "res://plants/oak_0_2.res"
+    ],
+    "pitch_deg": 8.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 12.6774335300529
+  },
+  {
+    "key": "gold",
+    "paths": [
+      "res://plants/gold_0_0.res",
+      "res://plants/gold_0_1.res",
+      "res://plants/gold_0_2.res"
+    ],
+    "pitch_deg": 8.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 10.7539487366905
+  },
+  {
+    "key": "azalea",
+    "paths": [
+      "res://plants/azalea_0_0.res",
+      "res://plants/azalea_0_1.res",
+      "res://plants/azalea_0_2.res"
+    ],
+    "pitch_deg": 17.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.55598988789998
+  },
+  {
+    "key": "fern",
+    "paths": [
+      "res://plants/fern_0_0.res",
+      "res://plants/fern_0_1.res",
+      "res://plants/fern_0_2.res"
+    ],
+    "pitch_deg": 49.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.45705010318931
+  },
+  {
+    "key": "grass",
+    "paths": [
+      "res://plants/grass_0_0.res",
+      "res://plants/grass_0_1.res",
+      "res://plants/grass_0_2.res"
+    ],
+    "pitch_deg": 17.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.29427568871023
+  },
+  {
+    "key": "silver",
+    "paths": [
+      "res://plants/silver_0_0.res",
+      "res://plants/silver_0_1.res",
+      "res://plants/silver_0_2.res"
+    ],
+    "pitch_deg": 11.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 2.33454047562833
+  },
+  {
+    "key": "flower",
+    "paths": [
+      "res://plants/flower_0_0.res",
+      "res://plants/flower_0_1.res",
+      "res://plants/flower_0_2.res"
+    ],
+    "pitch_deg": 25.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 0.838931538573988
+  },
+  {
+    "key": "yellow",
+    "paths": [
+      "res://plants/yellow_0_0.res",
+      "res://plants/yellow_0_1.res",
+      "res://plants/yellow_0_2.res"
+    ],
+    "pitch_deg": 25.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.00995447609451
+  },
+  {
+    "key": "stream",
+    "paths": [
+      "res://art/d/stone/stream_0.res",
+      "res://art/d/stone/stream_1.res",
+      "res://art/d/stone/stream_2.res"
+    ],
+    "pitch_deg": 24.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.44275024205774
+  },
+  {
+    "key": "shard",
+    "paths": [
+      "res://art/d/stone/shard_0.res",
+      "res://art/d/stone/shard_1.res",
+      "res://art/d/stone/shard_2.res"
+    ],
+    "pitch_deg": 24.0,
+    "turns_deg": [
+      -19.0,
+      13.0,
+      39.0
+    ],
+    "view_height_m": 1.45061147081983
+  }
+]

@@ -1,0 +1,63 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+D ART / original traveller
+[map d] 지면 15014 ms, 전체 23491 ms, 시작 start
+[load d] 새로 셈함, ms { "구조 검사": 79, "지면": 15014, "벽 대기": 1, "조각": 1551, "배치": 17, "표현": 6907, "검사 대기": 1, "벽(스레드)": 3200, "높이 검사(스레드)": 1967 }
+MESHES { "ground": 160, "wall": 6, "cave": 1, "boulder": 4 }
+LEDGE cherry (8.67, 121.9762, -151.82)
+LEDGE pine (-2.82, 121.6988, -149.9)
+LEDGE cherry (-7.76, 121.9675, -151.82)
+WALL TOP 2112
+D HEADWATERS stones=30 herbs=298
+D SHELTER stone=24+15 vegetation=285
+D CASCADE 7 draw meshes, winter=false
+D STYLE light / spring
+ECO true MUK true
+D FIELD spring startup_ms=3432 tiles=275
+STATE d_fox1 hidden true 8
+STATE d_fox1 found true 8
+STATE d_loot1 there true 8
+STATE d_loot1 taken false 0
+STATE d_loot2 there true 8
+STATE d_loot2 taken false 0
+STATE d_loot3 there true 8
+STATE d_loot3 taken false 0
+STATE d_loot4 there true 8
+STATE d_loot4 taken false 0
+STATE d_loot5 there true 8
+STATE d_loot5 taken false 0
+STATE d_loot6 there true 8
+STATE d_loot6 taken false 0
+STATE d_loot7 there true 8
+STATE d_loot7 taken false 0
+STATE d_plinth 0 true 8
+STATE d_stone1 rest true 8
+STATE d_stone1 carried true 0
+STATE d_plinth 1 true 8
+STATE d_stone1 stacked false 0
+STATE d_kick1 set true 8
+STATE d_kick1 out true 8
+STATE d_kick2 set true 8
+STATE d_kick2 out true 8
+STATE d_kick3 set true 8
+STATE d_kick3 out true 8
+STATE d_dummy1 stunned true 8
+STATE d_dummy2 stunned true 8
+STATE d_dummy3 stunned true 8
+STATE d_dummy4 stunned true 8
+STATE d_dummy5 stunned true 8
+STATE d_dummy6 stunned true 8
+STATE d_dummy7 stunned true 8
+STATE d_dummy8 stunned true 8
+STATE d_dummy1 idle true 8
+STATE d_dummy2 idle true 8
+STATE d_dummy3 idle true 8
+STATE d_dummy4 idle true 8
+STATE d_dummy5 idle true 8
+STATE d_dummy6 idle true 8
+STATE d_dummy7 idle true 8
+STATE d_dummy8 idle true 8
+STATE d_kick1 set true 8
+STATE d_kick2 set true 8
+STATE d_kick3 set true 8
+ASSERTIONS 254 FAILED []

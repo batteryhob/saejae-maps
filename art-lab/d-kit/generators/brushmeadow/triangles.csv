@@ -1,0 +1,55 @@
+﻿파일,LOD,분류,기존 삼각형,신규 삼각형,표면 수,밑동 포함 높이 m,재질
+res://plants/azalea_0_0.res,0,봄꽃 관목,1378,2133,1,1.17012,res://plants/blade.tres
+res://plants/azalea_1_0.res,1,봄꽃 관목,330,486,1,1.19043,res://plants/blade.tres
+res://plants/azalea_2_0.res,2,봄꽃 관목,144,175,1,1.19782,res://plants/blade.tres
+res://plants/azalea_0_1.res,0,봄꽃 관목,1378,1632,1,1.09401,res://plants/blade.tres
+res://plants/azalea_1_1.res,1,봄꽃 관목,330,432,1,1.12215,res://plants/blade.tres
+res://plants/azalea_2_1.res,2,봄꽃 관목,144,150,1,1.1142,res://plants/blade.tres
+res://plants/azalea_0_2.res,0,봄꽃 관목,1378,1659,1,1.34958,res://plants/blade.tres
+res://plants/azalea_1_2.res,1,봄꽃 관목,330,378,1,1.36376,res://plants/blade.tres
+res://plants/azalea_2_2.res,2,봄꽃 관목,144,125,1,1.38937,res://plants/blade.tres
+res://plants/fern_0_0.res,0,고사리류,128,513,1,0.70532,res://plants/blade.tres
+res://plants/fern_1_0.res,1,고사리류,24,102,1,0.70532,res://plants/blade.tres
+res://plants/fern_2_0.res,2,고사리류,14,25,1,0.703,res://plants/blade.tres
+res://plants/fern_0_1.res,0,고사리류,128,513,1,0.63305,res://plants/blade.tres
+res://plants/fern_1_1.res,1,고사리류,24,102,1,0.63248,res://plants/blade.tres
+res://plants/fern_2_1.res,2,고사리류,14,25,1,0.62995,res://plants/blade.tres
+res://plants/fern_0_2.res,0,고사리류,128,513,1,0.77313,res://plants/blade.tres
+res://plants/fern_1_2.res,1,고사리류,24,102,1,0.77279,res://plants/blade.tres
+res://plants/fern_2_2.res,2,고사리류,14,25,1,0.77028,res://plants/blade.tres
+res://plants/grass_0_0.res,0,들풀 묶음,203,175,1,0.81856,res://plants/blade.tres
+res://plants/grass_1_0.res,1,들풀 묶음,54,54,1,0.81856,res://plants/blade.tres
+res://plants/grass_2_0.res,2,들풀 묶음,33,30,1,0.81856,res://plants/blade.tres
+res://plants/grass_0_1.res,0,들풀 묶음,203,175,1,0.59823,res://plants/blade.tres
+res://plants/grass_1_1.res,1,들풀 묶음,54,54,1,0.57819,res://plants/blade.tres
+res://plants/grass_2_1.res,2,들풀 묶음,33,30,1,0.57819,res://plants/blade.tres
+res://plants/grass_0_2.res,0,들풀 묶음,203,175,1,0.6733,res://plants/blade.tres
+res://plants/grass_1_2.res,1,들풀 묶음,54,54,1,0.6733,res://plants/blade.tres
+res://plants/grass_2_2.res,2,들풀 묶음,33,30,1,0.6733,res://plants/blade.tres
+res://plants/silver_0_0.res,0,억새,1064,1050,1,1.68914,res://plants/blade.tres
+res://plants/silver_1_0.res,1,억새,383,348,1,1.63709,res://plants/blade.tres
+res://plants/silver_2_0.res,2,억새,110,122,1,1.61749,res://plants/blade.tres
+res://plants/silver_0_1.res,0,억새,1064,933,1,1.54535,res://plants/blade.tres
+res://plants/silver_1_1.res,1,억새,383,309,1,1.50699,res://plants/blade.tres
+res://plants/silver_2_1.res,2,억새,110,103,1,1.46363,res://plants/blade.tres
+res://plants/silver_0_2.res,0,억새,1064,1167,1,1.98595,res://plants/blade.tres
+res://plants/silver_1_2.res,1,억새,383,387,1,1.93985,res://plants/blade.tres
+res://plants/silver_2_2.res,2,억새,110,141,1,1.95189,res://plants/blade.tres
+res://plants/flower_0_0.res,0,분홍·백색 들꽃,826,651,1,0.67749,res://plants/blade.tres
+res://plants/flower_1_0.res,1,분홍·백색 들꽃,264,267,1,0.67851,res://plants/blade.tres
+res://plants/flower_2_0.res,2,분홍·백색 들꽃,113,100,1,0.68605,res://plants/blade.tres
+res://plants/flower_0_1.res,0,분홍·백색 들꽃,826,525,1,0.68512,res://plants/blade.tres
+res://plants/flower_1_1.res,1,분홍·백색 들꽃,264,213,1,0.68846,res://plants/blade.tres
+res://plants/flower_2_1.res,2,분홍·백색 들꽃,113,78,1,0.6928,res://plants/blade.tres
+res://plants/flower_0_2.res,0,분홍·백색 들꽃,826,588,1,0.7017,res://plants/blade.tres
+res://plants/flower_1_2.res,1,분홍·백색 들꽃,264,240,1,0.7078,res://plants/blade.tres
+res://plants/flower_2_2.res,2,분홍·백색 들꽃,113,89,1,0.70691,res://plants/blade.tres
+res://plants/yellow_0_0.res,0,노란 들꽃,1210,687,1,0.37754,res://plants/blade.tres
+res://plants/yellow_1_0.res,1,노란 들꽃,404,267,1,0.38572,res://plants/blade.tres
+res://plants/yellow_2_0.res,2,노란 들꽃,151,50,1,0.38507,res://plants/blade.tres
+res://plants/yellow_0_1.res,0,노란 들꽃,1210,747,1,0.4122,res://plants/blade.tres
+res://plants/yellow_1_1.res,1,노란 들꽃,404,291,1,0.42326,res://plants/blade.tres
+res://plants/yellow_2_1.res,2,노란 들꽃,151,57,1,0.43485,res://plants/blade.tres
+res://plants/yellow_0_2.res,0,노란 들꽃,1210,627,1,0.34856,res://plants/blade.tres
+res://plants/yellow_1_2.res,1,노란 들꽃,404,243,1,0.35526,res://plants/blade.tres
+res://plants/yellow_2_2.res,2,노란 들꽃,151,43,1,0.35722,res://plants/blade.tres

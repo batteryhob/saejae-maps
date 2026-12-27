@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+D ART / original traveller
+[map d] 지면 24225 ms, 전체 36456 ms, 시작 start
+[load d] 새로 셈함, ms { "구조 검사": 56, "지면": 24225, "벽 대기": 0, "조각": 3385, "배치": 58, "표현": 8787, "검사 대기": 1, "벽(스레드)": 5898, "높이 검사(스레드)": 4658 }
+MESHES { "ground": 160, "wall": 6, "cave": 1, "boulder": 4 }
+LEDGE maple (8.72, 121.9761, -151.82)
+LEDGE gold (-3.18, 121.6991, -149.9)
+LEDGE pine (-7.76, 121.9675, -151.82)
+WALL TOP 2115
+D HEADWATERS stones=30 herbs=298
+D SHELTER stone=24+15 vegetation=285
+D CASCADE 7 draw meshes, winter=false
+D STYLE light / autumn
+ECO true MUK true
+D FIELD autumn startup_ms=4794 tiles=275
+VARIANT {"cam":"(4.812293, 125.2252, -155.8286)","floor":true,"mode":"off","player":"(4.0, 121.9121, -150.7)","rot":"(-19.24816, 171.0, 0.0)","row":["crest",4.0,-150.7,171.0,-34.0,122.0],"state":"ground","tick":323}
+VARIANT {"cam":"(4.812293, 125.2252, -155.8286)","floor":true,"mode":"surface","player":"(4.0, 121.9121, -150.7)","rot":"(-19.24816, 171.0, 0.0)","row":["crest",4.0,-150.7,171.0,-34.0,122.0],"state":"ground","tick":323}
+VARIANT {"cam":"(4.812293, 125.2252, -155.8286)","floor":true,"mode":"palette","player":"(4.0, 121.9121, -150.7)","rot":"(-19.24816, 171.0, 0.0)","row":["crest",4.0,-150.7,171.0,-34.0,122.0],"state":"ground","tick":323}
+VARIANT {"cam":"(4.812293, 125.2252, -155.8286)","floor":true,"mode":"all","player":"(4.0, 121.9121, -150.7)","rot":"(-19.24816, 171.0, 0.0)","row":["crest",4.0,-150.7,171.0,-34.0,122.0],"state":"ground","tick":323}
+VARIANT {"cam":"(3.64464, 41.44866, -65.96721)","floor":true,"mode":"off","player":"(3.0, 40.88542, -69.0)","rot":"(17.93893, 12.0, 0.0)","row":["falls",3.0,-69.0,12.0,76.0],"state":"ground","tick":406}
+VARIANT {"cam":"(3.64464, 41.44866, -65.96721)","floor":true,"mode":"surface","player":"(3.0, 40.88542, -69.0)","rot":"(17.93893, 12.0, 0.0)","row":["falls",3.0,-69.0,12.0,76.0],"state":"ground","tick":406}
+VARIANT {"cam":"(3.64464, 41.44866, -65.96721)","floor":true,"mode":"palette","player":"(3.0, 40.88542, -69.0)","rot":"(17.93893, 12.0, 0.0)","row":["falls",3.0,-69.0,12.0,76.0],"state":"ground","tick":406}
+VARIANT {"cam":"(3.64464, 41.44866, -65.96721)","floor":true,"mode":"all","player":"(3.0, 40.88542, -69.0)","rot":"(17.93893, 12.0, 0.0)","row":["falls",3.0,-69.0,12.0,76.0],"state":"ground","tick":406}
+VARIANT {"cam":"(23.6, 35.457, -14.15504)","floor":true,"mode":"off","player":"(23.6, 32.6603, -19.5)","rot":"(-13.63664, 0.0, 0.0)","row":["creek",23.6,-19.5,0.0,-18.0],"state":"ground","tick":489}
+VARIANT {"cam":"(23.6, 35.457, -14.15504)","floor":true,"mode":"surface","player":"(23.6, 32.6603, -19.5)","rot":"(-13.63664, 0.0, 0.0)","row":["creek",23.6,-19.5,0.0,-18.0],"state":"ground","tick":489}
+VARIANT {"cam":"(23.6, 35.457, -14.15504)","floor":true,"mode":"palette","player":"(23.6, 32.6603, -19.5)","rot":"(-13.63664, 0.0, 0.0)","row":["creek",23.6,-19.5,0.0,-18.0],"state":"ground","tick":489}
+VARIANT {"cam":"(23.6, 35.457, -14.15504)","floor":true,"mode":"all","player":"(23.6, 32.6603, -19.5)","rot":"(-13.63664, 0.0, 0.0)","row":["creek",23.6,-19.5,0.0,-18.0],"state":"ground","tick":489}
+VARIANT {"cam":"(107.8433, 89.84908, 10.63775)","floor":true,"mode":"off","player":"(103.0, 87.24815, 13.0)","rot":"(-11.54674, 116.0, 0.0)","row":["shelf",103.0,13.0,116.0,-12.0],"state":"ground","tick":572}
+VARIANT {"cam":"(107.8433, 89.84908, 10.63775)","floor":true,"mode":"surface","player":"(103.0, 87.24815, 13.0)","rot":"(-11.54674, 116.0, 0.0)","row":["shelf",103.0,13.0,116.0,-12.0],"state":"ground","tick":572}
+VARIANT {"cam":"(107.8433, 89.84908, 10.63775)","floor":true,"mode":"palette","player":"(103.0, 87.24815, 13.0)","rot":"(-11.54674, 116.0, 0.0)","row":["shelf",103.0,13.0,116.0,-12.0],"state":"ground","tick":572}
+VARIANT {"cam":"(107.8433, 89.84908, 10.63775)","floor":true,"mode":"all","player":"(103.0, 87.24815, 13.0)","rot":"(-11.54674, 116.0, 0.0)","row":["shelf",103.0,13.0,116.0,-12.0],"state":"ground","tick":572}
+VARIANT {"cam":"(-88.15668, 132.8206, -199.6378)","floor":true,"mode":"off","player":"(-93.0, 130.2197, -202.0)","rot":"(-11.54674, 64.0, 0.0)","row":["pass",-93.0,-202.0,64.0,-12.0],"state":"ground","tick":655}
+VARIANT {"cam":"(-88.15668, 132.8206, -199.6378)","floor":true,"mode":"surface","player":"(-93.0, 130.2197, -202.0)","rot":"(-11.54674, 64.0, 0.0)","row":["pass",-93.0,-202.0,64.0,-12.0],"state":"ground","tick":655}
+VARIANT {"cam":"(-88.15668, 132.8206, -199.6378)","floor":true,"mode":"palette","player":"(-93.0, 130.2197, -202.0)","rot":"(-11.54674, 64.0, 0.0)","row":["pass",-93.0,-202.0,64.0,-12.0],"state":"ground","tick":655}
+VARIANT {"cam":"(-88.15668, 132.8206, -199.6378)","floor":true,"mode":"all","player":"(-93.0, 130.2197, -202.0)","rot":"(-11.54674, 64.0, 0.0)","row":["pass",-93.0,-202.0,64.0,-12.0],"state":"ground","tick":655}
+VARIANT {"cam":"(65.93796, 12.13845, 201.3194)","floor":true,"mode":"off","player":"(65.0, 9.602169, 196.0)","rot":"(-10.86026, 10.0, 0.0)","row":["bend",65.0,196.0,10.0,-10.0],"state":"ground","tick":738}
+VARIANT {"cam":"(65.93796, 12.13845, 201.3194)","floor":true,"mode":"surface","player":"(65.0, 9.602169, 196.0)","rot":"(-10.86026, 10.0, 0.0)","row":["bend",65.0,196.0,10.0,-10.0],"state":"ground","tick":738}
+VARIANT {"cam":"(65.93796, 12.13845, 201.3194)","floor":true,"mode":"palette","player":"(65.0, 9.602169, 196.0)","rot":"(-10.86026, 10.0, 0.0)","row":["bend",65.0,196.0,10.0,-10.0],"state":"ground","tick":738}
+VARIANT {"cam":"(65.93796, 12.13845, 201.3194)","floor":true,"mode":"all","player":"(65.0, 9.602169, 196.0)","rot":"(-10.86026, 10.0, 0.0)","row":["bend",65.0,196.0,10.0,-10.0],"state":"ground","tick":738}
+VARIANT {"cam":"(28.20451, 33.91293, -11.0098)","floor":true,"mode":"off","player":"(23.6, 32.08564, -14.0)","rot":"(-3.411597, 57.0, 0.0)","row":["streamside",23.6,-14.0,57.0,15.0],"state":"ground","tick":821}
+VARIANT {"cam":"(28.20451, 33.91293, -11.0098)","floor":true,"mode":"surface","player":"(23.6, 32.08564, -14.0)","rot":"(-3.411597, 57.0, 0.0)","row":["streamside",23.6,-14.0,57.0,15.0],"state":"ground","tick":821}
+VARIANT {"cam":"(28.20451, 33.91293, -11.0098)","floor":true,"mode":"palette","player":"(23.6, 32.08564, -14.0)","rot":"(-3.411597, 57.0, 0.0)","row":["streamside",23.6,-14.0,57.0,15.0],"state":"ground","tick":821}
+VARIANT {"cam":"(28.20451, 33.91293, -11.0098)","floor":true,"mode":"all","player":"(23.6, 32.08564, -14.0)","rot":"(-3.411597, 57.0, 0.0)","row":["streamside",23.6,-14.0,57.0,15.0],"state":"ground","tick":821}

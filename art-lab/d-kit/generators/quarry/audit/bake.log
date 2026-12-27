@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+slab_0 OK 30 vertices / 56 triangles
+slab_1 OK 30 vertices / 56 triangles
+slab_2 OK 29 vertices / 54 triangles
+stream_0 OK 62 vertices / 120 triangles
+stream_1 OK 61 vertices / 118 triangles
+stream_2 OK 62 vertices / 120 triangles
+shard_0 OK 32 vertices / 60 triangles
+shard_1 OK 30 vertices / 56 triangles
+shard_2 OK 32 vertices / 60 triangles
+TOTAL models 9 vertices 368 triangles 700 errors 0

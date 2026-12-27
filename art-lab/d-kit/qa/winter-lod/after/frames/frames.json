@@ -1,0 +1,259 @@
+{
+  "center_distance_m": 31.0,
+  "godot": "4.7.2-stable (official)",
+  "inventory": {
+    "res://art/d/birch/birch_0_0.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "path": "res://art/d/birch/birch_0_0.res",
+      "source_sha256": "f50241cf80b07172d673b4363617b2c0039139bf2d60c7fbb22f22f20117efcd",
+      "surfaces": 1,
+      "triangles": 9798,
+      "triangles0": 9798,
+      "vertices": 9616
+    },
+    "res://art/d/birch/birch_0_1.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "path": "res://art/d/birch/birch_0_1.res",
+      "source_sha256": "469253923c0e5585e55754d7526b9e11c53b6987e1fa5ebe19c162798187339a",
+      "surfaces": 1,
+      "triangles": 9798,
+      "triangles0": 9798,
+      "vertices": 9616
+    },
+    "res://art/d/birch/birch_0_2.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "path": "res://art/d/birch/birch_0_2.res",
+      "source_sha256": "e95e73d1e7b637fb4e72e9d625178ebbef7276f7c5ef1f8d809a66907a27fac4",
+      "surfaces": 1,
+      "triangles": 14328,
+      "triangles0": 14328,
+      "vertices": 14184
+    },
+    "res://art/d/birch/birch_1_0.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "path": "res://art/d/birch/birch_1_0.res",
+      "source_sha256": "a6e6d39618fda03184d4af19ac45820eb592c0d1735cd5f11451275cae28ffe2",
+      "surfaces": 1,
+      "triangles": 714,
+      "triangles0": 714,
+      "vertices": 600
+    },
+    "res://art/d/birch/birch_1_1.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "path": "res://art/d/birch/birch_1_1.res",
+      "source_sha256": "a7bab6db6432854176f68d6ac64af2555cc0ade0329515d9106f86dfddcb3473",
+      "surfaces": 1,
+      "triangles": 714,
+      "triangles0": 714,
+      "vertices": 600
+    },
+    "res://art/d/birch/birch_1_2.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "path": "res://art/d/birch/birch_1_2.res",
+      "source_sha256": "463d9271b51096aa434aeef6cb467c0f1bb6c43c9f910bfe6222bf4225339e1f",
+      "surfaces": 1,
+      "triangles": 978,
+      "triangles0": 978,
+      "vertices": 824
+    },
+    "res://art/d/birch/birch_2_0.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "path": "res://art/d/birch/birch_2_0.res",
+      "source_sha256": "8b096dee061ed67fe434cdc75bd0799177fb1e569f474df18c303d56685bfd8e",
+      "surfaces": 1,
+      "triangles": 142,
+      "triangles0": 142,
+      "vertices": 138
+    },
+    "res://art/d/birch/birch_2_1.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "path": "res://art/d/birch/birch_2_1.res",
+      "source_sha256": "9ada1c9b3dbbcf622b621fb9229fef164977036cdb667196778f0a84601fbb1e",
+      "surfaces": 1,
+      "triangles": 142,
+      "triangles0": 142,
+      "vertices": 138
+    },
+    "res://art/d/birch/birch_2_2.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "path": "res://art/d/birch/birch_2_2.res",
+      "source_sha256": "884dc9103c3c16c06ce7f04fc4e5e884ee6ef2bb1b5f8ed079ba123024c3d154",
+      "surfaces": 1,
+      "triangles": 198,
+      "triangles0": 198,
+      "vertices": 195
+    },
+    "res://plants/pine_0_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_0_0.res",
+      "source_sha256": "8bdffdb35c19ebf12e8e1b9852eca96bf6893d6ee92448b87b5338fc4a7cdff5",
+      "surfaces": 2,
+      "triangles": 13839,
+      "triangles0": 7239,
+      "triangles1": 6600,
+      "vertices": 14271
+    },
+    "res://plants/pine_0_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_0_1.res",
+      "source_sha256": "80b9279d46380daa223c08c876eebc48e56cfefd7770bcaf99a8efb1acd20414",
+      "surfaces": 2,
+      "triangles": 14587,
+      "triangles0": 7657,
+      "triangles1": 6930,
+      "vertices": 15022
+    },
+    "res://plants/pine_0_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_0_2.res",
+      "source_sha256": "5268aa7a12f9ce3ff63e3cd35ee451d31039fb98e985277d74484c62651a269f",
+      "surfaces": 2,
+      "triangles": 14563,
+      "triangles0": 7633,
+      "triangles1": 6930,
+      "vertices": 15001
+    },
+    "res://plants/pine_1_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_1_0.res",
+      "source_sha256": "92eac6b01c396b3a0871770164e3e22c427066069a8f93cd482c758292fc39db",
+      "surfaces": 2,
+      "triangles": 1946,
+      "triangles0": 1346,
+      "triangles1": 600,
+      "vertices": 2458
+    },
+    "res://plants/pine_1_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_1_1.res",
+      "source_sha256": "974bc6d3f6c406abfe9fb4e1bacf971070f4c8c03126952c03c9f3860b66ba96",
+      "surfaces": 2,
+      "triangles": 2036,
+      "triangles0": 1406,
+      "triangles1": 630,
+      "vertices": 2562
+    },
+    "res://plants/pine_1_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_1_2.res",
+      "source_sha256": "bc67701a33eedd10433b5a8f36221be94d20b38b4a60926f03f5f0ecc28e68b4",
+      "surfaces": 2,
+      "triangles": 2004,
+      "triangles0": 1374,
+      "triangles1": 630,
+      "vertices": 2545
+    },
+    "res://plants/pine_2_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_2_0.res",
+      "source_sha256": "22ded801249a7be82bb542cb1c3c88f9b0ccf8c2395bc9f66ae8bead1174e634",
+      "surfaces": 2,
+      "triangles": 498,
+      "triangles0": 378,
+      "triangles1": 120,
+      "vertices": 559
+    },
+    "res://plants/pine_2_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_2_1.res",
+      "source_sha256": "5f480b5a8a7ddeafac7ddc23336cefd02d701db1a33f10107f06ef17a14aa7ec",
+      "surfaces": 2,
+      "triangles": 488,
+      "triangles0": 362,
+      "triangles1": 126,
+      "vertices": 561
+    },
+    "res://plants/pine_2_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_2_2.res",
+      "source_sha256": "3b42a0dd1d68c4cc6ccfeb8ae54985daf4cedebdeccbbe3379fb259ff37c2531",
+      "surfaces": 2,
+      "triangles": 546,
+      "triangles0": 420,
+      "triangles1": 126,
+      "vertices": 594
+    }
+  },
+  "pitch": -8.0,
+  "shots": [
+    {
+      "angle": 17.0,
+      "family": "pine",
+      "image": "pine-winter-17.png",
+      "paths": [
+        "res://plants/pine_0_0.res",
+        "res://plants/pine_1_0.res",
+        "res://plants/pine_2_0.res",
+        "res://plants/pine_0_1.res",
+        "res://plants/pine_1_1.res",
+        "res://plants/pine_2_1.res",
+        "res://plants/pine_0_2.res",
+        "res://plants/pine_1_2.res",
+        "res://plants/pine_2_2.res"
+      ],
+      "season": "winter"
+    },
+    {
+      "angle": 112.0,
+      "family": "pine",
+      "image": "pine-winter-112.png",
+      "paths": [
+        "res://plants/pine_0_0.res",
+        "res://plants/pine_1_0.res",
+        "res://plants/pine_2_0.res",
+        "res://plants/pine_0_1.res",
+        "res://plants/pine_1_1.res",
+        "res://plants/pine_2_1.res",
+        "res://plants/pine_0_2.res",
+        "res://plants/pine_1_2.res",
+        "res://plants/pine_2_2.res"
+      ],
+      "season": "winter"
+    },
+    {
+      "angle": 17.0,
+      "family": "birch",
+      "image": "birch-winter-17.png",
+      "paths": [
+        "res://art/d/birch/birch_0_0.res",
+        "res://art/d/birch/birch_1_0.res",
+        "res://art/d/birch/birch_2_0.res",
+        "res://art/d/birch/birch_0_1.res",
+        "res://art/d/birch/birch_1_1.res",
+        "res://art/d/birch/birch_2_1.res",
+        "res://art/d/birch/birch_0_2.res",
+        "res://art/d/birch/birch_1_2.res",
+        "res://art/d/birch/birch_2_2.res"
+      ],
+      "season": "winter"
+    },
+    {
+      "angle": 112.0,
+      "family": "birch",
+      "image": "birch-winter-112.png",
+      "paths": [
+        "res://art/d/birch/birch_0_0.res",
+        "res://art/d/birch/birch_1_0.res",
+        "res://art/d/birch/birch_2_0.res",
+        "res://art/d/birch/birch_0_1.res",
+        "res://art/d/birch/birch_1_1.res",
+        "res://art/d/birch/birch_2_1.res",
+        "res://art/d/birch/birch_0_2.res",
+        "res://art/d/birch/birch_1_2.res",
+        "res://art/d/birch/birch_2_2.res"
+      ],
+      "season": "winter"
+    }
+  ],
+  "slot_px": 224,
+  "span_m": 13.0
+}

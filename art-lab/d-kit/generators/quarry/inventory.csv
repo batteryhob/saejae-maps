@@ -1,0 +1,10 @@
+id,width_m,depth_m,buried_m,top_m,vertices,triangles,surfaces,material
+slab_0,1.000,0.748,0.100,0.268,30,56,1,stone.tres
+slab_1,1.000,0.836,0.100,0.352,30,56,1,stone.tres
+slab_2,1.000,0.552,0.100,0.208,29,54,1,stone.tres
+stream_0,1.000,0.829,0.100,0.430,62,120,1,stone.tres
+stream_1,1.000,0.655,0.100,0.390,61,118,1,stone.tres
+stream_2,1.000,0.944,0.100,0.568,62,120,1,stone.tres
+shard_0,1.000,0.473,0.100,0.899,32,60,1,stone.tres
+shard_1,1.000,0.629,0.100,0.622,30,56,1,stone.tres
+shard_2,1.000,0.777,0.100,0.760,32,60,1,stone.tres

@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+D ART / original traveller
+[map d] 지면 20242 ms, 전체 30299 ms, 시작 start
+[load d] 새로 셈함, ms { "구조 검사": 139, "지면": 20242, "벽 대기": 0, "조각": 1353, "배치": 22, "표현": 8682, "검사 대기": 0, "벽(스레드)": 4117, "높이 검사(스레드)": 6505 }
+MESHES { "ground": 160, "wall": 6, "cave": 1, "boulder": 4 }
+LEDGE bamboo (7.65, 121.9771, -151.82)
+LEDGE bamboo (10.23, 121.822, -149.9)
+LEDGE bamboo (8.91, 121.9589, -151.14)
+LEDGE bamboo (-4.34, 121.9789, -151.9)
+LEDGE oak (-3.18, 121.6991, -149.9)
+LEDGE pine (-7.76, 121.9675, -151.82)
+WALL TOP 2115
+D HEADWATERS stones=30 herbs=298
+D SHELTER stone=24+15 vegetation=285
+D CASCADE 7 draw meshes, winter=false
+D STYLE light / summer
+ECO true MUK true
+D FIELD summer startup_ms=3653 tiles=275
+READY (1280, 720) streamside 400 cam (2.0, 77.0, 0.0) HUD true
+PAN {"actor":"(23.6, 32.08564, -14.0)","dt":[9673,0,2107,15663],"eye":"(-21.0, -14.0, 0.0)","floor":true,"i":200,"id":"streamside","pitch":-21.0,"t":603,"xyz":"(22.35781, 35.55666, -9.01783)","yaw":-14.0}
+PAN {"actor":"(23.6, 32.08564, -14.0)","dt":[10678,0,2400,40736],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":399,"id":"streamside","pitch":13.0,"t":1200,"xyz":"(27.80733, 32.53064, -12.03809)","yaw":65.0}
+DONE streamside 400

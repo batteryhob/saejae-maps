@@ -1,0 +1,6512 @@
+{
+  "map": {
+    "carried_stone": [
+      {
+        "id": "d_stone1",
+        "position_m": [
+          94.5,
+          87.8,
+          59.0
+        ]
+      }
+    ],
+    "kickrock": [
+      {
+        "id": "d_kick1",
+        "position_m": [
+          -10.0,
+          28.7,
+          42.0
+        ]
+      },
+      {
+        "id": "d_kick2",
+        "position_m": [
+          -151.0,
+          83.6,
+          -38.0
+        ]
+      },
+      {
+        "id": "d_kick3",
+        "position_m": [
+          5.7,
+          130.75,
+          -263.10001
+        ]
+      }
+    ],
+    "map": "d",
+    "solids": [
+      {
+        "count": 1,
+        "id": "d_cave",
+        "kind": "cave",
+        "size_m": [
+          5.0,
+          4.0,
+          5.0
+        ],
+        "xyz_yaw": [
+          [
+            38,
+            139.6,
+            -361.5,
+            180
+          ]
+        ]
+      },
+      {
+        "collision_triangles": 132,
+        "count": 2,
+        "id": "d_boulder1",
+        "kind": "boulder",
+        "size_m": [
+          4.0,
+          3.0,
+          3.5
+        ],
+        "xyz_yaw": [
+          [
+            -25.5,
+            28.8,
+            37,
+            15
+          ],
+          [
+            2,
+            28.2,
+            56.5,
+            -20
+          ]
+        ]
+      },
+      {
+        "collision_triangles": 132,
+        "count": 2,
+        "id": "d_boulder2",
+        "kind": "boulder",
+        "size_m": [
+          3.5,
+          2.6,
+          3.0
+        ],
+        "xyz_yaw": [
+          [
+            -23,
+            48.8,
+            -119,
+            10
+          ],
+          [
+            22,
+            48.8,
+            -118,
+            35
+          ]
+        ]
+      },
+      {
+        "collision_triangles": 66,
+        "count": 1,
+        "id": "d_boulder3",
+        "kind": "boulder",
+        "size_m": [
+          4.0,
+          3.0,
+          3.0
+        ],
+        "xyz_yaw": [
+          [
+            -17,
+            131.1,
+            -271,
+            0
+          ]
+        ]
+      },
+      {
+        "collision_triangles": 66,
+        "count": 1,
+        "id": "d_boulder4",
+        "kind": "boulder",
+        "size_m": [
+          4.0,
+          2.8,
+          3.0
+        ],
+        "xyz_yaw": [
+          [
+            -133.5,
+            84.4,
+            -51,
+            20
+          ]
+        ]
+      },
+      {
+        "count": 3,
+        "id": "d_pine1",
+        "kind": "pine",
+        "size_m": [
+          5.0,
+          8.0,
+          5.0
+        ],
+        "xyz_yaw": [
+          [
+            19.5,
+            29.7,
+            26,
+            0
+          ],
+          [
+            20.5,
+            131.2,
+            -273,
+            30
+          ],
+          [
+            49,
+            140.0,
+            -343.5,
+            0
+          ]
+        ]
+      }
+    ],
+    "walls": [
+      {
+        "collision_triangles": {
+          "grip": 4999,
+          "slick": 1466
+        },
+        "id": "d_w1",
+        "relief": {
+          "cone": 9,
+          "fan": 2,
+          "groove": 1,
+          "rib": 2
+        },
+        "slick_count": 4
+      },
+      {
+        "collision_triangles": {
+          "grip": 2883,
+          "slick": 961
+        },
+        "id": "d_w2",
+        "relief": {
+          "cone": 5,
+          "fan": 1,
+          "rib": 1
+        },
+        "slick_count": 4
+      },
+      {
+        "collision_triangles": {
+          "grip": 1681,
+          "slick": 233
+        },
+        "id": "d_w3",
+        "relief": {
+          "cone": 2
+        },
+        "slick_count": 1
+      }
+    ]
+  },
+  "version": "4.7.2-stable (official)",
+  "version_sources": {
+    "maps/d_data.gd": "143438fde791a64b023d10dff305f31708964ad4bd94f4d44abbbdd056c0387c",
+    "src/geo/solids.gd": "adba8eedfaafe847c456adde94a8cb50d0e5a818c680cc7dd4996bb8449b8b77",
+    "src/geo/wall.gd": "af1f1ca161662cdcaa7bcf22fdef7ac7ac88270d8a81dc495605b47427cdfb79",
+    "art/d/field.gd": "5bb0198fb56d8b20c59603bd7e080227edec502987c8a1d1ca3c22e3ba69d4db"
+  },
+  "by_class": {
+    "zelkova": {
+      "name": "느티나무",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 28094,
+        "1": 5280,
+        "2": 2472,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "hornbeam": {
+      "name": "서어나무",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 19599,
+        "1": 4634,
+        "2": 2086,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "willow": {
+      "name": "버드나무형",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 22013,
+        "1": 5730,
+        "2": 2178,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "pine": {
+      "name": "소나무",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 42989,
+        "1": 5986,
+        "2": 1532,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "oak": {
+      "name": "참나무 계열",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 37215,
+        "1": 7026,
+        "2": 1816,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "cherry": {
+      "name": "산벚나무 계열",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 44249,
+        "1": 6860,
+        "2": 1618,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "maple": {
+      "name": "붉은 단풍",
+      "classes": 1,
+      "models": 4,
+      "files": 10,
+      "triangles_by_lod": {
+        "0": 44191,
+        "1": 6628,
+        "2": 1618,
+        "single": 19037
+      },
+      "unique_mesh_buffers": 10
+    },
+    "gold": {
+      "name": "황엽수",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 34881,
+        "1": 6812,
+        "2": 1618,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "rockfern": {
+      "name": "바위손·부처손형",
+      "classes": 1,
+      "models": 3,
+      "files": 6,
+      "triangles_by_lod": {
+        "0": 1368,
+        "1": 447,
+        "2": 0,
+        "single": 0
+      },
+      "unique_mesh_buffers": 6
+    },
+    "clubmat": {
+      "name": "구실사리형",
+      "classes": 1,
+      "models": 3,
+      "files": 6,
+      "triangles_by_lod": {
+        "0": 1229,
+        "1": 449,
+        "2": 0,
+        "single": 0
+      },
+      "unique_mesh_buffers": 6
+    },
+    "hosta": {
+      "name": "비비추형",
+      "classes": 1,
+      "models": 3,
+      "files": 6,
+      "triangles_by_lod": {
+        "0": 2440,
+        "1": 556,
+        "2": 0,
+        "single": 0
+      },
+      "unique_mesh_buffers": 6
+    },
+    "rhodo": {
+      "name": "꼬리진달래형",
+      "classes": 1,
+      "models": 3,
+      "files": 6,
+      "triangles_by_lod": {
+        "0": 5489,
+        "1": 2058,
+        "2": 0,
+        "single": 0
+      },
+      "unique_mesh_buffers": 6
+    },
+    "daylily": {
+      "name": "원추리형",
+      "classes": 1,
+      "models": 3,
+      "files": 6,
+      "triangles_by_lod": {
+        "0": 1441,
+        "1": 566,
+        "2": 0,
+        "single": 0
+      },
+      "unique_mesh_buffers": 6
+    },
+    "azalea": {
+      "name": "봄꽃 관목",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 5424,
+        "1": 1296,
+        "2": 450,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "fern": {
+      "name": "고사리류",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 1539,
+        "1": 306,
+        "2": 75,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "grass": {
+      "name": "들풀 묶음",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 525,
+        "1": 162,
+        "2": 90,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "silver": {
+      "name": "억새",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 3150,
+        "1": 1044,
+        "2": 366,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "flower": {
+      "name": "분홍·백색 들꽃",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 1764,
+        "1": 720,
+        "2": 267,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "yellow": {
+      "name": "양지꽃 모티브",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 2061,
+        "1": 801,
+        "2": 150,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "bamboo": {
+      "name": "대나무 군락",
+      "classes": 1,
+      "models": 1,
+      "files": 1,
+      "triangles_by_lod": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "single": 26818
+      },
+      "unique_mesh_buffers": 1
+    },
+    "berry": {
+      "name": "붉은 열매 관목",
+      "classes": 1,
+      "models": 1,
+      "files": 1,
+      "triangles_by_lod": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "single": 5848
+      },
+      "unique_mesh_buffers": 1
+    },
+    "reed": {
+      "name": "달뿌리풀 모티브",
+      "classes": 1,
+      "models": 3,
+      "files": 6,
+      "triangles_by_lod": {
+        "0": 984,
+        "1": 365,
+        "2": 0,
+        "single": 0
+      },
+      "unique_mesh_buffers": 6
+    },
+    "birch": {
+      "name": "물박달나무 모티브",
+      "classes": 1,
+      "models": 3,
+      "files": 9,
+      "triangles_by_lod": {
+        "0": 53076,
+        "1": 3498,
+        "2": 622,
+        "single": 0
+      },
+      "unique_mesh_buffers": 9
+    },
+    "talus": {
+      "name": "너덜",
+      "classes": 1,
+      "models": 3,
+      "files": 3,
+      "triangles_by_lod": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "single": 924
+      },
+      "unique_mesh_buffers": 3
+    },
+    "gravel": {
+      "name": "자갈밭",
+      "classes": 1,
+      "models": 3,
+      "files": 3,
+      "triangles_by_lod": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "single": 1680
+      },
+      "unique_mesh_buffers": 3
+    },
+    "bedrock": {
+      "name": "물가 너럭암",
+      "classes": 1,
+      "models": 3,
+      "files": 3,
+      "triangles_by_lod": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "single": 1032
+      },
+      "unique_mesh_buffers": 3
+    },
+    "tor": {
+      "name": "풍화암 덩이",
+      "classes": 1,
+      "models": 3,
+      "files": 3,
+      "triangles_by_lod": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "single": 1210
+      },
+      "unique_mesh_buffers": 3
+    },
+    "slab": {
+      "name": "너럭바위",
+      "classes": 1,
+      "models": 3,
+      "files": 3,
+      "triangles_by_lod": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "single": 166
+      },
+      "unique_mesh_buffers": 3
+    },
+    "stream": {
+      "name": "시냇돌",
+      "classes": 1,
+      "models": 3,
+      "files": 3,
+      "triangles_by_lod": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "single": 358
+      },
+      "unique_mesh_buffers": 3
+    },
+    "shard": {
+      "name": "각진 파편석",
+      "classes": 1,
+      "models": 3,
+      "files": 3,
+      "triangles_by_lod": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "single": 176
+      },
+      "unique_mesh_buffers": 3
+    }
+  },
+  "summary": {
+    "flora": {
+      "classes": 23,
+      "models": 66,
+      "files": 174,
+      "triangles_by_lod": {
+        "0": 353721,
+        "1": 61224,
+        "2": 16958,
+        "single": 51703
+      },
+      "unique_mesh_buffers": 174
+    },
+    "stone": {
+      "classes": 7,
+      "models": 21,
+      "files": 21,
+      "triangles_by_lod": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "single": 5546
+      },
+      "unique_mesh_buffers": 21
+    },
+    "tree_model_count": 28,
+    "unique_tree_bark_buffers": 28,
+    "shared_tree_bark": [],
+    "identical_geometry": [],
+    "boulder_rows": 4,
+    "boulder_placements": 6,
+    "boulder_collision_triangles": 396,
+    "carried_stone": 1,
+    "wall_collision_triangles": 12223,
+    "walls": 3,
+    "relief": 23,
+    "slick": 9,
+    "kickrock": 3
+  },
+  "assets": [
+    {
+      "geometry_hash": "f1e9cc3fb5d3af19802559f496bbd1d9f90453c501b867d921f6e2fd78382f8f",
+      "path": "res://plants/zelkova_0_0.res",
+      "size_m": [
+        12.60471,
+        9.53029,
+        11.53618
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 6710,
+          "vertex_hash": "e226e76d68c64ab872e76422d15cce6038462e7dd6966b3213ca2cf1543c9e1f",
+          "vertices": 4934
+        },
+        {
+          "material": "res://plants/zelkova.tres",
+          "name": "zelkova",
+          "triangles": 2592,
+          "vertex_hash": "988bc188c850a79011c40dee821e93a98342eaccb6dd521cfa75e323aac4f62e",
+          "vertices": 4896
+        }
+      ],
+      "triangles": 9302,
+      "vertices": 9830,
+      "key": "zelkova",
+      "label": "느티나무",
+      "variant": 0,
+      "lod": 0,
+      "model": "zelkova_0",
+      "group": "trees",
+      "sha256": "5420c0ddc85749bbd5688219d361f271ccc805d2adbcb27af9bcb5c4159ddad6"
+    },
+    {
+      "geometry_hash": "8df0b4cec70446b5a0737186e56d76b4b34f39df77bd3bfa739f58197e093122",
+      "path": "res://plants/zelkova_1_0.res",
+      "size_m": [
+        12.60471,
+        9.5339,
+        11.53618
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 1184,
+          "vertex_hash": "a3a3daec408d645ef166d023c558f3d70d63cc5b83099ca808620a57f532f06c",
+          "vertices": 1155
+        },
+        {
+          "material": "res://plants/zelkova.tres",
+          "name": "zelkova",
+          "triangles": 576,
+          "vertex_hash": "145047b295d63a052d5c155b9c09559b9f286b0a8b43213800f25dfade7faeb4",
+          "vertices": 1152
+        }
+      ],
+      "triangles": 1760,
+      "vertices": 2307,
+      "key": "zelkova",
+      "label": "느티나무",
+      "variant": 0,
+      "lod": 1,
+      "model": "zelkova_0",
+      "group": "trees",
+      "sha256": "3408fc6d46ae5298fd262fe44c551d3c8f2a5eef9cc7e8e6d758f6e278952b30"
+    },
+    {
+      "geometry_hash": "2137e8f837a295393689c5a96b615361201f517497a46464abf85933762a9835",
+      "path": "res://plants/zelkova_2_0.res",
+      "size_m": [
+        12.60471,
+        9.52632,
+        11.53618
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 536,
+          "vertex_hash": "08ce5926294509e8d784db657653bf6bdf0311984a957365ea2d1fa8b18e9acd",
+          "vertices": 678
+        },
+        {
+          "material": "res://plants/zelkova.tres",
+          "name": "zelkova",
+          "triangles": 288,
+          "vertex_hash": "6e47b06f6cd5f65fd82a49da9becb583ad2e4b9e3a628861fa3c87c8e7b63fd9",
+          "vertices": 576
+        }
+      ],
+      "triangles": 824,
+      "vertices": 1254,
+      "key": "zelkova",
+      "label": "느티나무",
+      "variant": 0,
+      "lod": 2,
+      "model": "zelkova_0",
+      "group": "trees",
+      "sha256": "0e7ec2e933118cdc886aac53fb008b86468a9d145f3d64f83e383e8e9cbaa163"
+    },
+    {
+      "geometry_hash": "2aa5c65ab831b982aff0d2ead23fdf7980632911dd4070722ba8f92c2c3c14c9",
+      "path": "res://plants/zelkova_0_1.res",
+      "size_m": [
+        11.54535,
+        10.13254,
+        11.13875
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 6816,
+          "vertex_hash": "5a387650e3b72a80ba434b70a1a144be1c60f453bac9e8608bcb9d1a4950824b",
+          "vertices": 4990
+        },
+        {
+          "material": "res://plants/zelkova.tres",
+          "name": "zelkova",
+          "triangles": 2592,
+          "vertex_hash": "1adecb0d9f6d24bf86d03f6d5c2b6ca0d083aa8841a42350996031638456b71e",
+          "vertices": 4896
+        }
+      ],
+      "triangles": 9408,
+      "vertices": 9886,
+      "key": "zelkova",
+      "label": "느티나무",
+      "variant": 1,
+      "lod": 0,
+      "model": "zelkova_1",
+      "group": "trees",
+      "sha256": "f2bbb9de799cce8413a3c42f6fbe04ae0733ae305b16313afed133204e59c6c2"
+    },
+    {
+      "geometry_hash": "a845b04539e262c51f0a73092cef71242922198226c46532b75267deab9f5a53",
+      "path": "res://plants/zelkova_1_1.res",
+      "size_m": [
+        11.54535,
+        10.13101,
+        11.13875
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 1184,
+          "vertex_hash": "bb996cf0b7d568c262275b2c1a6b2ffa083910db37ed2ab84858cfdb40a13eb0",
+          "vertices": 1155
+        },
+        {
+          "material": "res://plants/zelkova.tres",
+          "name": "zelkova",
+          "triangles": 576,
+          "vertex_hash": "3849772ac05e5bbb82e7096190f9d523844cebef0bd1bb14db711889af1ad7ce",
+          "vertices": 1152
+        }
+      ],
+      "triangles": 1760,
+      "vertices": 2307,
+      "key": "zelkova",
+      "label": "느티나무",
+      "variant": 1,
+      "lod": 1,
+      "model": "zelkova_1",
+      "group": "trees",
+      "sha256": "65a535da0aa59ff5cdb8f97e8891037daa5b09dab6afb6adc5fa22f28f4e6ebd"
+    },
+    {
+      "geometry_hash": "d59939b9ad0120e3c967d938b09ac5209ee882857ef898d1b34b579283ea3f10",
+      "path": "res://plants/zelkova_2_1.res",
+      "size_m": [
+        11.54535,
+        10.12081,
+        11.13875
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 536,
+          "vertex_hash": "00a08818493646aa5cc0a7d6b687b037f82f4664fafd8e4cee3c7ac57aac54aa",
+          "vertices": 678
+        },
+        {
+          "material": "res://plants/zelkova.tres",
+          "name": "zelkova",
+          "triangles": 288,
+          "vertex_hash": "30901a562c145d062d26c08affd1389d5a021b45d46bfe54474aaa0c541cb781",
+          "vertices": 576
+        }
+      ],
+      "triangles": 824,
+      "vertices": 1254,
+      "key": "zelkova",
+      "label": "느티나무",
+      "variant": 1,
+      "lod": 2,
+      "model": "zelkova_1",
+      "group": "trees",
+      "sha256": "a26941509ced62e8352a8ec22c011f5c84b2b1c12f53cffc2de5fd970e595956"
+    },
+    {
+      "geometry_hash": "b17786a6eec1dc8a1e88962363b5546c39922d13727222d2ee9be219b8b22503",
+      "path": "res://plants/zelkova_0_2.res",
+      "size_m": [
+        13.48597,
+        9.45105,
+        11.17965
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 6792,
+          "vertex_hash": "7944cd65f1a07a4d65f04b831138ea64e6f4c1dc309f00d40a5f855078a38b42",
+          "vertices": 4979
+        },
+        {
+          "material": "res://plants/zelkova.tres",
+          "name": "zelkova",
+          "triangles": 2592,
+          "vertex_hash": "e42a0b8b01ab95ebcfb93b0795a71d5d5a0d427e9562831d5087767211a7f056",
+          "vertices": 4896
+        }
+      ],
+      "triangles": 9384,
+      "vertices": 9875,
+      "key": "zelkova",
+      "label": "느티나무",
+      "variant": 2,
+      "lod": 0,
+      "model": "zelkova_2",
+      "group": "trees",
+      "sha256": "203f7c1d200040180ac4973927087053274ce9261ede918831729e35579efda1"
+    },
+    {
+      "geometry_hash": "7bcd105cefcc5c076a12cd2f1903327ef4f0a2c589ae09c84c84becbbdbf81c3",
+      "path": "res://plants/zelkova_1_2.res",
+      "size_m": [
+        13.48597,
+        9.48741,
+        11.17965
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 1184,
+          "vertex_hash": "886400fd53f928b6f891ec2dd46018b6a3d4a556cb0323eeaa50e1a9c0211a38",
+          "vertices": 1157
+        },
+        {
+          "material": "res://plants/zelkova.tres",
+          "name": "zelkova",
+          "triangles": 576,
+          "vertex_hash": "4218562c4be831282022c75607781dc0d08220e6252b93e6ab63384883b92d21",
+          "vertices": 1152
+        }
+      ],
+      "triangles": 1760,
+      "vertices": 2309,
+      "key": "zelkova",
+      "label": "느티나무",
+      "variant": 2,
+      "lod": 1,
+      "model": "zelkova_2",
+      "group": "trees",
+      "sha256": "36db387cfe4d8aac085632d596cdf2d9f5082c7d37c5ceb03f6375dbd9cad0fe"
+    },
+    {
+      "geometry_hash": "ca039b05937467396060723c6a060e0bf182e40254185ed85becbf8493ece8ba",
+      "path": "res://plants/zelkova_2_2.res",
+      "size_m": [
+        13.48597,
+        9.46023,
+        11.17965
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 536,
+          "vertex_hash": "618c926ed50fecb9cc674cd5ee5cfd825f0aa2411eade0d1209005b7aaafed55",
+          "vertices": 678
+        },
+        {
+          "material": "res://plants/zelkova.tres",
+          "name": "zelkova",
+          "triangles": 288,
+          "vertex_hash": "7c9ef83c3957269cea8c628a1b3e7bc1cb2c13365adb12fda947e0a68637dd47",
+          "vertices": 576
+        }
+      ],
+      "triangles": 824,
+      "vertices": 1254,
+      "key": "zelkova",
+      "label": "느티나무",
+      "variant": 2,
+      "lod": 2,
+      "model": "zelkova_2",
+      "group": "trees",
+      "sha256": "2097a4c3e5f67a580794cbe56541b618879aed127761d761d5a1b18a5e7616df"
+    },
+    {
+      "geometry_hash": "097bf2af55cc2431a5e1e9281af551ab2178b86a387303154e9199c49d495cf2",
+      "path": "res://plants/hornbeam_0_0.res",
+      "size_m": [
+        7.81501,
+        10.40705,
+        7.42141
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 4167,
+          "vertex_hash": "80769b23cfd7a6597e5667d77d5bafed2c31b643869b642b7f77e393c808cdc9",
+          "vertices": 3333
+        },
+        {
+          "material": "res://plants/hornbeam.tres",
+          "name": "hornbeam",
+          "triangles": 2214,
+          "vertex_hash": "f11f6c732b6ba9220197e2600cae9a675486cd9b03e593f061622143e37199e5",
+          "vertices": 4182
+        }
+      ],
+      "triangles": 6381,
+      "vertices": 7515,
+      "key": "hornbeam",
+      "label": "서어나무",
+      "variant": 0,
+      "lod": 0,
+      "model": "hornbeam_0",
+      "group": "trees",
+      "sha256": "6f07d62f78fbdd70c530337d2bfa45be8a4d09b012dbb347483fab7c5b74689b"
+    },
+    {
+      "geometry_hash": "fb649fa20d69c9bd46491484828b016df2c0c9530d07cff9a231c1d8fee1e946",
+      "path": "res://plants/hornbeam_1_0.res",
+      "size_m": [
+        7.81501,
+        10.4116,
+        7.42141
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 1076,
+          "vertex_hash": "73591d25aec230ffd99f5b9264b683f09f8509cd2c41895878561c01cf935b03",
+          "vertices": 1016
+        },
+        {
+          "material": "res://plants/hornbeam.tres",
+          "name": "hornbeam",
+          "triangles": 492,
+          "vertex_hash": "f08a99887eff324ad16f7d1ead4a62b5600abadc35506550d806aaa238ba3aaa",
+          "vertices": 984
+        }
+      ],
+      "triangles": 1568,
+      "vertices": 2000,
+      "key": "hornbeam",
+      "label": "서어나무",
+      "variant": 0,
+      "lod": 1,
+      "model": "hornbeam_0",
+      "group": "trees",
+      "sha256": "2539a04226a71ddc52fe3befb216848b4ad214c3d0db0f96d08a3f77ae691cf6"
+    },
+    {
+      "geometry_hash": "bfdc5dca9b9722d725a39b752b9d84a9c1725b35b8e9ebf9eab591fdb0daf46e",
+      "path": "res://plants/hornbeam_2_0.res",
+      "size_m": [
+        7.81501,
+        10.40369,
+        7.42141
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 434,
+          "vertex_hash": "da441a9728eee17a49e76958115672db154abf094572c629bfe4bd774ead0fd5",
+          "vertices": 664
+        },
+        {
+          "material": "res://plants/hornbeam.tres",
+          "name": "hornbeam",
+          "triangles": 246,
+          "vertex_hash": "8c45d93a8e0d6c6cf014e666e74bf2a3f6b432a6d1b849cb822243c0ae2e32d5",
+          "vertices": 492
+        }
+      ],
+      "triangles": 680,
+      "vertices": 1156,
+      "key": "hornbeam",
+      "label": "서어나무",
+      "variant": 0,
+      "lod": 2,
+      "model": "hornbeam_0",
+      "group": "trees",
+      "sha256": "bd9f87c75d4fa0b18474429ab0c2447f217336eeb59afa3e2d337e62b55dac95"
+    },
+    {
+      "geometry_hash": "d46a77777275fe96e3d9e58da7c9e94f42c411ed6fa75cc8c662e2a9959620c0",
+      "path": "res://plants/hornbeam_0_1.res",
+      "size_m": [
+        7.48126,
+        9.58976,
+        7.73264
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 3983,
+          "vertex_hash": "289495ecf7fe6f19e89ec49510b73c6551054238d61927f04034df52ab4a0260",
+          "vertices": 3238
+        },
+        {
+          "material": "res://plants/hornbeam.tres",
+          "name": "hornbeam",
+          "triangles": 2214,
+          "vertex_hash": "02db1d5145284241097fe4c2d30c19541e772af4f2ad95642693e8ab513f2027",
+          "vertices": 4182
+        }
+      ],
+      "triangles": 6197,
+      "vertices": 7420,
+      "key": "hornbeam",
+      "label": "서어나무",
+      "variant": 1,
+      "lod": 0,
+      "model": "hornbeam_1",
+      "group": "trees",
+      "sha256": "4880ffb0ec01576e624c5e4db0293053cb55a1e44c756b52fea9c917b83597ed"
+    },
+    {
+      "geometry_hash": "981cef6d56a2621e8fd38dc7edb1d36d7cc971e1a90826f8d12a24225c61ac42",
+      "path": "res://plants/hornbeam_1_1.res",
+      "size_m": [
+        7.48126,
+        9.56638,
+        7.71736
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 914,
+          "vertex_hash": "0ede0b5e9c7c7add730b500682e57b0185006daeaf097702520ab257045ec150",
+          "vertices": 926
+        },
+        {
+          "material": "res://plants/hornbeam.tres",
+          "name": "hornbeam",
+          "triangles": 492,
+          "vertex_hash": "f433a4b8bc84fb796b04387bb80cec541cf83f59d29a1927bfb459cbf758be7d",
+          "vertices": 984
+        }
+      ],
+      "triangles": 1406,
+      "vertices": 1910,
+      "key": "hornbeam",
+      "label": "서어나무",
+      "variant": 1,
+      "lod": 1,
+      "model": "hornbeam_1",
+      "group": "trees",
+      "sha256": "8f3228982fd78b2d3cccdb7cbde380b088c03612bd84660acfb92c6fd48abdf1"
+    },
+    {
+      "geometry_hash": "b17636033e8f1ce968cdcc6899c715516739ae3bc7fff5e007c9c9b07b560479",
+      "path": "res://plants/hornbeam_2_1.res",
+      "size_m": [
+        7.48126,
+        9.56195,
+        7.71736
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 434,
+          "vertex_hash": "4faadb30b3ceaca318a36721410345c274270c2c45f2fe67d54d3d022a68d133",
+          "vertices": 664
+        },
+        {
+          "material": "res://plants/hornbeam.tres",
+          "name": "hornbeam",
+          "triangles": 246,
+          "vertex_hash": "bf751520b7c1d8ae3dc09e6d456b646a22645e69eaf45e4934c2e1e42ad98536",
+          "vertices": 492
+        }
+      ],
+      "triangles": 680,
+      "vertices": 1156,
+      "key": "hornbeam",
+      "label": "서어나무",
+      "variant": 1,
+      "lod": 2,
+      "model": "hornbeam_1",
+      "group": "trees",
+      "sha256": "51b7041c670892a482c1e000ef80e6b2bd4a615d2a61e39fefdd0d6f4e5021dd"
+    },
+    {
+      "geometry_hash": "9db66cb4ea2541b7ae2d5520132a1523c25eb9ebea5332ecb225e44e37180c59",
+      "path": "res://plants/hornbeam_0_2.res",
+      "size_m": [
+        8.53755,
+        10.7308,
+        7.3259
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 4753,
+          "vertex_hash": "f0d1641a74752555b2221b74aa73c5bf8591fd1874cd9885dd4d24e01501095e",
+          "vertices": 3693
+        },
+        {
+          "material": "res://plants/hornbeam.tres",
+          "name": "hornbeam",
+          "triangles": 2268,
+          "vertex_hash": "ad47b0d5aa4562b92993dbce58bb79d3288e145fe2a2087d85c6cfb5f7f7aa31",
+          "vertices": 4284
+        }
+      ],
+      "triangles": 7021,
+      "vertices": 7977,
+      "key": "hornbeam",
+      "label": "서어나무",
+      "variant": 2,
+      "lod": 0,
+      "model": "hornbeam_2",
+      "group": "trees",
+      "sha256": "c9c6a30ac60b490eb597e5196b078c9d2e5335d7776c3e618254e31381c658ea"
+    },
+    {
+      "geometry_hash": "1274cf58afc4dc2a3d88fa5a7d889c632af787c297021eae6cb882f7adc7d64d",
+      "path": "res://plants/hornbeam_1_2.res",
+      "size_m": [
+        8.53755,
+        10.72022,
+        7.3259
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 1156,
+          "vertex_hash": "9f92130f1adecae04c31865984f9c7be409bf0c37f908a9b30275f626c7a3ef4",
+          "vertices": 1081
+        },
+        {
+          "material": "res://plants/hornbeam.tres",
+          "name": "hornbeam",
+          "triangles": 504,
+          "vertex_hash": "412041d3633d25cb49363e3165d17642e187ba20b31b0d6d343619bb6e078965",
+          "vertices": 1008
+        }
+      ],
+      "triangles": 1660,
+      "vertices": 2089,
+      "key": "hornbeam",
+      "label": "서어나무",
+      "variant": 2,
+      "lod": 1,
+      "model": "hornbeam_2",
+      "group": "trees",
+      "sha256": "23b4fe8e76df42640d87255d834b643a23c1babe395246cec797e8d5d6526988"
+    },
+    {
+      "geometry_hash": "04b6db5c8921f842033bf267b0e742f0a9b88b6bfa726713ac2f54bf57a4db42",
+      "path": "res://plants/hornbeam_2_2.res",
+      "size_m": [
+        8.53755,
+        10.72024,
+        7.3259
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 474,
+          "vertex_hash": "37825a64cf3c54d56e20070e76de5558e5390c35fa9a489cb2a646c8bb18bf3c",
+          "vertices": 744
+        },
+        {
+          "material": "res://plants/hornbeam.tres",
+          "name": "hornbeam",
+          "triangles": 252,
+          "vertex_hash": "acc134992aa0d5e40aa7706f1bd23e9e2a3ad698b22dd59c1c7b26a97e2d6aed",
+          "vertices": 504
+        }
+      ],
+      "triangles": 726,
+      "vertices": 1248,
+      "key": "hornbeam",
+      "label": "서어나무",
+      "variant": 2,
+      "lod": 2,
+      "model": "hornbeam_2",
+      "group": "trees",
+      "sha256": "b0b7e0aa723cb3d53aae16dcbb64ab9bcbe466dc5713dbbe52ffdefcadad5fa1"
+    },
+    {
+      "geometry_hash": "970531ec910ce15597ddd9875c560012965d8a97c076b393d65fd1df8380d7b4",
+      "path": "res://plants/willow_0_0.res",
+      "size_m": [
+        9.78502,
+        8.15485,
+        8.30781
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 4809,
+          "vertex_hash": "2474da5bdc835307432518b0ddb4740382893b0f519531eb9dc44ad42619abf2",
+          "vertices": 3935
+        },
+        {
+          "material": "res://plants/willow.tres",
+          "name": "willow",
+          "triangles": 2448,
+          "vertex_hash": "85db3cbe4cb7c2a64bf9822d5b31f8b91a8c4b2ac460193fbedfe39b5753c69f",
+          "vertices": 4416
+        }
+      ],
+      "triangles": 7257,
+      "vertices": 8351,
+      "key": "willow",
+      "label": "버드나무형",
+      "variant": 0,
+      "lod": 0,
+      "model": "willow_0",
+      "group": "trees",
+      "sha256": "4266d693f5f4a85d96dbf5eed9da6c757ca21747365f7479219d445841fdefa4"
+    },
+    {
+      "geometry_hash": "b399febec8b46d3999b4e1292e9066ac4c27e76d209a6a55aeb2c2cfa8057854",
+      "path": "res://plants/willow_1_0.res",
+      "size_m": [
+        9.78502,
+        8.16483,
+        8.30781
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 1100,
+          "vertex_hash": "87e50a118e3ba8b27dec6a98cae73b3c08a1e1912145e47b01d6cdfd144cfd48",
+          "vertices": 1236
+        },
+        {
+          "material": "res://plants/willow.tres",
+          "name": "willow",
+          "triangles": 816,
+          "vertex_hash": "e9cfbb9017adcbcab559bc96431d93dc21594c0d3cca867eedaadc013f412760",
+          "vertices": 1488
+        }
+      ],
+      "triangles": 1916,
+      "vertices": 2724,
+      "key": "willow",
+      "label": "버드나무형",
+      "variant": 0,
+      "lod": 1,
+      "model": "willow_0",
+      "group": "trees",
+      "sha256": "7b58bbb4bc2ff107e8a1583d8415a408793374996507987f83351be56b701660"
+    },
+    {
+      "geometry_hash": "680ea6f397f2edb34ade93b927d1097a08a0cfd331959cd26fd9b598d7c429c1",
+      "path": "res://plants/willow_2_0.res",
+      "size_m": [
+        9.78502,
+        8.17258,
+        8.30781
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 390,
+          "vertex_hash": "1f2dd4de57f798ac00da8d1e5da6ea81e54ae7d3ea14988598599b88d76d28ed",
+          "vertices": 688
+        },
+        {
+          "material": "res://plants/willow.tres",
+          "name": "willow",
+          "triangles": 336,
+          "vertex_hash": "097ccec505689d6dbafa02aea4fac9515e55c8bf01c7190d1278e3cd95cfbf3b",
+          "vertices": 672
+        }
+      ],
+      "triangles": 726,
+      "vertices": 1360,
+      "key": "willow",
+      "label": "버드나무형",
+      "variant": 0,
+      "lod": 2,
+      "model": "willow_0",
+      "group": "trees",
+      "sha256": "8f43ef76cfd1589c46f25b7d05fa4f68eae28fc7f9479e26b7cac24c4a43d7c0"
+    },
+    {
+      "geometry_hash": "17b536336ba21c3246df46ff547a8e8153cf6e06a8583fef25e3c59cc5c68cc4",
+      "path": "res://plants/willow_0_1.res",
+      "size_m": [
+        8.87977,
+        7.51465,
+        8.45758
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 4340,
+          "vertex_hash": "fa9458ec637bdc93b9f258e41767953668ac373ef27ccb4afe93c4395d7f5101",
+          "vertices": 3520
+        },
+        {
+          "material": "res://plants/willow.tres",
+          "name": "willow",
+          "triangles": 2142,
+          "vertex_hash": "51f599dff56da1762b8cfcfe60de382301e540a030e999c3d0ee740c522718d4",
+          "vertices": 3864
+        }
+      ],
+      "triangles": 6482,
+      "vertices": 7384,
+      "key": "willow",
+      "label": "버드나무형",
+      "variant": 1,
+      "lod": 0,
+      "model": "willow_1",
+      "group": "trees",
+      "sha256": "f9b388d985db705447176f6e8ac0403828a81841f1e9a6060b98b6f56c064fbc"
+    },
+    {
+      "geometry_hash": "1b9f6878bad7e4b48d2eb5ad8571f5c7477d6bb77e3c8b325715b913ea167e47",
+      "path": "res://plants/willow_1_1.res",
+      "size_m": [
+        8.87977,
+        7.53387,
+        8.45758
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 1020,
+          "vertex_hash": "d07112455fa8cd2913aa5d9586c9e39f5938f6e182a25b487baafa1d38da44c7",
+          "vertices": 1102
+        },
+        {
+          "material": "res://plants/willow.tres",
+          "name": "willow",
+          "triangles": 714,
+          "vertex_hash": "4d8e7c3ba63de0c2b37c9b01848c41472d31f0d9aeb5e916898896bf16af29a3",
+          "vertices": 1302
+        }
+      ],
+      "triangles": 1734,
+      "vertices": 2404,
+      "key": "willow",
+      "label": "버드나무형",
+      "variant": 1,
+      "lod": 1,
+      "model": "willow_1",
+      "group": "trees",
+      "sha256": "e2ce577bce703a7982595776636729422058f01cdb06a56e149fd561052b8499"
+    },
+    {
+      "geometry_hash": "d42ed638a4e892bf69ad84df5c68704503db946e1b1f0cbb5853101253135d3f",
+      "path": "res://plants/willow_2_1.res",
+      "size_m": [
+        8.87977,
+        7.51608,
+        8.45758
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 350,
+          "vertex_hash": "fb5bb1e5cafbc520997d6b563314762b7819fe3f77c66bf8e989f48478ef401e",
+          "vertices": 608
+        },
+        {
+          "material": "res://plants/willow.tres",
+          "name": "willow",
+          "triangles": 294,
+          "vertex_hash": "eb83fa3c2dbdc5a40a9bb7cda1ef29a60ffb6e45a4bf821daffbc194498c645d",
+          "vertices": 588
+        }
+      ],
+      "triangles": 644,
+      "vertices": 1196,
+      "key": "willow",
+      "label": "버드나무형",
+      "variant": 1,
+      "lod": 2,
+      "model": "willow_1",
+      "group": "trees",
+      "sha256": "68032f8ba0f2fb4c17d2f4c05f1d72aba2dcd21de6e2586f9cab77a2612d1816"
+    },
+    {
+      "geometry_hash": "1a1f3862e7deda3d09e3b3c2fc8acf6eb2a08e04d9ade35b7fcef8afe93ee376",
+      "path": "res://plants/willow_0_2.res",
+      "size_m": [
+        9.66979,
+        8.35883,
+        9.07741
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 5520,
+          "vertex_hash": "4926f9f4ada878096a852a7b06e0a49d096323717da1d68d5557872d0bee216e",
+          "vertices": 4484
+        },
+        {
+          "material": "res://plants/willow.tres",
+          "name": "willow",
+          "triangles": 2754,
+          "vertex_hash": "1aa7f51b726f5723b6dfc64994ef2e23ee665163efe1a55dff47dcc4624066ea",
+          "vertices": 4968
+        }
+      ],
+      "triangles": 8274,
+      "vertices": 9452,
+      "key": "willow",
+      "label": "버드나무형",
+      "variant": 2,
+      "lod": 0,
+      "model": "willow_2",
+      "group": "trees",
+      "sha256": "d26a5b0d57d44dff1e90e794d8c2681906b70f695c7e58cd30a2c3ed6638153b"
+    },
+    {
+      "geometry_hash": "95cf52eea9aa951da6bdcaba8e304a43b45d86a117840a10f039e0e7cb692137",
+      "path": "res://plants/willow_1_2.res",
+      "size_m": [
+        9.66979,
+        8.34568,
+        9.07741
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 1162,
+          "vertex_hash": "82d6ba6840ef6a1ce83fba0c315d643be4fe5752f6c6145ed6dfa64b4d7191ad",
+          "vertices": 1360
+        },
+        {
+          "material": "res://plants/willow.tres",
+          "name": "willow",
+          "triangles": 918,
+          "vertex_hash": "e19a7806fcc445f88f54cb4a3d25362b33119d6fe3014ca835a490d7f2a18263",
+          "vertices": 1674
+        }
+      ],
+      "triangles": 2080,
+      "vertices": 3034,
+      "key": "willow",
+      "label": "버드나무형",
+      "variant": 2,
+      "lod": 1,
+      "model": "willow_2",
+      "group": "trees",
+      "sha256": "7249b4329b9fb70d8b22300ed3f3bd15f8bdd29ca9f6595f494d5e709ac3b35c"
+    },
+    {
+      "geometry_hash": "b2ae4e22c1f5ea43f2aa09d2f13b1e1ea3d75fa63f0181fa3e4c22f5973e85c2",
+      "path": "res://plants/willow_2_2.res",
+      "size_m": [
+        9.66979,
+        8.34568,
+        9.07741
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/gorge_bark.tres",
+          "name": "gorge_bark",
+          "triangles": 430,
+          "vertex_hash": "454b490ec657a6cd231580821b826a7e1e6f42935889e1909e1d5c809fae1565",
+          "vertices": 768
+        },
+        {
+          "material": "res://plants/willow.tres",
+          "name": "willow",
+          "triangles": 378,
+          "vertex_hash": "85026de9cabebec3bcd7fbbd591bd8faabc9895cf2ca907b170327ab16840ca7",
+          "vertices": 756
+        }
+      ],
+      "triangles": 808,
+      "vertices": 1524,
+      "key": "willow",
+      "label": "버드나무형",
+      "variant": 2,
+      "lod": 2,
+      "model": "willow_2",
+      "group": "trees",
+      "sha256": "2b1e3372c65ecad75877ccc3c3c9f736b6960eb75c249acb53fc31012abdecd0"
+    },
+    {
+      "geometry_hash": "a52ebb6f837c6cca61b86833f9c69e591a206676abbe27c872b7625a6269a935",
+      "path": "res://plants/pine_0_0.res",
+      "size_m": [
+        10.10375,
+        9.08993,
+        7.92068
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 7239,
+          "vertex_hash": "57054232b205a431796bce2166d8b9611d071d67257bbde57f4cdc69861faeff",
+          "vertices": 5671
+        },
+        {
+          "material": "res://plants/pine.tres",
+          "name": "pine",
+          "triangles": 6600,
+          "vertex_hash": "8a19100d456a4f29e0b7c1d95e2eb5f5a28341e6b96baae8115e6424f16516ff",
+          "vertices": 8600
+        }
+      ],
+      "triangles": 13839,
+      "vertices": 14271,
+      "key": "pine",
+      "label": "소나무",
+      "variant": 0,
+      "lod": 0,
+      "model": "pine_0",
+      "group": "trees",
+      "sha256": "8bdffdb35c19ebf12e8e1b9852eca96bf6893d6ee92448b87b5338fc4a7cdff5"
+    },
+    {
+      "geometry_hash": "240083d73de20c91ba706ccaf6c5c33ce26510177ecc9462c0a1ce0e3156c0c4",
+      "path": "res://plants/pine_1_0.res",
+      "size_m": [
+        10.01141,
+        9.15937,
+        7.86042
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1346,
+          "vertex_hash": "b377da897d50c0f39306abc17f45afebaa64a9a97ae1b4f513624295dc5cc0d3",
+          "vertices": 1258
+        },
+        {
+          "material": "res://plants/pine.tres",
+          "name": "pine",
+          "triangles": 600,
+          "vertex_hash": "dad830fb94c92f62f47ffe6f671777526bfe4173d17ce95cc89947e61071ef03",
+          "vertices": 1200
+        }
+      ],
+      "triangles": 1946,
+      "vertices": 2458,
+      "key": "pine",
+      "label": "소나무",
+      "variant": 0,
+      "lod": 1,
+      "model": "pine_0",
+      "group": "trees",
+      "sha256": "92eac6b01c396b3a0871770164e3e22c427066069a8f93cd482c758292fc39db"
+    },
+    {
+      "geometry_hash": "c9fc5c4a42b9ddaca7f72ba98bb41020b09e6515474085a16c020acfe8451637",
+      "path": "res://plants/pine_2_0.res",
+      "size_m": [
+        10.15485,
+        9.42586,
+        7.47004
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 378,
+          "vertex_hash": "809bd467013cd6bb535260dc56b4ffd224d51bd89d0ae3afc45f5d7d2d7bc3f3",
+          "vertices": 319
+        },
+        {
+          "material": "res://plants/pine.tres",
+          "name": "pine",
+          "triangles": 120,
+          "vertex_hash": "b45db258472d2d8bc57ac5ac7f8f6883e98e1b5a53f05508f7f85b79bd586bda",
+          "vertices": 240
+        }
+      ],
+      "triangles": 498,
+      "vertices": 559,
+      "key": "pine",
+      "label": "소나무",
+      "variant": 0,
+      "lod": 2,
+      "model": "pine_0",
+      "group": "trees",
+      "sha256": "22ded801249a7be82bb542cb1c3c88f9b0ccf8c2395bc9f66ae8bead1174e634"
+    },
+    {
+      "geometry_hash": "9d2eaaeb6136d71d5a99463f10a2a50289b2e34dd9cbd0c528bd5b04c62aabe1",
+      "path": "res://plants/pine_0_1.res",
+      "size_m": [
+        9.98768,
+        9.49827,
+        7.90312
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 7657,
+          "vertex_hash": "de004c239a76b430fdac675a66f786fabd4fe14c45875f80644935330a19c5ea",
+          "vertices": 5992
+        },
+        {
+          "material": "res://plants/pine.tres",
+          "name": "pine",
+          "triangles": 6930,
+          "vertex_hash": "b14868af81e9c2c7639099dee19b7125b638b33b89a03ab3623ad9448d44ec4c",
+          "vertices": 9030
+        }
+      ],
+      "triangles": 14587,
+      "vertices": 15022,
+      "key": "pine",
+      "label": "소나무",
+      "variant": 1,
+      "lod": 0,
+      "model": "pine_1",
+      "group": "trees",
+      "sha256": "80b9279d46380daa223c08c876eebc48e56cfefd7770bcaf99a8efb1acd20414"
+    },
+    {
+      "geometry_hash": "abfa95609b20dbdfaeee9798d0a48d74682beeea6d7857a75f650fdbf6108a87",
+      "path": "res://plants/pine_1_1.res",
+      "size_m": [
+        10.10684,
+        9.63641,
+        7.83501
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1406,
+          "vertex_hash": "bfee11df353f514601ff2036c952302cbf50b191086d4af4088a74abaedf76eb",
+          "vertices": 1302
+        },
+        {
+          "material": "res://plants/pine.tres",
+          "name": "pine",
+          "triangles": 630,
+          "vertex_hash": "ae8cd2589f9b3ece2116588e372f4a27de5ea1223448dfc0ea72772c5b96357d",
+          "vertices": 1260
+        }
+      ],
+      "triangles": 2036,
+      "vertices": 2562,
+      "key": "pine",
+      "label": "소나무",
+      "variant": 1,
+      "lod": 1,
+      "model": "pine_1",
+      "group": "trees",
+      "sha256": "974bc6d3f6c406abfe9fb4e1bacf971070f4c8c03126952c03c9f3860b66ba96"
+    },
+    {
+      "geometry_hash": "6573399d8a2ac49d32c6df03e4fb9510d33be2928d9fa91ca6392e73d42c27ee",
+      "path": "res://plants/pine_2_1.res",
+      "size_m": [
+        9.81432,
+        9.96503,
+        7.85317
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 362,
+          "vertex_hash": "f741c0ce6e6938e8bd77ab395c4fd6181b33dbd281acc6d41f4e339704db5940",
+          "vertices": 309
+        },
+        {
+          "material": "res://plants/pine.tres",
+          "name": "pine",
+          "triangles": 126,
+          "vertex_hash": "fd56d22cf970d0b932fd9c9f2ec44a21c9e14ebaf2a040f26eb945cc5152d884",
+          "vertices": 252
+        }
+      ],
+      "triangles": 488,
+      "vertices": 561,
+      "key": "pine",
+      "label": "소나무",
+      "variant": 1,
+      "lod": 2,
+      "model": "pine_1",
+      "group": "trees",
+      "sha256": "5f480b5a8a7ddeafac7ddc23336cefd02d701db1a33f10107f06ef17a14aa7ec"
+    },
+    {
+      "geometry_hash": "30a3dd48b683b478b506983ef37d024f73d19e680ed716a77383f98e127430c7",
+      "path": "res://plants/pine_0_2.res",
+      "size_m": [
+        9.8409,
+        8.64255,
+        8.09544
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 7633,
+          "vertex_hash": "3b7142a6b3a5932d8394e13ac2e8d3bc1a723abd33fd0103ccbf742074039f92",
+          "vertices": 5971
+        },
+        {
+          "material": "res://plants/pine.tres",
+          "name": "pine",
+          "triangles": 6930,
+          "vertex_hash": "51cce49d9bd73723a6b5a47a66854fe2eb6f9d7da9edfe32640c2094f2dcc2e8",
+          "vertices": 9030
+        }
+      ],
+      "triangles": 14563,
+      "vertices": 15001,
+      "key": "pine",
+      "label": "소나무",
+      "variant": 2,
+      "lod": 0,
+      "model": "pine_2",
+      "group": "trees",
+      "sha256": "5268aa7a12f9ce3ff63e3cd35ee451d31039fb98e985277d74484c62651a269f"
+    },
+    {
+      "geometry_hash": "8d1189b72dc4bce739ccbc305052de95b4325869b5b95ff35727256eb3a11f28",
+      "path": "res://plants/pine_1_2.res",
+      "size_m": [
+        9.88745,
+        8.69055,
+        8.07296
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1374,
+          "vertex_hash": "4f0e8f252ada18735d7a660258b4d028a3053f01c22deef9bbc8be6a322298fb",
+          "vertices": 1285
+        },
+        {
+          "material": "res://plants/pine.tres",
+          "name": "pine",
+          "triangles": 630,
+          "vertex_hash": "b905fa1ff7bf7632f195f3d013dcfed4ab5fea16b4cca8b3aa1b69134f1755a6",
+          "vertices": 1260
+        }
+      ],
+      "triangles": 2004,
+      "vertices": 2545,
+      "key": "pine",
+      "label": "소나무",
+      "variant": 2,
+      "lod": 1,
+      "model": "pine_2",
+      "group": "trees",
+      "sha256": "bc67701a33eedd10433b5a8f36221be94d20b38b4a60926f03f5f0ecc28e68b4"
+    },
+    {
+      "geometry_hash": "54bdb895b7492831054f917a1ff2ea8a406c778a64cf04d7a8bd2e1b32a873a3",
+      "path": "res://plants/pine_2_2.res",
+      "size_m": [
+        9.88103,
+        9.08608,
+        8.20386
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 420,
+          "vertex_hash": "46422e07b973f5d93dd682fbd2ef88ecd04b19400127b708d37ffb64f32840de",
+          "vertices": 342
+        },
+        {
+          "material": "res://plants/pine.tres",
+          "name": "pine",
+          "triangles": 126,
+          "vertex_hash": "798d3ddb2887c93da31ae834c182d820b00f7bfe8b664a13d46f627bcaf6d038",
+          "vertices": 252
+        }
+      ],
+      "triangles": 546,
+      "vertices": 594,
+      "key": "pine",
+      "label": "소나무",
+      "variant": 2,
+      "lod": 2,
+      "model": "pine_2",
+      "group": "trees",
+      "sha256": "3b42a0dd1d68c4cc6ccfeb8ae54985daf4cedebdeccbbe3379fb259ff37c2531"
+    },
+    {
+      "geometry_hash": "bd5b3981f72e9cea5cfedb24837059aebab789855519304262046f13fff24d54",
+      "path": "res://plants/oak_0_0.res",
+      "size_m": [
+        9.35942,
+        8.04197,
+        8.1778
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 8677,
+          "vertex_hash": "1770f279bb9d0abd745b7bd71e2ec7dbfa52f8cdddbe5dd9e22c294e061d49ea",
+          "vertices": 7741
+        },
+        {
+          "material": "res://plants/oak.tres",
+          "name": "oak",
+          "triangles": 3870,
+          "vertex_hash": "c2f6a2fdb1d1e2f8139a88a56447279f4c34de9073f72bed38521aba98e0f811",
+          "vertices": 6450
+        }
+      ],
+      "triangles": 12547,
+      "vertices": 14191,
+      "key": "oak",
+      "label": "참나무 계열",
+      "variant": 0,
+      "lod": 0,
+      "model": "oak_0",
+      "group": "trees",
+      "sha256": "7f3eeaf92e914553b29fd1050fe45490d5a13894ef3d6825675ae6a958c9eb7d"
+    },
+    {
+      "geometry_hash": "6e65b910bff22d10536ff979e18b4e0ab738f0695b34e9c9e5891b1af7d8bc4e",
+      "path": "res://plants/oak_1_0.res",
+      "size_m": [
+        9.55598,
+        8.35318,
+        8.14484
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1464,
+          "vertex_hash": "681be9695e634e5af68d1e0c9552713f5dfbac64b8a71d9011d0703cc541343e",
+          "vertices": 1992
+        },
+        {
+          "material": "res://plants/oak.tres",
+          "name": "oak",
+          "triangles": 860,
+          "vertex_hash": "2d140ad6f3aab9d12e3b6023c2641ffde26e10d7050817c31e905a170abef382",
+          "vertices": 1720
+        }
+      ],
+      "triangles": 2324,
+      "vertices": 3712,
+      "key": "oak",
+      "label": "참나무 계열",
+      "variant": 0,
+      "lod": 1,
+      "model": "oak_0",
+      "group": "trees",
+      "sha256": "d61dd630f8a8867e57617e071860976db93db577eaa9d117a9b36772829faa98"
+    },
+    {
+      "geometry_hash": "c43f6b863ade839e8a0faedae4703d880f523db21da044cebf4018f6b65533c6",
+      "path": "res://plants/oak_2_0.res",
+      "size_m": [
+        9.52717,
+        8.73576,
+        8.10971
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 438,
+          "vertex_hash": "66cc1cf1e97ecce9ea61b5bc988444174061d47201134f034d4452318ae55e1a",
+          "vertices": 467
+        },
+        {
+          "material": "res://plants/oak.tres",
+          "name": "oak",
+          "triangles": 172,
+          "vertex_hash": "f4828a29d3d7e4c63bf0f83952d2530a94daefc4e9e284dcd869e155ca812ed3",
+          "vertices": 344
+        }
+      ],
+      "triangles": 610,
+      "vertices": 811,
+      "key": "oak",
+      "label": "참나무 계열",
+      "variant": 0,
+      "lod": 2,
+      "model": "oak_0",
+      "group": "trees",
+      "sha256": "c3066a0025612272e52fd929721028c7ab747b2e60654fdd50628b0886838595"
+    },
+    {
+      "geometry_hash": "e887eb2f94c3b6b030f9c43191d11ed88ea1ad4b6155e63c572702a2487314c9",
+      "path": "res://plants/oak_0_1.res",
+      "size_m": [
+        7.57217,
+        9.22931,
+        7.66752
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 8427,
+          "vertex_hash": "89f1df014cf75ee690aca39b1c473f1b50aef94c7548a813844aeabd9916b2c1",
+          "vertices": 7484
+        },
+        {
+          "material": "res://plants/oak.tres",
+          "name": "oak",
+          "triangles": 3690,
+          "vertex_hash": "d02e77bb2973a2ff6712089dea70924b166eefd7885a6bb7674d4c42c052f896",
+          "vertices": 6150
+        }
+      ],
+      "triangles": 12117,
+      "vertices": 13634,
+      "key": "oak",
+      "label": "참나무 계열",
+      "variant": 1,
+      "lod": 0,
+      "model": "oak_1",
+      "group": "trees",
+      "sha256": "428604061a899e18e756fd1aa909498b5f2620f38241a710e466aede7f16acc7"
+    },
+    {
+      "geometry_hash": "561ab5975f04b539194dd25d71a864be816b410164cc9807347093006d568e80",
+      "path": "res://plants/oak_1_1.res",
+      "size_m": [
+        7.70856,
+        9.53411,
+        7.6721
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1504,
+          "vertex_hash": "9af4e384a41db77d7f93e623fbe9bcdd96288cf7380d6157ec641a545adcdfdb",
+          "vertices": 1952
+        },
+        {
+          "material": "res://plants/oak.tres",
+          "name": "oak",
+          "triangles": 820,
+          "vertex_hash": "25ca63645961fe93c2b7bf23f1e7a48034143ddba185c935a39b276338c374b8",
+          "vertices": 1640
+        }
+      ],
+      "triangles": 2324,
+      "vertices": 3592,
+      "key": "oak",
+      "label": "참나무 계열",
+      "variant": 1,
+      "lod": 1,
+      "model": "oak_1",
+      "group": "trees",
+      "sha256": "7c7cd672fb824b41e4e7a711debcdc0ea603d1fcb81c792731898359f571fd29"
+    },
+    {
+      "geometry_hash": "66976a969b3dd49f5a0ca51a7e6ec810356471aea53f81bce6cfc9c6b7672f25",
+      "path": "res://plants/oak_2_1.res",
+      "size_m": [
+        7.38251,
+        9.75745,
+        7.34384
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 432,
+          "vertex_hash": "a03e1373e3b1912d4480942c2abc296fb797881a8c60c335d06c90b9b12f51b6",
+          "vertices": 455
+        },
+        {
+          "material": "res://plants/oak.tres",
+          "name": "oak",
+          "triangles": 164,
+          "vertex_hash": "8fdbe264e5e1731da311577da16dc69d54040cab439ed16e3ada5d0443d34f01",
+          "vertices": 328
+        }
+      ],
+      "triangles": 596,
+      "vertices": 783,
+      "key": "oak",
+      "label": "참나무 계열",
+      "variant": 1,
+      "lod": 2,
+      "model": "oak_1",
+      "group": "trees",
+      "sha256": "919ca12b5d98bc97edf2521f499d62b83927116771f3b8a188388f7ff0949576"
+    },
+    {
+      "geometry_hash": "6aa9a0ddb0ce743bafbb025fb2332d537c0cc1a5dcb5c110300a3533efe88f6a",
+      "path": "res://plants/oak_0_2.res",
+      "size_m": [
+        9.49859,
+        8.63403,
+        7.90915
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 8681,
+          "vertex_hash": "3d2c940aa6f08ec0954d9dbcf506cb5d9ea3701b7fda21211891e69c5cbe6e22",
+          "vertices": 7741
+        },
+        {
+          "material": "res://plants/oak.tres",
+          "name": "oak",
+          "triangles": 3870,
+          "vertex_hash": "41772fdf4e70981181bd4b92eb3e86833c816c7bc152a225ae262b7ea007e532",
+          "vertices": 6450
+        }
+      ],
+      "triangles": 12551,
+      "vertices": 14191,
+      "key": "oak",
+      "label": "참나무 계열",
+      "variant": 2,
+      "lod": 0,
+      "model": "oak_2",
+      "group": "trees",
+      "sha256": "04ac3366c07b13e5d460ae9e6211266a71e2704059979fc6ea497f72e71ef888"
+    },
+    {
+      "geometry_hash": "2526d9de7d0935393932485763c487a336ce7ed3710715d203235b64c420ffb7",
+      "path": "res://plants/oak_1_2.res",
+      "size_m": [
+        9.52033,
+        9.04773,
+        7.85553
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1518,
+          "vertex_hash": "1f0504daf8c92482c3a3b6bfd0f3ac1750dc3f8fb0921b2d850163af9091f55e",
+          "vertices": 2040
+        },
+        {
+          "material": "res://plants/oak.tres",
+          "name": "oak",
+          "triangles": 860,
+          "vertex_hash": "c7f5143958f0a1f1c520fea4bb9ef469ba3412b29be2261b8d9a62943fd12c97",
+          "vertices": 1720
+        }
+      ],
+      "triangles": 2378,
+      "vertices": 3760,
+      "key": "oak",
+      "label": "참나무 계열",
+      "variant": 2,
+      "lod": 1,
+      "model": "oak_2",
+      "group": "trees",
+      "sha256": "a382ffc32ba6c105c9ea939f536eec1099e3b8d46a5080cb98d09f6ce808c3f3"
+    },
+    {
+      "geometry_hash": "051ba88633c8ff141d7f3332bd8f2deb507c6fb5396c2740a844bb637fc035d0",
+      "path": "res://plants/oak_2_2.res",
+      "size_m": [
+        9.12121,
+        9.32538,
+        7.90071
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 438,
+          "vertex_hash": "61c1e8fbab2a9c062d6b566279fd4bcb27dcb2ac3600c29cbdb78637a5772ce3",
+          "vertices": 467
+        },
+        {
+          "material": "res://plants/oak.tres",
+          "name": "oak",
+          "triangles": 172,
+          "vertex_hash": "3720d032c1821107164de5fe5d8916df3134ba871fd3dde90494b2f6df67a932",
+          "vertices": 344
+        }
+      ],
+      "triangles": 610,
+      "vertices": 811,
+      "key": "oak",
+      "label": "참나무 계열",
+      "variant": 2,
+      "lod": 2,
+      "model": "oak_2",
+      "group": "trees",
+      "sha256": "ed3989ad9af5f0b97b17c94b8ed281d22cae922fbd9b02b13bc101eeeb3801af"
+    },
+    {
+      "geometry_hash": "c063de2022b838aee822b70ac338285ee424675a617f40263e48b63177d5c905",
+      "path": "res://plants/cherry_0_0.res",
+      "size_m": [
+        8.92322,
+        8.04501,
+        7.2148
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 8321,
+          "vertex_hash": "0b4af72da132aeba6341ddf976fc5853b3f509bc2bbef65abc1afaf3decf4726",
+          "vertices": 7918
+        },
+        {
+          "material": "res://plants/cherry.tres",
+          "name": "cherry",
+          "triangles": 6450,
+          "vertex_hash": "1df7aeeb1ee77daed89e8667ecdfa4bfd9c735179f657d2c71e1eaf83a7ec44a",
+          "vertices": 9116
+        }
+      ],
+      "triangles": 14771,
+      "vertices": 17034,
+      "key": "cherry",
+      "label": "산벚나무 계열",
+      "variant": 0,
+      "lod": 0,
+      "model": "cherry_0",
+      "group": "trees",
+      "sha256": "31a246406dc59e11ece1a15020dcbb91f09f22b3a6aa39cedf4135aa162f09e7"
+    },
+    {
+      "geometry_hash": "794c11b7b630500e896e397d35af09b5b30f2f8c0a3207968e757100a753555d",
+      "path": "res://plants/cherry_1_0.res",
+      "size_m": [
+        8.85656,
+        8.08832,
+        7.43672
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1446,
+          "vertex_hash": "8ada9c94d17c78449ae7424a75d9e824b387b8a4d43f524390e68119dce2b172",
+          "vertices": 1990
+        },
+        {
+          "material": "res://plants/cherry.tres",
+          "name": "cherry",
+          "triangles": 860,
+          "vertex_hash": "1980aff8fcb9390134fc5d1b6f665238626090878d07441c73cba4f174dd1751",
+          "vertices": 1720
+        }
+      ],
+      "triangles": 2306,
+      "vertices": 3710,
+      "key": "cherry",
+      "label": "산벚나무 계열",
+      "variant": 0,
+      "lod": 1,
+      "model": "cherry_0",
+      "group": "trees",
+      "sha256": "421238aba4ec1d71394be7ad09e49891e7f4fa8c82212c36a1cdb0f9d9a2e17f"
+    },
+    {
+      "geometry_hash": "bab5d82959686cac05dbe03c291afc4136282dbd4600aaa9303800fa35d0edfc",
+      "path": "res://plants/cherry_2_0.res",
+      "size_m": [
+        8.86723,
+        8.27954,
+        6.88812
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 372,
+          "vertex_hash": "1258b6565271b44525a3d63a7abeaa5b59d3fc8ab49165a35e6d421f75bdac45",
+          "vertices": 446
+        },
+        {
+          "material": "res://plants/cherry.tres",
+          "name": "cherry",
+          "triangles": 172,
+          "vertex_hash": "a4291c2d9f85fc15102673968264aa6d9c5ee5df516609a3099e163c4b680ea4",
+          "vertices": 344
+        }
+      ],
+      "triangles": 544,
+      "vertices": 790,
+      "key": "cherry",
+      "label": "산벚나무 계열",
+      "variant": 0,
+      "lod": 2,
+      "model": "cherry_0",
+      "group": "trees",
+      "sha256": "47aa06743d2ccc654b69694fb162c551d290b8a8aa42a658c55e12437590c50a"
+    },
+    {
+      "geometry_hash": "893496246b2779891daf20b34de0a94fec7a32697c0326046e0bee2e7ac76a49",
+      "path": "res://plants/cherry_0_1.res",
+      "size_m": [
+        7.20273,
+        8.26203,
+        7.81351
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 8257,
+          "vertex_hash": "fa1f887ad6b94ae2a5cde5d2aaf30d879def22962760d56f674a09835127b1bc",
+          "vertices": 7748
+        },
+        {
+          "material": "res://plants/cherry.tres",
+          "name": "cherry",
+          "triangles": 6150,
+          "vertex_hash": "c8922985524b121952dca3b301a398623c9f45ef5ca48aa45467a921cc2359fa",
+          "vertices": 8692
+        }
+      ],
+      "triangles": 14407,
+      "vertices": 16440,
+      "key": "cherry",
+      "label": "산벚나무 계열",
+      "variant": 1,
+      "lod": 0,
+      "model": "cherry_1",
+      "group": "trees",
+      "sha256": "8f3abe93e29691e95293914e6766dad8ca8f102920e668fa1e3dc1d4edf05cc6"
+    },
+    {
+      "geometry_hash": "e886915bf3f0239e0d38325f802e0e250ccdb8cdee673fdf5518627f2bb11e74",
+      "path": "res://plants/cherry_1_1.res",
+      "size_m": [
+        7.07228,
+        8.33505,
+        8.0037
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1402,
+          "vertex_hash": "adc4ef4d26713d0b514d06f3435df08a4497b3e7f66bc9080cd09eda9eea6619",
+          "vertices": 1902
+        },
+        {
+          "material": "res://plants/cherry.tres",
+          "name": "cherry",
+          "triangles": 820,
+          "vertex_hash": "cd1a210dda2a0e482d1dd8cb1cd9e3343e6c85e31a1eef668c54640df90675d3",
+          "vertices": 1640
+        }
+      ],
+      "triangles": 2222,
+      "vertices": 3542,
+      "key": "cherry",
+      "label": "산벚나무 계열",
+      "variant": 1,
+      "lod": 1,
+      "model": "cherry_1",
+      "group": "trees",
+      "sha256": "6e56e095c3f826d394f995d35d3b59bc4d1544035fcea30b850c582836e25067"
+    },
+    {
+      "geometry_hash": "caeb2da784e8f714cd1558fe01941bf4c0430aee0658da16700eb65a9d2e4f79",
+      "path": "res://plants/cherry_2_1.res",
+      "size_m": [
+        6.62248,
+        8.62513,
+        7.68751
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 366,
+          "vertex_hash": "10cdf63cca0bdeea6f1c29d1c47b9c852f8cb062ef0cfa59a7f111941570fc04",
+          "vertices": 434
+        },
+        {
+          "material": "res://plants/cherry.tres",
+          "name": "cherry",
+          "triangles": 164,
+          "vertex_hash": "7f68d8a7865e942fd773609997ed481e33ca0f4340a582f845c5bbcab4f5ff22",
+          "vertices": 328
+        }
+      ],
+      "triangles": 530,
+      "vertices": 762,
+      "key": "cherry",
+      "label": "산벚나무 계열",
+      "variant": 1,
+      "lod": 2,
+      "model": "cherry_1",
+      "group": "trees",
+      "sha256": "1ea6a6823df16b17a294e9d3fdfe6cd8d56db1911e5838f9e31f70d33ce9aa71"
+    },
+    {
+      "geometry_hash": "9617a4f5ff2840ea8c9c3c9baf4dba21bfaa4416e05877c600ba423a407607fa",
+      "path": "res://plants/cherry_0_2.res",
+      "size_m": [
+        10.09849,
+        7.66613,
+        10.52389
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 8621,
+          "vertex_hash": "e47182bc0058a5dadc2f6a3ac249b892929ed927a3b6e7d4cff15615afa7b14b",
+          "vertices": 8091
+        },
+        {
+          "material": "res://plants/cherry.tres",
+          "name": "cherry",
+          "triangles": 6450,
+          "vertex_hash": "0d13a1dd38af97e8cc796ec28d1440eb53d87483f286cd0e048d309b78f2dc7d",
+          "vertices": 9116
+        }
+      ],
+      "triangles": 15071,
+      "vertices": 17207,
+      "key": "cherry",
+      "label": "산벚나무 계열",
+      "variant": 2,
+      "lod": 0,
+      "model": "cherry_2",
+      "group": "trees",
+      "sha256": "5c375e2083fd7fa7f8d60abeac910c8ed39f043dd618087db6cbff8eca6c5fe8"
+    },
+    {
+      "geometry_hash": "45f52ac364c3c8f981f79149d95fc8f8824aa65d29ff38e0a8c952d655500e64",
+      "path": "res://plants/cherry_1_2.res",
+      "size_m": [
+        10.38556,
+        7.92635,
+        10.48854
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1472,
+          "vertex_hash": "afca3fcfc8878dda7743338a0ab6ec507f74782bec2efe5a4d04cbcac8d456da",
+          "vertices": 2022
+        },
+        {
+          "material": "res://plants/cherry.tres",
+          "name": "cherry",
+          "triangles": 860,
+          "vertex_hash": "272b78753124c967087b95c9ce7887ab6dbd69e17d85c33801341ece726e171b",
+          "vertices": 1720
+        }
+      ],
+      "triangles": 2332,
+      "vertices": 3742,
+      "key": "cherry",
+      "label": "산벚나무 계열",
+      "variant": 2,
+      "lod": 1,
+      "model": "cherry_2",
+      "group": "trees",
+      "sha256": "8a18ded4ce1ced0375fc3b5d7c986af1d889c04fae1ded0a786c36990f23bc62"
+    },
+    {
+      "geometry_hash": "443cef61a6f30fef57d572059501170a67622687ef50fe2dfdf89f5e553cd3ce",
+      "path": "res://plants/cherry_2_2.res",
+      "size_m": [
+        10.59124,
+        8.28586,
+        10.14628
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 372,
+          "vertex_hash": "b3dd4e5c0be8ed307507b6a89a7c295a34333ebe8a1aae4d2fae31f9e1dfec8c",
+          "vertices": 446
+        },
+        {
+          "material": "res://plants/cherry.tres",
+          "name": "cherry",
+          "triangles": 172,
+          "vertex_hash": "e68b850ac4767d1783b491419e46b0a64e37cc3bf75d068e6a0c8950037e51d5",
+          "vertices": 344
+        }
+      ],
+      "triangles": 544,
+      "vertices": 790,
+      "key": "cherry",
+      "label": "산벚나무 계열",
+      "variant": 2,
+      "lod": 2,
+      "model": "cherry_2",
+      "group": "trees",
+      "sha256": "dea3240dea9dee59b69eccfcfccca8dea83f4b6867489494b24ebe0841519acf"
+    },
+    {
+      "geometry_hash": "78754c71e515b9866a5698e4ade142804f2c1b1516238b6c46c6fd87827685c1",
+      "path": "res://plants/maple_0_0.res",
+      "size_m": [
+        8.84447,
+        7.39196,
+        7.30714
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 7929,
+          "vertex_hash": "72ba8a05bc44c12553afd400eb0f0f6d29a5281f5643ee6a27eb2593de84fa7e",
+          "vertices": 7823
+        },
+        {
+          "material": "res://plants/maple.tres",
+          "name": "maple",
+          "triangles": 6966,
+          "vertex_hash": "1a7d319dfd4511bf3f4f609b41d291ebcb15c390611660de41affa66c3f8828d",
+          "vertices": 9890
+        }
+      ],
+      "triangles": 14895,
+      "vertices": 17713,
+      "key": "maple",
+      "label": "붉은 단풍",
+      "variant": 0,
+      "lod": 0,
+      "model": "maple_0",
+      "group": "trees",
+      "sha256": "750555e24a04da381747517395ccb8428736b1635bf8a48cd042e4d48cc3a6a1"
+    },
+    {
+      "geometry_hash": "1ca2614a3e59247eb0056db32dc3fa215bbd4c3c61025644d2a08f25c1061c11",
+      "path": "res://plants/maple_1_0.res",
+      "size_m": [
+        8.5183,
+        7.5672,
+        7.2855
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1368,
+          "vertex_hash": "2e44c0582a62a88ee75d5442557208c6c57229f7991e23092dd430258d514b5c",
+          "vertices": 1971
+        },
+        {
+          "material": "res://plants/maple.tres",
+          "name": "maple",
+          "triangles": 860,
+          "vertex_hash": "c1da3061b00ff9c3bbd3900044c205f6cbc3462f958c1d47373221a81c54916f",
+          "vertices": 1720
+        }
+      ],
+      "triangles": 2228,
+      "vertices": 3691,
+      "key": "maple",
+      "label": "붉은 단풍",
+      "variant": 0,
+      "lod": 1,
+      "model": "maple_0",
+      "group": "trees",
+      "sha256": "6f414a99779dd80f06160d0ef0fb25482c88cb9e27a8012f0393b4ba5137c75f"
+    },
+    {
+      "geometry_hash": "951daebad5b95331d2b0f7b629b4e4e10dba7b42b063aef124ee771f67c544a7",
+      "path": "res://plants/maple_2_0.res",
+      "size_m": [
+        8.77669,
+        8.00315,
+        7.02203
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 372,
+          "vertex_hash": "9e653036b23721aae0b3e38b9381c3ab6eb5808e9fae9a82bd03b117eb0ddb3a",
+          "vertices": 446
+        },
+        {
+          "material": "res://plants/maple.tres",
+          "name": "maple",
+          "triangles": 172,
+          "vertex_hash": "69c85e2f299c20ee77486a0e9b540d8525db6c213a442f869665b5502337252f",
+          "vertices": 344
+        }
+      ],
+      "triangles": 544,
+      "vertices": 790,
+      "key": "maple",
+      "label": "붉은 단풍",
+      "variant": 0,
+      "lod": 2,
+      "model": "maple_0",
+      "group": "trees",
+      "sha256": "2e02ae7b4f38497b15f292d8fc7bb9007f1c8e6b0700947afa2932898cbc5a7d"
+    },
+    {
+      "geometry_hash": "5a450afc6af32f9c5878e74a0100e66b212113cb42a478bb05cca30687c5c414",
+      "path": "res://plants/maple_0_1.res",
+      "size_m": [
+        9.24436,
+        7.34807,
+        8.49516
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 7775,
+          "vertex_hash": "fec165fb4d0f0a3c3a0f201fc41597f7be4510b38ccc035817e81ca432a5bcb4",
+          "vertices": 7599
+        },
+        {
+          "material": "res://plants/maple.tres",
+          "name": "maple",
+          "triangles": 6642,
+          "vertex_hash": "f8cc492a137d9349a92b43f10005ffbc01b43ff4eed74648dd6d0a7ddb9a9b36",
+          "vertices": 9430
+        }
+      ],
+      "triangles": 14417,
+      "vertices": 17029,
+      "key": "maple",
+      "label": "붉은 단풍",
+      "variant": 1,
+      "lod": 0,
+      "model": "maple_1",
+      "group": "trees",
+      "sha256": "9cf01b83a7a7c12e907496eb1986d6ade15b039bdebbb4c71abc48794c8d1e21"
+    },
+    {
+      "geometry_hash": "78428fd74712a4b47399c4a577606a0218f3f5542470c94128f2a5d2142bb4cf",
+      "path": "res://plants/maple_1_1.res",
+      "size_m": [
+        9.28708,
+        7.50103,
+        8.34319
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1364,
+          "vertex_hash": "f1f670b18fa02312d45106ed2fc1bbe4393fb6622b3eda0ec8b20bfe553ac52e",
+          "vertices": 1923
+        },
+        {
+          "material": "res://plants/maple.tres",
+          "name": "maple",
+          "triangles": 820,
+          "vertex_hash": "c00aef148fa49d5e6c79a23a3af0f2454dfd65c6e644d131b3cf3b0efcb11ddd",
+          "vertices": 1640
+        }
+      ],
+      "triangles": 2184,
+      "vertices": 3563,
+      "key": "maple",
+      "label": "붉은 단풍",
+      "variant": 1,
+      "lod": 1,
+      "model": "maple_1",
+      "group": "trees",
+      "sha256": "c3ff7560b7e91b56b64d886ee8750fdcaee6f1b2153a1d2e7adbf257870195c2"
+    },
+    {
+      "geometry_hash": "df440db5e3e4f9261f1f8085491052342b3705d23c6da4fd8bfc47e0631254cf",
+      "path": "res://plants/maple_2_1.res",
+      "size_m": [
+        9.19783,
+        7.92222,
+        7.72433
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 366,
+          "vertex_hash": "09a8a8bd7eaf92d7b2742ce0c484b79b9394b989b5bb99af882adbe76ba7e234",
+          "vertices": 434
+        },
+        {
+          "material": "res://plants/maple.tres",
+          "name": "maple",
+          "triangles": 164,
+          "vertex_hash": "5365dadae751d81c762e4ce0a95d1ce79cd9484b1dc02e7290234d0a61c7a82e",
+          "vertices": 328
+        }
+      ],
+      "triangles": 530,
+      "vertices": 762,
+      "key": "maple",
+      "label": "붉은 단풍",
+      "variant": 1,
+      "lod": 2,
+      "model": "maple_1",
+      "group": "trees",
+      "sha256": "cc04c8f80123cfb6c5bd4afa34eade90ef2feebb93b463f615662a0320b98dee"
+    },
+    {
+      "geometry_hash": "356b207defd48db4757f3211c4d6cd338067f81045432744183ca3119e588fbe",
+      "path": "res://plants/maple_0_2.res",
+      "size_m": [
+        9.21594,
+        7.61248,
+        8.31848
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 7913,
+          "vertex_hash": "e20ad9d888cbc5fa309c605230b99c9e12b696504c190c66b4d61b09afd9a35b",
+          "vertices": 7814
+        },
+        {
+          "material": "res://plants/maple.tres",
+          "name": "maple",
+          "triangles": 6966,
+          "vertex_hash": "6d8c31431038994da7c157f17d2bc538215c34d928aa5055d8439b150dd43baa",
+          "vertices": 9890
+        }
+      ],
+      "triangles": 14879,
+      "vertices": 17704,
+      "key": "maple",
+      "label": "붉은 단풍",
+      "variant": 2,
+      "lod": 0,
+      "model": "maple_2",
+      "group": "trees",
+      "sha256": "1cac66ee6e4a1f927dba90f18f70eeae4ce32bfbdde422d9c48678377e71d08e"
+    },
+    {
+      "geometry_hash": "ce1b5b0f43f0f463d5e21532d08c91aa632e2fbadf6fad162c2e05c7cd6a2d99",
+      "path": "res://plants/maple_1_2.res",
+      "size_m": [
+        8.98225,
+        7.79863,
+        8.28977
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1356,
+          "vertex_hash": "06f28dbad121d96c3edbc99eb527cfe9205e3e5383ddc2409b770a1679999042",
+          "vertices": 1947
+        },
+        {
+          "material": "res://plants/maple.tres",
+          "name": "maple",
+          "triangles": 860,
+          "vertex_hash": "e9349edad6c8d37629910de955fffb4657039fcf5ba1c6c545659d481eb90685",
+          "vertices": 1720
+        }
+      ],
+      "triangles": 2216,
+      "vertices": 3667,
+      "key": "maple",
+      "label": "붉은 단풍",
+      "variant": 2,
+      "lod": 1,
+      "model": "maple_2",
+      "group": "trees",
+      "sha256": "172390f44e19523296b3187051903191a344c1e908310cab984bb4ee3c25fe44"
+    },
+    {
+      "geometry_hash": "50e7b0bb88dc784131fbdf9f0b157f1665ce03969875bfbe4cc511e6b9b4636f",
+      "path": "res://plants/maple_2_2.res",
+      "size_m": [
+        8.92426,
+        8.11398,
+        7.97597
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 372,
+          "vertex_hash": "b0281e6bf037039a31daa3dd925bc3a11c1ad23a10192f29414c62f73ae3d843",
+          "vertices": 446
+        },
+        {
+          "material": "res://plants/maple.tres",
+          "name": "maple",
+          "triangles": 172,
+          "vertex_hash": "590a606508be5c5f9050b11119215f0553a3e17b92e56d072f5df10c7a1a5681",
+          "vertices": 344
+        }
+      ],
+      "triangles": 544,
+      "vertices": 790,
+      "key": "maple",
+      "label": "붉은 단풍",
+      "variant": 2,
+      "lod": 2,
+      "model": "maple_2",
+      "group": "trees",
+      "sha256": "b2163c5868673e038fa1e2726482ee8595276328a4b956d083a264cdca9836a7"
+    },
+    {
+      "geometry_hash": "ec39d47dd6515dc1fd48559b5e2e5802afe9f365329b0209be0c4feeb6d13ade",
+      "path": "res://plants/gold_0_0.res",
+      "size_m": [
+        7.54886,
+        9.23352,
+        5.80352
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 7873,
+          "vertex_hash": "69dac3e6c19716f5437b2b9e808780b6b11b99b387e912d8f0b6f06366e745d2",
+          "vertices": 7290
+        },
+        {
+          "material": "res://plants/gold.tres",
+          "name": "gold",
+          "triangles": 3870,
+          "vertex_hash": "7707983fa1e34879d43aaefb6b9e56bea5ac04aae210fdaa30655d67117ec260",
+          "vertices": 6450
+        }
+      ],
+      "triangles": 11743,
+      "vertices": 13740,
+      "key": "gold",
+      "label": "황엽수",
+      "variant": 0,
+      "lod": 0,
+      "model": "gold_0",
+      "group": "trees",
+      "sha256": "30b25bc4427d63028adf73706bdc16511a31b338bf93842cb46cc7c25d5e9bcf"
+    },
+    {
+      "geometry_hash": "5fdab861f49c495475136e2d78a5b6bb8ab87d6c4e94c51a55758f4a7062efc7",
+      "path": "res://plants/gold_1_0.res",
+      "size_m": [
+        7.46161,
+        9.47901,
+        5.69295
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1528,
+          "vertex_hash": "5ce3c0aacbd1f37f1f7b24c0f2bb3fd5506040d5db3047a4971f16e9cfd87746",
+          "vertices": 2054
+        },
+        {
+          "material": "res://plants/gold.tres",
+          "name": "gold",
+          "triangles": 860,
+          "vertex_hash": "5cd95886b42b634f688755b30e87c417854819dedf9f051fd42ad0a5c8f3b830",
+          "vertices": 1720
+        }
+      ],
+      "triangles": 2388,
+      "vertices": 3774,
+      "key": "gold",
+      "label": "황엽수",
+      "variant": 0,
+      "lod": 1,
+      "model": "gold_0",
+      "group": "trees",
+      "sha256": "c4a66426226dfcccd5579de4ba4f79ce1f7b712c6f745e3d04810aa01a0fffb8"
+    },
+    {
+      "geometry_hash": "5dc7924fa9f757786f67bb0eb0b3ebf9b35ebd0ab80d9be482cd8d9039843ff3",
+      "path": "res://plants/gold_2_0.res",
+      "size_m": [
+        7.41388,
+        9.70909,
+        5.71883
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 372,
+          "vertex_hash": "743b585c61012f21abab67b3c8aaed60e51cd0d6e296d85eb15cb0d9feda6083",
+          "vertices": 446
+        },
+        {
+          "material": "res://plants/gold.tres",
+          "name": "gold",
+          "triangles": 172,
+          "vertex_hash": "ecb2b798683af7b664c12f61f9a4585506edaf8da00485aa960905ad984e85a5",
+          "vertices": 344
+        }
+      ],
+      "triangles": 544,
+      "vertices": 790,
+      "key": "gold",
+      "label": "황엽수",
+      "variant": 0,
+      "lod": 2,
+      "model": "gold_0",
+      "group": "trees",
+      "sha256": "c3e93aabdd532c0232e4643043221b68e02d664d292c9c4339693cc2755cddd3"
+    },
+    {
+      "geometry_hash": "d297a04b82a65ec8612e6fd1a207ae93ca725c083e9a7a0c4e7ab1633b0b8948",
+      "path": "res://plants/gold_0_1.res",
+      "size_m": [
+        7.51888,
+        8.36316,
+        7.81693
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 7683,
+          "vertex_hash": "6b92b19a0d0931f671811ce3eb7f707a6100b29a794917d922c558653c4e6d87",
+          "vertices": 7071
+        },
+        {
+          "material": "res://plants/gold.tres",
+          "name": "gold",
+          "triangles": 3690,
+          "vertex_hash": "d79813c4a8033bccf528f392c9d5420107165ed87daaf4c82d5fddec68c05232",
+          "vertices": 6150
+        }
+      ],
+      "triangles": 11373,
+      "vertices": 13221,
+      "key": "gold",
+      "label": "황엽수",
+      "variant": 1,
+      "lod": 0,
+      "model": "gold_1",
+      "group": "trees",
+      "sha256": "e952581ddc48591587d0d060d2f3ddbebd8b8346bc8a28b91d1c64af469682af"
+    },
+    {
+      "geometry_hash": "b3ab64e3999ecb5521b07e71d3dd88cd059b09ec4e6e3b5092617c46f4c4ce1f",
+      "path": "res://plants/gold_1_1.res",
+      "size_m": [
+        7.67971,
+        8.5671,
+        7.86583
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1356,
+          "vertex_hash": "a0bd4329da065dc42820f599bd13fff262b88fd3297662e7a98bb650ca48ce0e",
+          "vertices": 1910
+        },
+        {
+          "material": "res://plants/gold.tres",
+          "name": "gold",
+          "triangles": 820,
+          "vertex_hash": "2b71cbd5b0df6cbd49d597ecfc30c097c887ce01bb731d04212dcbb83c5aab96",
+          "vertices": 1640
+        }
+      ],
+      "triangles": 2176,
+      "vertices": 3550,
+      "key": "gold",
+      "label": "황엽수",
+      "variant": 1,
+      "lod": 1,
+      "model": "gold_1",
+      "group": "trees",
+      "sha256": "1e171f276073c09b3b38a34d797c284f3867dbb1f47f08ab0527eea51dc8d3e8"
+    },
+    {
+      "geometry_hash": "0c4584d386d9d9485336f2430c2d269da0e4932a8c4c073f7d1549a97af62944",
+      "path": "res://plants/gold_2_1.res",
+      "size_m": [
+        8.10406,
+        8.72701,
+        7.64321
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 366,
+          "vertex_hash": "31acbc8a7dcc89d3835eecf6c804c830dc73f2944298a4ba70fc3486bf0de60b",
+          "vertices": 434
+        },
+        {
+          "material": "res://plants/gold.tres",
+          "name": "gold",
+          "triangles": 164,
+          "vertex_hash": "d95a82bc3c4efffbeefa8d301d662ea2c88fc24e35c0d2d864e0170eb4fcf4c1",
+          "vertices": 328
+        }
+      ],
+      "triangles": 530,
+      "vertices": 762,
+      "key": "gold",
+      "label": "황엽수",
+      "variant": 1,
+      "lod": 2,
+      "model": "gold_1",
+      "group": "trees",
+      "sha256": "144ffb4545d0f112a8df4a35cd545a5d720259ae2374428dda880ba263ee4ac2"
+    },
+    {
+      "geometry_hash": "21ef456ea1153deb2ec5c3ab124db44d98b773ed830757e72c8ca252547f9499",
+      "path": "res://plants/gold_0_2.res",
+      "size_m": [
+        7.18783,
+        8.20398,
+        7.39363
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 7895,
+          "vertex_hash": "ff1f8c38752d8564301f12df655b3c634d9b9dfe47d77fd82ad2b3c47b221282",
+          "vertices": 7304
+        },
+        {
+          "material": "res://plants/gold.tres",
+          "name": "gold",
+          "triangles": 3870,
+          "vertex_hash": "b599f24cb489ba8e1a0feaa5e8ede1448d8f1dc9119af1e7e2c12a47ad28d1e7",
+          "vertices": 6450
+        }
+      ],
+      "triangles": 11765,
+      "vertices": 13754,
+      "key": "gold",
+      "label": "황엽수",
+      "variant": 2,
+      "lod": 0,
+      "model": "gold_2",
+      "group": "trees",
+      "sha256": "b1126b4ac359f1292e6e5d6629f8bffe9b8c0f6771e8a752def9684ec4eb7079"
+    },
+    {
+      "geometry_hash": "cede434e58c73c66683a324b129496f13ff2bf6b3398034003a22cdaf4e0f01b",
+      "path": "res://plants/gold_1_2.res",
+      "size_m": [
+        7.18634,
+        8.52958,
+        7.35675
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 1388,
+          "vertex_hash": "e1aa021e4269caaf7d6532c154d8e8b79135336cf652bb877aac245674dc3389",
+          "vertices": 1974
+        },
+        {
+          "material": "res://plants/gold.tres",
+          "name": "gold",
+          "triangles": 860,
+          "vertex_hash": "81a190c669a46f2e99ed555bf48e77bcbb9d5b1090e32597d454b8c46f511a00",
+          "vertices": 1720
+        }
+      ],
+      "triangles": 2248,
+      "vertices": 3694,
+      "key": "gold",
+      "label": "황엽수",
+      "variant": 2,
+      "lod": 1,
+      "model": "gold_2",
+      "group": "trees",
+      "sha256": "bf184f713164c01aeaa3fbd43b02f707f5ca7a2579b831423589375866177ff2"
+    },
+    {
+      "geometry_hash": "9a6f6d7f033329851376fb15aa487d861e440b268b5bb3caa234c684b224bb84",
+      "path": "res://plants/gold_2_2.res",
+      "size_m": [
+        7.15326,
+        8.75915,
+        7.53848
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 372,
+          "vertex_hash": "91bf52b315249c827af1b7b0a64c3b3077191bfbaae9ae1a8b75c51cdc26df56",
+          "vertices": 446
+        },
+        {
+          "material": "res://plants/gold.tres",
+          "name": "gold",
+          "triangles": 172,
+          "vertex_hash": "2172d9e1bf889054dd367e5bb51a2e1753947e95f36cc313dba362821a6aa000",
+          "vertices": 344
+        }
+      ],
+      "triangles": 544,
+      "vertices": 790,
+      "key": "gold",
+      "label": "황엽수",
+      "variant": 2,
+      "lod": 2,
+      "model": "gold_2",
+      "group": "trees",
+      "sha256": "8c4b7a720a6a3f4c651184fec88517e951c9592734231ae9a2cfd024928efed1"
+    },
+    {
+      "geometry_hash": "767cb9ed7e7d3a6c909289af90b740adc65e8ab21508e09ad7cc20ec6869384b",
+      "path": "res://plants/rockfern_0_0.res",
+      "size_m": [
+        0.3391,
+        0.2482,
+        0.32108
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 447,
+          "vertex_hash": "d3f0356d5302d3d8ef48c8526004f3bd3e94358963c69216cbee455279469956",
+          "vertices": 743
+        }
+      ],
+      "triangles": 447,
+      "vertices": 743,
+      "key": "rockfern",
+      "label": "바위손·부처손형",
+      "variant": 0,
+      "lod": 0,
+      "model": "rockfern_0",
+      "group": "low",
+      "sha256": "a83bfe0f5bdfd0dc88a21945d3dd0d84a52a0cdf1d2a501efc133cdb62040585"
+    },
+    {
+      "geometry_hash": "c833942b1ba19d5f376fcd85c88e15b874d384e3e448ad4c04548fa0ac30540c",
+      "path": "res://plants/rockfern_1_0.res",
+      "size_m": [
+        0.32906,
+        0.23598,
+        0.30523
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 146,
+          "vertex_hash": "79115bafbff6a9e15cda7d3539d79d139c9af8429cef4b780302221380067fc3",
+          "vertices": 242
+        }
+      ],
+      "triangles": 146,
+      "vertices": 242,
+      "key": "rockfern",
+      "label": "바위손·부처손형",
+      "variant": 0,
+      "lod": 1,
+      "model": "rockfern_0",
+      "group": "low",
+      "sha256": "60b0fc7058a3fbd93b69132e43568eef33c0510f16b679c5d390ac7ed7d923da"
+    },
+    {
+      "geometry_hash": "9b376301acdbaadbc543e313fb764b28d3187950a8fbd13fb4403feb7604e783",
+      "path": "res://plants/rockfern_0_1.res",
+      "size_m": [
+        0.29512,
+        0.27755,
+        0.26341
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 420,
+          "vertex_hash": "a08bb796f1915f2a0de3536ef01917222b820693953203ac780ad5d9c9b43d2d",
+          "vertices": 698
+        }
+      ],
+      "triangles": 420,
+      "vertices": 698,
+      "key": "rockfern",
+      "label": "바위손·부처손형",
+      "variant": 1,
+      "lod": 0,
+      "model": "rockfern_1",
+      "group": "low",
+      "sha256": "e9d61f36b2b698c8e721aa3e32c2ecb77620952f4e01764cf0e1c00b846a6f77"
+    },
+    {
+      "geometry_hash": "31a21b016882569c2e8d213740c7826b8b2895c798f19b1375591d9f963103de",
+      "path": "res://plants/rockfern_1_1.res",
+      "size_m": [
+        0.26502,
+        0.24243,
+        0.25278
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 137,
+          "vertex_hash": "0b11df11358eabb7187ab12f453136b588c9e508cced1b192262ab82df09b1ad",
+          "vertices": 227
+        }
+      ],
+      "triangles": 137,
+      "vertices": 227,
+      "key": "rockfern",
+      "label": "바위손·부처손형",
+      "variant": 1,
+      "lod": 1,
+      "model": "rockfern_1",
+      "group": "low",
+      "sha256": "d108fb199cc7dfd3573b862ae1dcfe022acaf4df41aabf897e8b557d1f512d26"
+    },
+    {
+      "geometry_hash": "fd61d2a8a9e8170ad6b8504d553882499fc8e78aca724042b87a01894dbfc595",
+      "path": "res://plants/rockfern_0_2.res",
+      "size_m": [
+        0.43324,
+        0.22365,
+        0.43969
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 501,
+          "vertex_hash": "2777c3919d15e0e557857badb04ce4d730dd04b2c7924e62936ee129fb8fd8de",
+          "vertices": 833
+        }
+      ],
+      "triangles": 501,
+      "vertices": 833,
+      "key": "rockfern",
+      "label": "바위손·부처손형",
+      "variant": 2,
+      "lod": 0,
+      "model": "rockfern_2",
+      "group": "low",
+      "sha256": "08eabf358a6f3568021c8b69d1f95d6c33b306a7b26e3a7c135e239d81268f82"
+    },
+    {
+      "geometry_hash": "0cb2b6a9b2cf179e51529c24b7295654fde56a2a42396356d20187ada65fd4b6",
+      "path": "res://plants/rockfern_1_2.res",
+      "size_m": [
+        0.37214,
+        0.20721,
+        0.42393
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 164,
+          "vertex_hash": "e70f735f953f27e3caa928afd95ed39bc9f823174daff3ba3d0206ded207d797",
+          "vertices": 272
+        }
+      ],
+      "triangles": 164,
+      "vertices": 272,
+      "key": "rockfern",
+      "label": "바위손·부처손형",
+      "variant": 2,
+      "lod": 1,
+      "model": "rockfern_2",
+      "group": "low",
+      "sha256": "77dccf17b3e66ad743fc37798565cc9cd32e0d47a3897b5c283232c38c1f325a"
+    },
+    {
+      "geometry_hash": "04e484ef2df5bbe6bfbbb1b98cee1731d50e81a5e5748ef9d2370ee445e87dd6",
+      "path": "res://plants/clubmat_0_0.res",
+      "size_m": [
+        0.5778,
+        0.13559,
+        0.5358
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 388,
+          "vertex_hash": "679ee5bec1cce5b7a31b14d5607bde45d28de0455b4b5ca17bd53f5ebfb12f8a",
+          "vertices": 780
+        }
+      ],
+      "triangles": 388,
+      "vertices": 780,
+      "key": "clubmat",
+      "label": "구실사리형",
+      "variant": 0,
+      "lod": 0,
+      "model": "clubmat_0",
+      "group": "low",
+      "sha256": "f9fc742c9253f79c98ab6b68411e1591cc1499bea0071265a7edc89c2d2a9ec3"
+    },
+    {
+      "geometry_hash": "2cf89fac6563e2f12d923005a32c5c3e02e5911646e15f1ead0b3c1f3dfe7f67",
+      "path": "res://plants/clubmat_1_0.res",
+      "size_m": [
+        0.57406,
+        0.08788,
+        0.52931
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 140,
+          "vertex_hash": "5346c342237684c8975920e50ba308ef6d4db278485e5ede9a252140c58fccdd",
+          "vertices": 244
+        }
+      ],
+      "triangles": 140,
+      "vertices": 244,
+      "key": "clubmat",
+      "label": "구실사리형",
+      "variant": 0,
+      "lod": 1,
+      "model": "clubmat_0",
+      "group": "low",
+      "sha256": "1f0a3bade07148af2039bd4bfbeae30b16e08c0c754bfff58213fd79c2b96969"
+    },
+    {
+      "geometry_hash": "dd59f81a59945ab4bc2e34fb8c84468ae576f2545d269c99885c00c5d656e68c",
+      "path": "res://plants/clubmat_0_1.res",
+      "size_m": [
+        0.61406,
+        0.12746,
+        0.68113
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 451,
+          "vertex_hash": "407248492f8dac598af940ec6f59ed41762be242107d2f4fc0af1cb6546c80fa",
+          "vertices": 905
+        }
+      ],
+      "triangles": 451,
+      "vertices": 905,
+      "key": "clubmat",
+      "label": "구실사리형",
+      "variant": 1,
+      "lod": 0,
+      "model": "clubmat_1",
+      "group": "low",
+      "sha256": "302c0e97d4ac26ea7a4e7f5985f63ef83475886c4bcd0ce84fc0bdf7cd901d29"
+    },
+    {
+      "geometry_hash": "6fc9275200ff7ebdcf7ad18cd71b2a42a012d6100e09d57c34456395639a782b",
+      "path": "res://plants/clubmat_1_1.res",
+      "size_m": [
+        0.60178,
+        0.08759,
+        0.62841
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 164,
+          "vertex_hash": "8e97bed2586f3f9b43ee31333b4ef62d17cbf5cc9e87afaa275cb067415908ca",
+          "vertices": 284
+        }
+      ],
+      "triangles": 164,
+      "vertices": 284,
+      "key": "clubmat",
+      "label": "구실사리형",
+      "variant": 1,
+      "lod": 1,
+      "model": "clubmat_1",
+      "group": "low",
+      "sha256": "a182a166207857a4638969553908f2bf4c42441244a7171e3004a57845a5139f"
+    },
+    {
+      "geometry_hash": "eb7332238695c48a8559a845cb0f1c68c9798affe9807dd62aae166ea469be62",
+      "path": "res://plants/clubmat_0_2.res",
+      "size_m": [
+        0.4893,
+        0.14174,
+        0.39046
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 390,
+          "vertex_hash": "987309c568086189100a31b1c9aa8ae0e09e492750551dd64cc06ef3989cb8ae",
+          "vertices": 786
+        }
+      ],
+      "triangles": 390,
+      "vertices": 786,
+      "key": "clubmat",
+      "label": "구실사리형",
+      "variant": 2,
+      "lod": 0,
+      "model": "clubmat_2",
+      "group": "low",
+      "sha256": "79bb3bdd0304f52d5154b9f53715fe0902287b8798e148baf94dd1a2fe0c09d5"
+    },
+    {
+      "geometry_hash": "c6304815807b0d5582642978fc2b29bc9a52faa526010681e3d91188783127ad",
+      "path": "res://plants/clubmat_1_2.res",
+      "size_m": [
+        0.4893,
+        0.08851,
+        0.38931
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 145,
+          "vertex_hash": "d5458fbd691b7ae6278841f3d55a72a2430e466b154094fc82a39391448e8e00",
+          "vertices": 255
+        }
+      ],
+      "triangles": 145,
+      "vertices": 255,
+      "key": "clubmat",
+      "label": "구실사리형",
+      "variant": 2,
+      "lod": 1,
+      "model": "clubmat_2",
+      "group": "low",
+      "sha256": "444da796366a1fe89654a74c122980d6e7538118b7bd4321b9cea0012f639646"
+    },
+    {
+      "geometry_hash": "af1c69a315f8d25d8e5964de53bd0eb067d6b0563d27f3bfc6090624c612ad52",
+      "path": "res://plants/hosta_0_0.res",
+      "size_m": [
+        0.61802,
+        0.69065,
+        0.63029
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 734,
+          "vertex_hash": "9a222abba0bd912963a5ef7636093cda32da24c5561835c64df5e0ad7d092d20",
+          "vertices": 642
+        }
+      ],
+      "triangles": 734,
+      "vertices": 642,
+      "key": "hosta",
+      "label": "비비추형",
+      "variant": 0,
+      "lod": 0,
+      "model": "hosta_0",
+      "group": "low",
+      "sha256": "a574572d3fd66a474246751021cb4b55e590c72c4dc94298328aa30561cf3fb1"
+    },
+    {
+      "geometry_hash": "d7b8a80930be282b4b43692a9d8912568ac63604260600bf100ce5bd30ca912a",
+      "path": "res://plants/hosta_1_0.res",
+      "size_m": [
+        0.57254,
+        0.69249,
+        0.63029
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 162,
+          "vertex_hash": "ca17789d8f16eee7bf9f243b6d2e824765a8d8acd347fa7b52feba8c9c82ed74",
+          "vertices": 200
+        }
+      ],
+      "triangles": 162,
+      "vertices": 200,
+      "key": "hosta",
+      "label": "비비추형",
+      "variant": 0,
+      "lod": 1,
+      "model": "hosta_0",
+      "group": "low",
+      "sha256": "8305e9985edfe9c0f371663bde2448e635f885c074275aaae7f16c1d9f14b816"
+    },
+    {
+      "geometry_hash": "1d3e5f720cb200ebb8596d0d3f59449ff49b8a0de007a87118483966d50a158f",
+      "path": "res://plants/hosta_0_1.res",
+      "size_m": [
+        0.64975,
+        0.74099,
+        0.75013
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 1074,
+          "vertex_hash": "10eddacb66cd4501fad679ad28f770854886c13dd07f2e5ccee7765a2961f738",
+          "vertices": 974
+        }
+      ],
+      "triangles": 1074,
+      "vertices": 974,
+      "key": "hosta",
+      "label": "비비추형",
+      "variant": 1,
+      "lod": 0,
+      "model": "hosta_1",
+      "group": "low",
+      "sha256": "7f02da3a1e1bbea5e5af95ba0f839f35db38898a09644f079a2f4eb75ca1e626"
+    },
+    {
+      "geometry_hash": "04439c6207d494f021193a81f1cf6225bce88d653d8130553d6ff5fb09caa178",
+      "path": "res://plants/hosta_1_1.res",
+      "size_m": [
+        0.64603,
+        0.75919,
+        0.71552
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 270,
+          "vertex_hash": "66fc4bf7dfeaecd4b0843906843297c99430336c089e88c761278614b2fe1e3a",
+          "vertices": 342
+        }
+      ],
+      "triangles": 270,
+      "vertices": 342,
+      "key": "hosta",
+      "label": "비비추형",
+      "variant": 1,
+      "lod": 1,
+      "model": "hosta_1",
+      "group": "low",
+      "sha256": "f94deec5b5f210242bc2f2c1e55fd087180796f145a72ebef27367834511fb1d"
+    },
+    {
+      "geometry_hash": "37c790714c51cf88938d89e34a6dea82eafb930dc0c1d8230775aa7bffedd2e2",
+      "path": "res://plants/hosta_0_2.res",
+      "size_m": [
+        0.66844,
+        0.63154,
+        0.62446
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 632,
+          "vertex_hash": "2b01a0339976916f7724327a7848dbc4ae4cff20eb3824e697d5ef41d5b892f3",
+          "vertices": 548
+        }
+      ],
+      "triangles": 632,
+      "vertices": 548,
+      "key": "hosta",
+      "label": "비비추형",
+      "variant": 2,
+      "lod": 0,
+      "model": "hosta_2",
+      "group": "low",
+      "sha256": "ffb1b27958549b5a12b893e436120561bc4cba70f9764d6f4b27ac3a4848c03a"
+    },
+    {
+      "geometry_hash": "e8d0dbf001580ea975e9386fc6dcbf6b2ca819cf9b4f8e3af0f15c457c4c74ad",
+      "path": "res://plants/hosta_1_2.res",
+      "size_m": [
+        0.64354,
+        0.63616,
+        0.62446
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 124,
+          "vertex_hash": "3b2612a55e46f42c4a3cbb9dc3c910147c69226d06a86265817ae127606a307b",
+          "vertices": 152
+        }
+      ],
+      "triangles": 124,
+      "vertices": 152,
+      "key": "hosta",
+      "label": "비비추형",
+      "variant": 2,
+      "lod": 1,
+      "model": "hosta_2",
+      "group": "low",
+      "sha256": "efcde5ac98e18ea29467753713c215e7c3b774b0f28bc83e259458aef4fb6a11"
+    },
+    {
+      "geometry_hash": "77f3ff7674cf624abd6d8ce58b2eab140c54851e3e9ccec76620c7c5493dea72",
+      "path": "res://plants/rhodo_0_0.res",
+      "size_m": [
+        1.34658,
+        1.42685,
+        1.24752
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 1557,
+          "vertex_hash": "6cc93db7c5052b544a106ceda93f5cbbafa12412f45712dfc044b94035354811",
+          "vertices": 2150
+        }
+      ],
+      "triangles": 1557,
+      "vertices": 2150,
+      "key": "rhodo",
+      "label": "꼬리진달래형",
+      "variant": 0,
+      "lod": 0,
+      "model": "rhodo_0",
+      "group": "low",
+      "sha256": "0f324033e059381f263c93f7c883ebbf9df8a606dca39c64ebc085fff45cbf1a"
+    },
+    {
+      "geometry_hash": "038fde5ddaa4680c8c09af33c673f88e0c3f4081d8fd8a9bad6c768f1f6470fe",
+      "path": "res://plants/rhodo_1_0.res",
+      "size_m": [
+        1.34658,
+        1.42264,
+        1.24752
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 590,
+          "vertex_hash": "9e561b79c74b68be18e8ceaff52b5cccefa0fcf579df601424d2b8e3caa45810",
+          "vertices": 907
+        }
+      ],
+      "triangles": 590,
+      "vertices": 907,
+      "key": "rhodo",
+      "label": "꼬리진달래형",
+      "variant": 0,
+      "lod": 1,
+      "model": "rhodo_0",
+      "group": "low",
+      "sha256": "3d6e9502586955e49b590b07b9129acfc895be8883030be8130fdc208e4c98a7"
+    },
+    {
+      "geometry_hash": "114130d7131d24ccf2fa5e5c752f389e002787d4e3ebd838f79b434f32fce395",
+      "path": "res://plants/rhodo_0_1.res",
+      "size_m": [
+        1.46558,
+        1.60779,
+        1.42246
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 2268,
+          "vertex_hash": "6dc975cc76368f3aed39f923c2734c75d580a3e0b176f7ba478159527eb46899",
+          "vertices": 3134
+        }
+      ],
+      "triangles": 2268,
+      "vertices": 3134,
+      "key": "rhodo",
+      "label": "꼬리진달래형",
+      "variant": 1,
+      "lod": 0,
+      "model": "rhodo_1",
+      "group": "low",
+      "sha256": "52e1d7424ff06138c0337f14662881197b065d49bde4fcc893941dcd6626bdad"
+    },
+    {
+      "geometry_hash": "f0f9206a753af15f4a5f967b86586bcc032480d698129c3bd3b03b7875fddcce",
+      "path": "res://plants/rhodo_1_1.res",
+      "size_m": [
+        1.37452,
+        1.61792,
+        1.42246
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 848,
+          "vertex_hash": "a1eb22f10aaf4f4cfdb0a5fffe8590743bf6941daf67d0b8468da4a43242dc9a",
+          "vertices": 1296
+        }
+      ],
+      "triangles": 848,
+      "vertices": 1296,
+      "key": "rhodo",
+      "label": "꼬리진달래형",
+      "variant": 1,
+      "lod": 1,
+      "model": "rhodo_1",
+      "group": "low",
+      "sha256": "17a7ed39e96ee19f7b5f0e5e026d41d63d1d92d2e8f31d3b22ca4cbb2751756e"
+    },
+    {
+      "geometry_hash": "3bab3c842f02dc2fe5d185c3d598a2a91c8b9fe8e4a777e024f4e31f8ea210cf",
+      "path": "res://plants/rhodo_0_2.res",
+      "size_m": [
+        1.16974,
+        1.32822,
+        1.18442
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 1664,
+          "vertex_hash": "23c80171c0969919947f52ef2ecbe7df0f12418425950aedc48dc2dc5db608b9",
+          "vertices": 2298
+        }
+      ],
+      "triangles": 1664,
+      "vertices": 2298,
+      "key": "rhodo",
+      "label": "꼬리진달래형",
+      "variant": 2,
+      "lod": 0,
+      "model": "rhodo_2",
+      "group": "low",
+      "sha256": "010a9ae0c9715062e89e634fa1da0745902fc92831b9f78feeeddb89fcc53805"
+    },
+    {
+      "geometry_hash": "25680a07afd9341bd617570fd4d26e98ee24f6da53b99a10cc08098e05ea5eaa",
+      "path": "res://plants/rhodo_1_2.res",
+      "size_m": [
+        1.16974,
+        1.33995,
+        1.18255
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 620,
+          "vertex_hash": "0353f00760518132c702d077a2e42709c90a546a98efe20f10343ea3ccb54079",
+          "vertices": 946
+        }
+      ],
+      "triangles": 620,
+      "vertices": 946,
+      "key": "rhodo",
+      "label": "꼬리진달래형",
+      "variant": 2,
+      "lod": 1,
+      "model": "rhodo_2",
+      "group": "low",
+      "sha256": "99f55017e3fef503f58993a8a18986310adcf2290c591002211bfaa3b121c01c"
+    },
+    {
+      "geometry_hash": "4300ac9ff404dec3b8aa95bc6c68ef19504ccab884e1926da6820630421e3d93",
+      "path": "res://plants/daylily_0_0.res",
+      "size_m": [
+        0.99562,
+        0.86808,
+        0.78198
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 507,
+          "vertex_hash": "4bca65f085cce0577130d5536e169a31b88a82d6ebfc9bf59398dcb34df44ba0",
+          "vertices": 745
+        }
+      ],
+      "triangles": 507,
+      "vertices": 745,
+      "key": "daylily",
+      "label": "원추리형",
+      "variant": 0,
+      "lod": 0,
+      "model": "daylily_0",
+      "group": "low",
+      "sha256": "5b1014646d7d301b1fcc2d3a1ec66c9689320004768ee1c37752ef9f759905e3"
+    },
+    {
+      "geometry_hash": "4d4e2da77489ab081098e4a74ed87eeb8a9e6f9e984e6741b73489be11afc22e",
+      "path": "res://plants/daylily_1_0.res",
+      "size_m": [
+        0.99562,
+        0.84754,
+        0.78198
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 201,
+          "vertex_hash": "f4f77e76e22929288e68641446719a087196efb7bd4ed3526ef52938e6d9908e",
+          "vertices": 307
+        }
+      ],
+      "triangles": 201,
+      "vertices": 307,
+      "key": "daylily",
+      "label": "원추리형",
+      "variant": 0,
+      "lod": 1,
+      "model": "daylily_0",
+      "group": "low",
+      "sha256": "2fc32e9704e729a361bf1dbfe20285f6d147cc4267e91290b2001dc43c6e15e3"
+    },
+    {
+      "geometry_hash": "259d5a5a9679fe838f1b01addeb05ce72dccb0004ec98539b20fc6636b008c14",
+      "path": "res://plants/daylily_0_1.res",
+      "size_m": [
+        0.83985,
+        0.95024,
+        1.18088
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 507,
+          "vertex_hash": "a6d187b350d2709aafbea7d2973bac20efe1d31d60a1e8fc31b39df43726274b",
+          "vertices": 745
+        }
+      ],
+      "triangles": 507,
+      "vertices": 745,
+      "key": "daylily",
+      "label": "원추리형",
+      "variant": 1,
+      "lod": 0,
+      "model": "daylily_1",
+      "group": "low",
+      "sha256": "aee731e51b83742ca8215ebe19faec8296073b18a8834f89e34803da6e3f6dcc"
+    },
+    {
+      "geometry_hash": "cde88cdf677ac05a83221c89fe2d5caaac3458b0b0b02a334a9d8e436e1c26a9",
+      "path": "res://plants/daylily_1_1.res",
+      "size_m": [
+        0.83985,
+        0.94989,
+        0.94407
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 201,
+          "vertex_hash": "750234ef410ac48194f4cd8d475b07f32722366563884c78fd96edefba4d8a5e",
+          "vertices": 307
+        }
+      ],
+      "triangles": 201,
+      "vertices": 307,
+      "key": "daylily",
+      "label": "원추리형",
+      "variant": 1,
+      "lod": 1,
+      "model": "daylily_1",
+      "group": "low",
+      "sha256": "fbbeb941304ef6ff95e09b06bfc28bba331fa70b7ab15ad1aa394635784689bf"
+    },
+    {
+      "geometry_hash": "27e857cb8e4be6e1462f95b3dd45aefd5fb29ac8b883838f84e0074072ded82b",
+      "path": "res://plants/daylily_0_2.res",
+      "size_m": [
+        0.61182,
+        0.85159,
+        1.02474
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 427,
+          "vertex_hash": "223eb4e8907f7c1d8be1093cefd56a9d025b0fd86ad819155229ad18e68ba555",
+          "vertices": 613
+        }
+      ],
+      "triangles": 427,
+      "vertices": 613,
+      "key": "daylily",
+      "label": "원추리형",
+      "variant": 2,
+      "lod": 0,
+      "model": "daylily_2",
+      "group": "low",
+      "sha256": "7677c29f1816a31cfc4b34bc713e9b31d21d27bdcc00eaccedf9df018cc6a71f"
+    },
+    {
+      "geometry_hash": "d3965a68e92acc19a79487972c7653de6010b241803a8328062e3d0b744cecd8",
+      "path": "res://plants/daylily_1_2.res",
+      "size_m": [
+        0.57111,
+        0.85159,
+        0.96937
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 164,
+          "vertex_hash": "e6a08a84adddadfcd2bbe83849f88d77fc3d9c791c69c8ef703fd8485cef3b82",
+          "vertices": 248
+        }
+      ],
+      "triangles": 164,
+      "vertices": 248,
+      "key": "daylily",
+      "label": "원추리형",
+      "variant": 2,
+      "lod": 1,
+      "model": "daylily_2",
+      "group": "low",
+      "sha256": "3228600738e3ac62b03f05d3420b6359b50a59ccad63f18dc03a8e3411a633de"
+    },
+    {
+      "geometry_hash": "b640330d70dcabf24090713a952d73b4890199814dcef973d42451805777c2ed",
+      "path": "res://plants/azalea_0_0.res",
+      "size_m": [
+        1.06158,
+        1.17012,
+        0.96109
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 2133,
+          "vertex_hash": "8604df85252f426a9dcb5788d36284f12b7a66836a4c270e0e4a1ed111580b3e",
+          "vertices": 2466
+        }
+      ],
+      "triangles": 2133,
+      "vertices": 2466,
+      "key": "azalea",
+      "label": "봄꽃 관목",
+      "variant": 0,
+      "lod": 0,
+      "model": "azalea_0",
+      "group": "low",
+      "sha256": "a9d8d7b9ec44c62c95f7d0138a78059f3a69760acdd28d1559c57085369d87cf"
+    },
+    {
+      "geometry_hash": "b48ed9c74a6476a1ef29040cfbdd7bcacd934f54d2a8ae52e9ebe96338ed26d2",
+      "path": "res://plants/azalea_1_0.res",
+      "size_m": [
+        1.12662,
+        1.19043,
+        1.02893
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 486,
+          "vertex_hash": "8d4c7db5dd603f644bce7b04a88f40626b239723d9fa0676dd097b75a996c04f",
+          "vertices": 702
+        }
+      ],
+      "triangles": 486,
+      "vertices": 702,
+      "key": "azalea",
+      "label": "봄꽃 관목",
+      "variant": 0,
+      "lod": 1,
+      "model": "azalea_0",
+      "group": "low",
+      "sha256": "68cd4a9389a3dcdaacf64368b73fac4df6b1875204292cfb6c6dd856d8ce1bdb"
+    },
+    {
+      "geometry_hash": "50f4edb408d5b37a8fda46672f84984882142002a11dd2a90c40316a484875b2",
+      "path": "res://plants/azalea_2_0.res",
+      "size_m": [
+        0.99735,
+        1.19782,
+        1.146
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 175,
+          "vertex_hash": "4ac0893a66a5e3cd62aa4d3d13a69d95cd6ef3d484b2e30dbe1395b4a5f7a939",
+          "vertices": 273
+        }
+      ],
+      "triangles": 175,
+      "vertices": 273,
+      "key": "azalea",
+      "label": "봄꽃 관목",
+      "variant": 0,
+      "lod": 2,
+      "model": "azalea_0",
+      "group": "low",
+      "sha256": "a8ee6bc0ea7fe3efb3e0f2c73ee3730bced0bef6806e4293be45c4db31b8fa08"
+    },
+    {
+      "geometry_hash": "5153e1110dfe397088f216a6b4cfb0c598b5120150e75f1b8985584a8698df4b",
+      "path": "res://plants/azalea_0_1.res",
+      "size_m": [
+        1.24539,
+        1.09401,
+        1.14698
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 1632,
+          "vertex_hash": "09fdc180e043732abbf586db14d6f28ed594312c1a22bcf7a1a8bf4ec0535422",
+          "vertices": 1896
+        }
+      ],
+      "triangles": 1632,
+      "vertices": 1896,
+      "key": "azalea",
+      "label": "봄꽃 관목",
+      "variant": 1,
+      "lod": 0,
+      "model": "azalea_1",
+      "group": "low",
+      "sha256": "6cca3baf1c0111bc6b7c2927abd813c1805a05ffa3d351595a39731f7e3d0d5c"
+    },
+    {
+      "geometry_hash": "526145a74fbb65664cae63914032d4f4c3c17c38557e7e31f8544f2b1a3e6e2d",
+      "path": "res://plants/azalea_1_1.res",
+      "size_m": [
+        1.30718,
+        1.12215,
+        1.21942
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 432,
+          "vertex_hash": "f433ad0b1635c46e726ab705cf49f324fd74960b57ee31577b8fbce575dbbe8d",
+          "vertices": 624
+        }
+      ],
+      "triangles": 432,
+      "vertices": 624,
+      "key": "azalea",
+      "label": "봄꽃 관목",
+      "variant": 1,
+      "lod": 1,
+      "model": "azalea_1",
+      "group": "low",
+      "sha256": "b74acf719246b3524e12bc3a82ab07daaccf5035ac360bc09f059a9bca6101bc"
+    },
+    {
+      "geometry_hash": "80524a15824657be542ac3a23b20999a892f9dc0ed9b13d4c673319980d1bb81",
+      "path": "res://plants/azalea_2_1.res",
+      "size_m": [
+        1.17587,
+        1.1142,
+        1.35633
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 150,
+          "vertex_hash": "f3c842a69262a46b7e72634196d95a3e9bd43fe6dff7699793ccc5657e9321c2",
+          "vertices": 234
+        }
+      ],
+      "triangles": 150,
+      "vertices": 234,
+      "key": "azalea",
+      "label": "봄꽃 관목",
+      "variant": 1,
+      "lod": 2,
+      "model": "azalea_1",
+      "group": "low",
+      "sha256": "9639e3630b09325a7f551a6e6170b79024d5b19e4075fee06e9579d975731134"
+    },
+    {
+      "geometry_hash": "b85b097187b24b6f64161f24aeff0c75ee4a77d422b613addf28b79e71017eb7",
+      "path": "res://plants/azalea_0_2.res",
+      "size_m": [
+        0.99855,
+        1.34958,
+        0.90214
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 1659,
+          "vertex_hash": "8c89ddfe64a1e91c0516835426c2b9caf800c77c8ed48ce8b68629557fb1b92f",
+          "vertices": 1918
+        }
+      ],
+      "triangles": 1659,
+      "vertices": 1918,
+      "key": "azalea",
+      "label": "봄꽃 관목",
+      "variant": 2,
+      "lod": 0,
+      "model": "azalea_2",
+      "group": "low",
+      "sha256": "65dc5ff565476e1b5c59699a7a7b1004300921704a7ebfc709c62c89f2cd9b63"
+    },
+    {
+      "geometry_hash": "6d951fad5bd6ba6692cd03f4a6b44269599fc4fda729e4a5a1dbb546bbf6750e",
+      "path": "res://plants/azalea_1_2.res",
+      "size_m": [
+        1.02581,
+        1.36376,
+        0.93844
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 378,
+          "vertex_hash": "b5cbe494d67475bf4d70ffff9adad3d4f71ae7947df9a347c732aa59acef0b7a",
+          "vertices": 546
+        }
+      ],
+      "triangles": 378,
+      "vertices": 546,
+      "key": "azalea",
+      "label": "봄꽃 관목",
+      "variant": 2,
+      "lod": 1,
+      "model": "azalea_2",
+      "group": "low",
+      "sha256": "830a90f9b4abc0d0311d076717b1632f86d14543b4342527e0827aab40aeb518"
+    },
+    {
+      "geometry_hash": "764c6461af8916528515d4294f461448e38435bf774d53213be9184d7ebd5af7",
+      "path": "res://plants/azalea_2_2.res",
+      "size_m": [
+        1.01297,
+        1.38937,
+        1.03543
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 125,
+          "vertex_hash": "b58529fdbd874bbd4c274bef744a48dd00cbc0b3a3cfa8fe86ada4f2f1668935",
+          "vertices": 195
+        }
+      ],
+      "triangles": 125,
+      "vertices": 195,
+      "key": "azalea",
+      "label": "봄꽃 관목",
+      "variant": 2,
+      "lod": 2,
+      "model": "azalea_2",
+      "group": "low",
+      "sha256": "e64cd073032069028e820b8a51f354821376a40dc1dbcd37c7e3c6215fef99f3"
+    },
+    {
+      "geometry_hash": "eb6696b79eccf656f524d985cadf7be4bcd94dd9541390a496574dd3155024b2",
+      "path": "res://plants/fern_0_0.res",
+      "size_m": [
+        1.00028,
+        0.70532,
+        0.99354
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 513,
+          "vertex_hash": "e3deffeb22ad59e2859c8c6529db85a854ca9adbcec2a16c42771c20a4bdbbcc",
+          "vertices": 819
+        }
+      ],
+      "triangles": 513,
+      "vertices": 819,
+      "key": "fern",
+      "label": "고사리류",
+      "variant": 0,
+      "lod": 0,
+      "model": "fern_0",
+      "group": "low",
+      "sha256": "2a5993eb29ca258811535b61f01caea5091812d80b378ce951390a827f7e33f5"
+    },
+    {
+      "geometry_hash": "ac27fce4797071c00a1d2cbcd23582d9a4f357d1ce5be5a05b79c48281e2ea83",
+      "path": "res://plants/fern_1_0.res",
+      "size_m": [
+        0.9499,
+        0.70532,
+        0.99354
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 102,
+          "vertex_hash": "fa34cea3bb451d75f94e4fee180fb6ce403ad35b7a1428113b4da74421cc4134",
+          "vertices": 210
+        }
+      ],
+      "triangles": 102,
+      "vertices": 210,
+      "key": "fern",
+      "label": "고사리류",
+      "variant": 0,
+      "lod": 1,
+      "model": "fern_0",
+      "group": "low",
+      "sha256": "73aff06fc30aa94535e106a750fbbaa6211d54a7d35a3fbe65328df7d244ffa5"
+    },
+    {
+      "geometry_hash": "5ae8fa95f2cc6559d5e4e70803963dde6fc59e24a98205c4417bfd7d62b34258",
+      "path": "res://plants/fern_2_0.res",
+      "size_m": [
+        0.9499,
+        0.703,
+        0.99354
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 25,
+          "vertex_hash": "ee033b7cc0dd7e72687cd556c568b8f02daf6357f543cb189eba6b0e8d8dc585",
+          "vertices": 35
+        }
+      ],
+      "triangles": 25,
+      "vertices": 35,
+      "key": "fern",
+      "label": "고사리류",
+      "variant": 0,
+      "lod": 2,
+      "model": "fern_0",
+      "group": "low",
+      "sha256": "5fc56cdda0b09e680000dc0579ef86e3b0564dfc1b89bfa277ca48aa7b442f5e"
+    },
+    {
+      "geometry_hash": "13604f0d2cc063ff1fe2306185b3582572576f66a8a68846a1bccf70bcf8a576",
+      "path": "res://plants/fern_0_1.res",
+      "size_m": [
+        0.87678,
+        0.63305,
+        0.87865
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 513,
+          "vertex_hash": "8f7a16c76c542cf45169a0e859bc223fe5e0259937cd4118ceb2840db6d741d1",
+          "vertices": 819
+        }
+      ],
+      "triangles": 513,
+      "vertices": 819,
+      "key": "fern",
+      "label": "고사리류",
+      "variant": 1,
+      "lod": 0,
+      "model": "fern_1",
+      "group": "low",
+      "sha256": "fb5f3b85d0b1bc0f5fd803fbf66536f40f0a9b3fad9137b9a2083302c8bafd16"
+    },
+    {
+      "geometry_hash": "55384ed30a379c60a7172075ba9557f63249458de3d9c5c9faa205890bef2b50",
+      "path": "res://plants/fern_1_1.res",
+      "size_m": [
+        0.77732,
+        0.63248,
+        0.85773
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 102,
+          "vertex_hash": "6ebbc71cd1d559d55c58c624d09b605707d94283a3fd69a67935c58efc7f09d5",
+          "vertices": 210
+        }
+      ],
+      "triangles": 102,
+      "vertices": 210,
+      "key": "fern",
+      "label": "고사리류",
+      "variant": 1,
+      "lod": 1,
+      "model": "fern_1",
+      "group": "low",
+      "sha256": "ebf8d4941f40930c0e843acd6c2dab4777670626608e4a247ef7863fffac3793"
+    },
+    {
+      "geometry_hash": "43ff3e90218858cfe209b5a1339ed8fc9ee75c4a70c30b1a02c74bfd48b3f4f0",
+      "path": "res://plants/fern_2_1.res",
+      "size_m": [
+        0.73063,
+        0.62995,
+        0.85773
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 25,
+          "vertex_hash": "04e8be63d8cb9c27fedff90dfab4c0c91e6d6255ceb23bd6fca851b74d1e32ba",
+          "vertices": 35
+        }
+      ],
+      "triangles": 25,
+      "vertices": 35,
+      "key": "fern",
+      "label": "고사리류",
+      "variant": 1,
+      "lod": 2,
+      "model": "fern_1",
+      "group": "low",
+      "sha256": "5422b9cc1bc00eb13ba0ecd983fb9664d3f8df3cb63f54757f0f39c3dd7f1cad"
+    },
+    {
+      "geometry_hash": "aa664c6c7d9f16fda801647c197c49810b7df6885121c015ee1e2702ac695e32",
+      "path": "res://plants/fern_0_2.res",
+      "size_m": [
+        1.13416,
+        0.77313,
+        0.88178
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 513,
+          "vertex_hash": "08fb179f3e2c6de728d2cf7202ea238a101607d7f7c94b90d718ce68e02673c8",
+          "vertices": 819
+        }
+      ],
+      "triangles": 513,
+      "vertices": 819,
+      "key": "fern",
+      "label": "고사리류",
+      "variant": 2,
+      "lod": 0,
+      "model": "fern_2",
+      "group": "low",
+      "sha256": "e6d14e3bcb0341ce2d204dea2e4c3d6b5ec60a44b138266655a9637afb8b60ea"
+    },
+    {
+      "geometry_hash": "ee775b17e05e05cd32186e2aed43e81b013390d7452ede616d5f0557214c7759",
+      "path": "res://plants/fern_1_2.res",
+      "size_m": [
+        1.04331,
+        0.77279,
+        0.88178
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 102,
+          "vertex_hash": "65c71844997d91cce49a37d4664e42d993c474a4b6f619e2bffd06c9cd9daac4",
+          "vertices": 210
+        }
+      ],
+      "triangles": 102,
+      "vertices": 210,
+      "key": "fern",
+      "label": "고사리류",
+      "variant": 2,
+      "lod": 1,
+      "model": "fern_2",
+      "group": "low",
+      "sha256": "89b722b6758d435b1aa5a3afb5f76d4270baf3a130316328da254f6a83d45ded"
+    },
+    {
+      "geometry_hash": "837bc785a94c55aab1e233cf55a8867dfe8aeb2b2e4ace707ca18a2833f80f80",
+      "path": "res://plants/fern_2_2.res",
+      "size_m": [
+        1.04331,
+        0.77028,
+        0.87304
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 25,
+          "vertex_hash": "30ab5ac794f78fd71a00d26a2376f827e21405628b382ca7fc56a9ffa1f91a2b",
+          "vertices": 35
+        }
+      ],
+      "triangles": 25,
+      "vertices": 35,
+      "key": "fern",
+      "label": "고사리류",
+      "variant": 2,
+      "lod": 2,
+      "model": "fern_2",
+      "group": "low",
+      "sha256": "0c1fa7accf53d8f9e715062cd2649985b3c1639395b670a1d7d807d75acb45d9"
+    },
+    {
+      "geometry_hash": "a2d189c081cf93c3491c8c9f49727bfe8f341d4609be442d8e9df330b4685870",
+      "path": "res://plants/grass_0_0.res",
+      "size_m": [
+        0.68377,
+        0.81856,
+        0.89612
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 175,
+          "vertex_hash": "ffc325d7e1bcb45d947b5275336c12fcf31fee466f173db191c1a697bd5354ab",
+          "vertices": 225
+        }
+      ],
+      "triangles": 175,
+      "vertices": 225,
+      "key": "grass",
+      "label": "들풀 묶음",
+      "variant": 0,
+      "lod": 0,
+      "model": "grass_0",
+      "group": "low",
+      "sha256": "4631bf7627eff7f178c6d8e2bb49e9e63f3983883a30cf3bdc1995c7ecb6a296"
+    },
+    {
+      "geometry_hash": "a838068c5288e83fa292c46a386fe0f86cd27eed13694ac5d700a5d7abbc7031",
+      "path": "res://plants/grass_1_0.res",
+      "size_m": [
+        0.65431,
+        0.81856,
+        0.69226
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 54,
+          "vertex_hash": "6134c243c56712b8c3cbc469a25742dc2dc3fa1115f9d2b052f49957fa19a97d",
+          "vertices": 90
+        }
+      ],
+      "triangles": 54,
+      "vertices": 90,
+      "key": "grass",
+      "label": "들풀 묶음",
+      "variant": 0,
+      "lod": 1,
+      "model": "grass_0",
+      "group": "low",
+      "sha256": "aa086bbab1a7e278f171be3dbe8e7d16636ea2cef639d61812af243ce29f3b86"
+    },
+    {
+      "geometry_hash": "e900d584220d59757b9f38e67c2c3504e0da21fd84a945b84a96d950334a7469",
+      "path": "res://plants/grass_2_0.res",
+      "size_m": [
+        0.52197,
+        0.81856,
+        0.6626
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 30,
+          "vertex_hash": "a0c7e6c745ae6790dc18eea8aa9c92b9a1c64524ad760f5dfd04535ac16c7ed0",
+          "vertices": 50
+        }
+      ],
+      "triangles": 30,
+      "vertices": 50,
+      "key": "grass",
+      "label": "들풀 묶음",
+      "variant": 0,
+      "lod": 2,
+      "model": "grass_0",
+      "group": "low",
+      "sha256": "c586d79a29371743324501a493f0cc0298e8fdf6903378a84246e2a49ecf0969"
+    },
+    {
+      "geometry_hash": "5b9670609004969f63fe13798c3032def43a5d59b3bbbf83f7dae2bb9a88f31a",
+      "path": "res://plants/grass_0_1.res",
+      "size_m": [
+        0.84876,
+        0.59823,
+        0.91644
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 175,
+          "vertex_hash": "2eb5088b4a0e534ac1fd0088f62529a409fff91c0f49c9f3e2a46bec814c4aa4",
+          "vertices": 225
+        }
+      ],
+      "triangles": 175,
+      "vertices": 225,
+      "key": "grass",
+      "label": "들풀 묶음",
+      "variant": 1,
+      "lod": 0,
+      "model": "grass_1",
+      "group": "low",
+      "sha256": "dc1141d33174521ac9fcae308167a718b8371f4e7b11e7ada425f9a8b5373f65"
+    },
+    {
+      "geometry_hash": "5828c5486df00512961db6a9960a44c55280eceb182f2d613fbf582452b0935d",
+      "path": "res://plants/grass_1_1.res",
+      "size_m": [
+        0.69685,
+        0.57819,
+        0.75808
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 54,
+          "vertex_hash": "f906cbb542e2c73d84832603b8ee7ab4df8414a6a01a9bc6e44eab978d01acf9",
+          "vertices": 90
+        }
+      ],
+      "triangles": 54,
+      "vertices": 90,
+      "key": "grass",
+      "label": "들풀 묶음",
+      "variant": 1,
+      "lod": 1,
+      "model": "grass_1",
+      "group": "low",
+      "sha256": "3957ceefe8a9b6fbab9edc6503e515d226db9d9edf72f17be45dc2a013735055"
+    },
+    {
+      "geometry_hash": "b5f48b4f29f33dbeb67914ba71e561597350fb9da3a835235ca132e3d486f2ed",
+      "path": "res://plants/grass_2_1.res",
+      "size_m": [
+        0.65722,
+        0.57819,
+        0.56192
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 30,
+          "vertex_hash": "657cec8134e17fbbc0152ef72ada8aeaa9bc0a32efe8b22778647f8b54af8bfa",
+          "vertices": 50
+        }
+      ],
+      "triangles": 30,
+      "vertices": 50,
+      "key": "grass",
+      "label": "들풀 묶음",
+      "variant": 1,
+      "lod": 2,
+      "model": "grass_1",
+      "group": "low",
+      "sha256": "1046802aa4d1a0f750cb14b3bfbe32d749c6087884466ff144e42fcfd1f672f8"
+    },
+    {
+      "geometry_hash": "1f9e741b585c52ebbf0513335dccadcf0d5bd9840a4cffb405d514494735ec02",
+      "path": "res://plants/grass_0_2.res",
+      "size_m": [
+        1.20255,
+        0.6733,
+        0.92302
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 175,
+          "vertex_hash": "794b1a12f8006500b1cdfe9659304c7e7f873b6da65c4f5a8e1950d88d5ee271",
+          "vertices": 225
+        }
+      ],
+      "triangles": 175,
+      "vertices": 225,
+      "key": "grass",
+      "label": "들풀 묶음",
+      "variant": 2,
+      "lod": 0,
+      "model": "grass_2",
+      "group": "low",
+      "sha256": "b9da5275e1fdf066dc7e94da525ec2ce1af13c8566916372920b7e2aa0718c34"
+    },
+    {
+      "geometry_hash": "ed895650ef0a1e50ec9a3ce2d115d3f5bd7d71b356faf6401d5bcbd78e68f76f",
+      "path": "res://plants/grass_1_2.res",
+      "size_m": [
+        0.89767,
+        0.6733,
+        0.78032
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 54,
+          "vertex_hash": "e0b40ca0116f89d8495e29e544933e3a51a6ea126e0790daf54d9623560c95aa",
+          "vertices": 90
+        }
+      ],
+      "triangles": 54,
+      "vertices": 90,
+      "key": "grass",
+      "label": "들풀 묶음",
+      "variant": 2,
+      "lod": 1,
+      "model": "grass_2",
+      "group": "low",
+      "sha256": "b35ef6adfc543d48713bdb6a11cf8fb7e224349371bc53bcfb0f0ffe4c791bbe"
+    },
+    {
+      "geometry_hash": "0d68be7e3de59fb03180273c512d717e92ae9bc4afc7f9b8b61fbe34612f0671",
+      "path": "res://plants/grass_2_2.res",
+      "size_m": [
+        0.74239,
+        0.6733,
+        0.72904
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 30,
+          "vertex_hash": "6c79230cad23e076d92800c0e53a5f0b55043082512994fa6228c870ae01736e",
+          "vertices": 50
+        }
+      ],
+      "triangles": 30,
+      "vertices": 50,
+      "key": "grass",
+      "label": "들풀 묶음",
+      "variant": 2,
+      "lod": 2,
+      "model": "grass_2",
+      "group": "low",
+      "sha256": "44213a4968379794e26e9ed5bfced557101ccf5a1ef681e9d377ef1ea0e1eda4"
+    },
+    {
+      "geometry_hash": "9086bd32130dd2e236cc22941692160a204d3bfe077024c6a0ed92b39804aa93",
+      "path": "res://plants/silver_0_0.res",
+      "size_m": [
+        1.76002,
+        1.68914,
+        2.0737
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 1050,
+          "vertex_hash": "56336adb89be09679391fb7d906cb18c105a11c13a90c321ceba3f14733f215f",
+          "vertices": 1410
+        }
+      ],
+      "triangles": 1050,
+      "vertices": 1410,
+      "key": "silver",
+      "label": "억새",
+      "variant": 0,
+      "lod": 0,
+      "model": "silver_0",
+      "group": "low",
+      "sha256": "effb2d7c6549dbfcbfd3fd9b91e88b54a13eba99503cff30ac6cfc148f70c1b0"
+    },
+    {
+      "geometry_hash": "c28a658c01ba1d680f2301111ecc953e26148b3e477a8b1b8aff5ca559366607",
+      "path": "res://plants/silver_1_0.res",
+      "size_m": [
+        1.76002,
+        1.63709,
+        2.0737
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 348,
+          "vertex_hash": "624d583b5fc495ddfebb45af5476d9d38e0b2ba2a9b6b8c96239b06e7371d497",
+          "vertices": 566
+        }
+      ],
+      "triangles": 348,
+      "vertices": 566,
+      "key": "silver",
+      "label": "억새",
+      "variant": 0,
+      "lod": 1,
+      "model": "silver_0",
+      "group": "low",
+      "sha256": "c9bdaf2314077c2c638af3e985f93c3af5380c2346fef9222a6d82af3bfb3f46"
+    },
+    {
+      "geometry_hash": "be9aa8a76c7814f79e27532070f70cf2570c0c6b11ac124cb12fb75ddaf8290a",
+      "path": "res://plants/silver_2_0.res",
+      "size_m": [
+        1.48449,
+        1.61749,
+        1.77955
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 122,
+          "vertex_hash": "9d0a1f82aa529f52de27995a12a00d9b035528e81fd11110460009e298392e87",
+          "vertices": 200
+        }
+      ],
+      "triangles": 122,
+      "vertices": 200,
+      "key": "silver",
+      "label": "억새",
+      "variant": 0,
+      "lod": 2,
+      "model": "silver_0",
+      "group": "low",
+      "sha256": "848ccf4bffd6c2afeafe73ecd5d2e102af20947fb6c8b2a5e5c2f66377ca18be"
+    },
+    {
+      "geometry_hash": "9fe7930b3865141f79754e63927664b0d87f60f41778716c044f4c611dc9ae09",
+      "path": "res://plants/silver_0_1.res",
+      "size_m": [
+        1.64744,
+        1.54535,
+        1.4615
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 933,
+          "vertex_hash": "f6fa913d9d71bbe58317b3d77086a421847865e658b7ff6f36fc55321f59f640",
+          "vertices": 1251
+        }
+      ],
+      "triangles": 933,
+      "vertices": 1251,
+      "key": "silver",
+      "label": "억새",
+      "variant": 1,
+      "lod": 0,
+      "model": "silver_1",
+      "group": "low",
+      "sha256": "5faec12f51544eb6e56052c2e3bcf0975820c4a76c22a986a1b9e8141dd259fa"
+    },
+    {
+      "geometry_hash": "fb3314cff4f1a7d8438af7384e30175d3503d0869c103b062e350c056f46293b",
+      "path": "res://plants/silver_1_1.res",
+      "size_m": [
+        1.47706,
+        1.50699,
+        1.29396
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 309,
+          "vertex_hash": "10b557cbc1024865a8be7fa122cd633e889d5a18ca0e4f43df65b470f7b18ae9",
+          "vertices": 503
+        }
+      ],
+      "triangles": 309,
+      "vertices": 503,
+      "key": "silver",
+      "label": "억새",
+      "variant": 1,
+      "lod": 1,
+      "model": "silver_1",
+      "group": "low",
+      "sha256": "9ea435153f89322d6d60bbf21fd1f35960bf8ef31e97982caf4820e6713954c2"
+    },
+    {
+      "geometry_hash": "75cfb1b6fff3fbe40b665f6cf9a3bd3a5aeebb736da4de5f755aee6b049d7914",
+      "path": "res://plants/silver_2_1.res",
+      "size_m": [
+        1.35724,
+        1.46363,
+        1.2211
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 103,
+          "vertex_hash": "dd6b6b0ff9ed475049bb7417382ced5d6f612b95be74b881f0537ac7dbf9cce2",
+          "vertices": 169
+        }
+      ],
+      "triangles": 103,
+      "vertices": 169,
+      "key": "silver",
+      "label": "억새",
+      "variant": 1,
+      "lod": 2,
+      "model": "silver_1",
+      "group": "low",
+      "sha256": "f8b923ae9acdaa7d27dac3a466f7673c43ee314619dbbf3c4b18faa14e41b0b0"
+    },
+    {
+      "geometry_hash": "de324b328a267ddfc47548aa29b5f143d45329c68f98efe48514eeeb3666ede5",
+      "path": "res://plants/silver_0_2.res",
+      "size_m": [
+        2.08824,
+        1.98595,
+        2.07701
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 1167,
+          "vertex_hash": "b11591b287ea84671192541342fa73d62f107d35f2601de6fd18ee3756451095",
+          "vertices": 1569
+        }
+      ],
+      "triangles": 1167,
+      "vertices": 1569,
+      "key": "silver",
+      "label": "억새",
+      "variant": 2,
+      "lod": 0,
+      "model": "silver_2",
+      "group": "low",
+      "sha256": "3c782ed408ef334bde3cd764129bcce4dc9b5ec976e6a8e5268229c0718c6b0e"
+    },
+    {
+      "geometry_hash": "887a34a03235bd59185cfa7175f754d398ab747633f4b8b861d25a9ea9f08324",
+      "path": "res://plants/silver_1_2.res",
+      "size_m": [
+        2.08824,
+        1.93985,
+        1.85954
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 387,
+          "vertex_hash": "823f2501caaa5789d28616c8def260858181b150f4528a482b7ea78adf37949e",
+          "vertices": 629
+        }
+      ],
+      "triangles": 387,
+      "vertices": 629,
+      "key": "silver",
+      "label": "억새",
+      "variant": 2,
+      "lod": 1,
+      "model": "silver_2",
+      "group": "low",
+      "sha256": "e04f7b1d30da7421b6405fc6c7bdabdb82c11c7bcf788578996e07e384f3503e"
+    },
+    {
+      "geometry_hash": "97f5ce8e4f7f64d01f6a06b9a93e86aec7c333f6465789e588877e11a269ed05",
+      "path": "res://plants/silver_2_2.res",
+      "size_m": [
+        1.81459,
+        1.95189,
+        1.45628
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 141,
+          "vertex_hash": "cc7d92789142f21f06a4ae137e1f48d5e35d5fba7382cb3ee41be1eb195b24eb",
+          "vertices": 231
+        }
+      ],
+      "triangles": 141,
+      "vertices": 231,
+      "key": "silver",
+      "label": "억새",
+      "variant": 2,
+      "lod": 2,
+      "model": "silver_2",
+      "group": "low",
+      "sha256": "6e5f493ec7e1f5d354a4cdad1e49ad2b807d6a149992132d884c8112fe910b0c"
+    },
+    {
+      "geometry_hash": "2164ae3d53b633af1d3596aef7cc52832d1f7d94eed8f11102dbd27ae18e4d8d",
+      "path": "res://plants/flower_0_0.res",
+      "size_m": [
+        0.57984,
+        0.67749,
+        0.57243
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 651,
+          "vertex_hash": "c00fc3136b97bcbb7732450b2b8d3495887fd850aa5b953f51e57a68f2840881",
+          "vertices": 954
+        }
+      ],
+      "triangles": 651,
+      "vertices": 954,
+      "key": "flower",
+      "label": "분홍·백색 들꽃",
+      "variant": 0,
+      "lod": 0,
+      "model": "flower_0",
+      "group": "low",
+      "sha256": "4882a1f1649ffe38267271fe61a46f1903f0a961a22200b69b44c82fb3a6c72e"
+    },
+    {
+      "geometry_hash": "c0b1e664110ea0706242fc57dc7a0f3ef14d20207eac547a22cdffb31dcde902",
+      "path": "res://plants/flower_1_0.res",
+      "size_m": [
+        0.53547,
+        0.67851,
+        0.56865
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 267,
+          "vertex_hash": "08fce4ee0705c8edbad2448f24160e989d477efbdbcbb1bae2bfcb26532daceb",
+          "vertices": 490
+        }
+      ],
+      "triangles": 267,
+      "vertices": 490,
+      "key": "flower",
+      "label": "분홍·백색 들꽃",
+      "variant": 0,
+      "lod": 1,
+      "model": "flower_0",
+      "group": "low",
+      "sha256": "c82231221756d95feeef3da765ff20ec85d09263f3f077a0cbeffda945cd0c10"
+    },
+    {
+      "geometry_hash": "f3772913368c80ed875f6ddf415fe6a1fc872af8e72dd1e5df9acef578426060",
+      "path": "res://plants/flower_2_0.res",
+      "size_m": [
+        0.52621,
+        0.68605,
+        0.55414
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 100,
+          "vertex_hash": "077c31f46239a6e6b9ac663b353044a4dc6519a9f78c5888a78d72edbbcd2b1e",
+          "vertices": 148
+        }
+      ],
+      "triangles": 100,
+      "vertices": 148,
+      "key": "flower",
+      "label": "분홍·백색 들꽃",
+      "variant": 0,
+      "lod": 2,
+      "model": "flower_0",
+      "group": "low",
+      "sha256": "057581c6a01af86cede429238b94a497939ac03b48835d1f9fd9ec12d124bac7"
+    },
+    {
+      "geometry_hash": "3586509c0e8ee7648de2699c730b4bf178f94eba4036b22e537144519d0ba33a",
+      "path": "res://plants/flower_0_1.res",
+      "size_m": [
+        0.58165,
+        0.68512,
+        0.65129
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 525,
+          "vertex_hash": "b2e9fd8464b0f7dd1d3c40e314c22a2fb25af42533c4b53b7415bf488237a068",
+          "vertices": 766
+        }
+      ],
+      "triangles": 525,
+      "vertices": 766,
+      "key": "flower",
+      "label": "분홍·백색 들꽃",
+      "variant": 1,
+      "lod": 0,
+      "model": "flower_1",
+      "group": "low",
+      "sha256": "9cb679ce0913612974f5f6a81dc85748fe98c6642437b3a5511819fed6064352"
+    },
+    {
+      "geometry_hash": "8c4cd0d7761a3aed477e37349c74a05808392ce8bbe2971e7b74aafa825dc655",
+      "path": "res://plants/flower_1_1.res",
+      "size_m": [
+        0.55831,
+        0.68846,
+        0.63821
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 213,
+          "vertex_hash": "9fcc35b0f16351fbb94c40d599b6dc66d4f81b1a1b5c0e952c61a61952322930",
+          "vertices": 390
+        }
+      ],
+      "triangles": 213,
+      "vertices": 390,
+      "key": "flower",
+      "label": "분홍·백색 들꽃",
+      "variant": 1,
+      "lod": 1,
+      "model": "flower_1",
+      "group": "low",
+      "sha256": "1691f9b9454ddbf7d29ab377b0b88d682e263fd4796d2fa0fcaf8358a71807ab"
+    },
+    {
+      "geometry_hash": "4745c0ac6fdc2652515f877d22b28895820e756b1e94d27be4eb9b9bbd060fca",
+      "path": "res://plants/flower_2_1.res",
+      "size_m": [
+        0.55267,
+        0.6928,
+        0.63116
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 78,
+          "vertex_hash": "e6be9327c7814c8222b36eb2953321cd129abc50652a2b66598bb20333f590e2",
+          "vertices": 116
+        }
+      ],
+      "triangles": 78,
+      "vertices": 116,
+      "key": "flower",
+      "label": "분홍·백색 들꽃",
+      "variant": 1,
+      "lod": 2,
+      "model": "flower_1",
+      "group": "low",
+      "sha256": "2363caeca795d173136d29300b38ece71025289715f71fb209a0c1cc36ca63f1"
+    },
+    {
+      "geometry_hash": "91394e86b199a2461adb19e9174698edea75eea9baa15aa30a1af3975b8d6d26",
+      "path": "res://plants/flower_0_2.res",
+      "size_m": [
+        0.57126,
+        0.7017,
+        0.65056
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 588,
+          "vertex_hash": "3f79758837376c2904456d709791af0fad86946fbf3256a4c323834fbf565243",
+          "vertices": 860
+        }
+      ],
+      "triangles": 588,
+      "vertices": 860,
+      "key": "flower",
+      "label": "분홍·백색 들꽃",
+      "variant": 2,
+      "lod": 0,
+      "model": "flower_2",
+      "group": "low",
+      "sha256": "6fafd67d5e19fc7c64f9ad0f385f0f29d2a9da3944649cd5ecc206f134b42d75"
+    },
+    {
+      "geometry_hash": "0164714b50ecefca7fe28c64205cdcec4c96594fd2042118b5eb03400e8a8dad",
+      "path": "res://plants/flower_1_2.res",
+      "size_m": [
+        0.57771,
+        0.7078,
+        0.65056
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 240,
+          "vertex_hash": "b64aa1ccea270edb3780df1737261549e248ccab5ac446f24c822bdc834cc0bf",
+          "vertices": 440
+        }
+      ],
+      "triangles": 240,
+      "vertices": 440,
+      "key": "flower",
+      "label": "분홍·백색 들꽃",
+      "variant": 2,
+      "lod": 1,
+      "model": "flower_2",
+      "group": "low",
+      "sha256": "1b0d3592d8654ff53f7287d21d0a091b589491feee670046e1a8059cf360a516"
+    },
+    {
+      "geometry_hash": "bbf7ed267636a505e74f9ee5eccfcbc6d9ddfa5f1baf99e0258e7ab68bb2e8c3",
+      "path": "res://plants/flower_2_2.res",
+      "size_m": [
+        0.58192,
+        0.70691,
+        0.6151
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 89,
+          "vertex_hash": "17ddc2fd8131fd2b630174d691be3198656478cf3deeca6d65b579f9e5c0ceec",
+          "vertices": 132
+        }
+      ],
+      "triangles": 89,
+      "vertices": 132,
+      "key": "flower",
+      "label": "분홍·백색 들꽃",
+      "variant": 2,
+      "lod": 2,
+      "model": "flower_2",
+      "group": "low",
+      "sha256": "f17eec48946b50180d94a7f733884b3eb1c66178f976188dc214081af5ffff68"
+    },
+    {
+      "geometry_hash": "aa7112a456d1b3f6b05f217c69f1788e71a5607199a2f3d23c5c9d23f8443c66",
+      "path": "res://plants/yellow_0_0.res",
+      "size_m": [
+        0.64202,
+        0.37754,
+        0.77302
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 687,
+          "vertex_hash": "c90c8f6e5a87b10aaf2d53213d1dfc9f7875268e3a326cbf3b913a8095051ceb",
+          "vertices": 971
+        }
+      ],
+      "triangles": 687,
+      "vertices": 971,
+      "key": "yellow",
+      "label": "양지꽃 모티브",
+      "variant": 0,
+      "lod": 0,
+      "model": "yellow_0",
+      "group": "low",
+      "sha256": "8b2b49cc1661bbff7bf37ad288ebe9a3484d264561247cb648bc0e2e815f7ffe"
+    },
+    {
+      "geometry_hash": "843bddba67f5e9c36afb8d9818254ecb7a3bfa6eb00a73a20d3661fe49b1cdc6",
+      "path": "res://plants/yellow_1_0.res",
+      "size_m": [
+        0.68325,
+        0.38572,
+        0.77953
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 267,
+          "vertex_hash": "1ec14670bec4ca721766244e71dbab3901db3a2a329138d6f970009922fffc78",
+          "vertices": 481
+        }
+      ],
+      "triangles": 267,
+      "vertices": 481,
+      "key": "yellow",
+      "label": "양지꽃 모티브",
+      "variant": 0,
+      "lod": 1,
+      "model": "yellow_0",
+      "group": "low",
+      "sha256": "f8095d887abe2bf905afbeb56879edf3337a5e21cbe6b9641dbc0b0f4e463133"
+    },
+    {
+      "geometry_hash": "0b9b3b63685e1891dcf9e3819ce22318018c82d5d305614e87cb4939d696ef31",
+      "path": "res://plants/yellow_2_0.res",
+      "size_m": [
+        0.6241,
+        0.38507,
+        0.71926
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 50,
+          "vertex_hash": "2288708f4dd6344ff31868f427e99cdfac870ebb0489cf58dd9ae084370e63e8",
+          "vertices": 75
+        }
+      ],
+      "triangles": 50,
+      "vertices": 75,
+      "key": "yellow",
+      "label": "양지꽃 모티브",
+      "variant": 0,
+      "lod": 2,
+      "model": "yellow_0",
+      "group": "low",
+      "sha256": "eeb0e7e5c4b7941a276f28cad82361e523589bb1593206876784fb5f420cb72f"
+    },
+    {
+      "geometry_hash": "2d79464467a75e12cc06a0da6badfa25d5858a9b84634e6740ac1c83d0b9bd7d",
+      "path": "res://plants/yellow_0_1.res",
+      "size_m": [
+        0.74346,
+        0.4122,
+        0.71596
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 747,
+          "vertex_hash": "a419f989521fc2806865502f30a4e0db590e258c6099df176caf2a2c4b5d50aa",
+          "vertices": 1059
+        }
+      ],
+      "triangles": 747,
+      "vertices": 1059,
+      "key": "yellow",
+      "label": "양지꽃 모티브",
+      "variant": 1,
+      "lod": 0,
+      "model": "yellow_1",
+      "group": "low",
+      "sha256": "c5419e37e14a0a43ec5ec4ed2a955bea39009831bb0dd5785ca1ceb9a3b6f099"
+    },
+    {
+      "geometry_hash": "b69c53a8dd2285098214aa35a2c8a64e30841e777448937fe4def8766311ce91",
+      "path": "res://plants/yellow_1_1.res",
+      "size_m": [
+        0.71403,
+        0.42326,
+        0.71061
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 291,
+          "vertex_hash": "e34c7082bd9e009b71641b094631f5bcc7346b268a8247de38e642585301a914",
+          "vertices": 531
+        }
+      ],
+      "triangles": 291,
+      "vertices": 531,
+      "key": "yellow",
+      "label": "양지꽃 모티브",
+      "variant": 1,
+      "lod": 1,
+      "model": "yellow_1",
+      "group": "low",
+      "sha256": "7079e2eb58e76f593febc4e4813a691d2d367c1a49be55b6212920032c4903a8"
+    },
+    {
+      "geometry_hash": "7235a8198fed3524d7536aff9f3ab589bd72ab41bb26626f80224a5670587822",
+      "path": "res://plants/yellow_2_1.res",
+      "size_m": [
+        0.70267,
+        0.43485,
+        0.62803
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 57,
+          "vertex_hash": "6aece4cc01b2950eb0fd683800cdd39de24c28d223da0e74402318d754831a22",
+          "vertices": 85
+        }
+      ],
+      "triangles": 57,
+      "vertices": 85,
+      "key": "yellow",
+      "label": "양지꽃 모티브",
+      "variant": 1,
+      "lod": 2,
+      "model": "yellow_1",
+      "group": "low",
+      "sha256": "e64ac9f8667f6d51120406cdf3a8cb204152b92e78ca6afcf7ab17b5086367b5"
+    },
+    {
+      "geometry_hash": "a930cd7f3bcfaf87ce78ab023e409ee7fb030735e16d09a6be6c1f14eb5fd171",
+      "path": "res://plants/yellow_0_2.res",
+      "size_m": [
+        0.78685,
+        0.34856,
+        0.71918
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 627,
+          "vertex_hash": "5ea3a840f7f2f5070dfe2fafa66a910bf5f0ed3ba12b79bb4d27192549f3feef",
+          "vertices": 883
+        }
+      ],
+      "triangles": 627,
+      "vertices": 883,
+      "key": "yellow",
+      "label": "양지꽃 모티브",
+      "variant": 2,
+      "lod": 0,
+      "model": "yellow_2",
+      "group": "low",
+      "sha256": "8f9b7a9a37ecfc71f2d2cb91a445bc68a56db21a777f5eadb191f78e21fb66ae"
+    },
+    {
+      "geometry_hash": "c751fdf9f8408e4f2673956f929ee5a3dd84da88e40bb99b1bd2ed0473332c39",
+      "path": "res://plants/yellow_1_2.res",
+      "size_m": [
+        0.75327,
+        0.35526,
+        0.6116
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 243,
+          "vertex_hash": "daa8d9787d7dc42a6b1728696eab649c2a90e39077f6e1dee01525ae93a92e7c",
+          "vertices": 431
+        }
+      ],
+      "triangles": 243,
+      "vertices": 431,
+      "key": "yellow",
+      "label": "양지꽃 모티브",
+      "variant": 2,
+      "lod": 1,
+      "model": "yellow_2",
+      "group": "low",
+      "sha256": "c452e179c936d713a59beb8fb3510dd69ee9fd9bc8a3f4019a2409499330b93d"
+    },
+    {
+      "geometry_hash": "2a15b150c8b2f44043271ccb5dfa5811aeb7a05dac0b791bb27922ba359bda42",
+      "path": "res://plants/yellow_2_2.res",
+      "size_m": [
+        0.65803,
+        0.35722,
+        0.55231
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/blade.tres",
+          "name": "blade",
+          "triangles": 43,
+          "vertex_hash": "8a4ff1ab847fa7cf50863f7fc7d506c38f70813efc55599ff784076a523251c6",
+          "vertices": 65
+        }
+      ],
+      "triangles": 43,
+      "vertices": 65,
+      "key": "yellow",
+      "label": "양지꽃 모티브",
+      "variant": 2,
+      "lod": 2,
+      "model": "yellow_2",
+      "group": "low",
+      "sha256": "cf14f8e40d9c9bdc1e7c57e269804a4deb806910a1f0283a4c5fc40a9c87921f"
+    },
+    {
+      "geometry_hash": "08c671dc050d0eeec8071f2bf41baafee0b2b0d35f3c0dbc2f8217ad24e984d9",
+      "path": "res://art/d/looks/bamboo.res",
+      "size_m": [
+        4.32777,
+        6.19866,
+        4.27435
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/looks/bamboo.res::ShaderMaterial_xym0w",
+          "name": "leaf",
+          "triangles": 13696,
+          "vertex_hash": "ebeac9052620ca557d01d3b20923b86478806565b1a8e6bfd0c17de82c1355b5",
+          "vertices": 12840
+        },
+        {
+          "material": "res://art/d/looks/bamboo.res::ShaderMaterial_ha7id",
+          "name": "culm",
+          "triangles": 13122,
+          "vertex_hash": "8c0d265996208c4f10727d54bac66eb3c8a82a5026f93390da84f402ceda32bb",
+          "vertices": 8527
+        }
+      ],
+      "triangles": 26818,
+      "vertices": 21367,
+      "key": "bamboo",
+      "label": "대나무 군락",
+      "variant": 0,
+      "lod": null,
+      "model": "bamboo_0",
+      "group": "feature",
+      "sha256": "50588e7904fa64f5bec8014ca845cbf847e60350253e7754f5882eed212bc1b3"
+    },
+    {
+      "geometry_hash": "020673492ca370a42070e221c40002b6e9bf86509e1b5c7f494c50d3c68dda3a",
+      "path": "res://art/d/looks/berry.res",
+      "size_m": [
+        1.12862,
+        1.087,
+        0.97633
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/looks/berry.res::ShaderMaterial_coonq",
+          "name": "fruit",
+          "triangles": 4080,
+          "vertex_hash": "19970313d204ac28d59cd7e36ec72c261aa9a01aa33db09863688cdb79c281a0",
+          "vertices": 2380
+        },
+        {
+          "material": "res://art/d/looks/berry.res::ShaderMaterial_hok6q",
+          "name": "twig",
+          "triangles": 1768,
+          "vertex_hash": "61683f69b7ff6ee38b0c0166a7681993528fe985e6aeff16816282a2a493ec65",
+          "vertices": 1636
+        }
+      ],
+      "triangles": 5848,
+      "vertices": 4016,
+      "key": "berry",
+      "label": "붉은 열매 관목",
+      "variant": 0,
+      "lod": null,
+      "model": "berry_0",
+      "group": "feature",
+      "sha256": "9ed7fb8461e4ba74c098c46709ffc731f024a3be9d62a708285905dc8b095180"
+    },
+    {
+      "geometry_hash": "49880d0e1cae960caf3c0350429824157b5ae88adce6bf86d882bf504d53dfeb",
+      "path": "res://art/d/looks/maple_0_1.res",
+      "size_m": [
+        7.5707,
+        8.11593,
+        7.87812
+      ],
+      "surfaces": [
+        {
+          "material": "res://plants/bark.tres",
+          "name": "bark",
+          "triangles": 9803,
+          "vertex_hash": "9d66fcd066b93feb0ab2c9088f81103da764d28c84e6a003e862b204964f3d78",
+          "vertices": 9818
+        },
+        {
+          "material": "res://plants/maple.tres",
+          "name": "maple",
+          "triangles": 9234,
+          "vertex_hash": "5d2a86c38425478c22c72d45da8eb804489f1c3afed5de3bd74ccd7d4c11512e",
+          "vertices": 13110
+        }
+      ],
+      "triangles": 19037,
+      "vertices": 22928,
+      "key": "maple",
+      "label": "붉은 단풍",
+      "variant": "crest",
+      "lod": null,
+      "model": "maple_crest",
+      "group": "trees",
+      "sha256": "e12763ce698a4a003a5cee861547b7b5e00d13385f840d0be4909d0f548967dd"
+    },
+    {
+      "geometry_hash": "a89666fcb262c474d873438eee1d7635c53ef2af997bfa8f214c0d8b02833efb",
+      "path": "res://art/d/reed/reed_0_0.res",
+      "size_m": [
+        0.94082,
+        1.28346,
+        0.90521
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/reed/reed.tres",
+          "name": "reed",
+          "triangles": 328,
+          "vertex_hash": "e499a6e41384f11f348f3fc832a15f6ed07bbef9029f0ce00f53430afde20b2a",
+          "vertices": 530
+        }
+      ],
+      "triangles": 328,
+      "vertices": 530,
+      "key": "reed",
+      "label": "달뿌리풀 모티브",
+      "variant": 0,
+      "lod": 0,
+      "model": "reed_0",
+      "group": "low",
+      "sha256": "f1e7708e44475900a144bc7e07c99f9eaa4884342ceb99d99b3d99939a3d102a"
+    },
+    {
+      "geometry_hash": "5841692d1e657e588e78cd4d80912f2f939f8586731711cb09478efa2f9bcad2",
+      "path": "res://art/d/reed/reed_1_0.res",
+      "size_m": [
+        0.76218,
+        1.27131,
+        0.77023
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/reed/reed.tres",
+          "name": "reed",
+          "triangles": 125,
+          "vertex_hash": "406709c0ec8ff0dc1deae01d1e9c87142dec5604e16f0f9a15f0ea0852f858ab",
+          "vertices": 225
+        }
+      ],
+      "triangles": 125,
+      "vertices": 225,
+      "key": "reed",
+      "label": "달뿌리풀 모티브",
+      "variant": 0,
+      "lod": 1,
+      "model": "reed_0",
+      "group": "low",
+      "sha256": "25699589c2090d4e7b281b7ea4e375875e03784f721b343251e71f66c620d530"
+    },
+    {
+      "geometry_hash": "fb0fce782783151caeed4d5c8d7e712610e1f52ba35db425ebadab3982b4512b",
+      "path": "res://art/d/reed/reed_0_1.res",
+      "size_m": [
+        1.02995,
+        1.47855,
+        0.99842
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/reed/reed.tres",
+          "name": "reed",
+          "triangles": 380,
+          "vertex_hash": "75f361935e53cff3a197f007daf01d8db979da3c4bd601e8fb6448eee3fe89aa",
+          "vertices": 616
+        }
+      ],
+      "triangles": 380,
+      "vertices": 616,
+      "key": "reed",
+      "label": "달뿌리풀 모티브",
+      "variant": 1,
+      "lod": 0,
+      "model": "reed_1",
+      "group": "low",
+      "sha256": "1f74bdbd1ecf085b35ddaf7443fa9fd55414078bbc7f325e910e2600a9639534"
+    },
+    {
+      "geometry_hash": "1b027b973cb9477768883e904f92caaca9d63e771d83750e8d7148d1ebc08a8f",
+      "path": "res://art/d/reed/reed_1_1.res",
+      "size_m": [
+        0.64369,
+        1.4664,
+        0.79825
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/reed/reed.tres",
+          "name": "reed",
+          "triangles": 142,
+          "vertex_hash": "0bd8fc54eb33f8a84134df81ce971593866158239c9d61a2fa56e15a82de72d0",
+          "vertices": 254
+        }
+      ],
+      "triangles": 142,
+      "vertices": 254,
+      "key": "reed",
+      "label": "달뿌리풀 모티브",
+      "variant": 1,
+      "lod": 1,
+      "model": "reed_1",
+      "group": "low",
+      "sha256": "462e9e6e83ba95fe16f69c0b8a003f291a0426af6ddfa2912411cf43406eb612"
+    },
+    {
+      "geometry_hash": "021e12d04315fbfdf91a69b9f0383bbeb6de0e0f1678b9bd455d1905a83e2bb1",
+      "path": "res://art/d/reed/reed_0_2.res",
+      "size_m": [
+        0.89111,
+        1.23135,
+        1.00923
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/reed/reed.tres",
+          "name": "reed",
+          "triangles": 276,
+          "vertex_hash": "9ed23b6c1540b4a715483775436403aed3e0d86e43a656ae8339032cd741c092",
+          "vertices": 444
+        }
+      ],
+      "triangles": 276,
+      "vertices": 444,
+      "key": "reed",
+      "label": "달뿌리풀 모티브",
+      "variant": 2,
+      "lod": 0,
+      "model": "reed_2",
+      "group": "low",
+      "sha256": "1ccc27b44c0cf52db48840f45cde5e03288521e748a9e3b82df1d8e5710691a5"
+    },
+    {
+      "geometry_hash": "503b585b93bb89958928c5e7e0635c3425bab41582c8270cd6e5ee8c5980a5c9",
+      "path": "res://art/d/reed/reed_1_2.res",
+      "size_m": [
+        0.69477,
+        1.21919,
+        0.8252
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/reed/reed.tres",
+          "name": "reed",
+          "triangles": 98,
+          "vertex_hash": "55c67f03fbc32341df5b1a1654e2c312ee6ac3301e6e3c3473a3add1101efcd7",
+          "vertices": 176
+        }
+      ],
+      "triangles": 98,
+      "vertices": 176,
+      "key": "reed",
+      "label": "달뿌리풀 모티브",
+      "variant": 2,
+      "lod": 1,
+      "model": "reed_2",
+      "group": "low",
+      "sha256": "74fab5b86a506a816caf17d11d23e642226d698d957d5d6b14a0d940b513e9d9"
+    },
+    {
+      "geometry_hash": "aaac97d585e6a671f889510214c472e195c94e9c5df425626d8a317ac676b2b3",
+      "path": "res://art/d/birch/birch_0_0.res",
+      "size_m": [
+        5.26742,
+        6.53099,
+        4.03024
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/birch/birch_bark.tres",
+          "name": "birch_bark",
+          "triangles": 9798,
+          "vertex_hash": "29470eb060fd892c8bb433e30681c82b7813e173a14f6341250a7de41dafbbde",
+          "vertices": 9616
+        },
+        {
+          "material": "res://art/d/birch/birch.tres",
+          "name": "birch",
+          "triangles": 5472,
+          "vertex_hash": "81a7a3b90cd5bc90210b479b23f48fdad9a18eca112999535566a4b9778c705f",
+          "vertices": 8208
+        }
+      ],
+      "triangles": 15270,
+      "vertices": 17824,
+      "key": "birch",
+      "label": "물박달나무 모티브",
+      "variant": 0,
+      "lod": 0,
+      "model": "birch_0",
+      "group": "trees",
+      "sha256": "f50241cf80b07172d673b4363617b2c0039139bf2d60c7fbb22f22f20117efcd"
+    },
+    {
+      "geometry_hash": "9f26d3422971314be718f1a0e17bf64ab65be363cf190b36a81e44743d91e7c6",
+      "path": "res://art/d/birch/birch_1_0.res",
+      "size_m": [
+        4.98821,
+        6.58603,
+        3.82531
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/birch/birch_bark.tres",
+          "name": "birch_bark",
+          "triangles": 714,
+          "vertex_hash": "0103ba0925b52629e5e14c78e55b5eb8a058d9057e8433c4966cbf51d7913299",
+          "vertices": 600
+        },
+        {
+          "material": "res://art/d/birch/birch.tres",
+          "name": "birch",
+          "triangles": 312,
+          "vertex_hash": "e2c88740fe0e60afe0baec46734d442fc8bc69bfaec84096e9abdfc33c0ecaaa",
+          "vertices": 624
+        }
+      ],
+      "triangles": 1026,
+      "vertices": 1224,
+      "key": "birch",
+      "label": "물박달나무 모티브",
+      "variant": 0,
+      "lod": 1,
+      "model": "birch_0",
+      "group": "trees",
+      "sha256": "a6e6d39618fda03184d4af19ac45820eb592c0d1735cd5f11451275cae28ffe2"
+    },
+    {
+      "geometry_hash": "51e1f29d1f25ab7010abe26d511bcfdea874994a22e7d420424f75ee6fc48975",
+      "path": "res://art/d/birch/birch_2_0.res",
+      "size_m": [
+        5.5053,
+        6.86651,
+        4.27606
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/birch/birch_bark.tres",
+          "name": "birch_bark",
+          "triangles": 142,
+          "vertex_hash": "cac1cb441788572e6457545c7938edf86b2316334bfc5ec64045dd1ba4256bc5",
+          "vertices": 138
+        },
+        {
+          "material": "res://art/d/birch/birch.tres",
+          "name": "birch",
+          "triangles": 40,
+          "vertex_hash": "4319f39c91d403c1ad379f046dc1bb7b744e8ffca5501125a5e82778d90eca36",
+          "vertices": 80
+        }
+      ],
+      "triangles": 182,
+      "vertices": 218,
+      "key": "birch",
+      "label": "물박달나무 모티브",
+      "variant": 0,
+      "lod": 2,
+      "model": "birch_0",
+      "group": "trees",
+      "sha256": "8b096dee061ed67fe434cdc75bd0799177fb1e569f474df18c303d56685bfd8e"
+    },
+    {
+      "geometry_hash": "9676b715c19093b986e5d8fbe338a319cf61b443b602ac7c0bfde9c6f00f5079",
+      "path": "res://art/d/birch/birch_0_1.res",
+      "size_m": [
+        5.3394,
+        8.39864,
+        4.7042
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/birch/birch_bark.tres",
+          "name": "birch_bark",
+          "triangles": 9798,
+          "vertex_hash": "091651be71ccfc90707da37fa6d77f3c125a0cf0ff458f46717a44dda58a7aa6",
+          "vertices": 9616
+        },
+        {
+          "material": "res://art/d/birch/birch.tres",
+          "name": "birch",
+          "triangles": 5472,
+          "vertex_hash": "8bcf411d559c254be982e4e0bd2e5eeab6b7b6f4e963b6d788342ad4220a3859",
+          "vertices": 8208
+        }
+      ],
+      "triangles": 15270,
+      "vertices": 17824,
+      "key": "birch",
+      "label": "물박달나무 모티브",
+      "variant": 1,
+      "lod": 0,
+      "model": "birch_1",
+      "group": "trees",
+      "sha256": "469253923c0e5585e55754d7526b9e11c53b6987e1fa5ebe19c162798187339a"
+    },
+    {
+      "geometry_hash": "7a60cb69f63b2792161d30a4a5499dfd1bfdea41ce03b5558f56c193960fe1d1",
+      "path": "res://art/d/birch/birch_1_1.res",
+      "size_m": [
+        5.0675,
+        8.37247,
+        4.37786
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/birch/birch_bark.tres",
+          "name": "birch_bark",
+          "triangles": 714,
+          "vertex_hash": "3ded1c616ac09a5c26d3a9332655f2653059a1277c5aa94077645dcce7ee303e",
+          "vertices": 600
+        },
+        {
+          "material": "res://art/d/birch/birch.tres",
+          "name": "birch",
+          "triangles": 312,
+          "vertex_hash": "2373ca2aabd55fb88f5d27ed9f988ebd4e556cca55b2f02bdd1a9940cf862d8a",
+          "vertices": 624
+        }
+      ],
+      "triangles": 1026,
+      "vertices": 1224,
+      "key": "birch",
+      "label": "물박달나무 모티브",
+      "variant": 1,
+      "lod": 1,
+      "model": "birch_1",
+      "group": "trees",
+      "sha256": "a7bab6db6432854176f68d6ac64af2555cc0ade0329515d9106f86dfddcb3473"
+    },
+    {
+      "geometry_hash": "c255237a7a2b2a843382b6e91433fce6bce048c05d0a8900146967857204519a",
+      "path": "res://art/d/birch/birch_2_1.res",
+      "size_m": [
+        5.85968,
+        8.69613,
+        4.34488
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/birch/birch_bark.tres",
+          "name": "birch_bark",
+          "triangles": 142,
+          "vertex_hash": "1adb12ca0ac334a555bb4982d97910f017c67c6f1623c49c456e0db813e1f709",
+          "vertices": 138
+        },
+        {
+          "material": "res://art/d/birch/birch.tres",
+          "name": "birch",
+          "triangles": 40,
+          "vertex_hash": "b4692316b15e36967c40992631d82d74092bd2a75af7b6fe67cf860f4288d10c",
+          "vertices": 80
+        }
+      ],
+      "triangles": 182,
+      "vertices": 218,
+      "key": "birch",
+      "label": "물박달나무 모티브",
+      "variant": 1,
+      "lod": 2,
+      "model": "birch_1",
+      "group": "trees",
+      "sha256": "9ada1c9b3dbbcf622b621fb9229fef164977036cdb667196778f0a84601fbb1e"
+    },
+    {
+      "geometry_hash": "7a5347c3c992845692c8c18e482294abdeb2e7ea529c3df02f36936005b4091c",
+      "path": "res://art/d/birch/birch_0_2.res",
+      "size_m": [
+        6.93278,
+        9.27277,
+        6.0898
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/birch/birch_bark.tres",
+          "name": "birch_bark",
+          "triangles": 14328,
+          "vertex_hash": "64a407d455fe4bbd294e4545f1b06970e6db3de9d70107b0f8b273d6d8772b8c",
+          "vertices": 14184
+        },
+        {
+          "material": "res://art/d/birch/birch.tres",
+          "name": "birch",
+          "triangles": 8208,
+          "vertex_hash": "c7ad7138ef58fdcb1bd41d0c77b39457386b3210e66485615c35c6cfde402ba9",
+          "vertices": 12312
+        }
+      ],
+      "triangles": 22536,
+      "vertices": 26496,
+      "key": "birch",
+      "label": "물박달나무 모티브",
+      "variant": 2,
+      "lod": 0,
+      "model": "birch_2",
+      "group": "trees",
+      "sha256": "e95e73d1e7b637fb4e72e9d625178ebbef7276f7c5ef1f8d809a66907a27fac4"
+    },
+    {
+      "geometry_hash": "5fe87b2f3ac90dc9bdc2afc1b426f5529c278b515628c48b54877586e34703d2",
+      "path": "res://art/d/birch/birch_1_2.res",
+      "size_m": [
+        6.49103,
+        9.1035,
+        6.07831
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/birch/birch_bark.tres",
+          "name": "birch_bark",
+          "triangles": 978,
+          "vertex_hash": "e9503cd1bc43190104159d6a0eef597d0e9cee9df1d6300860f7d6dd95e139aa",
+          "vertices": 824
+        },
+        {
+          "material": "res://art/d/birch/birch.tres",
+          "name": "birch",
+          "triangles": 468,
+          "vertex_hash": "55822029350fe2efd994c879b0af024dccc8bb0c17d76e456ca3b260abaf596a",
+          "vertices": 936
+        }
+      ],
+      "triangles": 1446,
+      "vertices": 1760,
+      "key": "birch",
+      "label": "물박달나무 모티브",
+      "variant": 2,
+      "lod": 1,
+      "model": "birch_2",
+      "group": "trees",
+      "sha256": "463d9271b51096aa434aeef6cb467c0f1bb6c43c9f910bfe6222bf4225339e1f"
+    },
+    {
+      "geometry_hash": "80d9ee17fbf29d7c8fd44196e89fcd3751769d5db69713a350122668c6f0828f",
+      "path": "res://art/d/birch/birch_2_2.res",
+      "size_m": [
+        7.27802,
+        9.38157,
+        5.9335
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/birch/birch_bark.tres",
+          "name": "birch_bark",
+          "triangles": 198,
+          "vertex_hash": "363ea8cfde2b9c5c75bac169a342a8c2a283dc32e763c22f4a1354fac3f120e4",
+          "vertices": 195
+        },
+        {
+          "material": "res://art/d/birch/birch.tres",
+          "name": "birch",
+          "triangles": 60,
+          "vertex_hash": "09135f30f8bb4d9f32cb45d516d607431c3e9efb99fd326c2067fc38580474b6",
+          "vertices": 120
+        }
+      ],
+      "triangles": 258,
+      "vertices": 315,
+      "key": "birch",
+      "label": "물박달나무 모티브",
+      "variant": 2,
+      "lod": 2,
+      "model": "birch_2",
+      "group": "trees",
+      "sha256": "884dc9103c3c16c06ce7f04fc4e5e884ee6ef2bb1b5f8ed079ba123024c3d154"
+    },
+    {
+      "geometry_hash": "fd7095322d424906332131ba87b1cbc5ebe4ecc518220d16051cf2764f874dad",
+      "path": "res://art/d/stone/talus_0.res",
+      "size_m": [
+        1.0,
+        0.47963,
+        0.5772
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "talus_0",
+          "triangles": 206,
+          "vertex_hash": "72da42b435782c5bc8733a8c30483f933685d5c87b31bc4a96e27955676af4aa",
+          "vertices": 115
+        }
+      ],
+      "triangles": 206,
+      "vertices": 115,
+      "key": "talus",
+      "label": "너덜",
+      "variant": 0,
+      "lod": null,
+      "model": "talus_0",
+      "group": "stone",
+      "sha256": "a3a69ec1f68df8aa7d272b344ff9d5e17fa7b0f334876f353de73ad4754a29d2"
+    },
+    {
+      "geometry_hash": "409bc3bdd4f1b250548e307e7577663199e5f0657650c3142f8f309cf6dd7271",
+      "path": "res://art/d/stone/talus_1.res",
+      "size_m": [
+        1.0,
+        0.51161,
+        0.64102
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "talus_1",
+          "triangles": 300,
+          "vertex_hash": "d69209ab9da5b35af39349ff112eab7d3c55f4e0436d6c99471b993c76f584df",
+          "vertices": 168
+        }
+      ],
+      "triangles": 300,
+      "vertices": 168,
+      "key": "talus",
+      "label": "너덜",
+      "variant": 1,
+      "lod": null,
+      "model": "talus_1",
+      "group": "stone",
+      "sha256": "5802ab8591ce9ecacda902223928e4f7ddbc21fe29a6da18f3d02f0fa7248c70"
+    },
+    {
+      "geometry_hash": "934ff5a4cb82b8250b62cced68e4ed8d012de9e6e12728c1b7bcc391cd6ef2be",
+      "path": "res://art/d/stone/talus_2.res",
+      "size_m": [
+        1.0,
+        0.34703,
+        0.5987
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "talus_2",
+          "triangles": 418,
+          "vertex_hash": "92ea83e0a361ac04cf51cb965574c167b1710b6f1a1c9d11d5eaf64ae081f1b8",
+          "vertices": 235
+        }
+      ],
+      "triangles": 418,
+      "vertices": 235,
+      "key": "talus",
+      "label": "너덜",
+      "variant": 2,
+      "lod": null,
+      "model": "talus_2",
+      "group": "stone",
+      "sha256": "3a662f1b93bdf460295664dfefa07004b14cafeba632317a537a98d7fe9589ca"
+    },
+    {
+      "geometry_hash": "1102bbc6df9fe934ba5291cd80ea09baf98c4925fc1d1e040f38ae7523e87577",
+      "path": "res://art/d/stone/gravel_0.res",
+      "size_m": [
+        1.0,
+        0.15429,
+        0.66485
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "gravel_0",
+          "triangles": 400,
+          "vertex_hash": "a9f4a5675888f3b657094762d61560254b4ffdcfbca98e896d8c08774d0a1710",
+          "vertices": 222
+        }
+      ],
+      "triangles": 400,
+      "vertices": 222,
+      "key": "gravel",
+      "label": "자갈밭",
+      "variant": 0,
+      "lod": null,
+      "model": "gravel_0",
+      "group": "stone",
+      "sha256": "ca15e7ff3175e10fb496f5cfa17dd457233bfeb52b676c252928843ff463cb32"
+    },
+    {
+      "geometry_hash": "857bfef5525bd576914209f7153f4bda2e4aa4aef8fc7fc80f1cfdb005b78bb4",
+      "path": "res://art/d/stone/gravel_1.res",
+      "size_m": [
+        1.0,
+        0.13321,
+        0.55203
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "gravel_1",
+          "triangles": 560,
+          "vertex_hash": "00f000b1d4ba56a89977506d8704353b029d895f7b5cbf1dafd04cb9bce57fdc",
+          "vertices": 312
+        }
+      ],
+      "triangles": 560,
+      "vertices": 312,
+      "key": "gravel",
+      "label": "자갈밭",
+      "variant": 1,
+      "lod": null,
+      "model": "gravel_1",
+      "group": "stone",
+      "sha256": "fdd1d3f4497520fa08de18fb23abf7fbbcbc48f5a7d81aa44fec843acf91ffb2"
+    },
+    {
+      "geometry_hash": "c209bcd83c1b699a56f38f3011565946fd67e3806859158cd6043f86396ab1db",
+      "path": "res://art/d/stone/gravel_2.res",
+      "size_m": [
+        1.0,
+        0.10145,
+        0.60121
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "gravel_2",
+          "triangles": 720,
+          "vertex_hash": "463565e0bbc23b6921cdf4746b8e1c7cd7b636563f7a335e4c39406927fece71",
+          "vertices": 402
+        }
+      ],
+      "triangles": 720,
+      "vertices": 402,
+      "key": "gravel",
+      "label": "자갈밭",
+      "variant": 2,
+      "lod": null,
+      "model": "gravel_2",
+      "group": "stone",
+      "sha256": "3c4bb7c8b3fb025db6969f11be0fd2705545d5eadd33009ab1a1be5978889250"
+    },
+    {
+      "geometry_hash": "049865eccdae182f817fa16d9bac26c89afc9fed55eab67ad43f6e154632a81a",
+      "path": "res://art/d/stone/bedrock_0.res",
+      "size_m": [
+        1.0,
+        0.274,
+        0.67232
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "bedrock_0",
+          "triangles": 258,
+          "vertex_hash": "5f7904bebd9092514092d3087c183d8474006d5f825e94d364f6646ea4c0a31b",
+          "vertices": 133
+        }
+      ],
+      "triangles": 258,
+      "vertices": 133,
+      "key": "bedrock",
+      "label": "물가 너럭암",
+      "variant": 0,
+      "lod": null,
+      "model": "bedrock_0",
+      "group": "stone",
+      "sha256": "e8e28595d231418abec1e46ae1b6d9ea32252375631db5585c599d1e72de3897"
+    },
+    {
+      "geometry_hash": "efa06941cb0de8470e27cb5266e0c9b08f63c11d5f88403ce28e34c061d11820",
+      "path": "res://art/d/stone/bedrock_1.res",
+      "size_m": [
+        1.0,
+        0.21648,
+        0.44026
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "bedrock_1",
+          "triangles": 328,
+          "vertex_hash": "0df05affb5e954d0b850928413d18cae74bb348d27907a8ed4f9c5d77ca27a97",
+          "vertices": 170
+        }
+      ],
+      "triangles": 328,
+      "vertices": 170,
+      "key": "bedrock",
+      "label": "물가 너럭암",
+      "variant": 1,
+      "lod": null,
+      "model": "bedrock_1",
+      "group": "stone",
+      "sha256": "daa99ecd89aebb923fe0fe4ebc9d59fbd948c93a41f614acb74b1fc6cc4c5e2c"
+    },
+    {
+      "geometry_hash": "c9a4a65fc1fbbf4500debac75fcbd0a6f8dabf307c214f82c7ac6009dc610ed7",
+      "path": "res://art/d/stone/bedrock_2.res",
+      "size_m": [
+        1.0,
+        0.28862,
+        0.67619
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "bedrock_2",
+          "triangles": 446,
+          "vertex_hash": "1bbf3879cac8761ef9ca7731e73d732bdcd13e340342af6283c4823dea832f2b",
+          "vertices": 231
+        }
+      ],
+      "triangles": 446,
+      "vertices": 231,
+      "key": "bedrock",
+      "label": "물가 너럭암",
+      "variant": 2,
+      "lod": null,
+      "model": "bedrock_2",
+      "group": "stone",
+      "sha256": "0292b74eb44263c5e79c8da157b25d5db481d17d20704dc864babb28bf99c2ad"
+    },
+    {
+      "geometry_hash": "fd8155107d2679b11262ad92e51060fa944bd1b3fc3380503d2ecefbaaf32321",
+      "path": "res://art/d/stone/tor_0.res",
+      "size_m": [
+        1.0,
+        0.85043,
+        0.62411
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "tor_0",
+          "triangles": 330,
+          "vertex_hash": "e805789b0dbfffdf99909188f0bcba7d19c21d901cb14d3f7085bba40119bcbb",
+          "vertices": 171
+        }
+      ],
+      "triangles": 330,
+      "vertices": 171,
+      "key": "tor",
+      "label": "풍화암 덩이",
+      "variant": 0,
+      "lod": null,
+      "model": "tor_0",
+      "group": "stone",
+      "sha256": "78d58e34bcb73253eac6a04dbb3f2bfb3f04a929bd81ead1c9aebea8b0876c10"
+    },
+    {
+      "geometry_hash": "888bdc2f1e9f86640c9bc646e7da3e9a186efce4414900842b660e7fada154a7",
+      "path": "res://art/d/stone/tor_1.res",
+      "size_m": [
+        1.0,
+        0.89391,
+        0.65669
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "tor_1",
+          "triangles": 426,
+          "vertex_hash": "dc643a33239c53c5302a2c1bc7f2ba7ab1d3886519617ae7c11844a9ff2e2772",
+          "vertices": 221
+        }
+      ],
+      "triangles": 426,
+      "vertices": 221,
+      "key": "tor",
+      "label": "풍화암 덩이",
+      "variant": 1,
+      "lod": null,
+      "model": "tor_1",
+      "group": "stone",
+      "sha256": "f20062aa8c7a64edc4d00f44d7e599c5645defe53f1fd3ea27fece6cc14890c2"
+    },
+    {
+      "geometry_hash": "40ae144363a829bc17100e7807fe0e48fb2ac4fc4c9844103a1c49a06225c1df",
+      "path": "res://art/d/stone/tor_2.res",
+      "size_m": [
+        1.0,
+        0.6068,
+        0.57473
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "tor_2",
+          "triangles": 454,
+          "vertex_hash": "6728d14c1e40b62d58edfd90a45dfe491a8f2717c20369b5bc85fda14733aac7",
+          "vertices": 237
+        }
+      ],
+      "triangles": 454,
+      "vertices": 237,
+      "key": "tor",
+      "label": "풍화암 덩이",
+      "variant": 2,
+      "lod": null,
+      "model": "tor_2",
+      "group": "stone",
+      "sha256": "3b96ab3e16836d092f5435796122b49c96fcd16367688acb87adc9e6854e9294"
+    },
+    {
+      "geometry_hash": "a2bb76f2f50369e93842bfe6a28413985bb6e9321311c30a40236a7dfd76a6f8",
+      "path": "res://art/d/stone/slab_0.res",
+      "size_m": [
+        1.0,
+        0.368,
+        0.74796
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "slab_0",
+          "triangles": 56,
+          "vertex_hash": "1d9a3e1789e864ba9c8c33655c8dca865ab8ef962e8eda358c5411089a5cb2a8",
+          "vertices": 30
+        }
+      ],
+      "triangles": 56,
+      "vertices": 30,
+      "key": "slab",
+      "label": "너럭바위",
+      "variant": 0,
+      "lod": null,
+      "model": "slab_0",
+      "group": "stone",
+      "sha256": "cbde82d9c79cbdbc9a5d4d48edef90104de9cca3e5b27dba5f2444af8e712fc2"
+    },
+    {
+      "geometry_hash": "cc3f1bc50d6d2af66f826b49083c3c31c45310bcdd559ad32f417fb5388f6943",
+      "path": "res://art/d/stone/slab_1.res",
+      "size_m": [
+        1.0,
+        0.452,
+        0.83599
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "slab_1",
+          "triangles": 56,
+          "vertex_hash": "cba3ae2a91b237ee0a9217754595aa37957e6efae1d23a9d76932695fe59ddb8",
+          "vertices": 30
+        }
+      ],
+      "triangles": 56,
+      "vertices": 30,
+      "key": "slab",
+      "label": "너럭바위",
+      "variant": 1,
+      "lod": null,
+      "model": "slab_1",
+      "group": "stone",
+      "sha256": "2a80c95264c73bf50c8c3a43d3876166aedfde437b3cb368b1d6c734326dc9aa"
+    },
+    {
+      "geometry_hash": "6c443f3feac0a320f69e7c21a68cb9eea0dfc6bd436f0427e6fcb5fbe78fdb7b",
+      "path": "res://art/d/stone/slab_2.res",
+      "size_m": [
+        1.0,
+        0.308,
+        0.55229
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "slab_2",
+          "triangles": 54,
+          "vertex_hash": "1b44cac10b99d0ffb4fbdcfcb3d874c1da9417b9189403033998e63fb218e644",
+          "vertices": 29
+        }
+      ],
+      "triangles": 54,
+      "vertices": 29,
+      "key": "slab",
+      "label": "너럭바위",
+      "variant": 2,
+      "lod": null,
+      "model": "slab_2",
+      "group": "stone",
+      "sha256": "3fb41fda5146887b96b41634da4e90648dd9c73d91d8cd15b0538f9fe21f2413"
+    },
+    {
+      "geometry_hash": "789f356a46c348f000944a304d84ae666382b3614fa85840d297398cea590191",
+      "path": "res://art/d/stone/stream_0.res",
+      "size_m": [
+        1.0,
+        0.53,
+        0.82915
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "stream_0",
+          "triangles": 120,
+          "vertex_hash": "c465cd8ea7902f31ac8b9c9769b09d2e2fdb5b66a5763e0b77752b9a4902dae5",
+          "vertices": 62
+        }
+      ],
+      "triangles": 120,
+      "vertices": 62,
+      "key": "stream",
+      "label": "시냇돌",
+      "variant": 0,
+      "lod": null,
+      "model": "stream_0",
+      "group": "stone",
+      "sha256": "3ba0bb00c5e240826a9a7ca8d146d025fb6787bba27045598c137283ad53f599"
+    },
+    {
+      "geometry_hash": "a848117143c8e97387f21d7e7d92d35a1ae2593138356e902483758826b6c024",
+      "path": "res://art/d/stone/stream_1.res",
+      "size_m": [
+        1.0,
+        0.49,
+        0.65482
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "stream_1",
+          "triangles": 118,
+          "vertex_hash": "04c6abfb8c1db9121d984c12ab651267089fb3a7caf6191ebacaa1f226d0c737",
+          "vertices": 61
+        }
+      ],
+      "triangles": 118,
+      "vertices": 61,
+      "key": "stream",
+      "label": "시냇돌",
+      "variant": 1,
+      "lod": null,
+      "model": "stream_1",
+      "group": "stone",
+      "sha256": "fb2a12a461c80edec346ce2a92dd44d3765084797bf8a95fdf3d7710d04a117c"
+    },
+    {
+      "geometry_hash": "5bd3e97c99da766d6fde094984cbf765089342691d2200eec92f7cb930029aa7",
+      "path": "res://art/d/stone/stream_2.res",
+      "size_m": [
+        1.0,
+        0.668,
+        0.9442
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "stream_2",
+          "triangles": 120,
+          "vertex_hash": "fab08cb3e743027a1ff0056b3997459cf2d8f8ca79bbbf5931ded94b96f0e86b",
+          "vertices": 62
+        }
+      ],
+      "triangles": 120,
+      "vertices": 62,
+      "key": "stream",
+      "label": "시냇돌",
+      "variant": 2,
+      "lod": null,
+      "model": "stream_2",
+      "group": "stone",
+      "sha256": "c7c4c84c920380f63aee523d7ca6a027cc7cac2925921d11dfdfaeab79dd31bf"
+    },
+    {
+      "geometry_hash": "4c84efd56fcd39f417839bfb1e68c167d4e38d9e2dd91c7d864bb314e40f18b6",
+      "path": "res://art/d/stone/shard_0.res",
+      "size_m": [
+        1.0,
+        0.999,
+        0.47274
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "shard_0",
+          "triangles": 60,
+          "vertex_hash": "0886a8c1bce831152ff5a6e376d55d7031b6edd71c0b82ae4df92cd4c33430ab",
+          "vertices": 32
+        }
+      ],
+      "triangles": 60,
+      "vertices": 32,
+      "key": "shard",
+      "label": "각진 파편석",
+      "variant": 0,
+      "lod": null,
+      "model": "shard_0",
+      "group": "stone",
+      "sha256": "19e594a8efc27bbed6814c7f83a6c12478a36f448dd60e4ab98887a3a99fd3ff"
+    },
+    {
+      "geometry_hash": "8c87bf39031d7041f06e2c5f61d006b550c7e3669154fc1a9f0437db099b0efe",
+      "path": "res://art/d/stone/shard_1.res",
+      "size_m": [
+        1.0,
+        0.722,
+        0.62872
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "shard_1",
+          "triangles": 56,
+          "vertex_hash": "dd8fa3623ae3f0c90a61f1ef65568defd806bb14d68428066ce89ddd37acc643",
+          "vertices": 30
+        }
+      ],
+      "triangles": 56,
+      "vertices": 30,
+      "key": "shard",
+      "label": "각진 파편석",
+      "variant": 1,
+      "lod": null,
+      "model": "shard_1",
+      "group": "stone",
+      "sha256": "dfade01af91b4cb2ce832692133e049e5b01d82ad290b519136db55ca1d2b0d6"
+    },
+    {
+      "geometry_hash": "8a1b342daf9e89f887a031d9058d279b73ca6ca907e29290990229461c909f81",
+      "path": "res://art/d/stone/shard_2.res",
+      "size_m": [
+        1.0,
+        0.86,
+        0.77662
+      ],
+      "surfaces": [
+        {
+          "material": "res://art/d/stone/stone.tres",
+          "name": "shard_2",
+          "triangles": 60,
+          "vertex_hash": "bc3783b80b466e775c982c38333e6fb13a331ca71a0c5adf69469525510856ab",
+          "vertices": 32
+        }
+      ],
+      "triangles": 60,
+      "vertices": 32,
+      "key": "shard",
+      "label": "각진 파편석",
+      "variant": 2,
+      "lod": null,
+      "model": "shard_2",
+      "group": "stone",
+      "sha256": "b9766c878488b7fd508f7a6bb5de0c1cd981c10c98f94c2789e661aefec835be"
+    }
+  ]
+}

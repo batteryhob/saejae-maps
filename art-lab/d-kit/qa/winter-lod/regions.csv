@@ -1,0 +1,9 @@
+version,first_tick,region,mean_delta_L,mean_abs_delta_L,bright_delta_pp
+before,14,pine,-6.34,10.47,-9.06
+before,14,birch,-2.81,5.56,-4.41
+before,92,pine,6.22,10.95,8.82
+before,92,birch,2.64,5.45,4.48
+after,14,pine,-4.09,11.03,-5.34
+after,14,birch,-0.66,5.06,-1.98
+after,92,pine,4.05,11.61,5.31
+after,92,birch,0.9,4.69,2.76

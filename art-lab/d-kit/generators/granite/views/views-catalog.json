@@ -1,0 +1,121 @@
+[
+  {
+    "centres": [
+      -1.14,
+      0.0,
+      1.14
+    ],
+    "group": "talus",
+    "inset": 0.023,
+    "pitch_deg": 29.0,
+    "season": "summer",
+    "view_height": 1.17,
+    "yaw_deg": [
+      -11.0,
+      16.0,
+      -8.0
+    ]
+  },
+  {
+    "centres": [
+      -1.14,
+      0.0,
+      1.14
+    ],
+    "group": "gravel",
+    "inset": 0.008,
+    "pitch_deg": 46.0,
+    "season": "summer",
+    "view_height": 1.17,
+    "yaw_deg": [
+      8.0,
+      -13.0,
+      4.0
+    ]
+  },
+  {
+    "centres": [
+      -1.14,
+      0.0,
+      1.14
+    ],
+    "group": "tor",
+    "inset": 0.048,
+    "pitch_deg": 21.0,
+    "season": "summer",
+    "view_height": 1.17,
+    "yaw_deg": [
+      19.0,
+      -8.0,
+      11.0
+    ]
+  },
+  {
+    "centres": [
+      -1.14,
+      0.0,
+      1.14
+    ],
+    "group": "bedrock",
+    "inset": 0.028,
+    "pitch_deg": 35.0,
+    "season": "summer",
+    "view_height": 1.17,
+    "yaw_deg": [
+      9.0,
+      -13.0,
+      5.0
+    ]
+  },
+  {
+    "centres": [
+      -1.14,
+      0.0,
+      1.14
+    ],
+    "group": "slab",
+    "inset": 0.048,
+    "pitch_deg": 31.0,
+    "season": "summer",
+    "view_height": 1.17,
+    "yaw_deg": [
+      2.0,
+      -7.0,
+      11.0
+    ]
+  },
+  {
+    "centres": [
+      -1.14,
+      0.0,
+      1.14
+    ],
+    "group": "stream",
+    "inset": 0.048,
+    "pitch_deg": 34.0,
+    "season": "summer",
+    "view_height": 1.17,
+    "yaw_deg": [
+      4.0,
+      -7.0,
+      6.0
+    ]
+  },
+  {
+    "centres": [
+      -1.14,
+      0.0,
+      1.14
+    ],
+    "group": "shard",
+    "inset": 0.048,
+    "pitch_deg": 21.0,
+    "season": "summer",
+    "view_height": 1.17,
+    "yaw_deg": [
+      6.0,
+      -8.0,
+      16.0
+    ]
+  }
+]

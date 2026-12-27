@@ -1,0 +1,10 @@
+set -eu
+project=$(realpath "$1")
+out=$(realpath -m "$2")
+here=$(cd "$(dirname "$0")" && pwd)
+if [[ "$out/" == "$project/"* ]]; then echo "Keep output outside project" >&2; exit 1; fi
+mkdir -p "$out/home" "$out/tmp"
+export HOME="$out/home" TMPDIR="$out/tmp" XDG_CACHE_HOME="$out/home/cache" XDG_DATA_HOME="$out/home/data" XDG_CONFIG_HOME="$out/home/config"
+export LP_NUM_THREADS=1 D_SEASON=${D_SEASON:-summer} D_BRUSH=${D_BRUSH:-raw} D_STYLE=light
+export OUT="$out" WIDTH=${WIDTH:-1280}
+godot --path "$project" --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution "${WIDTH}x$((WIDTH*9/16))" --disable-render-loop --fixed-fps 60 --script "$here/traverse.gd"

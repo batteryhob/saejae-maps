@@ -1,0 +1,196 @@
+﻿분류,종류,키,모델,LOD,삼각형,정점,표면,폭_m,높이_m,깊이_m,리소스,재질,SHA256
+교목,느티나무,zelkova,zelkova_0,0,9302,9830,2,12.60471,9.53029,11.53618,res://plants/zelkova_0_0.res,"res://plants/gorge_bark.tres, res://plants/zelkova.tres",5420c0ddc85749bbd5688219d361f271ccc805d2adbcb27af9bcb5c4159ddad6
+교목,느티나무,zelkova,zelkova_0,1,1760,2307,2,12.60471,9.5339,11.53618,res://plants/zelkova_1_0.res,"res://plants/gorge_bark.tres, res://plants/zelkova.tres",3408fc6d46ae5298fd262fe44c551d3c8f2a5eef9cc7e8e6d758f6e278952b30
+교목,느티나무,zelkova,zelkova_0,2,824,1254,2,12.60471,9.52632,11.53618,res://plants/zelkova_2_0.res,"res://plants/gorge_bark.tres, res://plants/zelkova.tres",0e7ec2e933118cdc886aac53fb008b86468a9d145f3d64f83e383e8e9cbaa163
+교목,느티나무,zelkova,zelkova_1,0,9408,9886,2,11.54535,10.13254,11.13875,res://plants/zelkova_0_1.res,"res://plants/gorge_bark.tres, res://plants/zelkova.tres",f2bbb9de799cce8413a3c42f6fbe04ae0733ae305b16313afed133204e59c6c2
+교목,느티나무,zelkova,zelkova_1,1,1760,2307,2,11.54535,10.13101,11.13875,res://plants/zelkova_1_1.res,"res://plants/gorge_bark.tres, res://plants/zelkova.tres",65a535da0aa59ff5cdb8f97e8891037daa5b09dab6afb6adc5fa22f28f4e6ebd
+교목,느티나무,zelkova,zelkova_1,2,824,1254,2,11.54535,10.12081,11.13875,res://plants/zelkova_2_1.res,"res://plants/gorge_bark.tres, res://plants/zelkova.tres",a26941509ced62e8352a8ec22c011f5c84b2b1c12f53cffc2de5fd970e595956
+교목,느티나무,zelkova,zelkova_2,0,9384,9875,2,13.48597,9.45105,11.17965,res://plants/zelkova_0_2.res,"res://plants/gorge_bark.tres, res://plants/zelkova.tres",203f7c1d200040180ac4973927087053274ce9261ede918831729e35579efda1
+교목,느티나무,zelkova,zelkova_2,1,1760,2309,2,13.48597,9.48741,11.17965,res://plants/zelkova_1_2.res,"res://plants/gorge_bark.tres, res://plants/zelkova.tres",36db387cfe4d8aac085632d596cdf2d9f5082c7d37c5ceb03f6375dbd9cad0fe
+교목,느티나무,zelkova,zelkova_2,2,824,1254,2,13.48597,9.46023,11.17965,res://plants/zelkova_2_2.res,"res://plants/gorge_bark.tres, res://plants/zelkova.tres",2097a4c3e5f67a580794cbe56541b618879aed127761d761d5a1b18a5e7616df
+교목,서어나무,hornbeam,hornbeam_0,0,6381,7515,2,7.81501,10.40705,7.42141,res://plants/hornbeam_0_0.res,"res://plants/gorge_bark.tres, res://plants/hornbeam.tres",6f07d62f78fbdd70c530337d2bfa45be8a4d09b012dbb347483fab7c5b74689b
+교목,서어나무,hornbeam,hornbeam_0,1,1568,2000,2,7.81501,10.4116,7.42141,res://plants/hornbeam_1_0.res,"res://plants/gorge_bark.tres, res://plants/hornbeam.tres",2539a04226a71ddc52fe3befb216848b4ad214c3d0db0f96d08a3f77ae691cf6
+교목,서어나무,hornbeam,hornbeam_0,2,680,1156,2,7.81501,10.40369,7.42141,res://plants/hornbeam_2_0.res,"res://plants/gorge_bark.tres, res://plants/hornbeam.tres",bd9f87c75d4fa0b18474429ab0c2447f217336eeb59afa3e2d337e62b55dac95
+교목,서어나무,hornbeam,hornbeam_1,0,6197,7420,2,7.48126,9.58976,7.73264,res://plants/hornbeam_0_1.res,"res://plants/gorge_bark.tres, res://plants/hornbeam.tres",4880ffb0ec01576e624c5e4db0293053cb55a1e44c756b52fea9c917b83597ed
+교목,서어나무,hornbeam,hornbeam_1,1,1406,1910,2,7.48126,9.56638,7.71736,res://plants/hornbeam_1_1.res,"res://plants/gorge_bark.tres, res://plants/hornbeam.tres",8f3228982fd78b2d3cccdb7cbde380b088c03612bd84660acfb92c6fd48abdf1
+교목,서어나무,hornbeam,hornbeam_1,2,680,1156,2,7.48126,9.56195,7.71736,res://plants/hornbeam_2_1.res,"res://plants/gorge_bark.tres, res://plants/hornbeam.tres",51b7041c670892a482c1e000ef80e6b2bd4a615d2a61e39fefdd0d6f4e5021dd
+교목,서어나무,hornbeam,hornbeam_2,0,7021,7977,2,8.53755,10.7308,7.3259,res://plants/hornbeam_0_2.res,"res://plants/gorge_bark.tres, res://plants/hornbeam.tres",c9c6a30ac60b490eb597e5196b078c9d2e5335d7776c3e618254e31381c658ea
+교목,서어나무,hornbeam,hornbeam_2,1,1660,2089,2,8.53755,10.72022,7.3259,res://plants/hornbeam_1_2.res,"res://plants/gorge_bark.tres, res://plants/hornbeam.tres",23b4fe8e76df42640d87255d834b643a23c1babe395246cec797e8d5d6526988
+교목,서어나무,hornbeam,hornbeam_2,2,726,1248,2,8.53755,10.72024,7.3259,res://plants/hornbeam_2_2.res,"res://plants/gorge_bark.tres, res://plants/hornbeam.tres",b0b7e0aa723cb3d53aae16dcbb64ab9bcbe466dc5713dbbe52ffdefcadad5fa1
+교목,버드나무형,willow,willow_0,0,7257,8351,2,9.78502,8.15485,8.30781,res://plants/willow_0_0.res,"res://plants/gorge_bark.tres, res://plants/willow.tres",4266d693f5f4a85d96dbf5eed9da6c757ca21747365f7479219d445841fdefa4
+교목,버드나무형,willow,willow_0,1,1916,2724,2,9.78502,8.16483,8.30781,res://plants/willow_1_0.res,"res://plants/gorge_bark.tres, res://plants/willow.tres",7b58bbb4bc2ff107e8a1583d8415a408793374996507987f83351be56b701660
+교목,버드나무형,willow,willow_0,2,726,1360,2,9.78502,8.17258,8.30781,res://plants/willow_2_0.res,"res://plants/gorge_bark.tres, res://plants/willow.tres",8f43ef76cfd1589c46f25b7d05fa4f68eae28fc7f9479e26b7cac24c4a43d7c0
+교목,버드나무형,willow,willow_1,0,6482,7384,2,8.87977,7.51465,8.45758,res://plants/willow_0_1.res,"res://plants/gorge_bark.tres, res://plants/willow.tres",f9b388d985db705447176f6e8ac0403828a81841f1e9a6060b98b6f56c064fbc
+교목,버드나무형,willow,willow_1,1,1734,2404,2,8.87977,7.53387,8.45758,res://plants/willow_1_1.res,"res://plants/gorge_bark.tres, res://plants/willow.tres",e2ce577bce703a7982595776636729422058f01cdb06a56e149fd561052b8499
+교목,버드나무형,willow,willow_1,2,644,1196,2,8.87977,7.51608,8.45758,res://plants/willow_2_1.res,"res://plants/gorge_bark.tres, res://plants/willow.tres",68032f8ba0f2fb4c17d2f4c05f1d72aba2dcd21de6e2586f9cab77a2612d1816
+교목,버드나무형,willow,willow_2,0,8274,9452,2,9.66979,8.35883,9.07741,res://plants/willow_0_2.res,"res://plants/gorge_bark.tres, res://plants/willow.tres",d26a5b0d57d44dff1e90e794d8c2681906b70f695c7e58cd30a2c3ed6638153b
+교목,버드나무형,willow,willow_2,1,2080,3034,2,9.66979,8.34568,9.07741,res://plants/willow_1_2.res,"res://plants/gorge_bark.tres, res://plants/willow.tres",7249b4329b9fb70d8b22300ed3f3bd15f8bdd29ca9f6595f494d5e709ac3b35c
+교목,버드나무형,willow,willow_2,2,808,1524,2,9.66979,8.34568,9.07741,res://plants/willow_2_2.res,"res://plants/gorge_bark.tres, res://plants/willow.tres",2b1e3372c65ecad75877ccc3c3c9f736b6960eb75c249acb53fc31012abdecd0
+교목,소나무,pine,pine_0,0,13839,14271,2,10.10375,9.08993,7.92068,res://plants/pine_0_0.res,"res://plants/bark.tres, res://plants/pine.tres",8bdffdb35c19ebf12e8e1b9852eca96bf6893d6ee92448b87b5338fc4a7cdff5
+교목,소나무,pine,pine_0,1,1946,2458,2,10.01141,9.15937,7.86042,res://plants/pine_1_0.res,"res://plants/bark.tres, res://plants/pine.tres",92eac6b01c396b3a0871770164e3e22c427066069a8f93cd482c758292fc39db
+교목,소나무,pine,pine_0,2,498,559,2,10.15485,9.42586,7.47004,res://plants/pine_2_0.res,"res://plants/bark.tres, res://plants/pine.tres",22ded801249a7be82bb542cb1c3c88f9b0ccf8c2395bc9f66ae8bead1174e634
+교목,소나무,pine,pine_1,0,14587,15022,2,9.98768,9.49827,7.90312,res://plants/pine_0_1.res,"res://plants/bark.tres, res://plants/pine.tres",80b9279d46380daa223c08c876eebc48e56cfefd7770bcaf99a8efb1acd20414
+교목,소나무,pine,pine_1,1,2036,2562,2,10.10684,9.63641,7.83501,res://plants/pine_1_1.res,"res://plants/bark.tres, res://plants/pine.tres",974bc6d3f6c406abfe9fb4e1bacf971070f4c8c03126952c03c9f3860b66ba96
+교목,소나무,pine,pine_1,2,488,561,2,9.81432,9.96503,7.85317,res://plants/pine_2_1.res,"res://plants/bark.tres, res://plants/pine.tres",5f480b5a8a7ddeafac7ddc23336cefd02d701db1a33f10107f06ef17a14aa7ec
+교목,소나무,pine,pine_2,0,14563,15001,2,9.8409,8.64255,8.09544,res://plants/pine_0_2.res,"res://plants/bark.tres, res://plants/pine.tres",5268aa7a12f9ce3ff63e3cd35ee451d31039fb98e985277d74484c62651a269f
+교목,소나무,pine,pine_2,1,2004,2545,2,9.88745,8.69055,8.07296,res://plants/pine_1_2.res,"res://plants/bark.tres, res://plants/pine.tres",bc67701a33eedd10433b5a8f36221be94d20b38b4a60926f03f5f0ecc28e68b4
+교목,소나무,pine,pine_2,2,546,594,2,9.88103,9.08608,8.20386,res://plants/pine_2_2.res,"res://plants/bark.tres, res://plants/pine.tres",3b42a0dd1d68c4cc6ccfeb8ae54985daf4cedebdeccbbe3379fb259ff37c2531
+교목,참나무 계열,oak,oak_0,0,12547,14191,2,9.35942,8.04197,8.1778,res://plants/oak_0_0.res,"res://plants/bark.tres, res://plants/oak.tres",7f3eeaf92e914553b29fd1050fe45490d5a13894ef3d6825675ae6a958c9eb7d
+교목,참나무 계열,oak,oak_0,1,2324,3712,2,9.55598,8.35318,8.14484,res://plants/oak_1_0.res,"res://plants/bark.tres, res://plants/oak.tres",d61dd630f8a8867e57617e071860976db93db577eaa9d117a9b36772829faa98
+교목,참나무 계열,oak,oak_0,2,610,811,2,9.52717,8.73576,8.10971,res://plants/oak_2_0.res,"res://plants/bark.tres, res://plants/oak.tres",c3066a0025612272e52fd929721028c7ab747b2e60654fdd50628b0886838595
+교목,참나무 계열,oak,oak_1,0,12117,13634,2,7.57217,9.22931,7.66752,res://plants/oak_0_1.res,"res://plants/bark.tres, res://plants/oak.tres",428604061a899e18e756fd1aa909498b5f2620f38241a710e466aede7f16acc7
+교목,참나무 계열,oak,oak_1,1,2324,3592,2,7.70856,9.53411,7.6721,res://plants/oak_1_1.res,"res://plants/bark.tres, res://plants/oak.tres",7c7cd672fb824b41e4e7a711debcdc0ea603d1fcb81c792731898359f571fd29
+교목,참나무 계열,oak,oak_1,2,596,783,2,7.38251,9.75745,7.34384,res://plants/oak_2_1.res,"res://plants/bark.tres, res://plants/oak.tres",919ca12b5d98bc97edf2521f499d62b83927116771f3b8a188388f7ff0949576
+교목,참나무 계열,oak,oak_2,0,12551,14191,2,9.49859,8.63403,7.90915,res://plants/oak_0_2.res,"res://plants/bark.tres, res://plants/oak.tres",04ac3366c07b13e5d460ae9e6211266a71e2704059979fc6ea497f72e71ef888
+교목,참나무 계열,oak,oak_2,1,2378,3760,2,9.52033,9.04773,7.85553,res://plants/oak_1_2.res,"res://plants/bark.tres, res://plants/oak.tres",a382ffc32ba6c105c9ea939f536eec1099e3b8d46a5080cb98d09f6ce808c3f3
+교목,참나무 계열,oak,oak_2,2,610,811,2,9.12121,9.32538,7.90071,res://plants/oak_2_2.res,"res://plants/bark.tres, res://plants/oak.tres",ed3989ad9af5f0b97b17c94b8ed281d22cae922fbd9b02b13bc101eeeb3801af
+교목,산벚나무 계열,cherry,cherry_0,0,14771,17034,2,8.92322,8.04501,7.2148,res://plants/cherry_0_0.res,"res://plants/bark.tres, res://plants/cherry.tres",31a246406dc59e11ece1a15020dcbb91f09f22b3a6aa39cedf4135aa162f09e7
+교목,산벚나무 계열,cherry,cherry_0,1,2306,3710,2,8.85656,8.08832,7.43672,res://plants/cherry_1_0.res,"res://plants/bark.tres, res://plants/cherry.tres",421238aba4ec1d71394be7ad09e49891e7f4fa8c82212c36a1cdb0f9d9a2e17f
+교목,산벚나무 계열,cherry,cherry_0,2,544,790,2,8.86723,8.27954,6.88812,res://plants/cherry_2_0.res,"res://plants/bark.tres, res://plants/cherry.tres",47aa06743d2ccc654b69694fb162c551d290b8a8aa42a658c55e12437590c50a
+교목,산벚나무 계열,cherry,cherry_1,0,14407,16440,2,7.20273,8.26203,7.81351,res://plants/cherry_0_1.res,"res://plants/bark.tres, res://plants/cherry.tres",8f3abe93e29691e95293914e6766dad8ca8f102920e668fa1e3dc1d4edf05cc6
+교목,산벚나무 계열,cherry,cherry_1,1,2222,3542,2,7.07228,8.33505,8.0037,res://plants/cherry_1_1.res,"res://plants/bark.tres, res://plants/cherry.tres",6e56e095c3f826d394f995d35d3b59bc4d1544035fcea30b850c582836e25067
+교목,산벚나무 계열,cherry,cherry_1,2,530,762,2,6.62248,8.62513,7.68751,res://plants/cherry_2_1.res,"res://plants/bark.tres, res://plants/cherry.tres",1ea6a6823df16b17a294e9d3fdfe6cd8d56db1911e5838f9e31f70d33ce9aa71
+교목,산벚나무 계열,cherry,cherry_2,0,15071,17207,2,10.09849,7.66613,10.52389,res://plants/cherry_0_2.res,"res://plants/bark.tres, res://plants/cherry.tres",5c375e2083fd7fa7f8d60abeac910c8ed39f043dd618087db6cbff8eca6c5fe8
+교목,산벚나무 계열,cherry,cherry_2,1,2332,3742,2,10.38556,7.92635,10.48854,res://plants/cherry_1_2.res,"res://plants/bark.tres, res://plants/cherry.tres",8a18ded4ce1ced0375fc3b5d7c986af1d889c04fae1ded0a786c36990f23bc62
+교목,산벚나무 계열,cherry,cherry_2,2,544,790,2,10.59124,8.28586,10.14628,res://plants/cherry_2_2.res,"res://plants/bark.tres, res://plants/cherry.tres",dea3240dea9dee59b69eccfcfccca8dea83f4b6867489494b24ebe0841519acf
+교목,붉은 단풍,maple,maple_0,0,14895,17713,2,8.84447,7.39196,7.30714,res://plants/maple_0_0.res,"res://plants/bark.tres, res://plants/maple.tres",750555e24a04da381747517395ccb8428736b1635bf8a48cd042e4d48cc3a6a1
+교목,붉은 단풍,maple,maple_0,1,2228,3691,2,8.5183,7.5672,7.2855,res://plants/maple_1_0.res,"res://plants/bark.tres, res://plants/maple.tres",6f414a99779dd80f06160d0ef0fb25482c88cb9e27a8012f0393b4ba5137c75f
+교목,붉은 단풍,maple,maple_0,2,544,790,2,8.77669,8.00315,7.02203,res://plants/maple_2_0.res,"res://plants/bark.tres, res://plants/maple.tres",2e02ae7b4f38497b15f292d8fc7bb9007f1c8e6b0700947afa2932898cbc5a7d
+교목,붉은 단풍,maple,maple_1,0,14417,17029,2,9.24436,7.34807,8.49516,res://plants/maple_0_1.res,"res://plants/bark.tres, res://plants/maple.tres",9cf01b83a7a7c12e907496eb1986d6ade15b039bdebbb4c71abc48794c8d1e21
+교목,붉은 단풍,maple,maple_1,1,2184,3563,2,9.28708,7.50103,8.34319,res://plants/maple_1_1.res,"res://plants/bark.tres, res://plants/maple.tres",c3ff7560b7e91b56b64d886ee8750fdcaee6f1b2153a1d2e7adbf257870195c2
+교목,붉은 단풍,maple,maple_1,2,530,762,2,9.19783,7.92222,7.72433,res://plants/maple_2_1.res,"res://plants/bark.tres, res://plants/maple.tres",cc04c8f80123cfb6c5bd4afa34eade90ef2feebb93b463f615662a0320b98dee
+교목,붉은 단풍,maple,maple_2,0,14879,17704,2,9.21594,7.61248,8.31848,res://plants/maple_0_2.res,"res://plants/bark.tres, res://plants/maple.tres",1cac66ee6e4a1f927dba90f18f70eeae4ce32bfbdde422d9c48678377e71d08e
+교목,붉은 단풍,maple,maple_2,1,2216,3667,2,8.98225,7.79863,8.28977,res://plants/maple_1_2.res,"res://plants/bark.tres, res://plants/maple.tres",172390f44e19523296b3187051903191a344c1e908310cab984bb4ee3c25fe44
+교목,붉은 단풍,maple,maple_2,2,544,790,2,8.92426,8.11398,7.97597,res://plants/maple_2_2.res,"res://plants/bark.tres, res://plants/maple.tres",b2163c5868673e038fa1e2726482ee8595276328a4b956d083a264cdca9836a7
+교목,황엽수,gold,gold_0,0,11743,13740,2,7.54886,9.23352,5.80352,res://plants/gold_0_0.res,"res://plants/bark.tres, res://plants/gold.tres",30b25bc4427d63028adf73706bdc16511a31b338bf93842cb46cc7c25d5e9bcf
+교목,황엽수,gold,gold_0,1,2388,3774,2,7.46161,9.47901,5.69295,res://plants/gold_1_0.res,"res://plants/bark.tres, res://plants/gold.tres",c4a66426226dfcccd5579de4ba4f79ce1f7b712c6f745e3d04810aa01a0fffb8
+교목,황엽수,gold,gold_0,2,544,790,2,7.41388,9.70909,5.71883,res://plants/gold_2_0.res,"res://plants/bark.tres, res://plants/gold.tres",c3e93aabdd532c0232e4643043221b68e02d664d292c9c4339693cc2755cddd3
+교목,황엽수,gold,gold_1,0,11373,13221,2,7.51888,8.36316,7.81693,res://plants/gold_0_1.res,"res://plants/bark.tres, res://plants/gold.tres",e952581ddc48591587d0d060d2f3ddbebd8b8346bc8a28b91d1c64af469682af
+교목,황엽수,gold,gold_1,1,2176,3550,2,7.67971,8.5671,7.86583,res://plants/gold_1_1.res,"res://plants/bark.tres, res://plants/gold.tres",1e171f276073c09b3b38a34d797c284f3867dbb1f47f08ab0527eea51dc8d3e8
+교목,황엽수,gold,gold_1,2,530,762,2,8.10406,8.72701,7.64321,res://plants/gold_2_1.res,"res://plants/bark.tres, res://plants/gold.tres",144ffb4545d0f112a8df4a35cd545a5d720259ae2374428dda880ba263ee4ac2
+교목,황엽수,gold,gold_2,0,11765,13754,2,7.18783,8.20398,7.39363,res://plants/gold_0_2.res,"res://plants/bark.tres, res://plants/gold.tres",b1126b4ac359f1292e6e5d6629f8bffe9b8c0f6771e8a752def9684ec4eb7079
+교목,황엽수,gold,gold_2,1,2248,3694,2,7.18634,8.52958,7.35675,res://plants/gold_1_2.res,"res://plants/bark.tres, res://plants/gold.tres",bf184f713164c01aeaa3fbd43b02f707f5ca7a2579b831423589375866177ff2
+교목,황엽수,gold,gold_2,2,544,790,2,7.15326,8.75915,7.53848,res://plants/gold_2_2.res,"res://plants/bark.tres, res://plants/gold.tres",8c4b7a720a6a3f4c651184fec88517e951c9592734231ae9a2cfd024928efed1
+하층 식생·풀,바위손·부처손형,rockfern,rockfern_0,0,447,743,1,0.3391,0.2482,0.32108,res://plants/rockfern_0_0.res,res://plants/blade.tres,a83bfe0f5bdfd0dc88a21945d3dd0d84a52a0cdf1d2a501efc133cdb62040585
+하층 식생·풀,바위손·부처손형,rockfern,rockfern_0,1,146,242,1,0.32906,0.23598,0.30523,res://plants/rockfern_1_0.res,res://plants/blade.tres,60b0fc7058a3fbd93b69132e43568eef33c0510f16b679c5d390ac7ed7d923da
+하층 식생·풀,바위손·부처손형,rockfern,rockfern_1,0,420,698,1,0.29512,0.27755,0.26341,res://plants/rockfern_0_1.res,res://plants/blade.tres,e9d61f36b2b698c8e721aa3e32c2ecb77620952f4e01764cf0e1c00b846a6f77
+하층 식생·풀,바위손·부처손형,rockfern,rockfern_1,1,137,227,1,0.26502,0.24243,0.25278,res://plants/rockfern_1_1.res,res://plants/blade.tres,d108fb199cc7dfd3573b862ae1dcfe022acaf4df41aabf897e8b557d1f512d26
+하층 식생·풀,바위손·부처손형,rockfern,rockfern_2,0,501,833,1,0.43324,0.22365,0.43969,res://plants/rockfern_0_2.res,res://plants/blade.tres,08eabf358a6f3568021c8b69d1f95d6c33b306a7b26e3a7c135e239d81268f82
+하층 식생·풀,바위손·부처손형,rockfern,rockfern_2,1,164,272,1,0.37214,0.20721,0.42393,res://plants/rockfern_1_2.res,res://plants/blade.tres,77dccf17b3e66ad743fc37798565cc9cd32e0d47a3897b5c283232c38c1f325a
+하층 식생·풀,구실사리형,clubmat,clubmat_0,0,388,780,1,0.5778,0.13559,0.5358,res://plants/clubmat_0_0.res,res://plants/blade.tres,f9fc742c9253f79c98ab6b68411e1591cc1499bea0071265a7edc89c2d2a9ec3
+하층 식생·풀,구실사리형,clubmat,clubmat_0,1,140,244,1,0.57406,0.08788,0.52931,res://plants/clubmat_1_0.res,res://plants/blade.tres,1f0a3bade07148af2039bd4bfbeae30b16e08c0c754bfff58213fd79c2b96969
+하층 식생·풀,구실사리형,clubmat,clubmat_1,0,451,905,1,0.61406,0.12746,0.68113,res://plants/clubmat_0_1.res,res://plants/blade.tres,302c0e97d4ac26ea7a4e7f5985f63ef83475886c4bcd0ce84fc0bdf7cd901d29
+하층 식생·풀,구실사리형,clubmat,clubmat_1,1,164,284,1,0.60178,0.08759,0.62841,res://plants/clubmat_1_1.res,res://plants/blade.tres,a182a166207857a4638969553908f2bf4c42441244a7171e3004a57845a5139f
+하층 식생·풀,구실사리형,clubmat,clubmat_2,0,390,786,1,0.4893,0.14174,0.39046,res://plants/clubmat_0_2.res,res://plants/blade.tres,79bb3bdd0304f52d5154b9f53715fe0902287b8798e148baf94dd1a2fe0c09d5
+하층 식생·풀,구실사리형,clubmat,clubmat_2,1,145,255,1,0.4893,0.08851,0.38931,res://plants/clubmat_1_2.res,res://plants/blade.tres,444da796366a1fe89654a74c122980d6e7538118b7bd4321b9cea0012f639646
+하층 식생·풀,비비추형,hosta,hosta_0,0,734,642,1,0.61802,0.69065,0.63029,res://plants/hosta_0_0.res,res://plants/blade.tres,a574572d3fd66a474246751021cb4b55e590c72c4dc94298328aa30561cf3fb1
+하층 식생·풀,비비추형,hosta,hosta_0,1,162,200,1,0.57254,0.69249,0.63029,res://plants/hosta_1_0.res,res://plants/blade.tres,8305e9985edfe9c0f371663bde2448e635f885c074275aaae7f16c1d9f14b816
+하층 식생·풀,비비추형,hosta,hosta_1,0,1074,974,1,0.64975,0.74099,0.75013,res://plants/hosta_0_1.res,res://plants/blade.tres,7f02da3a1e1bbea5e5af95ba0f839f35db38898a09644f079a2f4eb75ca1e626
+하층 식생·풀,비비추형,hosta,hosta_1,1,270,342,1,0.64603,0.75919,0.71552,res://plants/hosta_1_1.res,res://plants/blade.tres,f94deec5b5f210242bc2f2c1e55fd087180796f145a72ebef27367834511fb1d
+하층 식생·풀,비비추형,hosta,hosta_2,0,632,548,1,0.66844,0.63154,0.62446,res://plants/hosta_0_2.res,res://plants/blade.tres,ffb1b27958549b5a12b893e436120561bc4cba70f9764d6f4b27ac3a4848c03a
+하층 식생·풀,비비추형,hosta,hosta_2,1,124,152,1,0.64354,0.63616,0.62446,res://plants/hosta_1_2.res,res://plants/blade.tres,efcde5ac98e18ea29467753713c215e7c3b774b0f28bc83e259458aef4fb6a11
+하층 식생·풀,꼬리진달래형,rhodo,rhodo_0,0,1557,2150,1,1.34658,1.42685,1.24752,res://plants/rhodo_0_0.res,res://plants/blade.tres,0f324033e059381f263c93f7c883ebbf9df8a606dca39c64ebc085fff45cbf1a
+하층 식생·풀,꼬리진달래형,rhodo,rhodo_0,1,590,907,1,1.34658,1.42264,1.24752,res://plants/rhodo_1_0.res,res://plants/blade.tres,3d6e9502586955e49b590b07b9129acfc895be8883030be8130fdc208e4c98a7
+하층 식생·풀,꼬리진달래형,rhodo,rhodo_1,0,2268,3134,1,1.46558,1.60779,1.42246,res://plants/rhodo_0_1.res,res://plants/blade.tres,52e1d7424ff06138c0337f14662881197b065d49bde4fcc893941dcd6626bdad
+하층 식생·풀,꼬리진달래형,rhodo,rhodo_1,1,848,1296,1,1.37452,1.61792,1.42246,res://plants/rhodo_1_1.res,res://plants/blade.tres,17a7ed39e96ee19f7b5f0e5e026d41d63d1d92d2e8f31d3b22ca4cbb2751756e
+하층 식생·풀,꼬리진달래형,rhodo,rhodo_2,0,1664,2298,1,1.16974,1.32822,1.18442,res://plants/rhodo_0_2.res,res://plants/blade.tres,010a9ae0c9715062e89e634fa1da0745902fc92831b9f78feeeddb89fcc53805
+하층 식생·풀,꼬리진달래형,rhodo,rhodo_2,1,620,946,1,1.16974,1.33995,1.18255,res://plants/rhodo_1_2.res,res://plants/blade.tres,99f55017e3fef503f58993a8a18986310adcf2290c591002211bfaa3b121c01c
+하층 식생·풀,원추리형,daylily,daylily_0,0,507,745,1,0.99562,0.86808,0.78198,res://plants/daylily_0_0.res,res://plants/blade.tres,5b1014646d7d301b1fcc2d3a1ec66c9689320004768ee1c37752ef9f759905e3
+하층 식생·풀,원추리형,daylily,daylily_0,1,201,307,1,0.99562,0.84754,0.78198,res://plants/daylily_1_0.res,res://plants/blade.tres,2fc32e9704e729a361bf1dbfe20285f6d147cc4267e91290b2001dc43c6e15e3
+하층 식생·풀,원추리형,daylily,daylily_1,0,507,745,1,0.83985,0.95024,1.18088,res://plants/daylily_0_1.res,res://plants/blade.tres,aee731e51b83742ca8215ebe19faec8296073b18a8834f89e34803da6e3f6dcc
+하층 식생·풀,원추리형,daylily,daylily_1,1,201,307,1,0.83985,0.94989,0.94407,res://plants/daylily_1_1.res,res://plants/blade.tres,fbbeb941304ef6ff95e09b06bfc28bba331fa70b7ab15ad1aa394635784689bf
+하층 식생·풀,원추리형,daylily,daylily_2,0,427,613,1,0.61182,0.85159,1.02474,res://plants/daylily_0_2.res,res://plants/blade.tres,7677c29f1816a31cfc4b34bc713e9b31d21d27bdcc00eaccedf9df018cc6a71f
+하층 식생·풀,원추리형,daylily,daylily_2,1,164,248,1,0.57111,0.85159,0.96937,res://plants/daylily_1_2.res,res://plants/blade.tres,3228600738e3ac62b03f05d3420b6359b50a59ccad63f18dc03a8e3411a633de
+하층 식생·풀,봄꽃 관목,azalea,azalea_0,0,2133,2466,1,1.06158,1.17012,0.96109,res://plants/azalea_0_0.res,res://plants/blade.tres,a9d8d7b9ec44c62c95f7d0138a78059f3a69760acdd28d1559c57085369d87cf
+하층 식생·풀,봄꽃 관목,azalea,azalea_0,1,486,702,1,1.12662,1.19043,1.02893,res://plants/azalea_1_0.res,res://plants/blade.tres,68cd4a9389a3dcdaacf64368b73fac4df6b1875204292cfb6c6dd856d8ce1bdb
+하층 식생·풀,봄꽃 관목,azalea,azalea_0,2,175,273,1,0.99735,1.19782,1.146,res://plants/azalea_2_0.res,res://plants/blade.tres,a8ee6bc0ea7fe3efb3e0f2c73ee3730bced0bef6806e4293be45c4db31b8fa08
+하층 식생·풀,봄꽃 관목,azalea,azalea_1,0,1632,1896,1,1.24539,1.09401,1.14698,res://plants/azalea_0_1.res,res://plants/blade.tres,6cca3baf1c0111bc6b7c2927abd813c1805a05ffa3d351595a39731f7e3d0d5c
+하층 식생·풀,봄꽃 관목,azalea,azalea_1,1,432,624,1,1.30718,1.12215,1.21942,res://plants/azalea_1_1.res,res://plants/blade.tres,b74acf719246b3524e12bc3a82ab07daaccf5035ac360bc09f059a9bca6101bc
+하층 식생·풀,봄꽃 관목,azalea,azalea_1,2,150,234,1,1.17587,1.1142,1.35633,res://plants/azalea_2_1.res,res://plants/blade.tres,9639e3630b09325a7f551a6e6170b79024d5b19e4075fee06e9579d975731134
+하층 식생·풀,봄꽃 관목,azalea,azalea_2,0,1659,1918,1,0.99855,1.34958,0.90214,res://plants/azalea_0_2.res,res://plants/blade.tres,65dc5ff565476e1b5c59699a7a7b1004300921704a7ebfc709c62c89f2cd9b63
+하층 식생·풀,봄꽃 관목,azalea,azalea_2,1,378,546,1,1.02581,1.36376,0.93844,res://plants/azalea_1_2.res,res://plants/blade.tres,830a90f9b4abc0d0311d076717b1632f86d14543b4342527e0827aab40aeb518
+하층 식생·풀,봄꽃 관목,azalea,azalea_2,2,125,195,1,1.01297,1.38937,1.03543,res://plants/azalea_2_2.res,res://plants/blade.tres,e64cd073032069028e820b8a51f354821376a40dc1dbcd37c7e3c6215fef99f3
+하층 식생·풀,고사리류,fern,fern_0,0,513,819,1,1.00028,0.70532,0.99354,res://plants/fern_0_0.res,res://plants/blade.tres,2a5993eb29ca258811535b61f01caea5091812d80b378ce951390a827f7e33f5
+하층 식생·풀,고사리류,fern,fern_0,1,102,210,1,0.9499,0.70532,0.99354,res://plants/fern_1_0.res,res://plants/blade.tres,73aff06fc30aa94535e106a750fbbaa6211d54a7d35a3fbe65328df7d244ffa5
+하층 식생·풀,고사리류,fern,fern_0,2,25,35,1,0.9499,0.703,0.99354,res://plants/fern_2_0.res,res://plants/blade.tres,5fc56cdda0b09e680000dc0579ef86e3b0564dfc1b89bfa277ca48aa7b442f5e
+하층 식생·풀,고사리류,fern,fern_1,0,513,819,1,0.87678,0.63305,0.87865,res://plants/fern_0_1.res,res://plants/blade.tres,fb5f3b85d0b1bc0f5fd803fbf66536f40f0a9b3fad9137b9a2083302c8bafd16
+하층 식생·풀,고사리류,fern,fern_1,1,102,210,1,0.77732,0.63248,0.85773,res://plants/fern_1_1.res,res://plants/blade.tres,ebf8d4941f40930c0e843acd6c2dab4777670626608e4a247ef7863fffac3793
+하층 식생·풀,고사리류,fern,fern_1,2,25,35,1,0.73063,0.62995,0.85773,res://plants/fern_2_1.res,res://plants/blade.tres,5422b9cc1bc00eb13ba0ecd983fb9664d3f8df3cb63f54757f0f39c3dd7f1cad
+하층 식생·풀,고사리류,fern,fern_2,0,513,819,1,1.13416,0.77313,0.88178,res://plants/fern_0_2.res,res://plants/blade.tres,e6d14e3bcb0341ce2d204dea2e4c3d6b5ec60a44b138266655a9637afb8b60ea
+하층 식생·풀,고사리류,fern,fern_2,1,102,210,1,1.04331,0.77279,0.88178,res://plants/fern_1_2.res,res://plants/blade.tres,89b722b6758d435b1aa5a3afb5f76d4270baf3a130316328da254f6a83d45ded
+하층 식생·풀,고사리류,fern,fern_2,2,25,35,1,1.04331,0.77028,0.87304,res://plants/fern_2_2.res,res://plants/blade.tres,0c1fa7accf53d8f9e715062cd2649985b3c1639395b670a1d7d807d75acb45d9
+하층 식생·풀,들풀 묶음,grass,grass_0,0,175,225,1,0.68377,0.81856,0.89612,res://plants/grass_0_0.res,res://plants/blade.tres,4631bf7627eff7f178c6d8e2bb49e9e63f3983883a30cf3bdc1995c7ecb6a296
+하층 식생·풀,들풀 묶음,grass,grass_0,1,54,90,1,0.65431,0.81856,0.69226,res://plants/grass_1_0.res,res://plants/blade.tres,aa086bbab1a7e278f171be3dbe8e7d16636ea2cef639d61812af243ce29f3b86
+하층 식생·풀,들풀 묶음,grass,grass_0,2,30,50,1,0.52197,0.81856,0.6626,res://plants/grass_2_0.res,res://plants/blade.tres,c586d79a29371743324501a493f0cc0298e8fdf6903378a84246e2a49ecf0969
+하층 식생·풀,들풀 묶음,grass,grass_1,0,175,225,1,0.84876,0.59823,0.91644,res://plants/grass_0_1.res,res://plants/blade.tres,dc1141d33174521ac9fcae308167a718b8371f4e7b11e7ada425f9a8b5373f65
+하층 식생·풀,들풀 묶음,grass,grass_1,1,54,90,1,0.69685,0.57819,0.75808,res://plants/grass_1_1.res,res://plants/blade.tres,3957ceefe8a9b6fbab9edc6503e515d226db9d9edf72f17be45dc2a013735055
+하층 식생·풀,들풀 묶음,grass,grass_1,2,30,50,1,0.65722,0.57819,0.56192,res://plants/grass_2_1.res,res://plants/blade.tres,1046802aa4d1a0f750cb14b3bfbe32d749c6087884466ff144e42fcfd1f672f8
+하층 식생·풀,들풀 묶음,grass,grass_2,0,175,225,1,1.20255,0.6733,0.92302,res://plants/grass_0_2.res,res://plants/blade.tres,b9da5275e1fdf066dc7e94da525ec2ce1af13c8566916372920b7e2aa0718c34
+하층 식생·풀,들풀 묶음,grass,grass_2,1,54,90,1,0.89767,0.6733,0.78032,res://plants/grass_1_2.res,res://plants/blade.tres,b35ef6adfc543d48713bdb6a11cf8fb7e224349371bc53bcfb0f0ffe4c791bbe
+하층 식생·풀,들풀 묶음,grass,grass_2,2,30,50,1,0.74239,0.6733,0.72904,res://plants/grass_2_2.res,res://plants/blade.tres,44213a4968379794e26e9ed5bfced557101ccf5a1ef681e9d377ef1ea0e1eda4
+하층 식생·풀,억새,silver,silver_0,0,1050,1410,1,1.76002,1.68914,2.0737,res://plants/silver_0_0.res,res://plants/blade.tres,effb2d7c6549dbfcbfd3fd9b91e88b54a13eba99503cff30ac6cfc148f70c1b0
+하층 식생·풀,억새,silver,silver_0,1,348,566,1,1.76002,1.63709,2.0737,res://plants/silver_1_0.res,res://plants/blade.tres,c9bdaf2314077c2c638af3e985f93c3af5380c2346fef9222a6d82af3bfb3f46
+하층 식생·풀,억새,silver,silver_0,2,122,200,1,1.48449,1.61749,1.77955,res://plants/silver_2_0.res,res://plants/blade.tres,848ccf4bffd6c2afeafe73ecd5d2e102af20947fb6c8b2a5e5c2f66377ca18be
+하층 식생·풀,억새,silver,silver_1,0,933,1251,1,1.64744,1.54535,1.4615,res://plants/silver_0_1.res,res://plants/blade.tres,5faec12f51544eb6e56052c2e3bcf0975820c4a76c22a986a1b9e8141dd259fa
+하층 식생·풀,억새,silver,silver_1,1,309,503,1,1.47706,1.50699,1.29396,res://plants/silver_1_1.res,res://plants/blade.tres,9ea435153f89322d6d60bbf21fd1f35960bf8ef31e97982caf4820e6713954c2
+하층 식생·풀,억새,silver,silver_1,2,103,169,1,1.35724,1.46363,1.2211,res://plants/silver_2_1.res,res://plants/blade.tres,f8b923ae9acdaa7d27dac3a466f7673c43ee314619dbbf3c4b18faa14e41b0b0
+하층 식생·풀,억새,silver,silver_2,0,1167,1569,1,2.08824,1.98595,2.07701,res://plants/silver_0_2.res,res://plants/blade.tres,3c782ed408ef334bde3cd764129bcce4dc9b5ec976e6a8e5268229c0718c6b0e
+하층 식생·풀,억새,silver,silver_2,1,387,629,1,2.08824,1.93985,1.85954,res://plants/silver_1_2.res,res://plants/blade.tres,e04f7b1d30da7421b6405fc6c7bdabdb82c11c7bcf788578996e07e384f3503e
+하층 식생·풀,억새,silver,silver_2,2,141,231,1,1.81459,1.95189,1.45628,res://plants/silver_2_2.res,res://plants/blade.tres,6e5f493ec7e1f5d354a4cdad1e49ad2b807d6a149992132d884c8112fe910b0c
+하층 식생·풀,분홍·백색 들꽃,flower,flower_0,0,651,954,1,0.57984,0.67749,0.57243,res://plants/flower_0_0.res,res://plants/blade.tres,4882a1f1649ffe38267271fe61a46f1903f0a961a22200b69b44c82fb3a6c72e
+하층 식생·풀,분홍·백색 들꽃,flower,flower_0,1,267,490,1,0.53547,0.67851,0.56865,res://plants/flower_1_0.res,res://plants/blade.tres,c82231221756d95feeef3da765ff20ec85d09263f3f077a0cbeffda945cd0c10
+하층 식생·풀,분홍·백색 들꽃,flower,flower_0,2,100,148,1,0.52621,0.68605,0.55414,res://plants/flower_2_0.res,res://plants/blade.tres,057581c6a01af86cede429238b94a497939ac03b48835d1f9fd9ec12d124bac7
+하층 식생·풀,분홍·백색 들꽃,flower,flower_1,0,525,766,1,0.58165,0.68512,0.65129,res://plants/flower_0_1.res,res://plants/blade.tres,9cb679ce0913612974f5f6a81dc85748fe98c6642437b3a5511819fed6064352
+하층 식생·풀,분홍·백색 들꽃,flower,flower_1,1,213,390,1,0.55831,0.68846,0.63821,res://plants/flower_1_1.res,res://plants/blade.tres,1691f9b9454ddbf7d29ab377b0b88d682e263fd4796d2fa0fcaf8358a71807ab
+하층 식생·풀,분홍·백색 들꽃,flower,flower_1,2,78,116,1,0.55267,0.6928,0.63116,res://plants/flower_2_1.res,res://plants/blade.tres,2363caeca795d173136d29300b38ece71025289715f71fb209a0c1cc36ca63f1
+하층 식생·풀,분홍·백색 들꽃,flower,flower_2,0,588,860,1,0.57126,0.7017,0.65056,res://plants/flower_0_2.res,res://plants/blade.tres,6fafd67d5e19fc7c64f9ad0f385f0f29d2a9da3944649cd5ecc206f134b42d75
+하층 식생·풀,분홍·백색 들꽃,flower,flower_2,1,240,440,1,0.57771,0.7078,0.65056,res://plants/flower_1_2.res,res://plants/blade.tres,1b0d3592d8654ff53f7287d21d0a091b589491feee670046e1a8059cf360a516
+하층 식생·풀,분홍·백색 들꽃,flower,flower_2,2,89,132,1,0.58192,0.70691,0.6151,res://plants/flower_2_2.res,res://plants/blade.tres,f17eec48946b50180d94a7f733884b3eb1c66178f976188dc214081af5ffff68
+하층 식생·풀,양지꽃 모티브,yellow,yellow_0,0,687,971,1,0.64202,0.37754,0.77302,res://plants/yellow_0_0.res,res://plants/blade.tres,8b2b49cc1661bbff7bf37ad288ebe9a3484d264561247cb648bc0e2e815f7ffe
+하층 식생·풀,양지꽃 모티브,yellow,yellow_0,1,267,481,1,0.68325,0.38572,0.77953,res://plants/yellow_1_0.res,res://plants/blade.tres,f8095d887abe2bf905afbeb56879edf3337a5e21cbe6b9641dbc0b0f4e463133
+하층 식생·풀,양지꽃 모티브,yellow,yellow_0,2,50,75,1,0.6241,0.38507,0.71926,res://plants/yellow_2_0.res,res://plants/blade.tres,eeb0e7e5c4b7941a276f28cad82361e523589bb1593206876784fb5f420cb72f
+하층 식생·풀,양지꽃 모티브,yellow,yellow_1,0,747,1059,1,0.74346,0.4122,0.71596,res://plants/yellow_0_1.res,res://plants/blade.tres,c5419e37e14a0a43ec5ec4ed2a955bea39009831bb0dd5785ca1ceb9a3b6f099
+하층 식생·풀,양지꽃 모티브,yellow,yellow_1,1,291,531,1,0.71403,0.42326,0.71061,res://plants/yellow_1_1.res,res://plants/blade.tres,7079e2eb58e76f593febc4e4813a691d2d367c1a49be55b6212920032c4903a8
+하층 식생·풀,양지꽃 모티브,yellow,yellow_1,2,57,85,1,0.70267,0.43485,0.62803,res://plants/yellow_2_1.res,res://plants/blade.tres,e64ac9f8667f6d51120406cdf3a8cb204152b92e78ca6afcf7ab17b5086367b5
+하층 식생·풀,양지꽃 모티브,yellow,yellow_2,0,627,883,1,0.78685,0.34856,0.71918,res://plants/yellow_0_2.res,res://plants/blade.tres,8f9b7a9a37ecfc71f2d2cb91a445bc68a56db21a777f5eadb191f78e21fb66ae
+하층 식생·풀,양지꽃 모티브,yellow,yellow_2,1,243,431,1,0.75327,0.35526,0.6116,res://plants/yellow_1_2.res,res://plants/blade.tres,c452e179c936d713a59beb8fb3510dd69ee9fd9bc8a3f4019a2409499330b93d
+하층 식생·풀,양지꽃 모티브,yellow,yellow_2,2,43,65,1,0.65803,0.35722,0.55231,res://plants/yellow_2_2.res,res://plants/blade.tres,cf14f8e40d9c9bdc1e7c57e269804a4deb806910a1f0283a4c5fc40a9c87921f
+전용 식생,대나무 군락,bamboo,bamboo_0,단일,26818,21367,2,4.32777,6.19866,4.27435,res://art/d/looks/bamboo.res,"res://art/d/looks/bamboo.res::ShaderMaterial_xym0w, res://art/d/looks/bamboo.res::ShaderMaterial_ha7id",50588e7904fa64f5bec8014ca845cbf847e60350253e7754f5882eed212bc1b3
+전용 식생,붉은 열매 관목,berry,berry_0,단일,5848,4016,2,1.12862,1.087,0.97633,res://art/d/looks/berry.res,"res://art/d/looks/berry.res::ShaderMaterial_coonq, res://art/d/looks/berry.res::ShaderMaterial_hok6q",9ed7fb8461e4ba74c098c46709ffc731f024a3be9d62a708285905dc8b095180
+교목,붉은 단풍,maple,maple_crest,단일,19037,22928,2,7.5707,8.11593,7.87812,res://art/d/looks/maple_0_1.res,"res://plants/bark.tres, res://plants/maple.tres",e12763ce698a4a003a5cee861547b7b5e00d13385f840d0be4909d0f548967dd
+하층 식생·풀,달뿌리풀 모티브,reed,reed_0,0,328,530,1,0.94082,1.28346,0.90521,res://art/d/reed/reed_0_0.res,res://art/d/reed/reed.tres,f1e7708e44475900a144bc7e07c99f9eaa4884342ceb99d99b3d99939a3d102a
+하층 식생·풀,달뿌리풀 모티브,reed,reed_0,1,125,225,1,0.76218,1.27131,0.77023,res://art/d/reed/reed_1_0.res,res://art/d/reed/reed.tres,25699589c2090d4e7b281b7ea4e375875e03784f721b343251e71f66c620d530
+하층 식생·풀,달뿌리풀 모티브,reed,reed_1,0,380,616,1,1.02995,1.47855,0.99842,res://art/d/reed/reed_0_1.res,res://art/d/reed/reed.tres,1f74bdbd1ecf085b35ddaf7443fa9fd55414078bbc7f325e910e2600a9639534
+하층 식생·풀,달뿌리풀 모티브,reed,reed_1,1,142,254,1,0.64369,1.4664,0.79825,res://art/d/reed/reed_1_1.res,res://art/d/reed/reed.tres,462e9e6e83ba95fe16f69c0b8a003f291a0426af6ddfa2912411cf43406eb612
+하층 식생·풀,달뿌리풀 모티브,reed,reed_2,0,276,444,1,0.89111,1.23135,1.00923,res://art/d/reed/reed_0_2.res,res://art/d/reed/reed.tres,1ccc27b44c0cf52db48840f45cde5e03288521e748a9e3b82df1d8e5710691a5
+하층 식생·풀,달뿌리풀 모티브,reed,reed_2,1,98,176,1,0.69477,1.21919,0.8252,res://art/d/reed/reed_1_2.res,res://art/d/reed/reed.tres,74fab5b86a506a816caf17d11d23e642226d698d957d5d6b14a0d940b513e9d9
+교목,물박달나무 모티브,birch,birch_0,0,15270,17824,2,5.26742,6.53099,4.03024,res://art/d/birch/birch_0_0.res,"res://art/d/birch/birch_bark.tres, res://art/d/birch/birch.tres",f50241cf80b07172d673b4363617b2c0039139bf2d60c7fbb22f22f20117efcd
+교목,물박달나무 모티브,birch,birch_0,1,1026,1224,2,4.98821,6.58603,3.82531,res://art/d/birch/birch_1_0.res,"res://art/d/birch/birch_bark.tres, res://art/d/birch/birch.tres",a6e6d39618fda03184d4af19ac45820eb592c0d1735cd5f11451275cae28ffe2
+교목,물박달나무 모티브,birch,birch_0,2,182,218,2,5.5053,6.86651,4.27606,res://art/d/birch/birch_2_0.res,"res://art/d/birch/birch_bark.tres, res://art/d/birch/birch.tres",8b096dee061ed67fe434cdc75bd0799177fb1e569f474df18c303d56685bfd8e
+교목,물박달나무 모티브,birch,birch_1,0,15270,17824,2,5.3394,8.39864,4.7042,res://art/d/birch/birch_0_1.res,"res://art/d/birch/birch_bark.tres, res://art/d/birch/birch.tres",469253923c0e5585e55754d7526b9e11c53b6987e1fa5ebe19c162798187339a
+교목,물박달나무 모티브,birch,birch_1,1,1026,1224,2,5.0675,8.37247,4.37786,res://art/d/birch/birch_1_1.res,"res://art/d/birch/birch_bark.tres, res://art/d/birch/birch.tres",a7bab6db6432854176f68d6ac64af2555cc0ade0329515d9106f86dfddcb3473
+교목,물박달나무 모티브,birch,birch_1,2,182,218,2,5.85968,8.69613,4.34488,res://art/d/birch/birch_2_1.res,"res://art/d/birch/birch_bark.tres, res://art/d/birch/birch.tres",9ada1c9b3dbbcf622b621fb9229fef164977036cdb667196778f0a84601fbb1e
+교목,물박달나무 모티브,birch,birch_2,0,22536,26496,2,6.93278,9.27277,6.0898,res://art/d/birch/birch_0_2.res,"res://art/d/birch/birch_bark.tres, res://art/d/birch/birch.tres",e95e73d1e7b637fb4e72e9d625178ebbef7276f7c5ef1f8d809a66907a27fac4
+교목,물박달나무 모티브,birch,birch_2,1,1446,1760,2,6.49103,9.1035,6.07831,res://art/d/birch/birch_1_2.res,"res://art/d/birch/birch_bark.tres, res://art/d/birch/birch.tres",463d9271b51096aa434aeef6cb467c0f1bb6c43c9f910bfe6222bf4225339e1f
+교목,물박달나무 모티브,birch,birch_2,2,258,315,2,7.27802,9.38157,5.9335,res://art/d/birch/birch_2_2.res,"res://art/d/birch/birch_bark.tres, res://art/d/birch/birch.tres",884dc9103c3c16c06ce7f04fc4e5e884ee6ef2bb1b5f8ed079ba123024c3d154
+장식석,너덜,talus,talus_0,단일,206,115,1,1.0,0.47963,0.5772,res://art/d/stone/talus_0.res,res://art/d/stone/stone.tres,a3a69ec1f68df8aa7d272b344ff9d5e17fa7b0f334876f353de73ad4754a29d2
+장식석,너덜,talus,talus_1,단일,300,168,1,1.0,0.51161,0.64102,res://art/d/stone/talus_1.res,res://art/d/stone/stone.tres,5802ab8591ce9ecacda902223928e4f7ddbc21fe29a6da18f3d02f0fa7248c70
+장식석,너덜,talus,talus_2,단일,418,235,1,1.0,0.34703,0.5987,res://art/d/stone/talus_2.res,res://art/d/stone/stone.tres,3a662f1b93bdf460295664dfefa07004b14cafeba632317a537a98d7fe9589ca
+장식석,자갈밭,gravel,gravel_0,단일,400,222,1,1.0,0.15429,0.66485,res://art/d/stone/gravel_0.res,res://art/d/stone/stone.tres,ca15e7ff3175e10fb496f5cfa17dd457233bfeb52b676c252928843ff463cb32
+장식석,자갈밭,gravel,gravel_1,단일,560,312,1,1.0,0.13321,0.55203,res://art/d/stone/gravel_1.res,res://art/d/stone/stone.tres,fdd1d3f4497520fa08de18fb23abf7fbbcbc48f5a7d81aa44fec843acf91ffb2
+장식석,자갈밭,gravel,gravel_2,단일,720,402,1,1.0,0.10145,0.60121,res://art/d/stone/gravel_2.res,res://art/d/stone/stone.tres,3c4bb7c8b3fb025db6969f11be0fd2705545d5eadd33009ab1a1be5978889250
+장식석,물가 너럭암,bedrock,bedrock_0,단일,258,133,1,1.0,0.274,0.67232,res://art/d/stone/bedrock_0.res,res://art/d/stone/stone.tres,e8e28595d231418abec1e46ae1b6d9ea32252375631db5585c599d1e72de3897
+장식석,물가 너럭암,bedrock,bedrock_1,단일,328,170,1,1.0,0.21648,0.44026,res://art/d/stone/bedrock_1.res,res://art/d/stone/stone.tres,daa99ecd89aebb923fe0fe4ebc9d59fbd948c93a41f614acb74b1fc6cc4c5e2c
+장식석,물가 너럭암,bedrock,bedrock_2,단일,446,231,1,1.0,0.28862,0.67619,res://art/d/stone/bedrock_2.res,res://art/d/stone/stone.tres,0292b74eb44263c5e79c8da157b25d5db481d17d20704dc864babb28bf99c2ad
+장식석,풍화암 덩이,tor,tor_0,단일,330,171,1,1.0,0.85043,0.62411,res://art/d/stone/tor_0.res,res://art/d/stone/stone.tres,78d58e34bcb73253eac6a04dbb3f2bfb3f04a929bd81ead1c9aebea8b0876c10
+장식석,풍화암 덩이,tor,tor_1,단일,426,221,1,1.0,0.89391,0.65669,res://art/d/stone/tor_1.res,res://art/d/stone/stone.tres,f20062aa8c7a64edc4d00f44d7e599c5645defe53f1fd3ea27fece6cc14890c2
+장식석,풍화암 덩이,tor,tor_2,단일,454,237,1,1.0,0.6068,0.57473,res://art/d/stone/tor_2.res,res://art/d/stone/stone.tres,3b96ab3e16836d092f5435796122b49c96fcd16367688acb87adc9e6854e9294
+장식석,너럭바위,slab,slab_0,단일,56,30,1,1.0,0.368,0.74796,res://art/d/stone/slab_0.res,res://art/d/stone/stone.tres,cbde82d9c79cbdbc9a5d4d48edef90104de9cca3e5b27dba5f2444af8e712fc2
+장식석,너럭바위,slab,slab_1,단일,56,30,1,1.0,0.452,0.83599,res://art/d/stone/slab_1.res,res://art/d/stone/stone.tres,2a80c95264c73bf50c8c3a43d3876166aedfde437b3cb368b1d6c734326dc9aa
+장식석,너럭바위,slab,slab_2,단일,54,29,1,1.0,0.308,0.55229,res://art/d/stone/slab_2.res,res://art/d/stone/stone.tres,3fb41fda5146887b96b41634da4e90648dd9c73d91d8cd15b0538f9fe21f2413
+장식석,시냇돌,stream,stream_0,단일,120,62,1,1.0,0.53,0.82915,res://art/d/stone/stream_0.res,res://art/d/stone/stone.tres,3ba0bb00c5e240826a9a7ca8d146d025fb6787bba27045598c137283ad53f599
+장식석,시냇돌,stream,stream_1,단일,118,61,1,1.0,0.49,0.65482,res://art/d/stone/stream_1.res,res://art/d/stone/stone.tres,fb2a12a461c80edec346ce2a92dd44d3765084797bf8a95fdf3d7710d04a117c
+장식석,시냇돌,stream,stream_2,단일,120,62,1,1.0,0.668,0.9442,res://art/d/stone/stream_2.res,res://art/d/stone/stone.tres,c7c4c84c920380f63aee523d7ca6a027cc7cac2925921d11dfdfaeab79dd31bf
+장식석,각진 파편석,shard,shard_0,단일,60,32,1,1.0,0.999,0.47274,res://art/d/stone/shard_0.res,res://art/d/stone/stone.tres,19e594a8efc27bbed6814c7f83a6c12478a36f448dd60e4ab98887a3a99fd3ff
+장식석,각진 파편석,shard,shard_1,단일,56,30,1,1.0,0.722,0.62872,res://art/d/stone/shard_1.res,res://art/d/stone/stone.tres,dfade01af91b4cb2ce832692133e049e5b01d82ad290b519136db55ca1d2b0d6
+장식석,각진 파편석,shard,shard_2,단일,60,32,1,1.0,0.86,0.77662,res://art/d/stone/shard_2.res,res://art/d/stone/stone.tres,b9766c878488b7fd508f7a6bb5de0c1cd981c10c98f94c2789e661aefec835be

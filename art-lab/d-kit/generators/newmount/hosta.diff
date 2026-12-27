@@ -1,0 +1,14 @@
+--- a/art/d/looks/light/meadow.gdshaderinc
++++ b/art/d/looks/light/meadow.gdshaderinc
+@@ -166,6 +166,11 @@
+         if(part==12.)level+=.149*(2.*t-1.)+.316*(v.g-.435);
+         if(part==14.)level+=.05+.173*(2.*t-1.)+.309*(v.g-.784);
+         if(part==8.)level+=.14;
++        if(part==15.){
++            // Lilac trumpets at the upper end of a broad-leaf crown.
++            a=ink(70,53,127);b=ink(151,113,207);c=ink(227,204,255);
++            level+=.10+.23*(t-.5);
++        }
+         reflected=vec3(.901,.793,.899);
+         shadow_ink=ink(4,4,12);
+         bone=ink(255,238,199);

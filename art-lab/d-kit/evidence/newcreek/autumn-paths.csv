@@ -1,0 +1,2 @@
+﻿season,shot,tick_stride,frames,fps,duration_s,grounded,walk_m,cam_m,max_cam_step_m,first_player,last_player
+autumn,high,3,100,20,5.0,100,4.677,5.766,0.161,"(5.0, 122.0438, -155.2)","(3.839945, 121.9061, -150.6747)"

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/wood.gdshader" id="1_mloqc"]
+[ext_resource type="Texture2D" path="res://art/bark.jpg" id="2_gtuce"]
+[ext_resource type="Texture2D" path="res://art/hanji.png" id="3_6hxh2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_mloqc")
+shader_parameter/paper = ExtResource("3_6hxh2")
+shader_parameter/bark = ExtResource("2_gtuce")
