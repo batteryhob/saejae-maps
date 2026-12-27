@@ -199,7 +199,7 @@ func paint():
 			node.directional_shadow_max_distance=34.
 			node.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		if node is MeshInstance3D:node.material_override=shader_rock
-	get_viewport().msaa_3d=Viewport.MSAA_DISABLED
+	# Preserve the map or player MSAA choice. Brush controls are independent.
 	brush_layer=CanvasLayer.new()
 	brush_layer.layer=2
 	add_child(brush_layer)

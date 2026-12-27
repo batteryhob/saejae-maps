@@ -33,6 +33,14 @@ func run():
         if p.camera!=root.get_camera_3d() or not m.get_node("Hud").visible:
             quit(2)
             return
+        var art=m.piece("d_pine1").get_node_or_null("Skin")
+        var painted=art!=null and art.has_method("plant_rows")
+        var brush_on=bool(art.brush_layer.visible) if painted else false
+        print("QUALITY ",JSON.stringify({"id":r[0],"msaa":int(root.msaa_3d),"post_aa":int(root.screen_space_aa),"scale":root.scaling_3d_scale,"brush":brush_on,"ink":art.ink_layer if painted else false,"eco":art.eco_layer if painted else false,"fov":p.camera.fov}))
+        if root.msaa_3d!=Viewport.MSAA_4X or brush_on:
+            push_error("Map AA or brush changed")
+            quit(4)
+            return
         RenderingServer.force_draw(false,0.0)
         var img=root.get_texture().get_image()
         if img.get_size()!=size or img.save_png(path.path_join(str(r[0])+".png"))!=OK:
