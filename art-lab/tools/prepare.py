@@ -1,0 +1,202 @@
+"""Build disposable Godot projects and a review-only art/ delta. Never write into a source map."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+TOOLS = Path(__file__).resolve().parent
+LAB = TOOLS.parent
+KIT = LAB / "d-kit"
+RUNTIME = LAB / "runtime"
+MAPS = {"a": "thaw", "b": "thaw", "c": "thaw", "d": "spring", "e": "spring", "f": "spring"}
+ASSETS = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces")
+# Only the adapter calls private Blockout methods. Review the contract when this changes.
+LOADER_HASH = "1c44a818ae273c75773ab54bb6710becb3d91994009ab98ea961cf1250afa355"
+SHARED = {"plants/": "art/shared/plants/"}
+for item in (KIT / "patch" / "src").glob("*.gdshader*"):
+    SHARED["src/" + item.name] = "art/shared/shaders/" + item.name
+for item in (KIT / "patch" / "art").iterdir():
+    if item.is_file():
+        SHARED["art/" + item.name] = "art/shared/" + item.name
+
+
+def files(folder):
+    return sorted(p for p in folder.rglob("*") if p.is_file())
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def inventory(root):
+    return {f.relative_to(root).as_posix(): digest(f) for f in files(root)}
+
+
+def verify(root, manifest):
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        sha, name = line.split("  ", 1)
+        if not (root / name).is_file() or digest(root / name) != sha:
+            raise ValueError(f"{name} has changed. Recheck the layout before use.")
+
+
+def game_copy(source, dest):
+    dest.mkdir()
+    for name in ASSETS:
+        entry = source / name
+        if entry.is_dir():
+            shutil.copytree(entry, dest / name, ignore=shutil.ignore_patterns(".godot", "__pycache__", ".git"))
+        elif entry.is_file():
+            shutil.copyfile(entry, dest / name)
+        elif name != "pieces":
+            raise ValueError(f"Missing game asset {name}")
+
+
+def godot(project, home, *args):
+    env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home / "data"),
+               XDG_CACHE_HOME=str(home / "cache"), XDG_CONFIG_HOME=str(home / "config"))
+    cmd = ["godot", "--headless", "--path", str(project), *map(str, args)]
+    run = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         text=True, timeout=240)
+    if run.returncode or "ERROR:" in run.stdout:
+        raise RuntimeError(run.stdout[-5000:])
+    return run.stdout
+
+
+def shared_path(path):
+    for before, after in SHARED.items():
+        if path == before or (before.endswith("/") and path.startswith(before)):
+            return after + path[len(before):]
+    return path
+
+
+def relocate_text(text):
+    for before, after in SHARED.items():
+        text = text.replace("res://" + before, "res://" + after)
+    return text
+
+
+def build_d(source, delta, work):
+    # Load the old materials and their relocated copies side by side only in a scratch project.
+    old = work / "legacy"
+    game_copy(source, old)
+    shutil.copytree(KIT / "patch", old, dirs_exist_ok=True)
+    jobs = []
+    for path in files(KIT / "patch"):
+        key = path.relative_to(KIT / "patch").as_posix()
+        # Leave player, HUD and interactive pieces under game ownership.
+        if path.suffix == ".tscn" and key != "art/d/d_pine1.tscn":
+            continue
+        if key.startswith("art/d/passer/") or key in {
+            "art/d/view/map.gdshader", "art/d/trail/wayside.gd",
+            "art/d/trail/markers.gd", "art/d/trail/tumbler.gd"
+        }:
+            continue
+        new_key = shared_path(key)
+        dest = delta / new_key
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if key == "art/d/field.gd":
+            shutil.copyfile(RUNTIME / "field.gd", dest)
+        elif path.suffix in {".gd", ".gdshader", ".gdshaderinc", ".tres", ".import"}:
+            text = relocate_text(path.read_text(encoding="utf-8"))
+            if key.endswith(".import"):
+                # Godot derives import cache names from the full res:// path.
+                def cache_name(k):
+                    return hashlib.md5(("res://" + k[:-7]).encode(), usedforsecurity=False).hexdigest()
+                text = text.replace(cache_name(key), cache_name(new_key))
+            dest.write_text(text, encoding="utf-8")
+        elif path.suffix == ".tscn":
+            # The pine slot now owns only its original three tree meshes.
+            text = relocate_text(path.read_text(encoding="utf-8")).replace("load_steps=3", "load_steps=2")
+            lines = [line for line in text.splitlines() if "2_script" not in line]
+            dest.write_text("\n".join(lines)+"\n", encoding="utf-8")
+        else:
+            shutil.copyfile(path, dest)
+            if path.suffix == ".res":
+                jobs.append((key, new_key))
+
+    temp_shared = old / "art/shared"
+    shutil.copytree(delta / "art/shared", temp_shared)
+    # Avoid duplicate texture IDs while importing both versions. Final assets keep import options.
+    for sidecar in [*temp_shared.rglob("*.import"), *temp_shared.rglob("*.uid")]:
+        sidecar.unlink()
+    job_file = work / "jobs.tsv"
+    job_file.write_text("".join(a+"\t"+b+"\n" for a,b in jobs), encoding="utf-8")
+    godot(old, work, "--import")
+    result = godot(old, work, "--script", TOOLS / "remap_meshes.gd", "--", job_file)
+    if "REBOUND " not in result or "REBOUND 0\n" in result:
+        raise RuntimeError(result)
+    for key, new_key in jobs:
+        shutil.copyfile(old / new_key, delta / new_key)
+
+
+def ground_scene(season, painted):
+    scene = """[gd_scene format=3]
+
+[ext_resource type="Script" path="res://art/shared/ground.gd" id="1_base"]
+"""
+    if painted:
+        scene += '[ext_resource type="Script" path="res://art/d/field.gd" id="2_d"]\n'
+    scene += f"""
+[node name="GroundArt" type="Node3D"]
+script = ExtResource("1_base")
+metadata/saejae_season = "{season}"
+"""
+    if painted:
+        scene += """
+[node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("2_d")
+"""
+    return scene
+
+
+def build(source, out, mode):
+    if out.exists() or out.is_relative_to(source) or out.is_relative_to(LAB.parent):
+        raise ValueError("Choose a new output directory outside both projects")
+    if (source / "art").exists():
+        raise ValueError("Use a clean base without prior art")
+    for item in ASSETS:
+        root = source / item
+        if root.is_symlink() or any(p.is_symlink() for p in root.rglob("*")):
+            raise ValueError(f"Symlink under {root}")
+    if digest(source / "src/view/blockout.gd") != LOADER_HASH:
+        raise ValueError("Review updated Blockout loader before installing ground Skin")
+    for m in MAPS:
+        if f"res://maps/{m}_data.gd" not in (source / f"maps/{m}.tscn").read_text(encoding="utf-8"):
+            raise ValueError(f"Review map connection {m}")
+    if mode == "painted":
+        verify(KIT / "patch", KIT / "patch.sha256")
+        verify(source, KIT / "qa/movement/results/raw.game.sha256")
+        if (source / "pieces").exists():
+            raise ValueError("D needs a new contact review with custom collision")
+    out.mkdir(parents=True)
+    delta = out / "overlay"
+    (delta / "art/shared").mkdir(parents=True)
+    shutil.copyfile(RUNTIME / "ground.gd", delta / "art/shared/ground.gd")
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        if mode == "painted":
+            build_d(source, delta, Path(tmp))
+        for m, season in MAPS.items():
+            dest = delta / "art" / m / "ground.tscn"
+            dest.parent.mkdir(exist_ok=True)
+            dest.write_text(ground_scene(season, mode == "painted" and m == "d"), encoding="utf-8")
+        raw, project = out / "raw", out / "project"
+        game_copy(source, raw)
+        shutil.copytree(raw, project)
+        shutil.copytree(delta / "art", project / "art")
+        godot(project, Path(tmp), "--import")
+    info = {"mode": mode, "seasons": MAPS, "baseline": inventory(raw), "added": inventory(delta)}
+    (out / "manifest.json").write_text(json.dumps(info, indent=2)+"\n", encoding="utf-8")
+    print(f"{mode}: {len(info['added'])} files in {delta}, playable copy in {project}")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("base", type=Path)
+    cli.add_argument("output", type=Path)
+    cli.add_argument("--mode", choices=["foundation", "painted"], default="foundation")
+    args = cli.parse_args()
+    build(args.base.resolve(strict=True), args.output.resolve(), args.mode)
