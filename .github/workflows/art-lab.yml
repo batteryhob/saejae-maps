@@ -10,7 +10,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -21,6 +21,7 @@ jobs:
           (cd art-lab && sha256sum --quiet -c d-kit.sha256)
           python3 -B art-lab/d-kit/check_delivery.py
           node art-lab/tools/test-art-check.cjs
+          python3 -B art-lab/tools/test_verify.py
       - name: Get the matching official Godot build
         working-directory: ${{ runner.temp }}
         run: |
@@ -41,33 +42,34 @@ jobs:
         run: |
           python3 -B art-lab/tools/prepare.py . "$RUNNER_TEMP/spring" --mode painted
           python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/spring"
+      - name: Verify the opt-in six-map study and replay the spring route
+        run: |
+          python3 -B art-lab/tools/prepare.py . "$RUNNER_TEMP/study" --mode study
+          python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/study" --mode study
+          python3 -B art-lab/tools/movement.py "$RUNNER_TEMP/study" "$RUNNER_TEMP/motion"
       - name: Validate the generated overlay against the actual Git tree
         run: |
           git clone -q --no-checkout --shared . "$RUNNER_TEMP/candidate"
-          (
-            cd "$RUNNER_TEMP/candidate"
-            git read-tree "$GITHUB_SHA"
-            cp -R "$RUNNER_TEMP/spring/overlay/art" .
-            git add -- art
-            tree=$(git write-tree)
-            candidate=$(git -c user.name=Review -c user.email=review@example.invalid commit-tree "$tree" -p "$GITHUB_SHA" -m 'Temporary art-only candidate')
-            node "$GITHUB_WORKSPACE/art-lab/tools/art-check.cjs" "$GITHUB_SHA" "$candidate" > "$RUNNER_TEMP/candidate.json"
-          )
-          python3 - <<'PY'
-          import json, os, pathlib
-          root = pathlib.Path(os.environ['RUNNER_TEMP'])
-          reference = json.loads((root / 'spring/manifest.json').read_text())
-          candidate = json.loads((root / 'candidate.json').read_text())
-          assert set(reference['added']) == set(candidate['added'])
-          assert not any(m['rebuild'] for m in candidate['maps'])
-          print('OVERLAY', len(candidate['added']), 'new regular files')
-          PY
+          for package in spring study; do
+            (
+              cd "$RUNNER_TEMP/candidate"
+              git read-tree "$GITHUB_SHA"
+              cp -R "$RUNNER_TEMP/$package/overlay/art" .
+              git add -- art
+              tree=$(git write-tree)
+              candidate=$(git -c user.name=Review -c user.email=review@example.invalid commit-tree "$tree" -p "$GITHUB_SHA" -m 'Temporary art-only candidate')
+              python3 -B "$GITHUB_WORKSPACE/art-lab/tools/check_candidate.py" "$RUNNER_TEMP/$package" . "$GITHUB_SHA" "$candidate"
+              mv art "$RUNNER_TEMP/candidate-$package"
+            )
+          done
       - name: Capture actual game camera pairs
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
           LP_NUM_THREADS: "2"
         run: |
           xvfb-run -a -s "-screen 0 1280x720x24" python3 -B art-lab/tools/capture.py "$RUNNER_TEMP/spring" "$RUNNER_TEMP/review"
+          xvfb-run -a -s "-screen 0 1280x720x24" python3 -B art-lab/tools/entries.py "$RUNNER_TEMP/study" "$RUNNER_TEMP/entries"
+          xvfb-run -a godot --path "$RUNNER_TEMP/study/project" --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 640x360 --disable-render-loop --fixed-fps 60 --script "$PWD/art-lab/tools/lod/check.gd" -- --meadow-render
       - name: Save review output for this revision
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -75,5 +77,10 @@ jobs:
           path: |
             ${{ runner.temp }}/review
             ${{ runner.temp }}/spring/overlay
+            ${{ runner.temp }}/entries
+            ${{ runner.temp }}/study/overlay
+            ${{ runner.temp }}/study/checks.json
+            ${{ runner.temp }}/motion/*.csv
+            ${{ runner.temp }}/motion/result.json
           if-no-files-found: error
           retention-days: 14
