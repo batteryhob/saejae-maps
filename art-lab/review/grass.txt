@@ -1,0 +1,12 @@
+spring flips=2 shared=6212 missing=0 remeshed=0 meadow_shared=7691 extras=26516 outgoing=1702 incoming=1702 batches=2029 triangles=2626711 grass=778342
+summer flips=2 shared=5921 missing=0 remeshed=0 meadow_shared=7859 extras=27098 outgoing=1716 incoming=1716 batches=2233 triangles=3223697 grass=750054
+autumn flips=2 shared=5965 missing=0 remeshed=0 meadow_shared=7691 extras=26516 outgoing=1702 incoming=1702 batches=2036 triangles=3250385 grass=742372
+winter flips=2 shared=3412 missing=0 remeshed=0 meadow_shared=3539 extras=12007 outgoing=732 incoming=732 batches=1110 triangles=1335966 grass=429820
+LOD errors=0
+MEADOW 4.0 shared=7005 detail=6995
+MEADOW 5.8 shared=7005 detail=6995
+MEADOW 7.4 shared=7005 detail=1749
+MEADOW 9.0 shared=7005 detail=0
+MEADOW 12.0 shared=7005 detail=0
+MEADOW 7.4 shared=7005 detail=1749
+MEADOW 4.0 shared=7005 detail=6995

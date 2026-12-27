@@ -1,0 +1,44 @@
+extends SceneTree
+## Actual spawn and camera. Never assign the player transform in this check.
+func _initialize():
+	_run.call_deferred()
+
+func _run():
+	var args=OS.get_cmdline_user_args()
+	var id=args[0]
+	var out=args[1]
+	var study=args[2]=="study"
+	if change_scene_to_file("res://maps/"+id+".tscn")!=OK:
+		quit(2)
+		return
+	await scene_changed
+	var stage=current_scene
+	if not stage.snapshot().playable:await stage.playable
+	var player=stage.player
+	var layer=stage.piece("ground").get_node_or_null("Skin/"+("Dressing" if id=="d" else "SeasonStudy"))
+	if (layer!=null)!=study:
+		push_error("Wrong seasonal state")
+		quit(2)
+		return
+	for tick in range(1,270):
+		await physics_frame
+		if tick==101:Input.action_press("move_forward")
+		if tick==190:Input.action_release("move_forward")
+		if tick==211:Input.action_press("look_left",.86)
+		if tick==245:Input.action_release("look_left")
+		await process_frame
+		if not tick in [100,209,269]:continue
+		var camera=player.camera
+		if root.get_camera_3d()!=camera or root.msaa_3d!=Viewport.MSAA_4X or not stage.get_node("Hud").visible:
+			push_error("Wrong gameplay camera, MSAA or HUD")
+			quit(3)
+			return
+		var filename="%s-%03d.png"%[id,tick]
+		RenderingServer.force_draw(false,0.)
+		var image=root.get_texture().get_image()
+		if image.get_size()!=Vector2i(1280,720) or image.save_png(out.path_join(filename))!=OK:
+			quit(4)
+			return
+		print("ENTRY ",JSON.stringify({"image":filename,"tick":tick,"camera":str(camera.global_transform),
+			"actor":str(player.global_transform),"grounded":player.is_on_floor(),"fov":camera.fov}))
+	quit()

@@ -6,8 +6,9 @@
 |---|---|---|---|
 | `foundation` | 늦겨울~초봄 설정 | 봄 설정 | 봄 설정 |
 | `painted` | 같은 설정 | 봄 식생·바위·물 실험 | 같은 설정 |
+| `study` | 잔설과 해빙, 첫 꽃 | 같은 봄 세트 | 봄 숲과 바위, 길 |
 
-설정만 연결된 맵의 지형은 원래 모습으로 남는다. 배치는 최종 맵의 지형·수면·보호 구역을 받고 새로 계산한다. 맵 디자이너의 아트 투입 승인은 별도다.
+기본값은 `foundation`이다. 설정만 연결된 맵의 지형은 원래 모습으로 남는다. [여섯 맵 연구](review/README.md)는 `study`를 명시해 별도 사본에서만 실행한다. 배치는 최종 맵의 지형·수면·보호 구역을 받고 새로 계산한다. 맵 디자이너의 아트 투입 승인은 별도다.
 
 ## 1. 인계본과 비교
 
@@ -53,3 +54,28 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 -B art-lab/tools/capture.py ../saeja
 ```
 
 이 브랜치의 변경을 검사하는 GitHub Actions 작업은 읽기 권한만 사용한다. 생성한 아트 패키지와 비교 이미지에는 보존 기간이 있으므로 소스, 검사 스크립트와 기존 D 키트는 Git에 별도로 유지한다.
+
+
+## 계절 연구 사본 재현
+
+기준판과 검수본을 구분한다. `runtime/study.sha256`은 기준판의 여섯 장면과 여섯 배치 파일을 고정한다. 변경한 맵의 적합성을 확인할 때까지 기존 값으로 되돌려 우회하거나 새 해시만 받아들이지 않는다. `waterChanges`의 이전 용도와 새 용도를 확인한다. 같은 ID에서 좌표나 폭을 바꾼 행도 표시되며 수면이 연결됐다는 검사는 따로 필요하다.
+
+```sh
+python3 -B art-lab/tools/prepare.py . ../six-study --mode study
+python3 -B art-lab/tools/verify.py ../six-study --mode study
+python3 -B art-lab/tools/movement.py ../six-study ../six-movement
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 -B art-lab/tools/entries.py ../six-study ../six-entries
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 -B art-lab/tools/capture.py ../six-study ../six-d
+godot --path ../six-study/project res://maps/a.tscn
+```
+
+검수 명령은 순서대로 실행한다. `verify.py`의 소나무 분리 시험 중에는 해당 조각이 잠시 사라진다. `entries.py`는 맵마다 기본 진입 위치에서 100, 209, 269틱에 찍는다. 비교한 항목은 플레이어와 카메라의 변환, 시야각, 접지다. `capture.py`의 D 추가 구도는 검수용 좌표에 플레이어를 놓고 촬영한다.
+
+```sh
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path ../six-study/project --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 640x360 --disable-render-loop --fixed-fps 60 --script "$PWD/art-lab/tools/lod/check.gd" -- --meadow-render
+mkdir ../six-walk
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path ../six-study/project --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --disable-render-loop --fixed-fps 60 --script "$PWD/art-lab/tools/lod/walk.gd" -- "$PWD/../six-walk"
+ffmpeg -framerate 20 -start_number 1 -i ../six-walk/%04d.png -c:v libx264 -crf 15 -pix_fmt yuv420p -movflags +faststart ../six-walk.mp4
+```
+
+`python3 -B art-lab/tools/check_candidate.py ../six-study <후보_저장소> <기준_SHA> <후보_SHA>`로 Git 객체의 내용까지 대조한다. 디자이너 검수본의 연결 검사에는 `prepare.py <검수본_경로> ../new-hosts --mode foundation`과 `verify.py ../new-hosts`를 사용한다.

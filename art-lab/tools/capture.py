@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 
 from prepare import KIT, TOOLS, godot
+from verify import verify_inventories
 
 
 def capture(root, name, target, scratch):
@@ -18,7 +19,7 @@ def capture(root, name, target, scratch):
                XDG_CACHE_HOME=str(scratch / "cache"), XDG_DATA_HOME=str(scratch / "data"),
                WIDTH="1280", CHECK_ART=str(int(name == "project")), OUT=str(target),
                SAMPLES=str(KIT / "qa/chosen.json"), D_STYLE="light", D_SEASON="spring",
-               D_BRUSH="raw", D_ECO="on", D_MUK="all")
+               D_BRUSH="raw", D_ECO="on", D_MUK="all", D_CORD="on", D_RANGES="on", D_SHELTER="on")
     cmd = ["godot", "--path", str(source), "--display-driver", "x11",
            "--rendering-method", "gl_compatibility", "--audio-driver", "Dummy",
            "--resolution", "1280x720", "--disable-render-loop", "--fixed-fps", "60",
@@ -39,8 +40,8 @@ def capture(root, name, target, scratch):
 
 
 def review(root, output):
-    info = json.loads((root / "manifest.json").read_text())
-    if info["mode"] != "painted":
+    info = verify_inventories(root)
+    if info["mode"] not in ("painted", "study"):
         raise ValueError("Build --mode painted first")
     if output.is_relative_to(root) or output.is_relative_to(TOOLS.parents[1]):
         raise ValueError("Use a new folder outside the game and build")
@@ -54,6 +55,8 @@ def review(root, output):
             if p.read_bytes() == (output / "spring" / p.name).read_bytes()]
     if same:
         raise ValueError("Identical render, check the D layer: " + str(same))
+    if verify_inventories(root) != info:
+        raise ValueError("Package changed during camera checks")
     for name in ("manifest.json", "checks.json"):
         shutil.copyfile(root / name, output / name)
     print("MATCH camera, player and FOV across", len(before[0]), "pairs at 1280x720")

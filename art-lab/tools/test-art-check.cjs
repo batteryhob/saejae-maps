@@ -64,6 +64,10 @@ try {
   const source = candidate(archive, ['src/map_root.gd']);
   assert.deepEqual(rebuilds(report(source)), [...'abcdef']);
   const data = git(['show', base + ':maps/d_data.gd']);
+  assert.deepEqual(initial.maps[3].waterChanges, []);
+  const dry = data.replace('"id": "d_f5", "kind": "stream"', '"id": "d_f5", "kind": "trail"');
+  assert.deepEqual(report(candidate(base, ['maps/d_data.gd', dry])).maps[3].waterChanges,
+    [{id:'d_f5',from:'stream',to:'trail'}]);
   const view = data.replace('Vector3(95, 6.1, 246), "see"', 'Vector3(96, 6.1, 246), "see"');
   const moved = report(candidate(base, ['maps/d_data.gd', view]));
   assert.deepEqual(rebuilds(moved), ['d']);

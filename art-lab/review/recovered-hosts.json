@@ -1,0 +1,348 @@
+[
+  {
+    "before": {
+      "bodies": 186,
+      "cameras": 1,
+      "digest": "54812fa43202d531d2cf4d6fa259777d405f5f812d46d16756ad2f2a5e07d128",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "AB",
+          "portal",
+          "b",
+          []
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "a",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 185
+    },
+    "after": {
+      "bodies": 186,
+      "cameras": 1,
+      "digest": "54812fa43202d531d2cf4d6fa259777d405f5f812d46d16756ad2f2a5e07d128",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "AB",
+          "portal",
+          "b",
+          []
+        ]
+      ],
+      "ground": "res://art/a/ground.tscn",
+      "hud": true,
+      "map": "a",
+      "mode": "foundation",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "thaw",
+      "shapes": 185
+    }
+  },
+  {
+    "before": {
+      "bodies": 193,
+      "cameras": 1,
+      "digest": "d67af2712c3142e60344f902cef3de9f67a17f2f21e0ee6e79286e708b2a412b",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "AB",
+          "portal",
+          "a",
+          []
+        ],
+        [
+          "BC",
+          "portal",
+          "c",
+          []
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "b",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 193
+    },
+    "after": {
+      "bodies": 193,
+      "cameras": 1,
+      "digest": "d67af2712c3142e60344f902cef3de9f67a17f2f21e0ee6e79286e708b2a412b",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "AB",
+          "portal",
+          "a",
+          []
+        ],
+        [
+          "BC",
+          "portal",
+          "c",
+          []
+        ]
+      ],
+      "ground": "res://art/b/ground.tscn",
+      "hud": true,
+      "map": "b",
+      "mode": "foundation",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "thaw",
+      "shapes": 193
+    }
+  },
+  {
+    "before": {
+      "bodies": 214,
+      "cameras": 1,
+      "digest": "4dcd6e3c56b7a9fe8de000be81187eff3a911e5c15390cc759f42713ea8dee58",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "BC",
+          "portal",
+          "b",
+          []
+        ],
+        [
+          "BOSS",
+          "gate",
+          "",
+          [
+            "climb",
+            "fire"
+          ]
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "c",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 214
+    },
+    "after": {
+      "bodies": 214,
+      "cameras": 1,
+      "digest": "4dcd6e3c56b7a9fe8de000be81187eff3a911e5c15390cc759f42713ea8dee58",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "BC",
+          "portal",
+          "b",
+          []
+        ],
+        [
+          "BOSS",
+          "gate",
+          "",
+          [
+            "climb",
+            "fire"
+          ]
+        ]
+      ],
+      "ground": "res://art/c/ground.tscn",
+      "hud": true,
+      "map": "c",
+      "mode": "foundation",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "thaw",
+      "shapes": 214
+    }
+  },
+  {
+    "before": {
+      "bodies": 210,
+      "cameras": 1,
+      "digest": "8e3ffb95d4495100527c8419b28e0f5add05f45a9052dd3025bd1f26a0d61aff",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "DE",
+          "portal",
+          "e",
+          []
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "d",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 209
+    },
+    "after": {
+      "bodies": 210,
+      "cameras": 1,
+      "digest": "8e3ffb95d4495100527c8419b28e0f5add05f45a9052dd3025bd1f26a0d61aff",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "DE",
+          "portal",
+          "e",
+          []
+        ]
+      ],
+      "ground": "res://art/d/ground.tscn",
+      "hud": true,
+      "map": "d",
+      "mode": "foundation",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "spring",
+      "shapes": 209
+    }
+  },
+  {
+    "before": {
+      "bodies": 183,
+      "cameras": 1,
+      "digest": "09c76d0585aae5229089ec980a3dea67b0974a8e06d16b10634fdaa03cfdb139",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "DE",
+          "portal",
+          "d",
+          []
+        ],
+        [
+          "EF",
+          "portal",
+          "f",
+          []
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "e",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 183
+    },
+    "after": {
+      "bodies": 183,
+      "cameras": 1,
+      "digest": "09c76d0585aae5229089ec980a3dea67b0974a8e06d16b10634fdaa03cfdb139",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "DE",
+          "portal",
+          "d",
+          []
+        ],
+        [
+          "EF",
+          "portal",
+          "f",
+          []
+        ]
+      ],
+      "ground": "res://art/e/ground.tscn",
+      "hud": true,
+      "map": "e",
+      "mode": "foundation",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "spring",
+      "shapes": 183
+    }
+  },
+  {
+    "before": {
+      "bodies": 208,
+      "cameras": 1,
+      "digest": "27a95de54b32c72b5bf5ca4eace826cac3c75832fb4fe4635b3ec5159b7c632b",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "BOSS",
+          "gate",
+          "",
+          [
+            "skirt"
+          ]
+        ],
+        [
+          "EF",
+          "portal",
+          "e",
+          []
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "f",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 208
+    },
+    "after": {
+      "bodies": 208,
+      "cameras": 1,
+      "digest": "27a95de54b32c72b5bf5ca4eace826cac3c75832fb4fe4635b3ec5159b7c632b",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "BOSS",
+          "gate",
+          "",
+          [
+            "skirt"
+          ]
+        ],
+        [
+          "EF",
+          "portal",
+          "e",
+          []
+        ]
+      ],
+      "ground": "res://art/f/ground.tscn",
+      "hud": true,
+      "map": "f",
+      "mode": "foundation",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "spring",
+      "shapes": 208
+    }
+  }
+]

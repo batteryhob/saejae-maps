@@ -133,13 +133,41 @@ def build_d(source, delta, work):
         shutil.copyfile(old / new_key, delta / new_key)
 
 
-def ground_scene(season, painted):
+def build_surface(delta, study):
+    """Reuse the kit's colour math without the old camera shader or duplicate uniforms."""
+    shared = delta / "art/shared/season"
+    shared.mkdir()
+    shutil.copyfile(RUNTIME / "mineral.gdshaderinc", shared / "mineral.gdshaderinc")
+    if study:
+        shutil.copytree(RUNTIME / "season", shared, dirs_exist_ok=True)
+    view = delta / "art/d/view"
+    dye = (view / "chroma.gdshaderinc").read_text(encoding="utf-8")
+    # jun.gdshaderinc supplies the shared muk and sumuk controls.
+    (shared / "dye.gdshaderinc").write_text(
+        "\n".join(line for line in dye.splitlines() if not line.startswith("uniform "))+"\n",
+        encoding="utf-8")
+    light = delta / "art/d/looks/light"
+    shutil.copyfile(RUNTIME / "meadow.gdshaderinc", light / "meadow.gdshaderinc")
+    file = light / "pigment.gdshader"
+    text = file.read_text(encoding="utf-8")
+    at = '    col=yeoul_wet('
+    if text.count(at) != 1 or text.count('void fragment()') != 1:
+        raise ValueError("Recheck D pigment layer order")
+    text = text.replace("void fragment()", '#include "res://art/shared/season/mineral.gdshaderinc"\nvoid fragment()')
+    text = text.replace(at,
+        '    col=mineral_wash(col,wash,stroke,tooth,1.-lawn,max(wet,track),d);\n' + at)
+    file.write_text(text, encoding="utf-8")
+
+
+def ground_scene(season, painted, study=False):
     scene = """[gd_scene format=3]
 
 [ext_resource type="Script" path="res://art/shared/ground.gd" id="1_base"]
 """
     if painted:
         scene += '[ext_resource type="Script" path="res://art/d/field.gd" id="2_d"]\n'
+    elif study:
+        scene += '[ext_resource type="Script" path="res://art/shared/season/grove.gd" id="3_season"]\n'
     scene += f"""
 [node name="GroundArt" type="Node3D"]
 script = ExtResource("1_base")
@@ -149,6 +177,11 @@ metadata/saejae_season = "{season}"
         scene += """
 [node name="Dressing" type="Node3D" parent="."]
 script = ExtResource("2_d")
+"""
+    elif study:
+        scene += """
+[node name="SeasonStudy" type="Node3D" parent="."]
+script = ExtResource("3_season")
 """
     return scene
 
@@ -167,22 +200,27 @@ def build(source, out, mode):
     for m in MAPS:
         if f"res://maps/{m}_data.gd" not in (source / f"maps/{m}.tscn").read_text(encoding="utf-8"):
             raise ValueError(f"Review map connection {m}")
-    if mode == "painted":
+    if mode in ("painted", "study"):
         verify(KIT / "patch", KIT / "patch.sha256")
         verify(source, KIT / "qa/movement/results/raw.game.sha256")
         if (source / "pieces").exists():
             raise ValueError("D needs a new contact review with custom collision")
+    # The stand and trail rules are a prototype on a reviewed set of six data files.
+    # A handoff can still load bare seasonal hosts while a revised clearance is pending.
+    if mode == "study":
+        verify(source, RUNTIME / "study.sha256")
     out.mkdir(parents=True)
     delta = out / "overlay"
     (delta / "art/shared").mkdir(parents=True)
     shutil.copyfile(RUNTIME / "ground.gd", delta / "art/shared/ground.gd")
     with tempfile.TemporaryDirectory(dir=out) as tmp:
-        if mode == "painted":
+        if mode in ("painted", "study"):
             build_d(source, delta, Path(tmp))
+            build_surface(delta, mode == "study")
         for m, season in MAPS.items():
             dest = delta / "art" / m / "ground.tscn"
             dest.parent.mkdir(exist_ok=True)
-            dest.write_text(ground_scene(season, mode == "painted" and m == "d"), encoding="utf-8")
+            dest.write_text(ground_scene(season, mode in ("painted", "study") and m == "d", mode == "study" and m != "d"), encoding="utf-8")
         raw, project = out / "raw", out / "project"
         game_copy(source, raw)
         shutil.copytree(raw, project)
@@ -197,6 +235,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("base", type=Path)
     cli.add_argument("output", type=Path)
-    cli.add_argument("--mode", choices=["foundation", "painted"], default="foundation")
+    cli.add_argument("--mode", choices=["foundation", "painted", "study"], default="foundation")
     args = cli.parse_args()
     build(args.base.resolve(strict=True), args.output.resolve(), args.mode)

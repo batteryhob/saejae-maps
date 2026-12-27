@@ -1,5 +1,28 @@
 // Node.js 18+ · 저장소 루트에서 node art-lab/tools/art-check.cjs MAP_SHA [ART_SHA]
 // 인계 페이지의 추출 규칙을 사용한다. 커밋의 최종 차이만 검사하며 장면 실행은 별도다.
+// Treat a trail converted from a stream as a dry corridor. A stable ID alone
+// cannot authorize reusing old wet masks, hand-joined outlets or shore plants.
+function readFloors(clean, id) {
+  const part=clean.split(/\n\t"floors"\s*:\s*\[/)[1]?.split(/\n\t"\w+"\s*:/)[0];
+  if (!part) throw Error(id+' 바닥 목록 형식 점검');
+  const rows=part.split(/\n\t\t(?=\{)/).slice(1);
+  const fields={};
+  for (const row of rows) {
+    const key=row.match(/^\{\s*"id"\s*:\s*"([\w-]+)"/)?.[1];
+    const kind=row.match(/"kind"\s*:\s*"([\w-]+)"/)?.[1];
+    if (!key || !kind || Object.hasOwn(fields,key)) throw Error(id+' 바닥 ID와 용도 확인');
+    fields[key]={kind,body:row.replace(/\s/g,'')};
+  }
+  if (!rows.length || rows.length!==[...part.matchAll(/"kind"\s*:/g)].length)
+    throw Error(id+' 바닥 목록 수 확인');
+  return fields;
+}
+function waterDelta(old, next) {
+  const union=[...new Set([...Object.keys(old),...Object.keys(next)])];
+  return union.filter(key=>old[key]?.kind==='stream' || next[key]?.kind==='stream')
+    .filter(key=>old[key]?.body!==next[key]?.body)
+    .map(key=>({id:key,from:old[key]?.kind??null,to:next[key]?.kind??null}));
+}
 function inventory(file, id) {
   const clean = file.split(/\r?\n/).map(x=>x.split('#')[0]).join('\n');
   const get = (s,re) => {
@@ -40,7 +63,7 @@ function inventory(file, id) {
   if(sections.size||portals.length!==[...clean.matchAll(/"kind"\s*:\s*"portal"/g)].length)
     throw Error(id+' 조각 목록 형식 점검');
   return {id,title:get(clean,/"title"\s*:\s*"([^"]+)"/),season:'abc'.includes(id)?'늦겨울~초봄':'봄',
-    bounds,pines,slots,portals,views};
+    bounds,pines,slots,portals,views,floors:readFloors(clean,id)};
 }
 function report(read,base,rev,changed) {
   // .gdignore 아래의 보관 자료는 changed에 남기되 맵 재계산 대상에서 뺀다.
@@ -54,7 +77,9 @@ function report(read,base,rev,changed) {
     const dirty=changed.some(p=>p===path||p===scene||p.startsWith('pieces/'+id+'/')||p.startsWith('art/'+id+'/'));
     const viewChanges=[...new Set([...Object.keys(old.views),...Object.keys(next.views)])].filter(k=>JSON.stringify(old.views[k])!==JSON.stringify(next.views[k]));
     const targets=Object.values(next.views);
-    result.maps.push({...next, counts:[targets.length,...['see','hide'].map(m=>targets.reduce((n,x)=>n+x[m].length,0))],
+    const {floors,...map}=next;
+    const waterChanges=waterDelta(old.floors,floors);
+    result.maps.push({...map, waterChanges, counts:[targets.length,...['see','hide'].map(m=>targets.reduce((n,x)=>n+x[m].length,0))],
       viewChanges, rebuild:dirty||shared.length>0||viewChanges.length>0, artChanges:changed.filter(artPath).filter(p=>!/^art\/[a-f]\//.test(p)||p.startsWith('art/'+id+'/'))});
   }
   for(const map of result.maps){

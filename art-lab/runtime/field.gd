@@ -97,8 +97,9 @@ func apply_style(mode:String):
 		for uniform in mat.shader.get_shader_uniform_list():
 			if uniform.name=="actor_base":clearances.append(mat)
 	if mode=="light":
-		for mat in [shader_land,shader_rock,brush]:
-			mat.set_shader_parameter("muk",ink_layer and OS.get_environment("D_MUK")!=("surface" if mat==brush else "palette"))
+		for mat in [shader_land,shader_rock]:
+			mat.set_shader_parameter("pigment_on",ink_layer and OS.get_environment("D_MUK")!="surface")
+			mat.set_shader_parameter("muk",ink_layer and OS.get_environment("D_MUK")!="palette")
 			mat.set_shader_parameter("sumuk",float(OS.get_environment("D_MUK")=="bold"))
 	active_style=mode
 	brush_setting()
@@ -379,6 +380,7 @@ func tile(id:Vector2i,origin:Vector2,lod:int):
 	batch.set_meta("lod",lod)
 	scenery.add_child(batch)
 	var tables={}
+	var detail_starts:={}
 	plant_rows(tables,id,lod)
 	var rng=RandomNumberGenerator.new()
 	if lod<2:
@@ -461,9 +463,16 @@ func tile(id:Vector2i,origin:Vector2,lod:int):
 			var var_id=i%3
 			# Pink stands dominate. Gold is restricted to occasional patches.
 			if k=="azalea" and var_id==1 and eco.b<.69:var_id=0 if i%2 else 2
+			if k in ["clubmat","rockfern"] and m>.241:continue
+			# Per mesh, the extra meadow instances always follow the common
+			# prefix. Reeds use a separate shader. Hand-placed batches never
+			# supply a boundary and retain their original height at all ranges.
+			if i>=MID_SAMPLES and k!="reed":
+				var group_key:="%s_%d_%d"%[k,detail,var_id]
+				if not detail_starts.has(group_key):
+					detail_starts[group_key]=tables[group_key].size() if tables.has(group_key) else 0
 			if k in ["clubmat","rockfern"]:
 				# Short creeping stems follow the slope at the same point as the root.
-				if m>.241:continue
 				var normal=Vector3(ground.height(p.x-.15,p.y)-ground.height(p.x+.15,p.y),.3,ground.height(p.x,p.y-.15)-ground.height(p.x,p.y+.15)).normalized()
 				var tilt=Basis(Quaternion(Vector3.UP,normal))*Basis(Vector3.UP,rot)
 				var key="%s_%d_%d"%[k,detail,var_id]
@@ -472,7 +481,7 @@ func tile(id:Vector2i,origin:Vector2,lod:int):
 			else:
 				var depth=.04 if k=="rhodo" else (.016 if k in LOW else .028+m*.19)
 				put(tables,k,detail,var_id,p,h-depth,s,rot)
-	commit(batch,tables)
+	commit(batch,tables,detail_starts)
 	return batch
 
 func resource(key:String):
@@ -557,7 +566,17 @@ func root_fit(key:String, pose:Transform3D)->Color:
 	root_fit_cache[origin]=fit
 	return fit
 
-func commit(batch,tables):
+# A near tile can switch at TILE - TILE_MARGIN from its closest edge.
+# The centre roots have up to half a tile more breathing room. Varying
+# the end distance by root avoids a single visible ring around the player.
+func meadow_range(foot:Vector2)->Color:
+	var local:=foot.posmod(float(TILE))
+	var inset:=minf(minf(local.x,local.y),TILE-maxf(local.x,local.y))
+	# Allow 40 cm of overshoot at the first new frame after a crossing.
+	var end:=TILE-TILE_MARGIN+inset-.40
+	return Color(end-3.20,end,0.,1.)
+
+func commit(batch,tables,detail_starts:Dictionary={}):
 	for key:String in tables:
 		if not plants.has(key):plants[key]=resource(key)
 		var mm=MultiMesh.new()
@@ -567,7 +586,8 @@ func commit(batch,tables):
 		var shape:=key.get_slice("_",0)+"_"+key.get_slice("_",2)
 		var fit_roots:=key.get_slice("_",1) in ["0","1"] and ROOT_ENDS.has(shape)
 		var is_tree:=key.get_slice("_",0) in ["oak","pine","maple","gold","cherry","birch","willow","hornbeam","zelkova"]
-		var has_params:=fit_roots or (eco_layer and is_tree)
+		var detail_start:int=detail_starts.get(key,-1)
+		var has_params:=fit_roots or (eco_layer and is_tree) or detail_start>=0
 		var bent:=false
 		mm.use_custom_data=has_params
 		# Explicit white instance tint keeps the custom fit out of the
@@ -580,7 +600,9 @@ func commit(batch,tables):
 				var pose:Transform3D=tables[key][i]
 				var data:Color=root_fit(shape,pose) if fit_roots else Color(0.,0.,0.,1.)
 				var foot:=Vector2(pose.origin.x,pose.origin.z)
-				if silhouettes.has(foot):
+				if detail_start>=0 and i>=detail_start:
+					data=meadow_range(foot)
+				elif is_tree and silhouettes.has(foot):
 					var style:=int(silhouettes[foot][4])
 					if style>0:
 						data.a=.25 if style==1 else .625

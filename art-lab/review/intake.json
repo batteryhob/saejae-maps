@@ -1,0 +1,224 @@
+{
+  "base": "c999ca317247564ad048f87db1ae87e5c8aed750",
+  "rev": "b2784ff62b46943b866740cec00a87e1d68d8a2d",
+  "crossings": [
+    {
+      "key": "AB",
+      "from": "a",
+      "to": "b",
+      "recheck": true
+    },
+    {
+      "key": "BC",
+      "from": "b",
+      "to": "c",
+      "recheck": true
+    },
+    {
+      "key": "DE",
+      "from": "d",
+      "to": "e",
+      "recheck": true
+    },
+    {
+      "key": "EF",
+      "from": "e",
+      "to": "f",
+      "recheck": true
+    }
+  ],
+  "maps": [
+    {
+      "id": "a",
+      "title": "감돌벼루",
+      "counts": [
+        27,
+        37,
+        35
+      ],
+      "viewChanges": [
+        "a_b24",
+        "a_b25",
+        "a_b26",
+        "a_b27"
+      ],
+      "waterChanges": [
+        {
+          "id": "a_f3",
+          "from": "stream",
+          "to": "trail"
+        },
+        {
+          "id": "a_f5",
+          "from": "stream",
+          "to": "trail"
+        },
+        {
+          "id": "a_f28",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "a_f29",
+          "from": null,
+          "to": "stream"
+        }
+      ],
+      "rebuild": true
+    },
+    {
+      "id": "b",
+      "title": "도래골",
+      "counts": [
+        39,
+        47,
+        35
+      ],
+      "viewChanges": [
+        "b_b36",
+        "b_b37",
+        "b_b38",
+        "b_b39"
+      ],
+      "waterChanges": [],
+      "rebuild": true
+    },
+    {
+      "id": "c",
+      "title": "송곳니재",
+      "counts": [
+        35,
+        63,
+        22
+      ],
+      "viewChanges": [
+        "c_b37",
+        "c_b38",
+        "c_b39"
+      ],
+      "waterChanges": [],
+      "rebuild": true
+    },
+    {
+      "id": "d",
+      "title": "너럭여울",
+      "counts": [
+        21,
+        20,
+        30
+      ],
+      "viewChanges": [
+        "d_b17",
+        "d_b18",
+        "d_b19",
+        "d_b20",
+        "d_b21"
+      ],
+      "waterChanges": [
+        {
+          "id": "d_s2",
+          "from": "stream",
+          "to": "trail"
+        },
+        {
+          "id": "d_s1",
+          "from": "stream",
+          "to": "trail"
+        },
+        {
+          "id": "d_f5",
+          "from": "stream",
+          "to": "trail"
+        },
+        {
+          "id": "d_s3",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "d_s4",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "d_s5",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "d_s6",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "d_s7",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "d_s8",
+          "from": null,
+          "to": "stream"
+        }
+      ],
+      "rebuild": true
+    },
+    {
+      "id": "e",
+      "title": "겹굽이벼랑",
+      "counts": [
+        14,
+        14,
+        18
+      ],
+      "viewChanges": [
+        "e_b10",
+        "e_b11",
+        "e_b12",
+        "e_b13",
+        "e_b14"
+      ],
+      "waterChanges": [],
+      "rebuild": true
+    },
+    {
+      "id": "f",
+      "title": "감투바위재",
+      "counts": [
+        24,
+        19,
+        17
+      ],
+      "viewChanges": [
+        "f_b15",
+        "f_b16",
+        "f_b17",
+        "f_b18",
+        "f_b19",
+        "f_b20",
+        "f_b21",
+        "f_b22",
+        "f_b23",
+        "f_b24"
+      ],
+      "waterChanges": [
+        {
+          "id": "f_f9",
+          "from": "stream",
+          "to": "gully"
+        },
+        {
+          "id": "f_f24",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "f_f25",
+          "from": null,
+          "to": "stream"
+        }
+      ],
+      "rebuild": true
+    }
+  ]
+}

@@ -24,8 +24,8 @@ func _finish(problem := "") -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() != 2 or args[0] not in ["a", "b", "c", "d", "e", "f"] \
-			or args[1] not in ["raw", "foundation", "painted"]:
-		_finish("Expected -- <a-f> <raw|foundation|painted>")
+			or args[1] not in ["raw", "foundation", "painted", "study"]:
+		_finish("Expected -- <a-f> <raw|foundation|painted|study>")
 		return
 	report.map = args[0]
 	report.mode = args[1]
@@ -91,7 +91,17 @@ func _check_art(stage: Node) -> void:
 		errors.append("Unexpected ground scene or season")
 	var dressing := skin.get_node_or_null("Dressing")
 	report.dressing = dressing != null
-	if report.mode == "painted" and report.map == "d":
+	var study := skin.get_node_or_null("SeasonStudy")
+	if report.mode == "study" and report.map != "d":
+		if not study or not study.get("built"):
+			errors.append("Season study missing")
+		else:
+			report.stands = study.get("counts")
+			if report.stands.get("pine", 0) <= 0 or report.stands.get("grass", 0) <= 0:
+				errors.append("No vegetation in study")
+	elif study:
+		errors.append("Unexpected study layer")
+	if report.mode in ["painted", "study"] and report.map == "d":
 		# d_pine1 등 다른 조각에 붙은 이전 field도 중복으로 센다.
 		if not dressing or fields.size() != 1 or fields[0] != dressing:
 			errors.append("Only ground/Skin/Dressing may own plant_rows")
