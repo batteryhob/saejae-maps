@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>새재 · 초행 관찰지</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--green:#124b3e;--ink:#172e29;--muted:#51655d;--rule:#d8dfd8;--paper:#fffefa;--tint:#e1efe8;--rust:#8b391b}
+body{margin:0;color:var(--ink);background:#f2f3ed;font:16px/1.53 system-ui,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(100%,760px);margin:auto;padding:16px 14px 54px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,5vw,30px);letter-spacing:-.04em}
+h2{font-size:19px;letter-spacing:-.04em}
+small,.hint,details,li{font-size:14px;color:var(--muted)}
+summary{cursor:pointer;font-weight:650;padding:7px 0}
+fieldset,section{margin:12px 0;padding:16px;background:var(--paper);border:1px solid var(--rule);border-radius:16px;min-width:0}
+details code{display:block;word-break:break-all}
+button,select,input,textarea{font:inherit}
+button,select,.file{min-height:46px;color:var(--green);font-weight:650;border:1px solid #bac9c1;border-radius:11px;background:var(--paper);padding:9px 10px;cursor:pointer;line-height:1.28;text-align:center;touch-action:manipulation}
+button:hover:enabled,.file:hover{border-color:var(--green)}
+:focus-visible,.file:focus-within{outline:3px solid #037caf;outline-offset:3px}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+.primary,[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.danger{color:var(--rust)}
+.hold{color:var(--rust);background:#fbe7d4;font-size:13px;font-weight:700;white-space:nowrap;padding:6px 10px;border-radius:24px}
+select,textarea{width:100%;text-align:left;min-width:0;margin:6px 0}
+textarea{background:white;border:1px solid #b2c2b9;color:var(--ink);border-radius:8px;resize:vertical;padding:9px 11px;line-height:1.45}
+label{display:block;font-weight:680}
+label textarea{display:block;font-weight:400}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);flex-shrink:0;margin:1px 0}
+.row{display:flex;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#maps button{font-size:15px;position:relative;padding-inline:3px;letter-spacing:-.04em}
+#maps span{display:block;font-weight:420;font-size:12px;margin:6px 0 2px}
+#phases{margin-top:8px}
+.clock{padding:16px 0 10px;text-align:center}
+#time{font-variant-numeric:tabular-nums;letter-spacing:-.045em;line-height:1.16;font-size:clamp(40px,10vw,62px);font-weight:620;display:block}
+#status{font-size:15px;font-weight:700;color:var(--green);background:var(--tint);display:inline-block;padding:3px 11px;border-radius:20px;margin-top:8px}
+#marks{margin-top:8px}
+#marks button{background:#f1f5f0;padding:9px 3px;font-size:15px}
+#start,#download{width:100%}
+#actions{margin-top:10px}
+#feedback{font-size:15px;margin-top:8px;min-height:1.5em;color:var(--green)}
+#warning{padding:8px 0;color:var(--rust);font-weight:640}
+ol{margin:0 0 0 1.4em;padding:0;max-height:160px;overflow:auto}
+details p,.hint{margin:5px 0}
+#notes{margin-top:15px}
+#review label{align-items:flex-start;font-weight:500;font-size:15px;margin:12px 0}
+.file{position:relative;display:block;margin-top:12px;color:var(--muted);font-size:15px;padding:12px}
+.file input{opacity:0;position:absolute;inset:0;width:100%;cursor:pointer}
+[hidden]{display:none!important}
+@media(min-width:640px){#notes{display:grid;grid-template-columns:1fr 1fr;gap:10px}#notes label:last-child{grid-column:span 2}}
+@media(max-width:370px){section{padding:11px}main{padding:12px 10px 38px}#maps button,#marks button{font-size:14px}}
+</style>
+<main>
+<header>
+ <div><small id="build">문경새재 · 관찰자 전용</small><h1>초행 플레이 기록</h1></div>
+ <span class="hold">판정 보류</span>
+</header>
+<p id="setup" class="danger">이 파일은 서식입니다. observe.py build로 만든 실행본 전용 HTML을 브라우저에서 열어 주세요.</p>
+<div id="session" hidden>
+<details><summary id="fingerprint"></summary><code id="hash"></code>
+ <p>참가자에게 이 화면을 보여 주지 마세요. 개인 정보는 적지 마세요. 시작 전에 익명 관찰에 동의를 받으세요.</p>
+ <p>첫 통과를 세 맵 모두 마칠 때까지 경로나 보상을 설명하지 마세요. 같은 저장에서 자유 탐험을 따로 측정합니다.</p>
+ <p>첫 통과 안내문은 “다음 관문까지 가 주세요.”입니다. 그 뒤에는 “마음에 드는 곳을 한 군데 둘러보고 돌아와 주세요.”라고만 안내하세요.</p>
+</details>
+<section>
+ <p class="hint">참가자에게 이 화면을 보여 주지 마세요. 녹음이나 화면 수집 없이 익명으로 기록합니다.</p>
+ <label for="experience">참가 조건</label>
+ <select id="experience">
+  <option value="">게임을 보기 전에 선택</option>
+  <option value="fresh">처음 보는 참가자 · 새 프로필</option>
+  <option value="known">경험자 또는 사전 설명을 들은 참가자</option>
+  <option value="practice">관찰자 연습 · 실측에서 제외</option>
+ </select>
+ <label class="row"><input type="checkbox" id="consent"><span id="consentText">익명 관찰에 동의받았습니다.</span></label>
+ <p class="hint">관찰 세션 <b id="sid"></b> · 한 사람당 한 세션</p>
+</section>
+<nav id="maps" class="grid three" aria-label="관찰할 맵"></nav>
+<section>
+ <h2 id="mapName"></h2>
+ <div id="phases" class="grid">
+  <button data-phase="first">첫 통과</button>
+  <button data-phase="explore">자유 탐험</button>
+ </div>
+ <div class="clock"><output id="time">00:00.0</output><span id="status"></span></div>
+ <p class="hint" id="guide"></p>
+ <button class="primary" id="start">측정 시작</button>
+ <div id="actions" class="grid" hidden>
+  <button id="finish" class="primary">도착 기록</button><button id="stop" class="danger">중도 포기</button>
+ </div>
+ <div id="marks" class="grid three" hidden>
+  <button data-mark="choice">길 선택</button><button data-mark="hesitate">망설임</button>
+  <button data-mark="discover">발견</button><button data-mark="return">돌아섬</button>
+  <button data-mark="help" class="danger">힌트 제공</button>
+ </div>
+ <p role="status" id="feedback"></p>
+ <details><summary id="count">기록한 시점</summary><ol id="timeline"></ol></details>
+</section>
+<section>
+ <h2 id="noteTitle"></h2>
+ <p class="hint">본 장면과 참가자의 말을 나눠 적으세요. 길을 고른 이유와 피로는 두 주행을 마친 뒤 물어보세요.</p>
+ <div id="notes"></div>
+ <details><summary>관찰자용 대조 항목</summary><p id="prompt"></p>
+ <p>막힌 지점, 멈추거나 포기한 이유, 힌트를 준 상황과 이후 행동을 기록하세요. 화면에 보이는 사실과 추측을 구분하세요.</p>
+ </details>
+</section>
+<section id="review">
+ <h2>익명 원본 보관</h2>
+ <p id="coverage" class="hint"></p>
+ <p class="hint">새로고침하거나 창을 닫으면 입력이 사라집니다. 맵을 마칠 때마다 기록을 저장하세요. 자동 전송이나 브라우저 저장은 없습니다.</p>
+ <label class="row"><input type="checkbox" id="outside">측정 사이에도 힌트를 제공했습니다. 이 세션은 무안내에서 제외합니다.</label>
+ <label class="row"><input type="checkbox" id="redact">실명·연락처·계정 등 개인 정보를 빼고 확인했습니다.</label>
+ <button class="primary" id="download">기록 JSON 저장</button>
+ <p role="alert" id="warning"></p>
+ <details id="fallback" hidden><summary>파일 저장이 어려울 때 원문 복사</summary>
+  <textarea id="raw" aria-label="익명 기록 JSON" readonly rows="6"></textarea>
+ </details>
+ <label class="file">저장한 JSON 이어서 기록<input type="file" id="load" accept=".json,application/json"></label>
+</section>
+</div>
+</main>
+<script type="application/json" id="config">{"format":"unbound"}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const config = JSON.parse($("config").textContent);
+if (config.format === "saejae-observer-1") init();
+function init() {
+  const keys = Object.keys(config.names);
+  const fields = {observed:"관찰한 행동", reported:"참가자 진술", landmark:"처음 눈에 들어온 단서",
+    choice:"선택한 길과 이유", return:"복귀 또는 포기 과정", fatigue:"카메라·조작 피로", value:"다시 가고 싶은 이유와 보상 가치"};
+  const prompts = {
+    a:"고갯길 바위 틈으로 오목벼루를 알아차렸나요? 지나친 뒤 다시 찾을 이유가 있었나요?",
+    b:"두 번째 돌을 찾았다면 어느 길로 돌아왔나요? 속마당을 지나는 긴 길과 짧은 길을 어떻게 구분했나요?",
+    c:"동쪽의 지도 표시를 보기 전과 후에 서쪽 골에 대한 관심이 어떻게 달라졌나요?",
+    d:"첫 여울과 둘째 여울을 나눠 보세요. 물벼랑 위 갈림에서는 어느 방향을 먼저 살폈나요?",
+    e:"주벽을 오르기 전 올려다봤나요? 윗굽이에서 아래쪽 탐험 단서를 알아차렸나요?",
+    f:"마른 골 마지막 턱을 넘기 전에 낙차와 착지점을 읽었나요? 원치 않는 귀환이 생겼나요?"
+  };
+  const labels = {start:"시작", finish:"완료", pause:"일시 정지", resume:"재개", hidden:"화면 이탈",
+    stop:"중도 포기", choice:"길 선택", hesitate:"망설임", discover:"발견", return:"돌아섬", help:"힌트 제공"};
+  const phases = ["first","explore"];
+  const marks = [...document.querySelectorAll("[data-mark]")];
+  const phaseButtons = [...document.querySelectorAll("[data-phase]")];
+  const blank = () => ({first:[], explore:[], ...Object.fromEntries(Object.keys(fields).map(k => [k,""]))});
+  const sessionId = [...crypto.getRandomValues(new Uint8Array(8))].map(n => n.toString(16).padStart(2,"0")).join("");
+  let record = {format:config.format, runtime:config.runtime, stage:config.stage, session:sessionId, experience:"",
+    fields:Object.fromEntries(keys.map(id => [id,blank()])), consent:false, outside_help:false, redacted:false};
+  let key = keys[0], phase = "first", zero = 0, dirty = false;
+  const row = () => record.fields[key];
+  const trace = () => row()[phase];
+  const end = events => events[events.length-1] || ["",0];
+  const complete = events => end(events)[0] === "finish";
+  const finishedFirst = () => keys.every(k => complete(record.fields[k].first));
+  const contacted = () => keys.some(k => record.fields[k].first.length);
+  const closed = () => ["finish","stop"].includes(end(trace())[0]);
+  const running = () => !!trace().length && !closed() && !["pause","hidden"].includes(end(trace())[0]);
+  const elapsed = () => running() ? Math.max(end(trace())[1],Math.round(performance.now()-zero)) : end(trace())[1];
+  function clock(ms) {
+    const n = Math.floor(ms/100);
+    return String(Math.floor(n/600)).padStart(2,"0")+":"+String(Math.floor(n/10)%60).padStart(2,"0")+"."+n%10;
+  }
+  function changed() {
+    dirty = true;
+    $("redact").checked = false;
+    $("fallback").hidden = true;
+    $("raw").value = "";
+    $("warning").textContent = "";
+  }
+  function pick(id, mode) {
+    if (running()) return;
+    key = id;
+    phase = mode;
+    $("feedback").textContent = "";
+    render();
+  }
+  function log(action) {
+    const ms = elapsed();
+    if (action === "start" || action === "resume") zero = performance.now()-ms;
+    trace().push([action,ms]);
+    changed();
+    $("feedback").textContent = clock(ms)+" · "+labels[action]+(action === "help" ? " · 무안내 조건 해제" : "");
+    render();
+  }
+  function render() {
+    $("sid").textContent = record.session;
+    $("experience").value = record.experience;
+    $("consent").checked = record.consent;
+    $("consentText").textContent = record.experience === "practice" ? "연습 기록은 실측에서 제외합니다." : "익명 관찰에 동의받았습니다.";
+    $("consent").disabled = !!contacted() || !record.experience;
+    $("experience").disabled = !!contacted();
+    $("outside").checked = record.outside_help;
+    $("outside").disabled = !contacted() || record.outside_help;
+    const active = running();
+    const stopped = closed();
+    const accessible = phase === "first" ? keys.slice(0,keys.indexOf(key)).every(k => complete(record.fields[k].first)) : finishedFirst();
+    for (const id of keys) {
+      const field = record.fields[id];
+      const btn = $("map-"+id);
+      btn.disabled = active && key !== id;
+      btn.setAttribute("aria-pressed", String(key === id));
+      btn.querySelector("span").textContent = [field.first,field.explore].filter(complete).length+" / 2 완료";
+    }
+    for (const btn of phaseButtons) {
+      btn.disabled = active || (btn.dataset.phase === "explore" && !finishedFirst());
+      btn.setAttribute("aria-pressed", String(btn.dataset.phase === phase));
+    }
+    $("mapName").textContent = key.toUpperCase()+" · "+config.names[key];
+    $("noteTitle").textContent = config.names[key]+" 관찰과 진술";
+    $("prompt").textContent = prompts[key];
+    $("time").textContent = clock(elapsed());
+    $("status").textContent = active ? "측정 중" : (labels[end(trace())[0]] || "대기");
+    $("guide").textContent = !record.experience ? "먼저 참가 조건을 선택하세요." :
+      !record.consent ? "먼저 참가 조건 아래 확인란을 읽어 주세요." :
+      !accessible ? "앞선 맵의 첫 통과를 마친 뒤 시작하세요." :
+      stopped ? "같은 세션에서는 이 구간을 다시 재지 않습니다." :
+      active ? "조작이 중단되면 시간을 멈추세요. 힌트를 줬다면 바로 표시하세요." :
+      phase === "first" ? "입구에서 직접 조작할 때 시작하고 출구를 넘으면 도착을 누르세요." :
+      "같은 저장에서 자유롭게 둘러보게 하고 본길에 돌아오면 복귀를 누르세요.";
+    $("start").textContent = active ? "일시 정지" : trace().length ? "측정 재개" : "측정 시작";
+    $("start").disabled = !record.consent || !record.experience || !accessible;
+    $("start").hidden = stopped;
+    $("actions").hidden = !trace().length || stopped;
+    $("finish").textContent = phase === "first" ? "도착 기록" : "복귀 기록";
+    $("marks").hidden = !active;
+    $("load").disabled = active;
+    $("download").disabled = active || !contacted();
+    $("count").textContent = "이 구간의 기록 "+trace().length+"건";
+    $("timeline").replaceChildren(...trace().map(([tag,ms]) => {
+      const item = document.createElement("li");
+      item.textContent = clock(ms)+" "+labels[tag];
+      return item;
+    }));
+    for (const name of Object.keys(fields)) {
+      $("note-"+name).disabled = !contacted();
+      $("note-"+name).value = row()[name];
+    }
+    const done = keys.flatMap(k => phases.map(p => record.fields[k][p])).filter(complete).length;
+    const gaps = keys.reduce((n,k) => n + Object.keys(fields).filter(f => !record.fields[k][f].trim()).length,0);
+    $("coverage").textContent = "완료 "+done+"/6 · 빈 메모 "+gaps+"칸 · 결과는 검수자가 판정합니다.";
+  }
+  $("build").textContent = "문경새재 · "+config.stage+"스테이지 · 관찰자 전용";
+  $("fingerprint").textContent = "실행본 "+config.runtime.slice(0,12)+" · 진행 방법";
+  $("hash").textContent = config.runtime;
+  for (const id of keys) {
+    const btn = document.createElement("button");
+    btn.id = "map-"+id;
+    btn.append(config.names[id],document.createElement("span"));
+    btn.onclick = () => pick(id,phase);
+    $("maps").append(btn);
+  }
+  for (const [name,text] of Object.entries(fields)) {
+    const label = document.createElement("label");
+    const note = document.createElement("textarea");
+    note.id = "note-"+name;
+    note.rows = 2;
+    note.maxLength = 2000;
+    note.autocomplete = "off";
+    note.spellcheck = false;
+    note.oninput = () => {
+      row()[name] = note.value;
+      changed();
+    };
+    note.onchange = render;
+    label.append(text,note);
+    $("notes").append(label);
+  }
+  $("consent").onchange = e => {record.consent = e.target.checked; render()};
+  $("experience").onchange = e => {record.experience = e.target.value; record.consent = false; render()};
+  $("outside").onchange = () => {
+    if (confirm("추가 힌트를 기록하면 되돌릴 수 없습니다. 무안내 초행에서 제외할까요?")) {
+      record.outside_help = true;
+      changed();
+    }
+    render();
+  };
+  for (const btn of phaseButtons) btn.onclick = () => pick(key,btn.dataset.phase);
+  for (const btn of marks) btn.onclick = () => {if (running()) log(btn.dataset.mark)};
+  $("start").onclick = () => {if (!closed()) log(running() ? "pause" : trace().length ? "resume" : "start")};
+  $("finish").onclick = () => {if (!closed() && elapsed() > 0) log("finish")};
+  $("stop").onclick = () => {if (!closed() && confirm("중단을 기록하면 같은 시도를 다시 시작할 수 없습니다. 포기했나요?")) log("stop")};
+  document.addEventListener("visibilitychange", () => {if (document.hidden && running()) log("hidden")});
+  window.addEventListener("beforeunload", e => {
+    if (dirty) {e.preventDefault(); e.returnValue = true}
+  });
+  setInterval(() => {if (running()) $("time").textContent = clock(elapsed())},100);
+
+  const exact = (obj, names) => obj && typeof obj === "object" && !Array.isArray(obj) &&
+    Object.keys(obj).length === names.length && names.every(k => Object.hasOwn(obj,k));
+  const personal = s => /@|https?:\/\/|01[016789][ .-]?\d{3,4}[ .-]?\d{4}/i.test(s);
+  function validate(r) {
+    if (!exact(r, Object.keys(record)) || r.format !== config.format || r.runtime !== config.runtime ||
+        r.stage !== config.stage || typeof r.session !== "string" || !/^[0-9a-f]{16}$/.test(r.session) ||
+        !["fresh","known","practice"].includes(r.experience) ||
+        r.redacted !== true || r.consent !== true || typeof r.outside_help !== "boolean" ||
+        !exact(r.fields, keys)) return false;
+    let firstFinished = true;
+    for (const id of keys) {
+      const f = r.fields[id];
+      if (!exact(f,Object.keys(blank())) || (!firstFinished && f.first.length)) return false;
+      for (const name of Object.keys(fields)) {
+        if (typeof f[name] !== "string" || f[name].length > 2000 || personal(f[name])) return false;
+      }
+      for (const p of phases) {
+        let state = "idle", elapsed = 0;
+        if (!Array.isArray(f[p])) return false;
+        for (const event of f[p]) {
+          if (!Array.isArray(event) || event.length !== 2) return false;
+          const [tag,ms] = event;
+          if (typeof tag !== "string" || !Number.isSafeInteger(ms) || ms < elapsed ||
+              !Object.hasOwn(labels,tag) || (tag === "finish" && ms === 0)) return false;
+          if (state !== "run" && ms !== elapsed) return false;
+          if (state === "idle" && tag !== "start" || state === "paused" && !["resume","finish","stop"].includes(tag) ||
+              state === "run" && ["start","resume"].includes(tag) || state === "done") return false;
+          state = ["pause","hidden"].includes(tag) ? "paused" : ["finish","stop"].includes(tag) ? "done" : "run";
+          elapsed = ms;
+        }
+        if (state === "run") return false;
+      }
+      firstFinished = firstFinished && complete(f.first);
+    }
+    return r.fields[keys[0]].first.length > 0 && (firstFinished || keys.every(k => !r.fields[k].explore.length));
+  }
+  $("load").onchange = async () => {
+    const file = $("load").files[0];
+    $("load").value = "";
+    if (!file || running()) return;
+    try {
+      if (file.size > 2000000) throw new Error();
+      const raw = JSON.parse(await file.text());
+      if (!validate(raw) || running()) throw new Error();
+      if (contacted() && !confirm("현재 입력을 저장했나요? 파일의 기록으로 바꿉니다.")) return;
+      record = raw;
+      const mode = finishedFirst() ? "explore" : "first";
+      const next = keys.find(k => !complete(record.fields[k][mode])) || keys[0];
+      changed();
+      dirty = false;
+      pick(next,mode);
+      $("feedback").textContent = "기록을 불러왔습니다.";
+    } catch { $("warning").textContent = "현재 실행본과 스테이지에 맞는 저장 파일을 확인하세요." }
+  };
+  $("download").onclick = () => {
+    if (running() || !contacted()) return;
+    if (!$("redact").checked) {
+      $("warning").textContent = "저장 전 개인 정보가 없는지 확인하세요.";
+      return;
+    }
+    if (keys.some(k => Object.keys(fields).some(f => personal(record.fields[k][f])))) {
+      $("warning").textContent = "연락처나 인터넷 주소가 들어간 메모를 지워 주세요.";
+      return;
+    }
+    const raw = {...record,redacted:true};
+    if (!validate(raw)) {
+      $("warning").textContent = "기록 형식을 확인하세요.";
+      return;
+    }
+    const json = JSON.stringify(raw,null,2);
+    $("raw").value = json;
+    $("fallback").hidden = false;
+    const url = URL.createObjectURL(new Blob([json],{type:"application/json"}));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "saejae-s"+config.stage+"-"+record.session+".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url),20000);
+    $("warning").textContent = "파일이 저장됐는지 확인하세요. 내용을 수정하면 다시 저장해야 합니다.";
+    dirty = false;
+  };
+  $("setup").hidden = true;
+  $("session").hidden = false;
+  render();
+}
+</script>
+</html>

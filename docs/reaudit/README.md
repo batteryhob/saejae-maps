@@ -2,6 +2,8 @@
 
 **아트 투입 승인 0/6 · 여섯 맵 모두 보류**　2026-12-26
 
+[추가 검수와 반려 근거](fieldwork/README.md) · [갈림과 복귀 화면](fieldwork/frames.md) · [지역 입력 측정표](fieldwork/detours.md)
+
 과거 1·2스테이지의 착수 판정을 철회했다. 기본 지형과 이동 검사를 통과해도, 초행자가 무슨 단서를 보고 어느 길을 고르는지에 대한 답이 빠져 있었다. 지금은 실측과 반례를 고정한 단계다. 지형과 배치에는 손대지 않았다.
 
 [1스테이지 판정](../evidence/stage1-review.json) · [2스테이지 판정](../evidence/stage2-review.json) · [검사 범위와 예외](probes.md) · [새 승인 조건](../../.agents/skills/saejae-level-review/references/space.md)
