@@ -1,5 +1,9 @@
 extends SceneTree
 # Isolated motor tests. place() only at the start of each case.
+
+# Floor pairs that end in an authored one-way drop, not a walkable ramp.
+const DROPS := ["f_f11~f_f1", "f_f19~f_f1", "f_f17~f_p6"]
+
 var w
 var a
 var journey
@@ -477,8 +481,8 @@ func junctions():
 						best = dist
 						first = p
 						second = q
-			if field=="f" and fr=="f_f11" and to=="f_f1" and row.id=="f_side_gully":
-				await one_way(id,paths[fr][-8],second,paths[fr][-1])
+			if id in DROPS:
+				await one_way(id,paths[fr][-8],second,paths[fr][-1],fr,to)
 				continue
 			if best < 0.81:
 				# A shared endpoint alone proves no motion. Approach it from interior samples.
@@ -793,15 +797,16 @@ func contact_id(p):
 	return w.ground.floor_at(p.x,p.z)
 
 
-# In F the dry gully in side_gully ends at a one-way drop, not a walkable ramp.
+# Pairs in DROPS end at a one-way drop, not a walkable ramp.
 # Test the downward traversal and two separate negative controls. Neither an
 # arbitrary stall nor a respawn is accepted as evidence that the cliff worked.
-func one_way(id,high,low,tip):
-	var fall=await test_drop(high,low,tip,"drop")
+# The way up must also stay 1 m or more below the lip the whole time.
+func one_way(id,high,low,tip,upper,lower):
+	var fall=await test_drop(high,low,tip,"drop",upper,lower)
 	fall.merge({"id":id,"one_way":"down","direction":"+"})
 	record(fall)
-	var run=await test_drop(low,high,tip,"run")
-	var jump=await test_drop(low,high,tip,"jump")
+	var run=await test_drop(low,high,tip,"run",upper,lower)
+	var jump=await test_drop(low,high,tip,"jump",upper,lower)
 	var ok=run.ok and jump.ok
 	record({"id":id,"one_way":"blocked_up","direction":"-","ok":ok,
 		"why":"both approaches stopped below lip" if ok else "inspect attempted ascent",
@@ -809,7 +814,7 @@ func one_way(id,high,low,tip):
 		"attempts":[run,jump]})
 
 
-func test_drop(start,target,tip,trial):
+func test_drop(start,target,tip,trial,upper,lower):
 	var up=trial!="drop"
 	start.y=w.ground.height(start.x,start.z)
 	target.y=w.ground.height(target.x,target.z)
@@ -846,7 +851,7 @@ func test_drop(start,target,tip,trial):
 			samples[floor_id]=samples.get(floor_id,0)+1
 			if air>0 and land==null:
 				land=str(s.pos)
-			if floor_id=="f_f11" and s.pos.y>=tip.y-1:
+			if floor_id==upper and s.pos.y>=tip.y-1:
 				climbed=true
 			if s.pos.distance_to(target)<0.6:
 				reached=true
@@ -864,15 +869,58 @@ func test_drop(start,target,tip,trial):
 	var endpoint=contact_id(after.pos)
 	var success=false
 	if up:
-		success=not reached and not climbed and samples.has("f_f1") and endpoint=="f_f1" and settled==10
+		success=not reached and not climbed and samples.has(lower) and endpoint==lower and settled==10
+		success=success and highest<tip.y-1.0
 		success=success and min_horizontal<((start-tip)*Vector3(1,0,1)).length()-2.0
 	else:
-		success=reached and settled==10 and endpoint=="f_f1" and air>0 and tip.y-after.pos.y>5.0
-		success=success and samples.has("f_f1") and samples.has("f_f11")
-	return {"ok":success and not reset and not lost,"trial":trial,"air":air,"air_first":first_air,"land":land,
+		success=reached and settled==10 and endpoint==lower and air>0 and tip.y-after.pos.y>5.0
+		success=success and samples.has(lower) and samples.has(upper)
+	var result={"ok":success and not reset and not lost,"trial":trial,"air":air,"air_first":first_air,"land":land,
 		"reached":reached,"touched_upper":climbed,"reset":reset,"max_y":highest,"near_tip_m":min_horizontal,
 		"tip":str(tip),"start":str(start),"goal":str(target),"settled":settled,"at":str(after.pos),"end_floor":endpoint,
 		"sampled_floors":samples,"m":length,"ticks":ticks}
+	if up:
+		result["recovery"]=await recover(start,lower)
+	return result
+
+
+# Record only. The verdict above is already fixed at tick 35 and this never feeds "ok".
+# Keep waiting where the ascent ended, then walk back with the stick from that same pose, no
+# placement, until the declared lower floor holds the feet for ten consecutive ticks.
+func recover(home,lower):
+	var still=0
+	for j in 25:
+		await tick()
+		still=still+1 if a.is_on_floor() else 0
+	var from=a.snapshot()
+	var steps=0
+	var length=0.0
+	var air=0
+	var held_on=0
+	var first=null
+	var climb=false
+	for j in 240:
+		var old=a.global_position
+		await tick(aim(home-old))
+		steps+=1
+		length+=a.global_position.distance_to(old)
+		climb=climb or a.snapshot().state in ["climb","mantle"]
+		if not a.is_on_floor():
+			air+=1
+			held_on=0
+			continue
+		if contact_id(a.global_position)!=lower:
+			held_on=0
+			continue
+		if first==null:
+			first=str(a.global_position)
+		held_on+=1
+		if held_on==10:
+			break
+	await tick()
+	return {"waited":60,"settled_after_wait":still,"from":str(from.pos),"from_floor":contact_id(from.pos),
+		"back":held_on==10 and not climb and not lost,"ticks":steps,"m":length,"air":air,"first_on_floor":first,
+		"at":str(a.global_position),"at_floor":contact_id(a.global_position)}
 
 # F-11 puts the hiding boulder across the stream centreline. Keep both
 # centreline failures as collision controls and test the actual Carry 2 line.
