@@ -59,7 +59,7 @@ try {
   assert.deepEqual(rebuilds(initial), []);
   assert.deepEqual(rechecks(initial), []);
 
-  const archive = candidate(base, ['art-lab/.gdignore'], ['art-lab/README.md']);
+  const archive = candidate(base, ['art-lab/.gdignore'], ['art-lab/README.md'], ['.github/workflows/art-lab.yml']);
   assert.deepEqual(rebuilds(report(archive)), []);
   const source = candidate(archive, ['src/map_root.gd']);
   assert.deepEqual(rebuilds(report(source)), [...'abcdef']);

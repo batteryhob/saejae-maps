@@ -44,7 +44,7 @@ function inventory(file, id) {
 }
 function report(read,base,rev,changed) {
   // .gdignore 아래의 보관 자료는 changed에 남기되 맵 재계산 대상에서 뺀다.
-  const shared=changed.filter(p=>!(/^(maps\/[a-f](_data\.gd|\.tscn)$|pieces\/[a-f]\/|art\/[a-f]\/|art-lab\/|tests\/|\.agents\/|docs\/(?!replacement\.md$))/.test(p)));
+  const shared=changed.filter(p=>!(/^(maps\/[a-f](_data\.gd|\.tscn)$|pieces\/[a-f]\/|art\/[a-f]\/|art-lab\/|\.github\/workflows\/art-lab\.yml$|tests\/|\.agents\/|docs\/(?!replacement\.md$))/.test(p)));
   const result={base,rev,shared,changed,maps:[]};
   const artPath=p=>/^(art\/|plants\/|src\/paint\.gdshaderinc$)/.test(p);
   for(const id of 'abcdef'){
