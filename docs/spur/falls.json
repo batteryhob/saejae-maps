@@ -1,0 +1,435 @@
+{
+ "spur-f-dry-turn": [],
+ "spur-f-dry-fall-main": [
+  {
+   "lip": {
+    "tick": 15700,
+    "at": [
+     -60.57,
+     17.2,
+     24.68
+    ],
+    "floor": ""
+   },
+   "air_ticks": 44,
+   "land": {
+    "tick": 15745,
+    "at": [
+     -58.51,
+     11.95,
+     22.64
+    ],
+    "floor": "f_p8"
+   },
+   "drop_m": 5.26,
+   "thrown_m": 2.9,
+   "back_up": {
+    "ticks": 855,
+    "highest": {
+     "tick": 16141,
+     "at": [
+      -60.67,
+      13.29,
+      22.2
+     ],
+     "floor": ""
+    },
+    "short_m": 3.92,
+    "floors": [
+     "f_f1",
+     "f_p8"
+    ],
+    "climbed": false
+   },
+   "rest": {
+    "ticks": 35,
+    "tick": 16634,
+    "at": [
+     -60.29,
+     12.08,
+     21.89
+    ],
+    "floor": "f_p8",
+    "last10": true,
+    "moved_m": 0.0
+   },
+   "later": [
+    {
+     "tag": "dry_fall_land",
+     "seconds": 0.12,
+     "metres": 0.2
+    },
+    {
+     "tag": "dry_fall_rest",
+     "seconds": 14.23,
+     "metres": 37.5
+    },
+    {
+     "tag": "dry_first",
+     "seconds": 48.27,
+     "metres": 237.1
+    },
+    {
+     "tag": "dry_again",
+     "seconds": 185.83,
+     "metres": 1060.4
+    }
+   ],
+   "before": [
+    {
+     "tag": "f_entry",
+     "seconds": 261.5
+    },
+    {
+     "tag": "f_arena1",
+     "seconds": 216.98
+    },
+    {
+     "tag": "f_pass",
+     "seconds": 117.77
+    },
+    {
+     "tag": "f_arena2",
+     "seconds": 79.07
+    },
+    {
+     "tag": "dry_mouth",
+     "seconds": 71.82
+    },
+    {
+     "tag": "dry_lip",
+     "seconds": 12.48
+    },
+    {
+     "tag": "dry_lip_32",
+     "seconds": 11.73
+    },
+    {
+     "tag": "dry_in_ahead",
+     "seconds": 8.57
+    },
+    {
+     "tag": "dry_in_down_8",
+     "seconds": 7.75
+    },
+    {
+     "tag": "dry_in_down_32",
+     "seconds": 7.1
+    },
+    {
+     "tag": "dry_mid_ahead",
+     "seconds": 3.75
+    },
+    {
+     "tag": "dry_mid_down_8",
+     "seconds": 2.93
+    },
+    {
+     "tag": "dry_mid_down_32",
+     "seconds": 2.28
+    }
+   ]
+  }
+ ],
+ "spur-f-dry-fall-inner": [
+  {
+   "lip": {
+    "tick": 15575,
+    "at": [
+     -50.89,
+     16.12,
+     34.32
+    ],
+    "floor": ""
+   },
+   "air_ticks": 45,
+   "land": {
+    "tick": 15621,
+    "at": [
+     -48.77,
+     10.63,
+     32.27
+    ],
+    "floor": "f_f1"
+   },
+   "drop_m": 5.49,
+   "thrown_m": 2.95,
+   "back_up": {
+    "ticks": 855,
+    "highest": {
+     "tick": 16448,
+     "at": [
+      -45.85,
+      12.2,
+      38.59
+     ],
+     "floor": ""
+    },
+    "short_m": 3.92,
+    "floors": [
+     "",
+     "f_f1"
+    ],
+    "climbed": false
+   },
+   "rest": {
+    "ticks": 35,
+    "tick": 16510,
+    "at": [
+     -45.22,
+     11.04,
+     38.52
+    ],
+    "floor": "",
+    "last10": true,
+    "moved_m": 0.0
+   },
+   "later": [
+    {
+     "tag": "dry_fall_land",
+     "seconds": 0.12,
+     "metres": 0.2
+    },
+    {
+     "tag": "dry_fall_rest",
+     "seconds": 14.23,
+     "metres": 34.2
+    },
+    {
+     "tag": "dry_mouth_inner",
+     "seconds": 22.95,
+     "metres": 82.9
+    },
+    {
+     "tag": "dry_basin",
+     "seconds": 47.08,
+     "metres": 225.7
+    },
+    {
+     "tag": "f_w4_base",
+     "seconds": 84.23,
+     "metres": 436.7
+    },
+    {
+     "tag": "f_w4_up",
+     "seconds": 85.18,
+     "metres": 436.7
+    },
+    {
+     "tag": "f_w4_rim",
+     "seconds": 137.9,
+     "metres": 502.6
+    },
+    {
+     "tag": "dry_again",
+     "seconds": 187.28,
+     "metres": 796.2
+    }
+   ],
+   "before": [
+    {
+     "tag": "f_entry",
+     "seconds": 259.42
+    },
+    {
+     "tag": "f_arena1",
+     "seconds": 214.9
+    },
+    {
+     "tag": "f_pass",
+     "seconds": 115.68
+    },
+    {
+     "tag": "f_arena2",
+     "seconds": 76.98
+    },
+    {
+     "tag": "dry_mouth",
+     "seconds": 69.73
+    },
+    {
+     "tag": "dry_lip",
+     "seconds": 10.4
+    },
+    {
+     "tag": "dry_lip_32",
+     "seconds": 9.65
+    },
+    {
+     "tag": "dry_end",
+     "seconds": 1.38
+    }
+   ]
+  }
+ ],
+ "spur-f-dry-fall-ef": [
+  {
+   "lip": {
+    "tick": 15438,
+    "at": [
+     -64.81,
+     17.99,
+     16.96
+    ],
+    "floor": ""
+   },
+   "air_ticks": 46,
+   "land": {
+    "tick": 15485,
+    "at": [
+     -62.14,
+     12.25,
+     15.51
+    ],
+    "floor": "f_f1"
+   },
+   "drop_m": 5.74,
+   "thrown_m": 3.04,
+   "later": [],
+   "before": [
+    {
+     "tag": "f_entry",
+     "seconds": 257.13
+    },
+    {
+     "tag": "f_arena1",
+     "seconds": 212.62
+    },
+    {
+     "tag": "f_pass",
+     "seconds": 113.4
+    },
+    {
+     "tag": "f_arena2",
+     "seconds": 74.7
+    },
+    {
+     "tag": "dry_mouth",
+     "seconds": 67.45
+    },
+    {
+     "tag": "dry_lip",
+     "seconds": 8.12
+    },
+    {
+     "tag": "dry_lip_32",
+     "seconds": 7.37
+    },
+    {
+     "tag": "dry_in_ahead",
+     "seconds": 3.75
+    },
+    {
+     "tag": "dry_in_down_8",
+     "seconds": 2.93
+    },
+    {
+     "tag": "dry_in_down_32",
+     "seconds": 2.28
+    }
+   ]
+  }
+ ],
+ "spur-f-saddle-fall": [
+  {
+   "lip": {
+    "tick": 14050,
+    "at": [
+     -114.24,
+     57.55,
+     -113.01
+    ],
+    "floor": ""
+   },
+   "air_ticks": 44,
+   "land": {
+    "tick": 14095,
+    "at": [
+     -112.04,
+     52.3,
+     -115.04
+    ],
+    "floor": "f_p6"
+   },
+   "drop_m": 5.25,
+   "thrown_m": 3.0,
+   "back_up": {
+    "ticks": 893,
+    "highest": {
+     "tick": 14912,
+     "at": [
+      -109.62,
+      53.53,
+      -109.34
+     ],
+     "floor": ""
+    },
+    "short_m": 4.02,
+    "floors": [
+     "",
+     "f_p6"
+    ],
+    "climbed": false
+   },
+   "rest": {
+    "ticks": 35,
+    "tick": 15022,
+    "at": [
+     -111.67,
+     52.26,
+     -113.48
+    ],
+    "floor": "f_p6",
+    "last10": true,
+    "moved_m": 0.0
+   },
+   "later": [
+    {
+     "tag": "saddle_land",
+     "seconds": 0.23,
+     "metres": 0.9
+    },
+    {
+     "tag": "saddle_rest",
+     "seconds": 14.87,
+     "metres": 39.7
+    },
+    {
+     "tag": "saddle_basin",
+     "seconds": 32.17,
+     "metres": 133.4
+    }
+   ],
+   "before": [
+    {
+     "tag": "f_entry",
+     "seconds": 234.0
+    },
+    {
+     "tag": "f_arena1",
+     "seconds": 189.48
+    },
+    {
+     "tag": "f_pass",
+     "seconds": 90.27
+    },
+    {
+     "tag": "f_arena2",
+     "seconds": 51.57
+    },
+    {
+     "tag": "saddle_fork",
+     "seconds": 10.48
+    },
+    {
+     "tag": "saddle_lip",
+     "seconds": 3.37
+    },
+    {
+     "tag": "saddle_lip_32",
+     "seconds": 2.62
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "stage": 1,
+  "id": "b",
+  "kind": "input-replay",
+  "direct_m": 872.39,
+  "direct_s": 146.67,
+  "side_m": 693.2,
+  "side_s": 141.2,
+  "direct_plan": "gate-left",
+  "side_plan": "rework/b-yard-east",
+  "side": "B 둘째 돌을 기단까지, 벼랑턱·산삼·동쪽 오름",
+  "optional_skipped": true,
+  "rejoined": true
+}

@@ -1,6 +1,8 @@
 # 문경새재 · 봄 1관과 새재 초입
 
-**1·2스테이지 여섯 맵 모두 아트 투입 보류** · [여섯 맵 비교와 재검수 결과](docs/reaudit/README.md) · [1스테이지 판정](docs/evidence/stage1-review.json) · [2스테이지 판정](docs/evidence/stage2-review.json)
+**여섯 맵 모두 사용자 검수 대기** · [통합 검수 결과와 게임 화면](docs/integrated/README.md) · [1스테이지 판정표](docs/evidence/stage1-integrated.json) · [2스테이지 판정표](docs/evidence/stage2-integrated.json)
+
+[공개 기준판의 검수](docs/reaudit/README.md) · [첫 수정판 기록](docs/rework/README.md)
 
 [게임 화면과 상공도](docs/spring/screens.md) · [교체 조건과 남은 검증](docs/spring/handoff.md)
 

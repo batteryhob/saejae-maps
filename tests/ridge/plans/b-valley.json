@@ -1,0 +1,12 @@
+{"runs":[{"start":"map","map":"b","entry":"AB","steps":[
+{"op":"hold","ticks":25},
+{"op":"floor","id":"b_f1","from":0.15,"to":1},
+{"op":"floor","id":"b_f2","to":0.444},
+{"op":"floor","id":"b_f6","from":1,"to":0},
+{"op":"use","id":"b_stone2","r":0.85,"run":false,"want":{"carried":"b_stone2","stacked":0}},
+{"op":"floor","id":"b_f6"},
+{"op":"floor","id":"b_f2","from":0.444,"to":1},
+{"op":"floor","id":"b_f8","from":0,"to":0.82},
+{"op":"go","at":[143.3,93.7,-436.2],"r":0.32,"run":true},
+{"op":"use","id":"b_plinth","run":false,"r":0.85,"want":{"stacked":1,"carried":""}}
+],"portals":[],"no_prayer":true,"no_collection":false}]}

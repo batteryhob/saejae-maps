@@ -1,0 +1,43 @@
+{
+  "watch": {
+    "c": ["c_f3@0.99", "c_f3@0.95", "c_f3@0.92", "c_f3@0.88", "c_f3@0.05", "c_f16@0.95", "c_f13@0.1", "c_f26@0.5", "c_f1@0.6", "c_w0", "c_loot4"]
+  },
+  "runs": [
+    {
+      "start": "map",
+      "map": "c",
+      "entry": "BC",
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true,
+      "steps": [
+        {"op": "hold", "ticks": 25},
+        {"op": "floor", "id": "c_f1", "from": 0.052, "to": 0.928},
+        {"op": "go", "at": [88, 25, -200], "r": 0.6, "run": true},
+        {"op": "floor", "id": "c_f8", "from": 0.02, "to": 1},
+        {"op": "floor", "id": "c_f19", "from": 0.1, "to": 1},
+        {"op": "go", "at": [230, 52.8, -291], "r": 0.6, "run": true},
+        {"op": "floor", "id": "c_f11", "from": 0.02, "to": 0.766},
+        {"op": "hold", "ticks": 25, "hold": {"look_left": 1}},
+        {"op": "hold", "ticks": 12},
+        {"op": "floor", "id": "c_f11", "from": 0.766, "to": 1, "view": "c-east-top", "views": [
+          {"label": "c-east-nose", "near": [70, -450], "r": 1.6},
+          {"label": "c-east-rise", "near": [47, -443], "r": 1.6}]},
+        {"op": "go", "at": [14, 120, -455], "r": 0.5, "run": true},
+        {"op": "hold", "ticks": 12, "view": "c-east-crest"},
+        {"op": "hold", "ticks": 14, "hold": {"look_left": 1}},
+        {"op": "hold", "ticks": 12, "view": "c-east-turn"},
+        {"op": "floor", "id": "c_f3", "from": 0.985, "to": 0, "views": [
+          {"label": "c-east-mouth", "near": [-12.5, -439], "r": 1.4},
+          {"label": "c-east-bend", "near": [-41, -422], "r": 1.6}]},
+        {"op": "go", "at": [-47, 46.8, -250], "r": 0.5, "run": true, "view": "c-east-arena"},
+        {"op": "hold", "ticks": 33, "hold": {"look_left": 1}},
+        {"op": "hold", "ticks": 12},
+        {"op": "floor", "id": "c_f2", "from": 1, "to": 0.42, "view": "c-east-q"},
+        {"op": "floor", "id": "c_f26", "from": 1, "to": 0.1, "view": "c-east-fork"},
+        {"op": "floor", "id": "c_f1", "from": 0.693, "to": 0.52, "view": "c-east-home"},
+        {"op": "hold", "ticks": 20}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "stage": 1,
+  "id": "a",
+  "kind": "input-replay",
+  "direct_m": 992.72,
+  "direct_s": 188.63,
+  "side_m": 259.2,
+  "side_s": 43.9,
+  "direct_plan": "gate-left",
+  "side_plan": "rework/a-hollow-yard",
+  "side": "A 등줄기길의 틈에서 갈림까지, 품길과 어깨 마당",
+  "optional_skipped": true,
+  "rejoined": true
+}

@@ -1,0 +1,212 @@
+{
+ "check": {
+  "what": "1스테이지 구조·지면·벽 이음새와 잘못된 입력 93종",
+  "command": "python3 -B tests/check.py --source COPY",
+  "exit": 0,
+  "seconds": 161
+ },
+ "sight-abc": {
+  "what": "1스테이지 시선 계약",
+  "command": "python3 -B tests/sight.py",
+  "exit": 0,
+  "seconds": 110
+ },
+ "network-a": {
+  "what": "A의 모든 길과 이음매, 벽",
+  "command": "python3 -B tests/network.py --source COPY --field a",
+  "exit": 0,
+  "seconds": 367
+ },
+ "network-b": {
+  "what": "B의 모든 길과 이음매, 벽",
+  "command": "python3 -B tests/network.py --source COPY --field b",
+  "exit": 0,
+  "seconds": 444
+ },
+ "network-c": {
+  "what": "C의 모든 길과 이음매, 벽",
+  "command": "python3 -B tests/network.py --source COPY --field c",
+  "exit": 0,
+  "seconds": 378
+ },
+ "slope-b": {
+  "what": "B의 좁은 오르막 다섯 줄 왕복",
+  "command": "python3 -B tests/network.py --source COPY slope",
+  "exit": 0,
+  "seconds": 63
+ },
+ "ground-d": {
+  "what": "D의 모든 길과 이음매, 벽",
+  "command": "python3 -B tests/spring/qa-ground/run.py --fields d --part ground --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 604
+ },
+ "ground-e": {
+  "what": "E의 모든 길과 이음매, 벽",
+  "command": "python3 -B tests/spring/qa-ground/run.py --fields e --part ground --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 843
+ },
+ "ground-f": {
+  "what": "F의 모든 길과 이음매, 벽",
+  "command": "python3 -B tests/spring/qa-ground/run.py --fields f --part ground --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 1180
+ },
+ "art-d": {
+  "what": "D 시선·수관·교체와 전투터",
+  "command": "python3 -B tests/spring/qa-art/suite.py --field d --part all --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 248
+ },
+ "art-e": {
+  "what": "E 시선·수관·교체와 전투터",
+  "command": "python3 -B tests/spring/qa-art/suite.py --field e --part all --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 173
+ },
+ "art-f": {
+  "what": "F 시선·수관·교체와 전투터",
+  "command": "python3 -B tests/spring/qa-art/suite.py --field f --part all --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 200
+ },
+ "fox": {
+  "what": "1스테이지 여우와 안개, 지도",
+  "command": "python3 -B tests/fox/check.py --project COPY",
+  "exit": 0,
+  "seconds": 383
+ },
+ "contract": {
+  "what": "스테이지 경계와 저장",
+  "command": "python3 -B tests/spring/qa-contract/run.py --source COPY",
+  "exit": 0,
+  "seconds": 17
+ },
+ "collision": {
+  "what": "교체 조각의 충돌",
+  "command": "python3 -B tests/collision/probe.py --project COPY",
+  "exit": 0,
+  "seconds": 47
+ },
+ "skin": {
+  "what": "조각 교체 전후 바이트 대조",
+  "command": "python3 -B tests/skin_check.py --source COPY",
+  "exit": 0,
+  "seconds": 523
+ },
+ "skin-adversarial": {
+  "what": "규격 밖 조각을 넣은 바이트 대조",
+  "command": "python3 -B tests/skin_check.py --source COPY --adversarial",
+  "exit": 1,
+  "seconds": 541
+ },
+ "cliff": {
+  "what": "등반 접촉과 올려보기",
+  "command": "python3 -B tests/cliff/run.py --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 328
+ },
+ "gate-abc": {
+  "what": "1스테이지 관문까지 다섯 입력",
+  "command": "python3 -B tests/reaudit/first/check.py --out OUT",
+  "exit": 0,
+  "seconds": 1263
+ },
+ "gate-def": {
+  "what": "2스테이지 관문까지 네 입력",
+  "command": "python3 -B tests/reaudit/second/check.py --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 926
+ },
+ "sightline-d": {
+  "what": "D의 물건 발견과 줍기",
+  "command": "python3 -B tests/spring/qa-sightline/check.py --map d --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 642
+ },
+ "sightline-e": {
+  "what": "E의 물건 발견과 줍기",
+  "command": "python3 -B tests/spring/qa-sightline/check.py --map e --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 389
+ },
+ "sightline-f": {
+  "what": "F의 물건 발견과 줍기",
+  "command": "python3 -B tests/spring/qa-sightline/check.py --map f --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 828
+ },
+ "travel": {
+  "what": "2스테이지 이동·저장·세 맵 관통",
+  "command": "python3 -B tests/rework/travel.py --source COPY --out OUT",
+  "exit": 0,
+  "seconds": 1039
+ },
+ "tail-pixels": {
+  "what": "여우 꼬리의 화소",
+  "command": "python3 -B tests/rework/display.py tests/tail_pixels.py COPY OUT abc",
+  "exit": 0,
+  "seconds": 324
+ },
+ "item-b": {
+  "what": "B 곁길 보상의 화소",
+  "command": "python3 -B tests/rework/display.py tests/item_view.py --source COPY --tests tests --out OUT",
+  "exit": 0,
+  "seconds": 131
+ },
+ "item-b-turns": {
+  "what": "갈림에서 시점을 돌려 본 같은 보상의 화소",
+  "command": "python3 -B tests/rework/display.py tests/item_view.py --source COPY --tests tests --out OUT --turns",
+  "exit": 0,
+  "seconds": 104
+ },
+ "item-b-direct": {
+  "what": "곧장 다가간 입력에서 같은 보상의 화소",
+  "command": "python3 -B tests/rework/display.py tests/item_view.py --source COPY --tests tests --out OUT --plan tests/plans/direct-b.json",
+  "exit": 0,
+  "seconds": 123
+ },
+ "item-b-recovery": {
+  "what": "줍기 전에 시점을 바꾼 같은 보상의 화소",
+  "command": "python3 -B tests/rework/display.py tests/item_view.py --source COPY --tests tests --out OUT --plan tests/plans/reward-recovery-b.json --shots reward left right down",
+  "exit": 0,
+  "seconds": 103
+ },
+ "item-c-recovery": {
+  "what": "C 곁길 보상의 화소",
+  "command": "python3 -B tests/rework/display.py tests/item_view.py --source COPY --tests tests --out OUT --plan tests/plans/reward-recovery-c.json --item c_loot2 --shots top reward left right centre near lower",
+  "exit": 0,
+  "seconds": 211
+ },
+ "stage-tool": {
+  "what": "승인 도구의 단위 시험",
+  "command": "python3 -B .agents/skills/saejae-level-review/scripts/test_stage.py",
+  "exit": 0,
+  "seconds": 1
+ },
+ "stage-fixture": {
+  "what": "승인 도구의 모의 시험",
+  "command": "python3 -B .agents/skills/saejae-level-review/scripts/test_fixture.py",
+  "exit": 0,
+  "seconds": 133
+ },
+ "first-play": {
+  "what": "후보의 지문으로 초행 관찰지를 만든다",
+  "command": "python3 -B tests/first_play/test_observe.py --source .",
+  "exit": 0,
+  "seconds": 0
+ },
+ "clean-import": {
+  "what": "저장소 파일만으로 새로 임포트하고 두 스테이지를 처음부터 연다",
+  "command": "python3 -B tests/rework/clean.py",
+  "exit": 0,
+  "seconds": 46
+ },
+ "handoff": {
+  "what": "1스테이지 조각 교체와 전투터",
+  "command": "python3 -B tests/handoff/probe.py --source COPY --out OUT --fields a b c",
+  "exit": 0,
+  "seconds": 295
+ }
+}

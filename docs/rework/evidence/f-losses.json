@@ -1,0 +1,23 @@
+{
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "stage": 2,
+  "id": "f",
+  "kind": "comparison",
+  "losses": [
+    "core3_m2",
+    "core6_m2",
+    "floors_m",
+    "off_main_core6_m2",
+    "off_main_floors_m",
+    "off_main_gt6_m2",
+    "off_main_m2",
+    "side",
+    "walkable_m2",
+    "walls",
+    "ways"
+  ],
+  "control": "후보판 C",
+  "candidate": "후보판 F",
+  "result": "3 m 안쪽 27,810.00 → 24,167.25, 6 m 안쪽 10,971.00 → 9,330.75, 바닥 길이 3,130.63 → 2,840.88, 주동선 밖의 너른 자리 5,976.00 → 4,414.50, 주동선 밖 바닥 길이 2,150.54 → 2,059.73, 주동선 6 m 밖 33,273.00 → 26,419.50, 주동선 밖 36,510.75 → 28,811.25, 곁길 14.00 → 9.00, 추정 보행 50,206.50 → 42,763.50, 벽 7.00 → 6.00, 오르는 줄 18.00 → 17.00",
+  "verdict": "open"
+}

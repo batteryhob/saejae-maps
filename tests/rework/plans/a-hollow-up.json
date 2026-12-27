@@ -1,0 +1,70 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "a",
+      "entry": "AB",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "a_entry"
+        },
+        {
+          "op": "floor",
+          "id": "a_f22",
+          "from": 0.62,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "a_f16",
+          "from": 0.98,
+          "to": 0.079
+        },
+        {
+          "op": "floor",
+          "id": "a_f27",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a_col"
+        },
+        {
+          "op": "floor",
+          "id": "a_f15",
+          "from": 0.66,
+          "to": 0.968
+        },
+        {
+          "op": "use",
+          "id": "a_loot4",
+          "run": false,
+          "r": 0.9
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a_rim_loot"
+        },
+        {
+          "op": "floor",
+          "id": "a_f15",
+          "from": 0.968,
+          "to": 0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a_junction"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": false
+    }
+  ]
+}

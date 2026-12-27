@@ -1,0 +1,1488 @@
+{
+  "gate-left": {
+    "plan": "tests/plans/gate-left.json",
+    "plan_sha256": "7161542b8aa3a84d621acb149f95e37b581f44a599094122b672d4e6d4a7d840",
+    "frames_sha256": "cbb2b78c691f5f2c9057a4d24bea5205149ca4e64d478a843b1f486af88ea4aa",
+    "events_sha256": "db1157c754ed01d58a16e824abae991b410269ba21827acc5fc6f648811a4107",
+    "ticks": {
+      "entered_a": 33,
+      "a_fire1": 1300,
+      "trigger_AB": 11289,
+      "entered_b": 11316,
+      "crossed_AB": 11321,
+      "trigger_BC": 20089,
+      "entered_c": 20116,
+      "crossed_BC": 20121,
+      "c_fire1": 23371,
+      "boss_reached": 34184,
+      "open_checked": 34203,
+      "result": 34203
+    },
+    "segment_ticks": {
+      "a": 11321,
+      "b": 8800,
+      "c": 14082
+    },
+    "hold_ticks": {
+      "a": 93,
+      "b": 25,
+      "c": 95
+    },
+    "climb_ticks": {
+      "a_w1": 1015,
+      "c_w1": 3832
+    },
+    "crest_m": {
+      "a_w1": 23.605,
+      "c_w1": 84.917
+    },
+    "min_contacts": {
+      "a_w1": 2,
+      "c_w1": 2
+    },
+    "map_m": {
+      "a": 992.8174,
+      "b": 872.3943,
+      "c": 962.7091
+    },
+    "event_m": {
+      "entered_a": 0,
+      "a_fire1": 120.9569,
+      "trigger_AB": 992.8174,
+      "entered_b": 992.8174,
+      "crossed_AB": 992.8174,
+      "trigger_BC": 1865.2117,
+      "entered_c": 1865.2117,
+      "crossed_BC": 1865.2117,
+      "c_fire1": 2183.8829,
+      "boss_reached": 2826.0958,
+      "open_checked": 2827.9208,
+      "result": 2827.9208
+    },
+    "total_m": 2827.920793,
+    "max_step_m": 0.105,
+    "fox_framed_ticks": {
+      "a": 0,
+      "b": 0,
+      "c": 0
+    },
+    "fox_nearest_m": {
+      "a": 14.6,
+      "b": 13.25,
+      "c": 18.61
+    },
+    "fox_first_framed": {
+      "a": null,
+      "b": null,
+      "c": null
+    },
+    "fox_focus_ticks": {
+      "a": 0,
+      "b": 0,
+      "c": 0
+    },
+    "segments": [
+      {
+        "map": "a",
+        "metres": 992.8174,
+        "xz_m": 945.727,
+        "start": [
+          0.0,
+          -0.241,
+          -3.0
+        ],
+        "floors": [
+          "a_p1",
+          "a_f1",
+          "a_p2",
+          "a_f3",
+          "a_w1",
+          "a_f6",
+          "a_p3",
+          "a_f9",
+          "a_p6",
+          "a_f10",
+          "a_p4",
+          "a_f16",
+          "a_f22"
+        ],
+        "walls": {
+          "a_w1": 1015
+        },
+        "end": [
+          222.428,
+          138.844,
+          -265.892
+        ],
+        "ticks": 11321,
+        "chord_m": 371.391,
+        "xz_chord_m": 344.364,
+        "net_rise_m": 139.085
+      },
+      {
+        "map": "b",
+        "metres": 872.3943,
+        "xz_m": 852.6584,
+        "start": [
+          3.55,
+          6.772,
+          18.154
+        ],
+        "floors": [
+          "b_f1",
+          "b_p3",
+          "b_f2",
+          "b_p5",
+          "b_p7",
+          "b_f8",
+          "b_w4"
+        ],
+        "walls": {},
+        "end": [
+          150.006,
+          99.256,
+          -467.558
+        ],
+        "ticks": 8800,
+        "chord_m": 515.673,
+        "xz_chord_m": 507.312,
+        "net_rise_m": 92.484
+      },
+      {
+        "map": "c",
+        "metres": 962.7091,
+        "xz_m": 892.0238,
+        "start": [
+          -0.0,
+          -0.386,
+          0.0
+        ],
+        "floors": [
+          "c_f1",
+          "c_f2",
+          "c_f23",
+          "c_p1",
+          "c_f22",
+          "c_w1",
+          "c_f5",
+          "c_f7",
+          "c_p5",
+          "c_f13",
+          "c_f15"
+        ],
+        "walls": {
+          "c_w1": 3832
+        },
+        "end": [
+          -28.924,
+          156.663,
+          -603.834
+        ],
+        "ticks": 14082,
+        "chord_m": 624.593,
+        "xz_chord_m": 604.527,
+        "net_rise_m": 157.049
+      }
+    ],
+    "saves": 0,
+    "resume_checks": 0,
+    "focus_ticks": {
+      "a_artisan": 0,
+      "b_loot4": 0,
+      "c_loot2": 0
+    },
+    "mode": "new",
+    "commands": 33,
+    "portals": [
+      "a>AB>b",
+      "b>BC>c"
+    ],
+    "boss_events": 1,
+    "gate": [
+      "open"
+    ],
+    "held_ticks": {},
+    "run_carry_ticks": 0,
+    "waist_ticks": 0,
+    "carry_metres": 0.0,
+    "fox_audit": [],
+    "actions": [
+      [
+        "a_fire1",
+        "out",
+        0
+      ],
+      [
+        "c_fire1",
+        "out",
+        0
+      ]
+    ],
+    "marks": [
+      [
+        "lesson",
+        "fire"
+      ],
+      [
+        "lesson",
+        "climb"
+      ]
+    ]
+  },
+  "gate-right": {
+    "plan": "tests/plans/gate-right.json",
+    "plan_sha256": "c121330f825620a03abc4837ce01ac07728f43fc0d3b6d41f46f63388759071c",
+    "frames_sha256": "7b37be9f3ee9adda14ee484afbf5c94d3fc6dbdc2bfd3426a2b99db66e0a3316",
+    "events_sha256": "21c4303820523a40f5635376ada673cb0707196fece2b05be32f53ebfd46ae68",
+    "ticks": {
+      "entered_a": 33,
+      "a_fire1": 1300,
+      "trigger_AB": 11289,
+      "entered_b": 11316,
+      "crossed_AB": 11321,
+      "trigger_BC": 20089,
+      "entered_c": 20116,
+      "crossed_BC": 20121,
+      "c_fire1": 23371,
+      "boss_reached": 34594,
+      "open_checked": 34613,
+      "result": 34613
+    },
+    "segment_ticks": {
+      "a": 11321,
+      "b": 8800,
+      "c": 14492
+    },
+    "hold_ticks": {
+      "a": 93,
+      "b": 25,
+      "c": 95
+    },
+    "climb_ticks": {
+      "a_w1": 1015,
+      "c_w1": 3674
+    },
+    "crest_m": {
+      "a_w1": 23.605,
+      "c_w1": 75.155
+    },
+    "min_contacts": {
+      "a_w1": 2,
+      "c_w1": 2
+    },
+    "map_m": {
+      "a": 992.8174,
+      "b": 872.3943,
+      "c": 1013.4101
+    },
+    "event_m": {
+      "entered_a": 0,
+      "a_fire1": 120.9569,
+      "trigger_AB": 992.8174,
+      "entered_b": 992.8174,
+      "crossed_AB": 992.8174,
+      "trigger_BC": 1865.2117,
+      "entered_c": 1865.2117,
+      "crossed_BC": 1865.2117,
+      "c_fire1": 2183.8829,
+      "boss_reached": 2876.7966,
+      "open_checked": 2878.6218,
+      "result": 2878.6218
+    },
+    "total_m": 2878.621767,
+    "max_step_m": 0.1036,
+    "fox_framed_ticks": {
+      "a": 0,
+      "b": 0,
+      "c": 0
+    },
+    "fox_nearest_m": {
+      "a": 14.6,
+      "b": 13.25,
+      "c": 18.61
+    },
+    "fox_first_framed": {
+      "a": null,
+      "b": null,
+      "c": null
+    },
+    "fox_focus_ticks": {
+      "a": 0,
+      "b": 0,
+      "c": 0
+    },
+    "segments": [
+      {
+        "map": "a",
+        "metres": 992.8174,
+        "xz_m": 945.727,
+        "start": [
+          0.0,
+          -0.241,
+          -3.0
+        ],
+        "floors": [
+          "a_p1",
+          "a_f1",
+          "a_p2",
+          "a_f3",
+          "a_w1",
+          "a_f6",
+          "a_p3",
+          "a_f9",
+          "a_p6",
+          "a_f10",
+          "a_p4",
+          "a_f16",
+          "a_f22"
+        ],
+        "walls": {
+          "a_w1": 1015
+        },
+        "end": [
+          222.428,
+          138.844,
+          -265.892
+        ],
+        "ticks": 11321,
+        "chord_m": 371.391,
+        "xz_chord_m": 344.364,
+        "net_rise_m": 139.085
+      },
+      {
+        "map": "b",
+        "metres": 872.3943,
+        "xz_m": 852.6584,
+        "start": [
+          3.55,
+          6.772,
+          18.154
+        ],
+        "floors": [
+          "b_f1",
+          "b_p3",
+          "b_f2",
+          "b_p5",
+          "b_p7",
+          "b_f8",
+          "b_w4"
+        ],
+        "walls": {},
+        "end": [
+          150.006,
+          99.256,
+          -467.558
+        ],
+        "ticks": 8800,
+        "chord_m": 515.673,
+        "xz_chord_m": 507.312,
+        "net_rise_m": 92.484
+      },
+      {
+        "map": "c",
+        "metres": 1013.4101,
+        "xz_m": 953.378,
+        "start": [
+          -0.0,
+          -0.386,
+          0.0
+        ],
+        "floors": [
+          "c_f1",
+          "c_f2",
+          "c_f23",
+          "c_p1",
+          "c_p10",
+          "c_w1",
+          "c_f21",
+          "c_f7",
+          "c_f5",
+          "c_p5",
+          "c_f13",
+          "c_f15"
+        ],
+        "walls": {
+          "c_w1": 3674
+        },
+        "end": [
+          -28.89,
+          156.663,
+          -603.759
+        ],
+        "ticks": 14492,
+        "chord_m": 624.519,
+        "xz_chord_m": 604.449,
+        "net_rise_m": 157.049
+      }
+    ],
+    "saves": 0,
+    "resume_checks": 0,
+    "focus_ticks": {
+      "a_artisan": 0,
+      "b_loot4": 0,
+      "c_loot2": 0
+    },
+    "mode": "new",
+    "commands": 33,
+    "portals": [
+      "a>AB>b",
+      "b>BC>c"
+    ],
+    "boss_events": 1,
+    "gate": [
+      "open"
+    ],
+    "held_ticks": {},
+    "run_carry_ticks": 0,
+    "waist_ticks": 0,
+    "carry_metres": 0.0,
+    "fox_audit": [],
+    "actions": [
+      [
+        "a_fire1",
+        "out",
+        0
+      ],
+      [
+        "c_fire1",
+        "out",
+        0
+      ]
+    ],
+    "marks": [
+      [
+        "lesson",
+        "fire"
+      ],
+      [
+        "lesson",
+        "climb"
+      ]
+    ]
+  },
+  "high-left": {
+    "error": "Unexpected optional floor",
+    "phase": {
+      "mode": "new",
+      "commands": 37,
+      "ticks": 40124,
+      "climbs": [
+        {
+          "wall": "a_w2",
+          "step": 6,
+          "climb_ticks": 4301,
+          "min_verified_contacts": 2,
+          "min_stamina": 37.20000000000071,
+          "first": [
+            -8.265968322753906,
+            -10.998997688293457,
+            -46.04939270019531
+          ],
+          "last": [
+            -7.653100967407227,
+            82.80276489257812,
+            -45.779544830322266
+          ],
+          "topped_m": [
+            95.12741565704346
+          ],
+          "slipped": []
+        },
+        {
+          "wall": "b_w1",
+          "step": 17,
+          "climb_ticks": 2957,
+          "min_verified_contacts": 2,
+          "min_stamina": 40.33426130563109,
+          "first": [
+            -47.51535415649414,
+            17.196313858032227,
+            -262.676513671875
+          ],
+          "last": [
+            -49.85029983520508,
+            82.47270202636719,
+            -254.50018310546875
+          ],
+          "topped_m": [
+            66.65622520446777
+          ],
+          "slipped": []
+        },
+        {
+          "wall": "c_w1",
+          "step": 32,
+          "climb_ticks": 3832,
+          "min_verified_contacts": 2,
+          "min_stamina": 43.33333342075456,
+          "first": [
+            45.364532470703125,
+            27.54526710510254,
+            -255.41635131835938
+          ],
+          "last": [
+            70.42630004882812,
+            111.1329116821289,
+            -258.412353515625
+          ],
+          "topped_m": [
+            84.91661643981934
+          ],
+          "slipped": []
+        }
+      ],
+      "unpaused_ticks": {
+        "a": 12152,
+        "b": 13798,
+        "c": 14087
+      },
+      "arrivals": [
+        [
+          "a",
+          "start"
+        ],
+        [
+          "b",
+          "AB"
+        ],
+        [
+          "c",
+          "BC"
+        ]
+      ],
+      "portals": [
+        "a>AB>b",
+        "b>BC>c"
+      ],
+      "metres": 2702.72,
+      "floor_sequence": [
+        "a_p1",
+        "a_f1",
+        "a_f5",
+        "a_f1",
+        "a_f5",
+        "a_f1",
+        "a_f5",
+        "a_f23",
+        "a_f5",
+        "a_f23",
+        "a_f5",
+        "a_f23",
+        "a_f5",
+        "a_w2",
+        "a_f15",
+        "a_f16",
+        "a_f22",
+        "b_f1",
+        "b_p3",
+        "b_f1",
+        "b_f2",
+        "b_p5",
+        "b_f2",
+        "b_p5",
+        "b_w1",
+        "b_p11",
+        "b_w1",
+        "b_p11",
+        "b_f5",
+        "b_f3",
+        "b_f17",
+        "b_f8",
+        "c_f1",
+        "c_f2",
+        "c_f1",
+        "c_f23",
+        "c_f1",
+        "c_p1",
+        "c_f1",
+        "c_p1",
+        "c_f22",
+        "c_w1",
+        "c_f5",
+        "c_f7",
+        "c_f5",
+        "c_p5",
+        "c_f13",
+        "c_f15",
+        "c_f13",
+        "c_f15",
+        "c_f13",
+        "c_f15",
+        "c_f13"
+      ],
+      "wall_ticks": {
+        "a_w2": 4301,
+        "b_w1": 2957,
+        "c_w1": 3832
+      },
+      "min_stamina": 33.4000000000005,
+      "held_ticks": {},
+      "carry_metres": 0.0,
+      "waist_ticks": 0,
+      "run_carry_ticks": 0,
+      "max_attachment_gap": 0.0,
+      "fox_audit": [],
+      "tail_framed": {
+        "a": 0,
+        "b": 0,
+        "c": 0
+      },
+      "actions": [
+        [
+          "c_fire1",
+          "out",
+          0
+        ]
+      ],
+      "marks": [
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "lesson",
+          "fire"
+        ]
+      ],
+      "saves": [],
+      "resume_checks": 0,
+      "gate": [
+        "open"
+      ],
+      "boss_events": 1,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": []
+    }
+  },
+  "round-trip": {
+    "plan": "tests/plans/round-trip.json",
+    "plan_sha256": "db87622b98b4fb048e8efc21625000552d5c6d038abe5fa85f2f61d7feb5909a",
+    "frames_sha256": "7e7fb78758443c4f11b49de2b207ee06dfed0e01ddec07032b5a99ae903e97c3",
+    "events_sha256": "04c609d4fedd2b3692be5aa1da81bf810fac1378a8251c8af2055d9428eddf5b",
+    "ticks": {
+      "entered_a": 5,
+      "a_fire1": 1272,
+      "trigger_AB": 11261,
+      "entered_b": 11288,
+      "crossed_AB": 11293,
+      "trigger_BC": 20061,
+      "entered_c": 20088,
+      "crossed_BC": 20093,
+      "trigger_BC_again": 20952,
+      "entered_b_again": 20979,
+      "crossed_BC_again": 20984,
+      "trigger_AB_again": 29765,
+      "entered_a_again": 29792,
+      "crossed_AB_again": 29797,
+      "a_lever1": 37035,
+      "result": 39825
+    },
+    "segment_ticks": {
+      "a": 21321,
+      "b": 17613,
+      "c": 891
+    },
+    "hold_ticks": {
+      "a": 153,
+      "b": 65
+    },
+    "climb_ticks": {
+      "a_w1": 1015
+    },
+    "crest_m": {
+      "a_w1": 23.605
+    },
+    "min_contacts": {
+      "a_w1": 2
+    },
+    "map_m": {
+      "a": 1988.1377,
+      "b": 1744.6469,
+      "c": 84.6554
+    },
+    "event_m": {
+      "entered_a": 0,
+      "a_fire1": 120.9569,
+      "trigger_AB": 992.8174,
+      "entered_b": 992.8174,
+      "crossed_AB": 992.8174,
+      "trigger_BC": 1865.2117,
+      "entered_c": 1865.2117,
+      "crossed_BC": 1865.2117,
+      "trigger_BC_again": 1949.8671,
+      "entered_b_again": 1949.8671,
+      "crossed_BC_again": 1949.8671,
+      "trigger_AB_again": 2822.1197,
+      "entered_a_again": 2822.1197,
+      "crossed_AB_again": 2822.1197,
+      "a_lever1": 3544.7318,
+      "result": 3817.44
+    },
+    "total_m": 3817.44002,
+    "max_step_m": 0.105,
+    "fox_framed_ticks": {
+      "a": 31,
+      "b": 11,
+      "c": 0
+    },
+    "fox_nearest_m": {
+      "a": 14.6,
+      "b": 13.25,
+      "c": 20.02
+    },
+    "fox_first_framed": {
+      "a": {
+        "camera": [
+          -50.5292549133301,
+          -6.15435171127319,
+          -14.2888374328613
+        ],
+        "distance_m": 30.1458549499512,
+        "player": [
+          -54.9694633483887,
+          -8.38704299926758,
+          -11.4078931808472
+        ],
+        "step": 38,
+        "tick": 39177
+      },
+      "b": {
+        "camera": [
+          -3.88476014137268,
+          10.7504301071167,
+          -45.1152992248535
+        ],
+        "distance_m": 17.7315464019775,
+        "player": [
+          -5.43782806396484,
+          8.85594463348389,
+          -41.8848915100098
+        ],
+        "step": 28,
+        "tick": 28806
+      },
+      "c": null
+    },
+    "fox_focus_ticks": {
+      "a": 0,
+      "b": 0,
+      "c": 0
+    },
+    "segments": [
+      {
+        "map": "a",
+        "metres": 992.8174,
+        "xz_m": 945.727,
+        "start": [
+          0.0,
+          -0.241,
+          -3.0
+        ],
+        "floors": [
+          "a_p1",
+          "a_f1",
+          "a_p2",
+          "a_f3",
+          "a_w1",
+          "a_f6",
+          "a_p3",
+          "a_f9",
+          "a_p6",
+          "a_f10",
+          "a_p4",
+          "a_f16",
+          "a_f22"
+        ],
+        "walls": {
+          "a_w1": 1015
+        },
+        "end": [
+          222.428,
+          138.844,
+          -265.892
+        ],
+        "ticks": 11293,
+        "chord_m": 371.391,
+        "xz_chord_m": 344.364,
+        "net_rise_m": 139.085
+      },
+      {
+        "map": "b",
+        "metres": 872.3943,
+        "xz_m": 852.6584,
+        "start": [
+          3.55,
+          6.772,
+          18.154
+        ],
+        "floors": [
+          "b_f1",
+          "b_p3",
+          "b_f2",
+          "b_p5",
+          "b_p7",
+          "b_f8",
+          "b_w4"
+        ],
+        "walls": {},
+        "end": [
+          150.006,
+          99.256,
+          -467.558
+        ],
+        "ticks": 8800,
+        "chord_m": 515.673,
+        "xz_chord_m": 507.312,
+        "net_rise_m": 92.484
+      },
+      {
+        "map": "c",
+        "metres": 84.6554,
+        "xz_m": 84.141,
+        "start": [
+          -0.0,
+          -0.386,
+          0.0
+        ],
+        "floors": [
+          "c_f1"
+        ],
+        "walls": {},
+        "end": [
+          -0.301,
+          -0.39,
+          4.008
+        ],
+        "ticks": 891,
+        "chord_m": 4.019,
+        "xz_chord_m": 4.019,
+        "net_rise_m": -0.004
+      },
+      {
+        "map": "b",
+        "metres": 872.2526,
+        "xz_m": 852.5858,
+        "start": [
+          147.983,
+          98.719,
+          -464.002
+        ],
+        "floors": [
+          "b_f8",
+          "b_w4",
+          "b_p7",
+          "b_f2",
+          "b_p5",
+          "b_f1",
+          "b_p3"
+        ],
+        "walls": {},
+        "end": [
+          2.661,
+          6.694,
+          22.088
+        ],
+        "ticks": 8813,
+        "chord_m": 515.627,
+        "xz_chord_m": 507.349,
+        "net_rise_m": -92.025
+      },
+      {
+        "map": "a",
+        "metres": 995.3203,
+        "xz_m": 964.5174,
+        "start": [
+          218.968,
+          136.581,
+          -263.732
+        ],
+        "floors": [
+          "a_f22",
+          "a_f16",
+          "a_p4",
+          "a_f10",
+          "a_p6",
+          "a_f9",
+          "a_p3",
+          "a_f6",
+          "a_f8",
+          "a_f3",
+          "a_p2",
+          "a_f1",
+          "a_p1"
+        ],
+        "walls": {},
+        "end": [
+          -0.079,
+          -0.07,
+          -0.056
+        ],
+        "ticks": 10028,
+        "chord_m": 369.027,
+        "xz_chord_m": 342.793,
+        "net_rise_m": -136.652
+      }
+    ],
+    "saves": 0,
+    "resume_checks": 0,
+    "focus_ticks": {
+      "a_artisan": 0,
+      "b_loot4": 0,
+      "c_loot2": 0
+    },
+    "mode": "map",
+    "commands": 41,
+    "portals": [
+      "a>AB>b",
+      "b>BC>c",
+      "c>BC>b",
+      "b>AB>a"
+    ],
+    "boss_events": 0,
+    "gate": [],
+    "held_ticks": {},
+    "run_carry_ticks": 0,
+    "waist_ticks": 0,
+    "carry_metres": 0.0,
+    "fox_audit": [],
+    "actions": [
+      [
+        "a_fire1",
+        "out",
+        0
+      ],
+      [
+        "a_lever1",
+        "open",
+        0
+      ]
+    ],
+    "marks": [
+      [
+        "lesson",
+        "fire"
+      ],
+      [
+        "lesson",
+        "climb"
+      ],
+      [
+        "opened",
+        "a_l1"
+      ]
+    ]
+  },
+  "stones-loop": {
+    "plan": "tests/plans/stones-loop.json",
+    "plan_sha256": "6205ed890e1653ee2ba5ccdad3169b92b229b97375ec13c21fe602f775a46743",
+    "frames_sha256": "b6980a059f98b8796f55ec5030054b700371c4804a124150bfb0d1bb79869c6e",
+    "events_sha256": "a99e30fbc534d6307b41e8fa3c7aa81ab876e63f25c53c918ef21d7de1f08b5b",
+    "ticks": {
+      "entered_a": 33,
+      "a_fox1": 1102,
+      "a_fire1": 1931,
+      "a_stone1": 8790,
+      "a_artisan": 13233,
+      "a_plinth": 16955,
+      "a_prayer": 17002,
+      "trigger_AB": 17578,
+      "entered_b": 17605,
+      "crossed_AB": 17610,
+      "b_fox1": 18854,
+      "b_stone1": 28109,
+      "b_plinth": 32802,
+      "b_prayer": 32863,
+      "b_stone2": 38997,
+      "b_prayer_again": 48313,
+      "b_plinth_again": 48370,
+      "b_prayer_again_again": 48435,
+      "trigger_BC": 48861,
+      "entered_c": 48888,
+      "crossed_BC": 48893,
+      "c_fox1": 49641,
+      "c_fire1": 52747,
+      "c_midboss": 55465,
+      "c_stone1": 56885,
+      "c_plinth": 62446,
+      "c_prayer": 62521,
+      "result": 62581
+    },
+    "segment_ticks": {
+      "a": 17610,
+      "b": 31283,
+      "c": 13688
+    },
+    "hold_ticks": {
+      "a": 394,
+      "b": 211,
+      "c": 159
+    },
+    "climb_ticks": {
+      "a_w1": 1015,
+      "a_w3": 1625,
+      "b_w1": 2958
+    },
+    "crest_m": {
+      "a_w1": 23.605,
+      "a_w3": 34.397,
+      "b_w1": 66.657
+    },
+    "min_contacts": {
+      "a_w1": 2,
+      "a_w3": 2,
+      "b_w1": 2
+    },
+    "map_m": {
+      "a": 1260.957,
+      "b": 2514.5849,
+      "c": 1333.5824
+    },
+    "event_m": {
+      "entered_a": 0,
+      "a_fox1": 94.8764,
+      "a_fire1": 170.4441,
+      "a_stone1": 536.1011,
+      "a_artisan": 835.7783,
+      "a_plinth": 1205.6951,
+      "a_prayer": 1207.5619,
+      "trigger_AB": 1260.957,
+      "entered_b": 1260.957,
+      "crossed_AB": 1260.957,
+      "b_fox1": 1374.408,
+      "b_stone1": 1927.6852,
+      "b_plinth": 2313.0552,
+      "b_prayer": 2317.4736,
+      "b_stone2": 2929.471,
+      "b_prayer_again": 3727.1703,
+      "b_plinth_again": 3731.8983,
+      "b_prayer_again_again": 3736.5999,
+      "trigger_BC": 3775.542,
+      "entered_c": 3775.542,
+      "crossed_BC": 3775.542,
+      "c_fox1": 3839.503,
+      "c_fire1": 4143.0678,
+      "c_midboss": 4406.3768,
+      "c_stone1": 4547.4736,
+      "c_plinth": 5102.4415,
+      "c_prayer": 5109.1244,
+      "result": 5109.1244
+    },
+    "total_m": 5109.124399,
+    "max_step_m": 0.1028,
+    "fox_framed_ticks": {
+      "a": 211,
+      "b": 155,
+      "c": 205
+    },
+    "fox_nearest_m": {
+      "a": 0.67,
+      "b": 0.69,
+      "c": 0.7
+    },
+    "fox_first_framed": {
+      "a": {
+        "camera": [
+          -56.3580932617188,
+          -6.31874561309814,
+          -0.938805103302002
+        ],
+        "distance_m": 14.6819477081299,
+        "player": [
+          -59.941650390625,
+          -8.58126449584961,
+          3.27536821365356
+        ],
+        "step": 4,
+        "tick": 887
+      },
+      "b": {
+        "camera": [
+          -7.0811767578125,
+          16.8413639068604,
+          -32.9476699829102
+        ],
+        "distance_m": 11.4536285400391,
+        "player": [
+          -12.1218338012695,
+          14.6791210174561,
+          -35.3575286865234
+        ],
+        "step": 85,
+        "tick": 18695
+      },
+      "c": {
+        "camera": [
+          -3.79876351356506,
+          7.29381275177002,
+          -31.5943222045898
+        ],
+        "distance_m": 13.6576662063599,
+        "player": [
+          0.0396459549665451,
+          5.23314476013184,
+          -34.465259552002
+        ],
+        "step": 136,
+        "tick": 49432
+      }
+    },
+    "fox_focus_ticks": {
+      "a": 43,
+      "b": 43,
+      "c": 43
+    },
+    "segments": [
+      {
+        "map": "a",
+        "metres": 1260.957,
+        "xz_m": 1177.1223,
+        "start": [
+          0.0,
+          -0.241,
+          -3.0
+        ],
+        "floors": [
+          "a_p1",
+          "a_f1",
+          "a_f5",
+          "a_f26",
+          "a_p2",
+          "a_f3",
+          "a_w1",
+          "a_f6",
+          "a_f20",
+          "a_w3",
+          "a_f19",
+          "a_p3",
+          "a_f9",
+          "a_p6",
+          "a_f13",
+          "a_p5",
+          "a_f14",
+          "a_p7",
+          "a_f12",
+          "a_p4",
+          "a_f16",
+          "a_f22",
+          "a_f25"
+        ],
+        "walls": {
+          "a_w1": 1015,
+          "a_w3": 1625
+        },
+        "end": [
+          222.352,
+          138.812,
+          -265.9
+        ],
+        "ticks": 17610,
+        "chord_m": 371.339,
+        "xz_chord_m": 344.321,
+        "net_rise_m": 139.054
+      },
+      {
+        "map": "b",
+        "metres": 2514.5849,
+        "xz_m": 2402.6828,
+        "start": [
+          3.55,
+          6.772,
+          18.154
+        ],
+        "floors": [
+          "b_f1",
+          "b_f18",
+          "b_p3",
+          "b_f2",
+          "b_p5",
+          "b_w1",
+          "b_p11",
+          "b_f5",
+          "b_f3",
+          "b_f17",
+          "b_f8",
+          "b_p20",
+          "b_p7",
+          "b_f6",
+          "b_p14",
+          "b_f13",
+          "b_f15",
+          "b_f16",
+          "b_p10",
+          "b_f4"
+        ],
+        "walls": {
+          "b_w1": 2958
+        },
+        "end": [
+          150.014,
+          99.254,
+          -467.496
+        ],
+        "ticks": 31283,
+        "chord_m": 515.617,
+        "xz_chord_m": 507.255,
+        "net_rise_m": 92.482
+      },
+      {
+        "map": "c",
+        "metres": 1333.5824,
+        "xz_m": 1310.8938,
+        "start": [
+          -0.0,
+          -0.386,
+          0.0
+        ],
+        "floors": [
+          "c_f1",
+          "c_f25",
+          "c_f2",
+          "c_f23",
+          "c_p1",
+          "c_p10",
+          "c_f8",
+          "c_p2a",
+          "c_f19",
+          "c_p2",
+          "c_f11",
+          "c_f12",
+          "c_p5",
+          "c_f13",
+          "c_f15",
+          "c_p11"
+        ],
+        "walls": {},
+        "end": [
+          -29.215,
+          154.314,
+          -584.384
+        ],
+        "ticks": 13688,
+        "chord_m": 605.219,
+        "xz_chord_m": 585.114,
+        "net_rise_m": 154.7
+      }
+    ],
+    "saves": 5,
+    "resume_checks": 1,
+    "focus_ticks": {
+      "a_artisan": 34,
+      "b_loot4": 0,
+      "c_loot2": 0
+    },
+    "mode": "new",
+    "commands": 160,
+    "portals": [
+      "a>AB>b",
+      "b>BC>c"
+    ],
+    "boss_events": 0,
+    "gate": [],
+    "held_ticks": {
+      "a_stone1": 8165,
+      "b_stone1": 4693,
+      "b_stone2": 9373,
+      "c_stone1": 5561
+    },
+    "run_carry_ticks": 16955,
+    "waist_ticks": 0,
+    "carry_metres": 2412.25,
+    "fox_audit": [
+      [
+        "a_fox1",
+        [
+          "a_stone1",
+          "a_artisan"
+        ],
+        83
+      ],
+      [
+        "b_fox1",
+        [
+          "b_stone1",
+          "b_stone2"
+        ],
+        92
+      ],
+      [
+        "c_fox1",
+        [
+          "c_stone1",
+          "c_midboss"
+        ],
+        65
+      ]
+    ],
+    "actions": [
+      [
+        "a_fox1",
+        "found",
+        0
+      ],
+      [
+        "a_fire1",
+        "out",
+        0
+      ],
+      [
+        "a_stone1",
+        "carried",
+        0
+      ],
+      [
+        "a_artisan",
+        "met",
+        0
+      ],
+      [
+        "a_plinth",
+        "1",
+        1
+      ],
+      [
+        "a_prayer",
+        "on",
+        1
+      ],
+      [
+        "b_fox1",
+        "found",
+        1
+      ],
+      [
+        "b_stone1",
+        "carried",
+        1
+      ],
+      [
+        "b_plinth",
+        "2",
+        2
+      ],
+      [
+        "b_prayer",
+        "on",
+        2
+      ],
+      [
+        "b_stone2",
+        "carried",
+        2
+      ],
+      [
+        "b_prayer",
+        "on",
+        2
+      ],
+      [
+        "b_plinth",
+        "3",
+        3
+      ],
+      [
+        "b_prayer",
+        "on",
+        3
+      ],
+      [
+        "c_fox1",
+        "found",
+        3
+      ],
+      [
+        "c_fire1",
+        "out",
+        3
+      ],
+      [
+        "c_midboss",
+        "met",
+        3
+      ],
+      [
+        "c_stone1",
+        "carried",
+        3
+      ],
+      [
+        "c_plinth",
+        "4",
+        4
+      ],
+      [
+        "c_prayer",
+        "on",
+        4
+      ]
+    ],
+    "marks": [
+      [
+        "found",
+        "a_fox1"
+      ],
+      [
+        "lesson",
+        "fire"
+      ],
+      [
+        "lesson",
+        "climb"
+      ],
+      [
+        "stones",
+        "a_stone1"
+      ],
+      [
+        "met",
+        "a_artisan"
+      ],
+      [
+        "stones",
+        "a_stone1"
+      ],
+      [
+        "found",
+        "b_fox1"
+      ],
+      [
+        "stones",
+        "b_stone1"
+      ],
+      [
+        "stones",
+        "b_stone1"
+      ],
+      [
+        "stones",
+        "b_stone2"
+      ],
+      [
+        "stones",
+        "b_stone2"
+      ],
+      [
+        "found",
+        "c_fox1"
+      ],
+      [
+        "met",
+        "c_midboss"
+      ],
+      [
+        "stones",
+        "c_stone1"
+      ],
+      [
+        "stones",
+        "c_stone1"
+      ]
+    ],
+    "resume": {
+      "ticks": 70,
+      "frames_sha256": "f0015fae9713adb5a595bd95fd04f6192d7d186b4de5349b97c4dc38958afc24",
+      "events_sha256": "8954a9cdf096a68a4a50550646161f6a494188282b0b8f3b48613a769b66afee"
+    }
+  }
+}

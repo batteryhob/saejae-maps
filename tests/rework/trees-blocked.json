@@ -1,0 +1,7 @@
+[
+  {
+    "file": "maps/e_data.gd",
+    "old": "\t\t{\"id\": \"e_cave\", \"kind\": \"cave\",",
+    "new": "\t\t{\"id\": \"e_test1\", \"kind\": \"pine\", \"size\": Vector3(6, 10, 6), \"at\": [[-65.25, 40.1, 171.75, 0]]},\n\t\t{\"id\": \"e_test2\", \"kind\": \"pine\", \"size\": Vector3(6, 10, 6), \"at\": [[-26.25, 32.6, 171.75, 0]]},\n\t\t{\"id\": \"e_test3\", \"kind\": \"pine\", \"size\": Vector3(6, 10, 6), \"at\": [[-123.75, 61.7, 50.25, 0]]},\n\t\t{\"id\": \"e_test4\", \"kind\": \"pine\", \"size\": Vector3(6, 10, 6), \"at\": [[-140.25, 69.9, 68.25, 0]]},\n\t\t{\"id\": \"e_test5\", \"kind\": \"pine\", \"size\": Vector3(6, 10, 6), \"at\": [[-38.25, 161.6, -74.25, 0]]},\n\t\t{\"id\": \"e_test6\", \"kind\": \"pine\", \"size\": Vector3(6, 10, 6), \"at\": [[-18.75, 149.8, -90.75, 0]]},\n\t\t{\"id\": \"e_test7\", \"kind\": \"pine\", \"size\": Vector3(6, 10, 6), \"at\": [[24.75, 136.7, -92.25, 0]]},\n\t\t{\"id\": \"e_test8\", \"kind\": \"pine\", \"size\": Vector3(6, 10, 6), \"at\": [[-27.75, 146.1, -68.25, 0]]},\n\t\t{\"id\": \"e_cave\", \"kind\": \"cave\","
+  }
+]

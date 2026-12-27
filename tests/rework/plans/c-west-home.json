@@ -1,0 +1,156 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "c",
+      "entry": "BC",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 25,
+          "sample": "c_entry"
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.052,
+          "to": 0.693
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "c_fork"
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.693,
+          "to": 0.73
+        },
+        {
+          "op": "floor",
+          "id": "c_f24",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "floor",
+          "id": "c_f2",
+          "from": 0.15,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "c_f3",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "floor",
+          "id": "c_f13",
+          "from": 0.06,
+          "to": 0.95
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "c_gate"
+        },
+        {
+          "op": "floor",
+          "id": "c_f13",
+          "from": 0.95,
+          "to": 0.06
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "c_pass_back"
+        },
+        {
+          "op": "floor",
+          "id": "c_f3",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -47,
+            46.8,
+            -250
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "c_arena3"
+        },
+        {
+          "op": "floor",
+          "id": "c_f2",
+          "from": 1,
+          "to": 0.794
+        },
+        {
+          "op": "go",
+          "at": [
+            -28,
+            37.6,
+            -213.5
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            -12,
+            36.6,
+            -216.5
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "c_notch"
+        },
+        {
+          "op": "floor",
+          "id": "c_f4",
+          "from": 0.286,
+          "to": 0.04
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "c_q_back"
+        },
+        {
+          "op": "floor",
+          "id": "c_f26",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.693,
+          "to": 0.052
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "c_entry_back"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true
+    }
+  ]
+}

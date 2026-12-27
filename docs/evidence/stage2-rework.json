@@ -1,0 +1,324 @@
+{
+  "stage": 2,
+  "reviewer": "",
+  "boundary": "greybox-to-art",
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "fields": [
+    {
+      "id": "d",
+      "path": "maps/d_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "open",
+          "observation": "m37의 트인 바위판, m12의 물가에 선 네모난 벽, 지도의 합수 자리와 사면 산길을 두물머리, 허리벼랑, 허리길에 옮겼다.",
+          "evidence": [
+            "docs/map-d-rework.md"
+          ]
+        },
+        "relief": {
+          "verdict": "open",
+          "observation": "양옆이 산인 표본이 97·91·95 %로 기준과 같다. 스틱을 고정하고 달리는 가장 긴 직선은 153.8 m에서 167.2 m로 늘었다.",
+          "evidence": [
+            "docs/map-d-rework.md",
+            "docs/rework/d-north.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "첫 여울 앞의 같은 카메라에 갈림목 바위 한 쌍과 지류가 든다. 너럭의 서쪽 입구에서 약초가, 동쪽 입구에서 허리벼랑의 턱이 보인다.",
+          "evidence": [
+            "docs/rework/d-play.png",
+            "docs/rework/seen.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "두물머리의 바위를 남쪽으로 돌아 오르고 북쪽으로 내려오는 입력, 물굽이 목의 왕복, 허리벼랑의 두 줄과 내려오기가 완주했다.",
+          "evidence": [
+            "docs/rework/checks.json",
+            "docs/rework/routes.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "전투터 셋의 자리와 빈 원은 그대로다. 지류로 든 입력은 d_a2를, 본길로 든 입력은 d_a1을 밟는다.",
+          "evidence": [
+            "docs/rework/routes.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "남쪽 약초와 북쪽 약초의 수는 그대로다. 약초에서 여우까지 이어 가는 입력이 완주했다. 허리길의 곶감 하나는 제안이다.",
+          "evidence": [
+            "docs/map-d-rework.md",
+            "docs/rework/checks.json"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "갈림목 바위는 3 m를 넘지 않아야 뒤쪽 지류의 바닥이 보인다. 너럭의 소나무는 남쪽으로 물린 자리를 지킨다.",
+          "evidence": [
+            "docs/map-d-rework.md",
+            "docs/rework/checks.json"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "추정 보행 34,497 → 36,572 m², 주동선 밖 14,254 → 16,308 m², 6 m 밖 9,686 → 11,585 m².",
+          "evidence": [
+            "docs/rework/space.json",
+            "docs/rework/comparison.png"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "너럭에서 소까지 허리벼랑으로 213.4 m·57.4초, 동편 물길로 180.8 m·30.5초. 남쪽 약초는 막다른 왕복이 아니라 첫 여울로 이어진다.",
+          "evidence": [
+            "docs/rework/routes.json",
+            "docs/rework/d-play.png"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "주벽 888.2 m·209.4초(기준 888.1 m·209.4초), 걷는 길 1,092.4 m·186.0초(기준 1,092.4 m·186.0초). 선택 수집은 모두 건너뛴 값이고 초행 시간이 아니다.",
+          "evidence": [
+            "docs/rework/gates.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e",
+      "path": "maps/e_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "open",
+          "observation": "m82의 선돌이 선 바위 등, m62의 사람들이 흩어진 바위판, m35와 m52의 굽어 사라지는 길, 여름 원본의 풀 턱을 새 길에 옮겼다. 본 자리와 달리한 점은 결정마다 적었다.",
+          "evidence": [
+            "docs/map-e-rework.md"
+          ]
+        },
+        "relief": {
+          "verdict": "open",
+          "observation": "양옆이 산인 표본이 84 %, 가장 긴 직선이 136.5 m로 기준과 같다. 큰 벽의 자리와 높이는 바꾸지 않았다.",
+          "evidence": [
+            "docs/map-e-rework.md",
+            "docs/rework/e-north.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "벽 위에서 달려온 방향 그대로 난간에 서면 정면에 너럭과 마루 벽이 서고, 오른쪽을 내려다보면 세 번째 전투터가 든다. 검은 물 자국의 끝이 산삼 턱이다. 산삼 자체는 드러내지 않았다.",
+          "evidence": [
+            "docs/rework/e-play.png",
+            "docs/rework/seen.json",
+            "docs/rework/frames.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "돌을 든 채 모든 길을 양방향으로 걷고 벽 꼭대기 여섯 곳에 올랐다. 새 길 셋은 거꾸로도 완주했다.",
+          "evidence": [
+            "docs/rework/checks.json",
+            "docs/rework/routes.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "다락터 e_a4를 더해 넷이다. 두 거리에서 찬 돌이 표적 둘을 맞혔고 싸움을 피해 가장자리로 나가는 입력이 있다. 몹은 넣지 않았다.",
+          "evidence": [
+            "docs/rework/routes.json",
+            "docs/rework/checks.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "장인과 돌, 여우의 두 핀은 그대로다. 곶감 하나와 약초 둘을 더했고 수량은 제안이다.",
+          "evidence": [
+            "docs/map-e-rework.md",
+            "docs/rework/checks.json"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "맵에 수관을 심지 않고 가리는 자리를 셈해 아트가 피할 띠 여덟을 넘긴다. 시험 사본에 나무를 세운 대조가 셈과 맞았다.",
+          "evidence": [
+            "docs/rework/e-canopy.json",
+            "docs/map-e-rework.md"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "추정 보행 22,120 → 30,512 m², 주동선 밖 11,520 → 19,917 m², 6 m 밖 9,738 → 18,038 m².",
+          "evidence": [
+            "docs/rework/space.json",
+            "docs/rework/comparison.png"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "들머리에서 두 번째 전투터까지 서편 골로 296.9 m·50.2초, 본길로 222.9 m·37.2초. 윗굽이에서 세 번째 전투터까지 마루길로 172.4 m·29.4초다.",
+          "evidence": [
+            "docs/rework/routes.json",
+            "docs/rework/e-play.png"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "주벽 794.0 m·216.3초(기준 793.9 m·216.4초), 걷는 길 771.5 m·130.7초(기준 771.5 m·130.7초). 선택 수집은 모두 건너뛴 값이고 초행 시간이 아니다.",
+          "evidence": [
+            "docs/rework/gates.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f",
+      "path": "maps/f_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "open",
+          "observation": "여름 원본의 바위턱, 봄 원본의 굽은 물길과 풀밭 턱, m60의 안부와 등마루, m62의 바위판을 바위턱, 볕골, 안부, 망바위에 옮겼다.",
+          "evidence": [
+            "docs/map-f-rework.md"
+          ]
+        },
+        "relief": {
+          "verdict": "open",
+          "observation": "양옆이 산인 표본이 81 %, 가장 긴 직선이 198.8 m로 기준과 같다. 안골의 바닥은 13 m에서 110 m까지 끊기지 않고 오른다.",
+          "evidence": [
+            "docs/map-f-rework.md",
+            "docs/rework/f-north.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "바위턱에 6 m 들어선 자리부터 기본 시점에 아래 길이 든다. 골 끝에 닿기 전 20 m 동안은 보이지 않는다. 여우 뒤의 바위틈과 첫 터 동쪽의 층진 벽이 새로 보인다.",
+          "evidence": [
+            "docs/rework/f-play.png",
+            "docs/rework/seen.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "돌을 든 채 모든 길을 양방향으로 걷고 한쪽 낙차 둘은 거꾸로 오르지 못함을 확인했다. 길에서 미끄러진 비탈에서는 열여섯 방향 모두로 빠져나온다.",
+          "evidence": [
+            "docs/rework/checks.json",
+            "docs/map-f-rework.md"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "안골 품 f_a3을 더해 셋이다. 단 위에서 싸움터를 내려다보고 세 어귀로 드나든다. 몹은 넣지 않았다.",
+          "evidence": [
+            "docs/rework/routes.json",
+            "docs/rework/checks.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "여우의 두 핀, 돌 둘, 치마의 자리는 그대로다. 곶감 하나와 약초 둘을 더했고 수량은 제안이다.",
+          "evidence": [
+            "docs/map-f-rework.md",
+            "docs/rework/checks.json"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "바위턱의 벼랑면과 아래 길의 명암 차이를 지켜야 낙차가 읽힌다. 같은 밝기로 덮으면 다시 읽히지 않을 수 있다.",
+          "evidence": [
+            "docs/map-f-rework.md",
+            "docs/rework/checks.json"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "추정 보행 29,018 → 42,764 m², 주동선 밖 15,044 → 28,811 m², 6 m 밖 12,778 → 26,420 m².",
+          "evidence": [
+            "docs/rework/space.json",
+            "docs/rework/comparison.png"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "어귀에서 고갯목까지 안골로 483.0 m·126.1초, 돌길로 750.1 m·126.3초. 턱에서 돌아서면 145초를 아끼고, 알고 뛰어내리는 지름길은 그대로다.",
+          "evidence": [
+            "docs/rework/routes.json",
+            "docs/rework/detours.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "주벽 1,031.1 m·263.7초(기준 1,031.0 m·263.6초), 걷는 길 1,204.6 m·206.5초(기준 1,204.4 m·206.5초). 선택 수집은 모두 건너뛴 값이고 초행 시간이 아니다.",
+          "evidence": [
+            "docs/rework/gates.json"
+          ]
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "open",
+      "observation": "F의 관문에서 E와 D를 거쳐 첫 자리까지 걸어 돌아오는 입력이 완주했다. 등반은 쓰지 않는다.",
+      "evidence": [
+        "docs/rework/routes.json"
+      ]
+    },
+    "optional": {
+      "verdict": "open",
+      "observation": "주벽 관문행과 걷는 관문행이 여우와 돌, 보상을 모두 건너뛰고 완주했다. 안골과 볕골은 치마 자리를 건너뛰지 못한다.",
+      "evidence": [
+        "docs/rework/gates.json",
+        "docs/rework/routes.json"
+      ]
+    },
+    "persistence": {
+      "verdict": "open",
+      "observation": "여우를 만난 입력과 만나지 않은 입력이 각각 돌 네 개를 쌓고, 저장하고 다시 열어 보스전 입구까지 갔다.",
+      "evidence": [
+        "docs/rework/routes.json",
+        "docs/rework/checks.json"
+      ]
+    },
+    "replacement": {
+      "verdict": "open",
+      "observation": "D, E, F의 바위를 시험 조각으로 바꾸고 되돌린 뒤 입력 결과와 원본 해시가 같다.",
+      "evidence": [
+        "docs/rework/checks.json"
+      ]
+    },
+    "clean_import": {
+      "verdict": "open",
+      "observation": "같은 새 임포트에서 2스테이지를 골라 d/start로 들어갔다. 다른 저장을 읽지 않는다.",
+      "evidence": [
+        "docs/rework/checks.json"
+      ]
+    },
+    "progression": {
+      "verdict": "open",
+      "observation": "1스테이지와 견주면 보행 -4.5 %, 주동선 밖 -3.9 %, 6 m 밖 +1.6 %다. E는 B보다 8.2 %, F는 C보다 14.8 % 작다.",
+      "evidence": [
+        "docs/rework/space.json",
+        "docs/rework/comparison.png"
+      ]
+    },
+    "first_play": {
+      "verdict": "open",
+      "observation": "",
+      "evidence": []
+    }
+  },
+  "unverified": [
+    "세 맵 모두 초행 관찰 미측정",
+    "F는 C보다 보행 14.8 %, 주동선 6 m 밖 20.6 % 작고 E는 B보다 보행 8.2 % 작다",
+    "E 주벽은 걷기보다 여전히 86초 길다. 새 길이 그 값을 하는지는 사람이 해 봐야 안다",
+    "F 뛰어내린 뒤에 마음을 바꾸는 값 145초는 줄지 않았다",
+    "곶감 셋과 약초 넷의 수량을 사용자가 정하지 않았다",
+    "E 수관이 실제 나무로 들어온 뒤의 가림은 재지 않았다"
+  ],
+  "playtest": "unmeasured",
+  "survey": "docs/rework/space.json",
+  "scale_record": "docs/rework/scale-2.json",
+  "playtest_record": ""
+}

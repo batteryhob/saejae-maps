@@ -1,0 +1,368 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "f",
+   "entry": "EF",
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 24,
+     "sample": "f_entry"
+    },
+    {
+     "op": "floor",
+     "id": "f_f1",
+     "from": 0.08,
+     "to": 1,
+     "eye": "ahead"
+    },
+    {
+     "op": "go",
+     "at": [
+      0,
+      30,
+      -138
+     ],
+     "r": 0.32,
+     "run": true,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "f_arena1"
+    },
+    {
+     "op": "floor",
+     "id": "f_f5",
+     "from": 0.0,
+     "to": 1.0
+    },
+    {
+     "op": "floor",
+     "id": "f_f6",
+     "from": 0.0,
+     "to": 1.0
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "f_pass"
+    },
+    {
+     "op": "floor",
+     "id": "f_f4",
+     "from": 0.0,
+     "to": 1.0
+    },
+    {
+     "op": "go",
+     "at": [
+      -180,
+      126.8,
+      -288
+     ],
+     "r": 0.32,
+     "run": true
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "f_arena2"
+    },
+    {
+     "op": "floor",
+     "id": "f_f11",
+     "from": 0,
+     "to": 0.04,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "dry_mouth"
+    },
+    {
+     "op": "floor",
+     "id": "f_f11",
+     "from": 0.04,
+     "to": 0.967,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "dry_lip"
+    },
+    {
+     "op": "hold",
+     "ticks": 15,
+     "hold": {
+      "look_down": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10
+    },
+    {
+     "op": "hold",
+     "ticks": 14,
+     "sample": "dry_lip_32"
+    },
+    {
+     "op": "hold",
+     "ticks": 15,
+     "hold": {
+      "look_up": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10
+    },
+    {
+     "op": "floor",
+     "id": "f_f11",
+     "from": 0.967,
+     "to": 1,
+     "eye": "ahead"
+    },
+    {
+     "op": "go",
+     "at": [
+      -69.76,
+      18.62,
+      16.51
+     ],
+     "r": 0.3,
+     "run": true,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 14,
+     "sample": "dry_in_ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 23,
+     "hold": {
+      "look_left": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12
+    },
+    {
+     "op": "hold",
+     "ticks": 14,
+     "sample": "dry_in_down_8"
+    },
+    {
+     "op": "hold",
+     "ticks": 15,
+     "hold": {
+      "look_down": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10
+    },
+    {
+     "op": "hold",
+     "ticks": 14,
+     "sample": "dry_in_down_32"
+    },
+    {
+     "op": "hold",
+     "ticks": 15,
+     "hold": {
+      "look_up": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10
+    },
+    {
+     "op": "hold",
+     "ticks": 23,
+     "hold": {
+      "look_right": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12
+    },
+    {
+     "op": "go",
+     "at": [
+      -63.52,
+      17.42,
+      27.4
+     ],
+     "r": 0.3,
+     "run": true,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 14,
+     "sample": "dry_mid_ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 23,
+     "hold": {
+      "look_left": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12
+    },
+    {
+     "op": "hold",
+     "ticks": 14,
+     "sample": "dry_mid_down_8"
+    },
+    {
+     "op": "hold",
+     "ticks": 15,
+     "hold": {
+      "look_down": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10
+    },
+    {
+     "op": "hold",
+     "ticks": 14,
+     "sample": "dry_mid_down_32"
+    },
+    {
+     "op": "hold",
+     "ticks": 15,
+     "hold": {
+      "look_up": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10
+    },
+    {
+     "op": "hold",
+     "ticks": 23,
+     "hold": {
+      "look_right": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12
+    },
+    {
+     "op": "floor",
+     "id": "f_f19",
+     "from": 0.5,
+     "to": 1,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "dry_end"
+    },
+    {
+     "op": "hold",
+     "ticks": 23,
+     "hold": {
+      "look_left": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12
+    },
+    {
+     "op": "hold",
+     "ticks": 14,
+     "sample": "dry_end_down_8"
+    },
+    {
+     "op": "hold",
+     "ticks": 15,
+     "hold": {
+      "look_down": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10
+    },
+    {
+     "op": "hold",
+     "ticks": 14,
+     "sample": "dry_end_down_32"
+    },
+    {
+     "op": "hold",
+     "ticks": 15,
+     "hold": {
+      "look_up": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10
+    },
+    {
+     "op": "floor",
+     "id": "f_f19",
+     "from": 1,
+     "to": 0,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "dry_turned"
+    },
+    {
+     "op": "floor",
+     "id": "f_f11",
+     "from": 1,
+     "to": 0,
+     "eye": "ahead"
+    },
+    {
+     "op": "go",
+     "at": [
+      -180,
+      126.8,
+      -288
+     ],
+     "r": 0.32,
+     "run": true,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "dry_home"
+    }
+   ],
+   "portals": [],
+   "no_prayer": true,
+   "no_collection": true
+  }
+ ]
+}

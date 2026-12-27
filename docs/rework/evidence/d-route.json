@@ -1,0 +1,15 @@
+{
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "stage": 2,
+  "id": "d",
+  "kind": "input-replay",
+  "direct_m": 1092.42,
+  "direct_s": 186.02,
+  "side_m": 239.8,
+  "side_s": 42.1,
+  "direct_plan": "first-walk",
+  "side_plan": "rework/d-neck-ford",
+  "side": "D 들머리에서 첫 여울, 물굽이 목과 약초",
+  "optional_skipped": true,
+  "rejoined": true
+}

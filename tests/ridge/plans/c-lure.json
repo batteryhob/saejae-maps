@@ -1,0 +1,44 @@
+{
+  "watch": {
+    "c": ["point:-47.5,88,-297.5|0.2", "point:-36,88.2,-301|0.2", "point:-41,82.6,-297|0.3", "c_f4@0.05", "c_f4@0.15", "c_f4@0.4", "c_f4@0.5", "c_w0", "c_loot4"]
+  },
+  "runs": [
+    {
+      "start": "map",
+      "map": "c",
+      "entry": "BC",
+      "portals": [],
+      "no_prayer": true,
+      "steps": [
+        {"op": "hold", "ticks": 25},
+        {"op": "floor", "id": "c_f1", "from": 0.052, "to": 0.175},
+        {"op": "hold", "ticks": 20, "hold": {"look_right": 1}},
+        {"op": "hold", "ticks": 12},
+        {"op": "floor", "id": "c_f25", "to": 0.84},
+        {"op": "use", "id": "c_fox1", "run": false, "r": 0.85, "want": {"pins": ["c_stone1", "c_midboss"], "marks": {"found": ["c_fox1"]}}},
+        {"op": "floor", "id": "c_f25", "from": 0.84, "to": 0},
+        {"op": "hold", "ticks": 20, "hold": {"look_left": 1}},
+        {"op": "hold", "ticks": 12},
+        {"op": "floor", "id": "c_f1", "from": 0.175, "to": 0.437},
+        {"op": "hold", "ticks": 7, "hold": {"look_left": 1}},
+        {"op": "hold", "ticks": 8},
+        {"op": "floor", "id": "c_f1", "from": 0.437, "to": 0.545, "views": [
+          {"label": "c-lure-window", "near": [43.1, -84.5], "r": 1.6},
+          {"label": "c-lure-window2", "near": [34.9, -106.2], "r": 1.2}]},
+        {"op": "hold", "ticks": 5, "hold": {"look_left": 1}},
+        {"op": "floor", "id": "c_f1", "from": 0.545, "to": 0.6, "views": [{"label": "c-lure-bend", "near": [29.5, -113.6], "r": 1.4}]},
+        {"op": "hold", "ticks": 12, "hold": {"look_right": 1}},
+        {"op": "floor", "id": "c_f1", "from": 0.6, "to": 0.698, "view": "c-lure-fork", "views": [{"label": "c-lure-open", "near": [23.6, -143.9], "r": 1.0}]},
+        {"op": "floor", "id": "c_f26", "from": 0.1, "to": 1, "view": "c-lure-q"},
+        {"op": "floor", "id": "c_f4", "from": 0.06, "to": 0.62, "view": "c-lure-rest", "views": [{"label": "c-lure-strip", "near": [2.6, -214], "r": 1.2}]},
+        {"op": "floor", "id": "c_f4", "from": 0.62, "to": 1, "view": "c-lure-yard"},
+        {"op": "hold", "ticks": 64, "hold": {"look_left": 1}},
+        {"op": "hold", "ticks": 12},
+        {"op": "floor", "id": "c_f4", "from": 1, "to": 0.06, "view": "c-lure-q-back", "views": [{"label": "c-lure-down", "near": [-12, -234], "r": 1.2}]},
+        {"op": "floor", "id": "c_f26", "from": 1, "to": 0.1, "view": "c-lure-fork-back"},
+        {"op": "floor", "id": "c_f1", "from": 0.72, "to": 0.92, "view": "c-lure-east"},
+        {"op": "hold", "ticks": 20}
+      ]
+    }
+  ]
+}

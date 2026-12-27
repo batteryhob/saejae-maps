@@ -1,0 +1,24 @@
+{
+  "watch": {
+    "c": ["point:-47.5,88,-297.5|0.2", "point:-36,88.2,-301|0.2", "point:-41,82.6,-297|0.3", "c_f4@0.05", "c_f4@0.15", "c_f4@0.4", "c_f4@0.5"]
+  },
+  "runs": [
+    {
+      "start": "map",
+      "map": "c",
+      "entry": "BC",
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true,
+      "steps": [
+        {"op": "hold", "ticks": 25},
+        {"op": "floor", "id": "c_f1", "from": 0.052, "to": 0.928, "views": [
+          {"label": "c-pass-window", "near": [43.1, -84.5], "r": 1.6},
+          {"label": "c-pass-bend", "near": [34.9, -106.2], "r": 1.2},
+          {"label": "c-pass-open", "near": [23.6, -143.9], "r": 1.0},
+          {"label": "c-pass-fork", "near": [30, -153], "r": 1.2}]},
+        {"op": "hold", "ticks": 20}
+      ]
+    }
+  ]
+}

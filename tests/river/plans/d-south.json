@@ -1,0 +1,225 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "d",
+      "entry": "start",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "d_entry"
+        },
+        {
+          "op": "go",
+          "at": [
+            95,
+            5.16,
+            252
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            94.96,
+            5.54,
+            252.23
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            96.1,
+            5.5,
+            256.03
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            96.53,
+            5.46,
+            259.97
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            96.5,
+            5.42,
+            263.95
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_south"
+        },
+        {
+          "op": "hold",
+          "ticks": 52,
+          "hold": {
+            "look_left": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_south_look"
+        },
+        {
+          "op": "go",
+          "at": [
+            96.5,
+            5.42,
+            263.95
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            96.5,
+            5.37,
+            267.47
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            96.5,
+            5.32,
+            271.0
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_south_end"
+        },
+        {
+          "op": "hold",
+          "ticks": 90,
+          "hold": {
+            "move_forward": 1.0,
+            "run": 1.0
+          },
+          "sample": "d_south_push"
+        },
+        {
+          "op": "hold",
+          "ticks": 65,
+          "hold": {
+            "look_right": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_south_back"
+        },
+        {
+          "op": "go",
+          "at": [
+            96.5,
+            5.32,
+            271.0
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            96.5,
+            5.38,
+            267.21
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            96.5,
+            5.43,
+            263.41
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            96.52,
+            5.46,
+            259.62
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            96.06,
+            5.5,
+            255.85
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            94.96,
+            5.54,
+            252.23
+          ],
+          "r": 0.6,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            95,
+            5.77,
+            246
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_entry_back"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true
+    }
+  ]
+}

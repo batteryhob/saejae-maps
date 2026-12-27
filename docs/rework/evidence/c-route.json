@@ -1,0 +1,15 @@
+{
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "stage": 1,
+  "id": "c",
+  "kind": "input-replay",
+  "direct_m": 962.71,
+  "direct_s": 234.7,
+  "side_m": 584.5,
+  "side_s": 126.9,
+  "direct_plan": "gate-left",
+  "side_plan": "rework/c-gap-yard",
+  "side": "C 갈림에서 고개, 등길과 서쪽 싸움터와 덧니벽",
+  "optional_skipped": true,
+  "rejoined": true
+}
