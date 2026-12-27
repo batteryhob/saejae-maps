@@ -97,6 +97,7 @@ func _check_art(stage: Node) -> void:
 			errors.append("Season study missing")
 		else:
 			report.stands = study.get("counts")
+			_check_meadow(study)
 			if report.stands.get("pine", 0) <= 0 or report.stands.get("grass", 0) <= 0:
 				errors.append("No vegetation in study")
 	elif study:
@@ -112,6 +113,24 @@ func _check_art(stage: Node) -> void:
 			errors.append("Expected the screen brush to be off")
 	elif dressing or not fields.is_empty():
 		errors.append("Unexpected D dressing")
+
+
+func _check_meadow(study: Node) -> void:
+	# The six starting points are fixed by the study hashes. Fail if a
+	# cached D exposure texture was kept or an entire plant group vanishes.
+	for mat in study.get("paints").values():
+		if mat.shader.resource_path.ends_with("/herbs.gdshader") and mat.get_shader_parameter("site") != null:
+			errors.append("Foreign exposure map in local grass")
+	for key in {"e": ["fern","clubmat","flower"], "f": ["azalea","yellow","flower"]}.get(report.map, []):
+		if report.stands.get(key, 0) <= 0:
+			errors.append("Missing spring group " + key)
+	if report.map != "c":
+		return
+	var mask: Image = study.get("mask")
+	var bounds: Rect2 = study.get("bounds")
+	var here: Vector3 = current_scene.player.global_position
+	if mask.get_pixelv(Vector2i(Vector2(here.x, here.z) - bounds.position)).a <= .60:
+		errors.append("Missing gully axis at BC entrance")
 
 
 func _digest(camera: Camera3D) -> void:

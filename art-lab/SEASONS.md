@@ -79,3 +79,15 @@ ffmpeg -framerate 20 -start_number 1 -i ../six-walk/%04d.png -c:v libx264 -crf 1
 ```
 
 `python3 -B art-lab/tools/check_candidate.py ../six-study <후보_저장소> <기준_SHA> <후보_SHA>`로 Git 객체의 내용까지 대조한다. 디자이너 검수본의 연결 검사에는 `prepare.py <검수본_경로> ../new-hosts --mode foundation`과 `verify.py ../new-hosts`를 사용한다.
+
+
+### 비교 파일과 맵별 풀 재질 검사
+
+`entries.py`와 `capture.py`가 만든 폴더를 합쳐 망 연결 없이 열리는 HTML을 만든다. Godot의 실제 캡처를 WebP로 변환하므로 ImageMagick의 WebP 지원이 필요하다. 아래 명령은 기준 지형과 현재 연구 사본을 비교한다.
+
+```sh
+python3 -B art-lab/tools/gallery.py ../six-entries ../six-d ../six-review.html
+godot --headless --path ../six-study/project --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --disable-render-loop --script "$PWD/art-lab/tools/check_season_cache.gd"
+```
+
+이전 캡처가 있으면 첫 명령 뒤에 `--prior-study ../older-entries/study --prior-spring ../older-d/spring`을 덧붙인다. 기존 캡처를 사용할 때는 3·5·6번의 진입과 이동, 4번 관찰점의 인물 및 카메라 기록이 일치해야 한다. 이번 비교에는 3·5·6번의 `17a37ab` 상태와 4번의 앞선 봄 캡처를 넣었다. `check_season_cache.gd`는 4번 원본 재질에 남은 지형별 그늘 정보가 이웃 맵으로 새어 들어가는지 확인한다.

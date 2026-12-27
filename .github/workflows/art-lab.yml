@@ -47,6 +47,7 @@ jobs:
           python3 -B art-lab/tools/prepare.py . "$RUNNER_TEMP/study" --mode study
           python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/study" --mode study
           python3 -B art-lab/tools/movement.py "$RUNNER_TEMP/study" "$RUNNER_TEMP/motion"
+          godot --headless --path "$RUNNER_TEMP/study/project" --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --disable-render-loop --script "$PWD/art-lab/tools/check_season_cache.gd"
       - name: Validate the generated overlay against the actual Git tree
         run: |
           git clone -q --no-checkout --shared . "$RUNNER_TEMP/candidate"

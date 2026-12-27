@@ -35,6 +35,12 @@ func _run():
 			return
 		var filename="%s-%03d.png"%[id,tick]
 		RenderingServer.force_draw(false,0.)
+		# The headless dummy renderer returns identity transforms for all
+		# MultiMeshes. Read the actual root positions with the game renderer.
+		if study and id=="c" and not _check_gully(layer,tick):
+			push_error("Unexpected roots or stones on the open gully axis")
+			quit(5)
+			return
 		var image=root.get_texture().get_image()
 		if image.get_size()!=Vector2i(1280,720) or image.save_png(out.path_join(filename))!=OK:
 			quit(4)
@@ -42,3 +48,24 @@ func _run():
 		print("ENTRY ",JSON.stringify({"image":filename,"tick":tick,"camera":str(camera.global_transform),
 			"actor":str(player.global_transform),"grounded":player.is_on_floor(),"fov":camera.fov}))
 	quit()
+
+func _check_gully(study:Node,tick:int) -> bool:
+	# Inspect the actual generated roots. Direct children hold trees and
+	# rocks, nested tile batches hold the herbs around the traveller.
+	var blocked := 0
+	var tested := 0
+	var mask: Image = study.get("mask")
+	var bounds: Rect2 = study.get("bounds")
+	for item in study.find_children("*", "MultiMeshInstance3D", true, false):
+		var batch: MultiMesh = item.multimesh
+		var limit := .60 if item.get_parent() == study else .83
+		for i in batch.instance_count:
+			var p := batch.get_instance_transform(i).origin
+			var at := Vector2(p.x, p.z)
+			if not bounds.has_point(at):
+				continue
+			tested += 1
+			if mask.get_pixelv(Vector2i(at - bounds.position)).a > limit:
+				blocked += 1
+	print("GULLY ",JSON.stringify({"tick":tick,"tested":tested,"blocked":blocked}))
+	return tested>0 and blocked==0

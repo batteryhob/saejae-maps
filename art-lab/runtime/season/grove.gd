@@ -44,8 +44,9 @@ func _ready():
 	print("GROVE ", index, " ", JSON.stringify(counts))
 
 # Red is only the painted trail centre. Green protects high silhouettes,
-# blue excludes low herbs next to a prop or in a combat clearing.
-func _stamp(a:Vector2,b:Vector2,radius:float,trail:bool,low:bool):
+# Blue excludes herbs in clearings. Alpha keeps the axis of a dry gully low
+# without turning it into an ochre trail or changing its snow cover.
+func _stamp(a:Vector2,b:Vector2,radius:float,trail:bool,low:bool,walkable_gully:=false):
 	var start=Vector2i((a.min(b)-bounds.position-Vector2.ONE*radius).floor()).max(Vector2i.ZERO)
 	var end=Vector2i((a.max(b)-bounds.position+Vector2.ONE*radius).ceil()).min(mask.get_size())
 	var ab=b-a
@@ -57,6 +58,7 @@ func _stamp(a:Vector2,b:Vector2,radius:float,trail:bool,low:bool):
 			if d>radius:continue
 			var c=mask.get_pixel(x,z)
 			if trail:c.r=maxf(c.r,1.-d/3.05)
+			if walkable_gully:c.a=maxf(c.a,1.-d/4.5)
 			c.g=1.
 			if low:c.b=1.
 			mask.set_pixel(x,z,c)
@@ -66,14 +68,21 @@ func _circle(at:Vector3,r:float,low:bool):
 	_stamp(p,p,r,false,low)
 
 func _reserve():
-	mask=Image.create(int(bounds.size.x),int(bounds.size.y),false,Image.FORMAT_RGB8)
+	mask=Image.create(int(bounds.size.x),int(bounds.size.y),false,Image.FORMAT_RGBA8)
+	mask.fill(Color(0,0,0,0))
+	var walking_axes={}
+	if index=="c":
+		for route in stage.data.routes:
+			if route.kind in ["main","return"]:
+				for key in route.via:walking_axes[key]=true
 	for row in stage.data.floors:
 		if row.has("pts"):
 			for i in range(1,row.pts.size()):
 				var a=row.pts[i-1]
 				var b=row.pts[i]
 				var width=maxf(maxf(a[3],a[4]),maxf(b[3],b[4]))
-				_stamp(Vector2(a[0],a[2]),Vector2(b[0],b[2]),maxf(7.7,width+3.),row.kind=="trail",false)
+				_stamp(Vector2(a[0],a[2]),Vector2(b[0],b[2]),maxf(7.7,width+3.),row.kind=="trail",false,
+					row.kind=="gully" and walking_axes.has(row.id))
 		elif row.has("poly"):
 			var rect=Rect2(Vector2(row.poly[0][0],row.poly[0][1]),Vector2.ZERO)
 			for p in row.poly:rect=rect.expand(Vector2(p[0],p[1]))
@@ -99,6 +108,7 @@ func _surfaces():
 	land.set_shader_parameter("paths",ImageTexture.create_from_image(mask))
 	land.set_shader_parameter("bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
 	land.set_shader_parameter("thaw",climate)
+	land.set_shader_parameter("aspect",-1. if index=="e" else (1. if index=="f" else 0.))
 	var cliff=land.duplicate()
 	cliff.set_shader_parameter("wall",true)
 	for part in stage.get_node("Pieces").get_children():
@@ -146,6 +156,9 @@ func _paint(original:ShaderMaterial):
 		var look="snow" if rime or dust else "looks/light"
 		mat.shader=load("res://art/d/"+look+"/"+name_only)
 		for key in params:mat.set_shader_parameter(key,params[key])
+		# D writes its own exposure texture into a cached resource. Other
+		# maps use their own terrain and the default white exposure.
+		if name_only=="herbs.gdshader":mat.set_shader_parameter("site",null)
 	mat.set_shader_parameter("spring",climate==0.)
 	mat.set_shader_parameter("winter",climate>0.)
 	mat.set_shader_parameter("autumn",false)
@@ -164,7 +177,13 @@ func _mesh(key:String):
 		mesh=ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,source.surface_get_arrays(0))
 	for i in mesh.get_surface_count():
-		mesh.surface_set_material(i,_paint(source.surface_get_material(i)))
+		var ink=_paint(source.surface_get_material(i))
+		# Grass shares blade.tres with the flowers. Never tint their petals.
+		if key.begins_with("grass_") and index in ["e","f"]:
+			ink=ink.duplicate()
+			ink.set_shader_parameter("tint",Color(.61,.96,1.27) if index=="e" else Color(1.34,1.03,.82))
+			paints[key+str(i)]=ink
+		mesh.surface_set_material(i,ink)
 	meshes[key]=mesh
 	return mesh
 
@@ -284,16 +303,50 @@ func _outcrops():
 				size=rng.randf_range(.64,.99)
 			var key=k if k=="berry" else k+"_"+str(rng.randi_range(0,2))
 			var block=Vector2i((p/38.).floor())
-			if not groups.has(block):groups[block]={}
-			var group=groups[block]
-			if not group.has(key):group[key]=[]
 			var normal=Vector3(-grad.x,1.,-grad.y).normalized()
 			if k=="berry":normal=Vector3.UP
 			var tilt=Basis(Quaternion(Vector3.UP,normal))*Basis(Vector3.UP,axis+rng.randf()*.93)
+			# Test both the anchor and each fragment after the random draws
+			# to keep unrelated outcrops in exactly their earlier positions.
+			if maxf(m.a,cell.a)>.60:continue
+			if not groups.has(block):groups[block]={}
+			var group=groups[block]
+			if not group.has(key):group[key]=[]
 			var h=ground.height(p.x,p.y)-size*(.04 if k=="berry" else .069)
 			group[key].append(Transform3D(tilt.scaled(Vector3.ONE*size),Vector3(p.x,h,p.y)))
 			counts[k]=counts.get(k,0)+1
 	for group in groups:_submit(self,groups[group],false)
+
+# Estimate shelter from uphill relief towards the key light. Short samples
+# also pick up shoulders. This is an art mask, independent of dynamic shadows.
+func _shelter(p:Vector2,grad:Vector2):
+	var towards=Vector2(-.386,.559).normalized()
+	var y=ground.height(p.x,p.y)
+	var rise=grad.dot(towards)
+	for step in [4.,10.]:
+		var q=p+towards*step
+		if bounds.has_point(q):rise=maxf(rise,(ground.height(q.x,q.y)-y)/step)
+	return smoothstep(.10,.92,rise)
+
+func _spring_herb(p:Vector2,grad:Vector2,f:float,sweep:float):
+	var patch=sin(.45*p.x+.24*p.y)+.77*sin(.75*p.y-.27*p.x)
+	var shade=_shelter(p,grad)
+	# Cool gorge. Arching fern groups back the prostrate mats.
+	if index=="e":
+		if shade>.36 and sweep>-.46:
+			if f<.28:return "fern"
+			if f<.43 and grad.length()<.24:return "clubmat"
+		if patch>-.28 and sweep>.04:
+			if f<.077:return "azalea"
+			if f<.34:return "flower"
+	# Sunward edge. Keep distinct pink masses apart from the yellow drifts.
+	elif shade<.65:
+		if patch>.29 and sweep>-.21:
+			if f<.155:return "azalea"
+			if f<.35:return "flower"
+		elif patch<-.32 and sweep>-.12 and f<.39:return "yellow"
+	elif f<.14 and sweep>-.21:return "fern"
+	return "grass"
 
 func _meadow(id:Vector2i):
 	var batch=Node3D.new()
@@ -318,14 +371,27 @@ func _meadow(id:Vector2i):
 		if climate>0.:
 			if f<.092 and sweep>.04:species="silver"
 			if climate<.36 and f<.055 and sweep>.91:species="azalea"
-		elif sweep>.23 and c.r<.25 and sin(.45*p.x+.24*p.y)+.77*sin(.75*p.y-.27*p.x)>-.16:
-			if f<.078:species="azalea"
-			elif f<.19:species="flower" if sweep>1. else "yellow"
-			elif f<.23:species="fern"
+		elif c.r<.25:species=_spring_herb(p,slope,f,sweep)
 		var scale_amount=(.79+.16*sweep+.27*rng.randf())*(1.-c.r*.74)
-		if species=="azalea":scale_amount*=.71
-		var key="%s_%d_%d"%[species,1 if species=="grass" else 0,i%3]
-		_add(tables,key,p,ground.height(p.x,p.y)-.035-.06*slope.length(),scale_amount,1.4+.42*sweep+.63*f)
+		if c.a>.38:
+			# Consume the same random draws before trimming. Keep the next
+			# patch at exactly the same world location when the lane changes.
+			if c.a>.83:continue
+			species="grass"
+			scale_amount*=lerpf(1.,.19,smoothstep(.38,.84,c.a))
+		if species=="azalea":scale_amount*=.82 if index=="f" else .71
+		var variant=i%3
+		if species=="azalea" and index in ["c","f"] and variant==1:variant=(i%2)*2
+		var key="%s_%d_%d"%[species,1 if species=="grass" else 0,variant]
+		var y=ground.height(p.x,p.y)
+		var rot=1.4+.42*sweep+.63*f
+		if species=="clubmat":
+			var normal=Vector3(-slope.x,1.,-slope.y).normalized()
+			var basis=Basis(Quaternion(Vector3.UP,normal))*Basis(Vector3.UP,rot)
+			if not tables.has(key):tables[key]=[]
+			tables[key].append(Transform3D(basis.scaled(Vector3.ONE*scale_amount),Vector3(p.x,y-.005,p.y)))
+		else:
+			_add(tables,key,p,y-.035-.06*slope.length(),scale_amount,rot)
 		lower_counts[id][species]=lower_counts[id].get(species,0)+1
 		counts[species]=counts.get(species,0)+1
 	_submit(batch,tables,true)

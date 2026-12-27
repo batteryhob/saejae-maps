@@ -196,16 +196,16 @@
       "season": "thaw",
       "shapes": 214,
       "stands": {
-        "azalea": 34,
-        "bedrock": 637,
+        "azalea": 28,
+        "bedrock": 567,
         "birch": 145,
-        "grass": 1869,
-        "gravel": 2399,
+        "grass": 1771,
+        "gravel": 2060,
         "pine": 1191,
-        "shard": 2367,
-        "silver": 98,
-        "slab": 652,
-        "talus": 648
+        "shard": 2025,
+        "silver": 70,
+        "slab": 570,
+        "talus": 574
       }
     }
   },
@@ -317,19 +317,19 @@
       "season": "spring",
       "shapes": 170,
       "stands": {
-        "azalea": 47,
+        "azalea": 29,
         "bedrock": 258,
         "cherry": 81,
-        "fern": 18,
-        "flower": 39,
-        "grass": 2222,
+        "clubmat": 50,
+        "fern": 252,
+        "flower": 131,
+        "grass": 1920,
         "gravel": 784,
         "oak": 109,
         "pine": 725,
         "shard": 841,
         "slab": 229,
         "talus": 208,
-        "yellow": 56,
         "zelkova": 53
       }
     }
@@ -397,19 +397,19 @@
       "season": "spring",
       "shapes": 191,
       "stands": {
-        "azalea": 38,
+        "azalea": 48,
         "bedrock": 363,
         "cherry": 137,
-        "fern": 21,
-        "flower": 26,
-        "grass": 1846,
+        "fern": 7,
+        "flower": 73,
+        "grass": 1641,
         "gravel": 1351,
         "oak": 155,
         "pine": 704,
         "shard": 1397,
         "slab": 395,
         "talus": 375,
-        "yellow": 24,
+        "yellow": 186,
         "zelkova": 110
       }
     }

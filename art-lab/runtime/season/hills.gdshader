@@ -5,6 +5,7 @@ uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform sampler2D paths : filter_linear,repeat_disable;
 uniform vec4 bounds;
 uniform float thaw;
+uniform float aspect;
 uniform bool wall;
 varying vec3 world_p;
 varying vec3 world_n;
@@ -50,6 +51,9 @@ void fragment(){
     stone=mix(stone,vec3(.076,.166,.26),.54*seam);
     stone+=.066*nib+.035*split;
     vec3 green=planes(vec3(22,108,93),vec3(82,181,86),vec3(172,223,70),light);
+    // Hold cool indigo in the gorge and warm yellow-green on the high pass.
+    if(aspect<0.)green=planes(vec3(11,84,95),vec3(36,159,115),vec3(128,223,105),light);
+    if(aspect>0.)green=planes(vec3(43,113,80),vec3(125,188,71),vec3(203,225,75),light);
     vec3 straw=planes(vec3(74,103,103),vec3(141,136,89),vec3(230,197,122),light);
     float cold=step(.01,thaw);
     float shoot=smoothstep(.69,1.11,.51+pressure+.41*sun-.33*thaw);
