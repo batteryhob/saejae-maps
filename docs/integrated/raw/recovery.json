@@ -1,0 +1,67 @@
+{
+  "commit": "7ebf47a9685b2b9b1132b3897b60121bf5b9a399",
+  "runtime": "296f1c45235309e5aed34e7962e207c161ea01a668129bcfd95ae9c979cb382f",
+  "source": "GitHub codeload ZIP",
+  "engine": "4.7.2",
+  "scope": "장애 후 원격 ZIP을 내려받아 확인한 검사 요약. 이후 D맵 실험을 포함하지 않는다.",
+  "map_files_matched": 6,
+  "checks": {
+    "fox": {
+      "command": "python3 -B tests/fox/check.py --project COPY",
+      "exit": 0,
+      "seconds": 106
+    },
+    "contract": {
+      "command": "python3 -B tests/spring/qa-contract/run.py --source COPY",
+      "exit": 0,
+      "seconds": 6
+    },
+    "cliff": {
+      "command": "python3 -B tests/cliff/run.py --source COPY --out OUT",
+      "exit": 0,
+      "seconds": 104
+    }
+  },
+  "fox": [
+    {
+      "name": "a",
+      "targets": {
+        "a_stone1": "stone",
+        "a_artisan": "npc"
+      },
+      "before": 82,
+      "after": 82
+    },
+    {
+      "name": "b",
+      "targets": {
+        "b_stone1": "stone",
+        "b_stone2": "stone"
+      },
+      "before": 92,
+      "after": 92
+    },
+    {
+      "name": "c",
+      "targets": {
+        "c_stone1": "stone",
+        "c_midboss": "midboss"
+      },
+      "before": 65,
+      "after": 65
+    }
+  ],
+  "cliff": [
+    "a 115 sections, 20 supported, 20 clear",
+    "b 181 sections, 30 supported, 30 clear",
+    "c 168 sections, 29 supported, 29 clear",
+    "a_w2 4560 climb ticks [95.127] m 3 paired views",
+    "b_w1 3088 climb ticks [66.656] m 3 paired views",
+    "c_w1 3832 climb ticks [84.918] m 4 paired views"
+  ],
+  "contract": [
+    "STAGE_QUEST 13 failures=0",
+    "STAGE_INTEGRITY 41 failures=0",
+    "STAGE_SLOTS 89 failures=0"
+  ]
+}

@@ -221,7 +221,7 @@ static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress
 - 본편의 저장 형식과 아이템 id, 적의 크기와 공격 거리, 이 규격의 등반감은 확인하지 못했다. 이 문서는 2026-12-26의 코드를 읽고 맞춘 것이며 실행 결과가 아니다. 그날 [rock.md](rock.md), [peek-check.md](peek-check.md), [climb-camera.md](climb-camera.md), [save-compat.md](save-compat.md), [replacement.md](replacement.md)는 고친 코드를 아직 실행하지 않았다고 적고 있다. HUD의 상대 높이(5절)와 안내의 줄바꿈(4절)도 실행 전이다. 돌을 지닌 달리기와 등반(7절), 벽을 지나는 `carry`(4절)는 같은 날 바뀐 요구이며 실행해 확인한 기록이 아직 없다. 인수할 때 이 문서들의 확인 목록부터 돌린다.
 
 ## 9. 지난 결정
-아래의 지난 결정은 효력이 없다. 이전 설계 기록과 검수 수치를 읽을 때만 참고한다. 바꾼 지시의 원문은 [brief.md](../brief.md#최신-지시-2026-12-26)에 있다.
+아래의 지난 결정은 효력이 없다. 이전 설계 기록과 검수 수치를 읽을 때만 참고한다. 바꾼 지시의 원문은 [brief.md](../brief.md#이전-지시-2026-12-26)에 있다.
 
 |바꾼 날|지난 결정|지금|
 |---|---|---|

@@ -1,8 +1,8 @@
 # 인수 검수 기준
 
-**여섯 맵 모두 사용자 검수 대기** · [통합 검수 결과와 게임 화면](integrated/README.md) · [1스테이지 판정표](evidence/stage1-integrated.json) · [2스테이지 판정표](evidence/stage2-integrated.json)
+**추가 하상 시험 전 · 여섯 맵 아트 착수 보류** · [D맵과 사계절 키트 대조](hydro/README.md) · [통합 검수 결과와 게임 화면](integrated/README.md) · [1스테이지 판정표](evidence/stage1-integrated.json) · [2스테이지 판정표](evidence/stage2-integrated.json)
 
-[공개 기준판의 검수](reaudit/README.md) · [첫 수정판 기록](rework/README.md)
+[공개 기준판의 검수](reaudit/README.md) · [첫 수정판 기록 · 현재 판정에서 제외](rework/README.md)
 
 ## 1스테이지 과거 기술 기록
 

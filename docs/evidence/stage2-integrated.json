@@ -1,0 +1,384 @@
+{
+  "stage": 2,
+  "reviewer": "Codex",
+  "boundary": "greybox-to-art",
+  "runtime": "296f1c45235309e5aed34e7962e207c161ea01a668129bcfd95ae9c979cb382f",
+  "fields": [
+    {
+      "id": "d",
+      "path": "maps/d_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "서쪽 지류는 문경새재의 물길 지도와 용추정 여울을 참고했다. 첫 여울, 여우골, 쐐기등 틈 세 안을 비교한 근거가 있다. 옛 물색 사이 63.29 m는 굴착 길이로 쓰지 않는다.",
+          "evidence": [
+            "docs/river/evidence.md",
+            "docs/outlet/evidence.md",
+            "docs/reaudit/water/README.md"
+          ]
+        },
+        "relief": {
+          "verdict": "open",
+          "observation": "서쪽 지류가 본류에 닿고 남쪽 바위 아래로 물길이 빠진다. 20·25 cm를 가정하면 출구 폭은 최소 1.8 m다. 폭포 아래 약 27 cm 턱을 넘는 수위는 결정 전이다.",
+          "evidence": [
+            "docs/integrated/d-outlet.json",
+            "docs/integrated/d-outlet.png",
+            "docs/integrated/season.md",
+            "docs/reaudit/water/README.md"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "첫 여울 앞과 서쪽에서 돌아온 합수목을 비교했다. 바위 옆에서 카메라와 몸의 거리가 1.79 m까지 좁아진 기록이 있다. 가지가 들어간 뒤 갈림을 볼 수 있는지 확인해야 한다.",
+          "evidence": [
+            "docs/integrated/views/d-ford-before-after.jpg",
+            "docs/integrated/views/d-back-junction-after.jpg",
+            "docs/integrated/season.md",
+            "docs/river/view-rock-r17.jpg"
+          ]
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "남쪽 바위 조정 뒤 돌을 들고 d_s7을 243.06 m와 243.02 m씩 왕복했다. 역방향에서 4틱 동안 발이 떴다. 640회 달리기·점프에서 z=272를 넘지 않았다. 계획 수면을 적용한 도하와 마른 길은 미검증이다.",
+          "evidence": [
+            "docs/integrated/raw/d-ground.json",
+            "docs/integrated/raw/d-mouth.jsonl",
+            "docs/integrated/d-jumps.json",
+            "docs/reaudit/water/README.md"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "남쪽 바위 이동 전 R17에서는 너럭에서 발차기와 회피 뒤 진입로와 출구를 돌아봤다. 새 수위에서도 세 전투터로 들어오고 빠져나갈 수 있는지 남았다.",
+          "evidence": [
+            "docs/river/runs.md",
+            "docs/integrated/season.md",
+            "docs/integrated/space.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "여우가 표시할 곳은 중간보스 자리와 돌이다. R17에서는 여우골 진입과 반대 방향 입력을 끝냈다. 새 하상에서 여우를 찾아도 안개가 그대로인지 다시 볼 필요가 있다.",
+          "evidence": [
+            "maps/d_data.gd",
+            "docs/river/runs.md",
+            "docs/integrated/season.md"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "시안에서 닫혀 보이던 지류와 폭포 아래를 대조했다. 수변 식생과 암반 후보를 그렸지만 실제 수면과 수심, 양안과 배치 금지 영역을 조회하는 기능은 이 판의 검수 범위에 없다.",
+          "evidence": [
+            "docs/integrated/season.md",
+            "docs/river/d-zones-near.png",
+            "docs/integrated/views/d-falls-in-after.jpg",
+            "docs/reaudit/water/README.md"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "보행 추정치는 34,497㎡에서 37,912.5㎡로 늘었다. 벽 4개와 오르는 길 12개가 있어 감돌벼루보다 각각 2개와 3개 적다. 실제 선택에 미치는 영향은 미측정이다.",
+          "evidence": [
+            "docs/integrated/space.json",
+            "docs/reaudit/space.json",
+            "docs/integrated/space.png",
+            "docs/integrated/views/d-north-after.jpg"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "R17 서쪽 진입 입력은 목표 높이가 잘못됐고 높이만 바꾸면 다음 걸음이 바위에 막혔다. 뒤로 물러나 첫 여울로 돌아온 별도 입력은 성공했다. 원래 두 건은 실패로 유지한다.",
+          "evidence": [
+            "docs/river/runs.md",
+            "docs/river/README.md",
+            "docs/integrated/season.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "이 맵 파일이 같은 J2에서 첫 통과는 등반 888.4 m, 도보 1,092.9 m였다. 물길로 들어갔다 되돌아오는 시간은 새 단면과 도하 위치를 정한 뒤 따로 잰다.",
+          "evidence": [
+            "docs/integrated/raw/def-gates-j2.json",
+            "docs/integrated/paths.md",
+            "docs/reaudit/water/README.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e",
+      "path": "maps/e_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "권금성의 높낮이가 다른 바위판과 북한산 바위 어깨를 마루길과 다락터의 근거로 삼았다. 층층 턱은 문경새재 산길 지도와 절벽 자료를 함께 대조했다.",
+          "evidence": [
+            "docs/map-e-rework.md",
+            "docs/spur/evidence.md",
+            "docs/integrated/views/e-relief.jpg"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "서편 골 어귀를 어깨바위로 굽히고 마루 뒤 급경사 사이에 갇히던 부분을 나눴다. 벽이 두 곳에서 여섯 곳으로 늘었고 정상 여섯 곳을 확인했다.",
+          "evidence": [
+            "docs/map-e-rework.md",
+            "docs/spur/e-tiers-relief.png",
+            "docs/integrated/raw/e-ground-c10.json",
+            "docs/integrated/space.json"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "갈림, 정상, 시선을 아래로 돌린 화면을 따로 남겼다. 큰 나무와 바위가 있으면 어깨바위가 보인 시간이 574틱에서 126틱으로 줄었다. 초행자의 갈림 선택은 미측정이다.",
+          "evidence": [
+            "docs/integrated/views/e-fork-after.jpg",
+            "docs/integrated/views/e-top-after.jpg",
+            "docs/integrated/views/e-turn-after.jpg",
+            "docs/spur/README.md"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "첫 수정판과 파일이 같은 b0f214db에서 바닥 70건, 이음 84건, 벽 16건과 정상 6건이 통과했다. 임시 나무와 바위를 둔 두 왕복 입력도 끝까지 이어졌다.",
+          "evidence": [
+            "docs/integrated/paths.md",
+            "docs/integrated/raw/e-ground-c10.json",
+            "docs/spur/e-tiers-pair.json",
+            "docs/spur/e-wall-pair.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "골 안쪽의 다락터를 더해 전투터가 세 곳에서 네 곳으로 늘었다. 임시 바위로 시야가 좁아진 상태에서 네 곳을 모두 거친 전투 후 복귀는 확인하지 않았다.",
+          "evidence": [
+            "docs/integrated/space.json",
+            "docs/reaudit/space.json",
+            "docs/map-e-rework.md",
+            "docs/spur/e-wall-shots.png"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "여우는 장인과 돌의 위치를 알려 준다. J2 첫 통과 두 입력에서는 여우가 화면에 들지 않았다. 실제로 찾아서 두 곳에 들르는 순서는 초행에서 확인해야 한다.",
+          "evidence": [
+            "maps/e_data.gd",
+            "docs/integrated/raw/def-gates-j2.json",
+            "docs/integrated/paths.md"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "임시 나무 11그루와 바위 8개를 놓아 보니 등반선이나 시야를 해친 여덟 자리가 있었다. 실제 배치에서 피하고, 크기가 바뀌면 같은 길에서 다시 확인한다.",
+          "evidence": [
+            "docs/spur/README.md",
+            "docs/spur/e-tiers-shots.png",
+            "docs/spur/e-wall-shots.png",
+            "tests/spur/trial/e-heavy.json"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "보행 추정치는 22,119.75㎡에서 30,512.25㎡로 늘었다. 도래골보다 3,258㎡ 작고 곁길은 9개로 7개 적다. 주동선 밖의 면적은 도래골보다 3,717㎡ 넓다.",
+          "evidence": [
+            "docs/integrated/space.json",
+            "docs/reaudit/space.json",
+            "docs/integrated/views/e-north-after.jpg"
+          ]
+        },
+        "exploration": {
+          "verdict": "pass",
+          "observation": "서편 골과 층층 턱을 다녀온 입력, 큰 벽을 올라 난간과 너럭을 거쳐 세 번째 터에서 돌아온 입력이 모두 끝났다. 임시 배치를 넣어도 복귀가 가능했다.",
+          "evidence": [
+            "docs/spur/e-tiers-pair.json",
+            "docs/spur/e-wall-pair.json",
+            "docs/spur/README.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "서편 골 왕복은 255.75초였다. 큰 벽 왕복은 빈 지형에서 360.52초, 나무와 바위를 둔 사본에서 360.60초였다. 두 시험은 첫 관문 통과 시간에 더하지 않는다.",
+          "evidence": [
+            "docs/spur/README.md",
+            "docs/integrated/raw/def-gates-j2.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f",
+      "path": "maps/f_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "다리 밑 골과 마른 골, 망바위의 시야를 문경새재 하류와 북한산 바위턱의 관찰에 연결했다. 약초 턱의 경사 보정에는 캐릭터가 걸을 수 있는 40° 한계를 썼다.",
+          "evidence": [
+            "docs/spur/evidence.md",
+            "docs/spur/README.md",
+            "docs/integrated/paths.md",
+            "docs/integrated/raw/f-before.jsonl"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "볕골 약초 턱 안쪽 경사를 최대 49.4°에서 36°로 낮췄다. 오르막에서 막혔던 자리를 통과했고 내리막에 발이 뜬 시간이 26틱에서 0틱으로 줄었다.",
+          "evidence": [
+            "docs/integrated/raw/f-before.jsonl",
+            "docs/integrated/raw/f-after.jsonl",
+            "docs/integrated/paths.md"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "서쪽 마른골 턱에서는 아래 착지면 14점 가운데 많아야 한 점이 보였다. 그 자리에서 뛰어내릴지 판단할 수 있는지는 사용자 검수에 남긴다.",
+          "evidence": [
+            "docs/spur/f-dry-shots.png",
+            "docs/spur/f-dry-stops.json",
+            "docs/integrated/paths.md"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "약초 턱 보정 후 돌을 들고 경사 20건과 인접 이음 네 건을 통과했다. 전체 바닥 86건과 이음 100건, 벽 17건, 정상 6건도 통과했다.",
+          "evidence": [
+            "docs/integrated/raw/f-ground-after.json",
+            "docs/integrated/raw/f-after.jsonl",
+            "docs/integrated/raw/f-joins.jsonl"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "세 전투터 중 첫 전투터로 약초를 집고 돌아온 기록은 있다. 보정 뒤 세 전투터의 발차기와 회피를 모두 재현한 결과는 이 자료에 없다.",
+          "evidence": [
+            "docs/integrated/raw/f-herb.json",
+            "docs/integrated/views/f-home-after.jpg",
+            "docs/integrated/space.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "여우가 알려 줄 돌은 두 개다. 별도 입력에서 볕골 약초를 회수했다. 망바위에서 약초가 처음 보인 시각은 턱 보정 전의 값이라 현재 판에 적용하지 않는다.",
+          "evidence": [
+            "maps/f_data.gd",
+            "docs/integrated/paths.md",
+            "docs/integrated/views/f-herb.jpg",
+            "docs/spur/README.md"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "시야 표본 36건은 관찰 목표와 일치했다. 본길과 다시 만나는 굽이에서 수관과 암반을 함께 놓았을 때의 시야는 남아 있다.",
+          "evidence": [
+            "docs/integrated/raw/f-sight.json",
+            "docs/integrated/views/f-join-after.jpg",
+            "docs/integrated/cameras.json"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "보행 추정치는 29,018.25㎡에서 42,846.75㎡로 늘었다. 송곳니재보다 7,427.25㎡ 작고 주동선 밖도 7,686㎡ 좁다. 곁길은 9개로 송곳니재보다 5개 적다.",
+          "evidence": [
+            "docs/integrated/space.json",
+            "docs/reaudit/space.json",
+            "docs/integrated/views/f-north-after.jpg"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "약초를 챙긴 뒤 첫 전투터까지 복귀했다. 마른골에서 떨어진 뒤 같은 입력으로 EF 문을 넘어 겹굽이벼랑으로 돌아간 결과는 없다.",
+          "evidence": [
+            "docs/integrated/raw/f-herb.json",
+            "docs/spur/f-fall-shots.png",
+            "docs/spur/README.md",
+            "docs/integrated/paths.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "보정 뒤 약초를 거쳐 돌아온 입력은 633.75 m에 109.03초였다. J2의 치마 회수와 잠긴 문 재방문은 보정 전 기록이며 두 경로를 합산하지 않는다.",
+          "evidence": [
+            "docs/integrated/raw/f-herb.json",
+            "docs/integrated/raw/def-gates-j2.json",
+            "docs/integrated/paths.md"
+          ]
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "open",
+      "observation": "DE와 EF의 양방향 연결은 배치에서 확인했다. 이전 낙하 시험은 EF 전환 전후를 끝까지 기록하지 못했다. 하상 보정 뒤 D부터 F까지 왕복을 다시 확인한다.",
+      "evidence": [
+        "maps/d_data.gd",
+        "maps/e_data.gd",
+        "maps/f_data.gd",
+        "docs/spur/README.md",
+        "docs/integrated/paths.md"
+      ]
+    },
+    "optional": {
+      "verdict": "open",
+      "observation": "J2에서 바로 치마를 찾는 등반과 도보 경로 모두 관문이 열렸다. F 약초 턱과 D 하상을 고친 뒤에도 돌 수집과 우회가 선택인지 확인해야 한다.",
+      "evidence": [
+        "docs/integrated/raw/def-gates-j2.json",
+        "docs/integrated/paths.md"
+      ]
+    },
+    "persistence": {
+      "verdict": "open",
+      "observation": "배치에서 돌 수는 1·1·2개이며 기도굴과 기단은 맵당 하나다. 이 실행본에서 세 맵의 적층, 저장과 이어하기를 함께 검증한 기록은 없다.",
+      "evidence": [
+        "maps/d_data.gd",
+        "maps/e_data.gd",
+        "maps/f_data.gd",
+        "docs/integrated/README.md"
+      ]
+    },
+    "replacement": {
+      "verdict": "open",
+      "observation": "겹굽이벼랑의 임시 배치로 등반과 복귀를 비교했다. 세 맵을 같은 판에서 외형 교체 후 원복해 진행 상태까지 대조하는 검사가 남아 있다.",
+      "evidence": [
+        "docs/spur/e-tiers-pair.json",
+        "docs/spur/e-wall-pair.json",
+        "docs/replacement.md"
+      ]
+    },
+    "clean_import": {
+      "verdict": "pass",
+      "observation": "빈 프로필에서 검수본을 새로 불러 타이틀에서 2스테이지를 시작했다. 너럭여울 시작점까지 정상 진입했다.",
+      "evidence": [
+        "docs/integrated/raw/import-return.txt",
+        "docs/integrated/README.md",
+        "docs/integrated/raw/recovery.json"
+      ]
+    },
+    "progression": {
+      "verdict": "open",
+      "observation": "J2에서 치마를 바로 가져오는 경로 두 개와 잠긴 문을 보고 돌아오는 경로 두 개가 모두 관문을 열었다. 당시 F는 610c523d다. 이 판의 F는 07443e6f라 보정 후 확인은 남았다.",
+      "evidence": [
+        "docs/integrated/raw/def-gates-j2.json",
+        "docs/integrated/paths.md"
+      ]
+    },
+    "first_play": {
+      "verdict": "open",
+      "observation": "처음 온 사람이 도하와 마른 길 중 무엇을 고르고 마른골에서 어떻게 돌아오는지 관찰하지 않았다. 무안내 통과와 자유 탐험을 분리한다.",
+      "evidence": [
+        "tests/first_play/README.md",
+        "docs/integrated/season.md",
+        "docs/integrated/paths.md"
+      ]
+    }
+  },
+  "unverified": [
+    "너럭여울의 새 하상·계획 수면을 적용하기 전 사본이다. 물길과 마른 길의 경계, 도하, 폭포와 합류부 수위 및 배치 조회 기능은 미검증이다.",
+    "겹굽이벼랑의 여덟 배치 제한 위치, 감투바위재 마른골의 착지 시야와 추락 후 EF 전환을 확인해야 한다.",
+    "같은 실행본으로 세 맵 왕복과 저장 복원, 치마를 회수한 뒤의 관문 진행을 대조해야 한다.",
+    "직행과 우회 분량 비교, 초행자 선택과 사계절 아트 적용은 미측정이다. 아트 착수는 사용자 검수를 기다린다."
+  ],
+  "playtest": "unmeasured",
+  "survey": "docs/integrated/space.json",
+  "scale_record": "",
+  "playtest_record": ""
+}

@@ -1,8 +1,8 @@
 # 문경새재 · 봄 1관과 새재 초입
 
-**여섯 맵 모두 사용자 검수 대기** · [통합 검수 결과와 게임 화면](docs/integrated/README.md) · [1스테이지 판정표](docs/evidence/stage1-integrated.json) · [2스테이지 판정표](docs/evidence/stage2-integrated.json)
+**추가 하상 시험 전 · 여섯 맵 아트 착수 보류** · [D맵과 사계절 키트 대조](docs/hydro/README.md) · [통합 검수 결과와 게임 화면](docs/integrated/README.md) · [1스테이지 판정표](docs/evidence/stage1-integrated.json) · [2스테이지 판정표](docs/evidence/stage2-integrated.json)
 
-[공개 기준판의 검수](docs/reaudit/README.md) · [첫 수정판 기록](docs/rework/README.md)
+[공개 기준판의 검수](docs/reaudit/README.md) · [첫 수정판 기록 · 현재 판정에서 제외](docs/rework/README.md)
 
 [게임 화면과 상공도](docs/spring/screens.md) · [교체 조건과 남은 검증](docs/spring/handoff.md)
 
