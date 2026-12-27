@@ -6,7 +6,7 @@
 
 - [D 실험 키트](d-kit/README.md)에 실행용 파일 329개, 모델 제작 코드, 배치 원장, 재료, 검수 도구, 기존 결과를 함께 저장했다. 사계절은 4번의 표현 실험이다.
 - 이 브랜치의 첫 아트 커밋은 나무 중복 수정 후 배포했던 키트다. 그다음 커밋은 연결 장애 직전의 사본이다. 원맵의 안티앨리어싱 설정을 보존하고 카메라 검수 시 4× MSAA와 화면 고정 효과 꺼짐을 검사한다.
-- 복구 시점의 `qa/movement/results`는 **직전 실험 기록**이다. 새 `field.gd`와 일치하지 않으므로 이 커밋의 `check_delivery.py`는 해당 지점에서 멈춘다. 아래 무결성 검사와 별도로 원본과 새 사본을 재생해야 한다.
+- GitHub에서 내려받은 복구본 `900f0f3`으로 Godot 4.7.2에서 이동 검사를 다시 실행했다. 원본과 사계절별 D 사본의 12개 지점에서 각 120틱씩 조작한 결과와 카메라 기록이 일치했다. 화면 품질이나 다른 맵의 이동을 판정하는 검사는 별도로 진행한다. 직전의 검사 기록과 현재 기록 사이에서 달라진 항목은 안티앨리어싱을 고친 `field.gd`의 체크섬 한 건이다.
 
 ## 복구
 
@@ -14,6 +14,7 @@
 
 ```sh
 (cd art-lab && sha256sum -c d-kit.sha256 --quiet)
+python3 -B art-lab/d-kit/check_delivery.py
 python3 -B art-lab/d-kit/preview.py . ../saejae-d-review
 godot --headless --path ../saejae-d-review --import
 D_SEASON=spring godot --path ../saejae-d-review res://maps/d.tscn

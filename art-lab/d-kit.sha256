@@ -715,7 +715,7 @@ f8052d4efe20522b37102eca077f123986b85fdac09128203e565013813f4736  d-kit/qa/movem
 45c68404e9caf9e351358a5902d50f9b1ff17ccb89f38f9db53404fbecae6010  d-kit/qa/movement/results/run.game.sha256
 8ad555f3f0acfe1576b821096c4dfdc24891f9ea45a944cedcfaab9c9edc8934  d-kit/qa/movement/results/sites.csv
 f8052d4efe20522b37102eca077f123986b85fdac09128203e565013813f4736  d-kit/qa/movement/results/starts.csv
-8eab6957f34fe37b3b56dc628057de7da38919be36af9ed9a925a72ef4392e8e  d-kit/qa/movement/results/visual.sha256
+539ddf90f6bd8bc7d333181a72555930c40b6c8bcccfcf7f6b4f6be79ca0736d  d-kit/qa/movement/results/visual.sha256
 b51d44309c89acaed41a7ee6df43aafc59f523138dd929011b87face33a7cff9  d-kit/qa/movement/verify_capture.py
 cb2c3ef9cedcc181e0eb5ce202dc0bf93a4a0e769ae7a93bac5cebcf26af2789  d-kit/qa/movement/walk.gd
 e9ca755ba4c22b6a96434175945140bff6333fde99a04a776b739d7ea3dbca11  d-kit/qa/neighbors/check.py
