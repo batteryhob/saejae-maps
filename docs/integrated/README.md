@@ -2,7 +2,7 @@
 
 **하상 추가 조정 전 검수본 · 아트 착수 보류**
 
-[아트팀에 전달할 D맵 변경점](../hydro/README.md) · [이동 기록과 실패 구간](paths.md) · [검수본 7ebf47a](https://github.com/batteryhob/saejae-maps/tree/7ebf47a9685b2b9b1132b3897b60121bf5b9a399) · [기준판 c999ca3](https://github.com/batteryhob/saejae-maps/tree/c999ca317247564ad048f87db1ae87e5c8aed750)
+[여섯 맵의 계절 배치와 수로 변경](seasons.md) · [아트팀에 전달할 D맵 변경점](../hydro/README.md) · [이동 기록과 실패 구간](paths.md) · [검수본 7ebf47a](https://github.com/batteryhob/saejae-maps/tree/7ebf47a9685b2b9b1132b3897b60121bf5b9a399) · [기준판 c999ca3](https://github.com/batteryhob/saejae-maps/tree/c999ca317247564ad048f87db1ae87e5c8aed750)
 
 2026년 12월 27일 복구 직후 GitHub의 검수본 ZIP을 새로 받았다. 배치 파일 여섯 개가 작업 사본과 바이트 단위로 일치했다. Godot 4.7.2에서 [빈 프로필 임포트와 타이틀 진입](raw/import-return.txt)을 다시 확인했다. [공간 측정](space.json)에서 실행본 지문 `296f1c452353`도 재현했다. 이 기록에는 이후 D맵 실험을 포함하지 않았다. 모든 이동 시험은 경로를 아는 자동 입력이다. 첫 플레이와 10시간 분량은 미측정이다.
 
