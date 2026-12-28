@@ -8,6 +8,7 @@ from pathlib import Path
 
 from prepare import KIT, TOOLS, godot, review_env
 from verify import verify_inventories
+from movement import reference
 
 
 def capture(root, name, target, scratch):
@@ -47,6 +48,9 @@ def review(root, output):
         after = capture(root, "project", output / "spring", Path(temp) / "painted")
     if before != after:
         raise ValueError("Player, view direction or FOV changed. Check both camera.json files")
+    reviewed = reference(info)
+    if before[0] != reviewed["views"] or before[1] != reviewed["fov"]:
+        raise ValueError("Raw D capture differs from the reviewed handoff")
     same = [p.name for p in (output / "raw").glob("*.png")
             if p.read_bytes() == (output / "spring" / p.name).read_bytes()]
     if same:

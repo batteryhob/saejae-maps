@@ -217,10 +217,12 @@ class PackageTests(unittest.TestCase):
             calls.append((name, mode, pine.exists()))
             return {"digest": name, "shapes": 1, "season": MAPS[name]}
 
-        with patch("verify.sample", fake_sample), patch("verify.godot", side_effect=["LOD errors=0", STREAM_LOG]) as probes, \
+        with patch("art_regression.validate"), patch("sight.check", return_value={}) as camera, \
+                patch("verify.sample", fake_sample), patch("verify.godot", side_effect=["WATER REGRESSION OK", "LOD errors=0", STREAM_LOG]) as probes, \
                 patch("builtins.print"):
             verify_package(self.root, "study")
-            self.assertEqual([call.args[-1].name for call in probes.call_args_list], ["check.gd", "check_season_cache.gd"])
+            self.assertEqual([call.args[-1].name for call in probes.call_args_list], ["water_regression.gd", "check.gd", "check_season_cache.gd"])
+            self.assertEqual([call.args[-1] for call in camera.call_args_list], list(MAPS))
         expected = [(name, mode, True) for name in MAPS for mode in ("raw", "study")]
         self.assertEqual(calls, expected + [("d", "study", False)])
         self.assertTrue(pine.is_file())
@@ -231,7 +233,8 @@ class PackageTests(unittest.TestCase):
                 write(self.game / "src/main.gd", "unexpected change")
             return {"digest": name, "shapes": 1, "season": MAPS[name]}
 
-        with patch("verify.sample", fake_sample), patch("verify.godot", side_effect=["LOD errors=0", STREAM_LOG]), \
+        with patch("art_regression.validate"), patch("sight.check", return_value={}) as camera, \
+                patch("verify.sample", fake_sample), patch("verify.godot", side_effect=["WATER REGRESSION OK", "LOD errors=0", STREAM_LOG]), \
                 patch("builtins.print"), self.assertRaisesRegex(ValueError, "Changed file"):
             verify_package(self.root, "study")
         self.assertFalse((self.root / "checks.json").exists())

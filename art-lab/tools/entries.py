@@ -78,6 +78,8 @@ def review(root, output):
         raise ValueError("Study changed during capture")
     (output / "entries.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")
     shutil.copyfile(root / "manifest.json", output / "manifest.json")
+    import visual_check
+    visual_check.validate(output / "study", result, output / "visual.json")
 
 
 if __name__ == "__main__":

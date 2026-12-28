@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import art_regression
 import lookdev
 import meadow_lod
 import placement
@@ -284,6 +285,8 @@ def build(source, out, mode, look="selected"):
                 if name != "d":
                     siting.bake(project, delta, Path(tmp), godot, name)
             report = placement.bake(project, delta, Path(tmp), godot, surveys)
+            for m in surveys:
+                art_regression.save(m, Path(tmp) / (m + ".bin"), out / "tree-audit" / (m + ".json"))
             (out / "placement.json").write_text(json.dumps(report, indent=2)+"\n")
             if look == "selected":
                 chae.masks(project, delta / "art", Path(tmp), surveys, godot)
@@ -291,8 +294,11 @@ def build(source, out, mode, look="selected"):
                 shutil.copytree(delta / "art", project / "art", dirs_exist_ok=True)
     info = {"mode": mode, "seasons": MAPS, "baseline": inventory(raw), "added": inventory(delta)}
     if surveys:
+        info["treeAuditSha256"] = {m: digest(out / "tree-audit" / (m + ".json")) for m in surveys}
         info["placementSha256"] = digest(out / "placement.json")
     (out / "manifest.json").write_text(json.dumps(info, indent=2)+"\n", encoding="utf-8")
+    if surveys:
+        art_regression.validate(out)
     print(f"{mode}: {len(info['added'])} files in {delta}, playable copy in {project}")
 
 

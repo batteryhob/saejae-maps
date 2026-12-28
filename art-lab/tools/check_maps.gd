@@ -98,6 +98,7 @@ func _check_art(stage: Node) -> void:
 		else:
 			report.stands = study.get("counts")
 			_check_meadow(study)
+			_check_stream(study)
 			if report.stands.get("pine", 0) <= 0 or report.stands.get("grass", 0) <= 0:
 				errors.append("No vegetation in study")
 	elif study:
@@ -158,3 +159,44 @@ func _digest(camera: Camera3D) -> void:
 	if camera:
 		hash.update(var_to_bytes([camera.global_transform, camera.fov, camera.near, camera.far]))
 	report.digest = hash.finish().hex_encode()
+
+
+# A and F join two handoff reaches with one visual waterfall. Test the
+# submitted strip, not just the presence of the source file or floor data.
+func _check_stream(layer: Node) -> void:
+	var water := layer.get_node_or_null("MountainStream") as MeshInstance3D
+	if not report.map in ["a", "f"]:
+		if water:errors.append("Unexpected water in a dry valley")
+		return
+	if not water or not water.is_visible_in_tree() or not water.mesh or water.mesh.get_surface_count()!=2:
+		errors.append("Missing stream, waterfall or mist")
+		return
+	var surface := water.get_active_material(0) as ShaderMaterial
+	var mist := water.get_active_material(1) as ShaderMaterial
+	if not surface or not mist or not surface.shader or not mist.shader:
+		errors.append("Water material detached")
+		return
+	if not surface.shader.resource_path.ends_with("/hydro/af_water.gdshader") or not mist.shader.resource_path.ends_with("/fall/spray.gdshader"):
+		errors.append("Unexpected water shader")
+	var sheet := water.mesh.surface_get_arrays(0)
+	var positions: PackedVector3Array = sheet[Mesh.ARRAY_VERTEX]
+	var marks: PackedColorArray = sheet[Mesh.ARRAY_COLOR]
+	const COLUMNS := 9
+	var rows := positions.size()/COLUMNS
+	var falling := 0
+	var foam := 0
+	if rows < 3 or rows*COLUMNS!=positions.size() or sheet[Mesh.ARRAY_INDEX].size()!=(rows-1)*6*(COLUMNS-1) or marks.size()!=positions.size():
+		errors.append("Incomplete nine-column water strip")
+		return
+	for i in range(1,rows-1):
+		var mid := i*COLUMNS+4
+		var point := positions[mid]
+		if not point.is_finite() or (i>1 and point.y>positions[mid-COLUMNS].y+.002):
+			errors.append("Water axis rises upstream-to-downstream")
+			return
+		if marks[mid].b>.65:falling+=1
+		if marks[mid].a>.65:foam+=1
+	var spray: int = water.mesh.surface_get_array_len(1)
+	if falling==0 or foam==0 or spray!=23*4:
+		errors.append("Missing waterfall, pool foam or spray")
+	report.water = {"rows":rows,"falling":falling,"foam":foam,"spray":spray}

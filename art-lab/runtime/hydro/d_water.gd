@@ -7,7 +7,8 @@ const BANDS := 14
 const SHADERS := {
 	"channel": "res://art/shared/hydro/d_channel.gdshader",
 	"fall": "res://art/d/fall/fall.gdshader",
-	"spray": "res://art/d/fall/spray.gdshader"
+	"spray": "res://art/d/fall/spray.gdshader",
+	"pearls": "res://art/d/fall/spray.gdshader"
 }
 
 class Surface:
@@ -47,14 +48,59 @@ class Channel extends MeshInstance3D:
 	var paints: Array[ShaderMaterial] = []
 	var water: ShaderMaterial
 
-	func _process(_delta: float) -> void:
+	# A footfall stays at its world-space contact. Each channel owns its own
+	# ring buffer so loading a neighbouring map cannot transfer wakes.
+	const LIFETIME := 0.78
+	var prints := PackedVector4Array([Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO])
+	var next_print := 0
+	var last_step := -1
+	var mask: Image
+	var bounds: Rect2
+
+	func _at_bank(point: Vector3) -> bool:
+		var xz := Vector2(point.x, point.z)
+		if not bounds.has_point(xz):
+			return false
+		# G is 0.5 at the margin. Allow half of a 50 cm cell for a wet toe.
+		var uv := (xz - bounds.position) / bounds.size
+		return mask.get_pixelv(Vector2i(uv * Vector2(mask.get_size()))).g >= 0.4875
+
+	func track(delta: float, at: Vector3, pace: Vector3, step: int) -> void:
+		var changed := false
+		for i in prints.size():
+			var mark := prints[i]
+			if mark.w <= 0.0:
+				continue
+			mark.w = maxf(0.0, mark.w - delta / LIFETIME)
+			if Vector3(mark.x,mark.y,mark.z).distance_squared_to(at) > 64.0:
+				mark.w = 0.0
+			prints[i] = mark
+			changed = true
+		pace.y = 0.0
+		if step >= 0 and step != last_step and pace.length() > 0.23:
+			var dir := pace.normalized()
+			var toe := at + dir * minf(0.51, 0.084 * pace.length())
+			toe += dir.cross(Vector3.UP) * (0.104 if step == 0 else -0.104)
+			if _at_bank(toe):
+				prints[next_print] = Vector4(toe.x, toe.y, toe.z, 1.0)
+				next_print = (next_print + 1) % prints.size()
+				changed = true
+		last_step = step
+		if changed:
+			water.set_shader_parameter("footprints", prints)
+
+	func _process(delta: float) -> void:
 		if not is_instance_valid(player):
 			return
 		var at := player.global_position
+		var pose := player.get_node_or_null("Skin")
+		var phase = pose.get("_phase") if pose and player.is_on_floor() else null
+		var step := int(float(phase) * 2.0) if phase != null else -1
+		track(delta, at, player.velocity, step)
 		for mat in paints:
 			mat.set_shader_parameter("yeoul_focus", at + Vector3.UP * 0.96)
 		water.set_shader_parameter("traveller", at)
-		water.set_shader_parameter("running", minf(1.0, player.velocity.length() * 0.4))
+		water.set_shader_parameter("running", minf(1.0, player.velocity.length() * 0.4) if step >= 0 else 0.0)
 
 
 static func install(parent: Node3D, stage) -> void:
@@ -62,9 +108,12 @@ static func install(parent: Node3D, stage) -> void:
 	model.name = "Yeoul"
 	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	model.player = stage.player
+	model.mask = load("res://art/d/site/site.res")
+	model.bounds = stage.data.bounds
 	var mesh: ArrayMesh = load(CACHE) if ResourceLoader.exists(CACHE) else _build(preload("res://src/geo/water.gd").of(stage))
-	if not mesh:
-		push_error("Missing or incomplete D water mesh")
+	if not mesh or not mesh.has_meta("pools") or mesh.get_meta("pools").size() != 2:
+		model.free()
+		push_error("Missing or incomplete D water mesh. Re-bake the current waterfall plan.")
 		return
 	model.mesh = mesh
 	for i in mesh.get_surface_count():
@@ -74,7 +123,11 @@ static func install(parent: Node3D, stage) -> void:
 		mat.set_shader_parameter("paper", load("res://art/shared/hanji.png"))
 		if key == "channel":
 			model.water = mat
+			mat.set_shader_parameter("footprints", model.prints)
+			mat.set_shader_parameter("pools", mesh.get_meta("pools"))
 		else:
+			if key == "pearls":
+				mat.set_shader_parameter("kind", 1)
 			model.paints.append(mat)
 		model.set_surface_override_material(i, mat)
 	parent.add_child(model)
@@ -92,6 +145,8 @@ static func _build(water) -> ArrayMesh:
 	var river := Surface.new()
 	var sheet := Surface.new()
 	var mist := Surface.new()
+	var pearls := Surface.new()
+	var pools := PackedVector4Array()
 	var count := 0
 	for branch: Dictionary in water.rivers():
 		for reach: String in branch.reaches:
@@ -100,16 +155,24 @@ static func _build(water) -> ArrayMesh:
 				return null
 			count += 1
 	for fall: Dictionary in water.falls():
+		# Store on the baked surface, using the receiving channel's span.
+		# Both the cliff and the short southern slide generate recirculation.
+		var below: Dictionary = water.sections(fall.to)[0]
+		var radius := minf(1.42 * fall.width, 0.57 * below.width)
+		var center: Vector3 = fall.foot + below.dir * (0.26 * radius)
+		pools.append(Vector4(center.x, center.y, center.z, radius))
 		if fall.wall.is_empty():
 			_slide(water, fall, river)
 		else:
-			_curtain(water, fall, sheet, mist)
+			_curtain(water, fall, sheet, mist, pearls)
 	if count != 6 or water.falls().size() != 2 or sheet.points.is_empty():
 		push_error("Recheck D water plan before installing art")
 		return null
 	river.emit(mesh, "channel")
 	sheet.emit(mesh, "fall")
 	mist.emit(mesh, "spray")
+	pearls.emit(mesh, "pearls")
+	mesh.set_meta("pools", pools)
 	print("D WATER ", count, " reaches, ", water.falls().size(), " drops, ", river.points.size(), " river vertices")
 	return mesh
 
@@ -183,7 +246,7 @@ static func _slide(water, fall: Dictionary, river: Surface) -> void:
 			river.row(BANDS)
 
 
-static func _curtain(water, fall: Dictionary, sheet: Surface, mist: Surface) -> void:
+static func _curtain(water, fall: Dictionary, sheet: Surface, mist: Surface, pearls: Surface) -> void:
 	var lip: Dictionary = fall.line[1]
 	var edge: Vector3 = lip.wet[1] - lip.wet[0]
 	var across := Vector3(edge.x, 0.0, edge.z).normalized()
@@ -224,3 +287,13 @@ static func _curtain(water, fall: Dictionary, sheet: Surface, mist: Surface) -> 
 		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 			mist.point(p, corner, shape)
 		mist.row(1)
+
+	# The same ballistic glints used in the spring test. Attach them to the
+	# new impact line, so they remain in the spray as the wall moves.
+	for k in 392:
+		var p: Vector3 = fall.foot + across * rng.randf_range(-0.74, 0.69) * fall.width
+		p += out * rng.randf_range(0.18, 1.65) + Vector3.UP * 0.04
+		var shape := Vector2(rng.randf(), rng.randf_range(0.021, 0.11))
+		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			pearls.point(p, corner, shape)
+		pearls.row(1)

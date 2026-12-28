@@ -1,5 +1,6 @@
 """Fit dressing against actual Godot scene geometry, then reload until clear."""
 import json
+import math
 import subprocess
 from copy import deepcopy
 from pathlib import Path
@@ -50,14 +51,53 @@ def refine(rows, trees, stones):
             raise ValueError(f"Unknown proposal {kind}")
 
 
+def drop_survey_rejects(project, overlay, work, godot, rows):
+    """Only D's authored ledger can be edited. A fixed prop must fail the build."""
+    import d_update
+    unsafe = [(float(row[1]), float(row[2]), row[3].split("_")[0])
+              for row in rows if row[0] == "TREE" and row[5] == "0"]
+    if not unsafe:
+        return []
+    folder = work / "d-site"
+    data = json.loads((folder / "sites.json").read_text())
+    def spring_species(row):
+        # Reflect the field.stand spring conversion at the planting's final XZ.
+        k, x, z = row[:3]
+        if k == "deciduous" or (k == "oak" and math.sin(.127*x+.067*z)+math.cos(.083*z-.038*x) > .78):
+            return "cherry"
+        return k
+
+    points = {}
+    for x, z, kind in unsafe:
+        candidates = [r for cell in data["ledger"].values() for r in cell
+                      if abs(r[1]-x) < .0001 and abs(r[2]-z) < .0001 and spring_species(r) == kind]
+        if len(candidates) != 1 or kind in d_update.ROCKS:
+            raise ValueError(f"No unique planting to exclude at {x},{z}")
+        row = candidates[0]
+        points[row[1], row[2]] = row
+    if len(points) != len(unsafe):
+        raise ValueError("Duplicate root in exclusion proposals")
+    for cell, group in data["ledger"].items():
+        data["ledger"][cell] = [r for r in group if (r[1], r[2]) not in points or r[0] in d_update.ROCKS]
+    data["forms"] = [r for r in data["forms"] if (r[0], r[1]) not in points]
+    d_update.install_sites(project, overlay, folder, godot, data)
+    return unsafe
+
+
 def fit(project, overlay, work, binary, godot, name):
     relative = Path("art", name, "clearance.json")
     trees, stones, passes = {}, {}, []
+    rejected = []
     for _ in range(5):
         inventory, rows = survey(project, work, binary, godot, name)
         if not passes:
             if min(inventory.values()) <= 0 or inventory["models"] < inventory["roots"]:
                 raise ValueError(f"{name}: incomplete tree or stone survey {inventory}")
+            if name == "d" and not rejected:
+                rejected = drop_survey_rejects(project, overlay, work, godot, rows)
+                if rejected:
+                    print("D unfit plantings", rejected, flush=True)
+                    continue  # re-survey, including tree shade and habitat masks
             initial = inventory
         expected = dict(initial, stones=initial["stones"] - sum(v == 0 for v in stones.values()))
         if inventory != expected:
@@ -78,7 +118,7 @@ def fit(project, overlay, work, binary, godot, name):
     else:
         raise ValueError(f"{name}: remaining contacts {rows[:4]}")
     (overlay / relative).write_bytes((project / relative).read_bytes())
-    return {"before": initial, "after": inventory, "flaggedByPass": passes, "reoriented": len(trees),
+    return {"unfitPlantings": rejected, "before": initial, "after": inventory, "flaggedByPass": passes, "reoriented": len(trees),
             "resized": sum(v > 0 for v in stones.values()), "excluded": sum(v == 0 for v in stones.values())}
 
 

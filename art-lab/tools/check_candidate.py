@@ -5,6 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 
+import art_regression
 from prepare import ASSETS, TOOLS
 from verify import verify_inventories
 
@@ -48,6 +49,7 @@ def verify_git_files(repository, revision, baseline, added):
 
 def verify_candidate(build, repository, base, candidate):
     manifest = verify_inventories(build)
+    art_regression.validate(build)
     command = ["node", str(TOOLS / "art-check.cjs"), base, candidate]
     data = json.loads(subprocess.check_output(command, cwd=repository))
     if any(field["rebuild"] for field in data["maps"]):

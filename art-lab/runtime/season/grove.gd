@@ -19,18 +19,8 @@ var meshes := {}
 var paints := {}
 var tiles := {}
 var last := Vector2i(99999,99999)
-var roots := {}
 var stem_seed := 0
 var lower_counts := {}
-var siting := {}
-
-# Apply the reviewed plan before the independent tree / boulder fitter.
-# Landmark trees come from existing game solids, not automatic planting.
-func _scale_at(key:String, p:Vector2, amount:float, tree:bool) -> float:
-	if get_tree().has_method(&"fit_site"):
-		return get_tree().fit_site(stage,_mesh(key),p,amount,tree)
-	return siting.get(p,amount)
-
 
 func _ready():
 	stage=get_parent()
@@ -47,17 +37,17 @@ func _ready():
 	bounds=stage.data.bounds
 	global_transform=Transform3D.IDENTITY
 	stem_seed=hash("saejae-slope:"+index)
-	if not get_tree().has_method(&"fit_site"):
-		var plan = JSON.parse_string(FileAccess.get_file_as_string("res://art/%s/siting.json" % index))
-		if not plan is Dictionary or not plan.has("edits"):
-			push_error("Missing siting plan " + index)
-			return
-		for edit in plan.edits:siting[Vector2(edit[0],edit[1])] = edit[2]
 	_reserve()
+	if get_tree().has_method(&"plan_sites"):
+		get_tree().plan_sites(self)
+		return
+	var plan = JSON.parse_string(FileAccess.get_file_as_string("res://art/%s/siting.json" % index))
+	if not plan is Dictionary or plan.get("version")!=2 or plan.get("map")!=index:
+		push_error("Missing or stale habitat rows " + index)
+		return
 	_surfaces()
-	_woodland()
-	_outcrops()
-	siting.clear()
+	_woodland(plan.trees)
+	_outcrops(plan.stones)
 	if index in ["a","f"]:
 		preload("res://art/shared/hydro/af_water.gd").install(self, stage)
 	built=true
@@ -264,104 +254,38 @@ func _slope(p:Vector2):
 func _reserve_cell(p:Vector2):
 	return mask.get_pixelv(Vector2i(p-bounds.position))
 
-func _tree(groups:Dictionary,p:Vector2,k:String,scale_amount:float,rot:float,rng:RandomNumberGenerator,landmark=false):
-	# A 9 m neighbourhood rejects the previous profile of the same species.
-	var cell=Vector2i((p/9.).floor())
-	var skip={}
-	for dz in range(-1,2):
-		for dx in range(-1,2):
-			for other in roots.get(cell+Vector2i(dx,dz),[]):
-				var d=p.distance_squared_to(other[0])
-				if d<17.64 and not landmark:return
-				if d<81. and other[1]==k:skip[other[2]]=true
-	var variant=rng.randi_range(0,2)
-	for j in 3:
-		if not skip.has(variant):break
-		variant=(variant+1)%3
-	if skip.has(variant) and not landmark:return
-	var key="%s_%d_%d"%[k,0 if landmark else 1,variant]
-	if not landmark:
-		scale_amount=_scale_at(key,p,scale_amount,true)
-		if scale_amount<=0.:return
-	if not roots.has(cell):roots[cell]=[]
-	roots[cell].append([p,k,variant])
-	var batch=Vector2i((p/64.).floor())
-	if not groups.has(batch):groups[batch]={}
-	var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
-	_add(groups[batch],key,p,h,scale_amount,rot)
-	counts[k]=counts.get(k,0)+1
-
-func _woodland():
+# Positions, sizes and variants are baked against Land before the collision fit.
+func _woodland(rows:Array):
 	var groups={}
-	var rng=RandomNumberGenerator.new()
-	rng.seed=stem_seed
-	for row in stage.data.solids:
-		if row.kind!="pine":continue
-		for at in row.at:
-			var p=Vector2(at[0],at[2])
-			_tree(groups,p,"pine",row.size.y/8.5,deg_to_rad(at[3])+.73*rng.randf(),rng,true)
-	# Jitter the candidates, then favour recurring stands along the same shoulder.
-	for i in int(bounds.get_area()/29.):
-		var p=bounds.position+Vector2(rng.randf(),rng.randf())*bounds.size
-		if not bounds.grow(-1.5).has_point(p) or _reserve_cell(p).g>.5:continue
-		var n=_slope(p)
-		if n.length()>1.14:continue
-		var habitat=sin(.082*p.x+.042*p.y)+.79*sin(.112*p.y-.051*p.x)+.33*cos(.227*p.x-.081*p.y)
-		if habitat<-.85 or rng.randf()>.55+.32*habitat:continue
-		var k="pine"
-		if climate>0.:
-			if n.length()<.87 and rng.randf()<.45:k="birch"
-		else:
-			if n.length()<.89:
-				var patch=sin(.061*p.x+.108*p.y)+cos(.068*p.x-.097*p.y)
-				k="cherry" if patch>.46 else ("oak" if patch>-.66 else "pine")
-			if n.length()<.34 and rng.randf()<.3:k="zelkova"
-		_tree(groups,p,k,rng.randf_range(.66,1.21),rng.randf()*TAU,rng)
+	for row in rows:
+		var p = Vector2(row[1],row[2])
+		var batch=Vector2i((p/64.).floor())
+		if not groups.has(batch):groups[batch]={}
+		var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
+		_add(groups[batch],row[0],p,h,row[3],row[4])
+		var k = row[0].get_slice("_",0)
+		counts[k]=counts.get(k,0)+1
 	for group in groups:_submit(self,groups[group],false)
 
-# Cluster weathered fragments at trail shoulders. Blue is a hard exclusion,
-# red is a distance field. The short grass and every stone share the same grid.
-func _outcrops():
-	var rng=RandomNumberGenerator.new()
-	rng.seed=stem_seed ^ 78113
+func _outcrops(rows:Array):
 	var groups={}
-	for i in int(bounds.get_area()/13.):
-		var anchor=bounds.position+Vector2(rng.randf(),rng.randf())*bounds.size
-		if not bounds.grow(-3.).has_point(anchor):continue
-		var m=_reserve_cell(anchor)
-		if m.g<.5 or m.b>.5 or m.r>.35:continue
-		var roll=sin(.21*anchor.x+.39*anchor.y)+.65*cos(.5*anchor.y-.16*anchor.x)
-		if roll<-.25:continue
-		var axis=rng.randf()*TAU
-		var primary=2+i%3
-		for j in rng.randi_range(2,5):
-			var p=anchor+Vector2.from_angle(axis+.48*rng.randf_range(-1.,1.))*j*.54
-			var cell=_reserve_cell(p)
-			if cell.b>.5 or cell.r>.39:continue
-			var grad=_slope(p)
-			if grad.length()>.91:continue
-			var size=rng.randf_range(.62,1.05) if j==0 else rng.randf_range(.28,.65)
-			var k=STONE[primary if j==0 else rng.randi_range(0,1)]
-			if climate>.35 and j==2 and roll>.39 and grad.length()<.58 and i%3==0:
-				k="berry"
-				size=rng.randf_range(.64,.99)
-			var key=k if k=="berry" else k+"_"+str(rng.randi_range(0,2))
-			var block=Vector2i((p/38.).floor())
-			var normal=Vector3(-grad.x,1.,-grad.y).normalized()
-			if k=="berry":normal=Vector3.UP
-			var tilt=Basis(Quaternion(Vector3.UP,normal))*Basis(Vector3.UP,axis+rng.randf()*.93)
-			# Test both the anchor and each fragment after the random draws
-			# to keep unrelated outcrops in exactly their earlier positions.
-			if maxf(m.a,cell.a)>.60 or (k!="berry" and not clearance.keep(p)):continue
-			if k!="berry":
-				size=_scale_at(key,p,size,false)
-				if size<=0.:continue
-			if not groups.has(block):groups[block]={}
-			var group=groups[block]
-			if not group.has(key):group[key]=[]
-			var h=ground.height(p.x,p.y)-size*(.04 if k=="berry" else .069)
-			group[key].append(Transform3D(tilt.scaled(Vector3.ONE*size),Vector3(p.x,h,p.y)))
-			counts[k]=counts.get(k,0)+1
+	for row in rows:
+		var key:String=row[0]
+		var p=Vector2(row[1],row[2])
+		if key!="berry" and not clearance.keep(p):continue
+		var size:float=row[3]
+		var block=Vector2i((p/38.).floor())
+		if not groups.has(block):groups[block]={}
+		var group=groups[block]
+		if not group.has(key):group[key]=[]
+		var grad=_slope(p)
+		var normal=Vector3(-grad.x,1.,-grad.y).normalized()
+		if key=="berry":normal=Vector3.UP
+		var tilt=Basis(Quaternion(Vector3.UP,normal))*Basis(Vector3.UP,row[4])
+		var h=ground.height(p.x,p.y)-size*(.04 if key=="berry" else .069)
+		group[key].append(Transform3D(tilt.scaled(Vector3.ONE*size),Vector3(p.x,h,p.y)))
+		var k=key.get_slice("_",0)
+		counts[k]=counts.get(k,0)+1
 	for group in groups:
 		var tables: Dictionary = groups[group]
 		# The winter berry shrubs live in the stone batches, outside the
@@ -411,7 +335,7 @@ func _meadow(id:Vector2i):
 	var rng=RandomNumberGenerator.new()
 	rng.seed=hash(Vector3i(id.x,id.y,stem_seed))
 	lower_counts[id]={}
-	for i in 495:
+	for i in (568 if index in ["a","e","f"] else 495):
 		var p=(Vector2(id)+Vector2(rng.randf(),rng.randf()))*TILE
 		if not bounds.grow(-.6).has_point(p):continue
 		var c=_reserve_cell(p)

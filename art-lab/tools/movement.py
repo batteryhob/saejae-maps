@@ -11,6 +11,31 @@ from prepare import KIT, LAB, digest, godot, review_env
 from verify import verify_inventories
 
 PROBES = KIT / "qa/movement"
+VIEWS = Path(__file__).with_name("handoff_views.json")
+
+
+def reference(info):
+    # Recorded by the independent camera survey on the clean handoff, before
+    # art. The archived spring kit's elevations belong to the previous terrain.
+    record = json.loads(VIEWS.read_text(encoding="utf-8"))
+    if record.get("layout") != info["baseline"]["maps/d_data.gd"]:
+        raise ValueError("Re-survey D on the clean handoff before replay")
+    if [v["row"] for v in record["views"]] != json.loads((PROBES / "chosen.json").read_text()):
+        raise ValueError("D movement sites changed")
+    return record
+
+
+def compare(output, info):
+    reference(info)
+    # Use the original comparator, tolerances and action schedule in isolation.
+    # Only the independently reviewed raw camera reference is versioned here.
+    with tempfile.TemporaryDirectory(dir=output) as temp:
+        work = Path(temp)
+        for file in ("check.py", "chosen.json"):
+            shutil.copyfile(PROBES / file, work / file)
+        shutil.copyfile(VIEWS, work / "expected_views.json")
+        subprocess.run([sys.executable, "-I", "-B", str(work / "check.py"), str(output), "spring"],
+                       check=True, timeout=60)
 
 
 def adapter(work):
@@ -52,11 +77,12 @@ def review(root, output):
     info = verify_inventories(root)
     if info["mode"] not in ("painted", "study") or info["seasons"]["d"] != "spring":
         raise ValueError("Expected a prepared spring D overlay")
+    reference(info)
     output.mkdir(parents=True)
     with tempfile.TemporaryDirectory(dir=output) as temp:
         work = Path(temp)
         script = adapter(work)
-        recipe = [script, PROBES / "chosen.json", PROBES / "expected_views.json",
+        recipe = [script, PROBES / "chosen.json", VIEWS,
                   PROBES / "check.py", Path(__file__), root / "manifest.json"]
         (output / "recipe.sha256").write_text(
             "".join(f"{digest(p)}  {p.name}\n" for p in recipe), encoding="utf-8")
@@ -64,9 +90,7 @@ def review(root, output):
             replay(root / folder, work / season, script, output / "trials" / season)
     if verify_inventories(root) != info:
         raise ValueError("Package changed during the movement comparison")
-    # The archived comparator uses assertions. Isolate it from PYTHONOPTIMIZE.
-    subprocess.run([sys.executable, "-I", "-B", str(PROBES / "check.py"), str(output), "spring"],
-                   check=True, timeout=60)
+    compare(output, info)
     result = json.loads((output / "result.json").read_text(encoding="utf-8"))
     if not result["matches"] or len(result["sites"]) != 12 or result["per_map"]["action_recorded"] != 1440:
         raise ValueError("Incomplete movement comparison")

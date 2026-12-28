@@ -5,6 +5,8 @@ import re
 import tempfile
 from pathlib import Path
 
+import art_regression
+import sight
 from placement import require_flora
 from prepare import MAPS, SURVEYS, TOOLS, digest, godot
 
@@ -169,6 +171,8 @@ def verify_package(out, expected_mode=None):
     mode = manifest["mode"]
     if expected_mode and expected_mode != mode:
         raise ValueError(f"Expected {expected_mode} package, got {mode}")
+    if SURVEYS[mode]:
+        art_regression.validate(out)
     raw = out / "raw"
     project = out / "project"
 
@@ -181,6 +185,8 @@ def verify_package(out, expected_mode=None):
             if base["digest"] != art["digest"]:
                 raise RuntimeError(f"Different map geometry, exits or camera in {name}")
             accounts[name] = {"before": base, "after": art}
+            if name in SURVEYS[mode]:
+                accounts[name]["sight"] = sight.check(project, work / ("sight-" + name), godot, name)
             print("MATCH", name, art["digest"], art["shapes"], art["season"], flush=True)
         if SURVEYS[mode]:
             # The pine slot can disappear without taking the entire D scene with it.
@@ -194,6 +200,11 @@ def verify_package(out, expected_mode=None):
                 print("MATCH d without pine Skin", flush=True)
             finally:
                 unused.rename(pine)
+            water = godot(project, work / "water", "--disable-render-loop", "--fixed-fps", "60",
+                          "--script", TOOLS / "water_regression.gd")
+            if "WATER REGRESSION OK" not in water:
+                raise RuntimeError(water[-1500:])
+            print("MATCH D pool eddies, spray, wakes and ford crossing", flush=True)
             trial = godot(project, work / "lod", "--script", TOOLS / "lod/check.gd")
             if "LOD errors=0" not in trial:
                 raise RuntimeError(trial[-1500:])

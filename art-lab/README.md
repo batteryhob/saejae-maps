@@ -1,5 +1,7 @@
 # 새재 환경 아트
 
+[1~6번 자연물 복구, 배치 수치와 회귀 검사](review/restored/README.md)
+
 [여섯 맵 재검수와 수정 결과](review/placement/audit.md) · [계절 연구와 이전 검수 결과](review/README.md) · [사본 생성과 원복](SEASONS.md)
 
 [나무·바위 전수 검사와 다음 맵 적용법](review/placement/README.md) · [풀·억새](review/placement/meadow.md) · [꽃·고사리·관목 등 하층식생 8개 분류](review/placement/flora.md)

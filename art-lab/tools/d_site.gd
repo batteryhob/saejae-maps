@@ -57,7 +57,11 @@ func _run():
 		for row in tile:
 			var p := Vector2(row[1],row[2])
 			if p == OLD_ZELKOVA:
-				# The old elm was on d_s5's new bed. Try the nearest dry arc.
+				# The old zelkova now sits in the creek and the archived
+				# crown exceeds the map API's span. Use the younger
+				# 0.81 stand and validate it on the nearest dry arc.
+				row=row.duplicate()
+				row[3]=.81
 				for ring in range(0, 17):
 					for step in maxi(1,ring*8):
 						var q := p + Vector2.from_angle(step*TAU/maxi(1,ring*8)) * ring
@@ -86,25 +90,16 @@ func _run():
 			var q := old + shift * (3.4+1.6*trial if tree else 1.8+1.4*trial)
 			if not Field.RECT.grow(-1.).has_point(q):continue
 			if _admit(row,q):break
-	# Refill opened slopes with the local pine/oak/cherry community. The
-	# riparian ribbon retains willow only on banks tall enough to stay dry.
+	# Sample the actual dry bank before the upland stands. A creek's edge is
+	# often too narrow for regular woodland spacing, so work at mask resolution.
 	_survey(land)
-	for z in range(-425,290,7):
-		for x in range(-235,230,7):
-			var q := Vector2(x+rng.randf_range(-3.,3.),z+rng.randf_range(-3.,3.))
-			var px := Vector2i((q-Field.RECT.position).floor())
-			if not low[px.y*474+px.x] or land.normal(q.x,q.y).y<.82:continue
-			var h:float = ground.height(q.x,q.y)
-			var shore:float = land.water.at(q.x,q.y).get("shore",INF)
-			var kind:String
-			var fill:=sin(q.x*.072+q.y*.093)+.66*cos(q.y*.20-q.x*.06)
-			if shore<6.:
-				kind="willow" if rng.randf()<.52 else "birch"
-			elif fill<-.65:continue
-			elif h>85. or fill>1.0:kind="pine"
-			else:kind=["oak","hornbeam","deciduous","pine"][rng.randi_range(0,3)]
-			var trial := [kind,q.x,q.y,rng.randf_range(.60,.97),rng.randf()*TAU,rng.randi_range(0,2)]
-			if _admit(trial,q,true):planted+=1
+	var grove_rng := RandomNumberGenerator.new()
+	grove_rng.seed = 431210
+	_banks(land, grove_rng)
+	# Avoid replacing the crowns on safe original sites with a row of saplings.
+	# Grow a mixed, irregular understorey around them on suitable ledges.
+	_fill(land, grove_rng)
+	_debris(grove_rng)
 	details.planted=planted
 	details.zelkova=zelkova
 	details.siting=siting.stats()
@@ -122,46 +117,154 @@ func _run():
 		return
 	quit()
 
+func _banks(land, rng: RandomNumberGenerator):
+	var candidates := []
+	for i in range(0,shore_samples.size(),5):
+		var gap := shore_samples[i+2]
+		if gap < 1.15 or gap > 5.85:continue
+		var point := Field.RECT.position + Vector2(shore_samples[i]+.5, shore_samples[i+1]+.5)*.5
+		if land.normal(point.x,point.y).y<.8192:continue
+		candidates.append(point)
+	# Deterministic shuffle keeps neighbouring reaches from competing in order.
+	for i in range(candidates.size()-1,0,-1):
+		var j:=rng.randi_range(0,i)
+		var q:Vector2=candidates[j]
+		candidates[j]=candidates[i]
+		var row:=["willow",q.x,q.y,rng.randf_range(.66,.93),rng.randf()*TAU,rng.randi_range(0,2)]
+		if _admit(row,q,true):
+			planted+=1
+
+func _fill(land, rng: RandomNumberGenerator):
+	var positions := []
+	var origin: Vector2 = Field.RECT.position
+	for z in int(Field.RECT.size.y):
+		for x in int(Field.RECT.size.x):
+			var q := origin+Vector2(x+rng.randf(),z+rng.randf())
+			if not Field.RECT.grow(-1.).has_point(q) or land.normal(q.x,q.y).y<.8192:continue
+			var here:Dictionary = land.at(q.x,q.y)
+			if here.edge<=.6 or here.water.get("shore",INF)<=1.0:continue
+			positions.append(here.pos)
+	for i in range(positions.size()-1,0,-1):
+		var j:=rng.randi_range(0,i)
+		var sample:Vector3=positions[j]
+		positions[j]=positions[i]
+		var q:=Vector2(sample.x,sample.z)
+		var h:=sample.y
+		var fill:=sin(q.x*.072+q.y*.093)+.66*cos(q.y*.20-q.x*.06)
+		var stand:=rng.randf()
+		var k:String
+		if stand<.12:k="hornbeam"
+		elif stand<.17:k="zelkova"
+		elif stand<.23:k="birch"
+		elif stand<.49:k="deciduous" if fill>.12 else "oak"
+		elif h>85. or fill>1.0 or stand<.85:k="pine"
+		else:k="oak"
+		var row:=[k,q.x,q.y,rng.randf_range(.72,1.02),rng.randf()*TAU,rng.randi_range(0,2)]
+		if _admit(row,q,true):planted+=1
+
+func _debris(rng: RandomNumberGenerator):
+	# Group mixed fragments into streaks on low-plant shelves. Each individual
+	# rock must then pass the footprint test at its own position.
+	var origin := Vector2i(Field.RECT.position)
+	var end := Vector2i(Field.RECT.end)
+	for z in range(origin.y+2,end.y-1,6):
+		for x in range(origin.x+2,end.x-2,6):
+			var q:=Vector2(x+rng.randf_range(-1.,1.),z+rng.randf_range(-1.,1.))
+			var cell:=Vector2i(int(q.x-origin.x),int(q.y-origin.y))
+			if not low[cell.y*int(Field.RECT.size.x)+cell.x]:continue
+			if sin(.22*q.x+.15*q.y)+cos(.075*q.x-.27*q.y)<.66:continue
+			var axis:=Vector2.from_angle(rng.randf()*TAU)
+			for i in rng.randi_range(2,4):
+				var p:=q+axis*i*rng.randf_range(.96,1.33)
+				if not Field.RECT.grow(-1.).has_point(p):continue
+				var k:String=["shard","slab","gravel","talus"][rng.randi_range(0,3)]
+				var scale:=rng.randf_range(.46,.93)
+				var row:=[k,p.x,p.y,scale,axis.angle()+rng.randf(),rng.randi_range(0,2)]
+				_admit(row,p,true)
+
+# Reserve model & crown together *at the final coordinates*. A move may
+# change not only the neighbours but an oak's spring flowering state.
 func _admit(row: Array, p: Vector2, seedling:=false) -> bool:
 	var tree: bool = not row[0] in Field.STONES
 	var old := Vector2(row[1],row[2])
 	var key := Vector2i((p/4.).floor())
 	var shifted := p != old
-	var group: Dictionary = stems if tree else occupied
-	if shifted or seedling:
-		for x in range(key.x-1,key.x+2):
-			for z in range(key.y-1,key.y+2):
-				for local: Vector2 in group.get(Vector2i(x,z),[]):
-					if p.distance_squared_to(local)<(3.2*3.2 if tree else .85*.85):return false
 	var copy := row.duplicate()
 	copy[1]=p.x
 	copy[2]=p.y
 	var form: Array=[] if seedling else field.silhouettes.get(old,[]).duplicate()
 	var variant:=int(row[5] if form.is_empty() else form[2])
-	var model: String=field.stand(copy)+"_0_"+str(variant) if tree else row[0]+"_"+str(variant)
+	var kind:String=field.stand(copy) if tree else row[0]
+	var style:int=(variant+floori(p.x*.73+p.y*.63))%3 if form.is_empty() else int(form[4])
+	style=posmod(style,3)
+	if tree:
+		var nearby:=[]
+		var limit:=3.61 if seedling else 9.0
+		if kind=="willow":limit=24.
+		for x in range(key.x-2,key.x+3):
+			for z in range(key.y-2,key.y+3):
+				for local in stems.get(Vector2i(x,z),[]):
+					var d:=p.distance_squared_to(local[0])
+					if d<limit:return false
+					if d<=64. and local[1]==kind:nearby.append([d, local[2], local[3]])
+		var choice:=_shape(variant,style,nearby,seedling)
+		if choice.x<0:return false
+		variant=choice.x
+		style=choice.y
+	elif shifted or seedling:
+		for x in range(key.x-1,key.x+2):
+			for z in range(key.y-1,key.y+2):
+				for local: Vector2 in occupied.get(Vector2i(x,z),[]):
+					if p.distance_squared_to(local)<.85*.85:return false
+	var model: String=kind+"_0_"+str(variant) if tree else kind+"_"+str(variant)
 	if not catalog.has(model):
 		catalog[model]=field.resource(model)
 	var scale_value: float=siting.allow(catalog[model],p,row[3],tree)
+	if scale_value<=0. and seedling and tree:
+		# Try the smaller, younger cohort using its real dimensions too.
+		scale_value=siting.allow(catalog[model],p,row[3]*.68,true)
 	if scale_value<=0.:return false
 	copy[3]=scale_value
 	var tile:="%d,%d"%[floori(p.x/Field.TILE),floori(p.y/Field.TILE)]
 	if not ledger.has(tile):ledger[tile]=[]
 	ledger[tile].append(copy)
-	if not form.is_empty():
-		form[0]=p.x
-		form[1]=p.y
-		forms.append(form)
 	if shifted:moved+=1
 	if tree:
 		if not stems.has(key):stems[key]=[]
-		stems[key].append(p)
+		stems[key].append([p,kind,variant,style])
+		forms.append([p.x,p.y,variant,row[4] if form.is_empty() else form[3],style])
 	if not occupied.has(key):occupied[key]=[]
 	occupied[key].append(p)
 	return true
 
+func _shape(variant:int, style:int, neighbours:Array, strict:bool) -> Vector2i:
+	# Use an unused base model within 8 m before changing crown profiles.
+	# Only an archived stand may keep a shared base between 6 m and 8 m.
+	for turn in 3:
+		var v:=(variant+turn)%3
+		var clear:=true
+		for other in neighbours:
+			if other[1]==v:
+				clear=false
+				break
+		if clear:return Vector2i(v,style)
+	if strict:return Vector2i(-1,-1)
+	for turn in 3:
+		var v:=(variant+turn)%3
+		for alt in 3:
+			var s:=(style+alt)%3
+			var allowed:=true
+			for other in neighbours:
+				if other[1]==v and (other[0]<=36. or other[2]==s):
+					allowed=false
+					break
+			if allowed:return Vector2i(v,s)
+	return Vector2i(-1,-1)
+
 func _save(name: String, data: PackedByteArray):
 	FileAccess.open(output+"/"+name+".bin",FileAccess.WRITE).store_buffer(data)
 
+var shore_samples:=PackedFloat32Array()
 var low:=PackedByteArray()
 
 func _survey(land):
@@ -198,5 +301,6 @@ func _survey(land):
 			var w:Dictionary=land.water.at(q.x,q.y)
 			if w.is_empty():continue
 			samples.append_array(PackedFloat32Array([pixel.x,pixel.y,w.shore,w.dir.x,w.dir.z]))
+	shore_samples=samples
 	_save("shore",samples.to_byte_array())
 	print("D BANK ",samples.size()/5)

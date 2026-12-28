@@ -4,7 +4,7 @@ extends RefCounted
 var land
 var dimensions := {}
 var checked := 0
-var reduced := 0
+var oversize := 0
 var rejected := {}
 var accepted := {"tree":0, "rock":0}
 
@@ -24,14 +24,16 @@ func allow(mesh: Mesh, p: Vector2, scale_amount: float, tree: bool) -> float:
 		dimensions[mesh] = Vector2(radius, box.size.y if tree else maxf(box.size.y,2.*radius))
 	var size: Vector2 = dimensions[mesh]
 	checked += 1
-	var amount := minf(scale_amount, 5.995 / maxf(.001, size.x))
+	if size.x * scale_amount > land.ROOM:
+		oversize += 1
+		return 0.
+	var amount := scale_amount
 	var bars: PackedStringArray = land.bars(p.x,p.y,kind,size * amount)
 	if not bars.is_empty():
 		for reason in bars:rejected[reason] = rejected.get(reason, 0) + 1
 		return 0.
-	if amount < scale_amount:reduced += 1
 	accepted[kind] += 1
 	return amount
 
 func stats() -> Dictionary:
-	return {"checked":checked, "kept":accepted, "reduced":reduced, "rejected_by_reason":rejected}
+	return {"checked":checked, "kept":accepted, "oversize":oversize, "rejected_by_reason":rejected}

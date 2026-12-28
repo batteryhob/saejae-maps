@@ -98,20 +98,26 @@ def masks(folder, data):
         (np.clip(np.dstack(channels), 0, 1)*255+.5).astype("u1").tofile(folder / (name+".bin"))
 
 
-def finish(project, delta, folder, godot):
-    data = json.loads((folder / "sites.json").read_text())
-    print("D replant", data["siting"], "moved", data["moved"], "new", data["planted"], flush=True)
+def install_sites(project, delta, folder, godot, data):
     masks(folder, data)
     godot(project, folder, "--script", TOOLS / "d_maps.gd", "--", folder)
-    if not (project / WATER).is_file():
-        raise ValueError("Missing new river geometry")
-    shutil.copyfile(project / WATER, delta / WATER)
     d = delta / "art/d"
     for name in ("site", "habitat", "wash"):
         rel = Path("art/d/site") / (name+".res")
         shutil.copyfile(project / rel, delta / rel)
     for name, rows in (("ledger", data["ledger"]), ("silhouettes", data["forms"])):
         (d / "site" / (name+".json")).write_text(json.dumps(rows, separators=(",", ":"), allow_nan=False))
+        shutil.copyfile(d / "site" / (name+".json"), project / "art/d/site" / (name+".json"))
+
+
+def finish(project, delta, folder, godot):
+    data = json.loads((folder / "sites.json").read_text())
+    print("D replant", data["siting"], "moved", data["moved"], "new", data["planted"], flush=True)
+    install_sites(project, delta, folder, godot, data)
+    if not (project / WATER).is_file():
+        raise ValueError("Missing new river geometry")
+    shutil.copyfile(project / WATER, delta / WATER)
+    d = delta / "art/d"
     # Keep only the naturally weathered mouth, boulders and herbs. Decorative
     # extras from the archived standalone kit are not part of this overlay.
     cave = d / "trail/grotto.gd"
@@ -166,7 +172,7 @@ vec3 stream_paint(vec3 col, vec3 p, vec3 n, float d, float clean, vec4 data, flo
     return mix(earth,earth*vec3(.62,.85,.98),clean*smoothstep(-.55,-.06,bank));
 }
 """)
-    for rel in ("site/ledger.json", "site/silhouettes.json", "site/brook.gdshaderinc",
+    for rel in ("site/brook.gdshaderinc",
                 "trail/grotto.gd", "trail/craft.gd", "trail/yard.gdshaderinc",
                 "looks/light/pigment.gdshader", "looks/light/snow_pigment.gdshader", "d_pine1.tscn"):
         shutil.copyfile(d / rel, project / "art/d" / rel)

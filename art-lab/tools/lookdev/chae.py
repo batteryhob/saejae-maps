@@ -62,9 +62,10 @@ def install(art: Path, code=SELECTED, *, trials=False):
 """)
 
     field = art / "d/looks/light/pigment.gdshader"
-    inject(field, "void fragment()", light)
+    inject(field, "void fragment()", light + (SOURCE / "verge.gdshaderinc").read_text())
     inject(field, "    col *= .69", """    if(wash_light>0 && !autumn){
         col=chae_bank(col,p,key,lawn*(1.-wet),track*(1.-wet),0.,0.,0.,1.);
+        if(!wall)col=chae_verge(col,p,lawn,track,edge,wet,stroke+.33*wash);
     }
 """)
     # D already has a root wash. Add less shadow and protect the stream.

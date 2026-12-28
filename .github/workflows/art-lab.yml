@@ -10,7 +10,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       MAP_SHA: 9557ab2ac514a2445e801912d6d0b817f97d1f43
     steps:
@@ -20,9 +20,14 @@ jobs:
           persist-credentials: false
       - name: Extract the reviewed handoff and prepare terrain dependencies
         run: |
+          current=$(git rev-parse refs/remotes/origin/handoff/saejae-af)
+          if [ "$current" != "$MAP_SHA" ]; then
+            echo "::error::Map handoff changed to $current. Review terrain and camera probes before regenerating art."
+            exit 1
+          fi
           mkdir "$RUNNER_TEMP/game"
           git archive "$MAP_SHA" | tar -xf - -C "$RUNNER_TEMP/game"
-          python3 -m pip install numpy scipy
+          python3 -m pip install numpy scipy pillow
       - name: Check kit and map boundaries
         run: |
           (cd art-lab && sha256sum --quiet -c d-kit.sha256)
@@ -78,6 +83,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" python3 -B art-lab/tools/entries.py "$RUNNER_TEMP/study" "$RUNNER_TEMP/entries"
           xvfb-run -a godot --path "$RUNNER_TEMP/study/project" --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 640x360 --disable-render-loop --fixed-fps 60 --script "$PWD/art-lab/tools/lod/check.gd" -- --meadow-render
       - name: Save review output for this revision
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: saejae-spring-review
@@ -89,6 +95,8 @@ jobs:
             ${{ runner.temp }}/study/manifest.json
             ${{ runner.temp }}/spring/manifest.json
             ${{ runner.temp }}/study/checks.json
+            ${{ runner.temp }}/study/tree-audit
+            ${{ runner.temp }}/spring/tree-audit
             ${{ runner.temp }}/study/placement.json
             ${{ runner.temp }}/spring/placement.json
             ${{ runner.temp }}/motion/*.csv

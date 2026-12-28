@@ -7,8 +7,8 @@ const PX = 2
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
 const TILE = StreamGrid.SIZE
 const TILE_MARGIN = StreamGrid.MARGIN
-const NEAR_SAMPLES = 698
-const MID_SAMPLES = 158
+const NEAR_SAMPLES = 1102
+const MID_SAMPLES = 216
 const STONES = ["slab","stream","shard","gravel","bedrock","talus","tor"]
 const LOW = ["rockfern","clubmat","hosta","rhodo","daylily"]
 const SINK = {"talus":.023,"bedrock":.028,"gravel":.008,"tor":.048}
@@ -391,7 +391,7 @@ func tile(id:Vector2i,origin:Vector2,lod:int):
 			elif group and summer and light>.5 and cluster>.37 and water>1.7 and r<.092 and patch>.54:
 				k="daylily"
 				s=.77+.33*f
-			elif water<1.6 and d<.24 and band>-.45 and not winter:
+			elif water<1.6 and d<.35 and band>-.45 and not winter:
 				k="reed"
 				s*=.74+.39*r
 				rot=land.a*TAU+r*1.7
@@ -403,7 +403,7 @@ func tile(id:Vector2i,origin:Vector2,lod:int):
 			elif autumn and light>.49 and cluster>.405 and f<.254 and path>1.63 and water>2.2:
 				k="silver"
 				s*=.91
-			elif f<.15 and (water<4.2 or light<.35) and cluster>.36:
+			elif f<(.198 if season=="spring" else .15) and (water<4.2 or light<.35) and cluster>.36:
 				k="fern"
 			elif season=="spring" and path>1.94 and f<.119 and band>.51 and water>1.36 and eco.b>.35:
 				k="azalea"
