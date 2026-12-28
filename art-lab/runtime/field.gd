@@ -31,6 +31,7 @@ var drift=ShaderMaterial.new()
 var scenery := Node3D.new()
 var valley := Node3D.new()
 var ledger:Dictionary
+var clearance=preload("res://art/shared/clearance.gd").new("d")
 # Keep the ecological seed separate. A sampled oak's original variant also
 # decides whether it becomes a maple. Resolve that before applying shape.
 var silhouettes:Dictionary=load_silhouettes()
@@ -128,7 +129,11 @@ func _ready():
 	highland.name="Rim"
 	scenery.add_child(highland)
 	plant_ledge()
-	if eco_layer and OS.get_environment("D_CORD")!="off":preload("res://art/d/trail/old_tree.gd").new().build(self)
+	if eco_layer and OS.get_environment("D_CORD")!="off":
+		preload("res://art/d/trail/old_tree.gd").new().build(self)
+		# The guardian tree and its braid must use the same local axes.
+		var braid = scenery.get_node_or_null("Sanang")
+		if braid:braid.transform=clearance.fit(braid.transform,false)
 	if OS.get_environment("D_SHELTER")!="off":shelter=preload("res://art/d/trail/grotto.gd").new().build(self)
 	if OS.get_environment("D_RANGES")!="off":preload("res://art/d/view/ridges.gd").new().build(scenery,season)
 	water_fx.name="Waterfall"
@@ -357,7 +362,7 @@ func plant_rows(tables,id,lod,far=false):
 		var z=point.y
 		var h=ground.height(x,z)
 		if k in STONES:
-			if far or (lod==2 and width<.91):continue
+			if far or (lod==2 and width<.91) or not clearance.keep(point):continue
 			if lod==2 and k=="gravel":continue
 			var key=k+"_"+str(variant)
 			if not tables.has(key):tables[key]=[]
@@ -549,7 +554,7 @@ const ROOT_ENDS = {
 # active root position and reuse across both distances. The packed values
 # drive wood vertices only. Keep the trunk axis, crown and shadows aligned.
 var root_fit_cache:Dictionary={}
-func root_fit(key:String, pose:Transform3D)->Color:
+func root_fit(key:String, pose:Transform3D, crest:=false)->Color:
 	var origin:=pose.origin
 	if root_fit_cache.has(origin):return root_fit_cache[origin]
 	var reach:=1.0
@@ -559,8 +564,24 @@ func root_fit(key:String, pose:Transform3D)->Color:
 		gap=-INF
 		for tip in ROOT_ENDS[key]:
 			var v:Vector3=pose.basis*tip
-			gap=maxf(gap,origin.y+v.y-ground.height(origin.x+v.x*reach,origin.z+v.z*reach))
+			var x=origin.x+v.x*reach
+			var z=origin.z+v.z*reach
+			var surface=ground.height(x,z)
+			if crest:
+				# The grid describes the valley below the playable wall cap.
+				var query=PhysicsRayQueryParameters3D.create(Vector3(x,origin.y+2.,z),Vector3(x,origin.y-2.,z),1)
+				var hit=level.get_world_3d().direct_space_state.intersect_ray(query)
+				if hit.is_empty():
+					gap=INF
+					break
+				surface=hit.position.y
+			gap=maxf(gap,origin.y+v.y-surface)
 		if gap<=.38:break
+	if not is_finite(gap):
+		# Reject a missing supporting cap during bake. Never upload an
+		# infinite depth if a scene's collision changes after packaging.
+		push_error("Missing root support for %s at %s" % [key,origin])
+		return Color(0.,0.,0.,1.)
 	var depth:=maxf(0.,gap+.04)/pose.basis.y.length()
 	var fit:=Color(1.-reach,depth,1.,1.)
 	root_fit_cache[origin]=fit
@@ -586,6 +607,8 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 		var shape:=key.get_slice("_",0)+"_"+key.get_slice("_",2)
 		var fit_roots:=key.get_slice("_",1) in ["0","1"] and ROOT_ENDS.has(shape)
 		var is_tree:=key.get_slice("_",0) in ["oak","pine","maple","gold","cherry","birch","willow","hornbeam","zelkova"]
+		var stone:=key.get_slice("_",0) in STONES
+		var audit:bool=(is_tree or stone) and (batch==highland or batch.has_meta(&"survey")) and is_inside_tree() and get_tree().has_method(&"survey_instance")
 		var detail_start:int=detail_starts.get(key,-1)
 		var has_params:=fit_roots or (eco_layer and is_tree) or detail_start>=0
 		var bent:=false
@@ -595,10 +618,12 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 		mm.use_colors=has_params
 		mm.instance_count=tables[key].size()
 		for i in mm.instance_count:
-			mm.set_instance_transform(i,tables[key][i])
+			var pose:Transform3D=tables[key][i]
+			if is_tree or stone:pose=clearance.fit(pose,stone)
+			mm.set_instance_transform(i,pose)
+			var data=Color(0.,0.,0.,1.)
 			if has_params:
-				var pose:Transform3D=tables[key][i]
-				var data:Color=root_fit(shape,pose) if fit_roots else Color(0.,0.,0.,1.)
+				if fit_roots:data=root_fit(shape,pose,batch==highland)
 				var foot:=Vector2(pose.origin.x,pose.origin.z)
 				if detail_start>=0 and i>=detail_start:
 					data=meadow_range(foot)
@@ -609,6 +634,7 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 						bent=true
 				mm.set_instance_color(i,Color.WHITE)
 				mm.set_instance_custom_data(i,data)
+			if audit:get_tree().survey_instance(key,mm.mesh,pose,data,stone,batch==highland)
 		var draw=MultiMeshInstance3D.new()
 		draw.multimesh=mm
 		draw.set_meta("catalog",key)

@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import tempfile
 
+import placement
+
 TOOLS = Path(__file__).resolve().parent
 LAB = TOOLS.parent
 KIT = LAB / "d-kit"
@@ -137,6 +139,16 @@ def build_surface(delta, study):
     """Reuse the kit's colour math without the old camera shader or duplicate uniforms."""
     shared = delta / "art/shared/season"
     shared.mkdir()
+    shutil.copyfile(RUNTIME / "clearance.gd", shared.parent / "clearance.gd")
+    # Keep pendulous tips clear of the root plane. Only the free ends
+    # shorten. The branch sockets and all other tree families are untouched.
+    grove = delta / "art/d/mountain/grove.gdshader"
+    text = grove.read_text(encoding="utf-8")
+    mark = "tree_envelope(VERTEX,INSTANCE_CUSTOM.a);"
+    if text.count(mark) != 1:
+        raise ValueError("Recheck willow tip heights")
+    grove.write_text(text.replace(mark, mark +
+        "\n    if(family==2)VERTEX.y+=.90*(1.-smoothstep(0.,2.4,VERTEX.y));"), encoding="utf-8")
     shutil.copyfile(RUNTIME / "mineral.gdshaderinc", shared / "mineral.gdshaderinc")
     if study:
         shutil.copytree(RUNTIME / "season", shared, dirs_exist_ok=True)
@@ -221,11 +233,17 @@ def build(source, out, mode):
             dest = delta / "art" / m / "ground.tscn"
             dest.parent.mkdir(exist_ok=True)
             dest.write_text(ground_scene(season, mode in ("painted", "study") and m == "d", mode == "study" and m != "d"), encoding="utf-8")
+        surveys = list(MAPS) if mode == "study" else (["d"] if mode == "painted" else [])
+        for m in surveys:
+            (delta / "art" / m / "clearance.json").write_text(placement.EMPTY)
         raw, project = out / "raw", out / "project"
         game_copy(source, raw)
         shutil.copytree(raw, project)
         shutil.copytree(delta / "art", project / "art")
         godot(project, Path(tmp), "--import")
+        if surveys:
+            report = placement.bake(project, delta, Path(tmp), godot, surveys)
+            (out / "placement.json").write_text(json.dumps(report, indent=2)+"\n")
     info = {"mode": mode, "seasons": MAPS, "baseline": inventory(raw), "added": inventory(delta)}
     (out / "manifest.json").write_text(json.dumps(info, indent=2)+"\n", encoding="utf-8")
     print(f"{mode}: {len(info['added'])} files in {delta}, playable copy in {project}")

@@ -22,6 +22,7 @@ jobs:
           python3 -B art-lab/d-kit/check_delivery.py
           node art-lab/tools/test-art-check.cjs
           python3 -B art-lab/tools/test_verify.py
+          python3 -B art-lab/tools/test_placement.py
       - name: Get the matching official Godot build
         working-directory: ${{ runner.temp }}
         run: |
@@ -81,6 +82,8 @@ jobs:
             ${{ runner.temp }}/entries
             ${{ runner.temp }}/study/overlay
             ${{ runner.temp }}/study/checks.json
+            ${{ runner.temp }}/study/placement.json
+            ${{ runner.temp }}/spring/placement.json
             ${{ runner.temp }}/motion/*.csv
             ${{ runner.temp }}/motion/result.json
           if-no-files-found: error

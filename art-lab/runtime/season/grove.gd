@@ -12,6 +12,7 @@ var mask:Image
 var climate:float
 var index:String
 var built := false
+var clearance
 var counts := {}
 var meshes := {}
 var paints := {}
@@ -31,6 +32,7 @@ func _ready():
 	if not stage.snapshot().playable:await stage.playable
 	index=stage.data.map
 	climate=PHASE[index]
+	clearance=preload("res://art/shared/clearance.gd").new(index)
 	ground=stage.ground
 	bounds=stage.data.bounds
 	global_transform=Transform3D.IDENTITY
@@ -196,14 +198,18 @@ func _submit(parent:Node,tables:Dictionary,low:bool):
 		mm.use_colors=true
 		mm.use_custom_data=true
 		mm.instance_count=list.size()
+		var stone=key.get_slice("_",0) in STONE
+		var audit=not low and get_tree().has_method(&"survey_instance")
 		for i in list.size():
 			var t:Transform3D=list[i]
+			if not low and key!="berry":t=clearance.fit(t,stone)
 			mm.set_instance_transform(i,t)
 			mm.set_instance_color(i,Color.WHITE)
 			var tag=float(posmod(hash(t.origin),3))*.31
 			var data=Color(0,0,0,tag)
 			if low:data=Color(14.,19.,0.,1.)
 			mm.set_instance_custom_data(i,data)
+			if audit and key!="berry":get_tree().survey_instance(key,mm.mesh,t,data,stone)
 		var view=MultiMeshInstance3D.new()
 		view.multimesh=mm
 		if not low:
@@ -308,7 +314,7 @@ func _outcrops():
 			var tilt=Basis(Quaternion(Vector3.UP,normal))*Basis(Vector3.UP,axis+rng.randf()*.93)
 			# Test both the anchor and each fragment after the random draws
 			# to keep unrelated outcrops in exactly their earlier positions.
-			if maxf(m.a,cell.a)>.60:continue
+			if maxf(m.a,cell.a)>.60 or (k!="berry" and not clearance.keep(p)):continue
 			if not groups.has(block):groups[block]={}
 			var group=groups[block]
 			if not group.has(key):group[key]=[]
