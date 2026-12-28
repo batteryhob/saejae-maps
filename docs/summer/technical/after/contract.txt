@@ -1,0 +1,5 @@
+TITLE [1, 2, 3, 3, 2, 1]
+STAGE_QUEST 63 failures=0
+STAGE_INTEGRITY 62 failures=0
+STAGE_SLOTS 164 failures=0
+SCHEMA_UNIT negative examples=94 faults=0

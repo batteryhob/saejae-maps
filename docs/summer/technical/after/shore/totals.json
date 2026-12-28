@@ -1,0 +1,183 @@
+{
+  "g": {
+    "g_s1": {
+      "length_m": 418.9341,
+      "covered_at_5cm_m": 1.3105,
+      "raw_m": 19.0256,
+      "samples": 8630,
+      "crest intervenes": 1.2321,
+      "fall edge": 0.0495,
+      "fall footprint": 12.7268,
+      "no wet start": 0.198,
+      "open": 2.0796,
+      "wet overlap": 2.7395
+    },
+    "g_s2": {
+      "length_m": 491.4344,
+      "covered_at_5cm_m": 4.7729,
+      "raw_m": 0.1483,
+      "samples": 10165,
+      "crest intervenes": 0.0488,
+      "open": 0.0995
+    },
+    "g_s3": {
+      "length_m": 250.9055,
+      "covered_at_5cm_m": 10.1311,
+      "raw_m": 9.4567,
+      "samples": 5282,
+      "crest intervenes": 0.1469,
+      "open": 0.6347,
+      "wet overlap": 8.6751
+    },
+    "g_s4": {
+      "length_m": 327.1794,
+      "covered_at_5cm_m": 0.0,
+      "raw_m": 3.8416,
+      "samples": 6724,
+      "crest intervenes": 0.0959,
+      "open": 0.6965,
+      "wet overlap": 3.0493
+    },
+    "g_s5": {
+      "length_m": 44.425,
+      "covered_at_5cm_m": 0.0,
+      "raw_m": 0.0,
+      "samples": 912
+    },
+    "g_s6": {
+      "length_m": 95.0467,
+      "covered_at_5cm_m": 0.7766,
+      "raw_m": 6.0699,
+      "samples": 1962,
+      "crest intervenes": 0.0486,
+      "fall footprint": 3.9643,
+      "wet overlap": 2.057
+    },
+    "g_s7": {
+      "length_m": 247.0992,
+      "covered_at_5cm_m": 9.3183,
+      "raw_m": 0.145,
+      "samples": 5078,
+      "crest intervenes": 0.145
+    },
+    "g_s8": {
+      "length_m": 178.4448,
+      "covered_at_5cm_m": 0.1498,
+      "raw_m": 10.3336,
+      "samples": 3689,
+      "crest intervenes": 1.2968,
+      "fall edge": 0.0985,
+      "fall footprint": 4.9047,
+      "open": 1.0452,
+      "wet overlap": 2.9883
+    },
+    "g_s9": {
+      "length_m": 291.5139,
+      "covered_at_5cm_m": 13.874,
+      "raw_m": 2.1104,
+      "samples": 6206,
+      "open": 0.9467,
+      "wet overlap": 1.1637
+    }
+  },
+  "h": {
+    "h_s1": {
+      "length_m": 321.5896,
+      "covered_at_5cm_m": 0.6979,
+      "raw_m": 4.6773,
+      "samples": 6633,
+      "crest intervenes": 1.0432,
+      "no wet start": 0.0495,
+      "open": 0.8929,
+      "wet overlap": 2.6917
+    },
+    "h_s2": {
+      "length_m": 529.2885,
+      "covered_at_5cm_m": 0.0,
+      "raw_m": 0.2843,
+      "samples": 10902,
+      "crest intervenes": 0.0934,
+      "open": 0.1909
+    },
+    "h_s3": {
+      "length_m": 514.1256,
+      "covered_at_5cm_m": 0.0,
+      "raw_m": 4.5176,
+      "samples": 10594,
+      "crest intervenes": 1.0452,
+      "open": 3.4724
+    },
+    "h_s4": {
+      "length_m": 40.1772,
+      "covered_at_5cm_m": 0.0,
+      "raw_m": 0.1664,
+      "samples": 833,
+      "crest intervenes": 0.1664
+    }
+  },
+  "i": {
+    "i_s1": {
+      "length_m": 662.7624,
+      "covered_at_5cm_m": 0.0,
+      "raw_m": 9.4408,
+      "samples": 13639,
+      "crest intervenes": 1.4373,
+      "fall footprint": 0.0495,
+      "no wet start": 0.1992,
+      "open": 6.8669,
+      "wet overlap": 0.8878
+    },
+    "i_s2": {
+      "length_m": 708.2604,
+      "covered_at_5cm_m": 10.0395,
+      "raw_m": 8.5824,
+      "samples": 14971,
+      "crest intervenes": 0.089,
+      "fall edge": 0.3397,
+      "fall footprint": 0.3132,
+      "no wet start": 0.3377,
+      "open": 2.8687,
+      "wet overlap": 4.6342
+    },
+    "i_s3": {
+      "length_m": 65.6569,
+      "covered_at_5cm_m": 0.0,
+      "raw_m": 0.0,
+      "samples": 1354
+    },
+    "i_s4": {
+      "length_m": 242.226,
+      "covered_at_5cm_m": 0.0,
+      "raw_m": 0.099,
+      "samples": 4976,
+      "crest intervenes": 0.099
+    },
+    "i_s5": {
+      "length_m": 295.6035,
+      "covered_at_5cm_m": 11.7862,
+      "raw_m": 2.6973,
+      "samples": 6092,
+      "crest intervenes": 0.5463,
+      "open": 0.3972,
+      "wet overlap": 1.7537
+    },
+    "i_s6": {
+      "length_m": 261.0631,
+      "covered_at_5cm_m": 0.0,
+      "raw_m": 3.5001,
+      "samples": 5394,
+      "no wet start": 0.0499,
+      "open": 3.135,
+      "wet overlap": 0.3151
+    },
+    "i_s7": {
+      "length_m": 660.5149,
+      "covered_at_5cm_m": 10.2283,
+      "raw_m": 2.6605,
+      "samples": 13585,
+      "crest intervenes": 0.3468,
+      "open": 0.6993,
+      "wet overlap": 1.6144
+    }
+  }
+}

@@ -1,0 +1,670 @@
+{
+  "fields": {
+    "g": {
+      "samples": 32,
+      "mismatches": 0,
+      "views": {
+        "g_b1-g_f1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "g_b1-g_fox1": {
+          "drift_m": 0.0,
+          "gap_before": 45.4967079162598,
+          "gap_after": 45.4967079162598,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            -1
+          ],
+          "framed_tail": [
+            0
+          ]
+        },
+        "g_b2-g_fox": {
+          "drift_m": 0.0,
+          "gap_before": 68.5109100341797,
+          "gap_after": 0.0,
+          "headings": [
+            0.0,
+            12.0,
+            -12.0
+          ],
+          "default": [
+            true,
+            true,
+            true
+          ],
+          "first_up_tick": [
+            1,
+            1,
+            1
+          ],
+          "framed_tail": []
+        },
+        "g_b2-g_fox1": {
+          "drift_m": 0.0,
+          "gap_before": 50.6130714416504,
+          "gap_after": 13.9809398651123,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            -1
+          ],
+          "framed_tail": [
+            0
+          ]
+        },
+        "g_b3-g_fox1": {
+          "drift_m": 0.0,
+          "gap_before": 20.8142852783203,
+          "gap_after": 0.0,
+          "headings": [
+            0.0,
+            12.0,
+            -12.0
+          ],
+          "default": [
+            true,
+            true,
+            true
+          ],
+          "first_up_tick": [
+            1,
+            1,
+            1
+          ],
+          "framed_tail": [
+            21,
+            21,
+            21
+          ]
+        },
+        "g_b4-g_kick1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "g_b5-g_trace": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "g_b6-g_w3_p3": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            1
+          ],
+          "framed_tail": []
+        },
+        "g_b7-g_artisan": {
+          "drift_m": 0.0655,
+          "gap_before": 15.6336078643799,
+          "gap_after": 0.0,
+          "headings": [
+            0.0,
+            12.0,
+            -12.0
+          ],
+          "default": [
+            true,
+            true,
+            true
+          ],
+          "first_up_tick": [
+            1,
+            1,
+            1
+          ],
+          "framed_tail": []
+        },
+        "g_b8-g_w1_p1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            1
+          ],
+          "framed_tail": []
+        },
+        "g_b8-g_w1_p2": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            1
+          ],
+          "framed_tail": []
+        },
+        "g_b9-g_w1_p5": {
+          "drift_m": 0.0,
+          "gap_before": 2.90519833564758,
+          "gap_after": 2.90519833564758,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            23
+          ],
+          "framed_tail": []
+        },
+        "g_b10-g_w2_p1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            1
+          ],
+          "framed_tail": []
+        },
+        "g_b11-g_f7": {
+          "drift_m": 0.0,
+          "gap_before": 36.839241027832,
+          "gap_after": 0.0,
+          "headings": [
+            0.0,
+            12.0,
+            -12.0
+          ],
+          "default": [
+            true,
+            true,
+            true
+          ],
+          "first_up_tick": [
+            1,
+            1,
+            1
+          ],
+          "framed_tail": []
+        },
+        "g_b12-g_prayer": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "g_b13-GH": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        }
+      }
+    },
+    "h": {
+      "samples": 22,
+      "mismatches": 0,
+      "views": {
+        "h_b1-h_fox1": {
+          "drift_m": 0.0,
+          "gap_before": 192.519470214844,
+          "gap_after": 192.519470214844,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            -1
+          ],
+          "framed_tail": [
+            0
+          ]
+        },
+        "h_b2-h_trace": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "h_b2-h_fox1": {
+          "drift_m": 0.0,
+          "gap_before": 182.706909179688,
+          "gap_after": 182.706909179688,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            -1
+          ],
+          "framed_tail": [
+            0
+          ]
+        },
+        "h_b3-h_kick1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "h_b4-h_w1_p1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            1
+          ],
+          "framed_tail": []
+        },
+        "h_b6-h_fox1": {
+          "drift_m": 0.0,
+          "gap_before": 30.1816482543945,
+          "gap_after": 30.1816482543945,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            -1
+          ],
+          "framed_tail": [
+            0
+          ]
+        },
+        "h_b8-h_w4_p1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0,
+            12.0,
+            -12.0
+          ],
+          "default": [
+            false,
+            false,
+            false
+          ],
+          "first_up_tick": [
+            14,
+            15,
+            15
+          ],
+          "framed_tail": []
+        },
+        "h_b9-h_kick2": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "h_b10-h_w2_p1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0,
+            12.0,
+            -12.0
+          ],
+          "default": [
+            false,
+            false,
+            false
+          ],
+          "first_up_tick": [
+            5,
+            5,
+            5
+          ],
+          "framed_tail": []
+        },
+        "h_b12-h_kick5": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "h_b13-h_prayer": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "h_b14-HI": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        }
+      }
+    },
+    "i": {
+      "samples": 17,
+      "mismatches": 0,
+      "views": {
+        "i_b1-i_fox1": {
+          "drift_m": 0.0,
+          "gap_before": 51.3595733642578,
+          "gap_after": 51.3595733642578,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            -1
+          ],
+          "framed_tail": [
+            0
+          ]
+        },
+        "i_b2-i_fox1": {
+          "drift_m": 0.0,
+          "gap_before": 55.9759826660156,
+          "gap_after": 55.9759826660156,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            -1
+          ],
+          "framed_tail": [
+            0
+          ]
+        },
+        "i_b3-i_fox1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": [
+            21
+          ]
+        },
+        "i_b5-i_w1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            28
+          ],
+          "framed_tail": []
+        },
+        "i_b6-i_w2": {
+          "drift_m": 0.0002,
+          "gap_before": 5.76028680801392,
+          "gap_after": 0.0,
+          "headings": [
+            0.0,
+            12.0,
+            -12.0
+          ],
+          "default": [
+            false,
+            false,
+            false
+          ],
+          "first_up_tick": [
+            24,
+            25,
+            25
+          ],
+          "framed_tail": []
+        },
+        "i_b7-i_w3": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            23
+          ],
+          "framed_tail": []
+        },
+        "i_b8-i_stone1": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "i_b9-i_w5": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            false
+          ],
+          "first_up_tick": [
+            23
+          ],
+          "framed_tail": []
+        },
+        "i_b10-i_trace": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "i_b11-i_plinth": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        },
+        "i_b12-BOSS": {
+          "drift_m": 0.0,
+          "gap_before": 0.0,
+          "gap_after": 0.0,
+          "headings": [
+            0.0
+          ],
+          "default": [
+            true
+          ],
+          "first_up_tick": [
+            null
+          ],
+          "framed_tail": []
+        }
+      }
+    }
+  },
+  "review": []
+}

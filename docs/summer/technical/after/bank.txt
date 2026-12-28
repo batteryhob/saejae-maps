@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+a  walls=6 points=23 foot_only=0
+b  walls=7 points=28 foot_only=0
+c  walls=7 points=33 foot_only=0
+d  walls=4 points=14 foot_only=0
+e  walls=6 points=19 foot_only=0
+f  walls=6 points=20 foot_only=0
+g_w1 u=46.9413070678711 cover_m=2.64575000214159
+g_w1 u=62.9404640197754 cover_m=2.64575000214159
+g_w2 u=34.7284116744995 cover_m=2.38707580271342
+g_w2 u=51.128791809082 cover_m=2.38318329362254
+g_w3 u=56.4900751113892 cover_m=2.32054153808359
+g_w3 u=73.2904901504517 cover_m=2.30003015522659
+g  walls=3 points=24 foot_only=6
+h_w2 u=57.3184833526611 cover_m=2.39705882352941
+h_w2 u=73.3184833526611 cover_m=2.47
+h  walls=4 points=22 foot_only=2
+i_w1 u=106.391647338867 cover_m=3.18915384780116
+i_w1 u=124.591081619263 cover_m=3.30142762946127
+i_w2 u=47.050922870636 cover_m=3.26377062554794
+i_w2 u=61.8517565727234 cover_m=3.17625277833432
+i_w3 u=14.647364616394 cover_m=2.99109775161068
+i_w3 u=31.0471162796021 cover_m=3.09482732667732
+i  walls=5 points=33 foot_only=6
+BANK_UNIT failures=0

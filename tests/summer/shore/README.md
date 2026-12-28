@@ -3,12 +3,17 @@
 Linux, Python 3, PATH에 godot 4.7.2가 필요하다. 아래 예시는 개발 저장소 루트에서 실행한다. 결과는 프로젝트 밖 새 폴더에 쓴다. 검사 도중 원본을 변경하지 않는다. 1코어에서 임시 복사본으로 순차 실행한다.
 
 ```bash
-python3 -B tests/summer/shore/check.py --source "$PWD" --out "$(mktemp -d)/coast"
+out=$(mktemp -d)/coast
+python3 -B tests/summer/shore/check.py --source "$PWD" --out "$out"
+bash tests/summer/shore/inlets.sh "$PWD" "$out"
 ```
 
 동일 소스의 도하 결과가 있으면 명령 끝에 `--crossings ../../final/ford-crossings.json`을 추가한다. 파일 해시가 일치할 때에만 `bank-matches.json`을 만든다. 마른 발 위치의 가장 가까운 계획 수면 기준 높이 차이는 실제 수심과 다르다.
 
 ## 결과 읽기
+
+- `inlets.sh`는 이번 판의 추가 대조다. 겹침, 낙수 직전, 안굽이, 벽으로 분류된 단면에 대해 `profiles.csv`에 수심·재입수·벽까지 거리, `adjacent.csv`에 같은 수로의 가장 가까운 단면을 기준으로 바깥 지형을 대조한 값을 남긴다. `inlets.csv`는 G·I의 검토 대상 다섯 낙차에서 유입부와 직전 단면의 높이 오차와 수평 투영이 겹치는 비율이다. 유량 비율은 아니다.
+- I 남쪽 급류는 `i_s2` 우안의 표본 7475~7515에 대해 물가와 바깥 25·30·75·150cm를 위아래에서 쏘아 안전 바위 충돌면을 `rocks.csv`에 남긴다. 이 번호는 현재 지형의 것이다. 수로가 달라지면 전체 검사와 대표 구간 선정을 먼저 다시 한다.
 
 - `coast.csv`에서 lateral 행부터 확인한다. gap30, gap150은 강변에서 바깥으로 30cm, 1.50m 떨어진 지점의 계획 수면과 바닥의 차이(m)다. 양수이면 바닥이 낮다. arc는 1차 연속 후보 구간 길이, XZ는 대표 단면 위치다.
 - 양안 단면 사이를 5cm 이하 간격으로 검사한다. 5cm 밖에서 Water.HANG보다 낮게 놓인 노출 지면을 골라 중간 턱과 다른 물길을 확인한다. 안쪽이 젖었고 1.50m 바깥까지 열린 후보 중 1.50m 이상 연속된 구간과 각 수로 최장 구간의 대표를 뽑는다. 대표마다 30cm~1.50m의 마른 판정과 지면을 5cm마다 확인하며, 수면 바로 아래에서 양방향 광선으로 Wall 충돌을 검사한다.

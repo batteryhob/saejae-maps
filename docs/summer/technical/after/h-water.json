@@ -1,0 +1,267 @@
+{
+  "falls": {
+    "h_fall1": {
+      "drop_m": 88.94050089518228,
+      "dry": 0,
+      "end_error_m": 5.086263058728946e-06,
+      "from": "h_s1",
+      "inlet": {
+        "error_m": 5.0862630303072365e-06,
+        "matched": true,
+        "reach": "h_s1",
+        "section": 178
+      },
+      "outlet": {
+        "error_m": 1.0461037476261481e-06,
+        "matched": true,
+        "reach": "h_s2",
+        "section": 0
+      },
+      "pool": "h_plunge1",
+      "rise_m": 0.0,
+      "samples": 1991,
+      "to": "h_s2",
+      "wall": "h_w2",
+      "width_m": 6.5625
+    },
+    "h_fall2": {
+      "drop_m": 62.07614442981625,
+      "dry": 0,
+      "end_error_m": 7.408547304521562e-07,
+      "from": "h_s2",
+      "inlet": {
+        "error_m": 7.408547162413015e-07,
+        "matched": true,
+        "reach": "h_s2",
+        "section": 290
+      },
+      "outlet": {
+        "error_m": 6.161983634456192e-08,
+        "matched": true,
+        "reach": "h_s3",
+        "section": 1
+      },
+      "pool": "h_plunge2",
+      "rise_m": 0.0,
+      "samples": 1453,
+      "to": "h_s3",
+      "wall": "h_w1",
+      "width_m": 6.76171875
+    },
+    "h_fall3": {
+      "drop_m": 3.5349607467651367,
+      "dry": 0,
+      "end_error_m": 0.0,
+      "from": "h_s3",
+      "inlet": {
+        "error_m": 0.0,
+        "matched": true,
+        "reach": "h_s3",
+        "section": 283
+      },
+      "outlet": {
+        "error_m": 0.0,
+        "matched": true,
+        "reach": "h_s4",
+        "section": 0
+      },
+      "pool": "",
+      "rise_m": 0.0,
+      "samples": 144,
+      "to": "h_s4",
+      "wall": "",
+      "width_m": 3.8046875
+    }
+  },
+  "length_m": 673.224479675293,
+  "links": {
+    "h_s1": "h_s2",
+    "h_s2": "h_s3",
+    "h_s3": "h_s4",
+    "h_s4": ""
+  },
+  "map": "h",
+  "passed_lines": true,
+  "passed_raw_joins": true,
+  "raw_required": true,
+  "reaches": {
+    "h_s1": {
+      "bed": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 7.627424452039122e-06,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 0.027011200833413795,
+        "peak": [],
+        "points": 3650,
+        "samples": 3650
+      },
+      "center": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 7.629341439496784e-06,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 0.01852643475564264,
+        "peak": [],
+        "points": 3264,
+        "samples": 3264
+      },
+      "flow_error_m3_s": 0.0,
+      "outflow_m3_s": 0.16
+    },
+    "h_s2": {
+      "bed": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 3.8141700713367754e-06,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 0.03865727806834229,
+        "peak": [],
+        "points": 6172,
+        "samples": 6172
+      },
+      "center": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 3.814159910575654e-06,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 0.040801825186434826,
+        "peak": [],
+        "points": 5375,
+        "samples": 5375
+      },
+      "flow_error_m3_s": 0.0,
+      "outflow_m3_s": 0.28
+    },
+    "h_s3": {
+      "bed": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 1.9060854796748572e-06,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 0.014130948830835877,
+        "peak": [],
+        "points": 6027,
+        "samples": 6027
+      },
+      "center": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 1.9053224491472065e-06,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 0.041452379981191,
+        "peak": [],
+        "points": 5221,
+        "samples": 5221
+      },
+      "flow_error_m3_s": 0.0,
+      "outflow_m3_s": 0.37
+    },
+    "h_s4": {
+      "bed": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 1.1823005241495821e-07,
+        "max_rise_at_m": 3.504859839686958e-06,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 0.1980556610881994,
+        "peak": [
+          21,
+          -34.52133560180664,
+          342.0,
+          2.2935224154162035,
+          2.293525920276043
+        ],
+        "points": 430,
+        "samples": 430
+      },
+      "center": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 1.1908286712269955e-07,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 0.18554336799995097,
+        "peak": [],
+        "points": 403,
+        "samples": 403
+      }
+    }
+  },
+  "sections": 780,
+  "water_sha256": "9481b68a0d1daf460a231b4817bf9cac8fc55dbe4c2a937c4a5b4cfcb197dc06",
+  "windows": {},
+  "zones": {
+    "h_ford1": {
+      "crossing_m": 2.2213592529296875,
+      "depth_m": 0.14923095703125,
+      "kind": "ford",
+      "path": "h_f22",
+      "wade_m": 0.11090888714758762,
+      "width_m": 3.15625
+    },
+    "h_ford2": {
+      "crossing_m": 3.2180423736572266,
+      "depth_m": 0.11956787109375,
+      "kind": "ford",
+      "path": "h_f15",
+      "wade_m": 0.10700497966925582,
+      "width_m": 3.6875
+    },
+    "h_ford3": {
+      "crossing_m": 4.4136505126953125,
+      "depth_m": 0.145751953125,
+      "kind": "ford",
+      "path": "h_f14",
+      "wade_m": 0.10615856517203781,
+      "width_m": 4.21484375
+    },
+    "h_ford4": {
+      "crossing_m": 4.122631072998047,
+      "depth_m": 0.1197509765625,
+      "kind": "ford",
+      "path": "h_f7",
+      "wade_m": 0.09772123716072656,
+      "width_m": 3.88671875
+    },
+    "h_ford5": {
+      "crossing_m": 3.9365615844726563,
+      "depth_m": 0.139617919921875,
+      "kind": "ford",
+      "path": "h_f3",
+      "wade_m": 0.11539115500614727,
+      "width_m": 3.9375
+    },
+    "h_plunge1": {
+      "depth_m": 0.9335452490622629,
+      "kind": "plunge",
+      "width_m": 12.6875
+    },
+    "h_plunge2": {
+      "depth_m": 0.931100386988561,
+      "kind": "plunge",
+      "width_m": 17.34765625
+    },
+    "h_pool1": {
+      "depth_m": 0.30035804679775424,
+      "kind": "pool",
+      "width_m": 5.0078125
+    },
+    "h_pool2": {
+      "depth_m": 0.32391357421875,
+      "kind": "pool",
+      "width_m": 2.8359375
+    },
+    "h_pool3": {
+      "depth_m": 0.2424452232706109,
+      "kind": "pool",
+      "width_m": 3.30078125
+    }
+  }
+}

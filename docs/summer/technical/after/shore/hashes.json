@@ -1,0 +1,13 @@
+{
+  "res://maps/g_data.gd": "5b5e10d80e573c7b7a7c15d19078ba6f048a2b14ada19dc92b81416bce017e1a",
+  "res://maps/g_water.gd": "2b939a9073f1aac8afc5165e8962b2827527665efbd622fe654627eeb5efc0ad",
+  "res://src/geo/ground.gd": "e6a8da176c1a9e7a9cbc4c61cbe0959bf659ca493d2a291553b7789553678dfd",
+  "res://src/geo/wall.gd": "f5aa2ffc1434336f23e3c144677b12ab964c2f450e2d7b54169c249e86876794",
+  "res://src/geo/water.gd": "9481b68a0d1daf460a231b4817bf9cac8fc55dbe4c2a937c4a5b4cfcb197dc06",
+  "res://maps/h_data.gd": "cf4fff5cdf6cfa8700bef49df28110740b940d2e7575c7ffee242daa4db026d0",
+  "res://maps/h_water.gd": "7628bc5e655f5f95acc14689ade7499b127dee62ecb04490ae1de0ab1114eff9",
+  "res://maps/i_data.gd": "682114b67b7ca8514ebe9ab054da194cbb5f2b2f03a8be1e9f743d6844f4c816",
+  "res://maps/i_water.gd": "39083aa0a43c6f8ce33ad230013492df36bffe2bbb9b1f8724450820f0e3a6fc",
+  "src/geo/solids.gd": "adba8eedfaafe847c456adde94a8cb50d0e5a818c680cc7dd4996bb8449b8b77",
+  "src/view/water_blockout.gd": "1a648e1fe26bee1bc2782a678d599d9d43d5946aa84cf4d167a67d8429de1186"
+}

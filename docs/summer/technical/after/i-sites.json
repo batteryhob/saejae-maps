@@ -1,0 +1,24 @@
+{
+  "allowed": {
+    "low": 1222,
+    "rock": 781,
+    "tree": 297
+  },
+  "cells": 5589,
+  "conflicts": 0,
+  "id": "i",
+  "invalid_accepted": 0,
+  "kick": {
+    "errors": 0,
+    "lines": 6,
+    "samples": 30
+  },
+  "land_sha256": "c6502aaac4a8f7edae7b3cae08ca8253482180540f6ae5cd5b4329d830104a66",
+  "leaks": 0,
+  "map_sha256": "682114b67b7ca8514ebe9ab054da194cbb5f2b2f03a8be1e9f743d6844f4c816",
+  "mismatches": 0,
+  "observations": 12,
+  "protected_samples": {},
+  "same": true,
+  "step_m": 8.0
+}
