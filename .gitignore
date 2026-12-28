@@ -1,0 +1,7 @@
+# Local Godot editor and import products
+.godot/
+*.import
+# Existing tracked resource UIDs remain tracked.
+*.uid
+__pycache__/
+*.pyc

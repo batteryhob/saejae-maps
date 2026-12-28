@@ -9,7 +9,9 @@ var _clearance
 func _init(id:String, fit):
 	_clearance=fit
 	var path:="res://art/shared/groves/"+id+".json"
-	if not FileAccess.file_exists(path):return
+	if not FileAccess.file_exists(path):
+		push_error("Missing adult-tree plan for map "+id)
+		return
 	var rows=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not rows is Array:
 		push_error("Invalid grove plan: "+path)

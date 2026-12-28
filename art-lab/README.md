@@ -1,8 +1,8 @@
-# 새재 환경 아트
+# 이전 실험 자료와 제작 도구
 
-[현재 1~6번 공통 자연물과 검수 절차](review/shared/README.md) · [게임 화면 비교 및 보행 영상](https://saejae-pass.chipperpilot128.chatgpt.site/)
+[초기 1~6번 공통 자연물과 검수 절차](review/shared/README.md) · [게임 화면 비교 및 보행 영상](https://saejae-pass.chipperpilot128.chatgpt.site/)
 
-실행용 브랜치는 `art/af-nature`, 소스와 검수 도구는 `art/season-foundation`에서 관리한다. 아래 과거 검수 기록의 수량과 적용 범위는 해당 시점 기준이다.
+현재 실행과 검수는 [art/af-nature 한 곳](../README.md)에서 진행한다. 이 폴더는 통합 전 자료다. 이전 절차를 그대로 재현하려면 `archive/art/season-foundation` 태그의 프로젝트를 사용한다. 아래 검수 수치와 적용 범위는 당시 기준이다.
 
 [1~6번 자연물 복구, 배치 수치와 회귀 검사](review/restored/README.md)
 

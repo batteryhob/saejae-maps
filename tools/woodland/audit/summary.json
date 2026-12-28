@@ -1,0 +1,112 @@
+{
+  "summary": {
+    "roots": 9052,
+    "lods": 27144,
+    "adults": 8718,
+    "young": 328,
+    "moved": 2190,
+    "stones": 25277,
+    "fixed": 120,
+    "special": 6,
+    "tree_issues": 0,
+    "stone_issues": 0
+  },
+  "maps": {
+    "a": {
+      "counts": {
+        "roots": 763,
+        "lods": 2289,
+        "adults": 737,
+        "young": 26,
+        "special": 0,
+        "moved": 196,
+        "stones": 3845,
+        "fixed": 19,
+        "tree_issues": 0,
+        "stone_issues": 0
+      },
+      "survey_sha256": "5dab01a41a6dc7330af5bc9468117bca39fa2779edec6b4b0650042022f7d8f9",
+      "groves_sha256": "2d758dafff45158b7206e491865354c5a6a9e7a639cdb76620bff2e446d35386"
+    },
+    "b": {
+      "counts": {
+        "roots": 756,
+        "lods": 2268,
+        "adults": 739,
+        "young": 17,
+        "special": 0,
+        "moved": 159,
+        "stones": 4348,
+        "fixed": 21,
+        "tree_issues": 0,
+        "stone_issues": 0
+      },
+      "survey_sha256": "c64c3ebc5f122cb1fb83c665b6370a9a054558a31417305bab37f70f2d3d6083",
+      "groves_sha256": "ffbead6eeb17d58ac7463112c9f931dc9a49d98f086b00cbed1356fbbf663617"
+    },
+    "c": {
+      "counts": {
+        "roots": 1781,
+        "lods": 5343,
+        "adults": 1713,
+        "young": 68,
+        "special": 0,
+        "moved": 500,
+        "stones": 6495,
+        "fixed": 20,
+        "tree_issues": 0,
+        "stone_issues": 0
+      },
+      "survey_sha256": "7219af38fa62e46927757021db4eb16b5da1f257bfd7a55d105c4f5042554357",
+      "groves_sha256": "ae3c10b32477ce9be29239d5bc6e0b2c6c84ed294f0ccc566ae4e93b607da3e0"
+    },
+    "d": {
+      "counts": {
+        "roots": 2941,
+        "lods": 8811,
+        "adults": 2895,
+        "young": 40,
+        "special": 6,
+        "moved": 563,
+        "stones": 3697,
+        "fixed": 22,
+        "tree_issues": 0,
+        "stone_issues": 0
+      },
+      "survey_sha256": "1440d45b56920569fbacd00550710e00a429929598936862fd18944144e70b0d",
+      "groves_sha256": "72fcb89014d6b2551d04e21739fb367d2508c6c3a067ae908263700c7fc7359e"
+    },
+    "e": {
+      "counts": {
+        "roots": 1282,
+        "lods": 3846,
+        "adults": 1211,
+        "young": 71,
+        "special": 0,
+        "moved": 358,
+        "stones": 2585,
+        "fixed": 17,
+        "tree_issues": 0,
+        "stone_issues": 0
+      },
+      "survey_sha256": "1c66908e34048d087f563adec42839cb5088fd9ecaf47a565791db5541301a79",
+      "groves_sha256": "ec9389724b3762c687cb1d8fab8369bcb4d4a7051b40db1e99e93bc54c322ddb"
+    },
+    "f": {
+      "counts": {
+        "roots": 1529,
+        "lods": 4587,
+        "adults": 1423,
+        "young": 106,
+        "special": 0,
+        "moved": 414,
+        "stones": 4307,
+        "fixed": 21,
+        "tree_issues": 0,
+        "stone_issues": 0
+      },
+      "survey_sha256": "330281a4db24d836dbef50b2315e0dfabe177b2d1a930a050aec93975519a121",
+      "groves_sha256": "1462780aecaefd5d4be4e1159904f13aff5a9fd3d97c7d4478e9334019af155e"
+    }
+  }
+}

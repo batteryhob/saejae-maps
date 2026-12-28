@@ -1,6 +1,6 @@
 extends RefCounted
 ## Supplemental saplings and understory are approved offline by Land.bars.
-## Original adult positions, tree mesh variants and random streams are preserved.
+## Original mesh variants and random streams are preserved. Adult relocation is handled by GroveLayout.
 const Grid=preload("res://art/shared/stream_grid.gd")
 var clumps:Dictionary={}
 var recruits:Array=[]

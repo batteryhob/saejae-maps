@@ -52,7 +52,7 @@
 
 [재현 명령](../../SEASONS.md)을 따라 깨끗한 맵 사본에서 실행한다. Godot 4.7.2와 Python, NumPy, SciPy, Pillow, Node.js, C++17 컴파일러와 X11 또는 Xvfb를 사용한다.
 
-1. `art/season-foundation`에서 맵 인계 커밋을 확인한다. 맵 파일이 바뀌면 기존 해시와 지형별 카메라 기준이 빌드를 차단한다. 새 맵은 계절표, 수종·지형 조건, 원맵 카메라 측정과 예상 관찰점부터 등록한다.
+1. `archive/art/season-foundation` 태그에서 당시 맵 인계 커밋을 확인한다. 맵 파일이 바뀌면 기존 해시와 지형별 카메라 기준이 빌드를 차단한다. 새 맵은 계절표, 수종·지형 조건, 원맵 카메라 측정과 예상 관찰점부터 등록한다.
 2. `prepare.py --mode study`가 후보를 다시 뽑고 접촉 보정과 전수 검사를 한다. `placement.json`, `tree-audit/`, `manifest.json`을 함께 보존한다. 총량만 맞추기 위해 보호 범위를 풀지 않는다. `verify.py`와 `check_candidate.py`도 같은 기준을 재검사한다.
 3. `art_sample.json`에는 옛 샘플과 인계본의 진입 카메라가, `art_targets.json`에는 검수한 버전의 하한과 이유가 있다. 레이아웃 변경 시 새 원맵으로 `sight/reference.json`을 재측정하고, 4번은 `survey.gd`의 원맵 12지점으로 `handoff_views.json`도 다시 측정한다. 복구본으로 원맵 시야 기준을 정하지 않는다.
 4. 지형과 식생 변경을 검토한 맵만 `python3 art-lab/tools/art_regression.py <빌드> --review <맵ID> --note "<이유>"`로 기록한다. 기준이 없는 지형과 수종 소실, 반복 수형, 누락 LOD는 검수를 차단한다. 진입 경로는 깨끗한 맵의 `entry.gd` 출력에서 `camera_sweep.samples`로 읽어 지형 변경을 확인한 뒤 해당 맵의 `entry_sweeps.json` 값만 교체한다. 원맵과 적용본이 같은 경로를 재현하는지 CI에서 확인한다. 사진 기준은 `entries.py`가 남긴 게임 카메라의 PNG와 `entries.json`을 검토한 뒤 `visual_check.survey`로 별도 갱신한다.

@@ -1,6 +1,6 @@
 # 새재 1~6번 공통 자연물
 
-맵 인계본은 `9557ab2`, 비교 기준은 `690e5bf`다. 맵 디자이너의 49개 파일은 유지한다. 실행본은 `art/af-nature`의 `art/`만으로 적용하며, 소스와 검수 도구는 `art/season-foundation`에서 관리한다. [같은 카메라에서 전후 비교](https://saejae-pass.chipperpilot128.chatgpt.site/)
+맵 인계본은 `9557ab2`, 비교 기준은 `690e5bf`다. 맵 디자이너의 49개 파일은 유지한다. 실행본은 `art/af-nature`의 `art/`만으로 적용하며, 당시 소스와 도구는 `archive/art/season-foundation` 태그에 보관했다. 최신 검수 방법은 [통합 안내](../../../README.md)를 따른다. [같은 카메라에서 전후 비교](https://saejae-pass.chipperpilot128.chatgpt.site/)
 
 ## 무엇이 빠져 있었나
 
