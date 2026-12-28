@@ -17,9 +17,16 @@ func _initialize() -> void:
 		wall.setup(row)
 		walls[row["id"]] = wall
 	var water := Water.new()
-	water.setup(data, ground, walls, load("res://maps/%s_water.gd" % field).PLAN)
+	var plan: Dictionary = load("res://maps/%s_water.gd" % field).PLAN
+	water.setup(data, ground, walls, plan)
 	var report := {"water_sha256": FileAccess.get_sha256("res://src/geo/water.gd"), "reaches": {}, "falls": {}}
 	var ok := true
+	var incoming := {}
+	var raw_ok := true
+	for river: Dictionary in water.rivers():
+		if river.into != "":
+			var last: String = river.reaches.back()
+			incoming[river.into] = incoming.get(river.into, 0.0) + plan.flows[last][1]
 	for river: Dictionary in water.rivers():
 		for id: String in river.reaches:
 			var rows := water.sections(id)
@@ -36,10 +43,30 @@ func _initialize() -> void:
 				ok = ok and result.points == result.samples and result.dry == 0 and result.max_rise_plan_m == 0.0 and result.max_rise_at_m <= 0.003 and result.max_anchor_error_m < 0.001
 				stats[key] = result
 			report.reaches[id] = stats
+		for i: int in river.reaches.size() - 1:
+			var id: String = river.reaches[i]
+			var next: String = river.reaches[i + 1]
+			var discharge: float = plan.flows[id][1] + incoming.get(id, 0.0)
+			var diff := absf(discharge - plan.flows[next][0])
+			report.reaches[id]["outflow_m3_s"] = discharge
+			report.reaches[id]["flow_error_m3_s"] = diff
+			ok = ok and diff < 0.00001
 	for fall: Dictionary in water.falls():
 		var stats := _fall(water, fall)
+		stats["inlet"] = _receiver(water.sections(fall.from), fall.top)
+		stats["outlet"] = _receiver(water.sections(fall.to), fall.foot)
 		report.falls[fall.id] = stats
 		ok = ok and stats.dry == 0 and stats.rise_m == 0.0 and stats.end_error_m < 0.001
+		ok = ok and stats.inlet.matched and stats.outlet.matched
+	for river: Dictionary in water.rivers():
+		if river.into == "":
+			continue
+		var id: String = river.reaches.back()
+		var junction := _junction(water.sections(river.into), water.sections(id).back(), ground)
+		junction["discharge"] = _flow_step(water, plan.flows, id, river.into)
+		report.reaches[id]["receiver"] = junction
+		ok = ok and junction.connected and junction.discharge.matched
+		raw_ok = raw_ok and junction.matched
 	var pieces := {}
 	for label: String in (["source", "bend", "join"] if field == "d" else []):
 		var window: Rect2 = {"source": Rect2(-84.5, -182, 3.5, 5), "bend": Rect2(-49, -170, 4, 5), "join": Rect2(-11, 146, 6, 5)}[label]
@@ -75,21 +102,93 @@ func _initialize() -> void:
 				if next == "" or leaps.get(id, "") == next:
 					continue
 				var last: Vector3 = rows.back().center
-				var first: Vector3 = water.sections(next)[0].center if i+1 < river.reaches.size() else last
 				var endpoint := water.at(last.x, last.z)
 				var join_error := absf(last.y - endpoint.get("surface", INF))
 				report.reaches[id]["join_error_m"] = join_error
-				report.reaches[id]["next_gap_m"] = first.distance_to(last)
-				ok = ok and endpoint.get("wet", false) and join_error < 0.003 and last.distance_to(first) < 0.05
+				ok = ok and endpoint.get("wet", false) and join_error < 0.003
+				if i+1 < river.reaches.size():
+					var first: Vector3 = water.sections(next)[0].center
+					report.reaches[id]["next_gap_m"] = first.distance_to(last)
+					ok = ok and last.distance_to(first) < 0.05
 	report["passed_lines"] = ok
+	# G~I의 검수용 면은 단면을 직접 잇는다. D의 인계 계약은 at()으로 보간한다.
+	# 모든 맵에서 두 결과를 모두 남긴다. --raw로 어떤 맵이든 단면 직결을 강제 검수한다.
+	report["passed_raw_joins"] = raw_ok
+	report["raw_required"] = field in ["g", "h", "i"] or args.has("--raw")
 	print(JSON.stringify(report))
 	var out := FileAccess.open(OS.get_cmdline_user_args()[0], FileAccess.WRITE)
 	out.store_string(JSON.stringify(report, "  ", true, true) + "\n")
 	out.close()
-	quit(0 if ok else 1)
+	quit(0 if ok and (raw_ok or not report.raw_required) else 1)
 
 
 ## 미터 단위의 부동소수점 오차와 실제 다른 면을 분리한다.
+## 계획의 덧셈이 맞더라도 실제로 합류 직전과 직후의 두 단면에 한 번만 더해지는지 따로 확인한다.
+func _flow_step(water: RefCounted, flows: Dictionary, id: String, into: String) -> Dictionary:
+	var run: float = water.reach(id).meets
+	var rows: Array = water.sections(into)
+	var length: float = water.reach(into).length
+	var check := {"at_m": run, "length_m": length, "matched": false}
+	if run < 0.0 or run > length or length <= 0.0:
+		return check
+	for i: int in range(1, rows.size()):
+		var a: Dictionary = rows[i - 1]
+		var b: Dictionary = rows[i]
+		if not (a.run < run and run <= b.run):
+			continue
+		var change: float = (flows[into][1] - flows[into][0]) * (b.run - a.run) / length
+		var added: float = b.flow - a.flow - change
+		check.merge({"before_m": a.run, "after_m": b.run, "in_m3_s": a.flow, "out_m3_s": b.flow,
+			"added_m3_s": added, "expected_m3_s": flows[id][1], "surface_drop_m": a.surface - b.surface})
+		check.matched = absf(added - flows[id][1]) < 0.00001 and a.surface >= b.surface
+		break
+	return check
+
+
+## _enter의 기준은 하상 최저점이다. 비대칭 단면의 양안 중점이 벗어나는 경우도 따로 남긴다.
+func _junction(rows: Array, end: Dictionary, ground: RefCounted) -> Dictionary:
+	var low: Vector3 = end.bed
+	low.y = end.surface
+	var bed := _receiver(rows, low)
+	var center := _receiver(rows, end.center)
+	var count := ceili(end.width / STEP)
+	var span := 0
+	var longest := 0
+	var worst := 0.0
+	for i: int in count + 1:
+		var p: Vector3 = end.left.lerp(end.right, float(i) / count)
+		p.y = end.surface
+		var hit := _receiver(rows, p)
+		if hit.section >= 0 and p.y - hit.error_m > ground.height(p.x, p.z):
+			worst = maxf(worst, hit.error_m)
+			span += 1
+			longest = maxi(longest, span)
+		else:
+			span = 0
+	var connected: bool = bed.matched and longest > 1
+	return {"bed": bed, "center": center, "samples": count + 1, "overlap_m": maxf(0.0, longest - 1) * end.width / count,
+		"max_error_m": worst, "connected": connected, "matched": connected and center.matched and worst < 0.003}
+
+
+## at()은 겹치는 수면을 섞는다. 지정한 구간 자체의 삼각형이 접점을 포함하는지 별도로 검사한다.
+func _receiver(rows: Array, point: Vector3) -> Dictionary:
+	var best := INF
+	var index := -1
+	for i: int in rows.size() - 1:
+		var a: Dictionary = rows[i]
+		var b: Dictionary = rows[i + 1]
+		var uv := Water._inside(Water._flat(point), Water._flat(a.left), Water._flat(a.right),
+			Water._flat(b.left), Water._flat(b.right))
+		if uv == Vector2.INF:
+			continue
+		var error := absf(lerpf(a.surface, b.surface, uv.x) - point.y)
+		if error < best:
+			best = error
+			index = i
+	return {"reach": rows.front().reach, "section": index, "matched": best < 0.003,
+		"error_m": best if index >= 0 else null}
+
+
 func _anchor_error(path: PackedVector3Array, water: RefCounted) -> float:
 	var error := 0.0
 	for p: Vector3 in path:

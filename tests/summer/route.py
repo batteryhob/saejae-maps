@@ -1,4 +1,5 @@
 """Join the three independently replayable controller plans into a new-game route."""
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -6,10 +7,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
-def campaign():
+def campaign(walk_hi=False):
     steps = []
     for field in "ghi":
-        phase, = json.loads((HERE / field / "main.json").read_text())["runs"]
+        path = "walk.json" if walk_hi and field in "hi" else "main.json"
+        phase, = json.loads((HERE / field / path).read_text())["runs"]
         if phase["map"] != field or phase["entry"] != dict(g="start", h="GH", i="HI")[field]:
             raise ValueError(f"{field} has an unexpected entry")
         steps.extend(phase["steps"])
@@ -27,4 +29,6 @@ def campaign():
 
 
 if __name__ == "__main__":
-    json.dump(campaign(), sys.stdout, ensure_ascii=False, indent=2)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--walk-hi", action="store_true", help="Follow the dry walking routes in H and I")
+    json.dump(campaign(parser.parse_args().walk_hi), sys.stdout, ensure_ascii=False, indent=2)

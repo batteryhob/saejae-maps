@@ -1,0 +1,1025 @@
+{
+  "runtime": "c7c22fcd119497e6b4f0e034fe2fa363778d3bfaf1c393dcdc2b11c1fc9ccb8c",
+  "captures": [
+    {
+      "file": "g-bend.png",
+      "sha256": "3a9e6140ad22c9c8889e1f9d4dbf50ada3dbfa1cb3dba1a9b32dc564f72b1c0f",
+      "camera": {
+        "id": "g-bend",
+        "field": "g",
+        "requested": [
+          93.0,
+          20.0,
+          155.0
+        ],
+        "player": [
+          93.0,
+          19.6943359375,
+          155.0
+        ],
+        "drift_m": 0.3056640625,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          89.4594192504883,
+          20.0561256408691,
+          159.072967529297
+        ],
+        "yaw_deg": -41.0000000025641,
+        "pitch_deg": 12.0000003339304,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.41,
+        "body_xy": [
+          [
+            640,
+            520
+          ],
+          [
+            640,
+            331
+          ]
+        ],
+        "bands": [
+          14,
+          37,
+          35,
+          10,
+          0
+        ],
+        "median_hit_m": 57.5,
+        "max_drop_m": 0.0,
+        "image_sha256": "3a9e6140ad22c9c8889e1f9d4dbf50ada3dbfa1cb3dba1a9b32dc564f72b1c0f"
+      }
+    },
+    {
+      "file": "g-east.png",
+      "sha256": "061fc44e6097c72739a2283fbafd8c8da006e142129894b00eca427e291f272d",
+      "camera": {
+        "id": "g-east",
+        "field": "g",
+        "requested": [
+          108.0,
+          22.3999996185303,
+          129.0
+        ],
+        "player": [
+          108.0,
+          22.0397205352783,
+          129.0
+        ],
+        "drift_m": 0.360279083251953,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          104.117881774902,
+          22.3136653900146,
+          132.748916625977
+        ],
+        "yaw_deg": -45.9999990033369,
+        "pitch_deg": 13.0000015001228,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.4,
+        "body_xy": [
+          [
+            640,
+            521
+          ],
+          [
+            640,
+            332
+          ]
+        ],
+        "bands": [
+          20,
+          41,
+          35,
+          0,
+          0
+        ],
+        "median_hit_m": 34.3,
+        "max_drop_m": 0.0,
+        "image_sha256": "061fc44e6097c72739a2283fbafd8c8da006e142129894b00eca427e291f272d"
+      }
+    },
+    {
+      "file": "g-merge.png",
+      "sha256": "56ffc6c593b9fedede6226a891b2821f6cf4490a6d7cc90bddfd29830f16df63",
+      "camera": {
+        "id": "g-merge",
+        "field": "g",
+        "requested": [
+          44.7524490356445,
+          19.0739994049072,
+          173.940505981445
+        ],
+        "player": [
+          44.7524490356445,
+          19.0739994049072,
+          173.940505981445
+        ],
+        "drift_m": 0.0,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          43.7621383666992,
+          23.3239994049072,
+          178.599563598633
+        ],
+        "yaw_deg": -12.0000003339304,
+        "pitch_deg": -30.0000008348261,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 6.38,
+        "body_xy": [
+          [
+            640,
+            477
+          ],
+          [
+            640,
+            333
+          ]
+        ],
+        "bands": [
+          93,
+          3,
+          0,
+          0,
+          0
+        ],
+        "median_hit_m": 9.3,
+        "max_drop_m": 2.1,
+        "image_sha256": "56ffc6c593b9fedede6226a891b2821f6cf4490a6d7cc90bddfd29830f16df63"
+      }
+    },
+    {
+      "file": "g-mouth.png",
+      "sha256": "8267b39d5fd9326e8307e242a2d0b36d4191344bcfb32f258148a04c00d70e1a",
+      "camera": {
+        "id": "g-mouth",
+        "field": "g",
+        "requested": [
+          44.0,
+          19.0160007476807,
+          183.0
+        ],
+        "player": [
+          44.0,
+          19.0160007476807,
+          183.0
+        ],
+        "drift_m": 0.0,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          44.2804718017578,
+          21.753231048584,
+          188.351684570312
+        ],
+        "yaw_deg": 3.00000029692602,
+        "pitch_deg": -13.0000015001228,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 6.02,
+        "body_xy": [
+          [
+            640,
+            501
+          ],
+          [
+            640,
+            330
+          ]
+        ],
+        "bands": [
+          60,
+          28,
+          8,
+          0,
+          0
+        ],
+        "median_hit_m": 15.1,
+        "max_drop_m": 1.5,
+        "image_sha256": "8267b39d5fd9326e8307e242a2d0b36d4191344bcfb32f258148a04c00d70e1a"
+      }
+    },
+    {
+      "file": "g-north.png",
+      "sha256": "7e0280413f710fff0a2aa1282572e1f3c6b768e14cbc6eafca04a944ca4245f6",
+      "camera": {}
+    },
+    {
+      "file": "g-relief.png",
+      "sha256": "2b2c6e0660a8456adced62a1158b17c18a522206a7b3a68de9fe7fd4a02a6174",
+      "camera": {}
+    },
+    {
+      "file": "g-upstream-before.png",
+      "sha256": "7c6d0cebb5b19b68f108fc55d19d5c93f37d0df848e9c790cfd51b4dd84b0fbc",
+      "camera": {
+        "id": "g-upstream",
+        "field": "g",
+        "requested": [
+          43.5612297058105,
+          18.6110000610352,
+          169.116897583008
+        ],
+        "player": [
+          43.5612297058105,
+          18.5914688110352,
+          169.116897583008
+        ],
+        "drift_m": 0.01953125,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          40.4402313232422,
+          23.0060234069824,
+          172.583114624023
+        ],
+        "yaw_deg": -42.0000011687565,
+        "pitch_deg": -31.9999997521163,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 6.42,
+        "body_xy": [
+          [
+            640,
+            474
+          ],
+          [
+            640,
+            333
+          ]
+        ],
+        "bands": [
+          96,
+          0,
+          0,
+          0,
+          0
+        ],
+        "median_hit_m": 8.9,
+        "max_drop_m": 0.0,
+        "image_sha256": "7c6d0cebb5b19b68f108fc55d19d5c93f37d0df848e9c790cfd51b4dd84b0fbc"
+      }
+    },
+    {
+      "file": "g-upstream.png",
+      "sha256": "d8351dc0d7ea7fb445a464af537a4a0f880eb78e32042ec0e593f4841088ae3d",
+      "camera": {
+        "id": "g-upstream",
+        "field": "g",
+        "requested": [
+          43.5612297058105,
+          18.6110000610352,
+          169.116897583008
+        ],
+        "player": [
+          43.5612297058105,
+          18.5914688110352,
+          169.116897583008
+        ],
+        "drift_m": 0.01953125,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          40.4402313232422,
+          23.0060234069824,
+          172.583114624023
+        ],
+        "yaw_deg": -42.0000011687565,
+        "pitch_deg": -31.9999997521163,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 6.42,
+        "body_xy": [
+          [
+            640,
+            474
+          ],
+          [
+            640,
+            333
+          ]
+        ],
+        "bands": [
+          96,
+          0,
+          0,
+          0,
+          0
+        ],
+        "median_hit_m": 8.9,
+        "max_drop_m": 0.0,
+        "image_sha256": "d8351dc0d7ea7fb445a464af537a4a0f880eb78e32042ec0e593f4841088ae3d"
+      }
+    },
+    {
+      "file": "g-water1.png",
+      "sha256": "faf352996f8bf58f3e982030db8256b41ec734053356f9477597f658561e9d72",
+      "camera": {
+        "id": "g-water1",
+        "field": "g",
+        "requested": [
+          22.0,
+          48.0787467956543,
+          -82.0
+        ],
+        "player": [
+          22.0,
+          48.0865592956543,
+          -82.0
+        ],
+        "drift_m": 0.0078125,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          22.7635879516602,
+          49.9702186584473,
+          -76.5667953491211
+        ],
+        "yaw_deg": 8.00000079180271,
+        "pitch_deg": -3.99999954212771,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.8,
+        "body_xy": [
+          [
+            640,
+            511
+          ],
+          [
+            640,
+            329
+          ]
+        ],
+        "bands": [
+          59,
+          37,
+          0,
+          0,
+          0
+        ],
+        "median_hit_m": 18.0,
+        "max_drop_m": 0.2,
+        "image_sha256": "faf352996f8bf58f3e982030db8256b41ec734053356f9477597f658561e9d72"
+      }
+    },
+    {
+      "file": "g-water6.png",
+      "sha256": "5557269ad4aee7c1fa9103a08235d1d85fc2a20079a8006c8069ad70e06c6dc1",
+      "camera": {
+        "id": "g-water6",
+        "field": "g",
+        "requested": [
+          103.0,
+          23.0213966369629,
+          126.0
+        ],
+        "player": [
+          103.0,
+          23.0493259429932,
+          126.0
+        ],
+        "drift_m": 0.0279293060302734,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          98.1703948974609,
+          25.1242351531982,
+          128.567947387695
+        ],
+        "yaw_deg": -61.9999971718477,
+        "pitch_deg": -5.99999974007839,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.85,
+        "body_xy": [
+          [
+            640,
+            509
+          ],
+          [
+            640,
+            329
+          ]
+        ],
+        "bands": [
+          51,
+          40,
+          5,
+          0,
+          0
+        ],
+        "median_hit_m": 18.8,
+        "max_drop_m": 0.8,
+        "image_sha256": "5557269ad4aee7c1fa9103a08235d1d85fc2a20079a8006c8069ad70e06c6dc1"
+      }
+    },
+    {
+      "file": "g-water8.png",
+      "sha256": "bb23ca506367e42c2045dcf0741c02d43626e990331f89cf8542a739907283e4",
+      "camera": {
+        "id": "g-water8",
+        "field": "g",
+        "requested": [
+          -113.0,
+          35.1071090698242,
+          59.0
+        ],
+        "player": [
+          -113.0,
+          35.1099052429199,
+          59.0
+        ],
+        "drift_m": 0.00279617309570312,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          -107.608451843262,
+          36.897762298584,
+          57.9519882202148
+        ],
+        "yaw_deg": 101.000001672216,
+        "pitch_deg": -3.00000008348261,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.78,
+        "body_xy": [
+          [
+            640,
+            512
+          ],
+          [
+            640,
+            329
+          ]
+        ],
+        "bands": [
+          57,
+          39,
+          0,
+          0,
+          0
+        ],
+        "median_hit_m": 13.8,
+        "max_drop_m": 0.0,
+        "image_sha256": "bb23ca506367e42c2045dcf0741c02d43626e990331f89cf8542a739907283e4"
+      }
+    },
+    {
+      "file": "g_entry.png",
+      "sha256": "d22584af08881569a8132047d094bcc59de608dcce60549af9d3ec4bc00565c4",
+      "camera": {}
+    },
+    {
+      "file": "h-lower.png",
+      "sha256": "7fe1c31c2fa7201af42cc35ca07e6573941d694f543c4ff1463d84f4eed1f1f9",
+      "camera": {
+        "id": "h-lower",
+        "field": "h",
+        "requested": [
+          -12.0,
+          27.0,
+          150.0
+        ],
+        "player": [
+          -12.0,
+          26.7134761810303,
+          150.0
+        ],
+        "drift_m": 0.286523818969727,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          -9.02806091308594,
+          26.6516933441162,
+          154.576385498047
+        ],
+        "yaw_deg": 33.0000009183087,
+        "pitch_deg": 16.9999993347032,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.46,
+        "body_xy": [
+          [
+            640,
+            526
+          ],
+          [
+            640,
+            342
+          ]
+        ],
+        "bands": [
+          36,
+          33,
+          27,
+          0,
+          0
+        ],
+        "median_hit_m": 36.5,
+        "max_drop_m": 0.0,
+        "image_sha256": "7fe1c31c2fa7201af42cc35ca07e6573941d694f543c4ff1463d84f4eed1f1f9"
+      }
+    },
+    {
+      "file": "h-north.png",
+      "sha256": "d787209d56485ff49186866da1712e1a373b30916303256907b75299130e49c2",
+      "camera": {}
+    },
+    {
+      "file": "h-relief.png",
+      "sha256": "96d48e193b3286a0097cee7d86a0253f0ef56c55c7619e98a52d7b5753e0f0f5",
+      "camera": {}
+    },
+    {
+      "file": "h-water0.png",
+      "sha256": "cde92eb3d0ce2d86cb532e5f73500fb21699acc7e4d7c3f7723ae16863038eee",
+      "camera": {
+        "id": "h-water0",
+        "field": "h",
+        "requested": [
+          -42.0,
+          31.6553440093994,
+          136.0
+        ],
+        "player": [
+          -42.0,
+          31.6561851501465,
+          136.0
+        ],
+        "drift_m": 0.000841140747070312,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          -42.383602142334,
+          33.2521820068359,
+          141.485763549805
+        ],
+        "yaw_deg": -3.99999954212771,
+        "pitch_deg": -1.00000009897534,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.73,
+        "body_xy": [
+          [
+            640,
+            513
+          ],
+          [
+            640,
+            329
+          ]
+        ],
+        "bands": [
+          58,
+          38,
+          0,
+          0,
+          0
+        ],
+        "median_hit_m": 14.5,
+        "max_drop_m": 0.0,
+        "image_sha256": "cde92eb3d0ce2d86cb532e5f73500fb21699acc7e4d7c3f7723ae16863038eee"
+      }
+    },
+    {
+      "file": "h-water4.png",
+      "sha256": "6e7824e3da76e92ff1662230f28d569cd51cfe7928d5807b52066c847b092908",
+      "camera": {
+        "id": "h-water4",
+        "field": "h",
+        "requested": [
+          48.0,
+          120.237739562988,
+          -98.0
+        ],
+        "player": [
+          48.0,
+          120.238327026367,
+          -98.0
+        ],
+        "drift_m": 0.00058746337890625,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          44.8573341369629,
+          122.217697143555,
+          -93.5118103027344
+        ],
+        "yaw_deg": -34.9999998355989,
+        "pitch_deg": -5.00000028143328,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.83,
+        "body_xy": [
+          [
+            640,
+            510
+          ],
+          [
+            640,
+            329
+          ]
+        ],
+        "bands": [
+          36,
+          60,
+          0,
+          0,
+          0
+        ],
+        "median_hit_m": 26.0,
+        "max_drop_m": 0.8,
+        "image_sha256": "6e7824e3da76e92ff1662230f28d569cd51cfe7928d5807b52066c847b092908"
+      }
+    },
+    {
+      "file": "h-water8.png",
+      "sha256": "32a610a0ccba585842a06ef99eef94ad1c11e20ab28e5bee3ddaf6a5d496ab68",
+      "camera": {
+        "id": "h-water8",
+        "field": "h",
+        "requested": [
+          -23.0,
+          28.7295341491699,
+          148.0
+        ],
+        "player": [
+          -23.1678256988525,
+          28.6507911682129,
+          148.176239013672
+        ],
+        "drift_m": 0.255785286426544,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          -21.4692649841309,
+          30.3427429199219,
+          153.403854370117
+        ],
+        "yaw_deg": 18.0000005008956,
+        "pitch_deg": -1.99999998450727,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.75,
+        "body_xy": [
+          [
+            640,
+            513
+          ],
+          [
+            640,
+            329
+          ]
+        ],
+        "bands": [
+          87,
+          8,
+          1,
+          0,
+          0
+        ],
+        "median_hit_m": 9.7,
+        "max_drop_m": 0.0,
+        "image_sha256": "32a610a0ccba585842a06ef99eef94ad1c11e20ab28e5bee3ddaf6a5d496ab68"
+      }
+    },
+    {
+      "file": "h-west.png",
+      "sha256": "1d215f3de17605b943f5b4159ef88e1c7a2565a6a94b0e33022099f116e5cfe1",
+      "camera": {
+        "id": "h-west",
+        "field": "h",
+        "requested": [
+          -74.0,
+          29.0,
+          149.0
+        ],
+        "player": [
+          -74.0,
+          28.73828125,
+          149.0
+        ],
+        "drift_m": 0.26171875,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          -76.9953308105469,
+          28.8502750396729,
+          153.122711181641
+        ],
+        "yaw_deg": -36.0000010017913,
+        "pitch_deg": 15.9999998760581,
+        "fov": 65.0068206787109,
+        "targets": [],
+        "camera_to_foot_m": 5.1,
+        "body_xy": [
+          [
+            640,
+            536
+          ],
+          [
+            640,
+            337
+          ]
+        ],
+        "bands": [
+          12,
+          50,
+          34,
+          0,
+          0
+        ],
+        "median_hit_m": 54.3,
+        "max_drop_m": 0.0,
+        "image_sha256": "1d215f3de17605b943f5b4159ef88e1c7a2565a6a94b0e33022099f116e5cfe1"
+      }
+    },
+    {
+      "file": "h_entry.png",
+      "sha256": "e89268085b0008eb2a085084f7d67ca9c384dfea45e3bc949b59807f3bd1a851",
+      "camera": {}
+    },
+    {
+      "file": "i-north.png",
+      "sha256": "315b4538f68d6dd91a8f1191f3b513b337abfd4befa57d9ee6c86def060e6fc8",
+      "camera": {}
+    },
+    {
+      "file": "i-relief.png",
+      "sha256": "c04173c13b7456ba5609dcd9e13e8ddf8c3a0ae70092a7213e1d1469bfe0f8bf",
+      "camera": {}
+    },
+    {
+      "file": "i-side.png",
+      "sha256": "1dcf547bb1d20906ecc8151b1a5197e870c78938d1da6b0f6b28582301beb7b4",
+      "camera": {
+        "id": "i-side",
+        "field": "i",
+        "requested": [
+          72.0,
+          29.5,
+          60.0
+        ],
+        "player": [
+          72.0,
+          29.2310543060303,
+          60.0
+        ],
+        "drift_m": 0.268945693969727,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          67.6431427001953,
+          29.2645606994629,
+          63.1654434204102
+        ],
+        "yaw_deg": -54.0000015026869,
+        "pitch_deg": 15.9999998760581,
+        "fov": 65.0001449584961,
+        "targets": [],
+        "camera_to_foot_m": 5.39,
+        "body_xy": [
+          [
+            640,
+            526
+          ],
+          [
+            640,
+            339
+          ]
+        ],
+        "bands": [
+          0,
+          50,
+          39,
+          7,
+          0
+        ],
+        "median_hit_m": 59.2,
+        "max_drop_m": 0.0,
+        "image_sha256": "1dcf547bb1d20906ecc8151b1a5197e870c78938d1da6b0f6b28582301beb7b4"
+      }
+    },
+    {
+      "file": "i-water0.png",
+      "sha256": "d6a3b6f24538850878baf894865538d0cd91fe81b1a86b4fd2aab2c596f97b5b",
+      "camera": {
+        "id": "i-water0",
+        "field": "i",
+        "requested": [
+          16.0,
+          34.2276344299316,
+          -10.0
+        ],
+        "player": [
+          16.0,
+          34.2282218933105,
+          -10.0
+        ],
+        "drift_m": 0.00058746337890625,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          17.2370414733887,
+          35.82421875,
+          -4.64178085327148
+        ],
+        "yaw_deg": 13.0000006463492,
+        "pitch_deg": -0.999999885531927,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.73,
+        "body_xy": [
+          [
+            640,
+            513
+          ],
+          [
+            640,
+            329
+          ]
+        ],
+        "bands": [
+          59,
+          37,
+          0,
+          0,
+          0
+        ],
+        "median_hit_m": 18.1,
+        "max_drop_m": 0.0,
+        "image_sha256": "d6a3b6f24538850878baf894865538d0cd91fe81b1a86b4fd2aab2c596f97b5b"
+      }
+    },
+    {
+      "file": "i-water10.png",
+      "sha256": "80b2021fd5c9da9ce7a41d93ad1d581ea66e9f316897a379af9cd80c3c934151",
+      "camera": {
+        "id": "i-water10",
+        "field": "i",
+        "requested": [
+          112.0,
+          44.6192054748535,
+          -5.0
+        ],
+        "player": [
+          112.0,
+          44.6200485229492,
+          -5.0
+        ],
+        "drift_m": 0.000843048095703125,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          107.168907165527,
+          44.6530532836914,
+          -5.76517009735107
+        ],
+        "yaw_deg": -98.9999993398314,
+        "pitch_deg": 18.0000022084429,
+        "fov": 65.0340423583984,
+        "targets": [],
+        "camera_to_foot_m": 4.89,
+        "body_xy": [
+          [
+            640,
+            548
+          ],
+          [
+            640,
+            342
+          ]
+        ],
+        "bands": [
+          37,
+          59,
+          0,
+          0,
+          0
+        ],
+        "median_hit_m": 23.7,
+        "max_drop_m": 0.0,
+        "image_sha256": "80b2021fd5c9da9ce7a41d93ad1d581ea66e9f316897a379af9cd80c3c934151"
+      }
+    },
+    {
+      "file": "i-water5.png",
+      "sha256": "4105f7768c118bdaf115a295e225a2d7edf7bed0a0e188531e8bae197d6841b0",
+      "camera": {
+        "id": "i-water5",
+        "field": "i",
+        "requested": [
+          18.0,
+          27.6988639831543,
+          28.0
+        ],
+        "player": [
+          18.0,
+          27.6994495391846,
+          28.0
+        ],
+        "drift_m": 0.000585556030273438,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          19.1428184509277,
+          29.3914012908936,
+          33.3765335083008
+        ],
+        "yaw_deg": 12.0000003339304,
+        "pitch_deg": -2.00000019795068,
+        "fov": 65.0,
+        "targets": [],
+        "camera_to_foot_m": 5.75,
+        "body_xy": [
+          [
+            640,
+            513
+          ],
+          [
+            640,
+            329
+          ]
+        ],
+        "bands": [
+          54,
+          30,
+          12,
+          0,
+          0
+        ],
+        "median_hit_m": 18.3,
+        "max_drop_m": 0.0,
+        "image_sha256": "4105f7768c118bdaf115a295e225a2d7edf7bed0a0e188531e8bae197d6841b0"
+      }
+    },
+    {
+      "file": "i-water9.png",
+      "sha256": "9565f705af58f922dc6befb9bafe3a0520188f50aa7c5852b5939b5101125051",
+      "camera": {
+        "id": "i-water9",
+        "field": "i",
+        "requested": [
+          6.0,
+          34.6042060852051,
+          -9.0
+        ],
+        "player": [
+          6.0,
+          34.6050491333008,
+          -9.0
+        ],
+        "drift_m": 0.000843048095703125,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          5.59818553924561,
+          34.9310035705566,
+          -6.14094352722168
+        ],
+        "yaw_deg": -8.00000079180271,
+        "pitch_deg": 25.9999995851511,
+        "fov": 66.4962387084961,
+        "targets": [],
+        "camera_to_foot_m": 2.91,
+        "body_xy": [
+          [
+            640,
+            709
+          ],
+          [
+            640,
+            350
+          ]
+        ],
+        "bands": [
+          26,
+          26,
+          44,
+          0,
+          0
+        ],
+        "median_hit_m": 56.8,
+        "max_drop_m": 0.0,
+        "image_sha256": "9565f705af58f922dc6befb9bafe3a0520188f50aa7c5852b5939b5101125051"
+      }
+    },
+    {
+      "file": "i_entry.png",
+      "sha256": "35082367fc796754dde4f280ff62dd078be5a7d1cb68240af1baeb3560c2b85e",
+      "camera": {}
+    }
+  ],
+  "source": "b9d9e4d73d296223f7991c9a114970059bb5cd62",
+  "unchanged_maps_from": "482915c835131c1f283c39c1bb810d0554b7e0c3",
+  "extras": {
+    "scale.png": "c3a01d8abcb2bdaacd7d4df9c04e3a7b528d27cc07c1e85d30f5f35c42d3e376",
+    "h-before.png": "1f424f5162c961b712f02116dd63c9a7db2ac21e6db5bbdbeb410d2e732c0932"
+  }
+}
