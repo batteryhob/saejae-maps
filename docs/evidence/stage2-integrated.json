@@ -285,12 +285,14 @@
         },
         "exploration": {
           "verdict": "open",
-          "observation": "약초를 챙긴 뒤 첫 전투터까지 복귀했다. 마른골에서 떨어진 뒤 같은 입력으로 EF 문을 넘어 겹굽이벼랑으로 돌아간 결과는 없다.",
+          "observation": "약초를 챙긴 뒤 첫 터로 복귀했다. 마른골과 안부에서 추락한 뒤 추가 입력에서 E로 돌아와 13.8 m 더 걸었다. 마른골 착지면의 사전 노출은 14점 중 최대 한 점이었다. 초행자의 판단은 미측정이다.",
           "evidence": [
             "docs/integrated/raw/f-herb.json",
             "docs/spur/f-fall-shots.png",
             "docs/spur/README.md",
-            "docs/integrated/paths.md"
+            "docs/integrated/paths.md",
+            "docs/spur/return/return.json",
+            "docs/spur/return/README.md"
           ]
         },
         "pacing": {
@@ -308,13 +310,15 @@
   "common": {
     "return": {
       "verdict": "open",
-      "observation": "DE와 EF의 양방향 연결은 배치에서 확인했다. 이전 낙하 시험은 EF 전환 전후를 끝까지 기록하지 못했다. 하상 보정 뒤 D부터 F까지 왕복을 다시 확인한다.",
+      "observation": "DE와 EF 양방향의 배치를 확인했다. 추가 시험에서 두 추락 모두 EF 전환과 E 도착 후 보행을 확인했다. 하상 보정 뒤 D부터 F까지 왕복을 다시 확인한다.",
       "evidence": [
         "maps/d_data.gd",
         "maps/e_data.gd",
         "maps/f_data.gd",
         "docs/spur/README.md",
-        "docs/integrated/paths.md"
+        "docs/integrated/paths.md",
+        "docs/spur/return/return.json",
+        "docs/spur/return/README.md"
       ]
     },
     "optional": {
@@ -373,7 +377,7 @@
   },
   "unverified": [
     "너럭여울의 새 하상·계획 수면을 적용하기 전 사본이다. 물길과 마른 길의 경계, 도하, 폭포와 합류부 수위 및 배치 조회 기능은 미검증이다.",
-    "겹굽이벼랑의 여덟 배치 제한 위치, 감투바위재 마른골의 착지 시야와 추락 후 EF 전환을 확인해야 한다.",
+    "겹굽이벼랑의 여덟 배치 제한 위치와 감투바위재 마른골의 착지 시야를 확인해야 한다.",
     "같은 실행본으로 세 맵 왕복과 저장 복원, 치마를 회수한 뒤의 관문 진행을 대조해야 한다.",
     "직행과 우회 분량 비교, 초행자 선택과 사계절 아트 적용은 미측정이다. 아트 착수는 사용자 검수를 기다린다."
   ],

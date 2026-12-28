@@ -1,0 +1,710 @@
+{
+ "tools": {
+  "river/watch.gd": "6c3d6eab6d39995b6cef1f0742697aaf6db205daa0b4f4cfd5bc8e906ff88561",
+  "spring/qa-travel/adapter.gd": "93cf40fceab28eb056d246989bb9c41cc521b31588d8f08bf245cc7f10b88c4c",
+  "spring/qa-travel/pad.gd": "a5629fb5c6422b8de75b635beb2e5713e0c666f759f4f22ad289b467e910869e",
+  "spring/qa-travel/rock_audit.gd": "e458207d20592c1d54cce627e54038aee4ae28c939a63e3b4228b584b8dbaa64",
+  "spring/qa-travel/spring.gd": "a990d0f77643b23624d9cd3a8423bc905ae51917806c5c296ea82aee65df62fb",
+  "spring/qa-travel/tail_sight.gd": "68bf563d2cc4c8753c8ba687dfad2c142414bf1ca3e1c448fe9dd3d5de2b4721",
+  "spring/qa-travel/transit.gd": "f723dd877f018ac3b6a2d2f656c272894c0fe9e3d5b9f90bed5fe22e660f482a",
+  "river/watch.py": "a91629de7e54a118818a61191486096b2d84ac94406a9048ea4d5c26d34613ef"
+ },
+ "same_tools": true,
+ "runs": {
+  "f-dry-fall-ef": {
+   "original": {
+    "plan": "tests/spur/plans/f-dry-fall-ef.json",
+    "error": "no approach progress",
+    "step": 32,
+    "ticks": 15661,
+    "seconds": 261.02,
+    "metres": 1513.2,
+    "portals": [],
+    "end": {
+     "tick": 15661,
+     "map": "f",
+     "at": [
+      -62.32,
+      12.25,
+      15.44
+     ],
+     "floor": "f_f1",
+     "state": "ground",
+     "on_floor": true
+    },
+    "falls": [
+     {
+      "lip": {
+       "tick": 15438,
+       "at": [
+        -64.81,
+        17.99,
+        16.96
+       ],
+       "floor": ""
+      },
+      "air_ticks": 46,
+      "land": {
+       "tick": 15485,
+       "at": [
+        -62.14,
+        12.25,
+        15.51
+       ],
+       "floor": "f_f1"
+      },
+      "drop_m": 5.74,
+      "thrown_m": 3.04,
+      "later": [],
+      "before": [
+       {
+        "tag": "f_entry",
+        "seconds": 257.13
+       },
+       {
+        "tag": "f_arena1",
+        "seconds": 212.62
+       },
+       {
+        "tag": "f_pass",
+        "seconds": 113.4
+       },
+       {
+        "tag": "f_arena2",
+        "seconds": 74.7
+       },
+       {
+        "tag": "dry_mouth",
+        "seconds": 67.45
+       },
+       {
+        "tag": "dry_lip",
+        "seconds": 8.12
+       },
+       {
+        "tag": "dry_lip_32",
+        "seconds": 7.37
+       },
+       {
+        "tag": "dry_in_ahead",
+        "seconds": 3.75
+       },
+       {
+        "tag": "dry_in_down_8",
+        "seconds": 2.93
+       },
+       {
+        "tag": "dry_in_down_32",
+        "seconds": 2.28
+       }
+      ]
+     }
+    ]
+   },
+   "added": {
+    "plan": "tests/spur/plans/f-dry-fall-ef-back.json",
+    "error": "",
+    "step": 70,
+    "ticks": 17505,
+    "seconds": 291.75,
+    "metres": 1655.4,
+    "portals": [
+     "f>EF>e"
+    ]
+   },
+   "made": {
+    "original": {
+     "e": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+     "f": "07443e6f459c9453d74b13585b373973174f7655a3c5b9073bc63a7e343ca2df",
+     "game": "3fc11898b4ba459fb69878b8539d00c1fd18bbf27374bbde2ab83d145eb38763",
+     "plan": "9bb93e1bbf32666d6bf65ae05b88c86289269bfafcb05aa547f3bd264866b66f"
+    },
+    "added": {
+     "e": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+     "f": "07443e6f459c9453d74b13585b373973174f7655a3c5b9073bc63a7e343ca2df",
+     "game": "3fc11898b4ba459fb69878b8539d00c1fd18bbf27374bbde2ab83d145eb38763",
+     "plan": "1abe3637bbef04317b89111ab607b1ef2d6fbbfca353ab9a0d139ec3f87cc71c"
+    }
+   },
+   "same_until": 15485,
+   "falls": [
+    {
+     "lip": {
+      "tick": 15438,
+      "at": [
+       -64.81,
+       17.99,
+       16.96
+      ],
+      "floor": ""
+     },
+     "air_ticks": 46,
+     "land": {
+      "tick": 15485,
+      "at": [
+       -62.14,
+       12.25,
+       15.51
+      ],
+      "floor": "f_f1"
+     },
+     "drop_m": 5.74,
+     "thrown_m": 3.04,
+     "back_up": {
+      "ticks": 848,
+      "highest": {
+       "tick": 15718,
+       "at": [
+        -62.72,
+        13.45,
+        15.93
+       ],
+       "floor": ""
+      },
+      "short_m": 4.54,
+      "floors": [
+       "",
+       "f_f1",
+       "f_p8"
+      ],
+      "climbed": false
+     },
+     "rest": {
+      "ticks": 35,
+      "tick": 16367,
+      "at": [
+       -60.35,
+       12.09,
+       21.23
+      ],
+      "floor": "f_p8",
+      "last10": true,
+      "moved_m": 0.0
+     },
+     "later": [
+      {
+       "tag": "dry_fall_land",
+       "seconds": 0.0,
+       "metres": 0.0
+      },
+      {
+       "tag": "dry_fall_rest",
+       "seconds": 14.12,
+       "metres": 39.0
+      },
+      {
+       "tag": "back_door",
+       "seconds": 27.5,
+       "metres": 115.5
+      },
+      {
+       "tag": "back_e",
+       "seconds": 30.6,
+       "metres": 128.8
+      },
+      {
+       "tag": "back_e_walk",
+       "seconds": 33.33,
+       "metres": 142.2
+      }
+     ],
+     "before": [
+      {
+       "tag": "f_entry",
+       "seconds": 257.13
+      },
+      {
+       "tag": "f_arena1",
+       "seconds": 212.62
+      },
+      {
+       "tag": "f_pass",
+       "seconds": 113.4
+      },
+      {
+       "tag": "f_arena2",
+       "seconds": 74.7
+      },
+      {
+       "tag": "dry_mouth",
+       "seconds": 67.45
+      },
+      {
+       "tag": "dry_lip",
+       "seconds": 8.12
+      },
+      {
+       "tag": "dry_lip_32",
+       "seconds": 7.37
+      },
+      {
+       "tag": "dry_in_ahead",
+       "seconds": 3.75
+      },
+      {
+       "tag": "dry_in_down_8",
+       "seconds": 2.93
+      },
+      {
+       "tag": "dry_in_down_32",
+       "seconds": 2.28
+      }
+     ]
+    }
+   ],
+   "home": {
+    "ticks": 922,
+    "seconds": 15.37,
+    "metres": 89.7,
+    "longest_step_m": 0.1,
+    "air_ticks": 0,
+    "unnamed_ticks": 0,
+    "floors": [
+     "f_p8",
+     "f_f1"
+    ]
+   },
+   "crossing": {
+    "signal": {
+     "from": "f",
+     "portal": "EF",
+     "to": "e"
+    },
+    "at": {
+     "tick": 17289,
+     "map": "f",
+     "at": [
+      -48.91,
+      1.81,
+      92.41
+     ],
+     "floor": "f_f1",
+     "state": "locked",
+     "on_floor": true
+    },
+    "transitions": 1,
+    "entered": [
+     {
+      "tick": 5,
+      "map": "f",
+      "entry": "EF"
+     },
+     {
+      "tick": 17316,
+      "map": "e",
+      "entry": "EF"
+     }
+    ],
+    "crossed": [
+     {
+      "tick": 17321,
+      "trip": "f>EF>e"
+     }
+    ],
+    "ready": {
+     "tick": 17321,
+     "map": "e",
+     "at": [
+      -22.86,
+      183.52,
+      -240.11
+     ],
+     "floor": "e_f8",
+     "state": "ground",
+     "on_floor": true
+    },
+    "game": [
+     "[map f] 지면 5214 ms, 전체 6429 ms, 시작 EF",
+     "[map e] 지면 6369 ms, 전체 7777 ms, 시작 EF"
+    ],
+    "taken": []
+   },
+   "walk": {
+    "ticks": 184,
+    "seconds": 3.07,
+    "metres": 13.8,
+    "longest_step_m": 0.0996,
+    "air_ticks": 0,
+    "unnamed_ticks": 0,
+    "floors": [
+     "e_f8"
+    ],
+    "end": {
+     "tick": 17505,
+     "map": "e",
+     "at": [
+      -14.16,
+      181.79,
+      -229.67
+     ],
+     "floor": "e_f8",
+     "state": "ground",
+     "on_floor": true
+    }
+   }
+  },
+  "f-saddle-fall": {
+   "original": {
+    "plan": "tests/spur/plans/f-saddle-fall.json",
+    "error": "unexpected transition at step 59",
+    "step": 59,
+    "ticks": 18590,
+    "seconds": 309.83,
+    "metres": 1775.6,
+    "portals": [],
+    "end": {
+     "tick": 18590,
+     "map": "f",
+     "at": [
+      -48.99,
+      1.81,
+      92.3
+     ],
+     "floor": "f_f1",
+     "state": "locked",
+     "on_floor": true
+    },
+    "falls": [
+     {
+      "lip": {
+       "tick": 14050,
+       "at": [
+        -114.24,
+        57.55,
+        -113.01
+       ],
+       "floor": ""
+      },
+      "air_ticks": 44,
+      "land": {
+       "tick": 14095,
+       "at": [
+        -112.04,
+        52.3,
+        -115.04
+       ],
+       "floor": "f_p6"
+      },
+      "drop_m": 5.25,
+      "thrown_m": 3.0,
+      "back_up": {
+       "ticks": 893,
+       "highest": {
+        "tick": 14912,
+        "at": [
+         -109.62,
+         53.53,
+         -109.34
+        ],
+        "floor": ""
+       },
+       "short_m": 4.02,
+       "floors": [
+        "",
+        "f_p6"
+       ],
+       "climbed": false
+      },
+      "rest": {
+       "ticks": 35,
+       "tick": 15022,
+       "at": [
+        -111.67,
+        52.26,
+        -113.48
+       ],
+       "floor": "f_p6",
+       "last10": true,
+       "moved_m": 0.0
+      },
+      "later": [
+       {
+        "tag": "saddle_land",
+        "seconds": 0.23,
+        "metres": 0.9
+       },
+       {
+        "tag": "saddle_rest",
+        "seconds": 14.87,
+        "metres": 39.7
+       },
+       {
+        "tag": "saddle_basin",
+        "seconds": 32.17,
+        "metres": 133.4
+       }
+      ],
+      "before": [
+       {
+        "tag": "f_entry",
+        "seconds": 234.0
+       },
+       {
+        "tag": "f_arena1",
+        "seconds": 189.48
+       },
+       {
+        "tag": "f_pass",
+        "seconds": 90.27
+       },
+       {
+        "tag": "f_arena2",
+        "seconds": 51.57
+       },
+       {
+        "tag": "saddle_fork",
+        "seconds": 10.48
+       },
+       {
+        "tag": "saddle_lip",
+        "seconds": 3.37
+       },
+       {
+        "tag": "saddle_lip_32",
+        "seconds": 2.62
+       }
+      ]
+     }
+    ]
+   },
+   "added": {
+    "plan": "tests/spur/plans/f-saddle-fall-back.json",
+    "error": "",
+    "step": 64,
+    "ticks": 18826,
+    "seconds": 313.77,
+    "metres": 1789.4,
+    "portals": [
+     "f>EF>e"
+    ]
+   },
+   "made": {
+    "original": {
+     "e": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+     "f": "07443e6f459c9453d74b13585b373973174f7655a3c5b9073bc63a7e343ca2df",
+     "game": "3fc11898b4ba459fb69878b8539d00c1fd18bbf27374bbde2ab83d145eb38763",
+     "plan": "8cd12b10f83e33608b783ad3c27a3e6cd1192988a4b3fe3a83617ddd2bc3d81f"
+    },
+    "added": {
+     "e": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+     "f": "07443e6f459c9453d74b13585b373973174f7655a3c5b9073bc63a7e343ca2df",
+     "game": "3fc11898b4ba459fb69878b8539d00c1fd18bbf27374bbde2ab83d145eb38763",
+     "plan": "e2445c47f54e929baaad867106301ccecfbc768c6cfc5566393f9a99973cf034"
+    }
+   },
+   "same_until": 18456,
+   "falls": [
+    {
+     "lip": {
+      "tick": 14050,
+      "at": [
+       -114.24,
+       57.55,
+       -113.01
+      ],
+      "floor": ""
+     },
+     "air_ticks": 44,
+     "land": {
+      "tick": 14095,
+      "at": [
+       -112.04,
+       52.3,
+       -115.04
+      ],
+      "floor": "f_p6"
+     },
+     "drop_m": 5.25,
+     "thrown_m": 3.0,
+     "back_up": {
+      "ticks": 893,
+      "highest": {
+       "tick": 14912,
+       "at": [
+        -109.62,
+        53.53,
+        -109.34
+       ],
+       "floor": ""
+      },
+      "short_m": 4.02,
+      "floors": [
+       "",
+       "f_p6"
+      ],
+      "climbed": false
+     },
+     "rest": {
+      "ticks": 35,
+      "tick": 15022,
+      "at": [
+       -111.67,
+       52.26,
+       -113.48
+      ],
+      "floor": "f_p6",
+      "last10": true,
+      "moved_m": 0.0
+     },
+     "later": [
+      {
+       "tag": "saddle_land",
+       "seconds": 0.23,
+       "metres": 0.9
+      },
+      {
+       "tag": "saddle_rest",
+       "seconds": 14.87,
+       "metres": 39.7
+      },
+      {
+       "tag": "saddle_basin",
+       "seconds": 32.17,
+       "metres": 133.4
+      },
+      {
+       "tag": "back_door",
+       "seconds": 72.68,
+       "metres": 374.6
+      },
+      {
+       "tag": "back_e",
+       "seconds": 75.78,
+       "metres": 387.9
+      },
+      {
+       "tag": "back_e_walk",
+       "seconds": 78.52,
+       "metres": 401.4
+      }
+     ],
+     "before": [
+      {
+       "tag": "f_entry",
+       "seconds": 234.0
+      },
+      {
+       "tag": "f_arena1",
+       "seconds": 189.48
+      },
+      {
+       "tag": "f_pass",
+       "seconds": 90.27
+      },
+      {
+       "tag": "f_arena2",
+       "seconds": 51.57
+      },
+      {
+       "tag": "saddle_fork",
+       "seconds": 10.48
+      },
+      {
+       "tag": "saddle_lip",
+       "seconds": 3.37
+      },
+      {
+       "tag": "saddle_lip_32",
+       "seconds": 2.62
+      }
+     ]
+    }
+   ],
+   "home": {
+    "ticks": 3588,
+    "seconds": 59.8,
+    "metres": 348.0,
+    "longest_step_m": 0.1,
+    "air_ticks": 0,
+    "unnamed_ticks": 0,
+    "floors": [
+     "f_p6",
+     "f_f18",
+     "f_p5",
+     "f_f13",
+     "f_f1"
+    ]
+   },
+   "crossing": {
+    "signal": {
+     "from": "f",
+     "portal": "EF",
+     "to": "e"
+    },
+    "at": {
+     "tick": 18610,
+     "map": "f",
+     "at": [
+      -48.89,
+      1.81,
+      92.38
+     ],
+     "floor": "f_f1",
+     "state": "locked",
+     "on_floor": true
+    },
+    "transitions": 1,
+    "entered": [
+     {
+      "tick": 5,
+      "map": "f",
+      "entry": "EF"
+     },
+     {
+      "tick": 18637,
+      "map": "e",
+      "entry": "EF"
+     }
+    ],
+    "crossed": [
+     {
+      "tick": 18642,
+      "trip": "f>EF>e"
+     }
+    ],
+    "ready": {
+     "tick": 18642,
+     "map": "e",
+     "at": [
+      -22.86,
+      183.52,
+      -240.11
+     ],
+     "floor": "e_f8",
+     "state": "ground",
+     "on_floor": true
+    },
+    "game": [
+     "[map f] 지면 4849 ms, 전체 7452 ms, 시작 EF",
+     "[map e] 지면 2932 ms, 전체 3980 ms, 시작 EF"
+    ],
+    "taken": [
+     "f_gotgam3"
+    ]
+   },
+   "walk": {
+    "ticks": 184,
+    "seconds": 3.07,
+    "metres": 13.8,
+    "longest_step_m": 0.0996,
+    "air_ticks": 0,
+    "unnamed_ticks": 0,
+    "floors": [
+     "e_f8"
+    ],
+    "end": {
+     "tick": 18826,
+     "map": "e",
+     "at": [
+      -14.16,
+      181.79,
+      -229.67
+     ],
+     "floor": "e_f8",
+     "state": "ground",
+     "on_floor": true
+    }
+   }
+  }
+ }
+}
