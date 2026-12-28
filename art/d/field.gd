@@ -21,6 +21,8 @@ var player
 var mask:Image
 var plants := {}
 var cells := {}
+var forest := StreamGrid.new()
+var tree_rows := {}
 var last := Vector2i(999,999)
 var season := "spring"
 var autumn := season in ["autumn",""]
@@ -32,17 +34,19 @@ var drift=ShaderMaterial.new()
 var scenery := Node3D.new()
 var valley := Node3D.new()
 var ledger:Dictionary
+var companions
 var clearance=preload("res://art/shared/clearance.gd").new("d")
 # Keep the ecological seed separate. A sampled oak's original variant also
 # decides whether it becomes a maple. Resolve that before applying shape.
+var layout=preload("res://art/shared/grove_layout.gd").new("d",clearance)
 var silhouettes:Dictionary=load_silhouettes()
 func load_silhouettes()->Dictionary:
-	var layout:Dictionary={}
+	var choices:Dictionary={}
 	if eco_layer:
 		var list=JSON.parse_string(FileAccess.get_file_as_string("res://art/d/site/silhouettes.json"))
 		for entry in list:
-			layout[Vector2(entry[0],entry[1])]=entry
-	return layout
+			choices[Vector2(entry[0],entry[1])]=entry
+	return choices
 
 var habitat:Image
 var local_mats=[]
@@ -145,6 +149,9 @@ func _ready():
 func paths():
 	# Every look shares the handoff survey. The archived ledger used a different river.
 	ledger=JSON.parse_string(FileAccess.get_file_as_string("res://art/d/site/ledger.json"))
+	companions=preload("res://art/shared/edge/stand.gd").new("d")
+	companions.bank(ledger)
+	ledger=layout.bank(ledger,STONES)
 	mask=load("res://art/d/site/site.res")
 	habitat=load("res://art/d/site/habitat.res")
 	surface_survey=ImageTexture.create_from_image(load("res://art/d/site/wash.res"))
@@ -236,8 +243,8 @@ func _process(_delta):
 	for mat in clearances:mat.set_shader_parameter("actor_base",player.global_position)
 	if shelter:shelter.visible=player.global_position.distance_squared_to(Vector3(38,141,-359))<113.*113.
 	highland.visible=player.global_position.distance_to(Vector3(4,122,-150))<86.
-	var center=stream_center(Vector2(player.global_position.x,player.global_position.z))
-	if center==last:return
+	var point:=Vector2(player.global_position.x,player.global_position.z)
+	var center=stream_center(point)
 	if not valley.is_inside_tree():
 		scenery.add_child(valley)
 		var regions:={}
@@ -245,13 +252,21 @@ func _process(_delta):
 			var id:=Vector2i(int(key.get_slice(",",0)),int(key.get_slice(",",1)))
 			var region:=StreamGrid.tree_block(id)
 			if not regions.has(region):regions[region]={}
-			plant_rows(regions[region],id,2,true)
+			var trees:={}
+			plant_rows(trees,id,2,true)
+			if not trees.is_empty():
+				tree_rows[id]=trees
+				for model in trees:
+					if not regions[region].has(model):regions[region][model]=[]
+					regions[region][model].append_array(trees[model])
 		for region in regions:
 			if regions[region].is_empty():continue
 			var block=Node3D.new()
 			distant[region]=block
 			valley.add_child(block)
 			commit(block,regions[region])
+	forest.stream_trees(point,center,tree_rows,scenery,commit)
+	if center==last:return
 	for region in distant:
 		distant[region].visible=StreamGrid.show_block(region,center)
 	last=center
@@ -264,11 +279,11 @@ func _process(_delta):
 			# Near and far tile ownership use the same parent block, so no
 			# uncovered belt of missing trees can form between the two.
 			if not StreamGrid.stream_cell(id,center):continue
-			var lod:=StreamGrid.tree_lod(id,center)
+			var lod:=StreamGrid.surface_lod(id,center)
 			keep[id]=true
 			if cells.has(id) and cells[id].get_meta("lod")==lod:continue
 			if cells.has(id):cells[id].free()
-			cells[id]=tile(id,pos,lod)
+			cells[id]=tile(id,pos,lod,true)
 	for id in cells.keys():
 		if not keep.has(id):
 			cells[id].free()
@@ -307,9 +322,10 @@ func stand(row:Array)->String:
 		if season=="spring" and patchiness>.78:return "cherry"
 	return k
 
-func plant_rows(tables,id,lod,far=false):
+func plant_rows(tables,id,lod,far=false,surface_only=false):
 	for row in ledger.get("%d,%d"%[id.x,id.y],[]):
 		var k:String=row[0]
+		if surface_only and k not in STONES:continue
 		var point=Vector2(row[1],row[2])
 		var width:float=row[3]
 		var angle:float=row[4]
@@ -334,18 +350,23 @@ func plant_rows(tables,id,lod,far=false):
 			variant=int(choice[2])
 			angle=float(choice[3])
 		var dy=absf(h-ground.height(x+.29,z))+absf(h-ground.height(x,z+.29))
-		put(tables,k,lod,variant,point,h-.078-minf(.55,dy*.54),width,angle)
+		var model:="%s_%d_%d"%[k,lod,variant]
+		var basis:=Basis(Vector3.UP,angle).scaled(Vector3.ONE*width)
+		var raw:=Transform3D(basis,Vector3(x,h-.078-minf(.55,dy*.54),z))
+		if not tables.has(model):tables[model]=[]
+		tables[model].append(layout.pose(raw))
 
-func tile(id:Vector2i,origin:Vector2,lod:int):
+func tile(id:Vector2i,origin:Vector2,lod:int,surface_only:=false):
 	var batch=Node3D.new()
 	batch.set_meta("lod",lod)
 	scenery.add_child(batch)
 	var tables={}
 	var detail_starts:={}
 	var survey := is_inside_tree() and get_tree().has_method(&"survey_meadow")
-	plant_rows(tables,id,lod)
+	plant_rows(tables,id,lod,false,surface_only)
 	var rng=RandomNumberGenerator.new()
 	if lod<2:
+		if season=="spring" and eco_layer:companions.plant(id,tables)
 		if (autumn or season=="spring") and lod==0 and not survey:
 			rng.seed=hash(Vector3i(id.x,id.y,1984))
 			scatter(batch,origin,rng)
@@ -524,12 +545,16 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 		mm.instance_count=tables[key].size()
 		for i in mm.instance_count:
 			var pose:Transform3D=tables[key][i]
-			if is_tree or stone:pose=clearance.fit(pose,stone)
+			# Ledger trees were fitted before streaming. Keep static local props
+			# in their authored frame, outside the terrain relocation table.
+			var ledger_tree:bool=is_tree and batch!=highland and batch.name!=&"PassShelter"
+			if stone or (is_tree and not ledger_tree):pose=clearance.fit(pose,stone)
 			mm.set_instance_transform(i,pose)
 			var data=Color(0.,0.,0.,1.)
 			if has_params:
 				if fit_roots:data=root_fitter.fit(shape,pose,ground,level if batch==highland else null)
-				var foot:=Vector2(pose.origin.x,pose.origin.z)
+				var anchor:Vector3=layout.source(pose.origin) if ledger_tree else pose.origin
+				var foot:=Vector2(anchor.x,anchor.z)
 				if streamed_herb:
 					data=meadow_range(foot,detail_start<0 or i<detail_start)
 				elif is_tree and silhouettes.has(foot):

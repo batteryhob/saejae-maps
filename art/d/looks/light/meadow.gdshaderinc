@@ -94,10 +94,10 @@ void vertex(){
 #ifdef SAJ_RIME
     VERTEX.y*=mix(.873,.751,smoothstep(.72,1.51,h));
 #endif
+    VERTEX=brush_aside(VERTEX,MODEL_MATRIX,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
     VERTEX*=near_scale(g,INSTANCE_CUSTOM.rg);
 }
 void fragment(){
-    if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
     vec3 v=COLOR.rgb;
     vec3 p=world_p;
     vec2 q=p.xz+.22*p.y;

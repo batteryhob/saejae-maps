@@ -56,7 +56,7 @@ static func _scatter(host, trees: Array):
     for row in trees:
         if not row[0].begins_with("cherry_"):
             continue
-        var root := Vector2(row[1], row[2])
+        var root: Vector2 = host.layout.foot(Vector2(row[1], row[2]))
         var rng := RandomNumberGenerator.new()
         rng.seed = hash(root)
         var cell := Vector2i((root / 32.).floor())

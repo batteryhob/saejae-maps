@@ -19,13 +19,13 @@ void vertex() {
     float breeze=sin(phase+.54*sin(1.84*TIME+.55*p.z))+.39*sin(phase*1.9-p.y*1.8);
     VERTEX.xz+=wind*.068*height*height*vec2(breeze,.36*sin(phase+.33));
     if(COLOR.b>.8 && (!autumn || winter))VERTEX=vec3(0.);
+    VERTEX=brush_aside(VERTEX,MODEL_MATRIX,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
     VERTEX*=near_scale(MODEL_MATRIX[3].xz,INSTANCE_CUSTOM.rg);
 }
 vec3 lay(vec3 a,vec3 b,vec3 c,float value){
     return mix(mix(a,b,smoothstep(.30,.39,value)),c,smoothstep(.697,.756,value))/255.;
 }
 void fragment(){
-    if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
     vec3 p=world_p;
     float value=COLOR.r;
     float wash=texture(paper,vec2(p.x+.43*p.z+.15*p.y,p.y*.41+p.z*.12)*.77).r-.57;

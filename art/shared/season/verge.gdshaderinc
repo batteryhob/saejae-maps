@@ -35,5 +35,20 @@ vec3 chae_verge(vec3 base, vec3 p, float grass, float track, float edge, float w
     float drift=smoothstep(.71,.91,bud.y)*(.24+.76*patch);
     vec3 tip=mix(vec3(1.,.51,.59),vec3(1.,.946,.76),step(.85,bud.y));
     tip=mix(tip,vec3(.935,.977,1.),rime);
-    return mix(body,tip,bud.x*drift*fade*(1.-smoothstep(.06,1.13,edge)));
+    body=mix(body,tip,bud.x*drift*fade*(1.-smoothstep(.06,1.13,edge)));
+    // Broader reed strokes, grouped by the same world-space wash that shades
+    // adjacent banks. They remain legible across a ford after fine tips retire.
+    float clump=smoothstep(-.36,.71,shade+.48*sin(.77*q.x+1.6*q.y)+.14*cos(3.43*q.x-1.6*q.y));
+    float clump_gate=(1.-track)*(1.-wet)*grass*(1.-.72*rime)*smoothstep(-3.82,-2.61,edge);
+    float broad=clump_gate*(1.-smoothstep(.095,.33,fw));
+    vec2 l=field+vec2(.17,.13)*sin(1.38*q.x+.91*q.y);
+    vec2 fan=chae_dabs(vec2(l.x+.4*l.y,l.y-.29*l.x)*vec2(2.24,1.03),.36,clamp(fw*.94,.018,.23));
+    vec2 reed=chae_dabs(vec2(l.x-.39*l.y,l.y+.08*l.x)*vec2(3.31,1.65),.74,clamp(fw*1.27,.018,.23));
+    vec3 sage=mix(vec3(.067,.321,.25),vec3(.692,.876,.318),clump);
+    vec3 daub=mix(vec3(.049,.30,.252),sage,step(.41,fan.y));
+    body=mix(body,sage,broad*.19);
+    body=mix(body,daub,broad*(.35+.47*clump)*fan.x);
+    vec3 flower=mix(vec3(1.,.34,.51),vec3(1.,.945,.58),step(.5,clump));
+    return mix(body,mix(sage,flower,smoothstep(.69,.93,reed.y)),broad*reed.x*(.17+.77*patch)*clump);
+
 }

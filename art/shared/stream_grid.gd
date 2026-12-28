@@ -21,12 +21,80 @@ static func center(point: Vector2, previous: Vector2i) -> Vector2i:
 		cell.y = previous.y
 	return cell
 
-# Quantise only once, in the same hysteretic cell used by the grass.
-# The nearest nine cells have the full model. The remainder of the
-# three-cell radius uses the middle mesh, with the same root and variant.
-static func tree_lod(id: Vector2i, focus: Vector2i) -> int:
+# Only stones, meadow and scatter use the original 10 m tile rings.
+static func surface_lod(id: Vector2i, focus: Vector2i) -> int:
 	var d2 := (id - focus).length_squared()
 	return 0 if d2 <= 2 else (1 if d2 <= 9 else 2)
+
+# Stable per-root offsets avoid a whole avenue changing on a cell boundary.
+# Switch from the actor's footprint so looking around in place cannot
+# change detail. LOD1's outer edge (52 m) stays inside streamed ownership:
+# 104.1 - sqrt(2) * (25 + 10.6) = 53.75 m at the nearest possible edge.
+const TREE_NEAR := 28.
+const TREE_MID := 44.
+const STAGGER := 4.
+const RETREAT := 4.
+const STEP := .5
+
+static func tree_lod(foot: Vector2, point: Vector2, previous: int = 2) -> int:
+	var offset := float(hash(foot) & 1023) * (STAGGER / 1023.)
+	var near_limit := TREE_NEAR + offset + (RETREAT if previous == 0 else 0.)
+	var mid_limit := TREE_MID + offset + (RETREAT if previous <= 1 else 0.)
+	var d2 := foot.distance_squared_to(point)
+	if d2 <= near_limit * near_limit:
+		return 0
+	return 1 if d2 <= mid_limit * mid_limit else 2
+
+var cells := {}
+var _levels := {}
+var _sample := Vector2.INF
+var _center := Vector2i.MAX
+
+# Mesh registration, root correction and material choice stay with the
+# season renderer. Rebuild only tree batches that actually changed tier.
+func stream_trees(point: Vector2, focus: Vector2i, stands: Dictionary, host: Node3D, submit: Callable):
+	var travel := _sample.distance_squared_to(point)
+	if focus == _center and travel < STEP * STEP:
+		return
+	if focus != _center:
+		for id: Vector2i in cells.keys():
+			if stream_cell(id, focus):
+				continue
+			cells[id].free()
+			cells.erase(id)
+			_levels.erase(id)
+		for z in range(-TREE_WINDOW, TREE_WINDOW + 1):
+			for x in range(-TREE_WINDOW, TREE_WINDOW + 1):
+				var id := focus + Vector2i(x,z)
+				if stands.has(id) and stream_cell(id, focus) and not _levels.has(id):
+					_levels[id] = PackedByteArray()
+		_center = focus
+	_sample = point
+	for id in _levels:
+		var old: PackedByteArray = _levels[id]
+		var levels := PackedByteArray()
+		var rows: Dictionary = stands[id]
+		for group: Array in rows.values():
+			for t: Transform3D in group:
+				var prior := 2 if travel > SIZE * SIZE or old.is_empty() else int(old[levels.size()])
+				levels.append(tree_lod(Vector2(t.origin.x,t.origin.z),point,prior))
+		if levels == old:
+			continue
+		_levels[id] = levels
+		var tables := {}
+		var i := 0
+		for key: String in rows:
+			for t: Transform3D in rows[key]:
+				var model := "%s_%d_%s" % [key.get_slice("_",0),levels[i],key.get_slice("_",2)]
+				if not tables.has(model):tables[model] = []
+				tables[model].append(t)
+				i += 1
+		if cells.has(id):cells[id].free()
+		var batch := Node3D.new()
+		batch.set_meta(&"lod",levels)
+		cells[id] = batch
+		host.add_child(batch)
+		submit.call(batch,tables)
 
 # A 5x5 block belongs either to streamed cells or to one distant batch.
 # The distance is measured from the block centre, including negative cells.

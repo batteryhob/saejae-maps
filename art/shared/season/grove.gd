@@ -22,8 +22,11 @@ var paints := {}
 var tiles := {}
 var mid_tiles := {}
 var tree_rows := {}
+var companions
+var layout
 var tree_blocks := {}
-var tree_cells := {}
+var forest := StreamGrid.new()
+var tree_cells := forest.cells
 var last := Vector2i(99999,99999)
 var stem_seed := 0
 var lower_counts := {}
@@ -51,6 +54,9 @@ func _ready():
 	if not plan is Dictionary or plan.get("version")!=2 or plan.get("map")!=index:
 		push_error("Missing or stale habitat rows " + index)
 		return
+	companions=preload("res://art/shared/edge/stand.gd").new(index)
+	companions.highland(plan.trees)
+	layout=preload("res://art/shared/grove_layout.gd").new(index,clearance)
 	_surfaces()
 	_woodland(plan.trees)
 	_outcrops(plan.stones)
@@ -244,10 +250,11 @@ func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={})
 		var first_detail:int=detail_starts.get(key,list.size())
 		for i in list.size():
 			var t:Transform3D=list[i]
-			if not low and key!="berry":t=clearance.fit(t,stone)
+			if stone:t=clearance.fit(t,true)
 			mm.set_instance_transform(i,t)
 			mm.set_instance_color(i,Color.WHITE)
-			var tag=float(posmod(hash(t.origin),3))*.31
+			var seed_position:Vector3=layout.source(t.origin) if not low and not stone and key!="berry" else t.origin
+			var tag=float(posmod(hash(seed_position),3))*.31
 			var data=Color(0,0,0,tag)
 			if fit_roots:
 				data=root_fitter.fit(shape,t,ground)
@@ -291,10 +298,14 @@ func _reserve_cell(p:Vector2):
 func _woodland(rows:Array):
 	for row in rows:
 		var p = Vector2(row[1],row[2])
-		var id:=Vector2i((p/TILE).floor())
-		if not tree_rows.has(id):tree_rows[id]={}
 		var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
-		_add(tree_rows[id],row[0],p,h,row[3],row[4])
+		var basis:=Basis(Vector3.UP,row[4]).scaled(Vector3.ONE*row[3])
+		var tree:Transform3D=layout.pose(Transform3D(basis,Vector3(p.x,h,p.y)))
+		var dest:=Vector2(tree.origin.x,tree.origin.z)
+		var id:=Vector2i((dest/TILE).floor())
+		if not tree_rows.has(id):tree_rows[id]={}
+		if not tree_rows[id].has(row[0]):tree_rows[id][row[0]]=[]
+		tree_rows[id][row[0]].append(tree)
 		var k = row[0].get_slice("_",0)
 		counts[k]=counts.get(k,0)+1
 	if get_tree().has_method(&"survey_instance"):
@@ -323,30 +334,6 @@ func _tree_models(tables:Dictionary,id:Vector2i,lod:int):
 		var model:="%s_%d_%s"%[key.get_slice("_",0),lod,key.get_slice("_",2)]
 		if not tables.has(model):tables[model]=[]
 		tables[model].append_array(tree_rows[id][key])
-
-func _stream_trees(center:Vector2i):
-	if tree_blocks.is_empty():return
-	for block in tree_blocks:
-		tree_blocks[block].visible=StreamGrid.show_block(block,center)
-	for id in tree_cells.keys():
-		if StreamGrid.stream_cell(id,center):continue
-		tree_cells[id].free()
-		tree_cells.erase(id)
-	for z in range(-StreamGrid.TREE_WINDOW,StreamGrid.TREE_WINDOW+1):
-		for x in range(-StreamGrid.TREE_WINDOW,StreamGrid.TREE_WINDOW+1):
-			var id:=center+Vector2i(x,z)
-			if not tree_rows.has(id) or not StreamGrid.stream_cell(id,center):continue
-			var lod:=StreamGrid.tree_lod(id,center)
-			if tree_cells.has(id):
-				if tree_cells[id].get_meta(&"lod")==lod:continue
-				tree_cells[id].free()
-			var tables:={}
-			_tree_models(tables,id,lod)
-			var batch:=Node3D.new()
-			batch.set_meta(&"lod",lod)
-			tree_cells[id]=batch
-			add_child(batch)
-			_submit(batch,tables,false)
 
 func _outcrops(rows:Array):
 	var groups={}
@@ -418,7 +405,11 @@ func _meadow(id:Vector2i,middle:=false):
 	rng.seed=hash(Vector3i(id.x,id.y,stem_seed))
 	var samples:=568 if index in ["a","e","f"] else 495
 	var prefix:=StreamGrid.meadow_prefix(samples)
-	if not middle:lower_counts[id]={}
+	if not middle:
+		lower_counts[id]={}
+		companions.plant(id,tables,counts,lower_counts[id])
+	else:
+		companions.plant(id,tables)
 	for i in (prefix if middle else samples):
 		var p=(Vector2(id)+Vector2(rng.randf(),rng.randf()))*TILE
 		if not bounds.grow(-.6).has_point(p):continue
@@ -479,10 +470,13 @@ func _meadow(id:Vector2i,middle:=false):
 
 func _stream_tiles(point: Vector2):
 	var center := StreamGrid.center(point, last)
+	if not tree_blocks.is_empty():
+		forest.stream_trees(point,center,tree_rows,self,_submit.bind(false))
 	if center == last:
 		return
 	last = center
-	_stream_trees(center)
+	for block in tree_blocks:
+		tree_blocks[block].visible=StreamGrid.show_block(block,center)
 	for id in tiles.keys():
 		var edge: Vector2i = (id - center).abs()
 		if maxi(edge.x, edge.y) <= 2:
