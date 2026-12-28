@@ -35,6 +35,9 @@ var water: RefCounted  # water.gd. 계획이 없는 맵이면 물이 없다
 var _ground: RefCounted
 var _bounds: Rect2
 var _roads: Array[Road] = []
+# 지형 높이만으로 배치를 결정할 수 없는 곳. 상판과 미확정 수로는 보행로 목록과 분리한다.
+var _reservations: Array[Road] = []
+var _by_reservation := {}
 var _tracks: Array[PackedVector3Array] = []  # 길마다 약 2 m 간격의 실제 바닥
 var _spots: Array[Array] = []  # 비우는 자리. [까닭, 한쪽 끝, 다른 끝, 반지름]
 var _walls: Array[PackedVector2Array] = []
@@ -50,6 +53,7 @@ var _looked := false
 ## 길의 한 조각. 넓은 바닥(pad)이면 poly만 쓴다.
 class Road:
 	var id: String
+	var deck := false
 	var a: Vector3
 	var b: Vector3
 	var left: Vector2  # 두 끝의 폭
@@ -82,7 +86,8 @@ static func of(map: Node3D) -> RefCounted:
 # 공개 조회 -----------------------------------------------------------------
 
 ## (x, z)의 땅. pos는 실제 충돌 면, slope는 도, path는 12 m 안에서 가장 가까운 길의 id, edge는 그 가장자리까지의 거리(안쪽은 음수),
-## water는 water.at(), area는 WATER부터 KEEP까지의 표시다.
+## water는 water.at(), area는 WATER부터 KEEP까지의 표시다. deck은 상판, channel은 수위 미확정 하상이다.
+## 둘 모두 경계에서 6 m 이내일 때 id와 부호 있는 거리(_edge)를 준다. pos는 상판 아래의 실제 지면이다.
 func at(x: float, z: float) -> Dictionary:
 	var p := Vector2(x, z)
 	var out := {"pos": Vector3(x, _ground.height(x, z), z), "normal": normal(x, z), "path": "", "edge": INF, "water": water.at(x, z)}
@@ -92,12 +97,23 @@ func at(x: float, z: float) -> Dictionary:
 		if gap < out["edge"] and gap <= NEAR:
 			out["edge"] = gap
 			out["path"] = _roads[n].id
+	out["deck"] = ""
+	out["channel"] = ""
+	out["deck_edge"] = INF
+	out["channel_edge"] = INF
+	for n: int in _by_reservation.get(_tile(p), []):
+		var road := _reservations[n]
+		var key := "deck" if road.deck else "channel"
+		var dist := road.edge(p)
+		if dist <= ROOM and dist < out[key + "_edge"]:
+			out[key] = road.id
+			out[key + "_edge"] = dist
 	out["area"] = _area(p, out)
 	return out
 
 
 ## 이 자리에 놓으면 안 되는 까닭들. 비었으면 놓아도 된다. what은 low(풀, 이끼, 잔돌), tree, rock이고 size는 [반지름, 키]다.
-## edge 맵 밖, slope 비탈, path 길, water 물, arena 전투터, kick 차는 줄, prop 물건 곁, wall 벽 앞뒤, solid 이미 놓인 지물, brink 벼랑 끝,
+## edge 맵 밖, slope 비탈, path 길·다리, water 물·미확정 하상, arena 전투터, kick 차는 줄, prop 물건 곁, wall 벽 앞뒤, solid 이미 놓인 지물, brink 벼랑 끝,
 ## sight 관찰 지점의 시선, ahead 앞길을 보는 시선, camera 카메라가 드는 자리
 func bars(x: float, z: float, what := "low", size := Vector2.ZERO) -> PackedStringArray:
 	return _bars(Vector2(x, z), at(x, z), what, SIZE[what] if size == Vector2.ZERO else size, false)
@@ -163,7 +179,7 @@ func _area(p: Vector2, here: Dictionary) -> int:
 		out |= CLIFF
 	if _falls_away(p):
 		out |= BRINK
-	if not _kept(p, 0.0).is_empty():
+	if here["deck_edge"] <= 0.0 or here["channel_edge"] <= 0.0 or not _kept(p, 0.0).is_empty():
 		out |= KEEP
 	return out
 
@@ -177,9 +193,9 @@ func _bars(p: Vector2, here: Dictionary, what: String, size: Vector2, one: bool)
 		out.append("edge")
 	if here["slope"] > STEEP[what] or _state_at(p) == 2:
 		out.append("slope")
-	if here["edge"] <= body + (0.0 if what == "low" else 0.6):
+	if here["deck_edge"] <= size.x or here["edge"] <= body + (0.0 if what == "low" else 0.6):
 		out.append("path")
-	if not wet.is_empty() and wet["shore"] <= body + (1.0 if what == "tree" else 0.0):
+	if here["channel_edge"] <= size.x or (not wet.is_empty() and wet["shore"] <= body + (1.0 if what == "tree" else 0.0)):
 		out.append("water")
 	if one and not out.is_empty():
 		return out
@@ -315,6 +331,20 @@ func _setup(map: Node3D) -> void:
 	for row: Dictionary in map.data["floors"]:
 		if row["kind"] != "stream":
 			_add_road(row)
+		elif water.rivers().is_empty():
+			_add_road(row, true)
+	for link: Dictionary in map.data["links"]:
+		var deck := Road.new()
+		deck.id = link["id"]
+		deck.deck = true
+		deck.a = link["from"]
+		deck.b = link["to"]
+		deck.left = Vector2.ONE * link["w"] * 0.5
+		deck.right = deck.left
+		deck.box = Rect2(deck.a.x, deck.a.z, 0.0, 0.0).expand(Vector2(deck.b.x, deck.b.z)).grow(deck.left.x)
+		_reservations.append(deck)
+	for n: int in _reservations.size():
+		_bin(_by_reservation, _reservations[n].box.grow(ROOM), n)
 	for n: int in _roads.size():
 		_bin(_by_road, _roads[n].box.grow(NEAR), n)
 	for row: Dictionary in map.data["walls"]:
@@ -332,7 +362,7 @@ func _setup(map: Node3D) -> void:
 			_add_sight(beat["pos"], _target(map, id))
 
 
-func _add_road(row: Dictionary) -> void:
+func _add_road(row: Dictionary, reserve := false) -> void:
 	if row["kind"] == "pad":
 		var pad := Road.new()
 		pad.id = row["id"]
@@ -356,8 +386,12 @@ func _add_road(row: Dictionary) -> void:
 		road.right = Vector2(rows[n - 1][5], rows[n][5])
 		var wide := maxf(road.left[road.left.max_axis_index()], road.right[road.right.max_axis_index()])
 		road.box = Rect2(road.a.x, road.a.z, 0.0, 0.0).expand(Vector2(road.b.x, road.b.z)).grow(wide)
-		_roads.append(road)
-	_tracks.append(track)
+		if reserve:
+			_reservations.append(road)
+		else:
+			_roads.append(road)
+	if not reserve:
+		_tracks.append(track)
 
 
 func _add_spots(data: Dictionary) -> void:

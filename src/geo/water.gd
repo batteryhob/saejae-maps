@@ -6,9 +6,10 @@ extends RefCounted
 ## 그래서 수면은 어디서나 하류로 낮아지고, 소는 하류의 목이 붙드는 높이까지 찬다.
 ##
 ## 단면은 적은 중심선을 직각으로 자른다. 가장 낮은 표본이 폭의 끝에 걸린 단면은 골이 아니라 비탈을 자른 것이므로 실제 지면의 내리막 위로 옮긴다.
-## 두 단면 사이의 턱이 수면 위로 드러나면 그 턱에 단면을 더 놓는다. 그래서 단면의 간격은 1 m보다 좁을 수 있다. 지류는 본류의 물에 처음 드는 단면에서 그친다.
+## 두 단면 사이의 턱이 수면 위로 드러나면 그 턱에 단면을 더 놓는다. 두 단면의 물가를 이은 줄이 땅에서 뜨는 데에도 더 놓아 물가가 실제 둑을 따른다.
+## 그래서 단면의 간격은 1 m보다 좁을 수 있다. 지류는 본류의 물에 처음 드는 단면에서 그친다.
 ##
-## 이웃한 두 단면의 물가 네 점을 이은 띠가 물의 면이다. at()도 이 면을 읽으므로 sections()로 그린 면과 at()의 수면이 같다.
+## 단면은 유량·수위 설계값이다. 굽이·합류와 얇게 젖은 물가의 최종 수면은 at(), 배치선은 flowline(), 낙차는 fall_at()에서 읽는다.
 
 const Ground := preload("res://src/geo/ground.gd")
 
@@ -23,6 +24,9 @@ const GRADE := Vector2(0.004, 0.6)  # 그 기울기의 한계
 const LEAST := 0.04  # 가장 얕은 수심. 소로 떨어지는 짧은 비탈에서도 물이 이어진다
 const TILT := 0.002  # 고인 수면이 하류로 낮아지는 기울기
 const SEEP := 0.01  # 이웃한 두 단면 사이의 물이 이보다 얕아지면 그 턱에 단면을 더 놓는다
+const HANG := 0.02  # 두 단면의 물가를 이은 줄의 바로 밖이 마른 땅이고 수면보다 이만큼 낮으면 물이 허공에서 끊긴 것이라 그 사이에 단면을 더 놓는다
+const BESIDE := 0.05  # 물가의 바로 밖으로 치는 거리
+const CLOSEST := 0.1  # 물가를 맞추느라 단면을 더 놓을 때의 가장 좁은 간격
 const HELD := 0.03  # 흐르는 데 드는 수심보다 이만큼 깊으면 하류의 목이 붙든 물이다
 const WHITE := 1.0  # 프루드 수가 이보다 큰 자리가 3 m 넘게 이어지면 물살이 부서지는 여울목이다
 const SMALL := 0.07  # 유량이 이보다 적으면 실개천
@@ -203,7 +207,7 @@ func reach(id: String) -> Dictionary:
 
 
 ## 구간을 약 1 m마다 가로지른 단면. 상류에서 하류로.
-## center는 물의 가운데라 늘 젖어 있다. 물결, 입자, 흐르는 소리는 이 줄을 따른다. bed는 가장 깊은 자리다.
+## center는 양안의 기하 중앙이고 bed는 탐색 폭에서 가장 낮은 표본이다. 합류부의 수면은 flowline()을 따른다.
 ## axis는 데이터에 적은 설계선이 지나는 땅이다. 물 밖일 수 있으므로 물을 그리는 데 쓰지 않는다.
 func sections(id: String) -> Array:
 	return [] if reach(id).is_empty() else _sections[id]
@@ -222,8 +226,8 @@ func section(id: String, run: float) -> Dictionary:
 
 
 ## (x, z)의 물. 9 m 안에 물이 없으면 빈 것이다. 마른 자리에서는 가장 가까운 물가의 값이고 depth가 0이다.
-## side는 물의 가운데에서 하류를 보고 왼쪽으로 잰 거리, shore는 물가까지의 거리이고 물속이면 음수다.
-## 폭포가 지나는 자리면 kind가 fall이고 높이는 falls()의 line에서 읽은 것이다.
+## side는 물의 가운데에서 하류를 보고 왼쪽으로 잰 거리다. shore는 계획 물가까지의 근삿값이며 얇게 젖은 쪽도 음수다.
+## 폭포 투영이면 kind는 fall, depth는 물막 두께다. 소와 겹치는 곳은 소를 먼저 돌려준다. 낙차의 높이는 fall_at()에서 읽는다.
 func at(x: float, z: float) -> Dictionary:
 	var p := Vector2(x, z)
 	var ground: float = _ground.height(x, z)
@@ -259,12 +263,85 @@ func at(x: float, z: float) -> Dictionary:
 	var line := _right if edge & 1 else _left
 	var way := line[n + 1] - line[n]
 	var t := clampf((Geometry2D.get_closest_point_to_segment(p, _shore_a[edge], _shore_b[edge]) - line[n]).dot(way) / maxf(way.length_squared(), 1e-9), 0.0, 1.0)
+	if gap < FINE:
+		var film := _margin(p, ground)
+		if film > 0.0:
+			return _answer(n, t, -1.0 if edge & 1 else 1.0, gap, ground, ground + film, true, gap - FINE)
 	return _answer(n, t, -1.0 if edge & 1 else 1.0, gap, ground, lerpf(_ups[n], _ups[n + 1], t), false, gap)
+
+
+## 단면 사이를 곧게 잇다 보면 수면이 둑에 닿기 전에 끝난다. 물이 찬 모서리에서만
+## 측량 한 칸 안의 실제 지면까지 연장한다. 먼저 둑에 닿으면 거기서 그친다.
+## 굽이에서 가까운 모서리가 바뀌어도 수면이 튀지 않도록 거리의 역제곱으로 섞는다.
+func _margin(p: Vector2, ground: float) -> float:
+	var depth := 0.0
+	var total := 0.0
+	for n: int in _quads.get(_tile(p), []):
+		for k: int in [n * 2, n * 2 + 1]:
+			var q := Geometry2D.get_closest_point_to_segment(p, _shore_a[k], _shore_b[k])
+			var d2 := p.distance_squared_to(q)
+			if d2 >= FINE * FINE:
+				continue
+			var line := _right if k & 1 else _left
+			var way := line[n + 1] - line[n]
+			var t := clampf((q - line[n]).dot(way) / maxf(way.length_squared(), 1e-9), 0.0, 1.0)
+			var up := lerpf(_ups[n], _ups[n + 1], t)
+			var head: float = up - _ground.height(q.x, q.y)
+			var weight := (1.0 - d2 / (FINE * FINE)) / maxf(d2, 1e-10)
+			total += weight
+			# 얕을수록 짧게 퍼진다. 둑 뒤편에 독립된 물막을 만들지 않도록 모서리에서 수심도 제한한다.
+			var width := minf(FINE, maxf(0.0, head) / GRADE.y)
+			var skin := head * (1.0 - smoothstep(0.0, width, sqrt(d2))) if width > 0.0 else head
+			depth += weight * minf(up - ground, skin)
+	return maxf(depth / total, 0.0) if total > 0.0 else 0.0
 
 
 ## 폭포. top은 물길이 끝나는 자리, foot은 아래 물에 닿는 자리다. line은 그 사이에 물이 지나는 자리들이다.
 func falls() -> Array[Dictionary]:
 	return _falls
+
+
+## 합류부의 실제 수면을 따르는 배치선. 양안의 기하 중앙과 최저 하상 중 하나를 따른다.
+## 수면이 없는 위치에 임의로 연결선을 만들지 않는다. step은 평면에서의 최대 표본 간격이다.
+func flowline(id: String, step := 0.1, follow_bed := false) -> PackedVector3Array:
+	var rows := sections(id)
+	var path := PackedVector3Array()
+	if step <= 0.0 or not is_finite(step):
+		push_error("water: 표본 간격은 유한한 양수여야 한다")
+		return path
+	var key := "bed" if follow_bed else "center"
+	for n: int in rows.size() - 1:
+		var a := _flat(rows[n][key])
+		var b := _flat(rows[n + 1][key])
+		var count := maxi(1, ceili(a.distance_to(b) / step))
+		for k: int in range(0 if n == 0 else 1, count + 1):
+			var p := a.lerp(b, float(k) / count)
+			var spot := at(p.x, p.y)
+			if not spot.get("wet", false):
+				push_error("water: %s %d의 두 단면 사이가 마르다" % [id, n])
+				return PackedVector3Array()
+			path.append(Vector3(p.x, spot["surface"], p.y))
+	return path
+
+
+## 절벽 위와 아래가 같은 XZ에 겹쳐도 낙차를 따라간다. distance는 물줄기의 3차원 누적 거리(m).
+func fall_at(id: String, distance: float) -> Dictionary:
+	for fall: Dictionary in _falls:
+		if fall["id"] != id:
+			continue
+		var line: Array = fall["line"]
+		var run := clampf(distance, 0.0, fall["length"])
+		for n: int in range(1, line.size()):
+			var a: Dictionary = line[n - 1]
+			var b: Dictionary = line[n]
+			if run > b["run"] or b["run"] <= a["run"]:
+				continue
+			var t := inverse_lerp(a["run"], b["run"], run)
+			var pos: Vector3 = a["pos"].lerp(b["pos"], t)
+			var dir: Vector3 = a["pos"].direction_to(b["pos"])
+			return {"id": id, "run": run, "pos": pos, "dir": dir, "free": (a if t < 0.5 else b)["free"]}
+	push_error("water: 폭포 %s를 찾을 수 없다" % id)
+	return {}
 
 
 ## 이름 있는 자리. kind를 주면 그것만 준다. 두 구간에 걸친 자리는 parts가 둘이다.
@@ -343,7 +420,7 @@ func _index() -> void:
 			_broad.append(0.0 if ends_in_water and n == cuts.size() - 1 else cut.shore.y - cut.shore.x)
 			if n > 0:
 				var box := Rect2(_left[k], Vector2.ZERO).expand(_right[k]).expand(_left[k - 1]).expand(_right[k - 1])
-				_put(_quads, box.grow(0.01), k - 1)
+				_put(_quads, box.grow(FINE), k - 1)
 				_put(_bins, box.grow(NEAR), k - 1)
 		if _beside[id][1] == "" and not ends_in_water:
 			_caps.append(_left.size() - 1)
@@ -419,7 +496,14 @@ func _trace(id: String, floors: Dictionary) -> Array[PackedFloat32Array]:
 		if fall["to"] == id:
 			var first := out[0]
 			var from := Vector2(first[0], first[2])
-			var foot: Vector2 = _axis(fall, floors)[1]
+			var hit := _axis(fall, floors)
+			var foot: Vector2 = hit[1]
+			if fall["wall"] != "":
+				# 기준선과 실제 암벽 발치는 다르다. 소가 벽의 바닥까지 차도록 마지막 지면 표본을 포함한다.
+				var wall: RefCounted = _walls[fall["wall"]]
+				var toe := _flat(wall.point(hit[0], _ground.height(foot.x, foot.y)))
+				var away := from.direction_to(foot)
+				foot += away * (maxf(0.0, (toe - foot).dot(away)) + FINE * 0.5)
 			for k: int in range(1, ceili(from.distance_to(foot) / STEP) + 1):
 				var p := from.move_toward(foot, k * STEP)
 				if _ground.height(p.x, p.y) > _ground.height(from.x, from.y) + 0.1:  # 턱의 비탈이다
@@ -671,7 +755,7 @@ func _rise(id: String) -> void:
 			up += TILT * (cuts[n + 1].run - cut.run)
 		up = maxf(up, cut.bed + cut.thin)
 		cut.up = up
-		cut.shore = cut.brink(up)
+		cut.shore = _touch(cut)
 		cut.area = cut.fill(up, cut.shore).x
 	if _joins(id):  # 본류의 물속에는 둑이 없으므로 앞 단면의 폭 그대로 든다
 		var side := end.from + end.seat * FINE
@@ -679,8 +763,31 @@ func _rise(id: String) -> void:
 		end.area = end.fill(end.up, end.shore).x
 
 
+## 수면이 실제 지면에 닿는 물가. 표본 사이의 꺾인 지면까지 맞추어 물가가 둑에서 뜨거나 묻히지 않게 한다. 둑이 없는 끝은 그대로다.
+func _touch(cut: Cut) -> Vector2:
+	var out := cut.brink(cut.up)
+	for axis: int in 2:
+		var way := 1 if axis == 1 else -1
+		var k := (out[axis] - cut.from) / FINE
+		var low := floorf(k) if way > 0 else ceilf(k)  # 물에 잠긴 표본
+		if low + way < 0 or low + way >= cut.ys.size() or cut.ys[int(low)] >= cut.up or cut.ys[int(low) + way] < cut.up or cut.ys[int(low) + way] > cut.up + 50.0:
+			continue
+		var wet := cut.from + low * FINE
+		var dry := wet + way * FINE
+		for n: int in 6:
+			var mid := (wet + dry) * 0.5
+			var p := cut.spot(mid)
+			if _ground.height(p.x, p.y) < cut.up:
+				wet = mid
+			else:
+				dry = mid
+		out[axis] = wet
+	return out
+
+
 ## 이웃한 두 단면의 골바닥을 이은 줄이나 물의 가운데를 이은 줄에서 지면이 드러나면 가장 드러난 자리에 단면을 더 놓는다. 놓은 것이 있으면 참이다.
 ## 턱마루의 단면은 제 수심을 가지므로 물이 턱을 타고 넘고, 턱이 상류의 골바닥보다 높으면 상류의 물이 턱까지 찬다.
+## 두 단면의 물가를 이은 줄이 땅에서 뜬 데에도 단면을 놓는다. 그 단면은 제 수면에서 둑을 다시 찾는다.
 func _mend(id: String) -> bool:
 	var cuts: Array = _cuts[id]
 	var out := false
@@ -689,11 +796,17 @@ func _mend(id: String) -> bool:
 		var b: Cut = cuts[n + 1]
 		var at := _ledge(a, b)
 		if at == 0.0:
-			continue
-		out = true
-		if b.run - a.run < FINE:  # 더 나눌 수 없는 턱이면 상류의 물이 그만큼 더 찬다
+			# 실제 내리막에 맞춘 지류를 다시 가로지르면 단면끼리 교차해 수면이 튄다.
+			if _joins(id) and (a.at != a.axis or b.at != b.axis):
+				continue
+			at = _gape(id, a, b)
+			if at == 0.0 or b.run - a.run < CLOSEST * 2.0:
+				continue
+		elif b.run - a.run < FINE:  # 더 나눌 수 없는 턱이면 상류의 물이 그만큼 더 찬다
+			out = true
 			a.thin += SEEP
 			continue
+		out = true
 		at = clampf(at, FINE * 0.4 / (b.run - a.run), 1.0 - FINE * 0.4 / (b.run - a.run))
 		var cut := Cut.new()
 		cut.at = a.at.lerp(b.at, at)
@@ -719,6 +832,27 @@ func _ledge(a: Cut, b: Cut) -> float:
 			var deep: float = lerpf(a.up, b.up, k * 0.1) - _ground.height(p.x, p.y)
 			if deep < least:
 				least = deep
+				out = k * 0.1
+	return out
+
+
+## 두 단면의 물가를 이은 줄에서 바로 밖의 마른 땅이 수면보다 가장 낮은 자리. a에서 b로 가는 비율이고, 모두 HANG보다 덜 낮으면 0이다.
+## 지류의 물가가 본류의 물에 덮인 데는 물가가 아니므로 뺀다.
+func _gape(id: String, a: Cut, b: Cut) -> float:
+	var most := HANG
+	var out := 0.0
+	for left: bool in [false, true]:
+		var from := a.spot(a.shore.y if left else a.shore.x)
+		var to := b.spot(b.shore.y if left else b.shore.x)
+		var beyond := (to - from).orthogonal().normalized() * BESIDE
+		if beyond.dot(a.middle() + b.middle() - from - to) > 0.0:
+			beyond = -beyond
+		for k: int in range(1, 10):
+			var p := from.lerp(to, k * 0.1) + beyond
+			var y: float = _ground.height(p.x, p.y)
+			var hang := lerpf(a.up, b.up, k * 0.1) - y
+			if hang > most and not (_joins(id) and _over(_reaches[id]["down"], p) > y):
+				most = hang
 				out = k * 0.1
 	return out
 
@@ -959,8 +1093,13 @@ func _lay_falls(floors: Dictionary) -> void:
 		var top: Dictionary = _sections[fall["from"]][-1]
 		var foot: Dictionary = _sections[fall["to"]][0]
 		var line := _face(fall, top, foot, _axis(fall, floors)[0]) if fall["wall"] != "" else _slide(top, foot)
+		var length := 0.0
+		for n: int in line.size():
+			if n > 0:
+				length += line[n - 1]["pos"].distance_to(line[n]["pos"])
+			line[n]["run"] = length
 		_falls.append({"id": fall["id"], "name": fall["name"], "from": fall["from"], "to": fall["to"], "wall": fall["wall"], "pool": fall["pool"],
-			"top": top["center"], "foot": line[-1]["pos"], "drop": top["surface"] - line[-1]["pos"].y, "width": top["width"], "line": line})
+			"length": length, "top": line[0]["pos"], "foot": line[-1]["pos"], "drop": top["surface"] - line[-1]["pos"].y, "width": top["width"], "line": line})
 		var box := Rect2(_flat(line[0]["pos"]), Vector2.ZERO)
 		for spot: Dictionary in line:
 			box = box.expand(_flat(spot["pos"]))
@@ -1000,7 +1139,7 @@ func _falling(n: int, p: Vector2) -> Dictionary:
 		var gap: float = p.distance_to(q) - fall["width"] * 0.5
 		if gap <= 0.0 and _flat(a).distance_to(_flat(b)) > 0.05:
 			var up := lerpf(a.y, b.y, q.distance_to(_flat(a)) / _flat(a).distance_to(_flat(b)))
-			return {"wet": true, "reach": fall["from"], "run": last["run"], "side": 0.0, "surface": up, "ground": up - LEAST, "depth": LEAST,
+			return {"wet": true, "reach": fall["from"], "run": last["run"], "side": 0.0, "surface": up, "ground": _ground.height(p.x, p.y), "depth": LEAST, "fall": fall["id"],
 				"dir": (b - a).normalized(), "speed": last["speed"], "kind": "fall", "shore": gap}
 	return {}
 
