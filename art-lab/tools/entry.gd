@@ -27,6 +27,10 @@ func _run():
 		if tick==211:Input.action_press("look_left",.86)
 		if tick==245:Input.action_release("look_left")
 		await process_frame
+		if tick >= 89 and tick % 4 == 1:
+			var a = player.global_position
+			var b = player.camera.global_position
+			print("SWEEP ", JSON.stringify([tick, a.x, a.z, b.x, b.z]))
 		if not tick in [100,209,269]:continue
 		var camera=player.camera
 		if root.get_camera_3d()!=camera or root.msaa_3d!=Viewport.MSAA_4X or not stage.get_node("Hud").visible:

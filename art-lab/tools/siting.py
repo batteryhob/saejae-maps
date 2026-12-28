@@ -5,6 +5,8 @@ from collections import defaultdict
 from pathlib import Path
 import shutil
 
+import camera_sweep
+
 SCRIPT = Path(__file__).with_name("siting_bake.gd")
 
 
@@ -48,6 +50,8 @@ def select_stands(out, name):
     fixed = [row for row in trees if row[0].split("_")[1] == "0"]
     mobile = [row for row in trees if row[0].split("_")[1] != "0"]
     plan["trees"] = fixed + blocks(mobile, target["trees"] * 1.28, 8, 55339)
+    path = camera_sweep.corridor(name)
+    plan["trees"] = [row for row in plan["trees"] if not camera_sweep.blocks(row[1], row[2], path)]
     berries = [row for row in plan["stones"] if row[0] == "berry"]
     rocks = [row for row in plan["stones"] if row[0] != "berry"]
     plan["stones"] = blocks(rocks, target["stones"] * 1.16, 4, 92791)

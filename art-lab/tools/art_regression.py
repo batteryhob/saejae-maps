@@ -13,6 +13,8 @@ import struct
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import camera_sweep
+
 SAMPLE = Path(__file__).with_name("art_sample.json")
 TARGETS = Path(__file__).with_name("art_targets.json")
 TILE = 10  # runtime/stream_grid.gd
@@ -193,6 +195,10 @@ def measure(name, audit, placement, camera=None):
         variants[r["species"]].add(r["variant"])
         shapes[r["species"]].add(r["profile"])
     issues = []
+    sweep = camera_sweep.corridor(name)
+    for r in regular:
+        if camera_sweep.blocks(r["x"], r["z"], sweep):
+            issues.append(f"entrance camera blocked by {r['species']} at {r['x']}, {r['z']}")
     for kind, choices in variants.items():
         if choices != {0, 1, 2}:
             issues.append(f"{kind} expected all three variants, found {sorted(choices)}")

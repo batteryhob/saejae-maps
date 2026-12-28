@@ -8,6 +8,7 @@ from pathlib import Path
 
 from prepare import LAB, MAPS, TOOLS, digest, godot, review_env
 from verify import verify_inventories
+import camera_sweep
 
 TICKS = [100, 209, 269]
 
@@ -73,6 +74,11 @@ def review(root, output):
             for name in MAPS:
                 capture(root / folder, mode, target, Path(temp), name)
                 frames(target, name)
+    for name in MAPS:
+        sweeps = [camera_sweep.verify(name, (output / mode / (name + ".log")).read_text())
+                  for mode in ("raw", "study")]
+        if sweeps[0] != sweeps[1]:
+            raise ValueError(f"{name}: player or camera changed while turning")
     result = compare(output / "raw", output / "study")
     if verify_inventories(root) != info:
         raise ValueError("Study changed during capture")
