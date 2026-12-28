@@ -6,9 +6,9 @@ const PLAN := {
 	"rivers": [
 		{"id": "g_river1", "name": "물안개천", "reaches": ["g_s1", "g_s2", "g_s3", "g_s4", "g_s5"], "into": ""},
 		{"id": "g_river2", "name": "서쪽 돌골", "reaches": ["g_s6", "g_s7"], "into": "g_s2", "join": "g_join1"},
-		{"id": "g_river3", "name": "동쪽 샛골", "reaches": ["g_s8", "g_s9"], "into": "g_s3", "join": "g_join2"}],
+		{"id": "g_river3", "name": "동쪽 샛골", "reaches": ["g_s8", "g_s9"], "into": "g_s4", "join": "g_join2"}],
 	"flows": {
-		"g_s1": [0.06, 0.18], "g_s2": [0.18, 0.24], "g_s3": [0.34, 0.36], "g_s4": [0.48, 0.50], "g_s5": [0.50, 0.50],
+		"g_s1": [0.06, 0.18], "g_s2": [0.18, 0.24], "g_s3": [0.34, 0.36], "g_s4": [0.36, 0.38], "g_s5": [0.50, 0.50],
 		"g_s6": [0.035, 0.08], "g_s7": [0.08, 0.10], "g_s8": [0.045, 0.09], "g_s9": [0.09, 0.12]},
 	"falls": [
 		{"id": "g_fall1", "name": "안개폭포", "from": "g_s1", "to": "g_s2", "wall": "g_w1", "pool": "g_plunge1"},
