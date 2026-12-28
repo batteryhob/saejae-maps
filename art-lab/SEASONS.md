@@ -12,6 +12,8 @@
 
 `painted`와 `study` 사본 제작에는 C++17 컴파일러(`c++`)가 필요하다. 나무와 바위는 사본 제작 중 [전수 검사 및 재배치](review/placement/README.md)를 거친다. 결과물 옆의 `placement.json`에서 맵별 마지막 검사의 `flaggedByPass` 값이 0인지 확인한다.
 
+`study`와 `painted`는 [산빛과 붓결 비교](review/lookdev/README.md)에서 고른 재질을 쓴다. 직전 표현을 다시 보려면 새 출력 경로에 `--look previous`를 추가해 사본을 만든다. `foundation`의 내용과 원맵은 그대로다.
+
 ## 1. 인계본과 비교
 
 전체 Git 이력, Node.js 18 이상, Python 3.9 이상, Godot 4.7.2를 쓴다. 루트에서 `MAP_SHA`에 맵 디자이너가 넘긴 커밋의 40자리 SHA를 넣는다. 지금 재현할 수 있는 기준은 아래 버전이다.

@@ -1,0 +1,156 @@
+{
+  "selection": "242122",
+  "trialSize": [
+    960,
+    540
+  ],
+  "pairedSize": [
+    1280,
+    720
+  ],
+  "trials": [
+    {
+      "shot": "d-ford",
+      "code": "100000",
+      "before": "4b91d03f624f3d449566ba075e63ee2ce7fd3bcbc3635b8be1bf46cc76e472f3",
+      "after": "690f8babd6a91ba04fc1d42b2a0379f03bcef9eec48d0418dbce490fbc3a8d3d"
+    },
+    {
+      "shot": "d-ford",
+      "code": "200000",
+      "before": "4b91d03f624f3d449566ba075e63ee2ce7fd3bcbc3635b8be1bf46cc76e472f3",
+      "after": "5e2b8536a1c04f250c7d35f1dc13ea5c83669b2a08a3a96e41a491c03040b9a4"
+    },
+    {
+      "shot": "d-ford",
+      "code": "300000",
+      "before": "4b91d03f624f3d449566ba075e63ee2ce7fd3bcbc3635b8be1bf46cc76e472f3",
+      "after": "df960201f18fcc74a2f0bfddbaf44ea832d077f08ab0489e0eff23f7b0fd0b6e"
+    },
+    {
+      "shot": "f-road209",
+      "code": "010000",
+      "before": "a436b2414a5ef5e05ceb0df618f7d73063793ec99627de2cde7b20dc30f76c8f",
+      "after": "cece12f90845b4d5044842ab899d6f7fc35229bdd51759865089d12fa3a7aa8a"
+    },
+    {
+      "shot": "f-road209",
+      "code": "020000",
+      "before": "a436b2414a5ef5e05ceb0df618f7d73063793ec99627de2cde7b20dc30f76c8f",
+      "after": "7813e292a0a6c809a9004c420ea0a6917c401a7b07716263014115a4ebfd36f1"
+    },
+    {
+      "shot": "f-road209",
+      "code": "030000",
+      "before": "a436b2414a5ef5e05ceb0df618f7d73063793ec99627de2cde7b20dc30f76c8f",
+      "after": "38364c780b30a49ee1267ff0ee1e361094b215f9b05da2897bcf3d74d8ebee92"
+    },
+    {
+      "shot": "f-road209",
+      "code": "040000",
+      "before": "a436b2414a5ef5e05ceb0df618f7d73063793ec99627de2cde7b20dc30f76c8f",
+      "after": "e644de2021879febd78b60957b41751209e8c7b0ffff6ab54f17841fee428165"
+    },
+    {
+      "shot": "f-road209",
+      "code": "001000",
+      "before": "a436b2414a5ef5e05ceb0df618f7d73063793ec99627de2cde7b20dc30f76c8f",
+      "after": "ee4fff11a332cccda0a91681d2d1062b4744776197306a206581936e5452e979"
+    },
+    {
+      "shot": "f-road209",
+      "code": "002000",
+      "before": "a436b2414a5ef5e05ceb0df618f7d73063793ec99627de2cde7b20dc30f76c8f",
+      "after": "a066af955d0c79b39e30377c118a02c2e7ac251ff9cdcd0139af0b090f391d1b"
+    },
+    {
+      "shot": "f-road209",
+      "code": "003000",
+      "before": "a436b2414a5ef5e05ceb0df618f7d73063793ec99627de2cde7b20dc30f76c8f",
+      "after": "f7d64ebb7db098a86191a779ed4c5249bab91b9f3d60713d6efe055b1281a42b"
+    },
+    {
+      "shot": "d-crest",
+      "code": "000100",
+      "before": "e51827533490095ab0e678a7896d7536e1ba3739662f7bb73725490099c9a309",
+      "after": "6c1433bb5e3842181a58be6630ed8b0a7105670f2c34411ec86a454dee9d7923"
+    },
+    {
+      "shot": "d-crest",
+      "code": "000200",
+      "before": "e51827533490095ab0e678a7896d7536e1ba3739662f7bb73725490099c9a309",
+      "after": "bfafa7ec90b0de26c49c8a754c5a4f4e3f252beb566b2fd6c5df07c13f5cb1a9"
+    },
+    {
+      "shot": "d-ford",
+      "code": "000010",
+      "before": "4b91d03f624f3d449566ba075e63ee2ce7fd3bcbc3635b8be1bf46cc76e472f3",
+      "after": "f5bdb10070e732809aaee36f41e4933fc70e8d37e716282718374d3589b9314f"
+    },
+    {
+      "shot": "d-ford",
+      "code": "000020",
+      "before": "4b91d03f624f3d449566ba075e63ee2ce7fd3bcbc3635b8be1bf46cc76e472f3",
+      "after": "5847a84d19ddea42c806ce20afaf13e2d697fcf005e24a13d9242600c9d792e1"
+    },
+    {
+      "shot": "d-crest",
+      "code": "000001",
+      "before": "e51827533490095ab0e678a7896d7536e1ba3739662f7bb73725490099c9a309",
+      "after": "311c5b8c55f582ca2891b513656f15a3472a42658c7192739d222124d59cf61c"
+    },
+    {
+      "shot": "d-crest",
+      "code": "000002",
+      "before": "e51827533490095ab0e678a7896d7536e1ba3739662f7bb73725490099c9a309",
+      "after": "92fae1e038cf65b3e76222cdc0245784c3a3c7ab3f0f29f47290d0dcc17ff01a"
+    }
+  ],
+  "main": {
+    "a-road209": {
+      "ref": "0ae91776ca3664217cab9d88cb59dab2d00359c1a06c37865f3ebd35f41f41aa",
+      "pick": "bbc5e8ff53f7d71dc0535568cbbe00266ab35be6c5be7d6021cb33c2109915bc",
+      "same": "0ae91776ca3664217cab9d88cb59dab2d00359c1a06c37865f3ebd35f41f41aa"
+    },
+    "b-road209": {
+      "ref": "bef25ffc229a2446d8b3715dbab5b0a1949a4dbb9b9f835f27cea8384afabd01",
+      "pick": "1a1a8d693c4e807d4cc9358d737f0a478ec6ca3689316b98906c695ebf2b5767",
+      "same": "bef25ffc229a2446d8b3715dbab5b0a1949a4dbb9b9f835f27cea8384afabd01"
+    },
+    "c-road209": {
+      "ref": "219b674c01488aaf22bc31e776817705217a1414b79a9b9591b4364c35658de2",
+      "pick": "1844583059216af3d7239a7e09c03f8775b5160d6f1257fe886c48606816a29b",
+      "same": "219b674c01488aaf22bc31e776817705217a1414b79a9b9591b4364c35658de2"
+    },
+    "d-road209": {
+      "ref": "9315fd84eaa2b34c8de9d8ff3a2c772fdc89ef6170d035c669c5cc831bff464f",
+      "pick": "26b7aa8e7dee02e7fe2c8f55a0a82e3ccdbfaef472f0501dbc79cab1259a362e",
+      "same": "9315fd84eaa2b34c8de9d8ff3a2c772fdc89ef6170d035c669c5cc831bff464f"
+    },
+    "d-ford": {
+      "ref": "a53fbb2a11a1c7f59853a7c9c70ebed7cad623aea98b79e0da4f67ec99b04101",
+      "pick": "cdb0940fcaba1dac4d6d113297f51d138a865cf7a313eba92f0a1123033173e1",
+      "same": "a53fbb2a11a1c7f59853a7c9c70ebed7cad623aea98b79e0da4f67ec99b04101"
+    },
+    "d-crest": {
+      "ref": "152657adcd568dd45b7579e2edc3247408cb77f21bd9dc8fd612326ac53adfed",
+      "pick": "90208aad8d21a3ea7c372c845397b62483cfda6eb15c712f0511e9e9306a9766",
+      "same": "152657adcd568dd45b7579e2edc3247408cb77f21bd9dc8fd612326ac53adfed"
+    },
+    "d-falls": {
+      "ref": "87d3d3e1746b40d71974b6a144a1b0b11f113bd14439890da0f2a572896c1341",
+      "pick": "c71a0467e38db8698695375707e80b3c65aa6c70880fdf2ad4b9958fe326f0aa",
+      "same": "87d3d3e1746b40d71974b6a144a1b0b11f113bd14439890da0f2a572896c1341"
+    },
+    "e-road209": {
+      "ref": "aaec45101c4d41a4d48d15ae2afbe804a16cc797545cb421c2cc355ccf31d88e",
+      "pick": "efdee10a923bdb9fcf854aaa61125f2d6f407ca469e60a79b636571b2c9f66a4",
+      "same": "aaec45101c4d41a4d48d15ae2afbe804a16cc797545cb421c2cc355ccf31d88e"
+    },
+    "f-road209": {
+      "ref": "ef96007d29410ce3091e07b1ab6e01934a9e330ee0fdd61c55c8507bd6aec44c",
+      "pick": "cc52b6cd513615cbe0472f38dd5c5116df167410cbe4b536dc9604c5c8bab4df",
+      "same": "ef96007d29410ce3091e07b1ab6e01934a9e330ee0fdd61c55c8507bd6aec44c"
+    }
+  }
+}

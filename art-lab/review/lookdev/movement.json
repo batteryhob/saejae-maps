@@ -1,0 +1,102 @@
+{
+  "scene": "res://maps/d.tscn",
+  "hz": 60,
+  "viewports": [
+    1280,
+    720
+  ],
+  "sites": [
+    "bend",
+    "ford",
+    "fox",
+    "flat",
+    "creek",
+    "falls",
+    "pool",
+    "lip",
+    "crest",
+    "shelf",
+    "pass",
+    "cave"
+  ],
+  "per_map": {
+    "warmup_not_recorded": 235,
+    "setup_recorded": 996,
+    "action_recorded": 1440,
+    "floor_action": 1440,
+    "on_wall_action": 0,
+    "climb_action": 0,
+    "wall_body_action": 153,
+    "hud_action": 1440
+  },
+  "matches": true,
+  "differences": {
+    "spring": {}
+  },
+  "runs": {
+    "raw": {
+      "sha256": "a434166ba4acabdf9373cdc08a249bfe2cb3ceb911543b896145c27c31cab384",
+      "binary_sha256": "e69fd6f8b9ad65af93a18f4e713125e51767b7b674ca9b78f72aa0312f199a15",
+      "sections": {
+        "bend": "fa1cd2fda8ad36b263b50be2f897538674d29b76c8b8c020e4243b95a755be75",
+        "ford": "735334b18757e354a59734bf314b5954954769dd16eb1b460e67a053aeba7db6",
+        "fox": "3e26dbe7e2d41dda64fce85da597ebd88a99d25540e7454b8e186e869f4af9ea",
+        "flat": "ce254c5ff62a4681acc514645ab832c5fe54e187773fd8297b42c07a20764424",
+        "creek": "1aca902160ba7fbc03d2d7ad8b1a73d3c556befc3f0c20f1c4cfeb3871e2bfbd",
+        "falls": "9fba10753b25bf97da9d00f432b2947de105e7b6cca99e4a17cfa8eeeb31dd17",
+        "pool": "0d0ca14f1e43b534f378cb41873bb296b08100e1d30af2de8f60d797d208ab14",
+        "lip": "2093b8ebc67ef51c7b7dfc14bff64dafdd5643c145c97caa79170d604ecb8ef7",
+        "crest": "b9ff2a1f7f77628d2fccf396cd799ded5feb951fed45b969ee9be75bc47f746f",
+        "shelf": "e28db61e9abf625cd4bbda5d8292fc64ccafda341ddb1342c071ee4b41f73e45",
+        "pass": "ebfa8c2c955aeb85f5c23bb96fd406b2a1544ce04ea4ecd5c1a8aef5df4e48d1",
+        "cave": "5350c7052532280c1e9484154573270387e4bac8998899f76d9de77c683162ea"
+      },
+      "canonical_json": {
+        "bend": "31c5bdd43076dcc8abe6870e9f122dd60c5d88550b1b2bdad5318043c85086c9",
+        "ford": "f21e0290e0951bf720e3d6abe2b27e39276e81176181b7b1c6f444c380b6a958",
+        "fox": "6978fa91f64c5b91d0e63f99518e27111c713117547b99a6ab24bddaa0962baa",
+        "flat": "e5a96a3fd4ca804c01a265415fd3e2676c14907743a1e61e22918b236c4a7681",
+        "creek": "dfb134593231a051595d1cf0082bcb714de911799a88883501ae80cf250d9baf",
+        "falls": "54d9941d0aec9946038f98421f9d42cab635dfab0ddef1532b814b63ca025c8b",
+        "pool": "203a00815f7b5f5d65697ef129a5bba42d48f74b1a17a246ff4930b47be6eab2",
+        "lip": "50baad9db8361e1ff6145e5db4a3ea8d36459aee6f749eab83fabb8140213cf1",
+        "crest": "d18fcda347714ea737a367d43f196163534fb97d55100a90504735d7fee65d78",
+        "shelf": "f72f308e3bbf577d3c62cc728d2962322fa6508b4dc65c703ef10cc6bd6fcd48",
+        "pass": "14abc6c514c7446a4150700e65657aacd9ac3ce9d2d0167e7658591bbb31e7f1",
+        "cave": "e7c244caf9b7a66c4a41156ca3b1aeb1a66b17029f6814fe5b0b15456d4771b9"
+      }
+    },
+    "spring": {
+      "sha256": "a434166ba4acabdf9373cdc08a249bfe2cb3ceb911543b896145c27c31cab384",
+      "binary_sha256": "e69fd6f8b9ad65af93a18f4e713125e51767b7b674ca9b78f72aa0312f199a15",
+      "sections": {
+        "bend": "fa1cd2fda8ad36b263b50be2f897538674d29b76c8b8c020e4243b95a755be75",
+        "ford": "735334b18757e354a59734bf314b5954954769dd16eb1b460e67a053aeba7db6",
+        "fox": "3e26dbe7e2d41dda64fce85da597ebd88a99d25540e7454b8e186e869f4af9ea",
+        "flat": "ce254c5ff62a4681acc514645ab832c5fe54e187773fd8297b42c07a20764424",
+        "creek": "1aca902160ba7fbc03d2d7ad8b1a73d3c556befc3f0c20f1c4cfeb3871e2bfbd",
+        "falls": "9fba10753b25bf97da9d00f432b2947de105e7b6cca99e4a17cfa8eeeb31dd17",
+        "pool": "0d0ca14f1e43b534f378cb41873bb296b08100e1d30af2de8f60d797d208ab14",
+        "lip": "2093b8ebc67ef51c7b7dfc14bff64dafdd5643c145c97caa79170d604ecb8ef7",
+        "crest": "b9ff2a1f7f77628d2fccf396cd799ded5feb951fed45b969ee9be75bc47f746f",
+        "shelf": "e28db61e9abf625cd4bbda5d8292fc64ccafda341ddb1342c071ee4b41f73e45",
+        "pass": "ebfa8c2c955aeb85f5c23bb96fd406b2a1544ce04ea4ecd5c1a8aef5df4e48d1",
+        "cave": "5350c7052532280c1e9484154573270387e4bac8998899f76d9de77c683162ea"
+      },
+      "canonical_json": {
+        "bend": "31c5bdd43076dcc8abe6870e9f122dd60c5d88550b1b2bdad5318043c85086c9",
+        "ford": "f21e0290e0951bf720e3d6abe2b27e39276e81176181b7b1c6f444c380b6a958",
+        "fox": "6978fa91f64c5b91d0e63f99518e27111c713117547b99a6ab24bddaa0962baa",
+        "flat": "e5a96a3fd4ca804c01a265415fd3e2676c14907743a1e61e22918b236c4a7681",
+        "creek": "dfb134593231a051595d1cf0082bcb714de911799a88883501ae80cf250d9baf",
+        "falls": "54d9941d0aec9946038f98421f9d42cab635dfab0ddef1532b814b63ca025c8b",
+        "pool": "203a00815f7b5f5d65697ef129a5bba42d48f74b1a17a246ff4930b47be6eab2",
+        "lip": "50baad9db8361e1ff6145e5db4a3ea8d36459aee6f749eab83fabb8140213cf1",
+        "crest": "d18fcda347714ea737a367d43f196163534fb97d55100a90504735d7fee65d78",
+        "shelf": "f72f308e3bbf577d3c62cc728d2962322fa6508b4dc65c703ef10cc6bd6fcd48",
+        "pass": "14abc6c514c7446a4150700e65657aacd9ac3ce9d2d0167e7658591bbb31e7f1",
+        "cave": "e7c244caf9b7a66c4a41156ca3b1aeb1a66b17029f6814fe5b0b15456d4771b9"
+      }
+    }
+  }
+}

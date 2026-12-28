@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 import placement
+import lookdev
 
 TOOLS = Path(__file__).resolve().parent
 LAB = TOOLS.parent
@@ -198,7 +199,7 @@ script = ExtResource("3_season")
     return scene
 
 
-def build(source, out, mode):
+def build(source, out, mode, look="selected"):
     if out.exists() or out.is_relative_to(source) or out.is_relative_to(LAB.parent):
         raise ValueError("Choose a new output directory outside both projects")
     if (source / "art").exists():
@@ -229,6 +230,8 @@ def build(source, out, mode):
         if mode in ("painted", "study"):
             build_d(source, delta, Path(tmp))
             build_surface(delta, mode == "study")
+            if look == "selected":
+                lookdev.install(delta / "art")
         for m, season in MAPS.items():
             dest = delta / "art" / m / "ground.tscn"
             dest.parent.mkdir(exist_ok=True)
@@ -254,5 +257,7 @@ if __name__ == "__main__":
     cli.add_argument("base", type=Path)
     cli.add_argument("output", type=Path)
     cli.add_argument("--mode", choices=["foundation", "painted", "study"], default="foundation")
+    cli.add_argument("--look", choices=["selected", "previous"], default="selected",
+                     help="Shader selection for painted and study copies only")
     args = cli.parse_args()
-    build(args.base.resolve(strict=True), args.output.resolve(), args.mode)
+    build(args.base.resolve(strict=True), args.output.resolve(), args.mode, args.look)

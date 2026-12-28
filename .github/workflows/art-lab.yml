@@ -23,6 +23,7 @@ jobs:
           node art-lab/tools/test-art-check.cjs
           python3 -B art-lab/tools/test_verify.py
           python3 -B art-lab/tools/test_placement.py
+          python3 -B art-lab/tools/test_lookdev.py
       - name: Get the matching official Godot build
         working-directory: ${{ runner.temp }}
         run: |
