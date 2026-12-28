@@ -230,11 +230,29 @@ func check_meadow_compaction():
 	expect(starts[key]==1 and poses.size()==2, "meadow LOD boundary moved")
 	expect(poses[0].origin==Vector3.RIGHT and poses[1].origin.is_equal_approx(move), "meadow local origin")
 
+func check_flora_compaction():
+	var fit = preload("res://art/shared/clearance.gd").new("d")
+	var frame = Transform3D(Basis.IDENTITY, Vector3(38.,139.6,-359.))
+	var poses = []
+	for i in 4:poses.append(Transform3D(Basis.IDENTITY, Vector3(i,0.,0.)))
+	var key = "clubmat_0_1"
+	var starts = {key:2}
+	var tables = {key:poses, "fern_0_1":poses.duplicate(), "berry":[poses[0]], "shard_1":[poses[0]]}
+	var move = Transform3D(Basis(Vector3.FORWARD,.34), Vector3(2.2,.25,0.))
+	fit.flora = {"clubmat":{frame*poses[0].origin:null,frame*poses[2].origin:frame*move},
+		"berry":{frame*poses[0].origin:null}}
+	var removed = fit.meadow(tables, starts, frame)
+	expect(removed.get("clubmat")==1 and removed.get("berry")==1, "plant exclusion counts")
+	expect(not tables.has("berry") and tables.shard_1.size()==1, "outcrop shrub changed a stone")
+	expect(starts[key]==1 and poses.size()==3 and tables.fern_0_1.size()==4, "plant LOD or species changed")
+	expect(poses[1].is_equal_approx(move), "tilted leaf local basis")
+
 func run():
 	if "--meadow-render" in OS.get_cmdline_user_args():
 		await render_meadow()
 	else:
 		check_meadow_compaction()
+		check_flora_compaction()
 		ground.setup(MapD.DATA)
 		for season in ["spring","summer","autumn","winter"]:check_season(season)
 	print("LOD errors=",failures)

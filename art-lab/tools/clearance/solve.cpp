@@ -181,6 +181,7 @@ struct Scene {
 };
 
 #include "meadow.hpp"
+#include "flora.hpp"
 
 constexpr float collar = .45f; // root contact is intentional, high stem contact is not
 constexpr float clearance = .003f;
@@ -359,12 +360,17 @@ struct Probe {
 };
 
 int main(int argc, char **argv) try {
-    if (argc != 2 && argc != 3) return 2;
+    if (argc != 2 && argc != 3 && !(argc == 5 && string(argv[2]) == "--flora")) return 2;
     Input data(argv[1]);
     Scene scene;
     scene.read_assets(data);
     Terrain ground(data);
     scene.read_instances(data);
+    if (argc == 5) {
+        Input plants(argv[3]);
+        scene.index_stones(false);
+        return flora::fit(scene, ground, plants, argv[4]);
+    }
     if (argc == 3) {
         Input grass(argv[2]);
         scene.index_stones(false);

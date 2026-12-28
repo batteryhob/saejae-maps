@@ -2,6 +2,7 @@ extends RefCounted
 ## Sparse changes calculated at build time. Keep the original root, seed,
 ## variant, tile and LOD ownership. A rock and tree may share a centre.
 var herbs := {}
+var flora := {}
 var trees := {}
 var stones := {}
 
@@ -11,6 +12,20 @@ func _init(map_id: String):
 	for row in changes.get("meadow", []):
 		var origin := Vector3(row[0], row[1], row[2])
 		herbs[origin] = Vector3(row[3], row[4], row[5]) if row.size() == 6 else null
+	# Keep shrub keys separate from grass and from the stones in the same batch.
+	for kind in changes.get("flora", {}):
+		var edits := {}
+		for row in changes.flora[kind]:
+			var p := Vector3(row[0], row[1], row[2])
+			if row.size() == 3:
+				edits[p] = null
+			elif row.size() == 6:
+				edits[p] = Vector3(row[3], row[4], row[5])
+			else:
+				var axes := Basis(Vector3(row[6],row[7],row[8]), Vector3(row[9],row[10],row[11]),
+					Vector3(row[12],row[13],row[14]))
+				edits[p] = Transform3D(axes, Vector3(row[3],row[4],row[5]))
+		flora[kind] = edits
 	for row in changes.trees:
 		trees[Vector2(row[0], row[1])] = Basis(Vector3(row[2], 0, row[3]),
 			Vector3(row[4], 1, row[5]), Vector3(-row[3], 0, row[2]))
@@ -33,11 +48,12 @@ func fit(pose: Transform3D, stone: bool) -> Transform3D:
 # original world position: the ledge and the valley share a footprint.
 func meadow(tables: Dictionary, starts: Dictionary, frame := Transform3D.IDENTITY) -> Dictionary:
 	var removed := {}
-	if herbs.is_empty():return removed
+	if herbs.is_empty() and flora.is_empty():return removed
 	var inverse := frame.affine_inverse()
 	for key: String in tables.keys():
 		var kind := key.get_slice("_", 0)
-		if kind not in ["grass", "silver"]:continue
+		var edits: Dictionary = herbs if kind in ["grass", "silver"] else flora.get(kind, {})
+		if edits.is_empty():continue
 		var poses: Array = tables[key]
 		var first: int = starts.get(key, -1)
 		var write := 0
@@ -46,9 +62,13 @@ func meadow(tables: Dictionary, starts: Dictionary, frame := Transform3D.IDENTIT
 			if i == first:starts[key] = write
 			var pose: Transform3D = poses[i]
 			var origin := frame * pose.origin
-			if herbs.has(origin):
-				if herbs[origin] == null:continue
-				pose.origin = inverse * herbs[origin]
+			if edits.has(origin):
+				var move = edits[origin]
+				if move == null:continue
+				if move is Transform3D:
+					pose = inverse * move
+				else:
+					pose.origin = inverse * move
 				poses[i] = pose
 			if write != i:poses[write] = poses[i]
 			write += 1

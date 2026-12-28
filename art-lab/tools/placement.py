@@ -1,4 +1,5 @@
 """Fit dressing against actual Godot scene geometry, then reload until clear."""
+from copy import deepcopy
 import json
 from pathlib import Path
 import subprocess
@@ -98,8 +99,92 @@ def survey_meadow(project, work, binary, godot, name):
     return inventory, [line.split() for line in rows]
 
 
+def flora_scan(work, binary, name):
+    """Use the sidecar captured on the same frame and from the same streamed tiles."""
+    snapshot = work / (name + "-meadow.bin.flora")
+    text = subprocess.check_output([binary, work / (name + ".bin"), "--flora", snapshot, name],
+                                   text=True, timeout=300)
+    return parse_flora(text, name)
+
+
+def parse_flora(text, name):
+    lines = text.splitlines()
+    tag, count, models = lines.pop(0).split()
+    groups, rows = {}, []
+    for line in lines:
+        words = line.split()
+        if words[0] == "GROUP":
+            _, kind, near, mid, special = words
+            if kind in groups or int(near) < int(mid) + int(special):
+                raise ValueError(f"{name}: inconsistent plant group {line}")
+            groups[kind] = dict(roots=int(near), mid=int(mid), special=int(special))
+        else:
+            rows.append(words)
+    if (tag != "COUNT" or sum(g["roots"] for g in groups.values()) != int(count) or
+            sum(g["roots"] + g["mid"] for g in groups.values()) != int(models)):
+        raise ValueError(f"{name}: incomplete plant survey")
+    print("FLORA", name, "roots", count, "models", models, "flagged", len(rows), flush=True)
+    return groups, rows
+
+
+# Baseline coverage for the registered art providers, not fixed counts. A
+# missing outcrop or stream hook must not pass by reporting zero collisions.
+EXPECTED_FLORA = {
+    "a": {"berry"}, "b": {"berry"}, "c": {"azalea"},
+    "d": {"fern", "rockfern", "clubmat", "flower", "yellow", "azalea", "reed"},
+    "e": {"fern", "clubmat", "flower", "azalea"},
+    "f": {"fern", "flower", "yellow", "azalea"},
+}
+
+
+def require_flora(name, groups):
+    missing = EXPECTED_FLORA.get(name, set()) - groups.keys()
+    if missing:
+        raise ValueError(f"{name}: missing plant groups {sorted(missing)}")
+    if name == "d" and (not all(g["mid"] for g in groups.values()) or
+                        not all(groups[k]["special"] for k in ("fern", "azalea", "flower", "reed"))):
+        raise ValueError("d: missing mid-distance or special planting")
+    if name in ("a", "b") and not groups["berry"]["special"]:
+        raise ValueError(f"{name}: missing outcrop shrubs")
+
+
+def plan_flora(before, changes):
+    expected = deepcopy(before)
+    edits, contacts = {}, dict(root=0, body=0, wall=0)
+    removed = 0
+    for reason, kind, band, *values in changes:
+        points = edits.setdefault(kind, {})
+        row = tuple(map(float, values))
+        if (kind not in before or band not in ("0", "1", "2") or row[:3] in points or
+                len(row) not in (3, 6, 15) or len(row) == 15 and kind not in ("rockfern", "clubmat")):
+            raise ValueError(f"Invalid plant correction {kind} {row}")
+        contacts[reason] += 1
+        points[row[:3]] = row
+        if len(row) == 3:
+            removed += 1
+            g = expected[kind]
+            g["roots"] -= 1
+            g["special"] -= int(band == "1")
+            g["mid"] -= int(band == "2")
+    plan = {key: [pts[p] for p in sorted(pts)] for key, pts in sorted(edits.items())}
+    after = {key: g for key, g in expected.items() if g["roots"] or g["mid"] or g["special"]}
+    report = dict(before=before, after=after, contacts=contacts, relocated=len(changes)-removed,
+                  excluded=removed)
+    return plan, report
+
+
+def check_flora(name, report, scan):
+    after, remaining = scan
+    if after != report["after"] or remaining:
+        raise ValueError(f"{name}: unexpected plants {report['after']} -> {after}, remaining {remaining[:4]}")
+    report["flaggedByPass"] = [sum(report["contacts"].values()), 0]
+
+
 def fit_meadow(project, overlay, work, binary, godot, name):
     before, changes = survey_meadow(project, work, binary, godot, name)
+    coverage, proposals = flora_scan(work, binary, name)
+    require_flora(name, coverage)
+    flora, report = plan_flora(coverage, proposals)
     expected = before.copy()
     reasons = dict(root=0, body=0, wall=0)
     edits = {}
@@ -120,14 +205,17 @@ def fit_meadow(project, overlay, work, binary, godot, name):
     path = project / relative
     plan = json.loads(path.read_text())
     plan["meadow"] = [edits[key] for key in sorted(edits)]
+    plan["flora"] = flora
     path.write_text(json.dumps(plan, separators=(",", ":"), allow_nan=False)+"\n")
     after, remaining = survey_meadow(project, work, binary, godot, name)
+    check_flora(name, report, flora_scan(work, binary, name))
     if after != expected or remaining:
         raise ValueError(f"{name}: unexpected meadow {expected} -> {after}, remaining {remaining[:4]}")
     (overlay / relative).write_bytes(path.read_bytes())
     dropped = before["tufts"] - after["tufts"]
     return dict(before=before, after=after, flaggedByPass=[len(changes), len(remaining)],
-                contacts=reasons, relocated=len(changes)-dropped-seated, seated=seated, excluded=dropped)
+                contacts=reasons, relocated=len(changes)-dropped-seated, seated=seated, excluded=dropped,
+                flora=report)
 
 
 def bake(project, overlay, work, godot, names):
@@ -135,5 +223,7 @@ def bake(project, overlay, work, godot, names):
     report = {}
     for name in names:
         report[name] = fit(project, overlay, work, binary, godot, name)
-        report[name]["meadow"] = fit_meadow(project, overlay, work, binary, godot, name)
+        meadow = fit_meadow(project, overlay, work, binary, godot, name)
+        report[name]["flora"] = meadow.pop("flora")
+        report[name]["meadow"] = meadow
     return report

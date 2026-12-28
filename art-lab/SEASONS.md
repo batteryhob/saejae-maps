@@ -10,7 +10,7 @@
 
 기본값은 `foundation`이다. 설정만 연결된 맵의 지형은 원래 모습으로 남는다. [여섯 맵 연구](review/README.md)는 `study`를 명시해 별도 사본에서만 실행한다. 배치는 최종 맵의 지형·수면·보호 구역을 받고 새로 계산한다. 맵 디자이너의 아트 투입 승인은 별도다.
 
-`painted`와 `study` 사본 제작에는 C++17 컴파일러(`c++`)가 필요하다. 나무와 바위는 사본 제작 중 [전수 검사 및 재배치](review/placement/README.md)를 거친다. 결과물 옆의 `placement.json`에서 맵별 마지막 검사의 `flaggedByPass` 값이 0인지 확인한다. 이어 [풀·억새와 바위의 재배치](review/placement/meadow.md)가 자동으로 실행된다. 같은 보고서의 `meadow.flaggedByPass` 마지막 값도 0이어야 한다.
+`painted`와 `study` 사본 제작에는 C++17 컴파일러(`c++`)가 필요하다. 나무와 바위는 사본 제작 중 [전수 검사 및 재배치](review/placement/README.md)를 거친다. 결과물 옆의 `placement.json`에서 맵별 마지막 검사의 `flaggedByPass` 값이 0인지 확인한다. 이어서 [풀·억새](review/placement/meadow.md)와 [꽃·고사리·관목 등 하층식생](review/placement/flora.md)의 바위 관통을 검사하고 재배치한다. 같은 보고서에서 `meadow.flaggedByPass`와 `flora.flaggedByPass`의 마지막 값도 각각 0이어야 한다.
 
 `study`와 `painted`는 [산빛과 붓결 비교](review/lookdev/README.md)에서 고른 재질을 쓴다. 직전 표현을 다시 보려면 새 출력 경로에 `--look previous`를 추가해 사본을 만든다. `foundation`의 내용과 원맵은 그대로다.
 

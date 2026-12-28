@@ -321,7 +321,16 @@ func _outcrops():
 			var h=ground.height(p.x,p.y)-size*(.04 if k=="berry" else .069)
 			group[key].append(Transform3D(tilt.scaled(Vector3.ONE*size),Vector3(p.x,h,p.y)))
 			counts[k]=counts.get(k,0)+1
-	for group in groups:_submit(self,groups[group],false)
+	for group in groups:
+		var tables: Dictionary = groups[group]
+		# The winter berry shrubs live in the stone batches, outside the
+		# streamed meadow. Do not change the random draws or stone transforms.
+		if tables.has("berry"):
+			var removed = clearance.meadow(tables,{})
+			counts.berry -= removed.get("berry",0)
+			if get_tree().has_method(&"survey_meadow") and tables.has("berry"):
+				get_tree().survey_meadow({"berry":tables.berry},Transform3D.IDENTITY,true)
+		_submit(self,tables,false)
 
 # Estimate shelter from uphill relief towards the key light. Short samples
 # also pick up shoulders. This is an art mask, independent of dynamic shadows.

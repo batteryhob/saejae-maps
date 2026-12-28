@@ -19,6 +19,23 @@ struct Fan {
         silver = key.find("silver_") == 0;
         if ((!silver && key.find("grass_") != 0) || data.count() != 1)
             throw std::runtime_error("review fan " + key);
+        read_surface(data);
+    }
+    Fan(Input &data, const string &kind) : silver(false) {
+        read_surface(data);
+        if (kind == "berry" || kind == "reed") {
+            radius = 0;
+            for (size_t i = 0; i < mesh.verts.size(); ++i) {
+                V &p = mesh.verts[i];
+                // Reed seed heads collapse in the registered spring study.
+                if (kind == "reed" && mesh.colors[i].b > .8f) p = {};
+                float h = max(0.f, p.y);
+                float r = kind == "reed" ? .10f * h * h : .027f * h;
+                radius = max(radius, std::hypot(p.x, p.z) + r * std::abs(wind));
+            }
+        }
+    }
+    void read_surface(Input &data) {
         frost = data.count();
         gust = data.count();
         wind = data.get<float>();
@@ -176,10 +193,12 @@ struct Probe {
     // so tall slender fans do not reserve a circle around the whole rock.
     static V wind_axes(V p) { return {.904f * p.x + .427f * p.z, p.y, 4.f * (.904f * p.z - .427f * p.x)}; }
 
-    bool exposed(Tri blade, float pad, Tri stone, Box area, bool raised, float floor) const {
+    template<class Frame>
+    bool exposed_in(Tri blade, float pad, Tri stone, Box area, bool raised, float floor,
+                    const Frame &project, float burial) const {
         auto meet = [&](const Polygon &poly) {
             for (int j = 2; j < poly.n; ++j) {
-                Tri face{wind_axes(poly.p[0]), wind_axes(poly.p[j - 1]), wind_axes(poly.p[j])};
+                Tri face{project(poly.p[0]), project(poly.p[j - 1]), project(poly.p[j])};
                 if (swept(blade, face, pad)) return true;
             }
             return false;
@@ -188,7 +207,7 @@ struct Probe {
         // open a gap in a meadow on the hill above it.
         if (raised) {
             Polygon poly(stone);
-            poly.clip({0, 1, 0}, {0, floor + .02f, 0}, 0);
+            poly.clip({0, 1, 0}, {0, floor + burial, 0}, 0);
             return meet(poly);
         }
         for (int j = max(0, land.row(area.lo.z)); j <= min(land.nz - 2, land.row(area.hi.z)); ++j)
@@ -198,7 +217,7 @@ struct Probe {
                     if (!poly.inside(g.a, g.b, 0) || !poly.inside(g.b, g.c, 0) || !poly.inside(g.c, g.a, 0))
                         continue;
                     V up = (g.c - g.a).cross(g.b - g.a);
-                    poly.clip(up, g.a, -.02f * up.y);
+                    poly.clip(up, g.a, -burial * up.y);
                     if (meet(poly)) return true;
                 }
         return false;
@@ -259,7 +278,7 @@ struct Probe {
                         V n = (f.face.b - f.face.a).cross(f.face.c - f.face.a);
                         if (n.y * n.y > .76f * .76f * n.dot(n)) return false;
                     }
-                    return exposed(sweep, pad, f.face, area, raised, floor);
+                    return exposed_in(sweep, pad, f.face, area, raised, floor, wind_axes, .02f);
                 };
                 if (index.visit(area, hit)) return wall ? WALL : BLADE;
             }

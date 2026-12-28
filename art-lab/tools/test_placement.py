@@ -193,7 +193,8 @@ class Fitter(unittest.TestCase):
 
             def run(after, remaining):
                 with patch("placement.survey_meadow", side_effect=[(inv, changes), (after, remaining)]):
-                    return placement.fit_meadow(folder, folder, None, None, None, "test")
+                    with patch("placement.flora_scan", return_value=({}, [])):
+                        return placement.fit_meadow(folder, folder, None, None, None, "test")
             expected = dict(inv, tufts=11, silver=2)
             result = run(expected, [])
             self.assertEqual((result["relocated"], result["excluded"]), (1, 1))
@@ -202,6 +203,68 @@ class Fitter(unittest.TestCase):
                 run(inv, [])
             with self.assertRaisesRegex(ValueError, "unexpected meadow"):
                 run(expected, changes)
+
+    def flora(self, kind, surfaces, mid=None, basis=(1,0,0, 0,1,0, 0,0,1), color=0., lane=0):
+        # The slab spans x=1.12 to 1.28. It misses the root at x=1.
+        self.meadow(stone=(.62,.78))
+        pose = points(1.,-.03,.75,*basis)
+        data = numbers(1 + int(bool(mid)), 0, int(kind=="berry"), 1) + pose
+        if mid:
+            data += numbers(1,2,1) + pose
+        data += numbers(1 + int(bool(mid)))
+        for i, triangles in enumerate([surfaces,mid] if mid else [surfaces]):
+            data += label(kind if kind=="berry" else f"{kind}_{i}_1") + numbers(len(triangles))
+            for triangle in triangles:
+                data += numbers(0,0) + points(0.) + numbers(3) + points(*triangle) + numbers(0)
+                data += points(0,.9,0,.9,0,.9) + points(*([0.,0.,color,1.]*3))
+        data += numbers(10,1) + points(0,0) + numbers(3,3) + numbers(*([lane << 24]*9))
+        (self.work/"test-meadow.bin.flora").write_bytes(data)
+        return placement.flora_scan(self.work, self.binary, "test")
+
+    def test_mid_only_flower_is_counted_once(self):
+        near = (0,0,0, .05,.5,0, .05,.5,.08)
+        mid = (0,0,0, .25,.5,0, .25,.5,.08)
+        self.assertFalse(self.flora("flower", [near])[1])
+        groups, rows = self.flora("flower", [near], [mid])
+        self.assertEqual(groups["flower"], dict(roots=1, mid=1, special=0))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][:3], ["body","flower","2"])
+
+    def test_embedded_fruit_on_second_surface_and_tilted_frond(self):
+        twig = (0,0,0, 0,.5,0, .05,.5,.08)
+        fruit = (.19,.18,0, .22,.25,0, .22,.25,.08)
+        groups, rows = self.flora("berry", [twig,fruit])
+        self.assertEqual(groups["berry"]["special"], 1)
+        self.assertEqual(rows[0][:3], ["body","berry","1"])
+        # A crest leaf moves into the slab only in its actual tilted basis.
+        frond = (0,0,0, 0,.32,0, 0,.32,.08)
+        self.assertFalse(self.flora("clubmat", [frond])[1])
+        self.assertTrue(self.flora("clubmat", [frond], basis=(.8,-.6,0, .6,.8,0, 0,0,1))[1])
+
+    def test_reed_seed_heads_collapse_and_dry_lane_blocks_flower(self):
+        blade = (0,0,0, .25,.5,0, .25,.5,.08)
+        self.assertTrue(self.flora("reed", [blade])[1])
+        self.assertFalse(self.flora("reed", [blade], color=1.)[1])
+        _, (row,) = self.flora("flower", [blade], lane=180)
+        self.assertEqual(len(row), 6)
+
+    def test_missing_species_and_mid_reload_are_not_clear(self):
+        with self.assertRaisesRegex(ValueError, "missing plant groups"):
+            placement.require_flora("a", {})
+        with self.assertRaisesRegex(ValueError, "missing mid-distance"):
+            placement.require_flora("d", {k:dict(roots=2, mid=0, special=1)
+                                           for k in placement.EXPECTED_FLORA["d"]})
+        inv = dict(fern=dict(roots=3, mid=2, special=1))
+        changes = [["root","fern","2","4","5","6"], ["body","fern","1","1","2","3","1","2.3","3"]]
+        plan, report = placement.plan_flora(inv, changes)
+        self.assertEqual(report["after"]["fern"], dict(roots=2, mid=1, special=1))
+        self.assertEqual(len(plan["fern"]), 2)
+        with self.assertRaisesRegex(ValueError, "unexpected plants"):
+            placement.check_flora("test", report, (inv, []))
+        with self.assertRaisesRegex(ValueError, "unexpected plants"):
+            placement.check_flora("test", report, (report["after"], changes))
+        placement.check_flora("test", report, (report["after"], []))
+        self.assertEqual(report["flaggedByPass"], [2,0])
 
 
 if __name__ == "__main__":

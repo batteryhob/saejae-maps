@@ -5,6 +5,12 @@ var out: FileAccess
 var catalog := {}
 var scanning := false
 var total := 0
+var flora: FileAccess
+var plants := {}
+var instances := 0
+var middle := false
+const LOW := ["berry","flower","yellow","fern","azalea","reed","rockfern","clubmat","hosta","rhodo","daylily"]
+const TREES := ["oak","pine","maple","gold","cherry","birch","willow","hornbeam","zelkova"]
 
 func _initialize():
 	for key in ["D_ECO", "D_CORD", "D_SHELTER", "D_RANGES"]:
@@ -15,8 +21,16 @@ func _initialize():
 func survey_meadow(tables: Dictionary, frame := Transform3D.IDENTITY, special := false):
 	if not scanning and not special:return
 	for key: String in tables:
-		if key.get_slice("_", 0) not in ["grass", "silver"]:continue
-		if not catalog.has(key):catalog[key] = catalog.size()
+		var kind := key.get_slice("_", 0)
+		if kind in TREES or kind in ["slab","stream","shard","gravel","bedrock","talus","tor"]:continue
+		var grass := kind in ["grass","silver"]
+		if not grass and kind not in LOW:
+			push_error("Unregistered low plant " + key)
+			return
+		if middle and grass:continue
+		var slots := catalog if grass else plants
+		var dst := out if grass else flora
+		if not slots.has(key):slots[key] = slots.size()
 		var poses: Array = tables[key]
 		var data := PackedVector3Array()
 		data.resize(poses.size() * 4)
@@ -26,20 +40,25 @@ func survey_meadow(tables: Dictionary, frame := Transform3D.IDENTITY, special :=
 			data[4*i+1] = p.basis.x
 			data[4*i+2] = p.basis.y
 			data[4*i+3] = p.basis.z
-		out.store_32(catalog[key])
-		out.store_32(int(special))
-		out.store_32(poses.size())
-		out.store_buffer(data.to_byte_array())
-		total += poses.size()
+		dst.store_32(slots[key])
+		dst.store_32(2 if middle else int(special))
+		dst.store_32(poses.size())
+		dst.store_buffer(data.to_byte_array())
+		if grass:total += poses.size()
+		else:instances += poses.size()
 
-func _asset(key: String, mesh: Mesh):
-	out.store_pascal_string(key)
-	out.store_32(mesh.get_surface_count())
+func _asset(dst: FileAccess, key: String, mesh: Mesh):
+	dst.store_pascal_string(key)
+	dst.store_32(mesh.get_surface_count())
 	for i in mesh.get_surface_count():
 		var mat := mesh.surface_get_material(i) as ShaderMaterial
-		if not mat or not mat.shader or mat.shader.resource_path not in [
-			"res://art/d/looks/light/herbs.gdshader", "res://art/d/snow/herbs.gdshader"
-		]:
+		var shader := mat.shader.resource_path if mat and mat.shader else ""
+		var valid := shader in ["res://art/d/looks/light/herbs.gdshader","res://art/d/snow/herbs.gdshader"]
+		if key == "berry":
+			valid = shader.begins_with("res://art/d/looks/berry.res::") and mat.get_shader_parameter("part") in [2,3]
+		elif key.begins_with("reed_"):
+			valid = shader == "res://art/d/reed/reed.gdshader"
+		if not valid:
 			push_error("Review meadow material for " + key)
 			return
 		var a := mesh.surface_get_arrays(i)
@@ -48,21 +67,23 @@ func _asset(key: String, mesh: Mesh):
 		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
 		var colors: PackedColorArray = a[Mesh.ARRAY_COLOR]
 		if uv.size() != vertices.size() or colors.size() != vertices.size():
-			push_error("Missing grass wind attributes for " + key)
+			push_error("Missing plant wind attributes for " + key)
 			return
-		out.store_32(int("/snow/" in mat.shader.resource_path))
-		out.store_32(int("const int look_grass = 4;" in mat.shader.code))
-		out.store_float(mat.get_shader_parameter("wind"))
-		out.store_32(vertices.size())
-		out.store_buffer(vertices.to_byte_array())
-		out.store_32(indices.size())
-		out.store_buffer(indices.to_byte_array())
-		out.store_buffer(uv.to_byte_array())
-		out.store_buffer(colors.to_byte_array())
+		dst.store_32(int("/snow/" in mat.shader.resource_path))
+		dst.store_32(int("const int look_grass = 4;" in mat.shader.code))
+		dst.store_float(mat.get_shader_parameter("wind"))
+		dst.store_32(vertices.size())
+		dst.store_buffer(vertices.to_byte_array())
+		dst.store_32(indices.size())
+		dst.store_buffer(indices.to_byte_array())
+		dst.store_buffer(uv.to_byte_array())
+		dst.store_buffer(colors.to_byte_array())
 
 func _run():
 	var args := OS.get_cmdline_user_args()
 	var id := args[0]
+	flora = FileAccess.open(args[1] + ".flora", FileAccess.WRITE)
+	flora.store_32(0)
 	out = FileAccess.open(args[1], FileAccess.WRITE)
 	out.store_32(0)
 	if change_scene_to_file("res://maps/%s.tscn" % id) != OK:
@@ -84,11 +105,17 @@ func _run():
 			var cell := Vector2i(x, z)
 			var batch = layer.tile(cell, Vector2(cell*tile), 0) if streamed else layer._meadow(cell)
 			batch.free()
+			if streamed:
+				# Same roots, different leaves and blooms. Capture the real
+				# medium-distance meshes, including the shared prefix only.
+				middle = true
+				layer.tile(cell, Vector2(cell*tile), 1).free()
+				middle = false
 			count += 1
 	# Materials may be rebound after the special batches were built.
 	out.store_32(catalog.size())
 	for key in catalog:
-		_asset(key, layer.resource(key) if streamed else layer._mesh(key))
+		_asset(out, key, layer.resource(key) if streamed else layer._mesh(key))
 	out.store_32(tile)
 	out.store_32(layer.PX if streamed else 1)
 	out.store_buffer(PackedFloat32Array([bounds.position.x, bounds.position.y]).to_byte_array())
@@ -102,6 +129,26 @@ func _run():
 		out.store_32(layer.mask.get_width())
 		out.store_32(layer.mask.get_height())
 		out.store_buffer(layer.mask.get_data())
+	flora.store_32(plants.size())
+	for key in plants:
+		_asset(flora, key, layer.resource(key) if streamed else layer._mesh(key))
+	flora.store_32(tile)
+	flora.store_32(layer.PX if streamed else 1)
+	flora.store_buffer(PackedFloat32Array([bounds.position.x, bounds.position.y]).to_byte_array())
+	flora.store_32(layer.mask.get_width())
+	flora.store_32(layer.mask.get_height())
+	for img: Image in [layer.mask,layer.habitat] if streamed else [layer.mask]:
+		if img.get_size() != layer.mask.get_size() or img.has_mipmaps():
+			push_error("Review placement mask for " + id)
+			quit(3)
+			return
+		var copy := img.duplicate() as Image
+		copy.convert(Image.FORMAT_RGBA8)
+		flora.store_buffer(copy.get_data())
+	flora.seek(0)
+	flora.store_32(instances)
+	flora.close()
+	print("FLORA ", id, " ", instances, " ", plants.keys())
 	out.seek(0)
 	out.store_32(total)
 	out.close()

@@ -41,4 +41,4 @@ python3 -B art-lab/tools/verify.py ../six-clear --mode study
 python3 -B art-lab/tools/movement.py ../six-clear ../six-clear-motion
 ```
 
-이 검수는 나무와 지형·바위의 관통을 다룬다. 풀과 억새는 [후속 전수 검사와 재배치](meadow.md)에서 별도로 다룬다. 나무끼리 닿는 잎, 모든 카메라의 가림, 초행자 길 찾기와 성능은 별도 항목이다. 아트 투입 승인 상태는 그대로 유지한다.
+이 검수는 나무와 지형·바위의 관통을 다룬다. 하층식생은 [풀·억새](meadow.md)와 [꽃·고사리·관목 등 나머지 8개 분류](flora.md)에서 다룬다. 나무끼리 닿는 잎, 모든 카메라의 가림, 초행자 길 찾기와 성능은 별도 항목이다. 아트 투입 승인 상태는 그대로 유지한다.
