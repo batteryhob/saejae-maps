@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/d/reed/reed.gdshader" id="1_reed"]
+[ext_resource type="Texture2D" path="res://art/shared/hanji.png" id="2_paper"]
+
+[resource]
+shader = ExtResource("1_reed")
+shader_parameter/paper = ExtResource("2_paper")
+shader_parameter/winter = false
+shader_parameter/autumn = false
+shader_parameter/wind = 1.0

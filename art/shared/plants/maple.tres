@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/shared/shaders/leaves.gdshader" id="1_754oo"]
+[ext_resource type="Texture2D" path="res://art/shared/hanji.png" id="2_3kdwr"]
+[ext_resource type="Texture2D" path="res://art/shared/sprays.png" id="3_dpu1r"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_754oo")
+shader_parameter/paper = ExtResource("2_3kdwr")
+shader_parameter/sprays = ExtResource("3_dpu1r")
+shader_parameter/species = 2
+shader_parameter/wind = 1.0
+shader_parameter/light_wrap = 0.28

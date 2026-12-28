@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/d/mountain/grove.gdshader" id="1_local"]
+[ext_resource type="Texture2D" path="res://art/shared/hanji.png" id="2_paper"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_local")
+shader_parameter/paper = ExtResource("2_paper")
+shader_parameter/family = 0
+shader_parameter/wind = 1.0
+shader_parameter/spring = false
+shader_parameter/autumn = false
+shader_parameter/winter = false
