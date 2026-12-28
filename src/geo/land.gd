@@ -122,20 +122,23 @@ func raster(rect: Rect2, step: float, tree := Vector2(3.0, 10.0), rock := Vector
 ## 충돌 삼각형의 법선. ground.gd의 height()와 같은 면이다.
 func normal(x: float, z: float) -> Vector3:
 	var size: Vector2i = _ground.size
-	var g: Vector2 = (Vector2(x, z) - _ground.origin) / _ground.cell
-	var i := Vector2i(clampi(int(g.x), 0, size.x - 2), clampi(int(g.y), 0, size.y - 2))
-	var f := g - Vector2(i)
-	var n: int = i.y * size.x + i.x
+	var gx: float = (x - _ground.origin.x) / _ground.cell
+	var gz: float = (z - _ground.origin.y) / _ground.cell
+	var ix := clampi(int(gx), 0, size.x - 2)
+	var iz := clampi(int(gz), 0, size.y - 2)
+	var fx := gx - ix
+	var fz := gz - iz
+	var n := iz * size.x + ix
 	var a: float = _ground.heights[n]
 	var b: float = _ground.heights[n + 1]
 	var c: float = _ground.heights[n + size.x]
 	var d: float = _ground.heights[n + size.x + 1]
-	var falls := Vector2(d - c, d - b)
+	var rise := Vector2(d - c, d - b)
 	if absf(a - d) <= absf(b - c):
-		falls = Vector2(b - a, d - b) if f.x >= f.y else Vector2(d - c, c - a)
-	elif f.x + f.y <= 1.0:
-		falls = Vector2(b - a, c - a)
-	return Vector3(-falls.x, _ground.cell, -falls.y).normalized()
+		rise = Vector2(b - a, d - b) if fx >= fz else Vector2(d - c, c - a)
+	elif fx + fz <= 1.0:
+		rise = Vector2(b - a, c - a)
+	return Vector3(-rise.x, _ground.cell, -rise.y).normalized()
 
 
 # 표시와 까닭 ----------------------------------------------------------------
@@ -273,7 +276,7 @@ func _falls_away(p: Vector2) -> bool:
 			found = found or (y <= least and g.distance_to(Vector2(ix, iz)) * _ground.cell <= 2.5)
 	if lowest > least:
 		return false
-	for k: int in 0 if found else 24:
+	for k: int in (0 if found else 24):
 		var q := p + Vector2.from_angle(k * TAU / 24.0) * 2.5
 		found = found or _ground.height(q.x, q.y) <= least
 	return found and not water.at(p.x, p.y).get("wet", false)

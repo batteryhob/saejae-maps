@@ -23,6 +23,7 @@ const NEAR := 9.0  # at()이 물을 찾는 거리
 const BIN := 8.0
 
 var _ground: RefCounted
+var _bounds: Rect2
 var _walls := {}  # 벽 id → wall.gd
 var _wall_rows := {}  # 벽 id → 데이터 행
 var _plan := {}
@@ -30,6 +31,7 @@ var _reaches := {}  # 구간 id → reach()가 주는 것
 var _cuts := {}  # 구간 id → Cut의 배열
 var _sections := {}  # 구간 id → sections()가 주는 것
 var _falls: Array[Dictionary] = []
+var _boxes: Array[Rect2] = []  # 폭포마다 위에서 본 둘레
 var _zones: Array[Dictionary] = []
 var _pairs: Array[Array] = []  # 이웃한 두 단면. [구간 id, 앞 단면의 번호]
 var _bins := {}  # Vector2i 칸 → 그 칸에서 NEAR 안에 드는 _pairs의 번호
@@ -99,6 +101,7 @@ static func of(map: Node3D) -> RefCounted:
 
 func setup(data: Dictionary, ground: RefCounted, walls: Dictionary, plan: Dictionary) -> void:
 	_ground = ground
+	_bounds = data["bounds"]
 	_walls = walls
 	_plan = plan
 	if plan.is_empty():
@@ -121,7 +124,7 @@ func setup(data: Dictionary, ground: RefCounted, walls: Dictionary, plan: Dictio
 	_lay_zones(floors)
 	for id: String in _reaches:
 		_lay_sections(id)
-	_lay_falls()
+	_lay_falls(floors)
 	for ford: Dictionary in zones("ford"):
 		_wade(ford, Ground.trace(floors[ford["path"]]["pts"], FINE))
 
@@ -160,6 +163,7 @@ func section(id: String, run: float) -> Dictionary:
 
 
 ## (x, z)의 물. 9 m 안에 물이 없으면 빈 것이다. 마른 자리에서는 가장 가까운 물의 값이고 depth가 0이다.
+## 폭포가 지나는 자리면 kind가 fall이고 높이는 falls()의 line에서 읽은 것이다.
 func at(x: float, z: float) -> Dictionary:
 	var p := Vector2(x, z)
 	var ground: float = _ground.height(x, z)
@@ -183,7 +187,9 @@ func at(x: float, z: float) -> Dictionary:
 		var side := -v.length() * signf(ab.cross(v))
 		var ends := a.shore.lerp(b.shore, t)
 		var up := lerpf(a.up, b.up, t)
-		var beyond: bool = (along < 0.0 and n == 0) or (along > 1.0 and n + 2 == _cuts[id].size())  # 구간의 끝을 지났다
+		var head: Cut = _cuts[id][0]
+		var tail: Cut = _cuts[id][-1]
+		var beyond := (a.run - head.run < NEAR and (p - head.at).dot(head.way) < 0.0) or (tail.run - b.run < NEAR and (p - tail.at).dot(tail.way) > 0.0)  # 구간의 끝을 지났다
 		var wet := ground < up and side > ends.x and side < ends.y and not beyond
 		var far := v.length() + (0.0 if wet else NEAR)
 		if far < score and v.length() <= NEAR:
@@ -191,6 +197,11 @@ func at(x: float, z: float) -> Dictionary:
 			best = {"wet": wet, "reach": id, "run": lerpf(a.run, b.run, t), "side": side, "surface": up, "ground": ground,
 				"depth": up - ground if wet else 0.0, "dir": one["dir"].lerp(two["dir"], t).normalized(),
 				"speed": lerpf(one["speed"], two["speed"], t), "kind": (one if t < 0.5 else two)["kind"]}
+	if best.is_empty() or not best["wet"]:
+		for n: int in _falls.size():
+			var here := _falling(n, p)
+			if not here.is_empty():
+				return here
 	if not best.is_empty():
 		best["shore"] = -shore if best["wet"] else shore
 	return best
@@ -223,12 +234,43 @@ func _link() -> void:
 		_reaches[fall["from"]]["fall"] = fall["id"]
 
 
+## 구간의 중심선. 벽을 타고 떨어진 물을 받으면 벽 발치에서 시작하고(그동안 run은 음수다), 받아 줄 물이 없으면 맵 끝까지 간다.
+func _trace(id: String, floors: Dictionary) -> Array[PackedFloat32Array]:
+	var out := Ground.trace(floors[id]["pts"], STEP)
+	for fall: Dictionary in _plan["falls"]:
+		if fall["to"] == id and fall["wall"] != "":
+			var first := out[0]
+			var foot: Vector2 = _axis(fall, floors)[1]
+			var long := foot.distance_to(Vector2(first[0], first[2]))
+			for k: int in range(1, ceili(long / STEP) + 1):
+				var row := first.duplicate()
+				row[3] = -minf(k * STEP, long)
+				row[0] = lerpf(first[0], foot.x, -row[3] / long)
+				row[2] = lerpf(first[2], foot.y, -row[3] / long)
+				out.push_front(row)
+	if _reaches[id]["down"] == "":
+		var last := out[-1]
+		var at_end := Vector2(last[0], last[2])
+		var way := (at_end - Vector2(out[-2][0], out[-2][2])).normalized()
+		var long := INF
+		for axis: int in 2:
+			if way[axis] != 0.0:
+				long = minf(long, ((_bounds.end if way[axis] > 0.0 else _bounds.position)[axis] - at_end[axis]) / way[axis])
+		for k: int in range(1, ceili(long / STEP) + 1):
+			var row := last.duplicate()
+			row[3] = last[3] + minf(k * STEP, long)
+			row[0] = last[0] + way.x * (row[3] - last[3])
+			row[2] = last[2] + way.y * (row[3] - last[3])
+			out.append(row)
+	return out
+
+
 func _slice(id: String, floors: Dictionary) -> Array:
 	var deeps: Array[PackedFloat32Array] = []
 	for pool: Dictionary in _plan["pools"]:
 		if pool["on"] == id:
 			deeps.append_array(Ground.trace(floors[pool["id"]]["pts"], 0.5))
-	var rows := Ground.trace(floors[id]["pts"], STEP)
+	var rows := _trace(id, floors)
 	var out: Array = []
 	for n: int in rows.size():
 		var a := rows[maxi(n - 1, 0)]
@@ -247,7 +289,7 @@ func _slice(id: String, floors: Dictionary) -> Array:
 		var last := ceili((cut.rim.y + BRIM) / FINE)
 		cut.from = first * FINE
 		for k: int in range(first, last + 1):
-			var p := cut.spot(k * FINE)
+			var p := cut.spot(k * FINE).clamp(_bounds.position, _bounds.end)
 			var y: float = _ground.height(p.x, p.y)
 			if y < cut.bed and k * FINE >= cut.rim.x - 0.001 and k * FINE <= cut.rim.y + 0.001:
 				cut.bed = y
@@ -289,7 +331,7 @@ func _fill(id: String) -> void:
 
 func _flow(id: String, run: float) -> float:
 	var ends: Array = _plan["flows"][id]
-	var out := lerpf(ends[0], ends[1], run / _reaches[id]["length"])
+	var out := lerpf(ends[0], ends[1], maxf(run, 0.0) / _reaches[id]["length"])
 	for other: String in _reaches[id]["up"]:
 		if _reaches[other]["river"] != _reaches[id]["river"] and run >= _reaches[other]["meets"]:
 			out += _flow(other, _reaches[other]["length"])
@@ -513,13 +555,52 @@ static func _flat(p: Vector3) -> Vector2:
 
 # 폭포 ----------------------------------------------------------------------
 
-func _lay_falls() -> void:
+func _lay_falls(floors: Dictionary) -> void:
 	for fall: Dictionary in _plan["falls"]:
 		var top: Dictionary = _sections[fall["from"]][-1]
 		var foot: Dictionary = _sections[fall["to"]][0]
-		var line := _face(fall, top, foot) if fall["wall"] != "" else _slide(top, foot)
+		var line := _face(fall, top, foot, _axis(fall, floors)[0]) if fall["wall"] != "" else _slide(top, foot)
 		_falls.append({"id": fall["id"], "name": fall["name"], "from": fall["from"], "to": fall["to"], "wall": fall["wall"], "pool": fall["pool"],
 			"top": top["center"], "foot": line[-1]["pos"], "drop": top["surface"] - line[-1]["pos"].y, "width": top["width"], "line": line})
+		var box := Rect2(_flat(line[0]["pos"]), Vector2.ZERO)
+		for spot: Dictionary in line:
+			box = box.expand(_flat(spot["pos"]))
+		_boxes.append(box.grow(top["width"] * 0.5))
+
+
+## 벽을 타는 폭포가 벽 선을 지나는 자리. [벽 선을 따라간 거리, 그 점]. 위 물길의 끝과 아래 물길의 처음을 이은 선이 벽과 만나는 데다.
+func _axis(fall: Dictionary, floors: Dictionary) -> Array:
+	var from: Array = floors[fall["from"]]["pts"][-1]
+	var to: Array = floors[fall["to"]]["pts"][0]
+	var line: Array = _wall_rows[fall["wall"]]["line"]
+	var u := 0.0
+	for n: int in line.size() - 1:
+		var a := Vector2(line[n][0], line[n][1])
+		var b := Vector2(line[n + 1][0], line[n + 1][1])
+		var hit: Variant = Geometry2D.segment_intersects_segment(Vector2(from[0], from[2]), Vector2(to[0], to[2]), a, b)
+		if hit != null:
+			return [u + a.distance_to(hit), hit]
+		u += a.distance_to(b)
+	push_error("water: %s의 두 물길 사이에 벽 %s가 없다" % [fall["id"], fall["wall"]])
+	return [0.0, Vector2(to[0], to[2])]
+
+
+## p 위를 n번째 폭포가 지나면 at()이 줄 값, 아니면 빈 것.
+func _falling(n: int, p: Vector2) -> Dictionary:
+	if not _boxes[n].has_point(p):
+		return {}
+	var fall := _falls[n]
+	var last: Dictionary = _sections[fall["from"]][-1]
+	for k: int in range(1, fall["line"].size()):
+		var a: Vector3 = fall["line"][k - 1]["pos"]
+		var b: Vector3 = fall["line"][k]["pos"]
+		var q := Geometry2D.get_closest_point_to_segment(p, _flat(a), _flat(b))
+		var gap: float = p.distance_to(q) - fall["width"] * 0.5
+		if gap <= 0.0 and _flat(a).distance_to(_flat(b)) > 0.05:
+			var up := lerpf(a.y, b.y, q.distance_to(_flat(a)) / _flat(a).distance_to(_flat(b)))
+			return {"wet": true, "reach": fall["from"], "run": last["run"], "side": 0.0, "surface": up, "ground": up - LEAST, "depth": LEAST,
+				"dir": (b - a).normalized(), "speed": last["speed"], "kind": "fall", "shore": gap}
+	return {}
 
 
 ## 벽이 없는 턱. 두 물길의 끝을 잇는 선 밑의 지면이다.
@@ -535,24 +616,12 @@ func _slide(top: Dictionary, foot: Dictionary) -> Array[Dictionary]:
 
 ## 벽을 타는 폭포. 물길이 끝난 자리에서 벼랑 끝까지, 젖은 면, 그 사이의 허공을 차례로 지나 아래 물에 닿는다.
 ## wet은 그 높이에서 젖은 면의 두 끝이다. 벽을 마주 보고 왼쪽부터 적는다. 물줄기의 폭이 아니라 손이 안 붙는 바위의 폭이다.
-func _face(fall: Dictionary, top: Dictionary, foot: Dictionary) -> Array[Dictionary]:
+func _face(fall: Dictionary, top: Dictionary, foot: Dictionary, axis: float) -> Array[Dictionary]:
 	var wall: RefCounted = _walls[fall["wall"]]
-	var row: Dictionary = _wall_rows[fall["wall"]]
-	var from := _flat(top["center"])
-	var to := _flat(foot["center"])
-	var axis := 0.0  # 두 물길의 끝을 이은 선이 벽을 지나는 자리
-	var u := 0.0
-	for n: int in row["line"].size() - 1:
-		var a := Vector2(row["line"][n][0], row["line"][n][1])
-		var b := Vector2(row["line"][n + 1][0], row["line"][n + 1][1])
-		var hit: Variant = Geometry2D.segment_intersects_segment(from, to, a, b)
-		if hit != null:
-			axis = u + a.distance_to(hit)
-		u += a.distance_to(b)
 	var out: Array[Dictionary] = [{"pos": top["center"], "free": false, "wet": []}]
 	var y: float = top["surface"]
 	while y > foot["surface"]:
-		var span := _span(row["slick"], y, axis)
+		var span := _span(_wall_rows[fall["wall"]]["slick"], y, axis)
 		if span != Vector2.INF:
 			out.append({"pos": wall.point(axis, y), "free": false, "wet": [wall.point(span.x, y), wall.point(span.y, y)]})
 		else:
