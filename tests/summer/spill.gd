@@ -58,6 +58,9 @@ func go():
 					crest = max(crest,a.global_position.y)
 			for f in 45:
 				await tick()
+				if last.distance_to(a.global_position) > 2:
+					reset = true
+				last = a.global_position
 			if leg == 1:
 				out.low = vec(a.global_position)
 				out.safe = vec(a.snapshot().safe)
@@ -67,6 +70,54 @@ func go():
 		out.crest_y = crest
 		out.reset = reset
 		out.back = a.global_position.z <= start.z+3 and a.is_on_floor() and abs(a.global_position.y-start.y)<1.9
+		# A high bank can be above the old height window at a lateral offset.
+		# Keep that verdict and continue on foot to the exact original centre.
+		if not out.back:
+			var stepped = false
+			for t in 360:
+				var toward = start - a.global_position
+				toward.y = 0
+				if toward.length() < 0.4:
+					break
+				var prev = a.global_position
+				await tick(aim(toward))
+				if a.global_position.distance_to(prev) > 2:
+					stepped = true
+			for f in 30:
+				var prev = a.global_position
+				await tick()
+				if prev.distance_to(a.global_position) > 2:
+					stepped = true
+			out.centre = vec(a.global_position)
+			out.walked_back = a.is_on_floor() and a.global_position.distance_to(start) < 0.8 and not (reset or stepped)
+			if field == "h" and not out.walked_back:
+				# The original offset tests identified a passage at either shoulder.
+				# Back away, run up one shoulder, then rejoin the starting point.
+				out.shoulders = []
+				for side in [6.0, -6.0]:
+					var attempt := []
+					for target in [line[1], line[0] + Vector2(side,0), line[0]]:
+						for t in 480:
+							var direction = Vector3(target.x-a.global_position.x,0,target.y-a.global_position.z)
+							if direction.length() < 0.4:
+								break
+							var commands = aim(direction)
+							if target.x != line[0].x and t%40 == 19:
+								commands["jump"] = 1.0
+							var prev = a.global_position
+							await tick(commands)
+							if a.global_position.distance_to(prev) > 2:
+								stepped = true
+						for f in 45:
+							var prev = a.global_position
+							await tick()
+							if prev.distance_to(a.global_position) > 2:
+								stepped = true
+						attempt.append(vec(a.global_position))
+					out.shoulders.append(attempt)
+					out.via_bank = a.is_on_floor() and a.global_position.distance_to(start) < 0.8 and not (reset or stepped)
+					if out.via_bank:
+						break
 		rows.append(out)
 		print(n," ",out.down," ",out.low," ",out.back," ",out.final)
 	FileAccess.open(args[1],FileAccess.WRITE).store_string(JSON.stringify(rows,"  ",true)+"\n")
