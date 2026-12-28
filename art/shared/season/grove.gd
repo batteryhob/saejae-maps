@@ -10,14 +10,20 @@ var stage
 var ground
 var bounds:Rect2
 var mask:Image
+var site_wash:ImageTexture
 var climate:float
 var index:String
 var built := false
 var clearance
+var root_fitter = preload("res://art/shared/root_fit.gd").new()
 var counts := {}
 var meshes := {}
 var paints := {}
 var tiles := {}
+var mid_tiles := {}
+var tree_rows := {}
+var tree_blocks := {}
+var tree_cells := {}
 var last := Vector2i(99999,99999)
 var stem_seed := 0
 var lower_counts := {}
@@ -48,6 +54,7 @@ func _ready():
 	_surfaces()
 	_woodland(plan.trees)
 	_outcrops(plan.stones)
+	preload("res://art/shared/season/landscape.gd").install(self, stage, plan.trees, climate)
 	if index in ["a","f"]:
 		preload("res://art/shared/hydro/af_water.gd").install(self, stage)
 	built=true
@@ -138,6 +145,9 @@ func _surfaces():
 	land.set_shader_parameter("aspect",-1. if index=="e" else (1. if index=="f" else 0.))
 	var roots_image: Image = load("res://art/%s/contact.res" % index)
 	land.set_shader_parameter("root_mask", ImageTexture.create_from_image(roots_image))
+	var wash_image: Image = load("res://art/%s/wash.res" % index)
+	site_wash=ImageTexture.create_from_image(wash_image)
+	land.set_shader_parameter("wash_field",site_wash)
 	var cliff=land.duplicate()
 	cliff.set_shader_parameter("wall",true)
 	for part in stage.get_node("Pieces").get_children():
@@ -185,9 +195,11 @@ func _paint(original:ShaderMaterial):
 		var look="snow" if rime or dust else "looks/light"
 		mat.shader=load("res://art/d/"+look+"/"+name_only)
 		for key in params:mat.set_shader_parameter(key,params[key])
-		# D writes its own exposure texture into a cached resource. Other
-		# maps use their own terrain and the default white exposure.
-		if name_only=="herbs.gdshader":mat.set_shader_parameter("site",null)
+		# Replace any exposure map retained by the shared material, even
+		# when this build has no local survey texture.
+		if name_only=="herbs.gdshader":
+			mat.set_shader_parameter("site",site_wash)
+			mat.set_shader_parameter("site_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
 	mat.set_shader_parameter("spring",climate==0.)
 	mat.set_shader_parameter("winter",climate>0.)
 	mat.set_shader_parameter("autumn",false)
@@ -216,7 +228,7 @@ func _mesh(key:String):
 	meshes[key]=mesh
 	return mesh
 
-func _submit(parent:Node,tables:Dictionary,low:bool):
+func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={}):
 	for key in tables:
 		var list=tables[key]
 		var mm=MultiMesh.new()
@@ -226,7 +238,10 @@ func _submit(parent:Node,tables:Dictionary,low:bool):
 		mm.use_custom_data=true
 		mm.instance_count=list.size()
 		var stone=key.get_slice("_",0) in STONE
+		var shape:=String(key).get_slice("_",0)+"_"+String(key).get_slice("_",2)
+		var fit_roots:bool=not low and String(key).get_slice("_",1) in ["0","1"] and root_fitter.ROOT_ENDS.has(shape)
 		var audit=not low and get_tree().has_method(&"survey_instance")
+		var first_detail:int=detail_starts.get(key,list.size())
 		for i in list.size():
 			var t:Transform3D=list[i]
 			if not low and key!="berry":t=clearance.fit(t,stone)
@@ -234,14 +249,29 @@ func _submit(parent:Node,tables:Dictionary,low:bool):
 			mm.set_instance_color(i,Color.WHITE)
 			var tag=float(posmod(hash(t.origin),3))*.31
 			var data=Color(0,0,0,tag)
-			if low:data=Color(14.,19.,0.,1.)
+			if fit_roots:
+				data=root_fitter.fit(shape,t,ground)
+				data.a=tag
+			if low:
+				var foot:=Vector2(t.origin.x,t.origin.z)
+				data=StreamGrid.meadow_range(foot,3 if i<first_detail else 2)
 			mm.set_instance_custom_data(i,data)
 			if audit and key!="berry":get_tree().survey_instance(key,mm.mesh,t,data,stone)
 		var view=MultiMeshInstance3D.new()
 		view.multimesh=mm
+		view.set_meta(&"catalog",key)
+		if low or key=="berry":
+			view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if not low:
-			view.visibility_range_end=112. if key.get_slice("_",0) in STONE or key=="berry" else 325.
-			view.visibility_range_end_margin=6.
+			if stone or key=="berry":
+				view.visibility_range_end=112.
+				view.visibility_range_end_margin=6.
+			else:
+				# The shared block window already owns the far cutoff. The
+				# extra margin accommodates the wide crown shader profile.
+				view.extra_cull_margin=2.85
+				if key.get_slice("_",1)!="0":
+					view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(view)
 
 func _add(tables:Dictionary,key:String,p:Vector2,h:float,scale_amount:float,rot:float):
@@ -256,18 +286,67 @@ func _slope(p:Vector2):
 func _reserve_cell(p:Vector2):
 	return mask.get_pixelv(Vector2i(p-bounds.position))
 
-# Positions, sizes and variants are baked against Land before the collision fit.
+# Resolve the placement plan once. Only the middle component of a tree key
+# is a LOD. Species, base shape, world transform and colour seed stay fixed.
 func _woodland(rows:Array):
-	var groups={}
 	for row in rows:
 		var p = Vector2(row[1],row[2])
-		var batch=Vector2i((p/64.).floor())
-		if not groups.has(batch):groups[batch]={}
+		var id:=Vector2i((p/TILE).floor())
+		if not tree_rows.has(id):tree_rows[id]={}
 		var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
-		_add(groups[batch],row[0],p,h,row[3],row[4])
+		_add(tree_rows[id],row[0],p,h,row[3],row[4])
 		var k = row[0].get_slice("_",0)
 		counts[k]=counts.get(k,0)+1
-	for group in groups:_submit(self,groups[group],false)
+	if get_tree().has_method(&"survey_instance"):
+		# Submit through the real material, crown and clearance path. As in D,
+		# the contact bake consumes the first (near) mesh of each root.
+		var batch:=Node3D.new()
+		for lod in 3:
+			var tables:={}
+			for id in tree_rows:_tree_models(tables,id,lod)
+			_submit(batch,tables,false)
+		batch.free()
+		return
+	var blocks:={}
+	for id in tree_rows:
+		var block:=StreamGrid.tree_block(id)
+		if not blocks.has(block):blocks[block]={}
+		_tree_models(blocks[block],id,2)
+	for block in blocks:
+		var batch:=Node3D.new()
+		tree_blocks[block]=batch
+		add_child(batch)
+		_submit(batch,blocks[block],false)
+
+func _tree_models(tables:Dictionary,id:Vector2i,lod:int):
+	for key:String in tree_rows[id]:
+		var model:="%s_%d_%s"%[key.get_slice("_",0),lod,key.get_slice("_",2)]
+		if not tables.has(model):tables[model]=[]
+		tables[model].append_array(tree_rows[id][key])
+
+func _stream_trees(center:Vector2i):
+	if tree_blocks.is_empty():return
+	for block in tree_blocks:
+		tree_blocks[block].visible=StreamGrid.show_block(block,center)
+	for id in tree_cells.keys():
+		if StreamGrid.stream_cell(id,center):continue
+		tree_cells[id].free()
+		tree_cells.erase(id)
+	for z in range(-StreamGrid.TREE_WINDOW,StreamGrid.TREE_WINDOW+1):
+		for x in range(-StreamGrid.TREE_WINDOW,StreamGrid.TREE_WINDOW+1):
+			var id:=center+Vector2i(x,z)
+			if not tree_rows.has(id) or not StreamGrid.stream_cell(id,center):continue
+			var lod:=StreamGrid.tree_lod(id,center)
+			if tree_cells.has(id):
+				if tree_cells[id].get_meta(&"lod")==lod:continue
+				tree_cells[id].free()
+			var tables:={}
+			_tree_models(tables,id,lod)
+			var batch:=Node3D.new()
+			batch.set_meta(&"lod",lod)
+			tree_cells[id]=batch
+			add_child(batch)
+			_submit(batch,tables,false)
 
 func _outcrops(rows:Array):
 	var groups={}
@@ -330,14 +409,17 @@ func _spring_herb(p:Vector2,grad:Vector2,f:float,sweep:float):
 	elif f<.14 and sweep>-.21:return "fern"
 	return "grass"
 
-func _meadow(id:Vector2i):
+func _meadow(id:Vector2i,middle:=false):
 	var batch=Node3D.new()
 	add_child(batch)
 	var tables={}
+	var detail_starts:={}
 	var rng=RandomNumberGenerator.new()
 	rng.seed=hash(Vector3i(id.x,id.y,stem_seed))
-	lower_counts[id]={}
-	for i in (568 if index in ["a","e","f"] else 495):
+	var samples:=568 if index in ["a","e","f"] else 495
+	var prefix:=StreamGrid.meadow_prefix(samples)
+	if not middle:lower_counts[id]={}
+	for i in (prefix if middle else samples):
 		var p=(Vector2(id)+Vector2(rng.randf(),rng.randf()))*TILE
 		if not bounds.grow(-.6).has_point(p):continue
 		var c=_reserve_cell(p)
@@ -364,7 +446,14 @@ func _meadow(id:Vector2i):
 		if species=="azalea":scale_amount*=.82 if index=="f" else .71
 		var variant=i%3
 		if species=="azalea" and index in ["c","f"] and variant==1:variant=(i%2)*2
-		var key="%s_%d_%d"%[species,1 if species=="grass" else 0,variant]
+		# Change the mesh, never the seed stream or the position. Common
+		# grass and silver keep their exact fans on both sides of the seam.
+		var detail:=1 if middle else 0
+		if species=="grass":detail=0 if i>=prefix and i%7==0 else 1
+		if species=="silver":detail=0
+		var key="%s_%d_%d"%[species,detail,variant]
+		if i>=prefix and not detail_starts.has(key):
+			detail_starts[key]=tables[key].size() if tables.has(key) else 0
 		var y=ground.height(p.x,p.y)
 		var rot=1.4+.42*sweep+.63*f
 		if species=="clubmat":
@@ -374,16 +463,18 @@ func _meadow(id:Vector2i):
 			tables[key].append(Transform3D(basis.scaled(Vector3.ONE*scale_amount),Vector3(p.x,y-.005,p.y)))
 		else:
 			_add(tables,key,p,y-.035-.06*slope.length(),scale_amount,rot)
-		lower_counts[id][species]=lower_counts[id].get(species,0)+1
-		counts[species]=counts.get(species,0)+1
-	var removed = clearance.meadow(tables,{})
-	for kind in removed:
-		lower_counts[id][kind]-=removed[kind]
-		counts[kind]-=removed[kind]
+		if not middle:
+			lower_counts[id][species]=lower_counts[id].get(species,0)+1
+			counts[species]=counts.get(species,0)+1
+	var removed = clearance.meadow(tables,detail_starts)
+	if not middle:
+		for kind in removed:
+			lower_counts[id][kind]-=removed[kind]
+			counts[kind]-=removed[kind]
 	if get_tree().has_method(&"survey_meadow"):
 		get_tree().survey_meadow(tables)
 	else:
-		_submit(batch,tables,true)
+		_submit(batch,tables,true,detail_starts)
 	return batch
 
 func _stream_tiles(point: Vector2):
@@ -391,6 +482,7 @@ func _stream_tiles(point: Vector2):
 	if center == last:
 		return
 	last = center
+	_stream_trees(center)
 	for id in tiles.keys():
 		var edge: Vector2i = (id - center).abs()
 		if maxi(edge.x, edge.y) <= 2:
@@ -400,10 +492,19 @@ func _stream_tiles(point: Vector2):
 		lower_counts.erase(id)
 		tiles[id].free()
 		tiles.erase(id)
-	for z in range(-2, 3):
-		for x in range(-2, 3):
+	# The outer ring renders only the prefix. Keep it separate from the
+	# 5x5 census so returning across a seam never double-counts plants.
+	for id in mid_tiles.keys():
+		var edge:Vector2i=(id-center).abs()
+		if maxi(edge.x,edge.y)==3:continue
+		mid_tiles[id].free()
+		mid_tiles.erase(id)
+	for z in range(-3, 4):
+		for x in range(-3, 4):
 			var id := center + Vector2i(x, z)
-			if not tiles.has(id):
+			if maxi(absi(x),absi(z))==3:
+				if not mid_tiles.has(id):mid_tiles[id]=_meadow(id,true)
+			elif not tiles.has(id):
 				tiles[id] = _meadow(id)
 
 func _process(_delta):

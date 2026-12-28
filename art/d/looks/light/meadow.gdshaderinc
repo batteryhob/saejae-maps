@@ -50,6 +50,7 @@ vec3 grass_tip(vec3 pigment, vec3 bone, vec2 uv, float t, float tooth,
 }
 
 #include "res://art/shared/season/tuft.gdshaderinc"
+uniform bool chae_exposure_enabled=true;
 void vertex(){
     local_p=VERTEX;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
@@ -57,6 +58,7 @@ void vertex(){
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     vec2 g=anchor.xz;
     float exposure=textureLod(site,(g-site_bounds.xy)/site_bounds.zw,0.).b;
+    if(!chae_exposure_enabled)exposure=1.;
     bank_shadow=1.-smoothstep(.21,.66,exposure);
     float phase=.76*g.x+.42*g.y;
     float swell=sin(phase*.56+.6*sin(.76*g.y));

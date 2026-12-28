@@ -4,8 +4,8 @@ uniform float thaw = 0.;
 
 #include "res://art/d/fall/sight.gdshaderinc"
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
-uniform vec3 traveller = vec3(0.,-100.,0.);
-uniform float running = 0.;
+#include "res://art/shared/hydro/current.gdshaderinc"
+uniform vec4 eddy_pool;
 varying vec3 world;
 
 void vertex() {
@@ -43,6 +43,11 @@ void fragment() {
 	foam += pool*smoothstep(.18,.67,.5*curl+.5*wash)*.92;
 	float wake = running*(1.-smoothstep(.26,1.39,distance(world,traveller)));
 	foam += wake*smoothstep(.35,.91,sin(23.*distance(world.xz,traveller.xz)-10.*TIME+glaze));
+	if (air < .1) {
+		float tooth = fibre(world.xz*vec2(.19,.28));
+		receiving_pool(eddy_pool,world,TIME,tooth,2.*curl-1.,color,foam);
+		foot_wash(world,dist,tooth,2.*curl-1.,2.*wash-1.,color,foam);
+	}
 	float thread = brush(vec2(UV.x*14.+glaze*.53,UV.y*.40-TIME*3.4));
 	vec3 sheet = mix(vec3(.38,.762,.869),vec3(.96,.996,1.),smoothstep(.27,.76,.62*thread+.38*wash));
 	color = mix(color,sheet,air);
