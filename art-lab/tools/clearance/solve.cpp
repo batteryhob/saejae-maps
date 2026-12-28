@@ -132,17 +132,19 @@ struct Scene {
         if (trees.empty() || stones.empty() || s.file.peek() != EOF)
             throw std::runtime_error("incomplete survey");
     }
-    void index_stones() {
+    void index_stones(bool grid = true) {
         for (int i = 0; i < int(stones.size()); ++i) {
             auto &r = stones[i];
+            if (!grid && r.key == "horizon") continue;
             for (auto &m : meshes.at(r.mesh)) {
                 auto p = [&](size_t k) { return r.pos + r.basis * m.verts[m.indices[k]]; };
                 for (size_t j = 0; j < m.indices.size(); j += 3) {
                     Tri t{p(j), p(j + 1), p(j + 2)};
                     Box b = t.box();
-                    for (int z = bin(b.lo.z); z <= bin(b.hi.z); ++z)
-                        for (int x = bin(b.lo.x); x <= bin(b.hi.x); ++x)
-                            bins[{x, z}].push_back(faces.size());
+                    if (grid)
+                        for (int z = bin(b.lo.z); z <= bin(b.hi.z); ++z)
+                            for (int x = bin(b.lo.x); x <= bin(b.hi.x); ++x)
+                                bins[{x, z}].push_back(faces.size());
                     faces.push_back({t, b, i});
                 }
             }
@@ -177,6 +179,8 @@ struct Scene {
         return patches;
     }
 };
+
+#include "meadow.hpp"
 
 constexpr float collar = .45f; // root contact is intentional, high stem contact is not
 constexpr float clearance = .003f;
@@ -355,12 +359,17 @@ struct Probe {
 };
 
 int main(int argc, char **argv) try {
-    if (argc != 2) return 2;
+    if (argc != 2 && argc != 3) return 2;
     Input data(argv[1]);
     Scene scene;
     scene.read_assets(data);
     Terrain ground(data);
     scene.read_instances(data);
+    if (argc == 3) {
+        Input grass(argv[2]);
+        scene.index_stones(false);
+        return meadow::fit(scene, ground, grass);
+    }
     scene.index_stones();
     int locked = 0;
     for (auto &s : scene.stones)

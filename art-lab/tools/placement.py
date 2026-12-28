@@ -79,6 +79,61 @@ def fit(project, overlay, work, binary, godot, name):
                 resized=sum(v > 0 for v in stones.values()), excluded=sum(v == 0 for v in stones.values()))
 
 
+def survey_meadow(project, work, binary, godot, name):
+    """Use the last successful tree pass, after resizing or excluding stones."""
+    snapshot = work / (name + "-meadow.bin")
+    log = godot(project, work, "--fixed-fps", "60", "--disable-render-loop", "--script",
+                TOOLS / "meadow.gd", "--", name, snapshot)
+    counts = [line.split()[2:] for line in log.splitlines() if line.startswith(f"MEADOW {name} ")]
+    if len(counts) != 1:
+        raise RuntimeError(log[-800:])
+    total, tiles = map(int, counts[0])
+    rows = subprocess.check_output([binary, work / (name + ".bin"), snapshot],
+                                   text=True, timeout=300).splitlines()
+    tag, count, silver, special = rows.pop(0).split()
+    if tag != "COUNT" or int(count) != total or not total or not tiles:
+        raise ValueError(f"{name}: incomplete meadow survey")
+    inventory = dict(tufts=total, silver=int(silver), special=int(special), tiles=tiles)
+    print("MEADOW", name, inventory, "flagged", len(rows), flush=True)
+    return inventory, [line.split() for line in rows]
+
+
+def fit_meadow(project, overlay, work, binary, godot, name):
+    before, changes = survey_meadow(project, work, binary, godot, name)
+    expected = before.copy()
+    reasons = dict(root=0, body=0, wall=0)
+    edits = {}
+    seated = 0
+    for reason, kind, special, *values in changes:
+        row = tuple(map(float, values))
+        if len(row) not in (3, 6) or row[:3] in edits:
+            raise ValueError(f"{name}: invalid or duplicate meadow root {row}")
+        reasons[reason] += 1
+        edits[row[:3]] = row
+        if len(row) == 3:
+            expected["tufts"] -= 1
+            expected["silver"] -= int(kind == "silver")
+            expected["special"] -= int(special)
+        else:
+            seated += int(special)
+    relative = Path("art", name, "clearance.json")
+    path = project / relative
+    plan = json.loads(path.read_text())
+    plan["meadow"] = [edits[key] for key in sorted(edits)]
+    path.write_text(json.dumps(plan, separators=(",", ":"), allow_nan=False)+"\n")
+    after, remaining = survey_meadow(project, work, binary, godot, name)
+    if after != expected or remaining:
+        raise ValueError(f"{name}: unexpected meadow {expected} -> {after}, remaining {remaining[:4]}")
+    (overlay / relative).write_bytes(path.read_bytes())
+    dropped = before["tufts"] - after["tufts"]
+    return dict(before=before, after=after, flaggedByPass=[len(changes), len(remaining)],
+                contacts=reasons, relocated=len(changes)-dropped-seated, seated=seated, excluded=dropped)
+
+
 def bake(project, overlay, work, godot, names):
     binary = compile_fitter(work)
-    return {name: fit(project, overlay, work, binary, godot, name) for name in names}
+    report = {}
+    for name in names:
+        report[name] = fit(project, overlay, work, binary, godot, name)
+        report[name]["meadow"] = fit_meadow(project, overlay, work, binary, godot, name)
+    return report

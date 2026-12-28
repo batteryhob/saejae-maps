@@ -2,7 +2,7 @@
 
 [여섯 맵 계절 연구와 검수 결과](review/README.md) · [사본 생성과 원복](SEASONS.md)
 
-[나무·바위 전수 검사와 다음 맵 적용법](review/placement/README.md)
+[나무·바위 전수 검사와 다음 맵 적용법](review/placement/README.md) · [풀·억새와 바위 접촉 검사](review/placement/meadow.md)
 
 [산빛과 붓결 · 16개 재질 후보와 카메라 회전 비교](review/lookdev/README.md)
 

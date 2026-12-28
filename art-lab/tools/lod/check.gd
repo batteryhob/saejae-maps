@@ -209,10 +209,32 @@ func render_meadow():
 	expect(sizes[5]==sizes[2] and sizes[6]==sizes[0],"different silhouette on return")
 	for node in [field.scenery,field.highland,field.water_fx,field.valley,field,layer]:node.free()
 
+func check_meadow_compaction():
+	# One excluded shared root, one moved and one excluded detail root.
+	# The shelter shares the tile footprint but its transforms are local.
+	var fit = preload("res://art/shared/clearance.gd").new("d")
+	var frame = Transform3D(Basis.IDENTITY, Vector3(38.,139.6,-359.))
+	var poses = []
+	for i in 4:poses.append(Transform3D(Basis.IDENTITY, Vector3(i,0.,0.)))
+	var key = "grass_1_0"
+	var starts = {key:2}
+	var tables = {key:poses, "fern_0_1":poses.duplicate(), "silver_0_0":[poses[0]]}
+	var move = Vector3(2.2,.25,0.)
+	fit.herbs.clear()
+	fit.herbs[frame*poses[0].origin] = null
+	fit.herbs[frame*poses[2].origin] = frame*move
+	fit.herbs[frame*poses[3].origin] = null
+	var removed = fit.meadow(tables, starts, frame)
+	expect(removed.get("grass")==2 and removed.get("silver")==1, "meadow exclusion counts")
+	expect(not tables.has("silver_0_0") and tables.fern_0_1.size()==4, "unrelated mesh changed")
+	expect(starts[key]==1 and poses.size()==2, "meadow LOD boundary moved")
+	expect(poses[0].origin==Vector3.RIGHT and poses[1].origin.is_equal_approx(move), "meadow local origin")
+
 func run():
 	if "--meadow-render" in OS.get_cmdline_user_args():
 		await render_meadow()
 	else:
+		check_meadow_compaction()
 		ground.setup(MapD.DATA)
 		for season in ["spring","summer","autumn","winter"]:check_season(season)
 	print("LOD errors=",failures)

@@ -400,7 +400,14 @@ func _meadow(id:Vector2i):
 			_add(tables,key,p,y-.035-.06*slope.length(),scale_amount,rot)
 		lower_counts[id][species]=lower_counts[id].get(species,0)+1
 		counts[species]=counts.get(species,0)+1
-	_submit(batch,tables,true)
+	var removed = clearance.meadow(tables,{})
+	for kind in removed:
+		lower_counts[id][kind]-=removed[kind]
+		counts[kind]-=removed[kind]
+	if get_tree().has_method(&"survey_meadow"):
+		get_tree().survey_meadow(tables)
+	else:
+		_submit(batch,tables,true)
 	return batch
 
 func _process(_delta):

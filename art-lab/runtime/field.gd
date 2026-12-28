@@ -386,10 +386,11 @@ func tile(id:Vector2i,origin:Vector2,lod:int):
 	scenery.add_child(batch)
 	var tables={}
 	var detail_starts:={}
+	var survey := is_inside_tree() and get_tree().has_method(&"survey_meadow")
 	plant_rows(tables,id,lod)
 	var rng=RandomNumberGenerator.new()
 	if lod<2:
-		if (autumn or season=="spring") and lod==0:
+		if (autumn or season=="spring") and lod==0 and not survey:
 			rng.seed=hash(Vector3i(id.x,id.y,1984))
 			scatter(batch,origin,rng)
 		rng.seed=hash(Vector3i(id.x,id.y,702))
@@ -486,7 +487,11 @@ func tile(id:Vector2i,origin:Vector2,lod:int):
 			else:
 				var depth=.04 if k=="rhodo" else (.016 if k in LOW else .028+m*.19)
 				put(tables,k,detail,var_id,p,h-depth,s,rot)
-	commit(batch,tables,detail_starts)
+	if season=="spring" and eco_layer:clearance.meadow(tables,detail_starts)
+	if survey:
+		get_tree().survey_meadow(tables)
+	else:
+		commit(batch,tables,detail_starts)
 	return batch
 
 func resource(key:String):
@@ -598,6 +603,11 @@ func meadow_range(foot:Vector2)->Color:
 	return Color(end-3.20,end,0.,1.)
 
 func commit(batch,tables,detail_starts:Dictionary={}):
+	# The waterfall bank shares the crest batch. The shelter uses local poses.
+	if batch==highland or batch.name==&"PassShelter":
+		if season=="spring" and eco_layer:clearance.meadow(tables,{},batch.transform)
+		if is_inside_tree() and get_tree().has_method(&"survey_meadow"):
+			get_tree().survey_meadow(tables,batch.transform,true)
 	for key:String in tables:
 		if not plants.has(key):plants[key]=resource(key)
 		var mm=MultiMesh.new()
