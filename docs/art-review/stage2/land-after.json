@@ -1,0 +1,1814 @@
+{
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "method": "Godot tests/hydro/water.gd spots, same XZ at centers of 1 m raster cells. All heights and input coordinates in metres. No player movement in this check.",
+  "sizes": {
+    "low": [
+      0,
+      0.5
+    ],
+    "tree": [
+      3,
+      10
+    ],
+    "rock": [
+      2.5,
+      3
+    ]
+  },
+  "sha256_before": {
+    "maps/e_data.gd": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+    "maps/f_data.gd": "07443e6f459c9453d74b13585b373973174f7655a3c5b9073bc63a7e343ca2df",
+    "src/geo/land.gd": "947319f6ec5241cb444d0282eb602153f20bc605ebf2654b4ddab47d51445a0f",
+    "src/geo/water.gd": "76e1e4de90490db2412a4d333a56740bb44d417d6a40b2878f2bd217b962b601",
+    "tests/hydro/water.gd": "c24e9fe9a0401d57c65b027cb1537b9af755aa736a71bafb1a8512edb6fbc3ea"
+  },
+  "sha256_after": {
+    "maps/e_data.gd": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+    "maps/f_data.gd": "07443e6f459c9453d74b13585b373973174f7655a3c5b9073bc63a7e343ca2df",
+    "src/geo/land.gd": "7b4313b5f2ba59afac0c58e963e4babb7c259c2bcddd2ea314ec97b04daac394",
+    "src/geo/water.gd": "4558473e9454ebe85dee2e03a0ec703691a27d88132615a092cb8662dbf79134",
+    "tests/hydro/water.gd": "c24e9fe9a0401d57c65b027cb1537b9af755aa736a71bafb1a8512edb6fbc3ea"
+  },
+  "land_json_sha256": "54e1d1b833d1fbd3b288f9907964db937393179ca30564e6d2e0eed9e980977d",
+  "first_main_frames_sha256": "0f83bee4dd31d9046c9f0ecc65dd7f834d0d953d062ada28c75750366c0048e6",
+  "snapshot": {
+    "f_after": {
+      "game_state_unchanged": true,
+      "water_reaches": 0
+    },
+    "e_after": {
+      "game_state_unchanged": true,
+      "water_reaches": 0
+    },
+    "f_before": {
+      "game_state_unchanged": true,
+      "water_reaches": 0
+    }
+  },
+  "F": {
+    "hits": 33,
+    "after_tree_candidates": 0,
+    "after_rock_candidates": 0,
+    "after_low_candidates": 0,
+    "after_deck": 33,
+    "after_channel": 33,
+    "after_keep": 33,
+    "bridge_center_xz": [
+      -187,
+      -332
+    ],
+    "bridge_center": {
+      "terrain_y": 116.37056732177734,
+      "path": "f_f9",
+      "deck": "f_l1",
+      "deck_edge": -1.7000000476837158,
+      "channel": "f_f24",
+      "channel_edge": -1.1167852580547333,
+      "flags": 144,
+      "bars": {
+        "low": [
+          "path",
+          "water"
+        ],
+        "tree": [
+          "path",
+          "water"
+        ],
+        "rock": [
+          "path",
+          "water",
+          "ahead",
+          "camera"
+        ]
+      },
+      "raster": 144
+    },
+    "before_tree_candidates": 27,
+    "sites": [
+      {
+        "tick": 40553,
+        "at": [
+          -186.888748168945,
+          126.959266662598,
+          -330.887664794922
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [
+            "path"
+          ],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.72709655761719,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6815069187432528,
+        "channel": "f_f24",
+        "channel_edge": -0.0064650774002075195,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40554,
+        "at": [
+          -186.897171020508,
+          126.967544555664,
+          -330.986968994141
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [
+            "path"
+          ],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.69556427001953,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6816538702696562,
+        "channel": "f_f24",
+        "channel_edge": -0.10561466217041016,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40555,
+        "at": [
+          -186.90559387207,
+          126.975814819336,
+          -331.086273193359
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [
+            "path"
+          ],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.66402435302734,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.681800901889801,
+        "channel": "f_f24",
+        "channel_edge": -0.20476412773132324,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40556,
+        "at": [
+          -186.914016723633,
+          126.984100341797,
+          -331.185577392578
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [
+            "path"
+          ],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.63249206542969,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.681947873905301,
+        "channel": "f_f24",
+        "channel_edge": -0.3039137125015259,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40557,
+        "at": [
+          -186.922439575195,
+          126.992370605469,
+          -331.284881591797
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [
+            "path"
+          ],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.60095977783203,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.682094905525446,
+        "channel": "f_f24",
+        "channel_edge": -0.40306317806243896,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40558,
+        "at": [
+          -186.930862426758,
+          127.000640869141,
+          -331.384185791016
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [
+            "path"
+          ],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.56941986083984,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6822418794035912,
+        "channel": "f_f24",
+        "channel_edge": -0.502212643623352,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40559,
+        "at": [
+          -186.93928527832,
+          127.008911132812,
+          -331.483520507812
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.53787994384766,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6823863368481398,
+        "channel": "f_f24",
+        "channel_edge": -0.6013928055763245,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40560,
+        "at": [
+          -186.947708129883,
+          127.017204284668,
+          -331.582855224609
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.50615692138672,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.682530814781785,
+        "channel": "f_f24",
+        "channel_edge": -0.7005728483200073,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40561,
+        "at": [
+          -186.956130981445,
+          127.025489807129,
+          -331.682159423828
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.4739990234375,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6826777663081884,
+        "channel": "f_f24",
+        "channel_edge": -0.7997223734855652,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40562,
+        "at": [
+          -186.964553833008,
+          127.033752441406,
+          -331.781463623047
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.44184112548828,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6828247401863337,
+        "channel": "f_f24",
+        "channel_edge": -0.8988719582557678,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40563,
+        "at": [
+          -186.97297668457,
+          127.042037963867,
+          -331.880798339844
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.40967559814453,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6829692162573338,
+        "channel": "f_f24",
+        "channel_edge": -0.9980519413948059,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40564,
+        "at": [
+          -186.981399536133,
+          127.050315856934,
+          -331.980102539062
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.37751770019531,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6831162478774786,
+        "channel": "f_f24",
+        "channel_edge": -1.0972014665603638,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40565,
+        "at": [
+          -186.989822387695,
+          127.05859375,
+          -332.079406738281
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.37830352783203,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6832632217556238,
+        "channel": "f_f24",
+        "channel_edge": -1.1963509917259216,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40566,
+        "at": [
+          -186.998229980469,
+          127.066970825195,
+          -332.1787109375
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.38733673095703,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.683395005762577,
+        "channel": "f_f24",
+        "channel_edge": -1.2955008447170258,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40567,
+        "at": [
+          -187.006652832031,
+          127.075141906738,
+          -332.278015136719
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.39637756347656,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6835419591516256,
+        "channel": "f_f24",
+        "channel_edge": -1.3946503400802612,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40568,
+        "at": [
+          -187.015075683594,
+          127.083419799805,
+          -332.377349853516
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.4054183959961,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6836864557117224,
+        "channel": "f_f24",
+        "channel_edge": -1.4938303977251053,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40569,
+        "at": [
+          -187.023498535156,
+          127.091697692871,
+          -332.476654052734
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.4144515991211,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.683833409100771,
+        "channel": "f_f24",
+        "channel_edge": -1.5929799317382276,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40570,
+        "at": [
+          -187.031921386719,
+          127.099967956543,
+          -332.575988769531
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.42359161376953,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6839778665453196,
+        "channel": "f_f24",
+        "channel_edge": -1.5078400671482086,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40571,
+        "at": [
+          -187.040344238281,
+          127.108238220215,
+          -332.675323486328
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.4328384399414,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6841223631054163,
+        "channel": "f_f24",
+        "channel_edge": -1.4086600244045258,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40572,
+        "at": [
+          -187.048767089844,
+          127.11653137207,
+          -332.774658203125
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.44207763671875,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.68426682241261,
+        "channel": "f_f24",
+        "channel_edge": -1.309479981660843,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40573,
+        "at": [
+          -187.057189941406,
+          127.124801635742,
+          -332.873962402344
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.4513168334961,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.684413774870336,
+        "channel": "f_f24",
+        "channel_edge": -1.2103304266929626,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40574,
+        "at": [
+          -187.065612792969,
+          127.133087158203,
+          -332.973297119141
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.46056365966797,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6845582714304328,
+        "channel": "f_f24",
+        "channel_edge": -1.1111503839492798,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40575,
+        "at": [
+          -187.074035644531,
+          127.14136505127,
+          -333.072601318359
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.46980285644531,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6847052248194814,
+        "channel": "f_f24",
+        "channel_edge": -1.012000858783722,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40576,
+        "at": [
+          -187.082458496094,
+          127.149642944336,
+          -333.171936035156
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.47904205322266,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.68484968226403,
+        "channel": "f_f24",
+        "channel_edge": -0.9128208160400391,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40577,
+        "at": [
+          -187.090881347656,
+          127.157913208008,
+          -333.271270751953
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.48828887939453,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6849941797554493,
+        "channel": "f_f24",
+        "channel_edge": -0.8136407136917114,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40578,
+        "at": [
+          -187.099304199219,
+          127.166198730469,
+          -333.37060546875
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.4975357055664,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.685138637199998,
+        "channel": "f_f24",
+        "channel_edge": -0.7144606709480286,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40579,
+        "at": [
+          -187.107711791992,
+          127.174476623535,
+          -333.469909667969
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.50677490234375,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6852704230695963,
+        "channel": "f_f24",
+        "channel_edge": -0.6153109073638916,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40580,
+        "at": [
+          -187.116119384766,
+          127.182762145996,
+          -333.569244384766
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.53832244873047,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6853996748104692,
+        "channel": "f_f24",
+        "channel_edge": -0.5161306858062744,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40581,
+        "at": [
+          -187.124542236328,
+          127.191032409668,
+          -333.668579101562
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.57955932617188,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6855441331863403,
+        "channel": "f_f24",
+        "channel_edge": -0.4169505834579468,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40582,
+        "at": [
+          -187.132965087891,
+          127.199310302734,
+          -333.767913818359
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.62079620361328,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6856885515153408,
+        "channel": "f_f24",
+        "channel_edge": -0.31777048110961914,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40583,
+        "at": [
+          -187.141387939453,
+          127.207588195801,
+          -333.867248535156
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.66203308105469,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6858330089598894,
+        "channel": "f_f24",
+        "channel_edge": -0.21859049797058105,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40584,
+        "at": [
+          -187.149795532227,
+          127.215873718262,
+          -333.966583251953
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 116.70327758789062,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6859622998163104,
+        "channel": "f_f24",
+        "channel_edge": -0.11941003799438477,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      },
+      {
+        "tick": 40585,
+        "at": [
+          -187.158203125,
+          127.224159240723,
+          -334.06591796875
+        ],
+        "previous_bars": {
+          "low": [],
+          "tree": [],
+          "rock": [
+            "camera"
+          ]
+        },
+        "terrain_y": 116.74451446533203,
+        "path": "f_f9",
+        "deck": "f_l1",
+        "deck_edge": -1.6860915515571833,
+        "channel": "f_f24",
+        "channel_edge": -0.020229816436767578,
+        "flags": 144,
+        "bars": {
+          "low": [
+            "path",
+            "water"
+          ],
+          "tree": [
+            "path",
+            "water"
+          ],
+          "rock": [
+            "path",
+            "water",
+            "camera"
+          ]
+        },
+        "raster": 144
+      }
+    ]
+  },
+  "E": {
+    "hits": 9,
+    "after_rejected": 9,
+    "same_bars": 9,
+    "sites": [
+      {
+        "id": "e_try_p6_tree",
+        "at": [
+          -117.5,
+          80,
+          -12.2
+        ],
+        "kind": "tree",
+        "previous_bars": {
+          "low": [
+            "slope"
+          ],
+          "tree": [
+            "slope",
+            "wall"
+          ],
+          "rock": [
+            "slope",
+            "path",
+            "wall"
+          ]
+        },
+        "terrain_y": 63.04973220825195,
+        "path": "e_p2",
+        "deck": "",
+        "deck_edge": null,
+        "channel": "",
+        "channel_edge": null,
+        "flags": 32,
+        "bars": {
+          "low": [
+            "slope"
+          ],
+          "tree": [
+            "slope",
+            "wall"
+          ],
+          "rock": [
+            "slope",
+            "path",
+            "wall"
+          ]
+        },
+        "raster": 32
+      },
+      {
+        "id": "e_try_top_rock",
+        "at": [
+          -107.8,
+          159.1,
+          -23.6
+        ],
+        "kind": "rock",
+        "previous_bars": {
+          "low": [
+            "slope"
+          ],
+          "tree": [
+            "slope",
+            "wall"
+          ],
+          "rock": [
+            "slope",
+            "wall"
+          ]
+        },
+        "terrain_y": 63.09839630126953,
+        "path": "e_p2",
+        "deck": "",
+        "deck_edge": null,
+        "channel": "",
+        "channel_edge": null,
+        "flags": 32,
+        "bars": {
+          "low": [
+            "slope"
+          ],
+          "tree": [
+            "slope",
+            "wall"
+          ],
+          "rock": [
+            "slope",
+            "wall"
+          ]
+        },
+        "raster": 32
+      },
+      {
+        "id": "e_try_rail_tree",
+        "at": [
+          -37.6,
+          163.2,
+          -82.5
+        ],
+        "kind": "tree",
+        "previous_bars": {
+          "low": [
+            "path",
+            "brink"
+          ],
+          "tree": [
+            "path",
+            "brink"
+          ],
+          "rock": [
+            "path",
+            "brink",
+            "ahead",
+            "camera"
+          ]
+        },
+        "terrain_y": 163.5856170654297,
+        "path": "e_f3",
+        "deck": "",
+        "deck_edge": null,
+        "channel": "",
+        "channel_edge": null,
+        "flags": 88,
+        "bars": {
+          "low": [
+            "path",
+            "brink"
+          ],
+          "tree": [
+            "path",
+            "brink"
+          ],
+          "rock": [
+            "path",
+            "brink",
+            "ahead",
+            "camera"
+          ]
+        },
+        "raster": 88
+      },
+      {
+        "id": "e_try_rail_rock",
+        "at": [
+          -39.4,
+          162.8,
+          -73.8
+        ],
+        "kind": "rock",
+        "previous_bars": {
+          "low": [
+            "path",
+            "brink"
+          ],
+          "tree": [
+            "path",
+            "brink",
+            "sight"
+          ],
+          "rock": [
+            "path",
+            "brink",
+            "camera"
+          ]
+        },
+        "terrain_y": 162.81805419921875,
+        "path": "e_f3",
+        "deck": "",
+        "deck_edge": null,
+        "channel": "",
+        "channel_edge": null,
+        "flags": 88,
+        "bars": {
+          "low": [
+            "path",
+            "brink"
+          ],
+          "tree": [
+            "path",
+            "brink",
+            "sight"
+          ],
+          "rock": [
+            "path",
+            "brink",
+            "camera"
+          ]
+        },
+        "raster": 88
+      },
+      {
+        "id": "e_try_r6_tree",
+        "at": [
+          -141.6,
+          60.4,
+          180.6
+        ],
+        "kind": "tree",
+        "previous_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "wall"
+          ],
+          "rock": [
+            "path",
+            "wall"
+          ]
+        },
+        "terrain_y": 60.400001525878906,
+        "path": "e_p8",
+        "deck": "",
+        "deck_edge": null,
+        "channel": "",
+        "channel_edge": null,
+        "flags": 8,
+        "bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "wall"
+          ],
+          "rock": [
+            "path",
+            "wall"
+          ]
+        },
+        "raster": 8
+      },
+      {
+        "id": "e_try_r6_rock",
+        "at": [
+          -144.4,
+          60.4,
+          184.2
+        ],
+        "kind": "rock",
+        "previous_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "prop",
+            "wall"
+          ],
+          "rock": [
+            "path",
+            "prop",
+            "wall"
+          ]
+        },
+        "terrain_y": 60.400001525878906,
+        "path": "e_p8",
+        "deck": "",
+        "deck_edge": null,
+        "channel": "",
+        "channel_edge": null,
+        "flags": 8,
+        "bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "prop",
+            "wall"
+          ],
+          "rock": [
+            "path",
+            "prop",
+            "wall"
+          ]
+        },
+        "raster": 8
+      },
+      {
+        "id": "e_try_r8_tree",
+        "at": [
+          -24.6,
+          31.6,
+          173.6
+        ],
+        "kind": "tree",
+        "previous_bars": {
+          "low": [],
+          "tree": [
+            "path",
+            "sight"
+          ],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 31.343603134155273,
+        "path": "e_f16",
+        "deck": "",
+        "deck_edge": null,
+        "channel": "",
+        "channel_edge": null,
+        "flags": 16,
+        "bars": {
+          "low": [],
+          "tree": [
+            "path",
+            "sight"
+          ],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "raster": 272
+      },
+      {
+        "id": "e_try_r8_tree",
+        "at": [
+          -24,
+          31.8,
+          184.6
+        ],
+        "kind": "tree",
+        "previous_bars": {
+          "low": [],
+          "tree": [
+            "slope"
+          ],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 32.05758285522461,
+        "path": "e_f16",
+        "deck": "",
+        "deck_edge": null,
+        "channel": "",
+        "channel_edge": null,
+        "flags": 0,
+        "bars": {
+          "low": [],
+          "tree": [
+            "slope"
+          ],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "raster": 256
+      },
+      {
+        "id": "e_try_r8_rock",
+        "at": [
+          -37.8,
+          33.8,
+          173.6
+        ],
+        "kind": "rock",
+        "previous_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "sight"
+          ],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "terrain_y": 33.78310775756836,
+        "path": "e_f16",
+        "deck": "",
+        "deck_edge": null,
+        "channel": "",
+        "channel_edge": null,
+        "flags": 24,
+        "bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "sight"
+          ],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        },
+        "raster": 24
+      }
+    ]
+  }
+}

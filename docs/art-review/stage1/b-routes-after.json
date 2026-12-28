@@ -1,0 +1,233 @@
+[
+ {
+  "name": "ridge/b-east-in",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 18,
+    "seconds": 234.42,
+    "metres": 1376.44,
+    "carry": 698.68,
+    "pos": [
+     145.73,
+     93.5,
+     -433.43
+    ],
+    "state": "ground",
+    "floor": "b_p20",
+    "wall": "",
+    "samples": [
+     {
+      "tag": "b_gap",
+      "tick": 10095,
+      "m": 998.43,
+      "pos": [
+       4.19,
+       36.36,
+       -238.08
+      ],
+      "floor": "b_p10",
+      "yaw": -13.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "b_gate",
+      "tick": 11260,
+      "m": 1099.15,
+      "pos": [
+       76.93,
+       59.84,
+       -259.21
+      ],
+      "floor": "b_f21",
+      "yaw": -13.0,
+      "stamina": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ridge/b-home",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 15,
+    "seconds": 154.72,
+    "metres": 909.95,
+    "carry": 0.0,
+    "pos": [
+     3.72,
+     6.79,
+     17.69
+    ],
+    "state": "ground",
+    "floor": "b_f1",
+    "wall": "",
+    "samples": [
+     {
+      "tag": "b_yard",
+      "tick": 4112,
+      "m": 397.16,
+      "pos": [
+       3.8,
+       36.46,
+       -245.96
+      ],
+      "floor": "b_p10",
+      "yaw": 152.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "b_west",
+      "tick": 5028,
+      "m": 486.73,
+      "pos": [
+       -61.89,
+       14.76,
+       -235.96
+      ],
+      "floor": "b_f4",
+      "yaw": 152.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "b_low",
+      "tick": 9283,
+      "m": 909.95,
+      "pos": [
+       3.72,
+       6.79,
+       17.69
+      ],
+      "floor": "b_f1",
+      "yaw": 152.0,
+      "stamina": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ridge/b-gap-in",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 18,
+    "seconds": 194.7,
+    "metres": 1141.53,
+    "carry": 657.24,
+    "pos": [
+     145.73,
+     93.5,
+     -433.42
+    ],
+    "state": "ground",
+    "floor": "b_p20",
+    "wall": "",
+    "samples": [
+     {
+      "tag": "b_gap",
+      "tick": 7711,
+      "m": 763.47,
+      "pos": [
+       2.96,
+       36.33,
+       -238.09
+      ],
+      "floor": "b_p10",
+      "yaw": -13.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "b_gate",
+      "tick": 8876,
+      "m": 864.16,
+      "pos": [
+       76.87,
+       59.84,
+       -259.21
+      ],
+      "floor": "b_f21",
+      "yaw": -13.0,
+      "stamina": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ridge/b-through",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 27,
+    "seconds": 225.5,
+    "metres": 1183.23,
+    "carry": 638.86,
+    "pos": [
+     145.73,
+     93.5,
+     -433.43
+    ],
+    "state": "ground",
+    "floor": "b_p20",
+    "wall": "",
+    "samples": [
+     {
+      "tag": "b_ledge_end",
+      "tick": 9458,
+      "m": 798.43,
+      "pos": [
+       9.74,
+       36.54,
+       -232.16
+      ],
+      "floor": "b_f16",
+      "yaw": -13.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "b_gate",
+      "tick": 10725,
+      "m": 905.95,
+      "pos": [
+       76.95,
+       59.84,
+       -259.21
+      ],
+      "floor": "b_f21",
+      "yaw": -13.0,
+      "stamina": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ridge/b-valley",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 9,
+    "seconds": 184.6,
+    "metres": 1099.23,
+    "carry": 614.94,
+    "pos": [
+     145.77,
+     93.5,
+     -433.38
+    ],
+    "state": "ground",
+    "floor": "b_p20",
+    "wall": "",
+    "samples": []
+   }
+  ]
+ }
+]

@@ -1,0 +1,302 @@
+{
+  "stage": 2,
+  "physics_hz": 60,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "9452ffbbba5e51c41fe757debfc7ac6a5b1442bc267c8f9487f40c3734163985",
+  "cases": {
+    "first-main": {
+      "plan_sha256": "aa217f43ae5b1c2b26d4c1f9e34ad332b523eb8187ba9a962caee6ec38a601b7",
+      "frames_sha256": "0f83bee4dd31d9046c9f0ecc65dd7f834d0d953d062ada28c75750366c0048e6",
+      "events_sha256": "76dbb9ea897e749417587da853ab38ae9514c948b4e47e1a9cfb7dff140ea7e2",
+      "ticks": {
+        "entered_d": 33,
+        "trigger_DE": 12534,
+        "entered_e": 12561,
+        "crossed_DE": 12566,
+        "trigger_EF": 25512,
+        "entered_f": 25539,
+        "crossed_EF": 25544,
+        "skirt_taken": 38170,
+        "quest_pickup": 38174,
+        "boss_reached": 41324,
+        "open_checked": 41365,
+        "result": 41385
+      },
+      "focus_ticks": [
+        38127
+      ],
+      "segment_ticks": {
+        "d": 12566,
+        "e": 12978,
+        "f": 15821
+      },
+      "hold_ticks": {
+        "d": 400,
+        "e": 316,
+        "f": 535
+      },
+      "climb_ticks": {
+        "d_w1": 2981,
+        "e_w1": 4338,
+        "f_w1": 4716
+      },
+      "crest_m": {
+        "d_w1": 71.928,
+        "e_w1": 95.496,
+        "f_w1": 105.22
+      },
+      "map_m": {
+        "d": 888.4109,
+        "e": 794.0399,
+        "f": 1030.8997
+      },
+      "event_m": {
+        "entered_d": 0.0,
+        "trigger_DE": 888.4109,
+        "entered_e": 888.4109,
+        "crossed_DE": 888.4109,
+        "trigger_EF": 1682.4507,
+        "entered_f": 1682.4507,
+        "crossed_EF": 1682.4507,
+        "skirt_taken": 2410.9767,
+        "quest_pickup": 2410.9767,
+        "boss_reached": 2711.6005,
+        "open_checked": 2713.3505,
+        "result": 2713.3505
+      },
+      "total_m": 2713.350451,
+      "max_step_m": 0.1013,
+      "fox_framed_ticks": {
+        "d": 0,
+        "e": 0,
+        "f": 0
+      },
+      "fox_nearest_m": {
+        "d": 69.39,
+        "e": 32.69,
+        "f": 55.61
+      }
+    },
+    "first-walk": {
+      "plan_sha256": "87026934342f3986ad49cf25560b0ddd35b9c501d6530afb260b2cceef5ae64d",
+      "frames_sha256": "dd93ee932661992b621d0636b6095afe0e41cfe97a0af38d605a8afb4edfb139",
+      "events_sha256": "1b0b274b0dae00f6e5846e6e402bcaad0cc085f986f9159ea2f3493dfa3633cb",
+      "ticks": {
+        "entered_d": 33,
+        "trigger_DE": 11134,
+        "entered_e": 11161,
+        "crossed_DE": 11166,
+        "trigger_EF": 18974,
+        "entered_f": 19001,
+        "crossed_EF": 19006,
+        "skirt_taken": 28199,
+        "quest_pickup": 28203,
+        "boss_reached": 31353,
+        "open_checked": 31394,
+        "result": 31414
+      },
+      "focus_ticks": [
+        28156
+      ],
+      "segment_ticks": {
+        "d": 11166,
+        "e": 7840,
+        "f": 12388
+      },
+      "hold_ticks": {
+        "d": 155,
+        "e": 86,
+        "f": 329
+      },
+      "climb_ticks": {},
+      "crest_m": {},
+      "map_m": {
+        "d": 1092.8509,
+        "e": 771.5113,
+        "f": 1204.4064
+      },
+      "event_m": {
+        "entered_d": 0.0,
+        "trigger_DE": 1092.8509,
+        "entered_e": 1092.8509,
+        "crossed_DE": 1092.8509,
+        "trigger_EF": 1864.3622,
+        "entered_f": 1864.3622,
+        "crossed_EF": 1864.3622,
+        "skirt_taken": 2766.3995,
+        "quest_pickup": 2766.3995,
+        "boss_reached": 3067.0185,
+        "open_checked": 3068.7685,
+        "result": 3068.7685
+      },
+      "total_m": 3068.76852,
+      "max_step_m": 0.1011,
+      "fox_framed_ticks": {
+        "d": 0,
+        "e": 0,
+        "f": 0
+      },
+      "fox_nearest_m": {
+        "d": 52.68,
+        "e": 32.69,
+        "f": 55.61
+      }
+    },
+    "gate-main": {
+      "plan_sha256": "8c0439641bb5e5a0c547e2fd2d2ec0b756ec475ab503d1f16b27113fc7ee3619",
+      "frames_sha256": "dd3f0ec58868182fbb097fedc79235079df946513c862f07aee834991858db6a",
+      "events_sha256": "f5400bb274a2b7e422d6f598656d95c16396f3c6c9f769697bb74cb867924225",
+      "ticks": {
+        "entered_d": 33,
+        "trigger_DE": 12534,
+        "entered_e": 12561,
+        "crossed_DE": 12566,
+        "trigger_EF": 25512,
+        "entered_f": 25539,
+        "crossed_EF": 25544,
+        "shut_checked": 41338,
+        "skirt_taken": 44398,
+        "quest_pickup": 44402,
+        "boss_reached": 47541,
+        "open_checked": 47582,
+        "result": 47602
+      },
+      "focus_ticks": [
+        38127,
+        44364
+      ],
+      "segment_ticks": {
+        "d": 12566,
+        "e": 12978,
+        "f": 22038
+      },
+      "hold_ticks": {
+        "d": 400,
+        "e": 316,
+        "f": 698
+      },
+      "climb_ticks": {
+        "d_w1": 2981,
+        "e_w1": 4338,
+        "f_w1": 4716
+      },
+      "crest_m": {
+        "d_w1": 71.928,
+        "e_w1": 95.496,
+        "f_w1": 105.22
+      },
+      "map_m": {
+        "d": 888.4109,
+        "e": 794.0399,
+        "f": 1633.486
+      },
+      "event_m": {
+        "entered_d": 0.0,
+        "trigger_DE": 888.4109,
+        "entered_e": 888.4109,
+        "crossed_DE": 888.4109,
+        "trigger_EF": 1682.4507,
+        "entered_f": 1682.4507,
+        "crossed_EF": 1682.4507,
+        "shut_checked": 2713.3505,
+        "skirt_taken": 3014.6264,
+        "quest_pickup": 3014.6264,
+        "boss_reached": 3314.1867,
+        "open_checked": 3315.9367,
+        "result": 3315.9367
+      },
+      "total_m": 3315.936726,
+      "max_step_m": 0.1045,
+      "fox_framed_ticks": {
+        "d": 0,
+        "e": 0,
+        "f": 0
+      },
+      "fox_nearest_m": {
+        "d": 69.39,
+        "e": 32.69,
+        "f": 55.61
+      }
+    },
+    "gate-walk": {
+      "plan_sha256": "78fdfd1b58d1e65f8641499c69f377abbe6bae4371f509714324fb36d887536b",
+      "frames_sha256": "c9d50d46c1eb6207b104650b02de9f4b62fadbc0f780503f77e57fc262dfa853",
+      "events_sha256": "434de2fcc329fdefd7cf5c46d0ab53b982cd0afae32eae084040f655589a1800",
+      "ticks": {
+        "entered_d": 33,
+        "trigger_DE": 11134,
+        "entered_e": 11161,
+        "crossed_DE": 11166,
+        "trigger_EF": 18974,
+        "entered_f": 19001,
+        "crossed_EF": 19006,
+        "shut_checked": 31367,
+        "skirt_taken": 34427,
+        "quest_pickup": 34431,
+        "boss_reached": 37570,
+        "open_checked": 37611,
+        "result": 37631
+      },
+      "focus_ticks": [
+        28156,
+        34393
+      ],
+      "segment_ticks": {
+        "d": 11166,
+        "e": 7840,
+        "f": 18605
+      },
+      "hold_ticks": {
+        "d": 155,
+        "e": 86,
+        "f": 492
+      },
+      "climb_ticks": {},
+      "crest_m": {},
+      "map_m": {
+        "d": 1092.8509,
+        "e": 771.5113,
+        "f": 1806.9965
+      },
+      "event_m": {
+        "entered_d": 0.0,
+        "trigger_DE": 1092.8509,
+        "entered_e": 1092.8509,
+        "crossed_DE": 1092.8509,
+        "trigger_EF": 1864.3622,
+        "entered_f": 1864.3622,
+        "crossed_EF": 1864.3622,
+        "shut_checked": 3068.7685,
+        "skirt_taken": 3370.0428,
+        "quest_pickup": 3370.0428,
+        "boss_reached": 3669.6087,
+        "open_checked": 3671.3586,
+        "result": 3671.3586
+      },
+      "total_m": 3671.358634,
+      "max_step_m": 0.1045,
+      "fox_framed_ticks": {
+        "d": 0,
+        "e": 0,
+        "f": 0
+      },
+      "fox_nearest_m": {
+        "d": 52.68,
+        "e": 32.69,
+        "f": 55.61
+      }
+    }
+  },
+  "extra_backtrack": {
+    "main": {
+      "ticks": 6217,
+      "seconds": 103.617,
+      "metres": 602.5863
+    },
+    "walk": {
+      "ticks": 6217,
+      "seconds": 103.617,
+      "metres": 602.5901
+    }
+  }
+}

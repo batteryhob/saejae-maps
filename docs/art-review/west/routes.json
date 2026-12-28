@@ -1,0 +1,955 @@
+{
+ "godot": "4.7.2.stable.official.ed1daf0bf",
+ "physics_hz": 60,
+ "harness_commit": "1ebe6bfc32fc18106e5c412ba22d099c24e16a80",
+ "qa_sha256": {
+  "tests/rework/plans/d-fork.json": "e0b1a3f21ac1421af0acc8161bc09479a26836775e4690a878fa7b03a21cd4a3",
+  "tests/river/plans/d-fork-y.json": "275d53f2cfcfcf8c9b185db9fec1c042b150a1899bb57e0861c3046ee72c353e",
+  "tests/river/plans/d-fork-out.json": "055d66ea0416dc4e571d11ee8a5b41c11a329b522bc1f33dc3bfefcfc17d3132",
+  "tests/river/plans/d-bank-dry.json": "9c3c6bd9d666c6b2905bb19cc92f1486bce0f1fdca2da3346a0535e2df598fba",
+  "tests/spring/qa-travel/transit.gd": "f723dd877f018ac3b6a2d2f656c272894c0fe9e3d5b9f90bed5fe22e660f482a",
+  "tests/spring/qa-travel/spring.gd": "a990d0f77643b23624d9cd3a8423bc905ae51917806c5c296ea82aee65df62fb",
+  "tests/spring/qa-travel/pad.gd": "a5629fb5c6422b8de75b635beb2e5713e0c666f759f4f22ad289b467e910869e",
+  "tests/spring/qa-travel/tail_sight.gd": "68bf563d2cc4c8753c8ba687dfad2c142414bf1ca3e1c448fe9dd3d5de2b4721",
+  "tests/spring/qa-travel/play.py": "e11558b9ad2fa3b4920bb039c52f3713636b693ab41eaf38cae41cec8af8810c",
+  "tests/spring/qa-ground/segments.gd": "6cc8a8f62ffa7f242284e23cda313255fd74dd010da208c766d7a495bfc0c4cd",
+  "exit-5.json": "c4c64349c0b69156ed57033dcbbfbe0aa14feec71d65b117abc28d1c4d618128",
+  "exit-6.json": "bafc9d7423d7b71f351dc4ca4512681c97f9235e514b284b11b73c06a8d3d6fc",
+  "probe.gd.in": "1cadbb8fce3fbc1a6508713f164be5ce0dff0c2fb02cb355139a26716df12a17"
+ },
+ "prefix_hash": "SHA-256 per run of Python json.dumps([f.get(k) for k in (\"tick\",\"hold\",\"pos\",\"vel\",\"state\",\"on_floor\",\"floor\")],sort_keys=True,separators=(\",\",\":\")) plus LF for each frame, UTF-8",
+ "runs": {
+  "c999ca3": {
+   "commit": "c999ca317247564ad048f87db1ae87e5c8aed750",
+   "maps/d_data.gd": "143438fde791a64b023d10dff305f31708964ad4bd94f4d44abbbdd056c0387c",
+   "rework/d-fork": {
+    "ok": false,
+    "error": "no approach progress",
+    "engine_exit": 2,
+    "engine_error": false,
+    "step": 6,
+    "ticks": 2427,
+    "actor_ticks": 2422,
+    "air": 33,
+    "distance_m": 214.319113002857,
+    "end": [
+     -46.2277641296387,
+     24.7128047943115,
+     116.915542602539
+    ],
+    "end_floor": "",
+    "input_and_motion_sha256": "df68a324b892a8e41ed2d9b8d0ee6d880a6f3a89b133e98bdc2414f8264f8855",
+    "samples": {
+     "d_ford": {
+      "tick": 1559,
+      "pos": [
+       8.06486701965332,
+       14.2534523010254,
+       142.033279418945
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1974,
+      "pos": [
+       -26.6892395019531,
+       19.3760967254639,
+       124.390014648438
+      ]
+     }
+    },
+    "pad_ticks": 0,
+    "obstruction": {
+     "collisions": [
+      [
+       "/root/D/Pieces/ground/ground_128_352",
+       [
+        0.884494721889496,
+        0.390959858894348,
+        -0.254596650600433
+       ]
+      ]
+     ],
+     "goal": [
+      -52.0,
+      25.3999996185303,
+      119.0
+     ]
+    },
+    "xz_error_m": 6.137073372945409,
+    "y_error_m": 0.6871948242187997,
+    "last_input": {
+     "move_forward": 0.311413645744324,
+     "move_left": 0.950274527072906,
+     "run": 1.0
+    }
+   },
+   "river/d-fork-y": {
+    "ok": false,
+    "error": "no approach progress",
+    "engine_exit": 2,
+    "engine_error": false,
+    "step": 5,
+    "ticks": 2255,
+    "actor_ticks": 2250,
+    "air": 0,
+    "distance_m": 202.483086543856,
+    "end": [
+     -37.8571166992188,
+     21.8848114013672,
+     122.325721740723
+    ],
+    "end_floor": "",
+    "input_and_motion_sha256": "fc0b47ea7ee3d31fa057c40a569ad29ac82158c996ea79e53989de11a57e90d2",
+    "samples": {
+     "d_ford": {
+      "tick": 1559,
+      "pos": [
+       8.06486701965332,
+       14.2534523010254,
+       142.033279418945
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1974,
+      "pos": [
+       -26.6892395019531,
+       19.3760967254639,
+       124.390014648438
+      ]
+     }
+    },
+    "pad_ticks": 0,
+    "obstruction": {
+     "collisions": [
+      [
+       "/root/D/Pieces/ground/ground_128_352",
+       [
+        0.489929169416428,
+        0.75487756729126,
+        -0.436038285493851
+       ]
+      ]
+     ],
+     "goal": [
+      -38.0,
+      19.7199993133545,
+      122.5
+     ]
+    },
+    "xz_error_m": 0.22536314982435154,
+    "y_error_m": 2.1648120880127024,
+    "last_input": {
+     "move_back": 0.219048261642456,
+     "move_left": 0.975714087486267,
+     "run": 1.0
+    }
+   },
+   "river/d-fork-out": {
+    "ok": false,
+    "error": "no approach progress",
+    "engine_exit": 2,
+    "engine_error": false,
+    "step": 5,
+    "ticks": 2255,
+    "actor_ticks": 2250,
+    "air": 0,
+    "distance_m": 202.483086543856,
+    "end": [
+     -37.8571166992188,
+     21.8848114013672,
+     122.325721740723
+    ],
+    "end_floor": "",
+    "input_and_motion_sha256": "fc0b47ea7ee3d31fa057c40a569ad29ac82158c996ea79e53989de11a57e90d2",
+    "samples": {
+     "d_ford": {
+      "tick": 1559,
+      "pos": [
+       8.06486701965332,
+       14.2534523010254,
+       142.033279418945
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1974,
+      "pos": [
+       -26.6892395019531,
+       19.3760967254639,
+       124.390014648438
+      ]
+     }
+    },
+    "pad_ticks": 0,
+    "obstruction": {
+     "collisions": [
+      [
+       "/root/D/Pieces/ground/ground_128_352",
+       [
+        0.489929169416428,
+        0.75487756729126,
+        -0.436038285493851
+       ]
+      ]
+     ],
+     "goal": [
+      -38.0,
+      19.7199993133545,
+      122.5
+     ]
+    },
+    "xz_error_m": 0.22536314982435154,
+    "y_error_m": 2.1648120880127024,
+    "last_input": {
+     "move_back": 0.219048261642456,
+     "move_left": 0.975714087486267,
+     "run": 1.0
+    }
+   },
+   "river/d-bank-dry": {
+    "ok": true,
+    "error": "",
+    "engine_exit": 0,
+    "engine_error": false,
+    "step": 17,
+    "ticks": 8320,
+    "actor_ticks": 8315,
+    "air": 0,
+    "distance_m": 812.353142006323,
+    "end": [
+     7.03325033187866,
+     14.316764831543,
+     141.512741088867
+    ],
+    "end_floor": "d_f1",
+    "input_and_motion_sha256": "6511b47478890b150c91f6566ca40edcc99bca66045db0233ab63606fb5885e6",
+    "samples": {
+     "d_ford": {
+      "tick": 1559,
+      "pos": [
+       8.06486701965332,
+       14.2534523010254,
+       142.033279418945
+      ]
+     },
+     "d_fork": {
+      "tick": 2293,
+      "pos": [
+       -44.7423820495605,
+       21.7101745605469,
+       98.7941970825195
+      ]
+     },
+     "d_arena2": {
+      "tick": 4958,
+      "pos": [
+       -153.01741027832,
+       84.0662536621094,
+       -46.0797996520996
+      ]
+     },
+     "d_fork_back": {
+      "tick": 7580,
+      "pos": [
+       -45.0899543762207,
+       21.711877822876,
+       97.0561752319336
+      ]
+     }
+    },
+    "pad_ticks": 0
+   }
+  },
+  "13ea70f": {
+   "commit": "13ea70f287184b17a21bed16e2e508786b740948",
+   "maps/d_data.gd": "9110436554a976fb3cfce521151c27386d9d49811fea0cf4a27a144a920aa8ef",
+   "rework/d-fork": {
+    "ok": false,
+    "error": "no approach progress",
+    "engine_exit": 2,
+    "engine_error": false,
+    "step": 5,
+    "ticks": 2271,
+    "actor_ticks": 2266,
+    "air": 0,
+    "distance_m": 203.460732586478,
+    "end": [
+     -37.9638557434082,
+     19.7488536834717,
+     122.506393432617
+    ],
+    "end_floor": "",
+    "input_and_motion_sha256": "49e062056de516324af0f70306ffe0e6a1bef6ed3df293a5b65c1437ecd97243",
+    "samples": {
+     "d_ford": {
+      "tick": 1560,
+      "pos": [
+       8.09530067443848,
+       14.2763347625732,
+       142.046081542969
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1976,
+      "pos": [
+       -26.5678424835205,
+       19.3613567352295,
+       124.478851318359
+      ]
+     }
+    },
+    "pad_ticks": 0,
+    "obstruction": {
+     "collisions": [
+      [
+       "/root/D/Pieces/ground/ground_128_352",
+       [
+        0.322954565286636,
+        0.897187054157257,
+        -0.30125704407692
+       ]
+      ]
+     ],
+     "goal": [
+      -38.0,
+      23.0,
+      122.5
+     ]
+    },
+    "xz_error_m": 0.036705357445498424,
+    "y_error_m": 3.251146316528299,
+    "last_input": {}
+   },
+   "river/d-fork-y": {
+    "ok": false,
+    "error": "no approach progress",
+    "engine_exit": 2,
+    "engine_error": false,
+    "step": 6,
+    "ticks": 2342,
+    "actor_ticks": 2337,
+    "air": 6,
+    "distance_m": 208.574632038013,
+    "end": [
+     -44.0660438537598,
+     21.3035640716553,
+     120.630958557129
+    ],
+    "end_floor": "",
+    "input_and_motion_sha256": "0af4295c1245351e992305d45793af2b83875e8540fc2bf7bda7252b72e8792b",
+    "samples": {
+     "d_ford": {
+      "tick": 1560,
+      "pos": [
+       8.09530067443848,
+       14.2763347625732,
+       142.046081542969
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1976,
+      "pos": [
+       -26.5678424835205,
+       19.3613567352295,
+       124.478851318359
+      ]
+     }
+    },
+    "pad_ticks": 0,
+    "obstruction": {
+     "collisions": [
+      [
+       "/root/D/Pieces/d_boulder5/solid",
+       [
+        0.543671250343323,
+        0.18010002374649,
+        0.819747269153595
+       ]
+      ],
+      [
+       "/root/D/Pieces/ground/ground_128_352",
+       [
+        0.44625598192215,
+        0.738145768642426,
+        -0.505961000919342
+       ]
+      ]
+     ],
+     "goal": [
+      -52.0,
+      25.3999996185303,
+      119.0
+     ]
+    },
+    "xz_error_m": 8.099857155872254,
+    "y_error_m": 4.096435546875,
+    "last_input": {
+     "move_forward": 0.761722564697266,
+     "move_left": 0.647903323173523,
+     "run": 1.0
+    }
+   },
+   "river/d-fork-out": {
+    "ok": true,
+    "error": "",
+    "engine_exit": 0,
+    "engine_error": false,
+    "step": 99,
+    "ticks": 8751,
+    "actor_ticks": 8746,
+    "air": 8,
+    "distance_m": 827.876980346511,
+    "end": [
+     6.80445528030396,
+     14.1995229721069,
+     141.408355712891
+    ],
+    "end_floor": "d_f1",
+    "input_and_motion_sha256": "2c4c6e6fe011129c521e4abe749da6a542809a2371f9ee0309f30b9e5fce8639",
+    "samples": {
+     "d_ford": {
+      "tick": 1560,
+      "pos": [
+       8.09530067443848,
+       14.2763347625732,
+       142.046081542969
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1976,
+      "pos": [
+       -26.5678424835205,
+       19.3613567352295,
+       124.478851318359
+      ]
+     },
+     "d_rock_stop": {
+      "tick": 2362,
+      "pos": [
+       -44.0626831054688,
+       21.2997970581055,
+       120.630332946777
+      ]
+     },
+     "d_rock_path": {
+      "tick": 2696,
+      "pos": [
+       -42.4300193786621,
+       21.1130847930908,
+       105.343673706055
+      ]
+     },
+     "d_fork_north": {
+      "tick": 2782,
+      "pos": [
+       -44.7206077575684,
+       21.7975044250488,
+       98.8378524780273
+      ]
+     },
+     "d_arena2": {
+      "tick": 5410,
+      "pos": [
+       -153.016525268555,
+       84.0660095214844,
+       -46.0756645202637
+      ]
+     },
+     "d_fork_back": {
+      "tick": 8012,
+      "pos": [
+       -45.1311912536621,
+       21.7880325317383,
+       97.0820770263672
+      ]
+     }
+    },
+    "pad_ticks": 27
+   },
+   "river/d-bank-dry": {
+    "ok": true,
+    "error": "",
+    "engine_exit": 0,
+    "engine_error": false,
+    "step": 17,
+    "ticks": 8325,
+    "actor_ticks": 8320,
+    "air": 0,
+    "distance_m": 812.849130682647,
+    "end": [
+     6.78480243682861,
+     14.1962471008301,
+     141.398864746094
+    ],
+    "end_floor": "d_f1",
+    "input_and_motion_sha256": "c37fbac1da3255f57d67cf3f972599f0bae5f6be7a4d802703f3b6b649e95460",
+    "samples": {
+     "d_ford": {
+      "tick": 1560,
+      "pos": [
+       8.09530067443848,
+       14.2763347625732,
+       142.046081542969
+      ]
+     },
+     "d_fork": {
+      "tick": 2296,
+      "pos": [
+       -44.7311820983887,
+       21.7995834350586,
+       98.7963180541992
+      ]
+     },
+     "d_arena2": {
+      "tick": 4963,
+      "pos": [
+       -153.024673461914,
+       84.0682678222656,
+       -46.1133460998535
+      ]
+     },
+     "d_fork_back": {
+      "tick": 7586,
+      "pos": [
+       -45.0742378234863,
+       21.7829399108887,
+       97.0463562011719
+      ]
+     }
+    },
+    "pad_ticks": 28
+   }
+  },
+  "1ebe6bf": {
+   "commit": "1ebe6bfc32fc18106e5c412ba22d099c24e16a80",
+   "maps/d_data.gd": "da5431bf2420564e2313ace201f11ee106f487d35832897018d13c10936757ff",
+   "rework/d-fork": {
+    "ok": false,
+    "error": "no approach progress",
+    "engine_exit": 2,
+    "engine_error": false,
+    "step": 5,
+    "ticks": 2255,
+    "actor_ticks": 2250,
+    "air": 0,
+    "distance_m": 202.861502135289,
+    "end": [
+     -38.046257019043,
+     18.9801769256592,
+     122.492065429688
+    ],
+    "end_floor": "d_pool8",
+    "input_and_motion_sha256": "f55d9eaa592ad8994a5a30afd5afb479caa8427983b7cfaea1e2533b7b835bf7",
+    "samples": {
+     "d_ford": {
+      "tick": 1560,
+      "pos": [
+       8.09517765045166,
+       14.2763328552246,
+       142.046020507812
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1976,
+      "pos": [
+       -26.5679912567139,
+       19.3613758087158,
+       124.478736877441
+      ]
+     }
+    },
+    "pad_ticks": 0,
+    "obstruction": {
+     "collisions": [
+      [
+       "/root/D/Pieces/ground/ground_128_352",
+       [
+        -0.401113867759705,
+        0.892198503017426,
+        -0.207580015063286
+       ]
+      ]
+     ],
+     "goal": [
+      -38.0,
+      23.0,
+      122.5
+     ]
+    },
+    "xz_error_m": 0.04693260291929605,
+    "y_error_m": 4.019823074340799,
+    "last_input": {}
+   },
+   "river/d-fork-y": {
+    "ok": false,
+    "error": "no approach progress",
+    "engine_exit": 2,
+    "engine_error": false,
+    "step": 6,
+    "ticks": 2345,
+    "actor_ticks": 2340,
+    "air": 0,
+    "distance_m": 208.795606835745,
+    "end": [
+     -43.9584503173828,
+     20.4837837219238,
+     120.698669433594
+    ],
+    "end_floor": "",
+    "input_and_motion_sha256": "67da5d4a351b4d45c98151b81cdf08dd21f8851c8db70bdbcfeeb57420f5e1bb",
+    "samples": {
+     "d_ford": {
+      "tick": 1560,
+      "pos": [
+       8.09517765045166,
+       14.2763328552246,
+       142.046020507812
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1976,
+      "pos": [
+       -26.5679912567139,
+       19.3613758087158,
+       124.478736877441
+      ]
+     }
+    },
+    "pad_ticks": 0,
+    "obstruction": {
+     "collisions": [
+      [
+       "/root/D/Pieces/d_boulder5/solid",
+       [
+        0.553554534912109,
+        0.0,
+        0.832812964916229
+       ]
+      ],
+      [
+       "/root/D/Pieces/ground/ground_128_352",
+       [
+        0.761307120323181,
+        0.5081827044487,
+        -0.402693271636963
+       ]
+      ]
+     ],
+     "goal": [
+      -52.0,
+      25.3999996185303,
+      119.0
+     ]
+    },
+    "xz_error_m": 8.219002320393114,
+    "y_error_m": 4.916215896606499,
+    "last_input": {
+     "move_forward": 0.765231788158417,
+     "move_left": 0.643754780292511,
+     "run": 1.0
+    }
+   },
+   "river/d-fork-out": {
+    "ok": true,
+    "error": "",
+    "engine_exit": 0,
+    "engine_error": false,
+    "step": 99,
+    "ticks": 8751,
+    "actor_ticks": 8746,
+    "air": 0,
+    "distance_m": 828.108829002362,
+    "end": [
+     6.80445528030396,
+     14.1995229721069,
+     141.408355712891
+    ],
+    "end_floor": "d_f1",
+    "input_and_motion_sha256": "5d08f4b9cc38580974c84a66beb0416fb224bc217c08dfee26ff2e88a46f66d7",
+    "samples": {
+     "d_ford": {
+      "tick": 1560,
+      "pos": [
+       8.09517765045166,
+       14.2763328552246,
+       142.046020507812
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1976,
+      "pos": [
+       -26.5679912567139,
+       19.3613758087158,
+       124.478736877441
+      ]
+     },
+     "d_rock_stop": {
+      "tick": 2362,
+      "pos": [
+       -43.9535293579102,
+       20.4775638580322,
+       120.697937011719
+      ]
+     },
+     "d_rock_path": {
+      "tick": 2696,
+      "pos": [
+       -42.670280456543,
+       21.1314163208008,
+       105.43327331543
+      ]
+     },
+     "d_fork_north": {
+      "tick": 2782,
+      "pos": [
+       -44.7208023071289,
+       21.7975311279297,
+       98.8374481201172
+      ]
+     },
+     "d_arena2": {
+      "tick": 5410,
+      "pos": [
+       -153.016525268555,
+       84.0660095214844,
+       -46.0756645202637
+      ]
+     },
+     "d_fork_back": {
+      "tick": 8012,
+      "pos": [
+       -45.1311912536621,
+       21.7880325317383,
+       97.0820770263672
+      ]
+     }
+    },
+    "pad_ticks": 27
+   },
+   "river/d-bank-dry": {
+    "ok": true,
+    "error": "",
+    "engine_exit": 0,
+    "engine_error": false,
+    "step": 17,
+    "ticks": 8325,
+    "actor_ticks": 8320,
+    "air": 0,
+    "distance_m": 812.848772017285,
+    "end": [
+     6.78486728668213,
+     14.1962566375732,
+     141.398895263672
+    ],
+    "end_floor": "d_f1",
+    "input_and_motion_sha256": "1d6b9800a42ace27064bad3502c319978a306073be31ceab39ee003c405533a9",
+    "samples": {
+     "d_ford": {
+      "tick": 1560,
+      "pos": [
+       8.09517765045166,
+       14.2763328552246,
+       142.046020507812
+      ]
+     },
+     "d_fork": {
+      "tick": 2296,
+      "pos": [
+       -44.7312126159668,
+       21.7995910644531,
+       98.7961883544922
+      ]
+     },
+     "d_arena2": {
+      "tick": 4963,
+      "pos": [
+       -153.024627685547,
+       84.0682601928711,
+       -46.1131896972656
+      ]
+     },
+     "d_fork_back": {
+      "tick": 7586,
+      "pos": [
+       -45.0745468139648,
+       21.7829666137695,
+       97.0465469360352
+      ]
+     }
+    },
+    "pad_ticks": 28
+   },
+   "first_divergent_fork_y_vs_out": {
+    "hold": 2094,
+    "pos": 2094
+   },
+   "exit-5": {
+    "ok": true,
+    "error": "",
+    "engine_exit": 0,
+    "engine_error": false,
+    "step": 159,
+    "ticks": 8499,
+    "actor_ticks": 8494,
+    "air": 0,
+    "distance_m": 818.983259748784,
+    "end": [
+     6.78407764434814,
+     14.1961269378662,
+     141.398513793945
+    ],
+    "end_floor": "d_f1",
+    "input_and_motion_sha256": "c2b4b5cf89f2063a73eaf6135e4a3ae7b1ecbe26c01bc22b67e76d936b0dce30",
+    "samples": {
+     "d_ford": {
+      "tick": 1560,
+      "pos": [
+       8.09517765045166,
+       14.2763328552246,
+       142.046020507812
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1976,
+      "pos": [
+       -26.5679912567139,
+       19.3613758087158,
+       124.478736877441
+      ]
+     },
+     "failure_tick": {
+      "tick": 2255,
+      "pos": [
+       -38.046257019043,
+       18.9801769256592,
+       122.492065429688
+      ]
+     },
+     "d_fork_north": {
+      "tick": 2530,
+      "pos": [
+       -44.7319145202637,
+       21.7997226715088,
+       98.7936248779297
+      ]
+     },
+     "d_arena2": {
+      "tick": 5157,
+      "pos": [
+       -153.02375793457,
+       84.0680084228516,
+       -46.1091575622559
+      ]
+     },
+     "d_fork_back": {
+      "tick": 7760,
+      "pos": [
+       -45.0725135803223,
+       21.7827835083008,
+       97.0452728271484
+      ]
+     }
+    },
+    "pad_ticks": 28,
+    "identical_prefix": {
+     "ticks": 2255,
+     "sha256": "f55d9eaa592ad8994a5a30afd5afb479caa8427983b7cfaea1e2533b7b835bf7",
+     "returned_to_d_f1": 2330
+    }
+   },
+   "exit-6": {
+    "ok": true,
+    "error": "",
+    "engine_exit": 0,
+    "engine_error": false,
+    "step": 95,
+    "ticks": 8754,
+    "actor_ticks": 8749,
+    "air": 0,
+    "distance_m": 828.089729141444,
+    "end": [
+     6.8046727180481,
+     14.1995582580566,
+     141.408447265625
+    ],
+    "end_floor": "d_f1",
+    "input_and_motion_sha256": "f1418e0c35d85f523c15f21c69658a82bc105d24844782d7429c8b992b2cf77b",
+    "samples": {
+     "d_ford": {
+      "tick": 1560,
+      "pos": [
+       8.09517765045166,
+       14.2763328552246,
+       142.046020507812
+      ]
+     },
+     "d_fork_south": {
+      "tick": 1976,
+      "pos": [
+       -26.5679912567139,
+       19.3613758087158,
+       124.478736877441
+      ]
+     },
+     "failure_tick": {
+      "tick": 2345,
+      "pos": [
+       -43.9584503173828,
+       20.4837837219238,
+       120.698669433594
+      ]
+     },
+     "d_rock_stop": {
+      "tick": 2365,
+      "pos": [
+       -43.9584503173828,
+       20.4806118011475,
+       120.698669433594
+      ]
+     },
+     "d_rock_path": {
+      "tick": 2699,
+      "pos": [
+       -42.6776084899902,
+       21.1320209503174,
+       105.434967041016
+      ]
+     },
+     "d_fork_north": {
+      "tick": 2785,
+      "pos": [
+       -44.7208404541016,
+       21.7975387573242,
+       98.8373565673828
+      ]
+     },
+     "d_arena2": {
+      "tick": 5413,
+      "pos": [
+       -153.016510009766,
+       84.0660095214844,
+       -46.0756034851074
+      ]
+     },
+     "d_fork_back": {
+      "tick": 8015,
+      "pos": [
+       -45.1315879821777,
+       21.7880687713623,
+       97.0823287963867
+      ]
+     }
+    },
+    "pad_ticks": 27,
+    "identical_prefix": {
+     "ticks": 2345,
+     "sha256": "67da5d4a351b4d45c98151b81cdf08dd21f8851c8db70bdbcfeeb57420f5e1bb",
+     "returned_to_d_f1": 2579
+    }
+   }
+  }
+ },
+ "ground_jsonl_sha256": {
+  "d_s7": "7b61b259e8389b8f678c43c48e149c86ca7805f7fb7d26c8e626b82ca5ecfb78",
+  "d_pool8": "59cdca8cc4e02009ce9f48aedee20db3a5ed268c3ccf7d4ee3dfb6bc9e6e077b"
+ }
+}

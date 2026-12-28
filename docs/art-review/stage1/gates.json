@@ -1,0 +1,98 @@
+{
+ "high-left": {
+  "folder": "20261228T062907Z-s1-bjo47thv",
+  "frames_sha256": "54b80418b50ce9199cc8e4dbf49e0f9436675198d141c9f345738e1ad7fe5b8d",
+  "events_sha256": "1a75127b62d9b73dc78224380fb3b6d604024afccf499f0bca09b3a4c5fdab57",
+  "result": {
+   "distance_m": 2702.71781448415,
+   "error": "",
+   "step": 36,
+   "ticks": 40124
+  },
+  "check": "ValueError: Unexpected optional floor",
+  "before": {
+   "frames_sha256": null,
+   "events_sha256": null,
+   "error": "Unexpected optional floor",
+   "total_m": null
+  },
+  "same_frames_as_before": null,
+  "same_events_as_before": null
+ },
+ "gate-left": {
+  "folder": "20261228T064042Z-s1-zgxjq6qy",
+  "frames_sha256": "9dec1b17df0f8dea3fb578f311152f47c6b908687b09043e3c2f8a6ad999531b",
+  "events_sha256": "960c603b143158198f9f494514e53575f561cd2877e191b53119d039b97073c2",
+  "result": {
+   "distance_m": 2828.01253520092,
+   "error": "",
+   "step": 32,
+   "ticks": 34205
+  },
+  "check": "pass",
+  "total_m": 2828.012543,
+  "segments": [
+   [
+    "a",
+    992.9091,
+    11323
+   ],
+   [
+    "b",
+    872.3943,
+    8800
+   ],
+   [
+    "c",
+    962.7091,
+    14082
+   ]
+  ],
+  "before": {
+   "frames_sha256": "9dec1b17df0f8dea3fb578f311152f47c6b908687b09043e3c2f8a6ad999531b",
+   "events_sha256": "960c603b143158198f9f494514e53575f561cd2877e191b53119d039b97073c2",
+   "error": null,
+   "total_m": 2828.012543
+  },
+  "same_frames_as_before": true,
+  "same_events_as_before": true
+ },
+ "gate-right": {
+  "folder": "20261228T064234Z-s1-amm08xqv",
+  "frames_sha256": "ba39067a550487fb95611cf04d2df624469fd949d569806f3af0a89df63f5614",
+  "events_sha256": "81e838c40b2396663a798e9c574413bb741d0a15cb37ab745faff5fe7d9f1f91",
+  "result": {
+   "distance_m": 2878.71350930585,
+   "error": "",
+   "step": 32,
+   "ticks": 34615
+  },
+  "check": "pass",
+  "total_m": 2878.713516,
+  "segments": [
+   [
+    "a",
+    992.9091,
+    11323
+   ],
+   [
+    "b",
+    872.3943,
+    8800
+   ],
+   [
+    "c",
+    1013.4101,
+    14492
+   ]
+  ],
+  "before": {
+   "frames_sha256": "ba39067a550487fb95611cf04d2df624469fd949d569806f3af0a89df63f5614",
+   "events_sha256": "81e838c40b2396663a798e9c574413bb741d0a15cb37ab745faff5fe7d9f1f91",
+   "error": null,
+   "total_m": 2878.713516
+  },
+  "same_frames_as_before": true,
+  "same_events_as_before": true
+ }
+}

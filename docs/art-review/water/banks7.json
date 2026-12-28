@@ -1,0 +1,15 @@
+{
+ "bands": {
+  "0.02": 28,
+  "0.05": 0,
+  "0.1": 0,
+  "0.2": 0
+ },
+ "extra_breaks": [],
+ "extra_peak_depth_m": 0.04,
+ "extra_probes": 173,
+ "length_m": 0.0,
+ "n": 23480,
+ "sites": [],
+ "water_sha256": "4558473e9454ebe85dee2e03a0ec703691a27d88132615a092cb8662dbf79134"
+}

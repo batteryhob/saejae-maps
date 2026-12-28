@@ -1,0 +1,617 @@
+[
+ {
+  "name": "ridge/a-stream-up",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 26,
+    "seconds": 287.18,
+    "metres": 1704.96,
+    "carry": 0.0,
+    "pos": [
+     -6.05,
+     36.05,
+     -120.01
+    ],
+    "state": "ground",
+    "floor": "a_p6",
+    "wall": "",
+    "samples": [
+     {
+      "tag": "a_lip",
+      "tick": 6972,
+      "m": 690.02,
+      "pos": [
+       -221.01,
+       26.03,
+       -60.07
+      ],
+      "floor": "a_f6",
+      "yaw": 123.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "a_spring",
+      "tick": 10678,
+      "m": 1056.94,
+      "pos": [
+       -27.09,
+       29.33,
+       -157.34
+      ],
+      "floor": "a_f29",
+      "yaw": 123.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "a_spring_pushed",
+      "tick": 10890,
+      "m": 1075.87,
+      "pos": [
+       -42.27,
+       29.29,
+       -157.19
+      ],
+      "floor": "",
+      "yaw": 123.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "a_lip_water",
+      "tick": 14201,
+      "m": 1403.86,
+      "pos": [
+       -228.73,
+       25.63,
+       -53.65
+      ],
+      "floor": "a_w1",
+      "yaw": 123.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "a_waist",
+      "tick": 17231,
+      "m": 1704.96,
+      "pos": [
+       -6.05,
+       36.05,
+       -120.01
+      ],
+      "floor": "a_p6",
+      "yaw": 123.0,
+      "stamina": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ridge/a-stream-down",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 18,
+    "seconds": 144.77,
+    "metres": 841.25,
+    "carry": 0.0,
+    "pos": [
+     -3.62,
+     -0.46,
+     -2.57
+    ],
+    "state": "ground",
+    "floor": "a_f1",
+    "wall": "",
+    "samples": [
+     {
+      "tag": "a_outlet",
+      "tick": 6133,
+      "m": 604.46,
+      "pos": [
+       38.8,
+       -13.08,
+       -38.06
+      ],
+      "floor": "a_f28",
+      "yaw": 50.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "a_outlet_pushed",
+      "tick": 6493,
+      "m": 626.83,
+      "pos": [
+       45.57,
+       -11.02,
+       -53.4
+      ],
+      "floor": "a_f5",
+      "yaw": -35.451,
+      "stamina": 100.0
+     },
+     {
+      "tag": "a_home",
+      "tick": 8686,
+      "m": 841.25,
+      "pos": [
+       -3.62,
+       -0.46,
+       -2.57
+      ],
+      "floor": "a_f1",
+      "yaw": -35.451,
+      "stamina": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ridge/a-low",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 13,
+    "seconds": 144.83,
+    "metres": 850.28,
+    "carry": 0.0,
+    "pos": [
+     -3.61,
+     -0.46,
+     -2.56
+    ],
+    "state": "ground",
+    "floor": "a_f1",
+    "wall": "",
+    "samples": [
+     {
+      "tag": "a_basin",
+      "tick": 3029,
+      "m": 289.86,
+      "pos": [
+       -221.5,
+       1.97,
+       -42.9
+      ],
+      "floor": "a_f3",
+      "yaw": 50.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "a_foot",
+      "tick": 6591,
+      "m": 643.19,
+      "pos": [
+       52.9,
+       -11.15,
+       -51.46
+      ],
+      "floor": "a_f5",
+      "yaw": 50.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "a_home",
+      "tick": 8690,
+      "m": 850.28,
+      "pos": [
+       -3.61,
+       -0.46,
+       -2.56
+      ],
+      "floor": "a_f1",
+      "yaw": 50.0,
+      "stamina": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "rework/c-west-home",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 22,
+    "seconds": 293.77,
+    "metres": 1744.87,
+    "carry": 0.0,
+    "pos": [
+     -0.96,
+     -0.0,
+     -4.03
+    ],
+    "state": "ground",
+    "floor": "c_f1",
+    "wall": "",
+    "samples": [
+     {
+      "tag": "c_entry",
+      "tick": 35,
+      "m": 0.0,
+      "pos": [
+       -0.0,
+       -0.39,
+       0.0
+      ],
+      "floor": "c_f1",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_fork",
+      "tick": 1980,
+      "m": 192.5,
+      "pos": [
+       25.68,
+       18.12,
+       -147.17
+      ],
+      "floor": "c_f1",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_gate",
+      "tick": 8792,
+      "m": 871.65,
+      "pos": [
+       -28.18,
+       156.17,
+       -599.47
+      ],
+      "floor": "c_f13",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_pass_back",
+      "tick": 10868,
+      "m": 1077.37,
+      "pos": [
+       28.05,
+       119.76,
+       -472.08
+      ],
+      "floor": "c_f13",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_arena3",
+      "tick": 14011,
+      "m": 1389.52,
+      "pos": [
+       -46.99,
+       46.51,
+       -249.95
+      ],
+      "floor": "c_p3",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_notch",
+      "tick": 14739,
+      "m": 1460.24,
+      "pos": [
+       -11.87,
+       36.63,
+       -216.52
+      ],
+      "floor": "c_p12",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_q_back",
+      "tick": 15223,
+      "m": 1506.54,
+      "pos": [
+       7.59,
+       27.95,
+       -191.9
+      ],
+      "floor": "c_f4",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_entry_back",
+      "tick": 17626,
+      "m": 1744.87,
+      "pos": [
+       -0.96,
+       -0.0,
+       -4.03
+      ],
+      "floor": "c_f1",
+      "yaw": 0.0,
+      "stamina": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "rework/c-gap-home",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 16,
+    "seconds": 120.73,
+    "metres": 710.05,
+    "carry": 0.0,
+    "pos": [
+     -0.96,
+     0.0,
+     -4.06
+    ],
+    "state": "ground",
+    "floor": "c_f1",
+    "wall": "",
+    "samples": [
+     {
+      "tag": "c_entry",
+      "tick": 35,
+      "m": 0.0,
+      "pos": [
+       -0.0,
+       -0.39,
+       0.0
+      ],
+      "floor": "c_f1",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_fork",
+      "tick": 1980,
+      "m": 192.5,
+      "pos": [
+       25.68,
+       18.12,
+       -147.17
+      ],
+      "floor": "c_f1",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_arena3",
+      "tick": 3628,
+      "m": 354.67,
+      "pos": [
+       -46.99,
+       46.52,
+       -250.04
+      ],
+      "floor": "c_p3",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_notch",
+      "tick": 4357,
+      "m": 425.46,
+      "pos": [
+       -11.89,
+       36.63,
+       -216.52
+      ],
+      "floor": "c_p12",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_q_back",
+      "tick": 4842,
+      "m": 471.84,
+      "pos": [
+       7.63,
+       27.93,
+       -191.83
+      ],
+      "floor": "c_f4",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_entry_back",
+      "tick": 7244,
+      "m": 710.05,
+      "pos": [
+       -0.96,
+       0.0,
+       -4.06
+      ],
+      "floor": "c_f1",
+      "yaw": 0.0,
+      "stamina": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "rework/c-gap-yard",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 31,
+    "seconds": 159.87,
+    "metres": 776.59,
+    "carry": 0.0,
+    "pos": [
+     14.74,
+     119.7,
+     -440.31
+    ],
+    "state": "ground",
+    "floor": "c_f5",
+    "wall": "",
+    "samples": [
+     {
+      "tag": "c_entry",
+      "tick": 35,
+      "m": 0.0,
+      "pos": [
+       -0.0,
+       -0.39,
+       0.0
+      ],
+      "floor": "c_f1",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_fork",
+      "tick": 1980,
+      "m": 192.5,
+      "pos": [
+       25.68,
+       18.12,
+       -147.17
+      ],
+      "floor": "c_f1",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_q",
+      "tick": 2449,
+      "m": 237.4,
+      "pos": [
+       8.57,
+       27.44,
+       -186.89
+      ],
+      "floor": "c_f26",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_notch",
+      "tick": 2872,
+      "m": 277.71,
+      "pos": [
+       -2.65,
+       37.55,
+       -222.68
+      ],
+      "floor": "c_f4",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_arena3",
+      "tick": 3719,
+      "m": 359.71,
+      "pos": [
+       -46.97,
+       46.52,
+       -250.11
+      ],
+      "floor": "c_p3",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_yard",
+      "tick": 5686,
+      "m": 554.11,
+      "pos": [
+       -13.98,
+       73.5,
+       -322.08
+      ],
+      "floor": "c_p4",
+      "yaw": 0.0,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_w3_base",
+      "tick": 6023,
+      "m": 571.04,
+      "pos": [
+       2.91,
+       73.6,
+       -323.23
+      ],
+      "floor": "c_w3",
+      "yaw": -93.951,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_w3_up",
+      "tick": 6084,
+      "m": 571.04,
+      "pos": [
+       2.91,
+       73.6,
+       -323.23
+      ],
+      "floor": "c_w3",
+      "yaw": -93.951,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_w3_rim",
+      "tick": 7903,
+      "m": 609.71,
+      "pos": [
+       4.55,
+       108.32,
+       -323.38
+      ],
+      "floor": "c_w3",
+      "yaw": -82.374,
+      "stamina": 100.0
+     },
+     {
+      "tag": "c_pass",
+      "tick": 9592,
+      "m": 776.59,
+      "pos": [
+       14.74,
+       119.7,
+       -440.31
+      ],
+      "floor": "c_f5",
+      "yaw": -82.374,
+      "stamina": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sight-c",
+  "exit": 0,
+  "phases": [
+   {
+    "error": "",
+    "step": 83,
+    "seconds": 185.0,
+    "metres": 761.97,
+    "carry": 0.0,
+    "pos": [
+     33.42,
+     122.61,
+     -479.94
+    ],
+    "state": "ground",
+    "floor": "c_f13",
+    "wall": "",
+    "samples": []
+   }
+  ]
+ }
+]

@@ -1,0 +1,3242 @@
+{
+  "stage": 2,
+  "field": "f",
+  "source_hashes": {
+    "fonts/NanumGothic-Bold.ttf": "f96298f9fb18e364d2370f4c3ce948ac67a2b61af992d7234bc15c42b033c674",
+    "fonts/OFL.txt": "90f6a909ffb2af7f6422ea20042a26180fe5520cba80bbbf75a5e660320d7924",
+    "main.tscn": "f95fb72858d3d8d2db4e52ce0403eb9a15927c66f3d588bd2b28655e78075883",
+    "maps/a.tscn": "676eea8a3f5f2b53e58543254035dc451566537c532b24523b77916012be7013",
+    "maps/a_data.gd": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+    "maps/b.tscn": "27ff7b4deeaf51e792c74d25e4384c63eb83b29fa12014d9a8a5a9a0be38bae4",
+    "maps/b_data.gd": "ea627828b7d754f7b432005b87a56ab57fea2b33f06725b78b67ef7b0c1f8812",
+    "maps/c.tscn": "4a3e897a466900fe83c5f252bc3f01b3b6a65a2775f1289c5b6c816db986cc73",
+    "maps/c_data.gd": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39",
+    "maps/d.tscn": "209644b7a2ff603c8e0a645126da511e29b7c5a87c2820279576b0049a93838f",
+    "maps/d_data.gd": "da5431bf2420564e2313ace201f11ee106f487d35832897018d13c10936757ff",
+    "maps/d_water.gd": "a80e69b1136dc572358076827dc074bdeea7cd163eece2bf79288b57d2c05f02",
+    "maps/e.tscn": "2d71839e2705c40f4b4871f2e3f1bd1a2e9d85d71f6b15c2c5c1b659ba58e27d",
+    "maps/e_data.gd": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+    "maps/f.tscn": "f62653db125131138c2885628d1851a3998c6d7f30b0028a87ca4c6e8756c9cd",
+    "maps/f_data.gd": "07443e6f459c9453d74b13585b373973174f7655a3c5b9073bc63a7e343ca2df",
+    "project.godot": "1199b36ffb27e2f7f423664c0d590f4c236a710601e7e393c0ce5dc36ba20c1a",
+    "src/geo/ground.gd": "e682119a4b4c358631fff0843d76e95daa96d950d9d412cb431d3450ea3af818",
+    "src/geo/land.gd": "7b4313b5f2ba59afac0c58e963e4babb7c259c2bcddd2ea314ec97b04daac394",
+    "src/geo/solids.gd": "adba8eedfaafe847c456adde94a8cb50d0e5a818c680cc7dd4996bb8449b8b77",
+    "src/geo/wall.gd": "af1f1ca161662cdcaa7bcf22fdef7ac7ac88270d8a81dc495605b47427cdfb79",
+    "src/geo/water.gd": "4558473e9454ebe85dee2e03a0ec703691a27d88132615a092cb8662dbf79134",
+    "src/journey.gd": "9798b70740c4d7ab2147b8124387a21116e7349579daed3ea76c47d466bd3387",
+    "src/main.gd": "af07396a67ad5302b2353b834b66052b091d3adfecaa3db6ef7dbeb8aa73b91a",
+    "src/map_root.gd": "bd4b535e68a8fbdcec4834fdc8aa494c43f082ef25b6c5495a1726b6a2f84fc1",
+    "src/player/camera.gd": "b4dfecfac12ad407ec3fd2aeab18ab6b127d683abf3f5759383ced0d9d66ec91",
+    "src/player/player.gd": "5ec72a39890bcd59835a4c10a8de936554b7001ce67112319bde4e669c1041a5",
+    "src/player/pose.gd": "7046eb512a3c2b1c00ab74ad571aee28b836a0f5df2595bdb7460c76e1bab6e9",
+    "src/props/dummy.gd": "5000a6e088790698bfe15a746850fd122ec2f22e82c8e863da077667b3b32fae",
+    "src/props/fire.gd": "9396f1b18aef123c4acc09abefb7b3f6ebaae08399c248f0a36478c1e647e113",
+    "src/props/fox.gd": "582dcc4221929e682cd4680a53ef7a62f7d1bc338b2d280f5de30bebfbf17f16",
+    "src/props/gate.gd": "af60318e382398a7e01ab858df40cd1e25b72e9b81ee32749b951a1fafb86285",
+    "src/props/hint.gd": "307eef3af841a0285972fb4c0642278c1f24ad4c84e1544cc235eb81bff55269",
+    "src/props/kickrock.gd": "21efd82b6991043907c385a25e0a07fe80bec1fab86881af9908872edd552919",
+    "src/props/lever.gd": "fda1e6caeed61f3e1d01d31718a9e31cc090a4190d54b23e70de30f943782a5b",
+    "src/props/loot.gd": "b0752cc93395c8e3bad44817bf23e798a8aea6d52ce863d56910fedc9f3e847a",
+    "src/props/npc.gd": "41384ed46c5e5345ce884e4d5299b140b7e2afe509ecd4fa68703148f8928b99",
+    "src/props/plinth.gd": "8b6f8f80d6cf64a9da3fb78291c252f44781ec9f9f9e95a16f6e1adf6dde11b7",
+    "src/props/portal.gd": "7737bb85057e1b002c5f11229e19799efdcc290ee1767302c027e32c13c691ae",
+    "src/props/prayer.gd": "78809a636d2df0f34256ad039df5eeeb67e777ec05dd2f70006e204e454a60fe",
+    "src/props/prop.gd": "386192083e8d159dc73050c30ce1c08686cb6dd04bdb4c39d289c89d6a80b527",
+    "src/props/start.gd": "db96a6b0b921309dd5f2adbf4ebfe2441e293e20201201cc2d9077cb8422de6b",
+    "src/props/stone.gd": "7f30f57669f4f241e9ca1f01d3ddbed13269cde60afe68e870db55e4d8e2c94b",
+    "src/schema.gd": "c33b3d851bafbeca1f2aa43099303391f6b9d3d598b0b8d73f02cb6f0ea9e45f",
+    "src/view/atlas.gd": "9063d54df20d65302d1c9e87648cce20cf961d9960458ffb38a4fa20a5293cbe",
+    "src/view/blockout.gd": "1c44a818ae273c75773ab54bb6710becb3d91994009ab98ea961cf1250afa355",
+    "src/view/hud.gd": "c2cfdd40a5071c3a54a437137641b59015ce03b17221abf34a368f4700bab65d",
+    "src/view/veil.gd": "476b46bd72e90aa0aa79eac5cab5ecc51ea6d273bc1dc2941524d1e3c72616bd"
+  },
+  "qa_hashes": {
+    "field.gd": "33d84836b18595f82ca2f5be7e33ffa061a166a00f1e51feced6e012d2a4789e",
+    "meta.gd": "41671c02460cb4387f81d950a44c3010b52b91e25680311fc3aede7c3ff5d3d6",
+    "collision.gd": "7f5a4a31fe656c9017294fd564fe84575d255765d392e6f431d5b8f0b510e0d0",
+    "sight.gd": "6500f8743e7f06693d0b803ebd0bb991ff7637c3803b661246e1619e78539b2b",
+    "canopy.gd": "fdd1c92675957bedbae0ef81a7632f3f1593a15a9ef44978fc184bbeae268819",
+    "suite.py": "9e7609b3d3ebec4f6bb021d7da962435496f6c37db0869521634667f9659afc0",
+    "fixtures.py": "697b925c46407810bd4fc828b60b161ddf14368faeaec618964e55df4f796cb8"
+  },
+  "untested_invalid": [],
+  "differing_fields": {},
+  "restored_sources": true,
+  "ok": true,
+  "runs": {
+    "meta": {
+      "elapsed": 4.55,
+      "rc": 0,
+      "issues": [],
+      "ok": true
+    },
+    "plain": {
+      "elapsed": 31.76,
+      "rc": 0,
+      "issues": [],
+      "ok": true
+    },
+    "swap": {
+      "elapsed": 27.17,
+      "rc": 0,
+      "issues": [],
+      "ok": true
+    },
+    "controls": {
+      "elapsed": 21.61,
+      "rc": 0,
+      "issues": [],
+      "ok": true
+    },
+    "invalid": {
+      "elapsed": 14.91,
+      "rc": 0,
+      "issues": [],
+      "ok": true
+    },
+    "restored": {
+      "elapsed": 10.54,
+      "rc": 0,
+      "issues": [],
+      "ok": true
+    },
+    "space": {
+      "elapsed": 18.96,
+      "rc": 0,
+      "issues": [],
+      "ok": true
+    },
+    "canopy": {
+      "elapsed": 5.68,
+      "rc": 0,
+      "issues": [],
+      "ok": true
+    }
+  },
+  "space": {
+    "camera": {
+      "f_a1>f_f1": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 279,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.3939380645752,
+        "off_screen": 0
+      },
+      "f_a1>f_f16": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 280,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.38847208023071,
+        "off_screen": 0
+      },
+      "f_a1>f_f2": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 280,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.38430738449097,
+        "off_screen": 0
+      },
+      "f_a1>f_f5": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 280,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.38609743118286,
+        "off_screen": 0
+      },
+      "f_a2>f_f11": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 359,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.38720273971558,
+        "off_screen": 0
+      },
+      "f_a2>f_f12": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 359,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.38936281204224,
+        "off_screen": 0
+      },
+      "f_a2>f_f4": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 360,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.38794231414795,
+        "off_screen": 0
+      },
+      "f_a2>f_l1": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 360,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.39057302474976,
+        "off_screen": 0
+      },
+      "f_a3>f_f13": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 341,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.39492177963257,
+        "off_screen": 0
+      },
+      "f_a3>f_f14": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 341,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.38052177429199,
+        "off_screen": 0
+      },
+      "f_a3>f_f16": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 340,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.37433242797852,
+        "off_screen": 0
+      },
+      "f_a3>f_f18": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 340,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 5.38305187225342,
+        "off_screen": 0
+      },
+      "f_w1/1@36 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.72588038444519,
+        "off_screen": 0
+      },
+      "f_w1/1@36 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21951985359192,
+        "off_screen": 0
+      },
+      "f_w1/1@36 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 144,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.22319746017456,
+        "off_screen": 0
+      },
+      "f_w1/2@63 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.72588837146759,
+        "off_screen": 0
+      },
+      "f_w1/2@63 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21839308738708,
+        "off_screen": 0
+      },
+      "f_w1/2@63 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 143,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.2249903678894,
+        "off_screen": 0
+      },
+      "f_w1/3@36 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.72588038444519,
+        "off_screen": 0
+      },
+      "f_w1/3@36 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21951985359192,
+        "off_screen": 0
+      },
+      "f_w1/3@36 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 144,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.22319746017456,
+        "off_screen": 0
+      },
+      "f_w1/4@63 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.72588837146759,
+        "off_screen": 0
+      },
+      "f_w1/4@63 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21839308738708,
+        "off_screen": 0
+      },
+      "f_w1/4@63 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 143,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.2249903678894,
+        "off_screen": 0
+      },
+      "f_w1/5@36 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.72588038444519,
+        "off_screen": 0
+      },
+      "f_w1/5@36 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21951985359192,
+        "off_screen": 0
+      },
+      "f_w1/5@36 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 144,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.22319746017456,
+        "off_screen": 0
+      },
+      "f_w2/1@27 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.72589421272278,
+        "off_screen": 0
+      },
+      "f_w2/1@27 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.20801973342896,
+        "off_screen": 0
+      },
+      "f_w2/1@27 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 145,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21462917327881,
+        "off_screen": 0
+      },
+      "f_w2/2@10 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.72590124607086,
+        "off_screen": 0
+      },
+      "f_w2/2@10 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21877217292786,
+        "off_screen": 0
+      },
+      "f_w2/2@10 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 143,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.22209668159485,
+        "off_screen": 0
+      },
+      "f_w3/1@10 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.73053884506226,
+        "off_screen": 0
+      },
+      "f_w3/1@10 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21986031532288,
+        "off_screen": 0
+      },
+      "f_w3/1@10 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 144,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.22560715675354,
+        "off_screen": 0
+      },
+      "f_w3/2@22 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.7274409532547,
+        "off_screen": 0
+      },
+      "f_w3/2@22 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.1854248046875,
+        "off_screen": 0
+      },
+      "f_w3/2@22 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 151,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.17854952812195,
+        "off_screen": 0
+      },
+      "f_w3/3@31.5 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.7274409532547,
+        "off_screen": 0
+      },
+      "f_w3/3@31.5 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.19687676429749,
+        "off_screen": 0
+      },
+      "f_w3/3@31.5 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 148,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.19513177871704,
+        "off_screen": 0
+      },
+      "f_w4/1@12 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.73827838897705,
+        "off_screen": 0
+      },
+      "f_w4/1@12 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21975064277649,
+        "off_screen": 0
+      },
+      "f_w4/1@12 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 144,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.22436237335205,
+        "off_screen": 0
+      },
+      "f_w4/2@32 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.7320898771286,
+        "off_screen": 0
+      },
+      "f_w4/2@32 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.17733335494995,
+        "off_screen": 0
+      },
+      "f_w4/2@32 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 144,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.1719536781311,
+        "off_screen": 0
+      },
+      "f_w4/3@32 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.7320898771286,
+        "off_screen": 0
+      },
+      "f_w4/3@32 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.17733335494995,
+        "off_screen": 0
+      },
+      "f_w4/3@32 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 144,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.1719536781311,
+        "off_screen": 0
+      },
+      "f_w5/1@8 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.72743344306946,
+        "off_screen": 0
+      },
+      "f_w5/1@8 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.2054009437561,
+        "off_screen": 0
+      },
+      "f_w5/1@8 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 147,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.20427989959717,
+        "off_screen": 0
+      },
+      "f_w5/2@19 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.72898435592651,
+        "off_screen": 0
+      },
+      "f_w5/2@19 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21281433105469,
+        "off_screen": 0
+      },
+      "f_w5/2@19 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 144,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21337008476257,
+        "off_screen": 0
+      },
+      "f_w6/1@9 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.73362421989441,
+        "off_screen": 0
+      },
+      "f_w6/1@9 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.22244501113892,
+        "off_screen": 0
+      },
+      "f_w6/1@9 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 144,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.22889399528503,
+        "off_screen": 0
+      },
+      "f_w6/2@27 foot": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 73,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 1.73208713531494,
+        "off_screen": 0
+      },
+      "f_w6/2@27 hanging": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 44,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21279144287109,
+        "off_screen": 0
+      },
+      "f_w6/2@27 latch": {
+        "blocked": 0,
+        "crown": 0,
+        "first": {},
+        "frames": 144,
+        "hidden": 0,
+        "near_clip": 0,
+        "near_m": 3.21830773353577,
+        "off_screen": 0
+      }
+    },
+    "cases": {
+      "f_a1": {
+        "blocked_above": 0,
+        "max_slope": 5.67,
+        "miss_checks": [],
+        "radii": [
+          [
+            "f_f1",
+            136,
+            143,
+            0
+          ],
+          [
+            "f_f2",
+            136,
+            144,
+            0
+          ],
+          [
+            "f_f5",
+            136,
+            144,
+            0
+          ],
+          [
+            "f_f16",
+            136,
+            144,
+            0
+          ]
+        ],
+        "samples": 897,
+        "steep": 0
+      },
+      "f_a2": {
+        "blocked_above": 0,
+        "max_slope": 1.44,
+        "miss_checks": [],
+        "radii": [
+          [
+            "f_f4",
+            176,
+            184,
+            0
+          ],
+          [
+            "f_f11",
+            176,
+            183,
+            0
+          ],
+          [
+            "f_f12",
+            176,
+            183,
+            0
+          ],
+          [
+            "f_l1",
+            176,
+            184,
+            0
+          ]
+        ],
+        "samples": 1153,
+        "steep": 0
+      },
+      "f_a3": {
+        "blocked_above": 0,
+        "max_slope": 13.38,
+        "miss_checks": [],
+        "radii": [
+          [
+            "f_f13",
+            167,
+            174,
+            0
+          ],
+          [
+            "f_f14",
+            167,
+            174,
+            0
+          ],
+          [
+            "f_f16",
+            166,
+            174,
+            0
+          ],
+          [
+            "f_f18",
+            166,
+            174,
+            0
+          ]
+        ],
+        "samples": 1089,
+        "steep": 0
+      }
+    },
+    "cliffs": {
+      "f_w1": [
+        {
+          "caught": true,
+          "requested": 36,
+          "tries": [
+            {
+              "above": true,
+              "at": "(19.25702, 46.93008, -228.3452)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -1.16095747415557e-06,
+              "rise": 3.01325607299805,
+              "state": "climb",
+              "u": 36,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 63,
+          "tries": [
+            {
+              "above": true,
+              "at": "(46.76408, 46.90385, -229.598)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -2.25307226031646e-06,
+              "rise": 3.00322723388672,
+              "state": "climb",
+              "u": 63,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 36,
+          "tries": [
+            {
+              "above": true,
+              "at": "(19.25702, 46.93008, -228.3452)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -1.16095747415557e-06,
+              "rise": 3.01325607299805,
+              "state": "climb",
+              "u": 36,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 63,
+          "tries": [
+            {
+              "above": true,
+              "at": "(46.76408, 46.90385, -229.598)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -2.25307226031646e-06,
+              "rise": 3.00322723388672,
+              "state": "climb",
+              "u": 63,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 36,
+          "tries": [
+            {
+              "above": true,
+              "at": "(19.25702, 46.93008, -228.3452)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -1.16095747415557e-06,
+              "rise": 3.01325607299805,
+              "state": "climb",
+              "u": 36,
+              "wall_pitch": 57.5
+            }
+          ]
+        }
+      ],
+      "f_w2": [
+        {
+          "caught": true,
+          "requested": 27,
+          "tries": [
+            {
+              "above": true,
+              "at": "(-81.15658, 121.5732, -351.431)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -3.73200322201228e-07,
+              "rise": 3.01076507568359,
+              "state": "climb",
+              "u": 27,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 10,
+          "tries": [
+            {
+              "above": true,
+              "at": "(-63.61547, 122.1023, -350.1989)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": 1.18647741942368e-06,
+              "rise": 3.01090240478516,
+              "state": "climb",
+              "u": 10,
+              "wall_pitch": 57.5
+            }
+          ]
+        }
+      ],
+      "f_w3": [
+        {
+          "caught": true,
+          "requested": 10,
+          "tries": [
+            {
+              "above": true,
+              "at": "(135.0661, 87.48542, -256.3427)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -3.8115835110375e-06,
+              "rise": 3.02153015136719,
+              "state": "climb",
+              "u": 10,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 22,
+          "tries": [
+            {
+              "above": true,
+              "at": "(133.9589, 89.64901, -267.3095)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": 3.33350683945355e-07,
+              "rise": 3.01588439941406,
+              "state": "climb",
+              "u": 22,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 31.5,
+          "tries": [
+            {
+              "above": true,
+              "at": "(135.8491, 90.9505, -276.6255)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -8.93604948259963e-07,
+              "rise": 3.0140380859375,
+              "state": "climb",
+              "u": 31.5,
+              "wall_pitch": 57.5
+            }
+          ]
+        }
+      ],
+      "f_w4": [
+        {
+          "caught": true,
+          "requested": 12,
+          "tries": [
+            {
+              "above": true,
+              "at": "(-82.31693, 110.3226, -275.2354)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -0.00846815879171459,
+              "rise": 3.02163696289062,
+              "state": "climb",
+              "u": 12,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 32,
+          "tries": [
+            {
+              "above": true,
+              "at": "(-65.37924, 110.2712, -278.2906)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -0.00441976537430833,
+              "rise": 3.00388336181641,
+              "state": "climb",
+              "u": 32,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 32,
+          "tries": [
+            {
+              "above": true,
+              "at": "(-65.37924, 110.2712, -278.2906)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -0.00441976537430833,
+              "rise": 3.00388336181641,
+              "state": "climb",
+              "u": 32,
+              "wall_pitch": 57.5
+            }
+          ]
+        }
+      ],
+      "f_w5": [
+        {
+          "caught": true,
+          "requested": 8,
+          "tries": [
+            {
+              "above": true,
+              "at": "(87.06534, 47.42129, -60.18421)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -2.23828465806264e-06,
+              "rise": 3.00900650024414,
+              "state": "climb",
+              "u": 8,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 19,
+          "tries": [
+            {
+              "above": true,
+              "at": "(92.69794, 49.22443, -68.75825)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": 1.16467542454757e-06,
+              "rise": 3.0082893371582,
+              "state": "climb",
+              "u": 19,
+              "wall_pitch": 57.5
+            }
+          ]
+        }
+      ],
+      "f_w6": [
+        {
+          "caught": true,
+          "requested": 9,
+          "tries": [
+            {
+              "above": true,
+              "at": "(78.56377, 41.39126, -117.5461)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": 1.01543052011266e-06,
+              "rise": 3.02346420288086,
+              "state": "climb",
+              "u": 9,
+              "wall_pitch": 57.5
+            }
+          ]
+        },
+        {
+          "caught": true,
+          "requested": 27,
+          "tries": [
+            {
+              "above": true,
+              "at": "(61.40497, 36.57681, -115.3495)",
+              "foot_pitch": 57.5,
+              "held": 4,
+              "offset_y": -1.09044877660835e-06,
+              "rise": 3.02140045166016,
+              "state": "climb",
+              "u": 27,
+              "wall_pitch": 57.5
+            }
+          ]
+        }
+      ]
+    },
+    "field": "f",
+    "issues": [],
+    "near_sphere_m": 0.0799999982118607,
+    "stage": 2
+  },
+  "plain": {
+    "cases": {
+      "f_a1": {
+        "air": 0,
+        "end": "(-0.170816, 30.0738, -139.0277)"
+      },
+      "f_w1": {
+        "caught": true,
+        "requested": 36,
+        "tries": [
+          {
+            "above": true,
+            "at": "(19.25702, 46.93008, -228.3452)",
+            "foot_pitch": 57.5,
+            "held": 4,
+            "offset_y": -1.16095747415557e-06,
+            "rise": 3.01325607299805,
+            "state": "climb",
+            "u": 36,
+            "wall_pitch": 57.5
+          }
+        ]
+      }
+    },
+    "events": {
+      "f_dummy1": [
+        "idle"
+      ],
+      "f_dummy2": [
+        "idle"
+      ],
+      "f_dummy3": [
+        "idle"
+      ],
+      "f_dummy4": [
+        "idle"
+      ],
+      "f_dummy5": [
+        "idle"
+      ],
+      "f_dummy6": [
+        "idle"
+      ],
+      "f_kickrock1": [
+        "set"
+      ],
+      "f_kickrock2": [
+        "set"
+      ],
+      "f_kickrock3": [
+        "set"
+      ],
+      "f_skirt": [
+        "there"
+      ],
+      "f_stone1": [
+        "rest",
+        "carried",
+        "rest"
+      ],
+      "f_stone2": [
+        "rest"
+      ]
+    },
+    "feature": "f_kickrock1",
+    "field": "f",
+    "issues": [],
+    "pieces": 47,
+    "selected": [
+      "BOSS",
+      "EF",
+      "Sky",
+      "f_cave",
+      "f_dummy1",
+      "f_dummy2",
+      "f_dummy3",
+      "f_dummy4",
+      "f_dummy5",
+      "f_dummy6",
+      "f_fox1",
+      "f_kickrock1",
+      "f_kickrock2",
+      "f_kickrock3",
+      "f_l1",
+      "f_pine1",
+      "f_plinth",
+      "f_prayer",
+      "f_rock1",
+      "f_skirt",
+      "f_stone1",
+      "f_stone2",
+      "f_w1",
+      "ground",
+      "player"
+    ],
+    "sha256": "891682054a7f714818e31f315864ddc4e88f4fa528c4409f46cc8c7d701c1588",
+    "stage": 2,
+    "stone": "f_stone1",
+    "ticks": 501
+  },
+  "restored": {
+    "cases": {
+      "f_a1": {
+        "air": 0,
+        "end": "(-0.170816, 30.0738, -139.0277)"
+      },
+      "f_w1": {
+        "caught": true,
+        "requested": 36,
+        "tries": [
+          {
+            "above": true,
+            "at": "(19.25702, 46.93008, -228.3452)",
+            "foot_pitch": 57.5,
+            "held": 4,
+            "offset_y": -1.16095747415557e-06,
+            "rise": 3.01325607299805,
+            "state": "climb",
+            "u": 36,
+            "wall_pitch": 57.5
+          }
+        ]
+      }
+    },
+    "events": {
+      "f_dummy1": [
+        "idle"
+      ],
+      "f_dummy2": [
+        "idle"
+      ],
+      "f_dummy3": [
+        "idle"
+      ],
+      "f_dummy4": [
+        "idle"
+      ],
+      "f_dummy5": [
+        "idle"
+      ],
+      "f_dummy6": [
+        "idle"
+      ],
+      "f_kickrock1": [
+        "set"
+      ],
+      "f_kickrock2": [
+        "set"
+      ],
+      "f_kickrock3": [
+        "set"
+      ],
+      "f_skirt": [
+        "there"
+      ],
+      "f_stone1": [
+        "rest",
+        "carried",
+        "rest"
+      ],
+      "f_stone2": [
+        "rest"
+      ]
+    },
+    "feature": "f_kickrock1",
+    "field": "f",
+    "issues": [],
+    "pieces": 47,
+    "selected": [
+      "BOSS",
+      "EF",
+      "Sky",
+      "f_cave",
+      "f_dummy1",
+      "f_dummy2",
+      "f_dummy3",
+      "f_dummy4",
+      "f_dummy5",
+      "f_dummy6",
+      "f_fox1",
+      "f_kickrock1",
+      "f_kickrock2",
+      "f_kickrock3",
+      "f_l1",
+      "f_pine1",
+      "f_plinth",
+      "f_prayer",
+      "f_rock1",
+      "f_skirt",
+      "f_stone1",
+      "f_stone2",
+      "f_w1",
+      "ground",
+      "player"
+    ],
+    "sha256": "891682054a7f714818e31f315864ddc4e88f4fa528c4409f46cc8c7d701c1588",
+    "stage": 2,
+    "stone": "f_stone1",
+    "ticks": 501
+  },
+  "swap": {
+    "cases": {
+      "f_a1": {
+        "air": 0,
+        "end": "(-0.170816, 30.0738, -139.0277)"
+      },
+      "f_w1": {
+        "caught": true,
+        "requested": 36,
+        "tries": [
+          {
+            "above": true,
+            "at": "(19.25702, 46.93008, -228.3452)",
+            "foot_pitch": 57.5,
+            "held": 4,
+            "offset_y": -1.16095747415557e-06,
+            "rise": 3.01325607299805,
+            "state": "climb",
+            "u": 36,
+            "wall_pitch": 57.5
+          }
+        ]
+      }
+    },
+    "events": {
+      "f_dummy1": [
+        "idle"
+      ],
+      "f_dummy2": [
+        "idle"
+      ],
+      "f_dummy3": [
+        "idle"
+      ],
+      "f_dummy4": [
+        "idle"
+      ],
+      "f_dummy5": [
+        "idle"
+      ],
+      "f_dummy6": [
+        "idle"
+      ],
+      "f_kickrock1": [
+        "set"
+      ],
+      "f_kickrock2": [
+        "set"
+      ],
+      "f_kickrock3": [
+        "set"
+      ],
+      "f_skirt": [
+        "there"
+      ],
+      "f_stone1": [
+        "rest",
+        "carried",
+        "rest"
+      ],
+      "f_stone2": [
+        "rest"
+      ]
+    },
+    "feature": "f_kickrock1",
+    "field": "f",
+    "issues": [],
+    "pieces": 47,
+    "selected": [
+      "BOSS",
+      "EF",
+      "Sky",
+      "f_cave",
+      "f_dummy1",
+      "f_dummy2",
+      "f_dummy3",
+      "f_dummy4",
+      "f_dummy5",
+      "f_dummy6",
+      "f_fox1",
+      "f_kickrock1",
+      "f_kickrock2",
+      "f_kickrock3",
+      "f_l1",
+      "f_pine1",
+      "f_plinth",
+      "f_prayer",
+      "f_rock1",
+      "f_skirt",
+      "f_stone1",
+      "f_stone2",
+      "f_w1",
+      "ground",
+      "player"
+    ],
+    "sha256": "891682054a7f714818e31f315864ddc4e88f4fa528c4409f46cc8c7d701c1588",
+    "stage": 2,
+    "stone": "f_stone1",
+    "ticks": 501
+  },
+  "f-sight": {
+    "id": "f",
+    "mismatches": 0,
+    "observer_only": true,
+    "records": [
+      {
+        "beat": "f_b1",
+        "camera_pos": [
+          -48.3357849121094,
+          4.56545209884644,
+          93.7801284790039
+        ],
+        "contract": {
+          "clear": true,
+          "d": 360.340393066406,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.265412330627441,
+        "from": [
+          -47.0,
+          2.29999995231628,
+          88.5
+        ],
+        "in_frame": true,
+        "label": "f_b1-f_w1",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 365.026275634766,
+          "gap": 0.0
+        },
+        "target": "f_w1",
+        "to": [
+          33.3475570678711,
+          153.964874267578,
+          -229.100372314453
+        ],
+        "why": "F-4",
+        "yaw": -14.1970003324949
+      },
+      {
+        "beat": "f_b1",
+        "camera_pos": [
+          -44.8551979064941,
+          4.56545209884644,
+          93.5063858032227
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 507.09619140625,
+          "gap": 497.873718261719,
+          "pos": [
+            -50.5100631713867,
+            6.2675986289978,
+            80.3068161010742
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.265412330627441,
+        "from": [
+          -47.0,
+          2.29999995231628,
+          88.5
+        ],
+        "in_frame": true,
+        "label": "f_b1-BOSS",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 512.193359375,
+          "gap": 495.984436035156,
+          "pos": [
+            -51.0307769775391,
+            8.66414451599121,
+            79.0913696289062
+          ]
+        },
+        "target": "BOSS",
+        "to": [
+          -240.0,
+          134.081802368164,
+          -362.0
+        ],
+        "why": "F-4",
+        "yaw": 23.1909152585684
+      },
+      {
+        "beat": "f_b1",
+        "camera_pos": [
+          -50.0989303588867,
+          4.56545209884644,
+          92.9789199829102
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 114.638229370117,
+          "gap": 70.9950103759766,
+          "pos": [
+            -22.634952545166,
+            12.3244400024414,
+            53.2848930358887
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.265412330627441,
+        "from": [
+          -47.0,
+          2.29999995231628,
+          88.5
+        ],
+        "in_frame": true,
+        "label": "f_b1-f_fox1",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 119.865943908691,
+          "gap": 69.9558868408203,
+          "pos": [
+            -22.1601257324219,
+            13.5023212432861,
+            52.5986175537109
+          ]
+        },
+        "target": "f_fox1",
+        "to": [
+          17.0,
+          26.0285892486572,
+          -4.0
+        ],
+        "why": "F-4",
+        "yaw": -34.6790456375023
+      },
+      {
+        "beat": "f_b1",
+        "camera_pos": [
+          -46.5063285827637,
+          4.56545209884644,
+          93.9240570068359
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 458.583221435547,
+          "gap": 444.458709716797,
+          "pos": [
+            -48.2012138366699,
+            8.78603744506836,
+            75.3020477294922
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.265412330627441,
+        "from": [
+          -47.0,
+          2.29999995231628,
+          88.5
+        ],
+        "in_frame": true,
+        "label": "f_b1-f_skirt",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 463.470031738281,
+          "gap": 440.425659179688,
+          "pos": [
+            -48.4700088500977,
+            12.4199523925781,
+            72.348762512207
+          ]
+        },
+        "target": "f_skirt",
+        "to": [
+          -86.0,
+          162.535781860352,
+          -340.0
+        ],
+        "why": "F-4",
+        "yaw": 5.20045686978654
+      },
+      {
+        "beat": "f_b2",
+        "camera_pos": [
+          -52.337474822998,
+          19.1654510498047,
+          -18.0841751098633
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 65.7394866943359,
+          "gap": 58.0016059875488,
+          "pos": [
+            -39.466869354248,
+            19.3861541748047,
+            -15.4698333740234
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.263360977172852,
+        "from": [
+          -47.0,
+          16.8999996185303,
+          -17.0
+        ],
+        "in_frame": true,
+        "label": "f_b2-f_fox1",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 71.0855255126953,
+          "gap": 56.5800857543945,
+          "pos": [
+            -38.1887321472168,
+            20.5659160614014,
+            -15.2102117538452
+          ]
+        },
+        "target": "f_fox1",
+        "to": [
+          17.0,
+          26.0285892486572,
+          -4.0
+        ],
+        "why": "F-9",
+        "yaw": -101.481991354748
+      },
+      {
+        "beat": "f_b3",
+        "camera_pos": [
+          -8.23324394226074,
+          25.4654521942139,
+          -24.4269123077393
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 27.0464305877686,
+          "gap": 18.0340328216553,
+          "pos": [
+            2.99760961532593,
+            25.2093906402588,
+            -15.3352680206299
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.0472221374511719,
+        "from": [
+          -4.0,
+          23.2000007629395,
+          -21.0
+        ],
+        "in_frame": true,
+        "label": "f_b3-f_fox1",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 32.4698715209961,
+          "gap": 17.4459533691406,
+          "pos": [
+            3.44226264953613,
+            25.726016998291,
+            -14.9753112792969
+          ]
+        },
+        "target": "f_fox1",
+        "to": [
+          17.0,
+          26.0285892486572,
+          -4.0
+        ],
+        "why": "F-9",
+        "yaw": -128.990994042505
+      },
+      {
+        "beat": "f_b4",
+        "camera_pos": [
+          5.79653835296631,
+          26.6654510498047,
+          -19.4047603607178
+        ],
+        "contract": {
+          "clear": true,
+          "d": 13.6015005111694,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.00915718078613281,
+        "from": [
+          9.0,
+          24.3999996185303,
+          -15.0
+        ],
+        "in_frame": true,
+        "label": "f_b4-f_fox1",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 19.0585880279541,
+          "gap": 0.0
+        },
+        "target": "f_fox1",
+        "to": [
+          17.0,
+          26.0285892486572,
+          -4.0
+        ],
+        "why": "F-9",
+        "yaw": -143.972626614896
+      },
+      {
+        "beat": "f_b5",
+        "camera_pos": [
+          -1.87220644950867,
+          32.265453338623,
+          -132.88542175293
+        ],
+        "contract": {
+          "clear": true,
+          "d": 156.155364990234,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -3.814697265625e-06,
+        "from": [
+          0.0,
+          30.0,
+          -138.0
+        ],
+        "in_frame": false,
+        "label": "f_b5-f_w1",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 159.086441040039,
+          "gap": 0.0
+        },
+        "target": "f_w1",
+        "to": [
+          33.3475570678711,
+          153.964874267578,
+          -229.100372314453
+        ],
+        "why": "F-4",
+        "yaw": -20.1052995189548
+      },
+      {
+        "beat": "f_b5",
+        "camera_pos": [
+          3.98167371749878,
+          32.265453338623,
+          -134.283767700195
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 343.916442871094,
+          "gap": 309.105102539062,
+          "pos": [
+            -24.2928791046143,
+            41.9732437133789,
+            -160.673355102539
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -3.814697265625e-06,
+        "from": [
+          0.0,
+          30.0,
+          -138.0
+        ],
+        "in_frame": true,
+        "label": "f_b5-BOSS",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 348.924499511719,
+          "gap": 307.578826904297,
+          "pos": [
+            -24.9288539886475,
+            44.3301467895508,
+            -161.26692199707
+          ]
+        },
+        "target": "BOSS",
+        "to": [
+          -240.0,
+          134.081802368164,
+          -362.0
+        ],
+        "why": "F-4",
+        "yaw": 46.974934010882
+      },
+      {
+        "beat": "f_b5",
+        "camera_pos": [
+          -3.83423471450806,
+          32.265453338623,
+          -134.1318359375
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 190.418518066406,
+          "gap": 14.2007579803467,
+          "pos": [
+            104.572845458984,
+            126.401542663574,
+            -243.498275756836
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -3.814697265625e-06,
+        "from": [
+          0.0,
+          30.0,
+          -138.0
+        ],
+        "in_frame": false,
+        "label": "f_b5-f_stone1",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 194.682968139648,
+          "gap": 13.6056203842163,
+          "pos": [
+            104.834922790527,
+            126.92854309082,
+            -243.762664794922
+          ]
+        },
+        "target": "f_stone1",
+        "to": [
+          113.0,
+          134.041259765625,
+          -252.0
+        ],
+        "why": "F-4",
+        "yaw": -44.7475973177109
+      },
+      {
+        "beat": "f_b6",
+        "camera_pos": [
+          44.6276321411133,
+          154.965454101562,
+          -240.604598999023
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "f_w1",
+          "d": 67.0049743652344,
+          "gap": 60.8363876342773,
+          "pos": [
+            55.7998847961426,
+            152.434951782227,
+            -242.466644287109
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.0055084228515625,
+        "from": [
+          50.0,
+          152.699996948242,
+          -241.5
+        ],
+        "in_frame": true,
+        "label": "f_b6-f_stone1",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "f_w1",
+          "d": 72.4048156738281,
+          "gap": 64.4400177001953,
+          "pos": [
+            52.1488494873047,
+            152.663711547852,
+            -241.858139038086
+          ]
+        },
+        "target": "f_stone1",
+        "to": [
+          113.0,
+          134.041259765625,
+          -252.0
+        ],
+        "why": "F-10",
+        "yaw": -80.5376777919744
+      },
+      {
+        "beat": "f_b6",
+        "camera_pos": [
+          55.0295639038086,
+          154.965454101562,
+          -239.410125732422
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 314.688781738281,
+          "gap": 307.759429931641,
+          "pos": [
+            43.6142959594727,
+            153.854797363281,
+            -244.153366088867
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.0055084228515625,
+        "from": [
+          50.0,
+          152.699996948242,
+          -241.5
+        ],
+        "in_frame": true,
+        "label": "f_b6-BOSS",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 320.166900634766,
+          "gap": 307.577789306641,
+          "pos": [
+            43.4288597106934,
+            154.144302368164,
+            -244.230422973633
+          ]
+        },
+        "target": "BOSS",
+        "to": [
+          -240.0,
+          134.081802368164,
+          -362.0
+        ],
+        "why": "F-10",
+        "yaw": 67.4362729686073
+      },
+      {
+        "beat": "f_b7",
+        "camera_pos": [
+          91.3564987182617,
+          139.26545715332,
+          -276.04833984375
+        ],
+        "contract": {
+          "clear": true,
+          "d": 27.2906970977783,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.125625610351562,
+        "from": [
+          95.0,
+          137.0,
+          -272.0
+        ],
+        "in_frame": true,
+        "label": "f_b7-f_stone1",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 32.7727928161621,
+          "gap": 0.0
+        },
+        "target": "f_stone1",
+        "to": [
+          113.0,
+          134.041259765625,
+          -252.0
+        ],
+        "why": "F-10",
+        "yaw": -138.012787504183
+      },
+      {
+        "beat": "f_b8",
+        "camera_pos": [
+          145.464797973633,
+          86.2654495239258,
+          -235.143157958984
+        ],
+        "contract": {
+          "clear": true,
+          "d": 55.1019020080566,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.0876998901367188,
+        "from": [
+          143.0,
+          84.0,
+          -240.0
+        ],
+        "in_frame": false,
+        "label": "f_b8-f_w3",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 57.3480911254883,
+          "gap": 0.0
+        },
+        "target": "f_w3",
+        "to": [
+          131.081024169922,
+          134.0,
+          -263.486114501953
+        ],
+        "why": "F-10",
+        "yaw": 26.9073526202336
+      },
+      {
+        "beat": "f_b8",
+        "camera_pos": [
+          148.056930541992,
+          86.2654495239258,
+          -237.977233886719
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "f_w3",
+          "d": 58.2284812927246,
+          "gap": 38.5478553771973,
+          "pos": [
+            132.860305786133,
+            101.972640991211,
+            -244.055877685547
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.0876998901367188,
+        "from": [
+          143.0,
+          84.0,
+          -240.0
+        ],
+        "in_frame": false,
+        "label": "f_b8-f_stone1",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "f_w3",
+          "d": 60.8946189880371,
+          "gap": 34.7703132629395,
+          "pos": [
+            133.017211914062,
+            106.761672973633,
+            -243.993118286133
+          ]
+        },
+        "target": "f_stone1",
+        "to": [
+          113.0,
+          134.041259765625,
+          -252.0
+        ],
+        "why": "F-10",
+        "yaw": 68.1985905136482
+      },
+      {
+        "beat": "f_b9",
+        "camera_pos": [
+          -40.6499633789062,
+          163.26545715332,
+          -323.979644775391
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 199.545211791992,
+          "gap": 190.745819091797,
+          "pos": [
+            -54.5548553466797,
+            161.342437744141,
+            -326.631591796875
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.145950317382812,
+        "from": [
+          -46.0,
+          161.0,
+          -325.0
+        ],
+        "in_frame": true,
+        "label": "f_b9-BOSS",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 205.030899047852,
+          "gap": 191.325088500977,
+          "pos": [
+            -53.9760284423828,
+            161.314605712891,
+            -326.521209716797
+          ]
+        },
+        "target": "BOSS",
+        "to": [
+          -240.0,
+          134.081802368164,
+          -362.0
+        ],
+        "why": "F-6",
+        "yaw": 79.2021313653977
+      },
+      {
+        "beat": "f_b10",
+        "camera_pos": [
+          -80.608268737793,
+          164.26545715332,
+          -339.229766845703
+        ],
+        "contract": {
+          "clear": true,
+          "d": 158.339263916016,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.464218139648438,
+        "from": [
+          -86.0,
+          162.0,
+          -340.0
+        ],
+        "in_frame": true,
+        "label": "f_b10-BOSS",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 163.814712524414,
+          "gap": 0.0
+        },
+        "target": "BOSS",
+        "to": [
+          -240.0,
+          134.081802368164,
+          -362.0
+        ],
+        "why": "F-6",
+        "yaw": 81.869897645844
+      },
+      {
+        "beat": "f_b11",
+        "camera_pos": [
+          -60.7614669799805,
+          164.26545715332,
+          -342.205505371094
+        ],
+        "contract": {
+          "clear": true,
+          "d": 42.8666229248047,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.647171020507812,
+        "from": [
+          -58.0,
+          162.0,
+          -346.899993896484
+        ],
+        "in_frame": false,
+        "label": "f_b11-f_stone2",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "f_w2",
+          "d": 45.7446594238281,
+          "gap": 43.1844291687012,
+          "pos": [
+            -60.1591720581055,
+            161.997497558594,
+            -343.229400634766
+          ]
+        },
+        "target": "f_stone2",
+        "to": [
+          -50.0,
+          123.742919921875,
+          -360.5
+        ],
+        "why": "F-11",
+        "yaw": -30.4655336821344
+      },
+      {
+        "beat": "f_b12",
+        "camera_pos": [
+          -128.558670043945,
+          145.26545715332,
+          -285.763427734375
+        ],
+        "contract": {
+          "clear": true,
+          "d": 49.0126533508301,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.1490478515625,
+        "from": [
+          -134.0,
+          143.0,
+          -286.0
+        ],
+        "in_frame": true,
+        "label": "f_b12-f_a2",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 54.371452331543,
+          "gap": 46.5887870788574,
+          "pos": [
+            -135.921920776367,
+            142.765472412109,
+            -286.083557128906
+          ]
+        },
+        "target": "f_a2",
+        "to": [
+          -180.0,
+          127.800003051758,
+          -288.0
+        ],
+        "why": "F-7",
+        "yaw": 87.5104470780009
+      },
+      {
+        "beat": "f_b13",
+        "camera_pos": [
+          -192.332321166992,
+          129.315460205078,
+          -330.890716552734
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "f_rock3",
+          "d": 140.019027709961,
+          "gap": 10.6278591156006,
+          "pos": [
+            -60.3987045288086,
+            124.115379333496,
+            -358.336761474609
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": 0.0,
+        "from": [
+          -187.0,
+          127.050003051758,
+          -332.0
+        ],
+        "in_frame": true,
+        "label": "f_b13-f_stone2",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "f_rock3",
+          "d": 145.486267089844,
+          "gap": 10.6250371932983,
+          "pos": [
+            -60.3946990966797,
+            124.149887084961,
+            -358.337585449219
+          ]
+        },
+        "target": "f_stone2",
+        "to": [
+          -50.0,
+          123.742919921875,
+          -360.5
+        ],
+        "why": "F-11",
+        "yaw": -78.2484129417267
+      },
+      {
+        "beat": "f_b14",
+        "camera_pos": [
+          -182.853164672852,
+          130.315460205078,
+          -342.218414306641
+        ],
+        "contract": {
+          "clear": true,
+          "d": 55.2054405212402,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": 0.0162506103515625,
+        "from": [
+          -188.0,
+          128.050003051758,
+          -344.0
+        ],
+        "in_frame": true,
+        "label": "f_b14-BOSS",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 60.5909004211426,
+          "gap": 0.0
+        },
+        "target": "BOSS",
+        "to": [
+          -240.0,
+          134.081802368164,
+          -362.0
+        ],
+        "why": "F-7",
+        "yaw": 70.9065079995144
+      },
+      {
+        "beat": "f_b14",
+        "camera_pos": [
+          -186.584060668945,
+          130.315460205078,
+          -338.740783691406
+        ],
+        "contract": {
+          "clear": true,
+          "d": 13.4646892547607,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": 0.0162506103515625,
+        "from": [
+          -188.0,
+          128.050003051758,
+          -344.0
+        ],
+        "in_frame": true,
+        "label": "f_b14-f_plinth",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 18.9300632476807,
+          "gap": 0.0
+        },
+        "target": "f_plinth",
+        "to": [
+          -191.5,
+          129.431259155273,
+          -357.0
+        ],
+        "why": "F-7",
+        "yaw": 15.0684881594922
+      },
+      {
+        "beat": "f_b15",
+        "camera_pos": [
+          -70.8792724609375,
+          48.8654518127441,
+          -129.855331420898
+        ],
+        "contract": {
+          "clear": true,
+          "d": 29.8111534118652,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": 0.0327377319335938,
+        "from": [
+          -76.0,
+          46.5999984741211,
+          -128.0
+        ],
+        "in_frame": true,
+        "label": "f_b15-f_gotgam3",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 35.09521484375,
+          "gap": 0.0
+        },
+        "target": "f_gotgam3",
+        "to": [
+          -103.599998474121,
+          53.3908576965332,
+          -118.0
+        ],
+        "why": "F-14",
+        "yaw": 109.916407008319
+      },
+      {
+        "beat": "f_b16",
+        "camera_pos": [
+          -72.9116363525391,
+          112.465446472168,
+          -260.663391113281
+        ],
+        "contract": {
+          "clear": true,
+          "d": 53.9417877197266,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -7.62939453125e-06,
+        "from": [
+          -74.0,
+          110.199996948242,
+          -266.0
+        ],
+        "in_frame": false,
+        "label": "f_b16-f_w4",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 55.16357421875,
+          "gap": 0.0
+        },
+        "target": "f_w4",
+        "to": [
+          -77.1525497436523,
+          163.383209228516,
+          -281.4580078125
+        ],
+        "why": "F-15",
+        "yaw": 11.5269852128618
+      },
+      {
+        "beat": "f_b17",
+        "camera_pos": [
+          -122.984367370605,
+          61.165454864502,
+          -107.304504394531
+        ],
+        "contract": {
+          "clear": true,
+          "d": 47.6724243164062,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.395893096923828,
+        "from": [
+          -118.0,
+          58.9000015258789,
+          -109.5
+        ],
+        "in_frame": true,
+        "label": "f_b17-f_a3",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 53.1023139953613,
+          "gap": 0.0
+        },
+        "target": "f_a3",
+        "to": [
+          -76.0,
+          47.5999984741211,
+          -128.0
+        ],
+        "why": "F-17",
+        "yaw": -66.2276511886353
+      },
+      {
+        "beat": "f_b18",
+        "camera_pos": [
+          -5.12973594665527,
+          32.265453338623,
+          -139.830276489258
+        ],
+        "contract": {
+          "clear": true,
+          "d": 83.0034332275391,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -3.814697265625e-06,
+        "from": [
+          0.0,
+          30.0,
+          -138.0
+        ],
+        "in_frame": true,
+        "label": "f_b18-f_w6",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 87.6879501342773,
+          "gap": 0.0
+        },
+        "target": "f_w6",
+        "to": [
+          70.628532409668,
+          67.182861328125,
+          -112.799995422363
+        ],
+        "why": "F-19",
+        "yaw": -109.636216033424
+      },
+      {
+        "beat": "f_b18",
+        "camera_pos": [
+          -4.11084842681885,
+          32.265453338623,
+          -141.572814941406
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 156.676605224609,
+          "gap": 121.492027282715,
+          "pos": [
+            26.2520179748535,
+            36.9113540649414,
+            -115.183876037598
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -3.814697265625e-06,
+        "from": [
+          0.0,
+          30.0,
+          -138.0
+        ],
+        "in_frame": true,
+        "label": "f_b18-f_herb4",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 161.966979980469,
+          "gap": 120.519226074219,
+          "pos": [
+            26.8561248779297,
+            38.1476135253906,
+            -114.658836364746
+          ]
+        },
+        "target": "f_herb4",
+        "to": [
+          116.900001525879,
+          55.251407623291,
+          -36.4000015258789
+        ],
+        "why": "F-19",
+        "yaw": -130.994521541941
+      },
+      {
+        "beat": "f_b19",
+        "camera_pos": [
+          57.4796905517578,
+          34.0654525756836,
+          3.53823924064636
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 69.6642303466797,
+          "gap": 4.41729259490967,
+          "pos": [
+            113.418884277344,
+            53.8658447265625,
+            -34.0602340698242
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.390857696533203,
+        "from": [
+          62.0,
+          31.7999992370605,
+          0.5
+        ],
+        "in_frame": true,
+        "label": "f_b19-f_herb4",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 74.6637878417969,
+          "gap": 4.28857183456421,
+          "pos": [
+            113.486991882324,
+            54.0345191955566,
+            -34.1060104370117
+          ]
+        },
+        "target": "f_herb4",
+        "to": [
+          116.900001525879,
+          55.251407623291,
+          -36.4000015258789
+        ],
+        "why": "F-18",
+        "yaw": -56.0937226519115
+      },
+      {
+        "beat": "f_b20",
+        "camera_pos": [
+          91.4508666992188,
+          41.265453338623,
+          -14.5722198486328
+        ],
+        "contract": {
+          "clear": true,
+          "d": 53.253475189209,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.482643127441406,
+        "from": [
+          91.0,
+          39.0,
+          -20.0
+        ],
+        "in_frame": false,
+        "label": "f_b20-f_w5",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 57.7352981567383,
+          "gap": 0.0
+        },
+        "target": "f_w5",
+        "to": [
+          87.1797409057617,
+          67.175163269043,
+          -65.9902038574219
+        ],
+        "why": "F-18",
+        "yaw": 4.74847547551401
+      },
+      {
+        "beat": "f_b20",
+        "camera_pos": [
+          86.3984451293945,
+          41.265453338623,
+          -17.086275100708
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 33.9769630432129,
+          "gap": 4.99938297271729,
+          "pos": [
+            113.089065551758,
+            53.0955924987793,
+            -33.9869003295898
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.482643127441406,
+        "from": [
+          91.0,
+          39.0,
+          -20.0
+        ],
+        "in_frame": true,
+        "label": "f_b20-f_herb4",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 38.7165603637695,
+          "gap": 4.57889604568481,
+          "pos": [
+            113.292671203613,
+            53.5973281860352,
+            -34.1158218383789
+          ]
+        },
+        "target": "f_herb4",
+        "to": [
+          116.900001525879,
+          55.251407623291,
+          -36.4000015258789
+        ],
+        "why": "F-18",
+        "yaw": -57.6578188704377
+      },
+      {
+        "beat": "f_b21",
+        "camera_pos": [
+          75.7764663696289,
+          63.765453338623,
+          -48.5423240661621
+        ],
+        "contract": {
+          "clear": true,
+          "d": 38.2461814880371,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": 0.072662353515625,
+        "from": [
+          81.0,
+          61.5,
+          -47.0
+        ],
+        "in_frame": true,
+        "label": "f_b21-f_herb4",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 43.7157897949219,
+          "gap": 0.0
+        },
+        "target": "f_herb4",
+        "to": [
+          116.900001525879,
+          55.251407623291,
+          -36.4000015258789
+        ],
+        "why": "F-24",
+        "yaw": -106.450003331598
+      },
+      {
+        "beat": "f_b22",
+        "camera_pos": [
+          67.3652801513672,
+          68.2654495239258,
+          -97.727424621582
+        ],
+        "contract": {
+          "clear": true,
+          "d": 156.289398193359,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": 0.0882568359375,
+        "from": [
+          66.0,
+          66.0,
+          -103.0
+        ],
+        "in_frame": false,
+        "label": "f_b22-f_w1",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 160.500625610352,
+          "gap": 0.0
+        },
+        "target": "f_w1",
+        "to": [
+          33.3475570678711,
+          153.964874267578,
+          -229.100372314453
+        ],
+        "why": "F-19",
+        "yaw": 14.5173189567674
+      },
+      {
+        "beat": "f_b22",
+        "camera_pos": [
+          62.6927452087402,
+          68.2654495239258,
+          -107.327369689941
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 84.728141784668,
+          "gap": 75.2465057373047,
+          "pos": [
+            71.696044921875,
+            66.2181091308594,
+            -95.5470275878906
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": 0.0882568359375,
+        "from": [
+          66.0,
+          66.0,
+          -103.0
+        ],
+        "in_frame": true,
+        "label": "f_b22-f_herb4",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 90.2135467529297,
+          "gap": 75.931999206543,
+          "pos": [
+            71.2742004394531,
+            66.2052230834961,
+            -96.0989837646484
+          ]
+        },
+        "target": "f_herb4",
+        "to": [
+          116.900001525879,
+          55.251407623291,
+          -36.4000015258789
+        ],
+        "why": "F-19",
+        "yaw": -142.610611519726
+      },
+      {
+        "beat": "f_b23",
+        "camera_pos": [
+          124.843406677246,
+          56.0654525756836,
+          -76.5733489990234
+        ],
+        "contract": {
+          "clear": true,
+          "d": 35.6751480102539,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.403831481933594,
+        "from": [
+          119.599998474121,
+          53.7999992370605,
+          -75.0999984741211
+        ],
+        "in_frame": true,
+        "label": "f_b23-f_w5",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 40.6691589355469,
+          "gap": 0.0
+        },
+        "target": "f_w5",
+        "to": [
+          87.1797409057617,
+          67.175163269043,
+          -65.9902038574219
+        ],
+        "why": "F-18",
+        "yaw": 105.694875293007
+      },
+      {
+        "beat": "f_b23",
+        "camera_pos": [
+          119.979064941406,
+          56.0654525756836,
+          -80.5332641601562
+        ],
+        "contract": {
+          "clear": false,
+          "collider": "ground",
+          "d": 38.7943534851074,
+          "gap": 9.63759899139404,
+          "pos": [
+            117.570755004883,
+            55.2883224487305,
+            -46.01416015625
+          ]
+        },
+        "desired": "hide",
+        "floor_offset": -0.403831481933594,
+        "from": [
+          119.599998474121,
+          53.7999992370605,
+          -75.0999984741211
+        ],
+        "in_frame": true,
+        "label": "f_b23-f_herb4",
+        "matched": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 44.2480316162109,
+          "gap": 9.51661109924316,
+          "pos": [
+            117.562225341797,
+            55.4264869689941,
+            -45.8919296264648
+          ]
+        },
+        "target": "f_herb4",
+        "to": [
+          116.900001525879,
+          55.251407623291,
+          -36.4000015258789
+        ],
+        "why": "F-18",
+        "yaw": 176.009091084153
+      },
+      {
+        "beat": "f_b24",
+        "camera_pos": [
+          84.5955810546875,
+          47.265453338623,
+          -128.675552368164
+        ],
+        "contract": {
+          "clear": true,
+          "d": 37.4781265258789,
+          "gap": 0.0
+        },
+        "desired": "see",
+        "floor_offset": -0.0479927062988281,
+        "from": [
+          90.0,
+          45.0,
+          -128.0
+        ],
+        "in_frame": true,
+        "label": "f_b24-f_f22",
+        "matched": true,
+        "observer": {
+          "clear": true,
+          "d": 42.631031036377,
+          "gap": 0.0
+        },
+        "target": "f_f22",
+        "to": [
+          126.0,
+          56.0,
+          -123.5
+        ],
+        "why": "F-18",
+        "yaw": -97.1250163489018
+      }
+    ]
+  },
+  "f-canopy": {
+    "camera": 12,
+    "crown_groups": 3,
+    "eye": 19,
+    "field": "f",
+    "hits": [],
+    "solids": [
+      {
+        "at": [
+          [
+            -30.2,
+            3.9,
+            66.5,
+            20
+          ]
+        ],
+        "clearance_m": [
+          181.12
+        ],
+        "id": "f_rock1",
+        "kind": "boulder",
+        "size": [
+          3.40000009536743,
+          3.79999995231628,
+          3.20000004768372
+        ]
+      },
+      {
+        "at": [
+          [
+            107.6,
+            133.2,
+            -251.4,
+            0
+          ]
+        ],
+        "clearance_m": [
+          138.32
+        ],
+        "id": "f_rock2",
+        "kind": "boulder",
+        "size": [
+          5.0,
+          6.0,
+          8.0
+        ]
+      },
+      {
+        "at": [
+          [
+            -58.5,
+            122.4,
+            -358,
+            0
+          ]
+        ],
+        "clearance_m": [
+          119.72
+        ],
+        "id": "f_rock3",
+        "kind": "boulder",
+        "size": [
+          5.0,
+          4.5,
+          5.0
+        ]
+      },
+      {
+        "at": [
+          [
+            83.2,
+            126.2,
+            -373.5,
+            40
+          ]
+        ],
+        "clearance_m": [
+          234.16
+        ],
+        "id": "f_rock4",
+        "kind": "boulder",
+        "size": [
+          3.20000004768372,
+          3.0,
+          3.0
+        ]
+      },
+      {
+        "at": [
+          [
+            -224.6,
+            114.2,
+            -333.6,
+            60
+          ],
+          [
+            -226.3,
+            115,
+            -337.7,
+            200
+          ]
+        ],
+        "clearance_m": [
+          42.98,
+          47.12
+        ],
+        "id": "f_rock8",
+        "kind": "boulder",
+        "size": [
+          5.59999990463257,
+          5.80000019073486,
+          5.19999980926514
+        ]
+      },
+      {
+        "at": [
+          [
+            95.2,
+            40.1,
+            9.7,
+            25
+          ],
+          [
+            73,
+            33.9,
+            10,
+            70
+          ]
+        ],
+        "clearance_m": [
+          159.22,
+          148.52
+        ],
+        "id": "f_rock5",
+        "kind": "boulder",
+        "size": [
+          5.0,
+          3.59999990463257,
+          4.40000009536743
+        ]
+      },
+      {
+        "at": [
+          [
+            99,
+            40.6,
+            -26,
+            35
+          ],
+          [
+            98.8,
+            45.5,
+            -45.6,
+            15
+          ]
+        ],
+        "clearance_m": [
+          133.68,
+          119.47
+        ],
+        "id": "f_rock6",
+        "kind": "boulder",
+        "size": [
+          3.59999990463257,
+          3.0,
+          3.20000004768372
+        ]
+      },
+      {
+        "at": [
+          [
+            119.1,
+            54.6,
+            -35.7,
+            20
+          ]
+        ],
+        "clearance_m": [
+          141.4
+        ],
+        "id": "f_rock7",
+        "kind": "boulder",
+        "size": [
+          3.20000004768372,
+          3.40000009536743,
+          3.0
+        ]
+      },
+      {
+        "at": [
+          [
+            -47.5,
+            161.2,
+            -329.8,
+            0
+          ]
+        ],
+        "clearance_m": [
+          117.94
+        ],
+        "id": "f_pine1",
+        "kind": "pine",
+        "size": [
+          6.0,
+          10.0,
+          6.0
+        ]
+      },
+      {
+        "at": [
+          [
+            60.5,
+            66.1,
+            -106.5,
+            40
+          ]
+        ],
+        "clearance_m": [
+          51.21
+        ],
+        "id": "f_pine3",
+        "kind": "pine",
+        "size": [
+          6.0,
+          9.0,
+          6.0
+        ]
+      },
+      {
+        "at": [
+          [
+            -20.5,
+            29.3,
+            -127.5,
+            0
+          ],
+          [
+            -203.5,
+            126.1,
+            -307,
+            60
+          ],
+          [
+            -156,
+            127.4,
+            -272,
+            120
+          ]
+        ],
+        "clearance_m": [
+          6.03,
+          9.22,
+          7.84
+        ],
+        "id": "f_pine2",
+        "kind": "pine",
+        "size": [
+          6.0,
+          9.0,
+          6.0
+        ]
+      }
+    ]
+  }
+}

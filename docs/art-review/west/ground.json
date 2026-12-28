@@ -1,0 +1,1428 @@
+{
+ "13ea70f/d_s7": [
+  {
+   "dir": "+",
+   "id": "d_s7",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(96.5, 4.948823, 270.5435)",
+    "carried": "d_stone1",
+    "direction": "+",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(2.9, 13.9, 140.2)",
+    "goal": "(96.5, 5.32, 271.0)",
+    "hit": 260,
+    "id": "d_s7",
+    "lost": false,
+    "m": 243.06,
+    "max_underfoot": 14.5477172434058,
+    "mode": "floors",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_f1": 1,
+     "d_s2": 3,
+     "d_s7": 483
+    },
+    "samples": 260,
+    "spawn": "(2.9, 13.9, 140.2)",
+    "start_offset_y": 0.0,
+    "steep_at": "(43.60085, 5.692265, 232.3897)",
+    "ticks": 2434,
+    "why": ""
+   }
+  },
+  {
+   "dir": "roundtrip +",
+   "id": "d_s7",
+   "nearest_tick": 2441,
+   "nearest_xz": 0.1065673828125,
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(2.545735, 13.55795, 140.5214)",
+    "direction": "roundtrip +",
+    "every_n_ticks": 5,
+    "from": "(2.9, 13.9, 140.2)",
+    "goal": "(2.9, 13.9, 140.2)",
+    "hit": 519,
+    "id": "d_s7",
+    "m": 486.35,
+    "max_underfoot": 15.644879558089,
+    "ok": true,
+    "sampled_floors": {
+     "d_f1": 1,
+     "d_s2": 6,
+     "d_s7": 968
+    },
+    "samples": 519,
+    "spawn": "(2.9, 13.9, 140.2)",
+    "start_offset_y": 0.0,
+    "steep_at": "(34.53204, 5.793531, 235.5025)",
+    "ticks": 4875,
+    "why": ""
+   },
+   "turn": "(96.5, 5.32, 271.0)",
+   "trace": [
+    {
+     "floor_y": 4.9428927282764,
+     "hits": [],
+     "on_floor": true,
+     "p": [
+      96.5,
+      4.94479846954346,
+      270.880920410156
+     ],
+     "state": "ground",
+     "t": 2440,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94274353534759,
+     "hits": [],
+     "on_floor": true,
+     "p": [
+      96.5,
+      4.94464921951294,
+      270.893432617188
+     ],
+     "state": "ground",
+     "t": 2441,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94274353534759,
+     "hits": [],
+     "on_floor": true,
+     "p": [
+      96.5,
+      4.94464921951294,
+      270.893432617188
+     ],
+     "state": "ground",
+     "t": 2442,
+     "vy": 0.0,
+     "walls": false
+    }
+   ]
+  },
+  {
+   "dir": "-",
+   "id": "d_s7",
+   "test": {
+    "air": 4,
+    "air_first": "(96.58257, 5.131188, 270.8219)",
+    "at": "(2.545474, 13.55795, 140.5214)",
+    "carried": "d_stone1",
+    "direction": "-",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(96.5, 5.32, 271.0)",
+    "goal": "(2.9, 13.9, 140.2)",
+    "hit": 260,
+    "id": "d_s7",
+    "lost": false,
+    "m": 243.02,
+    "max_underfoot": 15.6449495675279,
+    "mode": "floors",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_s2": 3,
+     "d_s7": 484
+    },
+    "samples": 260,
+    "spawn": "(96.5, 5.32, 271.0)",
+    "start_offset_y": 0.0,
+    "steep_at": "(34.53209, 5.793535, 235.5025)",
+    "ticks": 2435,
+    "why": ""
+   },
+   "trace": [
+    {
+     "floor_y": 4.94823611760027,
+     "hits": [
+      "/root/D/Pieces/d_boulder11/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      96.5745315551758,
+      5.25442504882812,
+      270.853363037109
+     ],
+     "state": "ground",
+     "t": -5,
+     "vy": 0.0,
+     "walls": true
+    },
+    {
+     "floor_y": 4.94911409481332,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5842056274414,
+      5.24047136306763,
+      270.834320068359
+     ],
+     "state": "ground",
+     "t": -4,
+     "vy": -0.326530605554581,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94911409481332,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5842056274414,
+      5.2291464805603,
+      270.834320068359
+     ],
+     "state": "ground",
+     "t": -3,
+     "vy": -0.653061211109161,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94911409481332,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5842056274414,
+      5.21282005310059,
+      270.834320068359
+     ],
+     "state": "ground",
+     "t": -2,
+     "vy": -0.979591846466064,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94911409481332,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5842056274414,
+      5.1910514831543,
+      270.834320068359
+     ],
+     "state": "ground",
+     "t": -1,
+     "vy": -1.30612242221832,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94911409481332,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5842056274414,
+      5.16384077072144,
+      270.834320068359
+     ],
+     "state": "ground",
+     "t": 0,
+     "vy": -1.63265299797058,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94915197782393,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5825729370117,
+      5.131187915802,
+      270.821929931641
+     ],
+     "state": "air",
+     "t": 1,
+     "vy": -1.95918357372284,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94919848360587,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5805816650391,
+      5.09309244155884,
+      270.806793212891
+     ],
+     "state": "air",
+     "t": 2,
+     "vy": -2.2857141494751,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94925397604432,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5782318115234,
+      5.0495548248291,
+      270.788879394531
+     ],
+     "state": "air",
+     "t": 3,
+     "vy": -2.61224484443665,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94931757791589,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5755157470703,
+      5.00057506561279,
+      270.768218994141
+     ],
+     "state": "air",
+     "t": 4,
+     "vy": -2.93877553939819,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94938569585308,
+     "hits": [
+      "/root/D/Pieces/ground/ground_224_448",
+      "/root/D/Pieces/ground/ground_224_448"
+     ],
+     "on_floor": true,
+     "p": [
+      96.572380065918,
+      4.9510817527771,
+      270.744812011719
+     ],
+     "state": "ground",
+     "t": 5,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94949580350658,
+     "hits": [
+      "/root/D/Pieces/ground/ground_224_448"
+     ],
+     "on_floor": true,
+     "p": [
+      96.5676727294922,
+      4.9510817527771,
+      270.709014892578
+     ],
+     "state": "ground",
+     "t": 6,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94974997070676,
+     "hits": [
+      "/root/D/Pieces/ground/ground_224_448"
+     ],
+     "on_floor": true,
+     "p": [
+      96.5628890991211,
+      4.9510817527771,
+      270.660705566406
+     ],
+     "state": "ground",
+     "t": 7,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.95015040025949,
+     "hits": [
+      "/root/D/Pieces/ground/ground_224_448"
+     ],
+     "on_floor": true,
+     "p": [
+      96.5580673217773,
+      4.9510817527771,
+      270.599914550781
+     ],
+     "state": "ground",
+     "t": 8,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.95057136555261,
+     "hits": [
+      "/root/D/Pieces/ground/ground_224_448"
+     ],
+     "on_floor": true,
+     "p": [
+      96.5532608032227,
+      4.9510817527771,
+      270.526611328125
+     ],
+     "state": "ground",
+     "t": 9,
+     "vy": 0.0,
+     "walls": false
+    }
+   ]
+  }
+ ],
+ "1ebe6bf/d_s7": [
+  {
+   "dir": "+",
+   "id": "d_s7",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(96.50003, 4.949092, 270.5058)",
+    "carried": "d_stone1",
+    "direction": "+",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(2.9, 13.9, 140.2)",
+    "goal": "(96.5, 5.32, 271.0)",
+    "hit": 260,
+    "id": "d_s7",
+    "lost": false,
+    "m": 243.16,
+    "max_underfoot": 23.0274551545846,
+    "mode": "floors",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_f1": 1,
+     "d_pool4": 3,
+     "d_pool5": 4,
+     "d_pool6": 3,
+     "d_pool7": 4,
+     "d_s2": 3,
+     "d_s7": 469
+    },
+    "samples": 260,
+    "spawn": "(2.9, 13.9, 140.2)",
+    "start_offset_y": 0.0,
+    "steep_at": "(20.25624, 5.704645, 238.4851)",
+    "ticks": 2435,
+    "why": ""
+   }
+  },
+  {
+   "dir": "roundtrip +",
+   "id": "d_s7",
+   "nearest_tick": 2442,
+   "nearest_xz": 0.144195571541786,
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(2.540365, 13.55778, 140.5263)",
+    "direction": "roundtrip +",
+    "every_n_ticks": 5,
+    "from": "(2.9, 13.9, 140.2)",
+    "goal": "(2.9, 13.9, 140.2)",
+    "hit": 519,
+    "id": "d_s7",
+    "m": 486.54,
+    "max_underfoot": 23.0275166262871,
+    "ok": true,
+    "sampled_floors": {
+     "d_f1": 1,
+     "d_pool4": 6,
+     "d_pool5": 8,
+     "d_pool6": 6,
+     "d_pool7": 8,
+     "d_s2": 5,
+     "d_s7": 942
+    },
+    "samples": 519,
+    "spawn": "(2.9, 13.9, 140.2)",
+    "start_offset_y": 0.0,
+    "steep_at": "(20.55174, 5.753337, 238.4424)",
+    "ticks": 4877,
+    "why": ""
+   },
+   "turn": "(96.5, 5.32, 271.0)",
+   "trace": [
+    {
+     "floor_y": 4.94333780535089,
+     "hits": [],
+     "on_floor": true,
+     "p": [
+      96.4999465942383,
+      4.9451584815979,
+      270.843292236328
+     ],
+     "state": "ground",
+     "t": 2441,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94318861242209,
+     "hits": [],
+     "on_floor": true,
+     "p": [
+      96.4999465942383,
+      4.94500923156738,
+      270.855804443359
+     ],
+     "state": "ground",
+     "t": 2442,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94318861242209,
+     "hits": [],
+     "on_floor": true,
+     "p": [
+      96.4999465942383,
+      4.94500923156738,
+      270.855804443359
+     ],
+     "state": "ground",
+     "t": 2443,
+     "vy": 0.0,
+     "walls": false
+    }
+   ]
+  },
+  {
+   "dir": "-",
+   "id": "d_s7",
+   "test": {
+    "air": 4,
+    "air_first": "(96.58257, 5.131188, 270.8219)",
+    "at": "(2.51687, 13.55707, 140.5473)",
+    "carried": "d_stone1",
+    "direction": "-",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(96.5, 5.32, 271.0)",
+    "goal": "(2.9, 13.9, 140.2)",
+    "hit": 260,
+    "id": "d_s7",
+    "lost": false,
+    "m": 243.12,
+    "max_underfoot": 23.0275968810099,
+    "mode": "floors",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool4": 3,
+     "d_pool5": 3,
+     "d_pool6": 3,
+     "d_pool7": 4,
+     "d_s2": 3,
+     "d_s7": 472
+    },
+    "samples": 260,
+    "spawn": "(96.5, 5.32, 271.0)",
+    "start_offset_y": 0.0,
+    "steep_at": "(20.58414, 5.757479, 238.4386)",
+    "ticks": 2436,
+    "why": ""
+   },
+   "trace": [
+    {
+     "floor_y": 4.94823611760027,
+     "hits": [
+      "/root/D/Pieces/d_boulder11/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      96.5745315551758,
+      5.25442504882812,
+      270.853363037109
+     ],
+     "state": "ground",
+     "t": -5,
+     "vy": 0.0,
+     "walls": true
+    },
+    {
+     "floor_y": 4.94911409481332,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5842056274414,
+      5.24047136306763,
+      270.834320068359
+     ],
+     "state": "ground",
+     "t": -4,
+     "vy": -0.326530605554581,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94911409481332,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5842056274414,
+      5.2291464805603,
+      270.834320068359
+     ],
+     "state": "ground",
+     "t": -3,
+     "vy": -0.653061211109161,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94911409481332,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5842056274414,
+      5.21282005310059,
+      270.834320068359
+     ],
+     "state": "ground",
+     "t": -2,
+     "vy": -0.979591846466064,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94911409481332,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5842056274414,
+      5.1910514831543,
+      270.834320068359
+     ],
+     "state": "ground",
+     "t": -1,
+     "vy": -1.30612242221832,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94911409481332,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5842056274414,
+      5.16384077072144,
+      270.834320068359
+     ],
+     "state": "ground",
+     "t": 0,
+     "vy": -1.63265299797058,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94915197782393,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5825729370117,
+      5.131187915802,
+      270.821929931641
+     ],
+     "state": "air",
+     "t": 1,
+     "vy": -1.95918357372284,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94919848360587,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5805816650391,
+      5.09309244155884,
+      270.806793212891
+     ],
+     "state": "air",
+     "t": 2,
+     "vy": -2.2857141494751,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94925397604432,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5782318115234,
+      5.0495548248291,
+      270.788879394531
+     ],
+     "state": "air",
+     "t": 3,
+     "vy": -2.61224484443665,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94931757791589,
+     "hits": [],
+     "on_floor": false,
+     "p": [
+      96.5755157470703,
+      5.00057506561279,
+      270.768218994141
+     ],
+     "state": "air",
+     "t": 4,
+     "vy": -2.93877553939819,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94938569585308,
+     "hits": [
+      "/root/D/Pieces/ground/ground_224_448",
+      "/root/D/Pieces/ground/ground_224_448"
+     ],
+     "on_floor": true,
+     "p": [
+      96.572380065918,
+      4.9510817527771,
+      270.744812011719
+     ],
+     "state": "ground",
+     "t": 5,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94949580350658,
+     "hits": [
+      "/root/D/Pieces/ground/ground_224_448"
+     ],
+     "on_floor": true,
+     "p": [
+      96.5676727294922,
+      4.9510817527771,
+      270.709014892578
+     ],
+     "state": "ground",
+     "t": 6,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.94974997070676,
+     "hits": [
+      "/root/D/Pieces/ground/ground_224_448"
+     ],
+     "on_floor": true,
+     "p": [
+      96.5628890991211,
+      4.9510817527771,
+      270.660705566406
+     ],
+     "state": "ground",
+     "t": 7,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.95015040025949,
+     "hits": [
+      "/root/D/Pieces/ground/ground_224_448"
+     ],
+     "on_floor": true,
+     "p": [
+      96.5580673217773,
+      4.9510817527771,
+      270.599914550781
+     ],
+     "state": "ground",
+     "t": 8,
+     "vy": 0.0,
+     "walls": false
+    },
+    {
+     "floor_y": 4.95057136555261,
+     "hits": [
+      "/root/D/Pieces/ground/ground_224_448"
+     ],
+     "on_floor": true,
+     "p": [
+      96.5532608032227,
+      4.9510817527771,
+      270.526611328125
+     ],
+     "state": "ground",
+     "t": 9,
+     "vy": 0.0,
+     "walls": false
+    }
+   ]
+  }
+ ],
+ "1ebe6bf/d_pool8": [
+  {
+   "dir": "-1.0 +",
+   "id": "d_pool8",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(-33.81601, 19.3426, 121.8782)",
+    "carried": "d_stone1",
+    "direction": "-1.0 +",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(-43.80784, 20.38242, 114.8801)",
+    "goal": "(-33.45077, 19.30297, 122.2377)",
+    "hit": 15,
+    "id": "d_pool8",
+    "lost": false,
+    "m": 12.55,
+    "max_underfoot": 21.2082274389625,
+    "mode": "slope",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool8": 11,
+     "d_s3": 15
+    },
+    "samples": 15,
+    "spawn": "(-43.80784, 20.38242, 114.8801)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-34.85445, 19.37455, 120.9492)",
+    "ticks": 129,
+    "why": ""
+   }
+  },
+  {
+   "dir": "-1.0 -",
+   "id": "d_pool8",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(-43.35229, 20.27987, 115.0893)",
+    "carried": "d_stone1",
+    "direction": "-1.0 -",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(-33.45077, 19.30297, 122.2377)",
+    "goal": "(-43.80784, 20.38242, 114.8801)",
+    "hit": 15,
+    "id": "d_pool8",
+    "lost": false,
+    "m": 12.55,
+    "max_underfoot": 21.208206948395,
+    "mode": "slope",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool8": 11,
+     "d_s3": 15
+    },
+    "samples": 15,
+    "spawn": "(-33.45077, 19.30297, 122.2377)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-35.38456, 19.30749, 120.6267)",
+    "ticks": 129,
+    "why": ""
+   }
+  },
+  {
+   "dir": "-0.5 +",
+   "id": "d_pool8",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(-34.18645, 19.27032, 122.2172)",
+    "carried": "d_stone1",
+    "direction": "-0.5 +",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(-44.00392, 20.27286, 115.3401)",
+    "goal": "(-33.82539, 19.24339, 122.5688)",
+    "hit": 15,
+    "id": "d_pool8",
+    "lost": false,
+    "m": 12.35,
+    "max_underfoot": 20.3817403984451,
+    "mode": "slope",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool8": 11,
+     "d_s3": 15
+    },
+    "samples": 15,
+    "spawn": "(-44.00392, 20.27286, 115.3401)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-40.60249, 19.322, 117.5871)",
+    "ticks": 127,
+    "why": ""
+   }
+  },
+  {
+   "dir": "-0.5 -",
+   "id": "d_pool8",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(-43.55537, 20.17939, 115.5439)",
+    "carried": "d_stone1",
+    "direction": "-0.5 -",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(-33.82539, 19.24339, 122.5688)",
+    "goal": "(-44.00392, 20.27286, 115.3401)",
+    "hit": 15,
+    "id": "d_pool8",
+    "lost": false,
+    "m": 12.35,
+    "max_underfoot": 20.3817523512762,
+    "mode": "slope",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool8": 11,
+     "d_s3": 15
+    },
+    "samples": 15,
+    "spawn": "(-33.82539, 19.24339, 122.5688)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-40.53894, 19.30132, 117.5914)",
+    "ticks": 127,
+    "why": ""
+   }
+  },
+  {
+   "dir": "0.5 +",
+   "id": "d_pool8",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(-34.87863, 19.30605, 122.9378)",
+    "carried": "d_stone1",
+    "direction": "0.5 +",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(-44.39608, 20.25452, 116.2599)",
+    "goal": "(-34.57462, 19.27911, 123.2312)",
+    "hit": 15,
+    "id": "d_pool8",
+    "lost": false,
+    "m": 12.17,
+    "max_underfoot": 27.6038287475603,
+    "mode": "slope",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool8": 15,
+     "d_s3": 11
+    },
+    "samples": 15,
+    "spawn": "(-44.39608, 20.25452, 116.2599)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-40.80038, 19.06788, 118.8585)",
+    "ticks": 127,
+    "why": ""
+   }
+  },
+  {
+   "dir": "0.5 -",
+   "id": "d_pool8",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(-43.93373, 20.19101, 116.2376)",
+    "carried": "d_stone1",
+    "direction": "0.5 -",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(-34.57462, 19.27911, 123.2312)",
+    "goal": "(-44.39608, 20.25452, 116.2599)",
+    "hit": 15,
+    "id": "d_pool8",
+    "lost": false,
+    "m": 12.18,
+    "max_underfoot": 27.6038543607697,
+    "mode": "slope",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool8": 15,
+     "d_s3": 11
+    },
+    "samples": 15,
+    "spawn": "(-34.57462, 19.27911, 123.2312)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-40.79845, 19.08249, 118.8224)",
+    "ticks": 127,
+    "why": ""
+   }
+  },
+  {
+   "dir": "1.0 +",
+   "id": "d_pool8",
+   "test": {
+    "air": 8,
+    "air_first": "(-44.63188, 20.72386, 116.412)",
+    "at": "(-35.27212, 19.38434, 123.2563)",
+    "carried": "d_stone1",
+    "direction": "1.0 +",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(-44.59216, 20.31761, 116.7199)",
+    "goal": "(-34.94923, 19.35395, 123.5623)",
+    "hit": 15,
+    "id": "d_pool8",
+    "lost": false,
+    "m": 12.74,
+    "max_underfoot": 27.6038185022765,
+    "mode": "slope",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool8": 15,
+     "d_s3": 16
+    },
+    "samples": 15,
+    "spawn": "(-44.59216, 20.31761, 116.7199)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-41.51816, 19.31533, 118.7977)",
+    "ticks": 155,
+    "why": ""
+   },
+   "trace": [
+    {
+     "floor_y": 20.3128726143526,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.6384506225586,
+      20.837272644043,
+      116.425674438477
+     ],
+     "state": "ground",
+     "t": -5,
+     "vy": 0.0,
+     "walls": true
+    },
+    {
+     "floor_y": 20.3127877826967,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.6392784118652,
+      20.832181930542,
+      116.42041015625
+     ],
+     "state": "ground",
+     "t": -4,
+     "vy": -0.326530605554581,
+     "walls": true
+    },
+    {
+     "floor_y": 20.3127877826967,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.6392784118652,
+      20.8213043212891,
+      116.42041015625
+     ],
+     "state": "ground",
+     "t": -3,
+     "vy": -0.653061211109161,
+     "walls": true
+    },
+    {
+     "floor_y": 20.3127605858608,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.6395416259766,
+      20.8050899505615,
+      116.418731689453
+     ],
+     "state": "ground",
+     "t": -2,
+     "vy": -0.979591846466064,
+     "walls": true
+    },
+    {
+     "floor_y": 20.312736353706,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.6397743225098,
+      20.7834205627441,
+      116.41724395752
+     ],
+     "state": "ground",
+     "t": -1,
+     "vy": -1.30612242221832,
+     "walls": true
+    },
+    {
+     "floor_y": 20.3127078604108,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.6400527954102,
+      20.7563285827637,
+      116.415473937988
+     ],
+     "state": "ground",
+     "t": 0,
+     "vy": -1.63265299797058,
+     "walls": true
+    },
+    {
+     "floor_y": 20.3108432721541,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.6318817138672,
+      20.72385597229,
+      116.411987304688
+     ],
+     "state": "air",
+     "t": 1,
+     "vy": -1.95918357372284,
+     "walls": true
+    },
+    {
+     "floor_y": 20.3086003120261,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.6220207214355,
+      20.6859531402588,
+      116.407928466797
+     ],
+     "state": "air",
+     "t": 2,
+     "vy": -2.2857141494751,
+     "walls": true
+    },
+    {
+     "floor_y": 20.3059879688177,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.6105346679688,
+      20.6426277160645,
+      116.403205871582
+     ],
+     "state": "air",
+     "t": 3,
+     "vy": -2.61224484443665,
+     "walls": true
+    },
+    {
+     "floor_y": 20.303082560776,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.596866607666,
+      20.5936470031738,
+      116.401756286621
+     ],
+     "state": "air",
+     "t": 4,
+     "vy": -2.93877553939819,
+     "walls": true
+    },
+    {
+     "floor_y": 20.2998276154685,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.5817337036133,
+      20.5392246246338,
+      116.399368286133
+     ],
+     "state": "air",
+     "t": 5,
+     "vy": -3.26530623435974,
+     "walls": true
+    },
+    {
+     "floor_y": 20.2962474692176,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.5650901794434,
+      20.4793605804443,
+      116.39673614502
+     ],
+     "state": "air",
+     "t": 6,
+     "vy": -3.59183692932129,
+     "walls": true
+    },
+    {
+     "floor_y": 20.2923566872535,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.5470008850098,
+      20.4140548706055,
+      116.393882751465
+     ],
+     "state": "air",
+     "t": 7,
+     "vy": -3.91836762428284,
+     "walls": true
+    },
+    {
+     "floor_y": 20.288168347756,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": false,
+     "p": [
+      -44.527530670166,
+      20.3433074951172,
+      116.390800476074
+     ],
+     "state": "air",
+     "t": 8,
+     "vy": -4.24489831924438,
+     "walls": true
+    },
+    {
+     "floor_y": 20.2825981707477,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid",
+      "/root/D/Pieces/ground/ground_128_352"
+     ],
+     "on_floor": true,
+     "p": [
+      -44.5017509460449,
+      20.2913589477539,
+      116.386215209961
+     ],
+     "state": "ground",
+     "t": 9,
+     "vy": 0.0,
+     "walls": true
+    },
+    {
+     "floor_y": 20.2769518699206,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": true,
+     "p": [
+      -44.4755020141602,
+      20.2914524078369,
+      116.382064819336
+     ],
+     "state": "ground",
+     "t": 10,
+     "vy": 0.0,
+     "walls": true
+    }
+   ]
+  },
+  {
+   "dir": "1.0 -",
+   "id": "d_pool8",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(-44.2669, 20.24083, 116.3489)",
+    "carried": "d_stone1",
+    "direction": "1.0 -",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(-34.94923, 19.35395, 123.5623)",
+    "goal": "(-44.59216, 20.31761, 116.7199)",
+    "hit": 15,
+    "id": "d_pool8",
+    "lost": false,
+    "m": 12.55,
+    "max_underfoot": 27.6038611909589,
+    "mode": "slope",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool8": 15,
+     "d_s3": 13
+    },
+    "samples": 15,
+    "spawn": "(-34.94923, 19.35395, 123.5623)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-41.33012, 19.1841, 118.9733)",
+    "ticks": 140,
+    "why": ""
+   }
+  },
+  {
+   "dir": "roundtrip 1.0 -",
+   "id": "d_pool8",
+   "nearest_tick": 147,
+   "nearest_xz": 0.333467841148376,
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(-35.26578, 19.38378, 123.2612)",
+    "direction": "roundtrip 1.0 -",
+    "every_n_ticks": 5,
+    "from": "(-34.94923, 19.35395, 123.5623)",
+    "goal": "(-34.94923, 19.35395, 123.5623)",
+    "hit": 29,
+    "id": "d_pool8",
+    "m": 25.13,
+    "max_underfoot": 27.6038611909589,
+    "ok": true,
+    "sampled_floors": {
+     "d_pool8": 31,
+     "d_s3": 29
+    },
+    "samples": 29,
+    "spawn": "(-34.94923, 19.35395, 123.5623)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-41.33012, 19.1841, 118.9733)",
+    "ticks": 297,
+    "why": ""
+   },
+   "turn": "(-44.59216, 20.31761, 116.7199)",
+   "trace": [
+    {
+     "floor_y": 20.2871823444439,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid",
+      "/root/D/Pieces/ground/ground_128_352"
+     ],
+     "on_floor": true,
+     "p": [
+      -44.5231781005859,
+      20.2959690093994,
+      116.389091491699
+     ],
+     "state": "ground",
+     "t": 146,
+     "vy": 0.0,
+     "walls": true
+    },
+    {
+     "floor_y": 20.2900154798165,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid",
+      "/root/D/Pieces/ground/ground_128_352"
+     ],
+     "on_floor": true,
+     "p": [
+      -44.5363578796387,
+      20.2987594604492,
+      116.391136169434
+     ],
+     "state": "ground",
+     "t": 147,
+     "vy": 0.0,
+     "walls": true
+    },
+    {
+     "floor_y": 20.2900154798165,
+     "hits": [
+      "/root/D/Pieces/d_boulder5/solid"
+     ],
+     "on_floor": true,
+     "p": [
+      -44.5363578796387,
+      20.2987594604492,
+      116.391136169434
+     ],
+     "state": "ground",
+     "t": 148,
+     "vy": 0.0,
+     "walls": true
+    }
+   ]
+  },
+  {
+   "dir": "+",
+   "id": "d_pool8",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(-34.50269, 19.26823, 122.6023)",
+    "carried": "d_stone1",
+    "direction": "+",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(-44.2, 20.62, 115.8)",
+    "goal": "(-34.2, 19.61, 122.9)",
+    "hit": 15,
+    "id": "d_pool8",
+    "lost": false,
+    "m": 12.25,
+    "max_underfoot": 20.3817591814654,
+    "mode": "slope",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool8": 14,
+     "d_s3": 12
+    },
+    "samples": 15,
+    "spawn": "(-44.2, 20.62, 115.8)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-40.57543, 19.15566, 118.3612)",
+    "ticks": 126,
+    "why": ""
+   }
+  },
+  {
+   "dir": "-",
+   "id": "d_pool8",
+   "test": {
+    "air": 0,
+    "air_first": null,
+    "at": "(-43.81562, 20.18833, 115.9763)",
+    "carried": "d_stone1",
+    "direction": "-",
+    "every_n_ticks": 5,
+    "field": "d",
+    "from": "(-34.2, 19.61, 122.9)",
+    "goal": "(-44.2, 20.62, 115.8)",
+    "hit": 15,
+    "id": "d_pool8",
+    "lost": false,
+    "m": 12.25,
+    "max_underfoot": 20.381745521087,
+    "mode": "slope",
+    "ok": true,
+    "opened": true,
+    "sampled_floors": {
+     "d_pool8": 12,
+     "d_s3": 14
+    },
+    "samples": 15,
+    "spawn": "(-34.2, 19.61, 122.9)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-40.51205, 19.12986, 118.3928)",
+    "ticks": 126,
+    "why": ""
+   }
+  }
+ ]
+}

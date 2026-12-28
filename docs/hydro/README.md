@@ -1,5 +1,7 @@
 # 너럭여울 D · 사계절 키트를 다시 얹기 전에
 
+> 아래는 당시 기록이다. [2026-12-28 후속 기술 검수](../art-review/water/README.md)에서 새 실행본과 남은 조건을 확인한다.
+
 **판정은 보류다.** 서쪽 지류의 지형은 이동했고 보행로가 세 곳 달라졌다. 예전 물색을 기준으로 흙길을 파면 길이나 전투 마당이 낮아진다. 예전 키트의 수동 연결부를 그대로 두면 새 물길 옆에 물색이 한 줄 더 생길 수 있다.
 
 [기존 아트 검수](https://github.com/batteryhob/saejae-maps/blob/5a1760b3ba38770e0d01b05434495c0230e2c5d9/art-lab/d-kit/ISSUES.md) · [맵 변경 전후 측정표 265행](sections/report.csv) · [단면과 충돌면 대조](sections/report.json) · [원래 의뢰와 실경 근거](../reaudit/water/README.md) · [플레이와 상공](../integrated/README.md)

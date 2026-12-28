@@ -1,0 +1,757 @@
+{
+ "godot": "4.7.2.stable.official.ed1daf0bf",
+ "base": "1ebe6bfc32fc18106e5c412ba22d099c24e16a80",
+ "d_data": "da5431bf2420564e2313ace201f11ee106f487d35832897018d13c10936757ff",
+ "d_water": "a80e69b1136dc572358076827dc074bdeea7cd163eece2bf79288b57d2c05f02",
+ "wet_gd": "747fedee00340d7598fdec8ffd826059ca5ca5c1647180a66d88fa3dad23268f",
+ "inputs": {
+  "walk": "84ed6f9c681e603cd47c1bdaa499a5c08194c780e3e78f00abd70f4e3d2f070d",
+  "art_and_falls": "a6264b67a7689623183288e40c1c201c4c0ddc6e413a50c4562d4bbe97080799",
+  "points_zero_based_half_open": {
+   "art": [
+    2095,
+    4102
+   ],
+   "d_fall1": [
+    2008,
+    2083
+   ],
+   "d_fall2": [
+    2083,
+    2095
+   ]
+  },
+  "radius_m": 0.35,
+  "points_per_tick": 33,
+  "wet_span_rows_one_based_inclusive": true
+ },
+ "1713ecd": {
+  "water_gd": "1713ecd3c88aaae3c66c3c433f299fb0f4729460a1b04c58b6b0d9597e679ffa",
+  "fords": [
+   [
+    "d_ford1",
+    "허리길 여울",
+    "d_s5",
+    41.23774719238281,
+    48.82071304321289,
+    "d_f13"
+   ],
+   [
+    "d_ford2",
+    "둘째 여울",
+    "d_s5",
+    94.95336151123047,
+    100.33365631103516,
+    "d_f2"
+   ],
+   [
+    "d_ford3",
+    "물가 길 여울",
+    "d_s5",
+    175.1991424560547,
+    183.28526306152344,
+    "d_s1"
+   ],
+   [
+    "d_ford4",
+    "시렁 여울",
+    "d_s5",
+    205.183349609375,
+    209.5401611328125,
+    "d_f6"
+   ],
+   [
+    "d_ford5",
+    "너럭 아래 여울",
+    "d_s5",
+    216.3835906982422,
+    221.71697998046875,
+    "d_s2"
+   ],
+   [
+    "d_ford6",
+    "첫 여울",
+    "d_s6",
+    93.44034576416016,
+    98.14936065673828,
+    "d_f1"
+   ],
+   [
+    "d_ford6",
+    "첫 여울",
+    "d_s7",
+    0.0,
+    1.8504343032836914,
+    "d_f1"
+   ],
+   [
+    "d_ford7",
+    "여우골 여울",
+    "d_s7",
+    56.64439392089844,
+    59.53558349609375,
+    "d_f8"
+   ],
+   [
+    "d_ford8",
+    "약초 여울",
+    "d_s7",
+    114.684814453125,
+    122.03474426269531,
+    "d_s2"
+   ],
+   [
+    "d_ford9",
+    "여우골 위 여울",
+    "d_s3",
+    176.73513793945312,
+    180.1824722290039,
+    "d_f8"
+   ]
+  ],
+  "wet_output_sha256": "b6404180a9461a8d60e1f0a03aae2d4247611120486ab092da1ecaad00b08d49",
+  "art": {
+   "rows": 2007,
+   "probes": 66231,
+   "wet_center": 89,
+   "wet_any": 99,
+   "wet_probes": 2928,
+   "null_probes": 7926,
+   "centers": [
+    [
+     961,
+     1049
+    ]
+   ],
+   "any": [
+    [
+     956,
+     1054
+    ]
+   ],
+   "wet_outside_ford_ticks": [],
+   "deepest_center_m": 0.12969001985080553,
+   "deepest_probe_m": 0.13314608187081056,
+   "distance_xz_m": 132.094,
+   "lowest_dry_margin_m": 0.00341290925418611,
+   "dry_below_surface_ticks": 0,
+   "deepest": {
+    "row": 1014,
+    "center": [
+     4.8385859,
+     139.5714569
+    ],
+    "index": 18,
+    "reach": "d_s6",
+    "run": 96.41412204465837
+   },
+   "wet_ford_ids": [
+    "d_ford6"
+   ]
+  },
+  "d_fall1": {
+   "rows": 75,
+   "probes": 2475,
+   "wet_center": 75,
+   "wet_any": 75,
+   "wet_probes": 2463,
+   "null_probes": 0,
+   "dry_ring_rows": {
+    "1": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ]
+   }
+  },
+  "d_fall2": {
+   "rows": 12,
+   "probes": 396,
+   "wet_center": 12,
+   "wet_any": 12,
+   "wet_probes": 396,
+   "null_probes": 0,
+   "dry_ring_rows": {}
+  },
+  "d_s3": {
+   "rows": 382,
+   "probes": 12606,
+   "wet_center": 382,
+   "wet_any": 382,
+   "wet_probes": 11350,
+   "null_probes": 0
+  },
+  "walk": {
+   "rows": 2117,
+   "probes": 69861,
+   "wet_center": 0,
+   "wet_any": 0,
+   "wet_probes": 0,
+   "null_probes": 15175,
+   "centers": [],
+   "any": [],
+   "wet_outside_ford_ticks": [],
+   "deepest_center_m": 0,
+   "deepest_probe_m": 0,
+   "distance_xz_m": 138.943,
+   "lowest_dry_margin_m": 0.4952791389277371,
+   "dry_below_surface_ticks": 0,
+   "wet_ford_ids": []
+  }
+ },
+ "6b": {
+  "water_gd": "76e1e4de90490db2412a4d333a56740bb44d417d6a40b2878f2bd217b962b601",
+  "fords": [
+   [
+    "d_ford1",
+    "허리길 여울",
+    "d_s5",
+    41.23774719238281,
+    48.82071304321289,
+    "d_f13"
+   ],
+   [
+    "d_ford2",
+    "둘째 여울",
+    "d_s5",
+    94.95336151123047,
+    100.33365631103516,
+    "d_f2"
+   ],
+   [
+    "d_ford3",
+    "물가 길 여울",
+    "d_s5",
+    175.1991424560547,
+    183.28526306152344,
+    "d_s1"
+   ],
+   [
+    "d_ford4",
+    "시렁 여울",
+    "d_s5",
+    205.183349609375,
+    209.5401611328125,
+    "d_f6"
+   ],
+   [
+    "d_ford5",
+    "너럭 아래 여울",
+    "d_s5",
+    216.3835906982422,
+    221.71697998046875,
+    "d_s2"
+   ],
+   [
+    "d_ford6",
+    "첫 여울",
+    "d_s6",
+    93.44034576416016,
+    98.14936065673828,
+    "d_f1"
+   ],
+   [
+    "d_ford6",
+    "첫 여울",
+    "d_s7",
+    0.0,
+    1.8504343032836914,
+    "d_f1"
+   ],
+   [
+    "d_ford7",
+    "여우골 여울",
+    "d_s7",
+    56.64439392089844,
+    59.53558349609375,
+    "d_f8"
+   ],
+   [
+    "d_ford8",
+    "약초 여울",
+    "d_s7",
+    114.684814453125,
+    122.03474426269531,
+    "d_s2"
+   ],
+   [
+    "d_ford9",
+    "여우골 위 여울",
+    "d_s3",
+    176.73513793945312,
+    180.1824722290039,
+    "d_f8"
+   ]
+  ],
+  "wet_output_sha256": "1f92787e15df45e6f8eaad6a740c62400db19721bdc29ec7efb3cf4ccb168308",
+  "art": {
+   "rows": 2007,
+   "probes": 66231,
+   "wet_center": 89,
+   "wet_any": 99,
+   "wet_probes": 2928,
+   "null_probes": 7926,
+   "centers": [
+    [
+     961,
+     1049
+    ]
+   ],
+   "any": [
+    [
+     956,
+     1054
+    ]
+   ],
+   "wet_outside_ford_ticks": [],
+   "deepest_center_m": 0.12969055875936952,
+   "deepest_probe_m": 0.13314670049957833,
+   "distance_xz_m": 132.094,
+   "lowest_dry_margin_m": 0.0,
+   "dry_below_surface_ticks": 0,
+   "deepest": {
+    "row": 1014,
+    "center": [
+     4.8385859,
+     139.5714569
+    ],
+    "index": 18,
+    "reach": "d_s6",
+    "run": 96.41411527138189
+   },
+   "wet_ford_ids": [
+    "d_ford6"
+   ]
+  },
+  "d_fall1": {
+   "rows": 75,
+   "probes": 2475,
+   "wet_center": 75,
+   "wet_any": 75,
+   "wet_probes": 2467,
+   "null_probes": 0,
+   "dry_ring_rows": {
+    "1": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17
+    ]
+   }
+  },
+  "d_fall2": {
+   "rows": 12,
+   "probes": 396,
+   "wet_center": 12,
+   "wet_any": 12,
+   "wet_probes": 396,
+   "null_probes": 0,
+   "dry_ring_rows": {}
+  },
+  "d_s3": {
+   "rows": 312,
+   "probes": 10296,
+   "wet_center": 312,
+   "wet_any": 312,
+   "wet_probes": 9190,
+   "null_probes": 0
+  },
+  "walk": {
+   "rows": 2117,
+   "probes": 69861,
+   "wet_center": 0,
+   "wet_any": 0,
+   "wet_probes": 0,
+   "null_probes": 15174,
+   "centers": [],
+   "any": [],
+   "wet_outside_ford_ticks": [],
+   "deepest_center_m": 0,
+   "deepest_probe_m": 0,
+   "distance_xz_m": 138.943,
+   "lowest_dry_margin_m": 0.49246002402939143,
+   "dry_below_surface_ticks": 0,
+   "wet_ford_ids": []
+  }
+ },
+ "368c4746": {
+  "water_gd": "368c4746b645a8f17cd3e24b703b0f4276528f953ea42a0aa597d4d7b9d6db44",
+  "fords": [
+   [
+    "d_ford1",
+    "허리길 여울",
+    "d_s5",
+    41.23774719238281,
+    48.82071304321289,
+    "d_f13"
+   ],
+   [
+    "d_ford2",
+    "둘째 여울",
+    "d_s5",
+    94.95336151123047,
+    100.33365631103516,
+    "d_f2"
+   ],
+   [
+    "d_ford3",
+    "물가 길 여울",
+    "d_s5",
+    175.1991424560547,
+    183.28526306152344,
+    "d_s1"
+   ],
+   [
+    "d_ford4",
+    "시렁 여울",
+    "d_s5",
+    205.183349609375,
+    209.5401611328125,
+    "d_f6"
+   ],
+   [
+    "d_ford5",
+    "너럭 아래 여울",
+    "d_s5",
+    216.3835906982422,
+    221.71697998046875,
+    "d_s2"
+   ],
+   [
+    "d_ford6",
+    "첫 여울",
+    "d_s6",
+    93.44034576416016,
+    98.14936065673828,
+    "d_f1"
+   ],
+   [
+    "d_ford6",
+    "첫 여울",
+    "d_s7",
+    0.0,
+    1.8504343032836914,
+    "d_f1"
+   ],
+   [
+    "d_ford7",
+    "여우골 여울",
+    "d_s7",
+    56.64439392089844,
+    59.53558349609375,
+    "d_f8"
+   ],
+   [
+    "d_ford8",
+    "약초 여울",
+    "d_s7",
+    114.684814453125,
+    122.03474426269531,
+    "d_s2"
+   ],
+   [
+    "d_ford9",
+    "여우골 위 여울",
+    "d_s3",
+    176.73513793945312,
+    180.1824722290039,
+    "d_f8"
+   ]
+  ],
+  "wet_output_sha256": "9c47b28838bd85865e709856dcedbc02916890a82148de66e834ad0555ba6dfa",
+  "art": {
+   "rows": 2007,
+   "probes": 66231,
+   "wet_center": 89,
+   "wet_any": 99,
+   "wet_probes": 2928,
+   "null_probes": 7926,
+   "centers": [
+    [
+     961,
+     1049
+    ]
+   ],
+   "any": [
+    [
+     956,
+     1054
+    ]
+   ],
+   "wet_outside_ford_ticks": [],
+   "deepest_center_m": 0.12969001985080553,
+   "deepest_probe_m": 0.13314608187081056,
+   "distance_xz_m": 132.094,
+   "lowest_dry_margin_m": 0.00341290925418611,
+   "dry_below_surface_ticks": 0,
+   "deepest": {
+    "row": 1014,
+    "center": [
+     4.8385859,
+     139.5714569
+    ],
+    "index": 18,
+    "reach": "d_s6",
+    "run": 96.41412204465837
+   },
+   "wet_ford_ids": [
+    "d_ford6"
+   ]
+  },
+  "d_fall1": {
+   "rows": 75,
+   "probes": 2475,
+   "wet_center": 75,
+   "wet_any": 75,
+   "wet_probes": 2463,
+   "null_probes": 0,
+   "dry_ring_rows": {
+    "1": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ]
+   }
+  },
+  "d_fall2": {
+   "rows": 12,
+   "probes": 396,
+   "wet_center": 12,
+   "wet_any": 12,
+   "wet_probes": 396,
+   "null_probes": 0,
+   "dry_ring_rows": {}
+  },
+  "d_s3": {
+   "rows": 382,
+   "probes": 12606,
+   "wet_center": 382,
+   "wet_any": 382,
+   "wet_probes": 11350,
+   "null_probes": 0
+  },
+  "walk": {
+   "rows": 2117,
+   "probes": 69861,
+   "wet_center": 0,
+   "wet_any": 0,
+   "wet_probes": 0,
+   "null_probes": 15175,
+   "centers": [],
+   "any": [],
+   "wet_outside_ford_ticks": [],
+   "deepest_center_m": 0,
+   "deepest_probe_m": 0,
+   "distance_xz_m": 138.943,
+   "lowest_dry_margin_m": 0.4952791389277371,
+   "dry_below_surface_ticks": 0,
+   "wet_ford_ids": []
+  }
+ },
+ "4558473e": {
+  "water_gd": "4558473e9454ebe85dee2e03a0ec703691a27d88132615a092cb8662dbf79134",
+  "land_gd": "7b4313b5f2ba59afac0c58e963e4babb7c259c2bcddd2ea314ec97b04daac394",
+  "fords": [
+   [
+    "d_ford1",
+    "허리길 여울",
+    "d_s5",
+    41.23774719238281,
+    48.82071304321289,
+    "d_f13"
+   ],
+   [
+    "d_ford2",
+    "둘째 여울",
+    "d_s5",
+    94.95336151123047,
+    100.33365631103516,
+    "d_f2"
+   ],
+   [
+    "d_ford3",
+    "물가 길 여울",
+    "d_s5",
+    175.1991424560547,
+    183.28526306152344,
+    "d_s1"
+   ],
+   [
+    "d_ford4",
+    "시렁 여울",
+    "d_s5",
+    205.183349609375,
+    209.5401611328125,
+    "d_f6"
+   ],
+   [
+    "d_ford5",
+    "너럭 아래 여울",
+    "d_s5",
+    216.3835906982422,
+    221.71697998046875,
+    "d_s2"
+   ],
+   [
+    "d_ford6",
+    "첫 여울",
+    "d_s6",
+    93.44034576416016,
+    98.14936065673828,
+    "d_f1"
+   ],
+   [
+    "d_ford6",
+    "첫 여울",
+    "d_s7",
+    0.0,
+    1.8504343032836914,
+    "d_f1"
+   ],
+   [
+    "d_ford7",
+    "여우골 여울",
+    "d_s7",
+    56.64439392089844,
+    59.53558349609375,
+    "d_f8"
+   ],
+   [
+    "d_ford8",
+    "약초 여울",
+    "d_s7",
+    114.684814453125,
+    122.03474426269531,
+    "d_s2"
+   ],
+   [
+    "d_ford9",
+    "여우골 위 여울",
+    "d_s3",
+    176.73513793945312,
+    180.1824722290039,
+    "d_f8"
+   ]
+  ],
+  "wet_output_sha256": "071c14f1a2a054d760f6375f91d10a113a9022f1ee63eccd4b4dde0096bbfccd",
+  "art": {
+   "rows": 2007,
+   "probes": 66231,
+   "wet_center": 89,
+   "wet_any": 99,
+   "wet_probes": 2928,
+   "null_probes": 7926,
+   "centers": [
+    [
+     961,
+     1049
+    ]
+   ],
+   "any": [
+    [
+     956,
+     1054
+    ]
+   ],
+   "wet_outside_ford_ticks": [],
+   "deepest_center_m": 0.12969001985080553,
+   "deepest_probe_m": 0.13314608187081056,
+   "distance_xz_m": 132.094,
+   "lowest_dry_margin_m": 0.00341290925418611,
+   "dry_below_surface_ticks": 0,
+   "deepest": {
+    "row": 1014,
+    "center": [
+     4.8385859,
+     139.5714569
+    ],
+    "index": 18,
+    "reach": "d_s6",
+    "run": 96.41412204465837
+   },
+   "wet_ford_ids": [
+    "d_ford6"
+   ]
+  },
+  "d_fall1": {
+   "rows": 75,
+   "probes": 2475,
+   "wet_center": 75,
+   "wet_any": 75,
+   "wet_probes": 2463,
+   "null_probes": 0,
+   "dry_ring_rows": {
+    "1": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ]
+   }
+  },
+  "d_fall2": {
+   "rows": 12,
+   "probes": 396,
+   "wet_center": 12,
+   "wet_any": 12,
+   "wet_probes": 396,
+   "null_probes": 0,
+   "dry_ring_rows": {}
+  },
+  "d_s3": {
+   "rows": 382,
+   "probes": 12606,
+   "wet_center": 382,
+   "wet_any": 382,
+   "wet_probes": 11350,
+   "null_probes": 0
+  },
+  "walk": {
+   "rows": 2117,
+   "probes": 69861,
+   "wet_center": 0,
+   "wet_any": 0,
+   "wet_probes": 0,
+   "null_probes": 15175,
+   "centers": [],
+   "any": [],
+   "wet_outside_ford_ticks": [],
+   "deepest_center_m": 0,
+   "deepest_probe_m": 0,
+   "distance_xz_m": 138.943,
+   "lowest_dry_margin_m": 0.4952791389277371,
+   "dry_below_surface_ticks": 0,
+   "wet_ford_ids": []
+  }
+ }
+}

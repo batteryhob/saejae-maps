@@ -1,0 +1,54 @@
+extends SceneTree
+## 걸은 자리마다 계획 수위를 묻는다. bank.py가 부른다. 플레이어를 옮기지 않고 맵도 바꾸지 않는다.
+##
+## 한 자리는 가운데와 반지름 0.35 m 원둘레의 32점이다. 점마다 [젖음, 수심, 물가까지, 수면, 지면, 구간, 거리]를 적는다. 둘레에 물이 없으면 null이다.
+## d_s3은 지류의 골바닥을 따라간 자리다. 모두 물로 나와야 이 조회를 믿을 수 있다.
+
+const RING := 0.35
+const WAYS := 32
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	RenderingServer.render_loop_enabled = false
+	var path := OS.get_environment("WET")
+	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	change_scene_to_file("res://maps/d.tscn")
+	await scene_changed
+	var map := current_scene
+	if not map.snapshot().playable:
+		await map.playable
+	var water: RefCounted = load("res://src/geo/water.gd").of(map)
+	var bed := []
+	for cut: Dictionary in water.sections("d_s3"):
+		bed.append([cut["bed"].x, cut["bed"].z])
+	job["d_s3"] = bed
+	var out := {"fords": [], "joins": [], "spots": {}}
+	for zone: Dictionary in water.zones("ford"):
+		for part: Dictionary in zone["parts"]:  # 두 구간에 걸친 여울은 두 줄이 된다
+			out["fords"].append([zone["id"], zone["name"], part["reach"], part["from"], part["to"], zone["path"]])
+	for zone: Dictionary in water.zones("join"):
+		out["joins"].append([zone["id"], zone["name"], zone["center"].x, zone["center"].z])
+	for name: String in job:
+		var rows := []
+		for p: Array in job[name]:
+			var row := [_ask(water, Vector2(p[0], p[1]))]
+			for k in WAYS:
+				row.append(_ask(water, Vector2(p[0], p[1]) + Vector2.from_angle(TAU * k / WAYS) * RING))
+			rows.append(row)
+		out["spots"][name] = rows
+	var file := FileAccess.open(path + ".out", FileAccess.WRITE)
+	file.store_string(JSON.stringify(out, "", true, true))
+	file.close()
+	print("WET_DONE")
+	quit()
+
+
+func _ask(water: RefCounted, p: Vector2) -> Variant:
+	var one: Dictionary = water.at(p.x, p.y)
+	if one.is_empty():
+		return null
+	return [one["wet"], one["depth"], one["shore"], one["surface"], one["ground"], one["reach"], one["run"]]

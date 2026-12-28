@@ -1,0 +1,666 @@
+{
+  "source_earlier": "171cedea785a82913a5128bd787020a67c87209a",
+  "source_now": "1ebe6bfc32fc18106e5c412ba22d099c24e16a80",
+  "differing_runtime_and_test_files": [
+    "src/geo/land.gd",
+    "src/geo/water.gd"
+  ],
+  "log_sha256": "cdf8c299a84761e7ee531abe67e3115c6b23acd4f45fbbf34fe61d3f7221eb4b",
+  "plans": {
+    "reverse": {
+      "plan_sha256": "aed9d8bc6fe02b54a04ea14061122c2f446a4d516efaf790c5c1432278cfedfd",
+      "fresh": {
+        "project_sha256": "9452ffbbba5e51c41fe757debfc7ac6a5b1442bc267c8f9487f40c3734163985",
+        "engine": "4.7.2.stable.official.ed1daf0bf",
+        "fields": [
+          "d",
+          "e",
+          "f"
+        ],
+        "phases": [
+          {
+            "mode": "map",
+            "ticks": 43418,
+            "arrivals": [
+              [
+                "f",
+                "EF"
+              ],
+              [
+                "e",
+                "EF"
+              ],
+              [
+                "d",
+                "DE"
+              ]
+            ],
+            "portals": [
+              "f>EF>e",
+              "e>DE>d"
+            ],
+            "metres": 4280.18,
+            "held_ticks": {},
+            "carry_metres": 0.0,
+            "waist_ticks": 0,
+            "run_carry_ticks": 0,
+            "actions": [],
+            "saves": [],
+            "resume_checks": 0,
+            "gate": [
+              "shut"
+            ],
+            "boss_events": 0,
+            "fox_audit": [],
+            "events_sha256": "1ac59cd586f5454853f2d2b07704358041e019bee6dd1b846393b365043b4861",
+            "frames_sha256": "e2a0ce05b7cbfd9ee6e71e64c28fe5504fa3b10129d756f5ca10ddc0bc26ea62",
+            "final": {
+              "facts": {
+                "armed": false,
+                "boss": 0,
+                "carried": "",
+                "entry": "DE",
+                "floor": "d_f1",
+                "focus": "",
+                "map": "d",
+                "paused": false,
+                "portals": [
+                  "f>EF>e",
+                  "e>DE>d"
+                ],
+                "prayer": "",
+                "save": false,
+                "stacked": 0,
+                "state": "ground",
+                "wall": ""
+              },
+              "marks": {
+                "found": [],
+                "hinted": [],
+                "lesson": [],
+                "met": [],
+                "opened": [],
+                "taken": []
+              },
+              "pins": [
+                "d_w1",
+                "d_w3",
+                "DE",
+                "d_prayer",
+                "d_plinth",
+                "d_midboss"
+              ],
+              "stones": {}
+            }
+          }
+        ]
+      },
+      "archived_171cedea": [
+        {
+          "seconds": 723.63,
+          "metres": 4280.18,
+          "carried_m": 0.0,
+          "start": "map",
+          "portals": [
+            "f>EF>e",
+            "e>DE>d"
+          ],
+          "checked_samples": 24,
+          "last_sample": "d_return",
+          "uses": []
+        }
+      ]
+    },
+    "stack-0": {
+      "plan_sha256": "ca0adf14a980c0eff40c9525e7f3e7223464111394e666fc76cd360705fc6aa9",
+      "archived_171cedea": [
+        {
+          "seconds": 877.0,
+          "metres": 4154.02,
+          "carried_m": 2389.78,
+          "start": "new",
+          "portals": [
+            "d>DE>e",
+            "e>EF>f"
+          ],
+          "checked_samples": 56,
+          "last_sample": "f_before_quit",
+          "uses": [
+            "d_stone1",
+            "e_plinth",
+            "e_stone1",
+            "e_plinth",
+            "f_stone1",
+            "f_skirt",
+            "f_plinth",
+            "f_stone2",
+            "f_plinth",
+            "f_prayer"
+          ]
+        },
+        {
+          "seconds": 12.7,
+          "metres": 62.8,
+          "carried_m": 0.0,
+          "start": "resume",
+          "portals": [],
+          "checked_samples": 3,
+          "last_sample": "f_gate_open",
+          "uses": []
+        }
+      ]
+    },
+    "stack-3": {
+      "plan_sha256": "9caf97d8cdfc633bf1109b812a42b6365e7f63b59cd558b9de49fefa08704e04",
+      "fresh": {
+        "project_sha256": "9452ffbbba5e51c41fe757debfc7ac6a5b1442bc267c8f9487f40c3734163985",
+        "engine": "4.7.2.stable.official.ed1daf0bf",
+        "fields": [
+          "d",
+          "e",
+          "f"
+        ],
+        "phases": [
+          {
+            "mode": "new",
+            "ticks": 59926,
+            "arrivals": [
+              [
+                "d",
+                "start"
+              ],
+              [
+                "e",
+                "DE"
+              ],
+              [
+                "f",
+                "EF"
+              ]
+            ],
+            "portals": [
+              "d>DE>e",
+              "e>EF>f"
+            ],
+            "metres": 5018.05,
+            "held_ticks": {
+              "d_stone1": 5342,
+              "e_stone1": 20838,
+              "f_stone1": 5489,
+              "f_stone2": 2084
+            },
+            "carry_metres": 2768.37,
+            "waist_ticks": 4984,
+            "run_carry_ticks": 25827,
+            "actions": [
+              [
+                "d_fox1",
+                "found",
+                0
+              ],
+              [
+                "d_stone1",
+                "carried",
+                0
+              ],
+              [
+                "d_plinth",
+                "1",
+                1
+              ],
+              [
+                "e_fox1",
+                "found",
+                1
+              ],
+              [
+                "e_stone1",
+                "carried",
+                1
+              ],
+              [
+                "f_fox1",
+                "found",
+                1
+              ],
+              [
+                "f_skirt",
+                "taken",
+                1
+              ],
+              [
+                "f_plinth",
+                "2",
+                2
+              ],
+              [
+                "f_stone1",
+                "carried",
+                2
+              ],
+              [
+                "f_plinth",
+                "3",
+                3
+              ],
+              [
+                "f_stone2",
+                "carried",
+                3
+              ],
+              [
+                "f_plinth",
+                "4",
+                4
+              ],
+              [
+                "f_prayer",
+                "on",
+                4
+              ]
+            ],
+            "saves": [
+              "f_prayer"
+            ],
+            "resume_checks": 0,
+            "gate": [],
+            "boss_events": 0,
+            "fox_audit": [
+              [
+                "d_fox1",
+                [
+                  "d_midboss",
+                  "d_stone1"
+                ],
+                204
+              ],
+              [
+                "e_fox1",
+                [
+                  "e_stone1",
+                  "e_artisan"
+                ],
+                82
+              ],
+              [
+                "f_fox1",
+                [
+                  "f_stone1",
+                  "f_stone2"
+                ],
+                146
+              ]
+            ],
+            "events_sha256": "26bf464596d88b3844ffc2846b5bbd0642ca078205c31bd93c84fd066c19f4f3",
+            "frames_sha256": "fb00007bed0f93253700a45013b06867fb3aec551ded34fcb9080bdcfb4c7679",
+            "final": {
+              "facts": {
+                "armed": false,
+                "boss": 0,
+                "carried": "",
+                "entry": "EF",
+                "floor": "f_p3",
+                "focus": "f_prayer",
+                "map": "f",
+                "paused": false,
+                "portals": [
+                  "d>DE>e",
+                  "e>EF>f"
+                ],
+                "prayer": "f_prayer",
+                "save": true,
+                "stacked": 4,
+                "state": "ground",
+                "wall": ""
+              },
+              "marks": {
+                "found": [
+                  "d_fox1",
+                  "e_fox1",
+                  "f_fox1"
+                ],
+                "hinted": [
+                  "d_hint1"
+                ],
+                "lesson": [
+                  "climb"
+                ],
+                "met": [],
+                "opened": [],
+                "taken": [
+                  "f_skirt"
+                ]
+              },
+              "pins": [
+                "f_w1",
+                "f_w2",
+                "f_w3",
+                "EF",
+                "f_prayer",
+                "f_plinth"
+              ],
+              "stones": {
+                "d_stone1": {
+                  "at": "plinth"
+                },
+                "e_stone1": {
+                  "at": "plinth"
+                },
+                "f_stone1": {
+                  "at": "plinth"
+                },
+                "f_stone2": {
+                  "at": "plinth"
+                }
+              }
+            }
+          },
+          {
+            "mode": "resume",
+            "ticks": 762,
+            "arrivals": [
+              [
+                "f",
+                "f_prayer"
+              ]
+            ],
+            "portals": [],
+            "metres": 62.8,
+            "held_ticks": {},
+            "carry_metres": 0.0,
+            "waist_ticks": 0,
+            "run_carry_ticks": 0,
+            "actions": [],
+            "saves": [],
+            "resume_checks": 1,
+            "gate": [
+              "open"
+            ],
+            "boss_events": 1,
+            "fox_audit": [],
+            "events_sha256": "16e4c8774815ee949acc8f428080dc906f79263bf1e749b9f2204ab52112b233",
+            "frames_sha256": "db327b1380c108c208eb216d6c88190472b710dd1062048753b3ffc397932ac2",
+            "final": {
+              "facts": {
+                "armed": false,
+                "boss": 1,
+                "carried": "",
+                "entry": "f_prayer",
+                "floor": "f_f10",
+                "focus": "",
+                "map": "f",
+                "paused": false,
+                "portals": [],
+                "prayer": "f_prayer",
+                "save": true,
+                "stacked": 4,
+                "state": "ground",
+                "wall": ""
+              },
+              "marks": {
+                "found": [
+                  "d_fox1",
+                  "e_fox1",
+                  "f_fox1"
+                ],
+                "hinted": [
+                  "d_hint1"
+                ],
+                "lesson": [
+                  "climb"
+                ],
+                "met": [],
+                "opened": [],
+                "taken": [
+                  "f_skirt"
+                ]
+              },
+              "pins": [
+                "f_w1",
+                "f_w2",
+                "f_w3",
+                "EF",
+                "BOSS",
+                "f_prayer",
+                "f_plinth"
+              ],
+              "stones": {
+                "d_stone1": {
+                  "at": "plinth"
+                },
+                "e_stone1": {
+                  "at": "plinth"
+                },
+                "f_stone1": {
+                  "at": "plinth"
+                },
+                "f_stone2": {
+                  "at": "plinth"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "archived_171cedea": [
+        {
+          "seconds": 998.77,
+          "metres": 5018.05,
+          "carried_m": 2768.37,
+          "start": "new",
+          "portals": [
+            "d>DE>e",
+            "e>EF>f"
+          ],
+          "checked_samples": 79,
+          "last_sample": "f_before_quit",
+          "uses": [
+            "d_fox1",
+            "d_stone1",
+            "d_plinth",
+            "e_fox1",
+            "e_stone1",
+            "f_fox1",
+            "f_skirt",
+            "f_plinth",
+            "f_stone1",
+            "f_plinth",
+            "f_stone2",
+            "f_plinth",
+            "f_prayer"
+          ]
+        },
+        {
+          "seconds": 12.7,
+          "metres": 62.8,
+          "carried_m": 0.0,
+          "start": "resume",
+          "portals": [],
+          "checked_samples": 3,
+          "last_sample": "f_gate_open",
+          "uses": []
+        }
+      ]
+    }
+  },
+  "map_sha256": {
+    "d": "da5431bf2420564e2313ace201f11ee106f487d35832897018d13c10936757ff",
+    "e": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+    "f": "07443e6f459c9453d74b13585b373973174f7655a3c5b9073bc63a7e343ca2df"
+  },
+  "contract": {
+    "title": [
+      1,
+      2,
+      1
+    ],
+    "tests_passed": {
+      "STAGE_QUEST": 13,
+      "STAGE_INTEGRITY": 41,
+      "STAGE_SLOTS": 89
+    },
+    "bad_save_warnings": 11
+  },
+  "gates": {
+    "old": "b1099f857e3e6b55ba0607f9725f4cf2346d6791cb9ee1982d106e22b8391f10",
+    "new": "9452ffbbba5e51c41fe757debfc7ac6a5b1442bc267c8f9487f40c3734163985",
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "hz": 60,
+    "runs": {
+      "first-main": {
+        "changed_fields": [],
+        "map_m": {
+          "d": 888.4109,
+          "e": 794.0399,
+          "f": 1030.8997
+        },
+        "metres": 2713.350451,
+        "open_tick": 41365
+      },
+      "first-walk": {
+        "changed_fields": [],
+        "map_m": {
+          "d": 1092.8509,
+          "e": 771.5113,
+          "f": 1204.4064
+        },
+        "metres": 3068.76852,
+        "open_tick": 31394
+      },
+      "gate-main": {
+        "changed_fields": [],
+        "map_m": {
+          "d": 888.4109,
+          "e": 794.0399,
+          "f": 1633.486
+        },
+        "metres": 3315.936726,
+        "open_tick": 47582
+      },
+      "gate-walk": {
+        "changed_fields": [],
+        "map_m": {
+          "d": 1092.8509,
+          "e": 771.5113,
+          "f": 1806.9965
+        },
+        "metres": 3671.358634,
+        "open_tick": 37611
+      }
+    }
+  },
+  "scale": {
+    "b": {
+      "bounds_m": [
+        500.0,
+        620.0
+      ],
+      "walkable_m2": 33770.25,
+      "core6_m2": 5751.0,
+      "main_m": {
+        "b_main": 823.74
+      },
+      "off_main_m2": 16200.0,
+      "off_main_core6_m2": 1089.0,
+      "routes": {
+        "carry": 2,
+        "main": 1,
+        "return": 1,
+        "side": 16
+      },
+      "walls": 7,
+      "grid_sha256": "e5ae5a9fca44f1de372a00ea4eb158a99431f86171e2fa76ed6b7588ab83d955",
+      "unchanged_grid_in_hydro": true
+    },
+    "c": {
+      "bounds_m": [
+        490.0,
+        680.0
+      ],
+      "walkable_m2": 50274.0,
+      "core6_m2": 10953.0,
+      "main_m": {
+        "c_main": 999.53
+      },
+      "off_main_m2": 36578.25,
+      "off_main_core6_m2": 5969.25,
+      "routes": {
+        "carry": 1,
+        "main": 1,
+        "return": 1,
+        "side": 14
+      },
+      "walls": 7,
+      "grid_sha256": "b04a35b6b8f398d920d76a8036710dae0c76870400edf00b65b24ed8e572005a",
+      "unchanged_grid_in_hydro": true
+    },
+    "d": {
+      "bounds_m": [
+        474.0,
+        726.0
+      ],
+      "walkable_m2": 37876.5,
+      "core6_m2": 8482.5,
+      "main_m": {
+        "d_main1": 744.69,
+        "d_main2": 906.02,
+        "d_main3": 732.81
+      },
+      "off_main_m2": 18717.75,
+      "off_main_core6_m2": 2016.0,
+      "routes": {
+        "carry": 2,
+        "main": 3,
+        "return": 2,
+        "side": 16
+      },
+      "walls": 4,
+      "grid_sha256": "7674fe7de9c92839a5980ad051a451e04037f3b3eaa6a6f077f7b614b224110e",
+      "unchanged_grid_in_hydro": false
+    },
+    "e": {
+      "bounds_m": [
+        480.0,
+        636.0
+      ],
+      "walkable_m2": 30512.25,
+      "core6_m2": 7353.0,
+      "main_m": {
+        "e_main": 602.74
+      },
+      "off_main_m2": 19917.0,
+      "off_main_core6_m2": 3458.25,
+      "routes": {
+        "carry": 2,
+        "main": 1,
+        "return": 1,
+        "side": 9
+      },
+      "walls": 6,
+      "grid_sha256": "403fc80efe2c5a7d884bf94b02d8b1b95979f6b5f42e8bab3075be909b92b0f4",
+      "unchanged_grid_in_hydro": true
+    },
+    "f": {
+      "bounds_m": [
+        520.0,
+        640.0
+      ],
+      "walkable_m2": 42846.75,
+      "core6_m2": 9582.75,
+      "main_m": {
+        "f_main": 854.06
+      },
+      "off_main_m2": 28892.25,
+      "off_main_core6_m2": 4664.25,
+      "routes": {
+        "carry": 4,
+        "main": 1,
+        "return": 1,
+        "side": 9
+      },
+      "walls": 6,
+      "grid_sha256": "63cc74f362f6f8376f9f47cffa82b030fd7c5b1fa4b3c15b40dee58f69c74b76",
+      "unchanged_grid_in_hydro": true
+    }
+  }
+}

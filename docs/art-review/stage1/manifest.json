@@ -1,0 +1,39 @@
+{
+ "commit": "1ebe6bfc32fc18106e5c412ba22d099c24e16a80",
+ "engine": "4.7.2.stable.official.ed1daf0bf",
+ "hz": 60,
+ "before": {
+  "maps/a_data.gd": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+  "maps/b_data.gd": "8b6703d7dc9a45793fd1a88117a15ac653ec761da04ddc591f2750308a823b15",
+  "maps/c_data.gd": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39",
+  "src/geo/ground.gd": "e682119a4b4c358631fff0843d76e95daa96d950d9d412cb431d3450ea3af818",
+  "src/map_root.gd": "bd4b535e68a8fbdcec4834fdc8aa494c43f082ef25b6c5495a1726b6a2f84fc1",
+  "src/journey.gd": "9798b70740c4d7ab2147b8124387a21116e7349579daed3ea76c47d466bd3387"
+ },
+ "after": {
+  "maps/a_data.gd": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+  "maps/b_data.gd": "ea627828b7d754f7b432005b87a56ab57fea2b33f06725b78b67ef7b0c1f8812",
+  "maps/c_data.gd": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39",
+  "src/geo/ground.gd": "e682119a4b4c358631fff0843d76e95daa96d950d9d412cb431d3450ea3af818",
+  "src/map_root.gd": "bd4b535e68a8fbdcec4834fdc8aa494c43f082ef25b6c5495a1726b6a2f84fc1",
+  "src/journey.gd": "9798b70740c4d7ab2147b8124387a21116e7349579daed3ea76c47d466bd3387"
+ },
+ "tests": {
+  "tests/ridge/nook.py": "520df555d7ccdede78fd2e5d18bcd5f16534aacd0114e3d73f119cd2563d873a",
+  "tests/ridge/nook.gd": "4bb522136e2b23237425574f3b33708f82d2a6bcf762fd19e45b50dd05cd6287",
+  "tests/ridge/replay.py": "dfec79f016061ee6a20fa93a51fd90a54adef76054380e42dca72ca299d6da8b",
+  "tests/network.py": "4382831d4fecb23806b22ed680df0df3d3a6ff9192e552724eb5b842f10dfd56",
+  "tests/network.gd": "04eb62b3fe039f5c7cfd48ce1bf6e253871c6eae727586ff154fb726438fa826",
+  "tests/rework/replay.py": "578c372d512426d77bf088ad257a4c74f1543b4d4449f633c9ba05032b1b55b4",
+  "tests/reaudit/first/check.py": "59d38ba2eb484896914896495d972ae542a75113d9d8e2f8d8b0df6e4b4adbb6",
+  "tests/spring/qa-travel/play.py": "e11558b9ad2fa3b4920bb039c52f3713636b693ab41eaf38cae41cec8af8810c",
+  "tests/spring/qa-travel/pad.gd": "a5629fb5c6422b8de75b635beb2e5713e0c666f759f4f22ad289b467e910869e"
+ },
+ "source": "수정 사본은 기준 실행본에서 maps/b_data.gd만 교체했다. space-abc.json은 별도 통합 측정값이다.",
+ "b_grid": "--grid -6 -290 78 -246 2",
+ "b_push": "--push 77 -245 69.5 -245 --push 70 -240 69.5 -245 --push 72 -250 69.5 -245 --drop 68 -246 --drop 69.5 -245",
+ "b_dense": "--grid 66 -249 73 -241 0.5",
+ "b_network": "tests/network.py --field b",
+ "b_routes": "tests/ridge/replay.py ridge/b-east-in ridge/b-home ridge/b-gap-in ridge/b-through ridge/b-valley --jobs 1",
+ "optional": "tests/ridge/replay.py ridge/a-stream-up ridge/a-stream-down ridge/a-low rework/c-west-home rework/c-gap-home rework/c-gap-yard sight-c --jobs 1"
+}
