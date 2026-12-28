@@ -14,27 +14,39 @@
 
 `study`와 `painted` 사본의 기본 재질은 [새재 채색](review/chae/README.md)이다. 먼저 나무와 바위, 풀, 하층식생의 위치를 확정한 다음 각 맵의 `contact.res`에 밑동과 바닥의 국소 음영을 기록한다. 배치가 달라진 맵은 사본을 다시 만들어야 한다. `--look classic`으로 [산빛과 붓결](review/lookdev/README.md) 단계까지, `--look previous`로 그 전 단계를 재현한다. `foundation`의 내용과 원맵은 그대로다.
 
+## 자연물 적용 범위
+
+인계본 `9557ab2`의 지형·게임 로직과 상호작용물은 수정하지 않는다. 원맵의 플레이어와 HUD를 유지한다. 추가 표현은 지면, 암반, 초목, 하늘, 대기, 수면과 폭포로 한정한다. 이전 보존 키트에 있던 금줄, 종이 장식, 돌탑과 바닥 문양을 빌드에서 제외한다.
+
+- 1·6번은 수위 미확정 하상에서 얻은 시각용 수면이다. 4번은 인계본의 수면과 낙차를 사용한다. 어느 쪽도 이동 규칙이나 충돌을 추가하지 않는다.
+- 나무와 바위는 `Land.bars`에서 지형과 보호 시야를 검사한 뒤 모델 접촉을 보정한다. 자동 배치의 반경 제한을 넘는 모델은 실제로 축소해 배치한다. 원맵 고정물과 별도 충돌면을 가진 절벽 상단은 일반 자동 배치와 구분한다.
+- 4번은 수계와 길에서 0.5m 간격의 지형 재질 마스크와 배치 원장을 다시 만든다. 다른 다섯 맵은 `siting.json`에 배치 차이를 보관한다. 새 인계본에서는 전체 검사를 재실행한다.
+
 ## 1. 인계본과 비교
 
 전체 Git 이력, Node.js 18 이상, Python 3.9 이상, Godot 4.7.2를 쓴다. 루트에서 `MAP_SHA`에 맵 디자이너가 넘긴 커밋의 40자리 SHA를 넣는다. 지금 재현할 수 있는 기준은 아래 버전이다.
 
 ```sh
-MAP_SHA=c999ca317247564ad048f87db1ae87e5c8aed750
+MAP_SHA=9557ab2ac514a2445e801912d6d0b817f97d1f43
+git fetch origin handoff/saejae-af
 node art-lab/tools/art-check.cjs "$MAP_SHA"
 node art-lab/tools/test-art-check.cjs
 python3 -B -m unittest discover -s art-lab/tools -p 'test_*.py'
 ```
 
-이 검사는 Git에 저장된 파일과 현재 맵 데이터 형식을 읽는다. 출력에서 변경한 관찰점과 다시 점검할 구간을 확인한다. 기준본의 관찰점은 129곳, 보여야 하는 대상은 162건, 가려야 하는 대상은 136건이다. AB·BC·DE·EF는 양쪽을 함께 본다. 실제 시야 판정은 같은 카메라로 촬영해 별도로 한다.
+이 검사는 Git에 저장된 파일과 현재 맵 데이터 형식을 읽는다. 출력에서 변경한 관찰점과 다시 점검할 구간을 확인한다. 기준본의 관찰점은 160곳, 보여야 하는 대상은 200건, 가려야 하는 대상은 157건이다. AB·BC·DE·EF는 양쪽을 함께 본다. 실제 시야 판정은 같은 카메라로 촬영해 별도로 한다.
 
 ## 2. 외부 경로에 사본 만들기
 
-아래에서 첫 인수 `.`은 이 브랜치에 들어 있는 기준 맵이다. 이후 디자이너가 확정하면 해당 커밋의 깨끗한 체크아웃 경로로 바꾼다. 출력은 **새 경로**를 사용한다.
+아트 도구는 이 브랜치에서 실행하고 입력은 인계본 전용 경로에서 읽는다. 출력은 **새 경로**를 사용한다. 4번과 여섯 맵을 채색할 때는 NumPy와 SciPy도 필요하다.
 
 ```sh
-python3 -B art-lab/tools/prepare.py . ../saejae-base --mode foundation
+python3 -m pip install numpy scipy
+mkdir ../saejae-handoff
+git archive "$MAP_SHA" | tar -xf - -C ../saejae-handoff
+python3 -B art-lab/tools/prepare.py ../saejae-handoff ../saejae-base --mode foundation
 python3 -B art-lab/tools/verify.py ../saejae-base --mode foundation
-python3 -B art-lab/tools/prepare.py . ../saejae-spring --mode painted
+python3 -B art-lab/tools/prepare.py ../saejae-handoff ../saejae-spring --mode painted
 python3 -B art-lab/tools/verify.py ../saejae-spring --mode painted
 godot --path ../saejae-spring/project res://maps/d.tscn
 ```
@@ -64,10 +76,10 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 -B art-lab/tools/capture.py ../saeja
 
 ## 계절 연구 사본 재현
 
-기준판과 검수본을 구분한다. `runtime/study.sha256`은 기준판의 여섯 장면과 여섯 배치 파일을 고정한다. 변경한 맵의 적합성을 확인할 때까지 기존 값으로 되돌려 우회하거나 새 해시만 받아들이지 않는다. `waterChanges`의 이전 용도와 새 용도를 확인한다. 같은 ID에서 좌표나 폭을 바꾼 행도 표시되며 수면이 연결됐다는 검사는 따로 필요하다.
+기준판과 검수본을 구분한다. `runtime/study.sha256`은 기준판의 게임 파일 49개를 고정한다. 변경한 맵의 적합성을 확인할 때까지 기존 값으로 되돌려 우회하거나 새 해시만 받아들이지 않는다. `waterChanges`의 이전 용도와 새 용도를 확인한다. 같은 ID에서 좌표나 폭을 바꾼 행도 표시되며 수면이 연결됐다는 검사는 따로 필요하다.
 
 ```sh
-python3 -B art-lab/tools/prepare.py . ../six-study --mode study
+python3 -B art-lab/tools/prepare.py ../saejae-handoff ../six-study --mode study
 python3 -B art-lab/tools/verify.py ../six-study --mode study
 python3 -B art-lab/tools/movement.py ../six-study ../six-movement
 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 -B art-lab/tools/entries.py ../six-study ../six-entries

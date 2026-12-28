@@ -10,12 +10,19 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
+    env:
+      MAP_SHA: 9557ab2ac514a2445e801912d6d0b817f97d1f43
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Extract the reviewed handoff and prepare terrain dependencies
+        run: |
+          mkdir "$RUNNER_TEMP/game"
+          git archive "$MAP_SHA" | tar -xf - -C "$RUNNER_TEMP/game"
+          python3 -m pip install numpy scipy
       - name: Check kit and map boundaries
         run: |
           (cd art-lab && sha256sum --quiet -c d-kit.sha256)
@@ -36,15 +43,15 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Compare clean maps with the six seasonal hosts
         run: |
-          python3 -B art-lab/tools/prepare.py . "$RUNNER_TEMP/hosts"
+          python3 -B art-lab/tools/prepare.py "$RUNNER_TEMP/game" "$RUNNER_TEMP/hosts"
           python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/hosts" --mode foundation
       - name: Check spring D with and without its pine Skin
         run: |
-          python3 -B art-lab/tools/prepare.py . "$RUNNER_TEMP/spring" --mode painted
+          python3 -B art-lab/tools/prepare.py "$RUNNER_TEMP/game" "$RUNNER_TEMP/spring" --mode painted
           python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/spring" --mode painted
       - name: Verify the opt-in six-map study and replay the spring route
         run: |
-          python3 -B art-lab/tools/prepare.py . "$RUNNER_TEMP/study" --mode study
+          python3 -B art-lab/tools/prepare.py "$RUNNER_TEMP/game" "$RUNNER_TEMP/study" --mode study
           python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/study" --mode study
           python3 -B art-lab/tools/movement.py "$RUNNER_TEMP/study" "$RUNNER_TEMP/motion"
       - name: Validate the generated overlay against the actual Git tree
@@ -53,12 +60,12 @@ jobs:
           for package in spring study; do
             (
               cd "$RUNNER_TEMP/candidate"
-              git read-tree "$GITHUB_SHA"
+              git read-tree "$MAP_SHA"
               cp -R "$RUNNER_TEMP/$package/overlay/art" .
               git add -- art
               tree=$(git write-tree)
-              candidate=$(git -c user.name=Review -c user.email=review@example.invalid commit-tree "$tree" -p "$GITHUB_SHA" -m 'Temporary art-only candidate')
-              python3 -B "$GITHUB_WORKSPACE/art-lab/tools/check_candidate.py" "$RUNNER_TEMP/$package" . "$GITHUB_SHA" "$candidate"
+              candidate=$(git -c user.name=Review -c user.email=review@example.invalid commit-tree "$tree" -p "$MAP_SHA" -m 'Temporary art-only candidate')
+              python3 -B "$GITHUB_WORKSPACE/art-lab/tools/check_candidate.py" "$RUNNER_TEMP/$package" . "$MAP_SHA" "$candidate"
               mv art "$RUNNER_TEMP/candidate-$package"
             )
           done

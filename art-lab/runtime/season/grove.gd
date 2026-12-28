@@ -22,6 +22,15 @@ var last := Vector2i(99999,99999)
 var roots := {}
 var stem_seed := 0
 var lower_counts := {}
+var siting := {}
+
+# Apply the reviewed plan before the independent tree / boulder fitter.
+# Landmark trees come from existing game solids, not automatic planting.
+func _scale_at(key:String, p:Vector2, amount:float, tree:bool) -> float:
+	if get_tree().has_method(&"fit_site"):
+		return get_tree().fit_site(stage,_mesh(key),p,amount,tree)
+	return siting.get(p,amount)
+
 
 func _ready():
 	stage=get_parent()
@@ -38,10 +47,19 @@ func _ready():
 	bounds=stage.data.bounds
 	global_transform=Transform3D.IDENTITY
 	stem_seed=hash("saejae-slope:"+index)
+	if not get_tree().has_method(&"fit_site"):
+		var plan = JSON.parse_string(FileAccess.get_file_as_string("res://art/%s/siting.json" % index))
+		if not plan is Dictionary or not plan.has("edits"):
+			push_error("Missing siting plan " + index)
+			return
+		for edit in plan.edits:siting[Vector2(edit[0],edit[1])] = edit[2]
 	_reserve()
 	_surfaces()
 	_woodland()
 	_outcrops()
+	siting.clear()
+	if index in ["a","f"]:
+		preload("res://art/shared/hydro/af_water.gd").install(self, stage)
 	built=true
 	_process(0.)
 	print("GROVE ", index, " ", JSON.stringify(counts))
@@ -90,13 +108,29 @@ func _reserve():
 			var rect=Rect2(Vector2(row.poly[0][0],row.poly[0][1]),Vector2.ZERO)
 			for p in row.poly:rect=rect.expand(Vector2(p[0],p[1]))
 			_stamp(rect.get_center(),rect.get_center(),.5*rect.size.length()+2.,false,false)
+		# Follow the same curved stream corridor as Land, including bends
+		# between the authored samples. Keep low cover out of the bed.
+		if row.kind=="stream":
+			var trace = preload("res://src/geo/ground.gd").trace(row.pts,2.)
+			for j in range(1,trace.size()):
+				var a=trace[j-1]
+				var b=trace[j]
+				var radius=maxf(maxf(a[4],a[5]),maxf(b[4],b[5]))+1.15
+				_stamp(Vector2(a[0],a[2]),Vector2(b[0],b[2]),radius,false,true)
+	for link in stage.data.links:
+		_stamp(Vector2(link.from.x,link.from.z),Vector2(link.to.x,link.to.z),link.w*.5+1.,false,true)
 	for row in stage.data.walls:
 		for i in range(1,row.line.size()):
 			var a=row.line[i-1]
 			var b=row.line[i]
 			_stamp(Vector2(a[0],a[1]),Vector2(b[0],b[1]),8.,false,true)
+	var origins={}
 	for row in stage.data.props:
-		_circle(stage.where(row),3.8,true)
+		if row.kind in ["fire","kickrock"]:origins[row.arena]=Vector2(row.pos.x,row.pos.z)
+	for row in stage.data.props:
+		if row.kind=="dummy" and origins.has(row.arena):
+			_stamp(origins[row.arena],Vector2(row.pos.x,row.pos.z),3.,false,true)
+		_circle(stage.where(row),5.8 if row.kind=="portal" else 3.8,true)
 		_circle(stage.where(row),8.,false)
 	for row in stage.data.beats:_circle(row.pos,7.,false)
 	for row in stage.data.arenas:_circle(row.center,row.clear+2.,true)
@@ -245,11 +279,14 @@ func _tree(groups:Dictionary,p:Vector2,k:String,scale_amount:float,rot:float,rng
 		if not skip.has(variant):break
 		variant=(variant+1)%3
 	if skip.has(variant) and not landmark:return
+	var key="%s_%d_%d"%[k,0 if landmark else 1,variant]
+	if not landmark:
+		scale_amount=_scale_at(key,p,scale_amount,true)
+		if scale_amount<=0.:return
 	if not roots.has(cell):roots[cell]=[]
 	roots[cell].append([p,k,variant])
 	var batch=Vector2i((p/64.).floor())
 	if not groups.has(batch):groups[batch]={}
-	var key="%s_%d_%d"%[k,0 if landmark else 1,variant]
 	var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
 	_add(groups[batch],key,p,h,scale_amount,rot)
 	counts[k]=counts.get(k,0)+1
@@ -316,6 +353,9 @@ func _outcrops():
 			# Test both the anchor and each fragment after the random draws
 			# to keep unrelated outcrops in exactly their earlier positions.
 			if maxf(m.a,cell.a)>.60 or (k!="berry" and not clearance.keep(p)):continue
+			if k!="berry":
+				size=_scale_at(key,p,size,false)
+				if size<=0.:continue
 			if not groups.has(block):groups[block]={}
 			var group=groups[block]
 			if not group.has(key):group[key]=[]

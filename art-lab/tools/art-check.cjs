@@ -125,7 +125,7 @@ function changes(a,b){
   return files;
 }
 if(git('rev-parse','--show-prefix').trim()) throw Error('저장소 루트에서 실행하세요');
-const base=commit('c999ca317247564ad048f87db1ae87e5c8aed750');
+const base=commit('9557ab2ac514a2445e801912d6d0b817f97d1f43');
 if(process.argv.length<3||process.argv.length>4)throw Error('node art-check.cjs MAP_SHA [ART_SHA]');
 const rev=commit(process.argv[2]);
 const result=report(read,base,rev,changes(base,rev).map(e=>e[0]));

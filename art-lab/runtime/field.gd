@@ -129,26 +129,22 @@ func _ready():
 	await get_tree().physics_frame
 	highland.name="Rim"
 	scenery.add_child(highland)
+	water_fx.name="Nerukyeoul"
+	scenery.add_child(water_fx)
+	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level)
 	plant_ledge()
-	if eco_layer and OS.get_environment("D_CORD")!="off":
-		preload("res://art/d/trail/old_tree.gd").new().build(self)
-		# The guardian tree and its braid must use the same local axes.
-		var braid = scenery.get_node_or_null("Sanang")
-		if braid:braid.transform=clearance.fit(braid.transform,false)
 	if OS.get_environment("D_SHELTER")!="off":shelter=preload("res://art/d/trail/grotto.gd").new().build(self)
 	if OS.get_environment("D_RANGES")!="off":preload("res://art/d/view/ridges.gd").new().build(scenery,season)
-	water_fx.name="Waterfall"
-	scenery.add_child(water_fx)
-	preload("res://art/d/fall/cascade.gd").new().build(water_fx,winter)
 	apply_style(OS.get_environment("D_STYLE"))
 	print("ECO ",eco_layer," MUK ",ink_layer)
 	print("D FIELD ", season," startup_ms=",Time.get_ticks_msec()-t, " tiles=", cells.size())
 
 func paths():
-	ledger=JSON.parse_string(FileAccess.get_file_as_string("res://art/d/site/ledger.json" if eco_layer else "res://art/d/site/early.json"))
+	# Every look shares the handoff survey. The archived ledger used a different river.
+	ledger=JSON.parse_string(FileAccess.get_file_as_string("res://art/d/site/ledger.json"))
 	mask=load("res://art/d/site/site.res")
-	habitat=load("res://art/d/site/habitat.res" if eco_layer else "res://art/d/site/early_habitat.res")
-	surface_survey=ImageTexture.create_from_image(load("res://art/d/site/wash.res" if eco_layer else "res://art/d/site/early_wash.res"))
+	habitat=load("res://art/d/site/habitat.res")
+	surface_survey=ImageTexture.create_from_image(load("res://art/d/site/wash.res"))
 	if eco_layer:
 		for key in ["zelkova","hornbeam","willow","gorge_bark"]:
 			var grove_mat=load("res://art/shared/plants/"+key+".tres")
@@ -229,49 +225,14 @@ func paint():
 	for mat in [shader_land,shader_rock,brush,drift]+plants.values():
 		register_paint(mat)
 
-# Four recent footfalls, in world space. Keep the wake where the foot
-# touched the channel, even after the player advances or slows down.
-var prints=PackedVector4Array([Vector4.ZERO,Vector4.ZERO,Vector4.ZERO,Vector4.ZERO])
-var next_mark=0
-var actor_pose:Node3D
-var phase_mark=-1
-
-func footprints(delta):
-	var pos=player.global_position
-	for i in 4:
-		if prints[i].w>0.:
-			prints[i].w=maxf(.0,prints[i].w-delta*1.48)
-			if Vector3(prints[i].x,prints[i].y,prints[i].z).distance_squared_to(pos)>64.:prints[i].w=0.
-	var on=Vector2(pos.x,pos.z)
-	if not actor_pose:actor_pose=player.get_node_or_null("Skin")
-	if player.is_on_floor() and allowed_point(on) and at(mask,on).g>.456 and actor_pose and actor_pose.get("_phase")!=null:
-		var step=int(float(actor_pose.get("_phase"))*2.)
-		if step!=phase_mark and player.velocity.length()>.23:
-			var dir=player.velocity
-			dir.y=0.
-			var reach=minf(.51,.084*dir.length())
-			dir=dir.normalized()
-			var pt=pos+dir*reach+dir.cross(Vector3.UP)*(.104 if step==0 else -.104)
-			prints[next_mark]=Vector4(pt.x,pt.y,pt.z,1.)
-			next_mark=(next_mark+1)%4
-		phase_mark=step
-	else:
-		phase_mark=-1
-	shader_land.set_shader_parameter("footprints",prints)
-
 func stream_center(point:Vector2)->Vector2i:
 	return StreamGrid.center(point, last)
 
 func _process(_delta):
 	if not player:return
 	for mat in clearances:mat.set_shader_parameter("actor_base",player.global_position)
-	if active_style=="light":
-		shader_land.set_shader_parameter("traveller",player.global_position)
-		if not winter:footprints(_delta)
-		shader_land.set_shader_parameter("running",minf(1.,player.velocity.length()*.33))
 	if shelter:shelter.visible=player.global_position.distance_squared_to(Vector3(38,141,-359))<113.*113.
 	highland.visible=player.global_position.distance_to(Vector3(4,122,-150))<86.
-	water_fx.visible=player.global_position.distance_to(Vector3(-25,86,-138))<213.
 	var center=stream_center(Vector2(player.global_position.x,player.global_position.z))
 	if center==last:return
 	for region in distant:
@@ -811,8 +772,51 @@ func plant_ledge():
 		confetti.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		highland.add_child(confetti)
 	print("WALL TOP ",n)
-	preload("res://art/d/fall/bank.gd").fill(self,tables,state)
+	var bank:={}
+	preload("res://art/d/fall/bank.gd").fill(self,bank,state)
+	dry_bank(bank,water_fx.get_node("Yeoul").mesh)
+	for key:String in bank:
+		if not tables.has(key):tables[key]=[]
+		tables[key].append_array(bank[key])
 	commit(highland,tables)
+
+# The upper ledge and lower pool share XZ coordinates. Test the actual rendered
+# triangles at the bank's support elevation before surveying rock clearance.
+# Riparian reeds and stream stones can sit in shallow water.
+func dry_bank(bank:Dictionary,water:Mesh):
+	var bins:={}
+	for layer in water.get_surface_count():
+		if water.surface_get_name(layer) not in ["channel","fall"]:continue
+		var arrays:=water.surface_get_arrays(layer)
+		var points:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+		for i in range(0,indices.size(),3):
+			var a:=points[indices[i]]
+			if a.y<119.:continue
+			var b:=points[indices[i+1]]
+			var c:=points[indices[i+2]]
+			var lo:=a.min(b).min(c).floor()
+			var hi:=a.max(b).max(c).floor()
+			for x in range(int(lo.x),int(hi.x)+1):
+				for z in range(int(lo.z),int(hi.z)+1):
+					var cell:=Vector2i(x,z)
+					if not bins.has(cell):bins[cell]=[]
+					bins[cell].append([a,b,c])
+	var removed:=0
+	for key:String in bank.keys():
+		var kind:=key.get_slice("_",0)
+		if kind=="reed" or kind in STONES:continue
+		var group:Array=bank[key]
+		for i in range(group.size()-1,-1,-1):
+			# bank.gd seats the pivots 39 mm into the measured shelf.
+			var root:Vector3=group[i].origin+Vector3.UP*.039
+			for tri in bins.get(Vector2i(floori(root.x),floori(root.z)),[]):
+				if Geometry3D.segment_intersects_triangle(root+Vector3.UP,root,tri[0],tri[1],tri[2])!=null:
+					group.remove_at(i)
+					removed+=1
+					break
+		if group.is_empty():bank.erase(key)
+	print("D HEADWATERS excluded wet land plants=",removed)
 
 func brush_setting():
 	# Skip the screen copy and full-screen shader entirely in the default view.

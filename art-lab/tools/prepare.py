@@ -11,6 +11,7 @@ from pathlib import Path
 import lookdev
 import meadow_lod
 import placement
+import siting
 from lookdev import chae
 
 TOOLS = Path(__file__).resolve().parent
@@ -66,13 +67,13 @@ def review_env(home, **extra):
     return dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home / "data"),
                 XDG_CACHE_HOME=str(home / "cache"), XDG_CONFIG_HOME=str(home / "config"),
                 D_STYLE="light", D_SEASON="spring", D_BRUSH="raw", D_MUK="all",
-                D_ECO="on", D_CORD="on", D_RANGES="on", D_SHELTER="on", **extra)
+                D_ECO="on", D_RANGES="on", D_SHELTER="on", **extra)
 
 
 def godot(project, home, *args):
     cmd = ["godot", "--headless", "--path", str(project), *map(str, args)]
     run = subprocess.run(cmd, env=review_env(home), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         text=True, check=False, timeout=240)
+                         text=True, check=False, timeout=600)
     if run.returncode or "ERROR:" in run.stdout:
         raise RuntimeError(run.stdout[-5000:])
     return run.stdout
@@ -103,6 +104,8 @@ def build_d(source, delta, work):
         if path.suffix == ".tscn" and key != "art/d/d_pine1.tscn":
             continue
         if key.startswith("art/d/passer/") or key in {
+            "art/d/site/early.json", "art/d/site/early_habitat.res", "art/d/site/early_wash.res",
+            "art/d/trail/old_tree.gd", "art/d/fall/cascade.gd",
             "art/d/view/map.gdshader", "art/d/trail/wayside.gd",
             "art/d/trail/markers.gd", "art/d/trail/tumbler.gd"
         }:
@@ -149,7 +152,8 @@ def build_surface(delta, study):
     """Reuse the kit's colour math without the old camera shader or duplicate uniforms."""
     shared = delta / "art/shared/season"
     shared.mkdir()
-    for script in ("clearance.gd", "stream_grid.gd"):
+    shutil.copytree(RUNTIME / "hydro", shared.parent / "hydro")
+    for script in ("clearance.gd", "stream_grid.gd", "siting.gd"):
         shutil.copyfile(RUNTIME / script, shared.parent / script)
     # Keep pendulous tips clear of the root plane. Only the free ends
     # shorten. The branch sockets and all other tree families are untouched.
@@ -210,6 +214,25 @@ script = ExtResource("3_season")
     return scene
 
 
+def check_nature(art):
+    """Catch the optional archive decorations even when hidden from the camera."""
+    forbidden = {
+        "d/trail/old_tree.gd", "d/trail/wayside.gd", "d/trail/tumbler.gd", "d/trail/markers.gd",
+        "d/fall/cascade.gd", "d/site/early.json", "d/site/early_wash.res", "d/site/early_habitat.res",
+    }
+    for path in files(art):
+        rel = path.relative_to(art).as_posix()
+        if rel in forbidden or rel.startswith("d/passer/"):
+            raise ValueError(f"Unwanted archive file in nature overlay: {rel}")
+        if path.suffix not in (".gd", ".gdshader", ".gdshaderinc", ".tscn"):
+            continue
+        text = path.read_text(encoding="utf-8")
+        for marker in ("Sanang", "old_tree.gd", "training_ground(", "func rope(", "func medallion(",
+                       "# Dry stack", "D_CORD"):
+            if marker in text:
+                raise ValueError(f"Unwanted decoration {marker} in {rel}")
+
+
 def build(source, out, mode, look="selected"):
     if out.exists() or out.is_relative_to(source) or out.is_relative_to(LAB.parent):
         raise ValueError("Choose a new output directory outside both projects")
@@ -227,13 +250,10 @@ def build(source, out, mode, look="selected"):
     surveys = SURVEYS[mode]
     if surveys:
         verify(KIT / "patch", KIT / "patch.sha256")
-        verify(source, KIT / "qa/movement/results/raw.game.sha256")
-        if (source / "pieces").exists():
-            raise ValueError("D needs a new contact review with custom collision")
-    # The stand and trail rules are a prototype on a reviewed set of six data files.
-    # A handoff can still load bare seasonal hosts while a revised clearance is pending.
-    if mode == "study":
+        # The 49 handoff files include the public Land API, water and all six maps.
         verify(source, RUNTIME / "study.sha256")
+        if (source / "pieces").exists():
+            raise ValueError("Recheck placements before using custom collision")
     out.mkdir(parents=True)
     delta = out / "overlay"
     (delta / "art/shared").mkdir(parents=True)
@@ -257,6 +277,12 @@ def build(source, out, mode, look="selected"):
         shutil.copytree(delta / "art", project / "art")
         godot(project, Path(tmp), "--import")
         if surveys:
+            import d_update
+            d_update.bake(project, delta, Path(tmp), godot)
+            check_nature(delta / "art")
+            for name in surveys:
+                if name != "d":
+                    siting.bake(project, delta, Path(tmp), godot, name)
             report = placement.bake(project, delta, Path(tmp), godot, surveys)
             (out / "placement.json").write_text(json.dumps(report, indent=2)+"\n")
             if look == "selected":

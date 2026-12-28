@@ -6,7 +6,7 @@ const { mkdtempSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
-const base = 'c999ca317247564ad048f87db1ae87e5c8aed750';
+const base = '9557ab2ac514a2445e801912d6d0b817f97d1f43';
 const checker = join(__dirname, 'art-check.cjs');
 const options = { encoding: 'utf8' };
 const objects = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-path', 'objects'], options).trim();
@@ -54,7 +54,7 @@ try {
 
   const initial = report(base);
   assert.deepEqual(initial.maps.map(m => m.id), [...'abcdef']);
-  assert.deepEqual([0, 1, 2].map(i => initial.maps.reduce((n, m) => n + m.counts[i], 0)), [129, 162, 136]);
+  assert.deepEqual([0, 1, 2].map(i => initial.maps.reduce((n, m) => n + m.counts[i], 0)), [160, 200, 157]);
   assert.deepEqual(initial.crossings.map(x => x.key), ['AB', 'BC', 'DE', 'EF']);
   assert.deepEqual(rebuilds(initial), []);
   assert.deepEqual(rechecks(initial), []);
@@ -65,9 +65,9 @@ try {
   assert.deepEqual(rebuilds(report(source)), [...'abcdef']);
   const data = git(['show', base + ':maps/d_data.gd']);
   assert.deepEqual(initial.maps[3].waterChanges, []);
-  const dry = data.replace('"id": "d_f5", "kind": "stream"', '"id": "d_f5", "kind": "trail"');
+  const dry = data.replace('"id": "d_s3", "kind": "stream"', '"id": "d_s3", "kind": "trail"');
   assert.deepEqual(report(candidate(base, ['maps/d_data.gd', dry])).maps[3].waterChanges,
-    [{id:'d_f5',from:'stream',to:'trail'}]);
+    [{id:'d_s3',from:'stream',to:'trail'}]);
   const view = data.replace('Vector3(95, 6.1, 246), "see"', 'Vector3(96, 6.1, 246), "see"');
   const moved = report(candidate(base, ['maps/d_data.gd', view]));
   assert.deepEqual(rebuilds(moved), ['d']);
@@ -99,7 +99,7 @@ try {
   }
   reject(/신규 아트/, base, candidate(base, sky, ['art/shared/X'], ['art/shared/x']));
   reject(/신규 아트/, scene, candidate(scene, ['art/a/ground.tscn'], [sky[0], 'edited']));
-  console.log('OK · Git · 6 maps · 129 views · 162 see · 136 hide · 4 crossings');
+  console.log('OK · Git · 6 maps · 160 views · 200 see · 157 hide · 4 crossings');
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

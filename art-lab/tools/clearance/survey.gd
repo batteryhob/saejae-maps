@@ -7,7 +7,7 @@ var out: FileAccess
 
 func _initialize():
 	# Never certify a test-only early ledger inherited from a shell session.
-	for key in ["D_ECO", "D_CORD", "D_SHELTER", "D_RANGES"]:
+	for key in ["D_ECO", "D_SHELTER", "D_RANGES"]:
 		OS.set_environment(key, "on")
 	OS.set_environment("D_STYLE", "light")
 	_run.call_deferred()
