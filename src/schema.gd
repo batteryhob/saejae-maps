@@ -1322,19 +1322,21 @@ static func check_stage(maps: Array) -> PackedStringArray:
 static func _figures(rows: Array, z: int) -> PackedStringArray:
 	var spots := PackedStringArray()
 	var turns := PackedStringArray()
+	var last := Vector2.ZERO
+	var before := Vector2.ZERO
 	for n: int in rows.size():
 		if not rows[n] is Array or (rows[n] as Array).size() <= z \
 				or not _typed(rows[n][0], "number") or not _typed(rows[n][z], "number"):
 			return PackedStringArray()  # 형식 오류는 check가 알린다
 		var p := Vector2(rows[n][0], rows[n][z])
 		spots.append("%.1f,%.1f" % [p.x, p.y])
-		if n == 0:
-			continue
-		var before := p - Vector2(rows[n - 1][0], rows[n - 1][z])
-		turns.append("%.1f" % before.length())
-		if n + 1 < rows.size():
-			var after := Vector2(rows[n + 1][0], rows[n + 1][z]) - p
-			turns.append("%.0f" % rad_to_deg(absf(before.angle_to(after))))
+		var ab := p - last
+		if n > 1:  # 앞 점의 꺾임. 다음 점을 검사하기 전에 읽지 않는다
+			turns.append("%.0f" % rad_to_deg(absf(before.angle_to(ab))))
+		if n > 0:
+			turns.append("%.1f" % ab.length())
+		last = p
+		before = ab
 	var out := PackedStringArray(["at " + " ".join(spots)])
 	if rows.size() > 3:
 		out.append("by " + " ".join(turns))
