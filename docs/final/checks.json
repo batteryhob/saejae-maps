@@ -1,0 +1,235 @@
+{
+  "runtime": "815735638074aa75738fc0d1774e166b37c558f5b2c1509989f4f035b33ebf3d",
+  "base": "0b7a240b6c3d2771fee8ed866391128def2ec7d1ac452c34bd67d382f9064e07",
+  "changed_inputs": [
+    "src/geo/land.gd",
+    "src/main.gd",
+    "src/ui_font.gd",
+    "src/view/hud.gd",
+    "src/view/veil.gd"
+  ],
+  "terrain_equal": true,
+  "measurement": {
+    "continuity": {
+      "same_as": "docs/art-review/water/continuity7.json",
+      "omitted_keys": [],
+      "new_sha256": "61f38c7ba971a8e3c9f76491c96fc527ea530f7f9a301deacd0dc85083604ec5",
+      "base_sha256": "61f38c7ba971a8e3c9f76491c96fc527ea530f7f9a301deacd0dc85083604ec5"
+    },
+    "banks": {
+      "same_as": "docs/art-review/water/banks7.json",
+      "omitted_keys": [],
+      "new_sha256": "c6b76a6973959871699fb01b0e494c727a089cb468fd4b657209bb57337f801e",
+      "base_sha256": "c6b76a6973959871699fb01b0e494c727a089cb468fd4b657209bb57337f801e"
+    },
+    "fixed": {
+      "same_as": "docs/art-review/water/fixed7.json",
+      "omitted_keys": [],
+      "new_sha256": "7bad0288c14c1206cb59f9c3259d8182804dc38a92f21cc4472eb68b72e3e2e0",
+      "base_sha256": "7bad0288c14c1206cb59f9c3259d8182804dc38a92f21cc4472eb68b72e3e2e0"
+    },
+    "water": {
+      "same_as": "docs/art-review/water/query6c-7.json",
+      "omitted_keys": [
+        "ms"
+      ],
+      "new_sha256": "66812acc8ea97fbba4ae4a4b3a11c0d1aa3a7d9741c5255120210375112c5518",
+      "base_sha256": "2cbd6d14bb433b7dbbe9818111e73965adb2357b15909cf7ee81da20479c3303"
+    }
+  },
+  "b_push": true,
+  "boot": {
+    "source": {
+      "title": [
+        1,
+        2,
+        1
+      ],
+      "font": "NanumGothic",
+      "shots": {
+        "stage1.png": "281f0000739cad717101fd768b3779add3b5f5f2fd85fe08df2ced72c95a672c",
+        "stage2.png": "309ed4a9284d95c2ec91100103ad72c782ada983545e2a6a81f71982e6ff8d34"
+      }
+    },
+    "imported": {
+      "title": [
+        1,
+        2,
+        1
+      ],
+      "font": "NanumGothic",
+      "shots": {
+        "stage1.png": "f0c66d5956f8efab60ee8daa6b7c537b9c94235b0b2b0292b2b537e9e1436093",
+        "stage2.png": "448ace92031737b9c12a2d669cec6b95cc3edda9bfa7bc4be4909c1fc6a0b318"
+      }
+    }
+  },
+  "download": [
+    "TITLE [1, 2, 1]",
+    "STAGE_QUEST 13 failures=0",
+    "STAGE_INTEGRITY 41 failures=0",
+    "STAGE_SLOTS 89 failures=0"
+  ],
+  "tests": {
+    "test_stage": "OK",
+    "test_fixture": "Inventory, build, evidence, loss comparisons and first-play guard tests OK.",
+    "test_runtime_zip": "OK",
+    "overlap-test": "OK"
+  },
+  "placement": {
+    "a": {
+      "allowed": {
+        "low": 1179,
+        "rock": 961,
+        "tree": 186
+      },
+      "cells": 3920,
+      "conflicts": 0,
+      "id": "a",
+      "invalid_accepted": 0,
+      "kick": {
+        "errors": 0,
+        "lines": 16,
+        "samples": 80
+      },
+      "land_sha256": "e2d8717e44e9529f79c113c8e6f8bed0dd69199d48e81d0bd634d25bb08040ad",
+      "leaks": 0,
+      "map_sha256": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+      "mismatches": 0,
+      "observations": 27,
+      "protected_samples": {
+        "a_f28": 1280,
+        "a_f29": 1265,
+        "a_l1": 147
+      },
+      "same": true,
+      "step_m": 8.0
+    },
+    "b": {
+      "allowed": {
+        "low": 1150,
+        "rock": 945,
+        "tree": 186
+      },
+      "cells": 4774,
+      "conflicts": 0,
+      "id": "b",
+      "invalid_accepted": 0,
+      "kick": {
+        "errors": 0,
+        "lines": 8,
+        "samples": 40
+      },
+      "land_sha256": "e2d8717e44e9529f79c113c8e6f8bed0dd69199d48e81d0bd634d25bb08040ad",
+      "leaks": 0,
+      "map_sha256": "ea627828b7d754f7b432005b87a56ab57fea2b33f06725b78b67ef7b0c1f8812",
+      "mismatches": 0,
+      "observations": 39,
+      "protected_samples": {
+        "b_l1": 174
+      },
+      "same": true,
+      "step_m": 8.0
+    },
+    "c": {
+      "allowed": {
+        "low": 2520,
+        "rock": 2223,
+        "tree": 296
+      },
+      "cells": 5185,
+      "conflicts": 0,
+      "id": "c",
+      "invalid_accepted": 0,
+      "kick": {
+        "errors": 0,
+        "lines": 9,
+        "samples": 45
+      },
+      "land_sha256": "e2d8717e44e9529f79c113c8e6f8bed0dd69199d48e81d0bd634d25bb08040ad",
+      "leaks": 0,
+      "map_sha256": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39",
+      "mismatches": 0,
+      "observations": 35,
+      "protected_samples": {},
+      "same": true,
+      "step_m": 8.0
+    },
+    "d": {
+      "allowed": {
+        "low": 2181,
+        "rock": 1911,
+        "tree": 203
+      },
+      "cells": 5310,
+      "conflicts": 0,
+      "id": "d",
+      "invalid_accepted": 0,
+      "kick": {
+        "errors": 0,
+        "lines": 8,
+        "samples": 40
+      },
+      "land_sha256": "e2d8717e44e9529f79c113c8e6f8bed0dd69199d48e81d0bd634d25bb08040ad",
+      "leaks": 0,
+      "map_sha256": "da5431bf2420564e2313ace201f11ee106f487d35832897018d13c10936757ff",
+      "mismatches": 0,
+      "observations": 21,
+      "protected_samples": {},
+      "same": true,
+      "step_m": 8.0
+    },
+    "e": {
+      "allowed": {
+        "low": 1870,
+        "rock": 1660,
+        "tree": 192
+      },
+      "cells": 4740,
+      "conflicts": 0,
+      "id": "e",
+      "invalid_accepted": 0,
+      "kick": {
+        "errors": 0,
+        "lines": 8,
+        "samples": 40
+      },
+      "land_sha256": "e2d8717e44e9529f79c113c8e6f8bed0dd69199d48e81d0bd634d25bb08040ad",
+      "leaks": 0,
+      "map_sha256": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+      "mismatches": 0,
+      "observations": 14,
+      "protected_samples": {},
+      "same": true,
+      "step_m": 8.0
+    },
+    "f": {
+      "allowed": {
+        "low": 1701,
+        "rock": 1420,
+        "tree": 419
+      },
+      "cells": 5200,
+      "conflicts": 0,
+      "id": "f",
+      "invalid_accepted": 0,
+      "kick": {
+        "errors": 0,
+        "lines": 6,
+        "samples": 30
+      },
+      "land_sha256": "e2d8717e44e9529f79c113c8e6f8bed0dd69199d48e81d0bd634d25bb08040ad",
+      "leaks": 0,
+      "map_sha256": "07443e6f459c9453d74b13585b373973174f7655a3c5b9073bc63a7e343ca2df",
+      "mismatches": 0,
+      "observations": 24,
+      "protected_samples": {
+        "f_f24": 651,
+        "f_f25": 412,
+        "f_l1": 294
+      },
+      "same": true,
+      "step_m": 8.0
+    }
+  }
+}

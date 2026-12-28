@@ -1,6 +1,6 @@
 # 문경새재 · 봄 1관과 새재 초입
 
-**추가 하상 시험 전 · 여섯 맵 아트 착수 보류** · [D맵과 사계절 키트 대조](docs/hydro/README.md) · [통합 검수 결과와 게임 화면](docs/integrated/README.md) · [1스테이지 판정표](docs/evidence/stage1-integrated.json) · [2스테이지 판정표](docs/evidence/stage2-integrated.json)
+**A~F 기술 검수 완료 · 사용자 최종 승인 대기** · [최종 검사와 실제 화면](docs/final/README.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/9557ab2ac514a2445e801912d6d0b817f97d1f43) · [아트 배치 API](docs/hydro/api.md) · [이전 하상·동선 검수](docs/art-review/README.md)
 
 [공개 기준판의 검수](docs/reaudit/README.md) · [첫 수정판 기록 · 현재 판정에서 제외](docs/rework/README.md)
 
@@ -128,8 +128,8 @@ godot --path . res://maps/c.tscn
 
 ```sh
 tool=.agents/skills/saejae-level-review/scripts/stage.py
-python3 -B "$tool" status docs/evidence/stage1-review.json
-python3 -B "$tool" status docs/evidence/stage2-review.json
+python3 -B "$tool" status docs/final/stage1.json
+python3 -B "$tool" status docs/final/stage2.json
 ```
 
 다음 단계에서는 Codex에 `$saejae-level-review`, Claude Code에 `/saejae-level-review`로 같은 절차를 지정할 수 있다. 저장소의 [검수 지침](AGENTS.md)과 [제작 지침](CLAUDE.md)에서도 스킬을 연결한다. 새 스테이지의 세 맵을 지정하고 빈 판정표로 시작한다. 이 단계의 수치와 판정을 이어받지 않는다.

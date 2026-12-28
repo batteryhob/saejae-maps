@@ -1,0 +1,402 @@
+{
+  "stage": 2,
+  "reviewer": "Codex",
+  "boundary": "greybox-to-art",
+  "runtime": "815735638074aa75738fc0d1774e166b37c558f5b2c1509989f4f035b33ebf3d",
+  "fields": [
+    {
+      "id": "d",
+      "path": "maps/d_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "서쪽 지류는 문경새재의 물길 지도와 용추정 여울을 참고했다. 첫 여울, 여우골, 쐐기등 틈 세 안을 비교한 근거가 있다. 옛 물색 사이 63.29 m는 굴착 길이로 쓰지 않는다.",
+          "evidence": [
+            "docs/river/evidence.md",
+            "docs/outlet/evidence.md",
+            "docs/reaudit/water/README.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "너럭여울 두 낙차와 여섯 구간의 실제 계획 수면을 검사했다. 이전 강변 113좌표를 모두 다시 대조했다.",
+          "evidence": [
+            "docs/final/space.json",
+            "docs/final/camera.json",
+            "docs/art-review/water/continuity7.json",
+            "docs/art-review/water/banks7.json",
+            "docs/art-review/water/fixed7.json",
+            "docs/final/checks.json"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "첫 여울 앞과 서쪽에서 돌아온 합수목을 비교했다. 바위 옆에서 카메라와 몸의 거리가 1.79 m까지 좁아진 기록이 있다. 가지가 들어간 뒤 갈림을 볼 수 있는지 확인해야 한다.",
+          "evidence": [
+            "docs/final/camera.json",
+            "docs/integrated/views/d-ford-before-after.jpg",
+            "docs/integrated/views/d-back-junction-after.jpg",
+            "docs/integrated/season.md",
+            "docs/river/view-rock-r17.jpg"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "너럭여울에서 등반·도보 관문 입력과 역방향 전환이 이어졌다. 벽 4곳의 접근 검사에 오류가 없었다.",
+          "evidence": [
+            "docs/final/gate2.json",
+            "docs/final/travel.json",
+            "docs/art-review/combat/d.json",
+            "docs/art-review/runs/gate7.json",
+            "docs/art-review/runs/review.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "너럭여울 전투터 3곳에서 바위 발차기 24건과 이동·충돌을 확인했다.",
+          "evidence": [
+            "docs/final/checks.json",
+            "docs/final/combat.json",
+            "docs/art-review/combat/d.json",
+            "docs/art-review/combat/kicks.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "너럭여울 여우의 두 표식과 돌 운반을 세 여우를 찾는 입력에서 확인했다. 여우 없이 적층하는 입력도 통과했다.",
+          "evidence": [
+            "docs/final/travel.json",
+            "docs/art-review/runs/review.json",
+            "docs/art-review/runs/inventory-2.json"
+          ]
+        },
+        "art": {
+          "verdict": "pass",
+          "observation": "너럭여울 임시 외형 교체·원복을 대조했다. 배치 5310칸의 보호 구역 중복과 관찰점 21곳의 허용 비트 불일치는 0건이다. 계절 원화 적용은 별도다.",
+          "evidence": [
+            "docs/final/checks.json",
+            "docs/final/combat.json",
+            "docs/final/camera.json",
+            "docs/art-review/combat/d.json",
+            "docs/art-review/placement/place-d.json"
+          ]
+        },
+        "space": {
+          "verdict": "pass",
+          "observation": "너럭여울에서 1.5 m 격자상 보행 37,876.5㎡, 주동선 밖 18,717.75㎡로 측정했다. 전체가 공개 기준판보다 넓다.",
+          "evidence": [
+            "docs/final/space.json",
+            "docs/art-review/space.json",
+            "docs/reaudit/space.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "pass",
+          "observation": "서쪽 옛 직행 두 입력은 실패했다. 같은 실패 프레임에서 전투터로 다시 복귀했고 북쪽 경로도 완주했다.",
+          "evidence": [
+            "docs/final/travel.json",
+            "docs/art-review/west/routes.json",
+            "docs/art-review/west/README.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "너럭여울의 입력 이동량은 기록했다. 실제 초행에서 길 찾기와 전투를 포함한 체감 분량은 측정하지 않았다.",
+          "evidence": [
+            "docs/final/gate2.json",
+            "docs/art-review/runs/review.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e",
+      "path": "maps/e_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "권금성의 높낮이가 다른 바위판과 북한산 바위 어깨를 마루길과 다락터의 근거로 삼았다. 층층 턱은 문경새재 산길 지도와 절벽 자료를 함께 대조했다.",
+          "evidence": [
+            "docs/map-e-rework.md",
+            "docs/spur/evidence.md",
+            "docs/integrated/views/e-relief.jpg"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "서편 골 어귀를 어깨바위로 굽히고 마루 뒤 급경사 사이에 갇히던 부분을 나눴다. 벽이 두 곳에서 여섯 곳으로 늘었고 정상 여섯 곳을 확인했다.",
+          "evidence": [
+            "docs/final/space.json",
+            "docs/final/camera.json",
+            "docs/map-e-rework.md",
+            "docs/spur/e-tiers-relief.png",
+            "docs/integrated/raw/e-ground-c10.json",
+            "docs/integrated/space.json",
+            "docs/art-review/space.json"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "갈림, 정상, 시선을 아래로 돌린 화면을 따로 남겼다. 큰 나무와 바위가 있으면 어깨바위가 보인 시간이 574틱에서 126틱으로 줄었다. 초행자의 갈림 선택은 미측정이다.",
+          "evidence": [
+            "docs/final/camera.json",
+            "docs/integrated/views/e-fork-after.jpg",
+            "docs/integrated/views/e-top-after.jpg",
+            "docs/integrated/views/e-turn-after.jpg",
+            "docs/spur/README.md"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "겹굽이벼랑에서 등반·도보 관문 입력과 역방향 전환이 이어졌다. 벽 6곳의 접근 검사에 오류가 없었다.",
+          "evidence": [
+            "docs/final/gate2.json",
+            "docs/final/travel.json",
+            "docs/art-review/combat/e.json",
+            "docs/art-review/runs/gate7.json",
+            "docs/art-review/runs/review.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "겹굽이벼랑 전투터 4곳에서 바위 발차기 32건과 이동·충돌을 확인했다.",
+          "evidence": [
+            "docs/final/checks.json",
+            "docs/final/combat.json",
+            "docs/art-review/combat/e.json",
+            "docs/art-review/combat/kicks.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "겹굽이벼랑 여우의 두 표식과 돌 운반을 세 여우를 찾는 입력에서 확인했다. 여우 없이 적층하는 입력도 통과했다.",
+          "evidence": [
+            "docs/final/travel.json",
+            "docs/art-review/runs/review.json",
+            "docs/art-review/runs/inventory-2.json"
+          ]
+        },
+        "art": {
+          "verdict": "pass",
+          "observation": "겹굽이벼랑 임시 외형 교체·원복을 대조했다. 배치 4740칸의 보호 구역 중복과 관찰점 14곳의 허용 비트 불일치는 0건이다. 계절 원화 적용은 별도다.",
+          "evidence": [
+            "docs/final/checks.json",
+            "docs/final/combat.json",
+            "docs/final/camera.json",
+            "docs/art-review/combat/e.json",
+            "docs/art-review/placement/place-e.json"
+          ]
+        },
+        "space": {
+          "verdict": "pass",
+          "observation": "겹굽이벼랑에서 1.5 m 격자상 보행 30,512.25㎡, 주동선 밖 19,917.0㎡로 측정했다. 전체가 공개 기준판보다 넓다.",
+          "evidence": [
+            "docs/final/space.json",
+            "docs/art-review/space.json",
+            "docs/reaudit/space.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "pass",
+          "observation": "서편 골과 층층 턱을 다녀온 입력, 큰 벽을 올라 난간과 너럭을 거쳐 세 번째 터에서 돌아온 입력이 모두 끝났다. 임시 배치를 넣어도 복귀가 가능했다.",
+          "evidence": [
+            "docs/final/travel.json",
+            "docs/spur/e-tiers-pair.json",
+            "docs/spur/e-wall-pair.json",
+            "docs/spur/README.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "겹굽이벼랑의 입력 이동량은 기록했다. 실제 초행에서 길 찾기와 전투를 포함한 체감 분량은 측정하지 않았다.",
+          "evidence": [
+            "docs/final/gate2.json",
+            "docs/art-review/runs/review.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f",
+      "path": "maps/f_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "다리 밑 골과 마른 골, 망바위의 시야를 문경새재 하류와 북한산 바위턱의 관찰에 연결했다. 약초 턱의 경사 보정에는 캐릭터가 걸을 수 있는 40° 한계를 썼다.",
+          "evidence": [
+            "docs/spur/evidence.md",
+            "docs/spur/README.md",
+            "docs/integrated/paths.md",
+            "docs/integrated/raw/f-before.jsonl"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "볕골 약초 턱 안쪽 경사를 최대 49.4°에서 36°로 낮췄다. 오르막에서 막혔던 자리를 통과했고 내리막에 발이 뜬 시간이 26틱에서 0틱으로 줄었다.",
+          "evidence": [
+            "docs/final/space.json",
+            "docs/final/camera.json",
+            "docs/integrated/raw/f-before.jsonl",
+            "docs/integrated/raw/f-after.jsonl",
+            "docs/integrated/paths.md"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "서쪽 마른골 턱에서는 아래 착지면 14점 가운데 많아야 한 점이 보였다. 그 자리에서 뛰어내릴지 판단할 수 있는지는 사용자 검수에 남긴다.",
+          "evidence": [
+            "docs/final/camera.json",
+            "docs/spur/f-dry-shots.png",
+            "docs/spur/f-dry-stops.json",
+            "docs/integrated/paths.md"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "감투바위재에서 등반·도보 관문 입력과 역방향 전환이 이어졌다. 벽 6곳의 접근 검사에 오류가 없었다.",
+          "evidence": [
+            "docs/final/gate2.json",
+            "docs/final/travel.json",
+            "docs/art-review/combat/f.json",
+            "docs/art-review/runs/gate7.json",
+            "docs/art-review/runs/review.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "감투바위재 전투터 3곳에서 바위 발차기 24건과 이동·충돌을 확인했다.",
+          "evidence": [
+            "docs/final/checks.json",
+            "docs/final/combat.json",
+            "docs/art-review/combat/f.json",
+            "docs/art-review/combat/kicks.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "감투바위재 여우의 두 표식과 돌 운반을 세 여우를 찾는 입력에서 확인했다. 여우 없이 적층하는 입력도 통과했다.",
+          "evidence": [
+            "docs/final/travel.json",
+            "docs/art-review/runs/review.json",
+            "docs/art-review/runs/inventory-2.json"
+          ]
+        },
+        "art": {
+          "verdict": "pass",
+          "observation": "감투바위재 임시 외형 교체·원복을 대조했다. 배치 5200칸의 보호 구역 중복과 관찰점 24곳의 허용 비트 불일치는 0건이다. 계절 원화 적용은 별도다.",
+          "evidence": [
+            "docs/final/checks.json",
+            "docs/final/combat.json",
+            "docs/final/camera.json",
+            "docs/art-review/combat/f.json",
+            "docs/art-review/placement/place-f.json"
+          ]
+        },
+        "space": {
+          "verdict": "pass",
+          "observation": "감투바위재에서 1.5 m 격자상 보행 42,846.75㎡, 주동선 밖 28,892.25㎡로 측정했다. 전체가 공개 기준판보다 넓다.",
+          "evidence": [
+            "docs/final/space.json",
+            "docs/art-review/space.json",
+            "docs/reaudit/space.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "pass",
+          "observation": "감투바위재 약초 턱은 경사 재시험에서 통과했다. 추락 후 E에 닿는 대체 입력 2개를 검토했다.",
+          "evidence": [
+            "docs/final/travel.json",
+            "docs/art-review/stage2/ef-audit.json",
+            "docs/integrated/paths.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "감투바위재의 입력 이동량은 기록했다. 실제 초행에서 길 찾기와 전투를 포함한 체감 분량은 측정하지 않았다.",
+          "evidence": [
+            "docs/final/gate2.json",
+            "docs/art-review/runs/review.json"
+          ]
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "pass",
+      "observation": "봄 1관 F에서 EF·DE를 거쳐 D까지 4,280.18 m 주행했다.",
+      "evidence": [
+        "docs/final/travel.json",
+        "docs/final/gate2.json",
+        "docs/art-review/runs/review.json"
+      ]
+    },
+    "optional": {
+      "verdict": "pass",
+      "observation": "봄 1관 치마 회수 외의 선택 수집 없이 등반과 도보로 모두 관문을 열었다.",
+      "evidence": [
+        "docs/final/travel.json",
+        "docs/final/gate2.json",
+        "docs/art-review/runs/gate7.json"
+      ]
+    },
+    "persistence": {
+      "verdict": "pass",
+      "observation": "봄 1관에서 네 돌을 쌓고 새 프로세스로 이어하기를 확인했다.",
+      "evidence": [
+        "docs/final/travel.json",
+        "docs/final/gate2.json",
+        "docs/art-review/runs/review.json",
+        "docs/art-review/runs/state.txt"
+      ]
+    },
+    "replacement": {
+      "verdict": "pass",
+      "observation": "봄 1관의 세 맵에서 외형 교체 및 원복 검사를 수행했다.",
+      "evidence": [
+        "docs/final/combat.json",
+        "docs/art-review/combat/d.json",
+        "docs/art-review/combat/e.json",
+        "docs/art-review/combat/f.json"
+      ]
+    },
+    "clean_import": {
+      "verdict": "pass",
+      "observation": "봄 1관 실행 파일을 배포본과 대조하고 격리된 프로필에서 게임을 실행했다.",
+      "evidence": [
+        "docs/final/package.json",
+        "docs/final/checks.json",
+        "docs/art-review/runs/download.json",
+        "docs/art-review/runs/state.txt",
+        "docs/art-review/runs/review.json"
+      ]
+    },
+    "progression": {
+      "verdict": "pass",
+      "observation": "봄 1관에서 관문이 열리고 보스 진입 신호를 받았다.",
+      "evidence": [
+        "docs/final/travel.json",
+        "docs/final/gate2.json",
+        "docs/art-review/runs/gate7.json"
+      ]
+    },
+    "first_play": {
+      "verdict": "open",
+      "observation": "처음 온 사람이 도하와 마른 길 중 무엇을 고르고 마른골에서 어떻게 돌아오는지 관찰하지 않았다. 무안내 통과와 자유 탐험을 분리한다.",
+      "evidence": [
+        "docs/final/README.md",
+        "tests/first_play/README.md",
+        "docs/integrated/season.md",
+        "docs/integrated/paths.md"
+      ]
+    }
+  },
+  "unverified": [
+    "자동 입력과 시선·충돌 시험을 마쳤다. 실제 초행, 체감 분량과 사계절 키트 재적용은 미측정이다. 아트 착수 결정은 사용자에게 있다.",
+    "D 옛 길 끝 여울과 F의 착지 시야를 보존한다. F의 수면과 운반 중 추락은 별도 검수한다."
+  ],
+  "playtest": "unmeasured",
+  "survey": "docs/final/space.json",
+  "scale_record": "",
+  "playtest_record": ""
+}

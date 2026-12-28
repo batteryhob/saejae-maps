@@ -1,5 +1,8 @@
 # 문경새재 A~F · 아트 착수 전 기술 검수
 
+> [최종 기술 검수와 게임 전용 인계본](../final/README.md) · 이 문서는 3d63b69 당시 기록이다. 이후 정리한 판의 측정·촬영과 배포 파일을 확인한다.
+
+
 2026-12-28 · Godot 4.7.2 · [실행 코드 a6180b6](https://github.com/batteryhob/saejae-maps/tree/a6180b69255741749c6a1a5e3cc582d8b9a44475) · [직전 6B 대비 변경 파일](https://github.com/batteryhob/saejae-maps/commit/a6180b69255741749c6a1a5e3cc582d8b9a44475) · [아트팀 기준 c999ca3](https://github.com/batteryhob/saejae-maps/tree/c999ca317247564ad048f87db1ae87e5c8aed750)
 
 **여섯 맵의 기술 검수를 마쳤다. 최종 아트 착수 결정은 사용자 검수 뒤에 내린다.** [1스테이지](runs/status-1.txt)와 [2스테이지](runs/status-2.txt) 모두 `ART HOLD`다. 남은 항목은 안내 없는 초행, 길 찾기와 실제 플레이 분량이다. 다음 환경 아트 시험에서는 **D의 첫 여울, C의 정상 귀로와 F의 착지 시야**를 같은 카메라에서 먼저 비교한다.
