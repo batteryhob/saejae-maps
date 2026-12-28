@@ -1,0 +1,39 @@
+{
+  "runtime": "89d0a8b38a17799d05c2c69d74b93b63ca2b54ba96c2e7369732c8a4d8fb9d6b",
+  "files": 60,
+  "zip_bytes": 1161488,
+  "zip_sha256": "6638954f33f93d2b3ff261d14981d19e7368ee5af745175768da34a19a8f1c8d",
+  "archive_commit": "907e09825fcce7c4e30352571ac1b485b639f8d9",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "url": "https://codeload.github.com/batteryhob/saejae-maps/zip/907e09825fcce7c4e30352571ac1b485b639f8d9",
+  "source_commit": "0f4ebd1b6dd8baec6871824fbae91e3ace676202",
+  "import_errors": 0,
+  "contract": [
+    "TITLE [1, 2, 3, 3, 2, 1]",
+    "STAGE_QUEST 63 failures=0",
+    "STAGE_INTEGRITY 62 failures=0",
+    "STAGE_SLOTS 164 failures=0"
+  ],
+  "stage3_pad": {
+    "distance_m": 3488.46733364416,
+    "ticks": 51659,
+    "seconds": 860.983333333333,
+    "boss_events": 1,
+    "portals": [
+      "g>GH>h",
+      "h>HI>i"
+    ],
+    "error": "",
+    "frames_sha256": "3ddc1e649dfba7b95b0fa13f72551bca2afc84a2a5190c84169ee60d9cbd42bc",
+    "events_sha256": "149897eaa22e31ac5fb664af280c826ad63865be240b8a911963f017cdebf6dc",
+    "matched": true
+  },
+  "direct_imported_project": {
+    "same_frames": true,
+    "same_events": true,
+    "engine_errors": 0,
+    "ticks": 51659,
+    "boss_events": 1
+  },
+  "retest": "임포트 후 QA 사본에 생성된 폰트 참조만 들어가 캐시가 누락된 문제를 고쳤다. 외부 등반 시험의 보조 스크립트도 검사 데이터 옆에 놓았다. 압축을 푼 프로젝트와 소스 사본을 각각 새 프로필로 재생해 원본과 대조했다."
+}

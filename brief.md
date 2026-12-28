@@ -1,6 +1,8 @@
 # 문경새재 탐험맵 담당 범위
 
-> [3스테이지 여름 계곡 G~I](docs/summer/README.md) · 2관까지의 새 탐험 구간. 폭포와 여울을 중심으로 작업한 플레이 가능 후보이며 아트 승인은 보류 중이다.
+**3스테이지 G~I · 2관 여름 계곡** · [기술 재검사](docs/summer/technical/README.md) · [플레이 시점과 상공도](docs/summer/technical/screens.md) · [강변·낙차·배치 기준](docs/summer/technical/water.md) · [A~I 게임 전용 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/907e09825fcce7c4e30352571ac1b485b639f8d9)
+
+Godot 4.7.2에서 타이틀의 3스테이지를 골라 시작한다. 기술 검수와 별도로 처음 플레이하는 사람의 관찰과 최종 아트 착수 판단은 사용자에게 남아 있다.
 
 > [최종 기술 검수와 게임 전용 인계본](docs/final/README.md) · 현재 A~F는 Codex가 사용자 후속 지시로 직접 정리했다. 아트 착수 최종 결정권은 사용자에게 있다.
 

@@ -111,7 +111,12 @@ def copy_project(src, dst):
         if source.is_file():
             shutil.copyfile(source, dst / item)
         elif source.is_dir():
-            shutil.copytree(source, dst / item, ignore=shutil.ignore_patterns('.git', '.godot', '*.tmp'))
+            # An editor-opened source has generated sidecars. A font .import
+            # points into .godot/imported, which this source-only run omits.
+            ignored = ['.git', '.godot', '*.tmp']
+            if item in ('maps', 'src', 'fonts'):
+                ignored += ['*.gd.uid', '*.ttf.import']
+            shutil.copytree(source, dst / item, ignore=shutil.ignore_patterns(*ignored))
     for name,digest in fingerprint(dst).items():
         if digest != hashlib.sha256((src / name).read_bytes()).hexdigest():
             raise SystemExit('Sources changed during copying: ' + name)

@@ -1,4 +1,8 @@
-# 문경새재 · 봄 1관과 새재 초입
+# 문경새재 · 새재 초입과 1관, 2관
+
+**3스테이지 G~I · 2관 여름 계곡** · [기술 재검사](docs/summer/technical/README.md) · [플레이 시점과 상공도](docs/summer/technical/screens.md) · [강변·낙차·배치 기준](docs/summer/technical/water.md) · [A~I 게임 전용 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/907e09825fcce7c4e30352571ac1b485b639f8d9)
+
+Godot 4.7.2에서 타이틀의 3스테이지를 골라 시작한다. 기술 검수와 별도로 처음 플레이하는 사람의 관찰과 최종 아트 착수 판단은 사용자에게 남아 있다.
 
 **A~F 기술 검수 완료 · 사용자 최종 승인 대기** · [최종 검사와 실제 화면](docs/final/README.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/9557ab2ac514a2445e801912d6d0b817f97d1f43) · [아트 배치 API](docs/hydro/api.md) · [이전 하상·동선 검수](docs/art-review/README.md)
 

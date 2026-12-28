@@ -1,0 +1,677 @@
+{
+  "manifest": "12dca6135348163fe6ecca2c939f49d181b240d0736fa8417edf7a947af4ddfb",
+  "scripts": {
+    "field.gd": "86abb2918945239f61b42d3dfafc7df47897eddb08943a84317002fe3b3bc376",
+    "fixtures.py": "30790968ac2830065031e362655a09613fc99cdfdad5ef78ad165a22800bfea3",
+    "run.py": "2bb770ccec0087123928d9bf0bb63a19af9872126d6afd66141d5781f7e4104d"
+  },
+  "issues": [],
+  "fields": {
+    "g": {
+      "plain": {
+        "ticks": 791,
+        "sha256": "863ce585868f095b65859769b338140793cf4a7866d8e3d90d429c855ec6ec0c",
+        "pieces": 44,
+        "water": {
+          "after_dress": 1,
+          "class": "blockout",
+          "class_name_": "MeshInstance3D",
+          "count": 1,
+          "ground": "",
+          "path": "",
+          "vertices": 17048
+        },
+        "trace": [
+          "g_trace",
+          "taken"
+        ],
+        "kick": [
+          "g_kick1",
+          "out",
+          "g_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [],
+        "issues": [],
+        "seconds": 73.6,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+        ],
+        "exit": 0,
+        "png_sha256": "1b6e5308e423eeaaedb7854ec7a1b07207b743c83310fd4a128a18af0f79b912"
+      },
+      "water": {
+        "ticks": 791,
+        "sha256": "863ce585868f095b65859769b338140793cf4a7866d8e3d90d429c855ec6ec0c",
+        "pieces": 44,
+        "water": {
+          "after_dress": 1,
+          "class": "standalone",
+          "class_name_": "Node3D",
+          "count": 1,
+          "ground": "",
+          "path": "res://art/g/Water.tscn"
+        },
+        "trace": [
+          "g_trace",
+          "taken"
+        ],
+        "kick": [
+          "g_kick1",
+          "out",
+          "g_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/Water/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 37.6,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: Water 아트에 든 카메라 1개를 지웠다: res://art/g/Water.tscn",
+          "WARNING: blockout: Water 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/g/Water.tscn"
+        ],
+        "exit": 0,
+        "png_sha256": "569da2b18254c3bfb279495407fad7d2a6428514515e5ab5a7987234f9dcf9f8"
+      },
+      "ground": {
+        "ticks": 791,
+        "sha256": "863ce585868f095b65859769b338140793cf4a7866d8e3d90d429c855ec6ec0c",
+        "pieces": 44,
+        "water": {
+          "after_dress": 0,
+          "class": "absent",
+          "count": 0,
+          "ground": "res://art/g/ground.tscn"
+        },
+        "trace": [
+          "g_trace",
+          "taken"
+        ],
+        "kick": [
+          "g_kick1",
+          "out",
+          "g_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 21.2,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: ground 아트에 든 카메라 1개를 지웠다: res://art/g/ground.tscn",
+          "WARNING: blockout: ground 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/g/ground.tscn"
+        ],
+        "exit": 0
+      },
+      "both": {
+        "ticks": 791,
+        "sha256": "863ce585868f095b65859769b338140793cf4a7866d8e3d90d429c855ec6ec0c",
+        "pieces": 44,
+        "water": {
+          "after_dress": 0,
+          "class": "absent",
+          "count": 0,
+          "ground": "res://art/g/ground.tscn"
+        },
+        "trace": [
+          "g_trace",
+          "taken"
+        ],
+        "kick": [
+          "g_kick1",
+          "out",
+          "g_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 32.8,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: ground 아트에 든 카메라 1개를 지웠다: res://art/g/ground.tscn",
+          "WARNING: blockout: ground 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/g/ground.tscn"
+        ],
+        "exit": 0
+      },
+      "swap": {
+        "ticks": 791,
+        "sha256": "863ce585868f095b65859769b338140793cf4a7866d8e3d90d429c855ec6ec0c",
+        "pieces": 44,
+        "water": {
+          "after_dress": 1,
+          "class": "embedded",
+          "class_name_": "MeshInstance3D",
+          "count": 1,
+          "ground": "res://art/g/ground.tscn",
+          "path": ""
+        },
+        "trace": [
+          "g_trace",
+          "taken"
+        ],
+        "kick": [
+          "g_kick1",
+          "out",
+          "g_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/StrayBody",
+            0,
+            0
+          ],
+          [
+            "Props/g_kick1/Skin/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 23.4,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: ground 아트에 든 카메라 1개를 지웠다: res://art/g/ground.tscn",
+          "WARNING: blockout: ground 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/g/ground.tscn",
+          "WARNING: blockout: g_kick1 아트에 든 카메라 1개를 지웠다: res://art/g/g_kick1.tscn",
+          "WARNING: blockout: g_kick1 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/g/g_kick1.tscn"
+        ],
+        "exit": 0
+      },
+      "restored": {
+        "ticks": 791,
+        "sha256": "863ce585868f095b65859769b338140793cf4a7866d8e3d90d429c855ec6ec0c",
+        "pieces": 44,
+        "water": {
+          "after_dress": 1,
+          "class": "blockout",
+          "class_name_": "MeshInstance3D",
+          "count": 1,
+          "ground": "",
+          "path": "",
+          "vertices": 17048
+        },
+        "trace": [
+          "g_trace",
+          "taken"
+        ],
+        "kick": [
+          "g_kick1",
+          "out",
+          "g_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [],
+        "issues": [],
+        "seconds": 32.5,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+        ],
+        "exit": 0,
+        "png_sha256": "1b6e5308e423eeaaedb7854ec7a1b07207b743c83310fd4a128a18af0f79b912"
+      }
+    },
+    "h": {
+      "plain": {
+        "ticks": 789,
+        "sha256": "9875b86cfb96ad2f013437a7402b6955260636eb045b0b7619df82fd69774fea",
+        "pieces": 50,
+        "water": {
+          "after_dress": 1,
+          "class": "blockout",
+          "class_name_": "MeshInstance3D",
+          "count": 1,
+          "ground": "",
+          "path": "",
+          "vertices": 12117
+        },
+        "trace": [
+          "h_trace",
+          "taken"
+        ],
+        "kick": [
+          "h_kick1",
+          "out",
+          "h_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [],
+        "issues": [],
+        "seconds": 41.0,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+        ],
+        "exit": 0,
+        "png_sha256": "a3e50426dc06e3aba251032b06b8484a32eb0a564a5bd7b63ee2e172a607de18"
+      },
+      "water": {
+        "ticks": 789,
+        "sha256": "9875b86cfb96ad2f013437a7402b6955260636eb045b0b7619df82fd69774fea",
+        "pieces": 50,
+        "water": {
+          "after_dress": 1,
+          "class": "standalone",
+          "class_name_": "Node3D",
+          "count": 1,
+          "ground": "",
+          "path": "res://art/h/Water.tscn"
+        },
+        "trace": [
+          "h_trace",
+          "taken"
+        ],
+        "kick": [
+          "h_kick1",
+          "out",
+          "h_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/Water/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 34.1,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: Water 아트에 든 카메라 1개를 지웠다: res://art/h/Water.tscn",
+          "WARNING: blockout: Water 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/h/Water.tscn"
+        ],
+        "exit": 0,
+        "png_sha256": "7f703b2634e89cac28bdc31bc0619024f3896d6ee9845bb28be3302bf8564f1b"
+      },
+      "ground": {
+        "ticks": 789,
+        "sha256": "9875b86cfb96ad2f013437a7402b6955260636eb045b0b7619df82fd69774fea",
+        "pieces": 50,
+        "water": {
+          "after_dress": 0,
+          "class": "absent",
+          "count": 0,
+          "ground": "res://art/h/ground.tscn"
+        },
+        "trace": [
+          "h_trace",
+          "taken"
+        ],
+        "kick": [
+          "h_kick1",
+          "out",
+          "h_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 28.0,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: ground 아트에 든 카메라 1개를 지웠다: res://art/h/ground.tscn",
+          "WARNING: blockout: ground 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/h/ground.tscn"
+        ],
+        "exit": 0
+      },
+      "both": {
+        "ticks": 789,
+        "sha256": "9875b86cfb96ad2f013437a7402b6955260636eb045b0b7619df82fd69774fea",
+        "pieces": 50,
+        "water": {
+          "after_dress": 0,
+          "class": "absent",
+          "count": 0,
+          "ground": "res://art/h/ground.tscn"
+        },
+        "trace": [
+          "h_trace",
+          "taken"
+        ],
+        "kick": [
+          "h_kick1",
+          "out",
+          "h_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 22.9,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: ground 아트에 든 카메라 1개를 지웠다: res://art/h/ground.tscn",
+          "WARNING: blockout: ground 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/h/ground.tscn"
+        ],
+        "exit": 0
+      },
+      "swap": {
+        "ticks": 789,
+        "sha256": "9875b86cfb96ad2f013437a7402b6955260636eb045b0b7619df82fd69774fea",
+        "pieces": 50,
+        "water": {
+          "after_dress": 1,
+          "class": "embedded",
+          "class_name_": "MeshInstance3D",
+          "count": 1,
+          "ground": "res://art/h/ground.tscn",
+          "path": ""
+        },
+        "trace": [
+          "h_trace",
+          "taken"
+        ],
+        "kick": [
+          "h_kick1",
+          "out",
+          "h_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/StrayBody",
+            0,
+            0
+          ],
+          [
+            "Props/h_kick1/Skin/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 20.3,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: ground 아트에 든 카메라 1개를 지웠다: res://art/h/ground.tscn",
+          "WARNING: blockout: ground 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/h/ground.tscn",
+          "WARNING: blockout: h_kick1 아트에 든 카메라 1개를 지웠다: res://art/h/h_kick1.tscn",
+          "WARNING: blockout: h_kick1 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/h/h_kick1.tscn"
+        ],
+        "exit": 0
+      },
+      "restored": {
+        "ticks": 789,
+        "sha256": "9875b86cfb96ad2f013437a7402b6955260636eb045b0b7619df82fd69774fea",
+        "pieces": 50,
+        "water": {
+          "after_dress": 1,
+          "class": "blockout",
+          "class_name_": "MeshInstance3D",
+          "count": 1,
+          "ground": "",
+          "path": "",
+          "vertices": 12117
+        },
+        "trace": [
+          "h_trace",
+          "taken"
+        ],
+        "kick": [
+          "h_kick1",
+          "out",
+          "h_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [],
+        "issues": [],
+        "seconds": 30.2,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+        ],
+        "exit": 0,
+        "png_sha256": "a3e50426dc06e3aba251032b06b8484a32eb0a564a5bd7b63ee2e172a607de18"
+      }
+    },
+    "i": {
+      "plain": {
+        "ticks": 799,
+        "sha256": "14de790f15ff5f3f4e24f792ca9e94226c800e7504110668cf8d6f413d13188b",
+        "pieces": 40,
+        "water": {
+          "after_dress": 1,
+          "class": "blockout",
+          "class_name_": "MeshInstance3D",
+          "count": 1,
+          "ground": "",
+          "path": "",
+          "vertices": 22463
+        },
+        "trace": [
+          "i_trace",
+          "taken"
+        ],
+        "kick": [
+          "i_splash1",
+          "out",
+          "i_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [],
+        "issues": [],
+        "seconds": 35.2,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+        ],
+        "exit": 0,
+        "png_sha256": "8976045322f104746982d6df28636ca8e9c6fb086584efbd968b4577a8de831b"
+      },
+      "water": {
+        "ticks": 799,
+        "sha256": "14de790f15ff5f3f4e24f792ca9e94226c800e7504110668cf8d6f413d13188b",
+        "pieces": 40,
+        "water": {
+          "after_dress": 1,
+          "class": "standalone",
+          "class_name_": "Node3D",
+          "count": 1,
+          "ground": "",
+          "path": "res://art/i/Water.tscn"
+        },
+        "trace": [
+          "i_trace",
+          "taken"
+        ],
+        "kick": [
+          "i_splash1",
+          "out",
+          "i_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/Water/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 19.7,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: Water 아트에 든 카메라 1개를 지웠다: res://art/i/Water.tscn",
+          "WARNING: blockout: Water 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/i/Water.tscn"
+        ],
+        "exit": 0,
+        "png_sha256": "14818992d93144342666481a79e363f14f2c71b89f1eee106d83f8e0776bbb65"
+      },
+      "ground": {
+        "ticks": 799,
+        "sha256": "14de790f15ff5f3f4e24f792ca9e94226c800e7504110668cf8d6f413d13188b",
+        "pieces": 40,
+        "water": {
+          "after_dress": 0,
+          "class": "absent",
+          "count": 0,
+          "ground": "res://art/i/ground.tscn"
+        },
+        "trace": [
+          "i_trace",
+          "taken"
+        ],
+        "kick": [
+          "i_splash1",
+          "out",
+          "i_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 18.7,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: ground 아트에 든 카메라 1개를 지웠다: res://art/i/ground.tscn",
+          "WARNING: blockout: ground 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/i/ground.tscn"
+        ],
+        "exit": 0
+      },
+      "both": {
+        "ticks": 799,
+        "sha256": "14de790f15ff5f3f4e24f792ca9e94226c800e7504110668cf8d6f413d13188b",
+        "pieces": 40,
+        "water": {
+          "after_dress": 0,
+          "class": "absent",
+          "count": 0,
+          "ground": "res://art/i/ground.tscn"
+        },
+        "trace": [
+          "i_trace",
+          "taken"
+        ],
+        "kick": [
+          "i_splash1",
+          "out",
+          "i_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 22.5,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: ground 아트에 든 카메라 1개를 지웠다: res://art/i/ground.tscn",
+          "WARNING: blockout: ground 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/i/ground.tscn"
+        ],
+        "exit": 0
+      },
+      "swap": {
+        "ticks": 799,
+        "sha256": "14de790f15ff5f3f4e24f792ca9e94226c800e7504110668cf8d6f413d13188b",
+        "pieces": 40,
+        "water": {
+          "after_dress": 1,
+          "class": "embedded",
+          "class_name_": "MeshInstance3D",
+          "count": 1,
+          "ground": "res://art/i/ground.tscn",
+          "path": ""
+        },
+        "trace": [
+          "i_trace",
+          "taken"
+        ],
+        "kick": [
+          "i_splash1",
+          "out",
+          "i_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [
+          [
+            "Pieces/ground/Skin/StrayBody",
+            0,
+            0
+          ],
+          [
+            "Props/i_splash1/Skin/StrayBody",
+            0,
+            0
+          ]
+        ],
+        "issues": [],
+        "seconds": 14.8,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: blockout: ground 아트에 든 카메라 1개를 지웠다: res://art/i/ground.tscn",
+          "WARNING: blockout: ground 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/i/ground.tscn",
+          "WARNING: blockout: i_splash1 아트에 든 카메라 1개를 지웠다: res://art/i/i_splash1.tscn",
+          "WARNING: blockout: i_splash1 아트에 든 충돌을 껐다(노드 1개). 충돌까지 바꾸려면 pieces/에 넣는다: res://art/i/i_splash1.tscn"
+        ],
+        "exit": 0
+      },
+      "restored": {
+        "ticks": 799,
+        "sha256": "14de790f15ff5f3f4e24f792ca9e94226c800e7504110668cf8d6f413d13188b",
+        "pieces": 40,
+        "water": {
+          "after_dress": 1,
+          "class": "blockout",
+          "class_name_": "MeshInstance3D",
+          "count": 1,
+          "ground": "",
+          "path": "",
+          "vertices": 22463
+        },
+        "trace": [
+          "i_trace",
+          "taken"
+        ],
+        "kick": [
+          "i_splash1",
+          "out",
+          "i_dummy1",
+          "stunned"
+        ],
+        "stray_bodies": [],
+        "issues": [],
+        "seconds": 26.2,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+        ],
+        "exit": 0,
+        "png_sha256": "8976045322f104746982d6df28636ca8e9c6fb086584efbd968b4577a8de831b"
+      }
+    }
+  }
+}

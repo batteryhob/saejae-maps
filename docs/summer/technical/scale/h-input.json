@@ -1,0 +1,173 @@
+{
+  "runtime": "89d0a8b38a17799d05c2c69d74b93b63ca2b54ba96c2e7369732c8a4d8fb9d6b",
+  "stage": 3,
+  "id": "h",
+  "kind": "input-replay",
+  "direct_m": 1049.024,
+  "direct_s": 291.25,
+  "side_m": 1049.337,
+  "side_s": 176.017,
+  "side_plan": "h-carry-climb",
+  "branch": {
+    "plan": "h-carry-climb",
+    "exit_point": [
+      15,
+      104,
+      34
+    ],
+    "join_point": [
+      88,
+      119,
+      -66
+    ],
+    "anchor_pair_gaps_m": [
+      0.191,
+      0.209
+    ],
+    "matched": true,
+    "segment_direct": {
+      "start": 21587,
+      "end": 22868,
+      "m": 128.089,
+      "s": 21.35,
+      "ticks": 1281,
+      "climb_ticks": 0,
+      "walls": [],
+      "anchor_error_m": [
+        0.2886,
+        0.1861
+      ],
+      "pos": [
+        [
+          15.072,
+          103.723,
+          33.965
+        ],
+        [
+          87.83,
+          118.936,
+          -65.961
+        ]
+      ],
+      "floors": [
+        "h_f10",
+        "h_p3"
+      ],
+      "nonclimb_air_ticks": 0
+    },
+    "segment_side": {
+      "start": 6587,
+      "end": 17148,
+      "m": 1049.337,
+      "s": 176.017,
+      "ticks": 10561,
+      "climb_ticks": 0,
+      "walls": [],
+      "anchor_error_m": [
+        0.328,
+        0.1758
+      ],
+      "pos": [
+        [
+          14.936,
+          103.727,
+          33.83
+        ],
+        [
+          87.923,
+          118.942,
+          -66.147
+        ]
+      ],
+      "floors": [
+        "h_f10",
+        "h_f14",
+        "h_f13",
+        "h_p4",
+        "h_f18",
+        "h_f17",
+        "h_f19",
+        "h_f15",
+        "h_p3"
+      ],
+      "nonclimb_air_ticks": 0
+    },
+    "actions": [
+      [
+        11227,
+        "h_stone1"
+      ]
+    ],
+    "delta_m": 921.248,
+    "delta_s": 154.667
+  },
+  "direct_plan": "story#h",
+  "optional_skipped": true,
+  "rejoined": true,
+  "direct_cut": {
+    "start": 14750,
+    "end": 32225,
+    "m": 1049.024,
+    "s": 291.25,
+    "ticks": 17475,
+    "climb_ticks": 6726,
+    "walls": [
+      "h_w1",
+      "h_w2"
+    ]
+  },
+  "side_source": {
+    "plan": "h-carry-climb",
+    "run": "20261228T155601Z-s3-omv7lig2",
+    "start": "map",
+    "entry": "GH",
+    "ticks": 26214,
+    "m": 2194.91,
+    "s": 436.9,
+    "walls": [
+      "h_w2"
+    ],
+    "actions": [
+      "h_trace",
+      "h_stone1",
+      "h_plinth",
+      "h_prayer"
+    ],
+    "splash": {},
+    "foxes": [],
+    "plan_sha256": "84345517ba2f609492b1950af0649abf9f9f6d1a9ebbc6732f8ca52b7cf51bee",
+    "events_sha256": "00e115225c9fc413025e24c9df28ec291e0f05cb3529a348451ad495334e827d",
+    "frames_sha256": "7aeba49144a891e7b729dfc9fad29c04c0b1ec603f9316468c298fd91888445d",
+    "nonclimb_air_ticks": {},
+    "air_context": [],
+    "max_consecutive_nonclimb_air_ticks": 0
+  },
+  "direct_source": {
+    "plan": "story",
+    "run": "20261228T153811Z-s3-36a98731",
+    "start": "new",
+    "entry": null,
+    "ticks": 51659,
+    "m": 3488.47,
+    "s": 860.983,
+    "walls": [
+      "g_w1",
+      "h_w1",
+      "h_w2",
+      "i_w1"
+    ],
+    "actions": [
+      "g_trace",
+      "h_trace",
+      "i_trace"
+    ],
+    "splash": {},
+    "foxes": [],
+    "plan_sha256": "104a9ac3968042ca692643040d46f92cc6e600c7f935b0fda896e73fa40c4fe5",
+    "events_sha256": "149897eaa22e31ac5fb664af280c826ad63865be240b8a911963f017cdebf6dc",
+    "frames_sha256": "3ddc1e649dfba7b95b0fa13f72551bca2afc84a2a5190c84169ee60d9cbd42bc",
+    "nonclimb_air_ticks": {},
+    "air_context": [],
+    "max_consecutive_nonclimb_air_ticks": 0
+  }
+}

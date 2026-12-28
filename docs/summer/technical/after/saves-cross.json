@@ -1,0 +1,891 @@
+{
+  "profile": "20261228T160352Z-s3-fkmceyo4",
+  "settings": {
+    "utc": "20261228T160352Z",
+    "godot": "4.7.2.stable.official.ed1daf0bf",
+    "stage": 3,
+    "render": false,
+    "tail": true,
+    "pad": true,
+    "partial": false
+  },
+  "plan": "3263ce86e3d7852ce56a5ceb1b9e2d628463772ff2a63987744aa71d899aeda4",
+  "phases": [
+    {
+      "boss_events": 0,
+      "carry_m": 587.024204090179,
+      "distance_m": 1236.03218659457,
+      "distance_xz": 1213.85578119827,
+      "error": "",
+      "portals": [],
+      "saves": [
+        "g_prayer"
+      ],
+      "seconds": 209.466666666667,
+      "step": 23,
+      "ticks": 12568,
+      "name": "000-new",
+      "stones": {
+        "g_stone1": {
+          "ticks": 5909,
+          "run_ticks": 5864,
+          "m": 587.0242070666859,
+          "climb_ticks": 0,
+          "wall": {},
+          "maps": [
+            "g"
+          ]
+        }
+      },
+      "events": [
+        {
+          "map": "g",
+          "tick": 1455,
+          "event": "after_action",
+          "data": {
+            "id": "g_fox1",
+            "state": "found",
+            "carried": "",
+            "stacked": 0
+          }
+        },
+        {
+          "map": "g",
+          "tick": 1455,
+          "event": "fox_audit",
+          "data": {
+            "after": [
+              "g_stone1",
+              "g_artisan"
+            ],
+            "atlas": [
+              "g_stone1",
+              "g_artisan"
+            ],
+            "before": [],
+            "cells": 100,
+            "goals": [
+              "g_artisan",
+              "g_stone1"
+            ],
+            "id": "g_fox1",
+            "kinds": [
+              "npc",
+              "stone"
+            ],
+            "unchanged_fog": true
+          }
+        },
+        {
+          "map": "g",
+          "tick": 1455,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "",
+              "entry": "start",
+              "floor": "g_fox",
+              "focus": "",
+              "map": "g",
+              "paused": false,
+              "portals": [],
+              "prayer": "",
+              "save": false,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "g_stone1",
+              "g_artisan"
+            ],
+            "stones": {}
+          }
+        },
+        {
+          "map": "g",
+          "tick": 6663,
+          "event": "after_action",
+          "data": {
+            "id": "g_stone1",
+            "state": "carried",
+            "carried": "g_stone1",
+            "stacked": 0
+          }
+        },
+        {
+          "map": "g",
+          "tick": 12543,
+          "event": "after_action",
+          "data": {
+            "id": "g_prayer",
+            "state": "on",
+            "carried": "g_stone1",
+            "stacked": 0
+          }
+        },
+        {
+          "map": "g",
+          "tick": 12543,
+          "event": "save_check",
+          "data": {
+            "prayer": "g_prayer",
+            "stones": {
+              "g_stone1": {
+                "at": "carried"
+              }
+            },
+            "foxes": [
+              "g_fox1"
+            ],
+            "fog": {
+              "g": 605,
+              "h": 0,
+              "i": 0
+            },
+            "same_as_last_save": null
+          }
+        },
+        {
+          "map": "g",
+          "tick": 12568,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "g_stone1",
+              "entry": "start",
+              "floor": "g_refuge",
+              "focus": "g_prayer",
+              "map": "g",
+              "paused": false,
+              "portals": [],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "g_w2",
+              "g_prayer",
+              "g_plinth",
+              "g_artisan"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "carried"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "boss_events": 0,
+      "carry_m": 89.9665683889762,
+      "distance_m": 186.923459932208,
+      "distance_xz": 185.865799238905,
+      "error": "",
+      "portals": [
+        "g>GH>h",
+        "h>GH>g"
+      ],
+      "saves": [
+        "g_prayer"
+      ],
+      "seconds": 36.65,
+      "step": 17,
+      "ticks": 2199,
+      "name": "001-resume",
+      "stones": {
+        "g_stone1": {
+          "ticks": 987,
+          "run_ticks": 890,
+          "m": 89.96656844987571,
+          "climb_ticks": 0,
+          "wall": {},
+          "maps": [
+            "g",
+            "h"
+          ]
+        }
+      },
+      "events": [
+        {
+          "map": "g",
+          "tick": 38,
+          "event": "resume_check",
+          "data": {
+            "prayer": "g_prayer",
+            "stones": {
+              "g_stone1": {
+                "at": "carried"
+              }
+            },
+            "foxes": [
+              "g_fox1"
+            ],
+            "fog": {
+              "g": 605,
+              "h": 0,
+              "i": 0
+            },
+            "same_as_last_save": true
+          }
+        },
+        {
+          "map": "g",
+          "tick": 63,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "g_stone1",
+              "entry": "g_prayer",
+              "floor": "g_refuge",
+              "focus": "g_prayer",
+              "map": "g",
+              "paused": false,
+              "portals": [],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "g_w2",
+              "g_prayer",
+              "g_plinth",
+              "g_artisan"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "carried"
+              }
+            }
+          }
+        },
+        {
+          "map": "h",
+          "tick": 802,
+          "event": "crossed",
+          "data": "g>GH>h"
+        },
+        {
+          "map": "h",
+          "tick": 1046,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "g_stone1",
+              "entry": "GH",
+              "floor": "h_f1",
+              "focus": "",
+              "map": "h",
+              "paused": false,
+              "portals": [
+                "g>GH>h"
+              ],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "GH"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "carried"
+              }
+            }
+          }
+        },
+        {
+          "map": "h",
+          "tick": 1071,
+          "event": "after_action",
+          "data": {
+            "id": "g_stone1",
+            "state": "rest",
+            "carried": "",
+            "stacked": 0
+          }
+        },
+        {
+          "map": "h",
+          "tick": 1096,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": true,
+              "boss": 0,
+              "carried": "",
+              "entry": "GH",
+              "floor": "h_f1",
+              "focus": "g_stone1",
+              "map": "h",
+              "paused": false,
+              "portals": [
+                "g>GH>h"
+              ],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "GH",
+              "g_stone1"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "ground",
+                "map": "h",
+                "pos": [
+                  49.0522346496582,
+                  12.6945037841797,
+                  282.103485107422
+                ]
+              }
+            }
+          }
+        },
+        {
+          "map": "h",
+          "tick": 1267,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": true,
+              "boss": 0,
+              "carried": "",
+              "entry": "GH",
+              "floor": "h_f1",
+              "focus": "",
+              "map": "h",
+              "paused": false,
+              "portals": [
+                "g>GH>h"
+              ],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "GH",
+              "g_stone1"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "ground",
+                "map": "h",
+                "pos": [
+                  49.0522346496582,
+                  12.6945037841797,
+                  282.103485107422
+                ]
+              }
+            }
+          }
+        },
+        {
+          "map": "g",
+          "tick": 1395,
+          "event": "crossed",
+          "data": "h>GH>g"
+        },
+        {
+          "map": "g",
+          "tick": 2103,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "",
+              "entry": "GH",
+              "floor": "g_refuge",
+              "focus": "",
+              "map": "g",
+              "paused": false,
+              "portals": [
+                "g>GH>h",
+                "h>GH>g"
+              ],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "g_w2",
+              "GH",
+              "g_prayer",
+              "g_plinth",
+              "g_artisan"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "ground",
+                "map": "h",
+                "pos": [
+                  49.0522346496582,
+                  12.6945037841797,
+                  282.103485107422
+                ]
+              }
+            }
+          }
+        },
+        {
+          "map": "g",
+          "tick": 2174,
+          "event": "after_action",
+          "data": {
+            "id": "g_prayer",
+            "state": "on",
+            "carried": "",
+            "stacked": 0
+          }
+        },
+        {
+          "map": "g",
+          "tick": 2174,
+          "event": "save_check",
+          "data": {
+            "prayer": "g_prayer",
+            "stones": {
+              "g_stone1": {
+                "at": "ground",
+                "map": "h",
+                "pos": [
+                  49.0522346496582,
+                  12.6945037841797,
+                  282.103485107422
+                ]
+              }
+            },
+            "foxes": [
+              "g_fox1"
+            ],
+            "fog": {
+              "g": 647,
+              "h": 43,
+              "i": 0
+            },
+            "same_as_last_save": null
+          }
+        },
+        {
+          "map": "g",
+          "tick": 2199,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "",
+              "entry": "GH",
+              "floor": "g_refuge",
+              "focus": "g_prayer",
+              "map": "g",
+              "paused": false,
+              "portals": [
+                "g>GH>h",
+                "h>GH>g"
+              ],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "g_w2",
+              "GH",
+              "g_prayer",
+              "g_plinth",
+              "g_artisan"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "ground",
+                "map": "h",
+                "pos": [
+                  49.0522346496582,
+                  12.6945037841797,
+                  282.103485107422
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "boss_events": 0,
+      "carry_m": 95.9322096277028,
+      "distance_m": 191.20889521949,
+      "distance_xz": 190.151255793869,
+      "error": "",
+      "portals": [
+        "g>GH>h",
+        "h>GH>g"
+      ],
+      "saves": [
+        "g_prayer"
+      ],
+      "seconds": 37.1833333333333,
+      "step": 18,
+      "ticks": 2231,
+      "name": "002-resume",
+      "stones": {
+        "g_stone1": {
+          "ticks": 1066,
+          "run_ticks": 944,
+          "m": 95.93220966640105,
+          "climb_ticks": 0,
+          "wall": {},
+          "maps": [
+            "h",
+            "g"
+          ]
+        }
+      },
+      "events": [
+        {
+          "map": "g",
+          "tick": 38,
+          "event": "resume_check",
+          "data": {
+            "prayer": "g_prayer",
+            "stones": {
+              "g_stone1": {
+                "at": "ground",
+                "map": "h",
+                "pos": [
+                  49.0522346496582,
+                  12.6945037841797,
+                  282.103485107422
+                ]
+              }
+            },
+            "foxes": [
+              "g_fox1"
+            ],
+            "fog": {
+              "g": 647,
+              "h": 43,
+              "i": 0
+            },
+            "same_as_last_save": true
+          }
+        },
+        {
+          "map": "g",
+          "tick": 63,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "",
+              "entry": "g_prayer",
+              "floor": "g_refuge",
+              "focus": "g_prayer",
+              "map": "g",
+              "paused": false,
+              "portals": [],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "g_w2",
+              "GH",
+              "g_prayer",
+              "g_plinth",
+              "g_artisan"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "ground",
+                "map": "h",
+                "pos": [
+                  49.0522346496582,
+                  12.6945037841797,
+                  282.103485107422
+                ]
+              }
+            }
+          }
+        },
+        {
+          "map": "h",
+          "tick": 802,
+          "event": "crossed",
+          "data": "g>GH>h"
+        },
+        {
+          "map": "h",
+          "tick": 1046,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "",
+              "entry": "GH",
+              "floor": "h_f1",
+              "focus": "g_stone1",
+              "map": "h",
+              "paused": false,
+              "portals": [
+                "g>GH>h"
+              ],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "GH",
+              "g_stone1"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "ground",
+                "map": "h",
+                "pos": [
+                  49.0522346496582,
+                  12.6945037841797,
+                  282.103485107422
+                ]
+              }
+            }
+          }
+        },
+        {
+          "map": "h",
+          "tick": 1053,
+          "event": "after_action",
+          "data": {
+            "id": "g_stone1",
+            "state": "carried",
+            "carried": "g_stone1",
+            "stacked": 0
+          }
+        },
+        {
+          "map": "h",
+          "tick": 1078,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "g_stone1",
+              "entry": "GH",
+              "floor": "h_f1",
+              "focus": "",
+              "map": "h",
+              "paused": false,
+              "portals": [
+                "g>GH>h"
+              ],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "GH"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "carried"
+              }
+            }
+          }
+        },
+        {
+          "map": "h",
+          "tick": 1249,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "g_stone1",
+              "entry": "GH",
+              "floor": "h_f1",
+              "focus": "",
+              "map": "h",
+              "paused": false,
+              "portals": [
+                "g>GH>h"
+              ],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "GH"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "carried"
+              }
+            }
+          }
+        },
+        {
+          "map": "g",
+          "tick": 1377,
+          "event": "crossed",
+          "data": "h>GH>g"
+        },
+        {
+          "map": "g",
+          "tick": 2085,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "g_stone1",
+              "entry": "GH",
+              "floor": "g_refuge",
+              "focus": "",
+              "map": "g",
+              "paused": false,
+              "portals": [
+                "g>GH>h",
+                "h>GH>g"
+              ],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "g_w2",
+              "GH",
+              "g_prayer",
+              "g_plinth",
+              "g_artisan"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "carried"
+              }
+            }
+          }
+        },
+        {
+          "map": "g",
+          "tick": 2147,
+          "event": "after_action",
+          "data": {
+            "id": "g_plinth",
+            "state": "1",
+            "carried": "",
+            "stacked": 1
+          }
+        },
+        {
+          "map": "g",
+          "tick": 2206,
+          "event": "after_action",
+          "data": {
+            "id": "g_prayer",
+            "state": "on",
+            "carried": "",
+            "stacked": 1
+          }
+        },
+        {
+          "map": "g",
+          "tick": 2206,
+          "event": "save_check",
+          "data": {
+            "prayer": "g_prayer",
+            "stones": {
+              "g_stone1": {
+                "at": "plinth"
+              }
+            },
+            "foxes": [
+              "g_fox1"
+            ],
+            "fog": {
+              "g": 648,
+              "h": 43,
+              "i": 0
+            },
+            "same_as_last_save": null
+          }
+        },
+        {
+          "map": "g",
+          "tick": 2231,
+          "event": "assert",
+          "data": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "",
+              "entry": "GH",
+              "floor": "g_refuge",
+              "focus": "g_prayer",
+              "map": "g",
+              "paused": false,
+              "portals": [
+                "g>GH>h",
+                "h>GH>g"
+              ],
+              "prayer": "g_prayer",
+              "save": true,
+              "stacked": 1,
+              "state": "ground",
+              "wall": ""
+            },
+            "pins": [
+              "g_w2",
+              "GH",
+              "g_prayer",
+              "g_plinth",
+              "g_artisan"
+            ],
+            "stones": {
+              "g_stone1": {
+                "at": "plinth"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
