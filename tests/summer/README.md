@@ -110,3 +110,14 @@ godot --headless --path "$src" --script "$PWD/tests/summer/exposure.gd" -- \
 [규모·우회·재합류 대조](scale.md)는 공간 측정과 27개 패드 계획, 타이틀부터 통과한 입력 기록을 한 실행본으로 대조한다.
 
 [여울 21곳의 양안 횡단](fords.md)은 실제 입력에서 밟은 수심과 위치를 남긴다. 양방향 지면 검사의 발 위치는 `floors.jsonl.positions`에 별도로 저장한다.
+
+G 하구의 추가 시험은 여러 캐릭터와 고정 난수 시드를 사용한다. 두 지형 모두에서 바위와 겹치지 않는 시작점 123곳을 골랐다. `cross.json`은 회차당 120회다. 최초 20회차와 전체 100회차의 누적 성공 건수를 구분한다. `return.json`은 수정본에서 한 번 이상 실제로 디딘 곳 중 하구에 가까운 226곳을 별도로 확인한다. 종료 코드와 함께 `passed`와 `stuck`을 확인한다.
+
+```sh
+p="$PWD/tests/summer/recovery/g/outlet"
+for check in cross return
+do
+  godot --headless --fixed-fps 60 --path "$src" --script "$p/$check.gd" -- \
+    "$p/$check.json" "$out/g-$check.json"
+done
+```
