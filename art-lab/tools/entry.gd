@@ -33,6 +33,10 @@ func _run():
 			push_error("Wrong gameplay camera, MSAA or HUD")
 			quit(3)
 			return
+		if root.screen_space_aa != Viewport.SCREEN_SPACE_AA_DISABLED or not is_equal_approx(root.scaling_3d_scale, 1.0):
+			push_error("Unexpected screen AA or resolution scaling")
+			quit(3)
+			return
 		var filename="%s-%03d.png"%[id,tick]
 		RenderingServer.force_draw(false,0.)
 		# The headless dummy renderer returns identity transforms for all

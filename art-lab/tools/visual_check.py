@@ -9,6 +9,8 @@ from pathlib import Path
 
 from PIL import Image, ImageStat
 
+from camera_reference import same_fov, same_transform
+
 REFERENCE = Path(__file__).with_name("entry_colours.json")
 # 8-bit RGB distance averaged across the frame and the four worst 80px cells.
 # The local check catches a bare bend even when the lower meadow still renders.
@@ -50,7 +52,7 @@ def validate(folder, frames, report):
     failures, result = [], {}
     for key, data in actual.items():
         ref = expected[key]
-        if data["pose"] != ref["pose"] or data["fov"] != ref["fov"]:
+        if not same_transform(data["pose"], ref["pose"]) or not same_fov(data["fov"], ref["fov"]):
             failures.append(key + " pose changed")
         score = distance(data["cells"], ref["cells"])
         result[key] = score

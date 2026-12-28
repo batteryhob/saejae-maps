@@ -16,7 +16,7 @@ class VisualTest(unittest.TestCase):
         self.photo = self.root / "a-209.png"
         self.ref = self.root / "colours.json"
         self.report = self.root / "report.json"
-        self.pose = {"image": self.photo.name, "camera": "view", "fov": 55}
+        self.pose = {"image": self.photo.name, "camera": json.loads(review.REFERENCE.read_text())["a-209.png"]["pose"], "fov": 55}
         self.frames = {"a": [self.pose]}
         self.image = Image.new("RGB", (1280, 720), (80, 120, 140))
         self.image.save(self.photo)
