@@ -1,5 +1,7 @@
 # 새재 초입과 봄 1관의 여섯 맵
 
+[새 관찰점 31곳의 실제 게임 화면 60장](angles/README.md)
+
 **하상 추가 조정 전 검수본 · 아트 착수 보류**
 
 [여섯 맵의 계절 배치와 수로 변경](seasons.md) · [아트팀에 전달할 D맵 변경점](../hydro/README.md) · [이동 기록과 실패 구간](paths.md) · [검수본 7ebf47a](https://github.com/batteryhob/saejae-maps/tree/7ebf47a9685b2b9b1132b3897b60121bf5b9a399) · [기준판 c999ca3](https://github.com/batteryhob/saejae-maps/tree/c999ca317247564ad048f87db1ae87e5c8aed750)

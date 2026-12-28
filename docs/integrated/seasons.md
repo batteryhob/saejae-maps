@@ -1,5 +1,7 @@
 # 여섯 맵의 계절 아트 연결 재검사
 
+[새 관찰점 31곳의 실제 게임 화면 60장](angles/README.md)
+
 **2026년 12월 28일 · 추가 하상 작업 전 · 아트 투입 보류**
 
 아트팀의 [환경 연결 안내](https://github.com/batteryhob/saejae-maps/blob/cdef08f557073ae79eee23b1c4a94683038892d6/art-lab/SEASONS.md)와 [비교 도구](https://github.com/batteryhob/saejae-maps/blob/cdef08f557073ae79eee23b1c4a94683038892d6/art-lab/tools/art-check.cjs)를 사용했다. 공개판 `c999ca3`, 맵 검수본 `7ebf47a`, 검수 자료를 합친 `b2784ff`를 각각 읽었다. 뒤 두 판은 여섯 맵 정보와 전환 검사 결과가 모두 일치했다. 아래 표는 공개판에서 검수본으로 바뀐 내용이다.
