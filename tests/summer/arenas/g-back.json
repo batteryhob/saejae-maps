@@ -1,0 +1,108 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "g",
+      "entry": "GH",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 20
+        },
+        {
+          "op": "floor",
+          "id": "g_gate",
+          "from": 0.64,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            45,
+            173,
+            -319
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "g_f7",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -74.8,
+            154,
+            -191.4
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "rock_suite",
+          "id": "g_kick3",
+          "target": "g_dummy5"
+        },
+        {
+          "op": "go",
+          "at": [
+            -74.8,
+            154,
+            -191.4
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "kick",
+          "id": "g_kick3",
+          "r": 1.2,
+          "run": false
+        },
+        {
+          "op": "go",
+          "at": [
+            -82,
+            154,
+            -201
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "g_return",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -88,
+            33,
+            87
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "g_bank",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "g_f1",
+          "from": 0.45,
+          "to": 0
+        },
+        {
+          "op": "hold",
+          "ticks": 16,
+          "sample": "g_home"
+        }
+      ],
+      "no_collection": true,
+      "no_prayer": true
+    }
+  ]
+}

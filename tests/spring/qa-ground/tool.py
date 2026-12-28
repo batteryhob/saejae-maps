@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parents[2] if len(ROOT.parents) > 2 else Path.cwd()
-MODES = "check terrain cap straight floors slope joins walls tops"
+MODES = "check terrain cap straight floors slope joins walls tops ledges"
 SPEC = {
     "terrain": ("terrain_spec.gd", "TERRAIN_UNIT rays="),
     "cap": ("cap_spec.gd", "CAP_UNIT rays="),
@@ -45,7 +45,7 @@ def run():
     p.add_argument("--source", type=Path, default=PROJECT)
     p.add_argument("--out", type=Path, help="New directory for snapshot and reports")
     p.add_argument("--godot", default="godot", help="Godot executable")
-    p.add_argument("--field", required=True, choices=list("abcdef"))
+    p.add_argument("--field", required=True, choices=list("abcdefghi"))
     p.add_argument("modes", nargs="+", choices=MODES.split())
     p.add_argument(
         "--only",
@@ -85,7 +85,7 @@ def run():
         p.error("Godot executable missing")
     exe = str(Path(exe).resolve())
     field = a.field
-    stage = "2" if field in "def" else "1"
+    stage = "3" if field in "ghi" else "2" if field in "def" else "1"
     if not (src / "maps" / (field + "_data.gd")).is_file():
         p.error("missing data file")
     if len(set(a.modes)) != len(a.modes):
@@ -200,7 +200,7 @@ def run():
         valid = not errors and marker in txt and (mode in SPEC or len(rows) > 0)
         if mode in SPEC:
             valid = valid and bool(re.search(re.escape(marker) + r"[1-9]", txt))
-        if mode in {"floors", "joins", "slope", "walls", "tops"} and a.only:
+        if mode in {"floors", "joins", "slope", "walls", "tops", "ledges"} and a.only:
             missing = set(a.only.split(",")) - {r["id"] for r in rows}
             if missing:
                 valid = False
@@ -215,7 +215,7 @@ def run():
                     valid = False
                     errors.append("slope direction mismatch " + ident + " " + str(actual))
         if (
-            mode in {"straight", "floors", "joins", "slope", "walls", "tops"}
+            mode in {"straight", "floors", "joins", "slope", "walls", "tops", "ledges"}
             and a.carry
             and any(not r.get("carried") for r in rows)
         ):

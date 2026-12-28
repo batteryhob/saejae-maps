@@ -26,8 +26,9 @@ func execute(qa, c: Dictionary) -> void:
 	target_name = str(c.target)
 	rock = qa.world.call("piece",rock_name)
 	target = qa.world.call("piece",target_name)
-	if not rock or rock.get_meta("kind","") != "kickrock" or not target or target.get_meta("kind","") != "dummy":
-		qa._fail("rock_suite must name a live kickrock and dummy")
+	var expected := "splash" if int(qa.config.stage) == 3 else "kickrock"
+	if not rock or rock.get_meta("kind","") != expected or not target or target.get_meta("kind","") != "dummy":
+		qa._fail("rock_suite must name a live stage-specific kicker and dummy")
 		return
 	if rock.get("row").arena != target.get("row").arena:
 		qa._fail("rock_suite dummy is in a different arena")
@@ -58,6 +59,8 @@ func execute(qa, c: Dictionary) -> void:
 		qa.n_kick += accepted
 		qa._note("rock_suite",{"id":rock_name,"target":target_name,"cases":CASES,
 			"accepted":accepted,"carried":before.carried,"end_tick":qa.tick})
+		if expected == "splash":
+			await _space()
 
 
 func _horizontal(v: Vector3) -> Vector3:
@@ -199,3 +202,62 @@ func _case(label: String) -> void:
 	evidence["stunned"] = fired
 	evidence["end"] = driver.tick
 	driver._note("rock_case",evidence)
+
+# Start from the actual kick location and reach the center using stick movement.
+# Try 16 radial dodges, then follow each declared exit 5 m onto the connected trail and return.
+func _space() -> void:
+	var arena: Dictionary = driver._row("arenas", rock.get("row").arena)
+	var center: Vector3 = arena.center
+	var back: Vector3 = driver.actor.global_position
+	await _recenter(center)
+	if driver.failure: return
+	for i in 16:
+		var v := Vector2.RIGHT.rotated(i*TAU/16.0)
+		var start: Vector3 = driver.actor.global_position
+		var d: Dictionary = driver._actions(v,false)
+		d["dodge"]=1.0
+		var tick0: int = driver.tick
+		driver.measure()
+		await driver._pulse(d)
+		if driver.failure: return
+		if driver.last_frame.state != "dodge":
+			driver._fail("Dodge input ignored")
+			return
+		await driver._idle(20)
+		if driver.failure: return
+		var dx: Vector2 = driver._xz(driver.actor.global_position-start)
+		var end_state: String = driver.last_frame.state
+		await _recenter(center)
+		driver.report("evasion", {"arena":arena.id,"index":i,"start":tick0,"meters":dx.length(),
+			"advance":dx.dot(v),"end_state":end_state,"returned":not driver.failure})
+		if driver.failure: return
+	for exit_id in arena.exits:
+		var floor_row: Dictionary = driver._row("floors",exit_id)
+		var gs: Script = driver.world.get("ground").get_script()
+		var curve: Array = gs.call("trace",floor_row.pts,1.0)
+		if center.distance_squared_to(_vec(curve[0])) > center.distance_squared_to(_vec(curve[-1])):
+			curve.reverse()
+		var near: Vector3 = _vec(curve[0])
+		var target_pos: Vector3 = _vec(curve[mini(5,curve.size()-1)])
+		var tick0: int = driver.tick
+		driver.measure()
+		await driver._move(near,{"r":0.30,"dy":1.5})
+		await driver._move(target_pos,{"r":0.25,"dy":1.5})
+		var reached_tick: int = driver.tick
+		var crossed: Vector3 = driver.actor.global_position
+		var crossed_floor: String=driver.last_frame.floor
+		var actual_dist: float = driver._xz(crossed-center).length()
+		await driver._move(near,{"r":0.30,"dy":1.5})
+		await _recenter(center)
+		driver.report("exit_roundtrip", {"arena":arena.id,"exit":exit_id,"start":tick0,"cross":reached_tick,
+			"floor":crossed_floor,"pos":driver._xyz(crossed),"meters":actual_dist,"clear":arena.clear,
+			"beyond":actual_dist-float(arena.clear),"returned":not driver.failure})
+		if driver.failure: return
+	await _recenter(back)
+
+func _vec(point) -> Vector3:
+	return Vector3(point[0],point[1],point[2])
+
+func _recenter(center: Vector3) -> void:
+	await driver._move(center,{"run":false,"r":0.15,"dy":1.5})
+	await driver._idle(10)

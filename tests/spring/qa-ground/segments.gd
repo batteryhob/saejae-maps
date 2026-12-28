@@ -265,7 +265,7 @@ func go():
 	match mode:
 		"joins":
 			await junctions()
-		"walls", "tops":
+		"walls", "tops", "ledges":
 			schema = load("res://src/schema.gd")
 			book = schema._survey(w.data)
 			for row in w.data.walls:
@@ -682,24 +682,24 @@ func test_rim(row):
 		if route.wrong != "":
 			push_error(route.wrong)
 			break
-		if not route.rim:
+		if mode != "ledges" and not route.rim:
 			continue
 		required.append(i+1)
 		for off in OS.get_environment("OFFSETS").split(","):
-			var result = await pilot(row,wall,route.spots,float(off))
+			var result = await pilot(row,wall,route.spots,float(off),route.rim)
 			result.way = i + 1
 			attempts.append(result)
 			if result.landed:
 				landed.append(i+1)
 				break
-		if not thorough and not landed.is_empty():
+		if mode != "ledges" and not thorough and not landed.is_empty():
 			break
 	var ok = not landed.is_empty() and landed==required
 	record({"id":row.id,"ok":ok and not lost,"attempts":attempts,"tested":required,"landed":landed,
 			"all_ways":thorough, "why": "landed" if ok else "pilot failed"})
 
 
-func pilot(row,wall,spots,offset):
+func pilot(row,wall,spots,offset,rim=true):
 	var u = spots[0].x + offset
 	var result = {"initial":u, "landed":false,"offset":offset,"why":"bad approach"}
 	if u < 0.7 or u > wall._reach[-2] - 0.7:
@@ -766,12 +766,34 @@ func pilot(row,wall,spots,offset):
 			stale += 1
 		if OS.get_environment("DEBUGTOP")=="yes" and j%45==0:
 			print(row.id," tick=",j," u=",q," pos=",snap.pos," state=",snap.state," target=",spots[next]," stamina=",snap.stamina)
-		if caught and snap.state == "ground" and snap.pos.y > wall._level(wall._rim,q)-1.5:
+		var target_y = wall._level(wall._rim,q) if rim else spots[-1].y
+		if caught and snap.state == "ground" and snap.pos.y > target_y-1.5:
 			for settle in 15:
 				await tick()
 			var after = a.snapshot()
-			result.landed = after.state == "ground" and a.is_on_floor() and after.pos.y >= wall._level(wall._rim,q)-1.5
-			why = "landed" if result.landed else "unstable landing"
+			result.landed = after.state == "ground" and a.is_on_floor() and after.pos.y >= (wall._level(wall._rim,q) if rim else target_y)-1.5
+			if mode == "ledges":
+				# A summit alone does not demonstrate that the declared rests work.
+				var observed = resets.duplicate()
+				observed.append([j,get_u(wall,after.pos),after.pos.y])
+				var missed = []
+				for index in range(1,spots.size()-int(rim)):
+					var goal = spots[index]
+					var half = 0.0
+					for feature in row.relief:
+						if feature.kind in ["cone","fan"] and feature.u == goal.x and feature.y == goal.y:
+							half = feature.half
+					var found = false
+					for sample in observed:
+						if abs(sample[1]-goal.x) <= half and abs(sample[2]-goal.y) < 0.8:
+							found = true
+							break
+					if not found:
+						missed.append(str(goal))
+				result.missed = missed
+				result.rim = rim
+				result.landed = result.landed and missed.is_empty()
+			why = "landed" if result.landed else ("missed rest" if result.get("missed", []) else "unstable landing")
 			break
 		if snap.state == "ground" and caught and waiting == 0 and snap.pos.y > rested+3:
 			rested = snap.pos.y

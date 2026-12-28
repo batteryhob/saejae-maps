@@ -297,7 +297,7 @@ func _finish() -> void:
 
 func _dispatch(c: Dictionary) -> void:
 	if c.op == "rock_suite":
-		if int(config.stage) != 2 or c.get("map",scene_id) != scene_id:
+		if int(config.stage) not in [2,3] or c.get("map",scene_id) != scene_id:
 			_fail("rock_suite stage or map mismatch")
 			return
 		var audit: Script = load(out.get_base_dir().path_join("rock_audit.gd"))

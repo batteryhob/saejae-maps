@@ -98,8 +98,8 @@ def validate(plan, stage):
                 raise SystemExit('Ticks and limits must be positive.')
             if c['op'] == 'path' and not c.get('points'):
                 raise SystemExit('Empty path.')
-            if c['op'] == 'rock_suite' and (not c.get('id') or not c.get('target') or stage != 2):
-                raise SystemExit('rock_suite requires an actual S2 kickrock id and dummy target id.')
+            if c['op'] == 'rock_suite' and (not c.get('id') or not c.get('target') or stage not in (2, 3)):
+                raise SystemExit('rock_suite requires an actual S2 kickrock or S3 splash id and dummy target id.')
             if c['op'] == 'climb' and not ADAPTER.is_file():
                 raise SystemExit('No climb adapter at ' + str(ADAPTER))
 
@@ -145,6 +145,8 @@ def main():
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text(encoding='utf-8'))
     validate(plan,args.stage)
+    if args.stage == 3 and not args.pad and any(c['op'] == 'rock_suite' for r in plan['runs'] for c in r['steps']):
+        parser.error('Stage 3 arena checks require --pad for contact and movement measurements.')
     source = find_project(args.source)
     output = output_root(args.out, source)
     required = required_maps(plan, args.stage, args.partial)

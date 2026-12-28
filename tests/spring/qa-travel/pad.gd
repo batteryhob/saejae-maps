@@ -48,3 +48,27 @@ func _input_actions(actions: Dictionary) -> void:
             _fail("joypad mismatch "+a+" got "+str(Input.get_action_raw_strength(a))+" expected "+str(actions.get(a,0.0)))
             return
     held=actions.duplicate()
+
+# External QA only. Use player body collision flags from each simulated tick.
+var count_contact := false
+var air_ticks := 0
+var wall_ticks := 0
+var peak_slope := 0.0
+
+func _pulse(actions: Dictionary, allow_cross := false) -> void:
+    await super(actions, allow_cross)
+    if count_contact and not failure:
+        if not actor.is_on_floor(): air_ticks += 1
+        if actor.is_on_wall(): wall_ticks += 1
+        peak_slope=maxf(peak_slope,float(last_frame.slope))
+
+func measure() -> void:
+    air_ticks=0
+    wall_ticks=0
+    peak_slope=0.0
+    count_contact=true
+
+func report(event: String, data: Dictionary) -> void:
+    count_contact=false
+    data.merge({"end":tick,"air":air_ticks,"walls":wall_ticks,"slope":peak_slope})
+    _note(event,data)

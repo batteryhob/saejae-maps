@@ -51,7 +51,7 @@ def main():
     for name in ('DISPLAY', 'WAYLAND_DISPLAY'):
         env.pop(name, None)
     run = subprocess.run(['godot', '--headless', '--fixed-fps', '60', '--path', str(game), '--script', str(HERE / 'nook.gd'),
-                          '--', '--stage=' + ('1' if a.map in 'abc' else '2')],
+                          '--', '--stage=' + ('3' if a.map in 'ghi' else '1' if a.map in 'abc' else '2')],
                          env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=3600)
     shutil.rmtree(home)
     shutil.rmtree(game)
