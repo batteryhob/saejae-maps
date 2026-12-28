@@ -26,3 +26,15 @@ D맵을 열고 X −13.10 m부터 −12.80 m까지 1 cm 간격으로 Z 148.20 m�
 - 5차 `src/geo/water.gd` · `9d0fc5f433f643c37d88e4b08a782576774286f28bde695c40a9c5c3ccd43c13`
 - 6차 첫 수정본 `src/geo/water.gd` · `573a083679847b50448bc6c18bb825ef17147d04c68bb1566c2ccba3fe7b87c2`
 - 공통 `maps/d_data.gd` · `da5431bf2420564e2313ace201f11ee106f487d35832897018d13c10936757ff`
+
+## 다음 수정본에서 같은 자리 다시 확인하기
+
+Godot 4.7.2와 Python 3.12로 저장소 최상위에서 실행한다.
+
+```sh
+python3 -B tests/hydro/west.py
+```
+
+[두 단면 시험](../../../tests/hydro/west.py)은 실행 중인 수계와 지형 파일의 SHA-256, 조회 전후 플레이 상태, 물에 잠긴 점의 수와 이웃한 두 점의 최대 수면 차이를 함께 출력한다. 물가가 움직여 젖은 점이 줄면 같은 두 지점의 개선인지 물길이 이동한 것인지 따로 살핀다. 명령이 끝난 것만으로 통과를 결정하지 않는다.
+
+[전체 수계 검사](../../../tests/hydro/water.py)는 같은 폴더에서 `python3 -B tests/hydro/water.py check`로 실행한다. 두 단면 밖의 수계, 폭포와 보행로를 검토할 때 함께 쓴다.
