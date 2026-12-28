@@ -18,8 +18,8 @@ var n_open := 0
 var n_closed := 0
 
 func _boot() -> void:
-	if int(config.stage) == 2 and journey.get("stage") != 2:
-		_fail("--stage=2 not selected by Journey")
+	if int(config.stage) != journey.get("stage"):
+		_fail("--stage not selected by Journey")
 		return
 	await super()
 	if failure:
@@ -37,7 +37,7 @@ func _arrive(map_id: String, entry: String, old_count: int) -> void:
 		_fail("fog keys do not belong to this stage")
 	if scene_id not in config.fields:
 		_fail("arrived outside selected stage")
-	if int(config.stage) == 2 and journey.get("stage") != 2:
+	if int(config.stage) != journey.get("stage"):
 		_fail("Journey.stage lost across transition")
 	if int(config.stage) == 2 and scene_id == "f":
 		_skirt_state("f_skirt" in arrival.journey.marks.taken)
@@ -128,6 +128,14 @@ func _skirt_state(taken: bool) -> void:
 
 func _gate(c: Dictionary) -> void:
 	var opening: bool = c.get("expect","open") == "open"
+	if int(config.stage) == 3:
+		var gate := _row("props","BOSS")
+		var ready := true
+		for trace in _quest_items():
+			ready = ready and journey.marked("taken", trace)
+		if failure or scene_id != "i" or gate.get("requires",[]) != ["trace_g", "trace_h", "trace_i"] or opening != ready:
+			_fail("2nd pass must require all three clues and nothing else")
+			return
 	var prior := boss
 	var notice_count := notices.size()
 	if int(config.stage) == 2:
@@ -191,15 +199,24 @@ func _object(c: Dictionary) -> void:
 		return
 	if was_fox:
 		_audit_fox(id)
-	elif c.op == "kick" and obj and obj.get_meta("kind","") == "kickrock":
+	elif c.op == "kick" and obj and obj.get_meta("kind","") in ["kickrock", "splash"]:
 		var hit := []
 		for target: Area3D in world.call("props_of","dummy"):
 			if target.get("row").arena == obj.get("row").arena and target.call("state") == "stunned":
 				hit.append(str(target.name))
-		_note("kickrock",{"id":id,"stunned":hit})
+		_note(obj.get_meta("kind"),{"id":id,"stunned":hit})
 		if c.get("stun",true) == hit.is_empty():
 			_fail("unexpected dummy stun result")
 		n_kick += 1
+	elif int(config.stage) == 3 and id in _quest_items():
+		var count := 0
+		for trace in _quest_items():
+			count += int(journey.marked("taken", trace))
+		var text := "왕꾸구리 흔적 %d/3" % count
+		var lines := notices.slice(notice_count)
+		_note("quest_pickup", {"id":id, "notices":lines, "boss":boss})
+		if lines.size() != 1 or text not in lines[0] or boss != prior_boss or not journey.marked("taken",id):
+			_fail("unexpected clue feedback")
 	elif id == "f_skirt":
 		_skirt_state(true)
 		var message := "성황신의 잃어버린 치마를 챙겼다. 성황신전 입구로 가져가자."
@@ -254,6 +271,8 @@ func _audit_fox(id: String) -> void:
 	kinds.sort()
 	if " ".join(PackedStringArray(kinds)) not in ["midboss stone","npc stone","stone stone"]:
 		_fail("invalid fox target combination")
+	if int(config.stage)==3 and " ".join(PackedStringArray(kinds)) != {"g":"npc stone","h":"midboss stone","i":"stone stone"}[scene_id]:
+		_fail("S3 fox markers disagree with field roles")
 	if int(config.stage)==2 and " ".join(PackedStringArray(kinds)) != {"d":"midboss stone","e":"npc stone","f":"stone stone"}[scene_id]:
 		_fail("wrong fox pair for this field")
 	n_fox += 1
@@ -261,7 +280,7 @@ func _audit_fox(id: String) -> void:
 	fox_before = {}
 
 func _finish() -> void:
-	var summary := {"fields":config.get("fields",[]),"foxes":n_fox,"kickrock":n_kick,"open_gate":n_open,"closed_gate":n_closed,
+	var summary := {"fields":config.get("fields",[]),"foxes":n_fox,"kickrock":n_kick if int(config.stage)==2 else 0,"splash":n_kick if int(config.stage)==3 else 0,"open_gate":n_open,"closed_gate":n_closed,
 		"run_carry_ticks":carry_run_ticks,"climb_carry_ticks":carry_climb_ticks,"waist_ticks":carry_waist_ticks,
 		"hand_ticks":carry_hand_ticks,"max_carry_ground_speed":max_carry_speed,"max_attachment_gap":max_attachment_error,
 		"low":low_height,"high":peak_height,"floor_ticks":seen_floors}

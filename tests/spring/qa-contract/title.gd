@@ -9,7 +9,7 @@ func _test():
 	root.add_child(main)
 	var j = root.get_node("Journey")
 	var numbers := []
-	for action in ["", "ui_right", "move_left"]:
+	for action in ["", "ui_right", "move_right", "ui_right", "move_left", "ui_left"]:
 		if action:
 			Input.action_press(action)
 			await physics_frame
@@ -22,4 +22,4 @@ func _test():
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(OS.get_environment("HOME") + "/stage%d.png" % j.stage)
 	print("TITLE ", numbers)
-	quit(int(numbers != [1, 2, 1]))
+	quit(int(numbers != [1, 2, 3, 3, 2, 1]))

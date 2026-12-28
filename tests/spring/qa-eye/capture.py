@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 1/2 visual QA on an isolated copy using the active X11 display."""
+"""Stage 1–3 visual QA on an isolated copy using the active X11 display."""
 import argparse
 import hashlib
 import json
@@ -89,7 +89,7 @@ def select(rows, maps):
 
 def options():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--stage", type=int, choices=[1, 2], required=True)
+    p.add_argument("--stage", type=int, choices=list(play.FIELDS), required=True)
     p.add_argument("--maps", nargs="+", help="default: all three fields of the stage")
     p.add_argument("--source", type=Path, help="directory with project.godot, default: enclosing project")
     p.add_argument("--out", type=Path, help="new directory outside the project, default: system temp")

@@ -32,6 +32,7 @@ const PROP := {"id": "text", "kind": "text", "pos": "vec3"}
 const PROP_MORE := {"start": {}, "portal": {"to": "text", "w": "number"}, "gate": {"w": "number", "requires": "list"},
 	"prayer": {}, "plinth": {}, "stone": {}, "loot": {"pos": "place", "item": "text"}, "fox": {"reveals": "list"},
 	"npc": {"role": "text", "lines": "list"}, "fire": {"arena": "text"}, "kickrock": {"arena": "text"},
+	"splash": {"arena": "text"},
 	"dummy": {"arena": "text"}, "lever": {"link": "text"}, "hint": {"r": "number", "text": "text"}}
 const KOREAN := {"text": "빈 칸이 아닌 문자열", "number": "유한한 수", "flag": "true나 false", "list": "배열",
 	"rect": "Rect2", "vec2": "유한한 Vector2", "vec3": "유한한 Vector3", "place": "유한한 Vector3나 돌출부 id"}
@@ -49,8 +50,11 @@ const STAGES := [
 	{"maps": ["a", "b", "c"], "doors": {"start": "start", "AB": "portal", "BC": "portal", "BOSS": "gate"},
 		"kicked": "fire", "requires": ["climb", "fire"], "quest": {}},
 	{"maps": ["d", "e", "f"], "doors": {"start": "start", "DE": "portal", "EF": "portal", "BOSS": "gate"},
-		"kicked": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}}]
-const KICKED := {"fire": "불", "kickrock": "차는 돌"}  # 오류에 적는 이름. 차는 돌은 소원성취돌(stone)과 다른 종류다
+		"kicked": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}},
+	{"maps": ["g", "h", "i"], "doors": {"start": "start", "GH": "portal", "HI": "portal", "BOSS": "gate"},
+		"kicked": "splash", "requires": ["trace_g", "trace_h", "trace_i"],
+		"quest": {"g_trace": "trace_g", "h_trace": "trace_h", "i_trace": "trace_i"}}]
+const KICKED := {"fire": "불", "kickrock": "차는 돌", "splash": "물웅덩이"}  # 오류에 적는 이름. 차는 돌은 소원성취돌(stone)과 다른 종류다
 const PER_MAP := {  # 맵마다 정해진 개수. 종류마다 [최소, 최대]
 	"a": {"start": [1, 1], "house": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1],
 		"hint": [2, 99]},
@@ -58,12 +62,16 @@ const PER_MAP := {  # 맵마다 정해진 개수. 종류마다 [최소, 최대]
 	"c": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [1, 1], "npc": [1, 1]},
 	"d": {"start": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1]},
 	"e": {"start": [0, 0], "portal": [2, 2], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1]},
-	"f": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [2, 2], "npc": [0, 0]}}
-const ROLES := {"a": "artisan", "c": "midboss", "d": "midboss", "e": "artisan"}  # 맵마다 정해진 npc의 role. midboss는 필드 중간보스의 자리만 알리는 중립 표식이다
+	"f": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [2, 2], "npc": [0, 0]},
+	"g": {"start": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1]},
+	"h": {"start": [0, 0], "portal": [2, 2], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1]},
+	"i": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [2, 2], "npc": [0, 0]}}
+const ROLES := {"a": "artisan", "c": "midboss", "d": "midboss", "e": "artisan", "g": "artisan", "h": "midboss"}  # 맵마다 정해진 npc의 role. midboss는 필드 중간보스의 자리만 알리는 중립 표식이다
 const NEIGHBORS := {"a": {"AB": "b"}, "b": {"AB": "a", "BC": "c"}, "c": {"BC": "b"},
-	"d": {"DE": "e"}, "e": {"DE": "d", "EF": "f"}, "f": {"EF": "e"}}
-const ENTRY := {"a": "start", "b": "AB", "c": "BC", "d": "start", "e": "DE", "f": "EF"}  # 맵마다 정해진 default_entry
-const TAUGHT := {"a": {"look_up": 99, "kick": 99}, "d": {"kick": 1}}  # 맵의 hint가 반드시 알리는 입력과 그 hint의 최대 개수
+	"d": {"DE": "e"}, "e": {"DE": "d", "EF": "f"}, "f": {"EF": "e"},
+	"g": {"GH": "h"}, "h": {"GH": "g", "HI": "i"}, "i": {"HI": "h"}}
+const ENTRY := {"a": "start", "b": "AB", "c": "BC", "d": "start", "e": "DE", "f": "EF", "g": "start", "h": "GH", "i": "HI"}  # 맵마다 정해진 default_entry
+const TAUGHT := {"a": {"look_up": 99, "kick": 99}, "d": {"kick": 1}, "g": {"kick": 1}}  # 맵의 hint가 반드시 알리는 입력과 그 hint의 최대 개수
 
 
 ## 검사 한 번의 기록. 형식이 맞는 행만 rows에 남아 뒤의 검사가 안심하고 읽는다.
@@ -725,7 +733,7 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 					_check_tokens(book, id + ".lines", text)
 				else:
 					book.fail(id + ".lines", "빈 칸이 아닌 문자열만 적는다")
-		"fire", "kickrock", "dummy":
+		"fire", "kickrock", "splash", "dummy":
 			if KICKED.has(kind) and kind != book.stage["kicked"]:
 				book.fail(id + ".kind", "이 스테이지에서 차는 지물은 %s뿐이다" % book.stage["kicked"])
 			_check_refs(book, id + ".arena", [row["arena"]], ["arena"])

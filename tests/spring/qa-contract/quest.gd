@@ -60,5 +60,37 @@ func _test():
 	expect(gate.state() == "shut", "S1 only climb")
 	j.mark("lesson", "fire")
 	expect(gate.state() == "open", "S1 both")
+	j.begin("i")
+	j.arrive("HI")
+	gate.row.requires = ["trace_g", "trace_h", "trace_i"]
+	expect(j.stage == 3 and gate.state() == "shut", "S3 locked")
+	var pickups := []
+	for id in ["i", "g", "h"]:
+		var trace = load("res://src/props/loot.gd").new()
+		field.add_child(trace)
+		trace.setup(field, {"id": id + "_trace", "kind": "loot", "item": "trace_" + id})
+		pickups.append(trace)
+	for mask in 8:
+		# Each subset starts with an empty slot. In-stage travel intentionally keeps prior clues.
+		j.begin("c")
+		j.arrive("BC")
+		j.begin("i")
+		j.arrive("HI")
+		for n in 3:
+			if mask & (1 << n):
+				var count := notes.size()
+				pickups[n].interact()
+				pickups[n].interact()
+				expect(notes.size() == count + 1 and pickups[n].state() == "taken", "unique clue")
+		gate.presence(false)
+		var before := reached
+		gate.presence(true)
+		gate.presence(true)
+		expect(reached == before + int(mask == 7), "clue subset %d" % mask)
+		expect((gate.state() == "open") == (mask == 7), "gate state")
+		if mask != 7:
+			for n in 3:
+				var place: String = ["용추물목", "물안개골", "층층폭포"][n]
+				expect((place in notes.back()) == ((mask & (1 << n)) == 0), "missing clue notice")
 	print("STAGE_QUEST ", checks, " failures=", failures)
 	quit(int(failures > 0))

@@ -5,10 +5,11 @@ extends Node
 
 const UIFont := preload("res://src/ui_font.gd")
 const LAYER := 1000  # Veil은 시작할 때 화면을 가린다. 제목은 그 위에 놓는다
-const PLACES := {1: "감돌벼루 · 도래골 · 송곳니재", 2: "1관 · 성황신전 · 꽃밭서덜"}  # 스테이지마다 지나는 곳
+const PLACES := {1: "감돌벼루 · 도래골 · 송곳니재", 2: "1관 · 성황신전 · 꽃밭서덜", 3: "2관 · 왕꾸구리전 · 급류"}  # 스테이지마다 지나는 곳
 
 var _buttons: Array[Button] = []
 var _picked := 0
+var _last_turn := -100
 var _arrows: Array[Button] = []  # 이전 스테이지, 다음 스테이지
 var _stage_name: Label
 var _places: Label
@@ -62,9 +63,13 @@ func _pick(index: int) -> void:
 
 
 ## 옆 스테이지로 넘긴다. 없는 번호는 Journey가 받지 않으므로 양 끝에서 멈춘다.
-## 스틱을 한 번 기울이면 move와 ui 동작이 다른 틱에 눌려 두 번 불린다. 스테이지가 셋이 되면 HUD의 _steer()처럼 사이를 둔다.
+## 스틱 한 번에 move와 ui가 이웃한 틱에 들어오는 경우를 합친다.
 func _turn(step: int) -> void:
+	var tick := Engine.get_physics_frames()
+	if tick - _last_turn < 3:
+		return
 	if _journey.choose_stage(_journey.stage + step):
+		_last_turn = tick
 		_show_stage()
 
 

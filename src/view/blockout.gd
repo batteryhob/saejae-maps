@@ -8,6 +8,7 @@ extends RefCounted
 ## 지형(지면, 벽, 지물, 다리)의 원점은 맵의 원점이므로 맵 좌표로 만들고, 물건의 원점은 놓인 바닥이며 앞은 -Z다.
 ## id, 판정, 충돌은 조각에 남아 있어 바뀌지 않는다. 아트 장면에 딸려 온 충돌은 끄고 카메라는 지운다. docs/replacement.md
 
+const WaterBlockout := preload("res://src/view/water_blockout.gd")
 const POSE_PATH := "res://src/player/pose.gd"
 const LAYER_WORLD := 1 << 0
 
@@ -630,7 +631,15 @@ static func _skin(map: Node3D, piece: Node3D, tones: Dictionary) -> Node3D:
 	if piece is Area3D:
 		return _stand_in(piece, kind, tones)
 	if kind == "ground" and piece.scene_file_path.is_empty():  # 충돌을 교체한 지면은 높이 격자와 어긋날 수 있다
-		return _terrain(piece, map.ground, tones["ground"])
+		var skin := _terrain(piece, map.ground, tones["ground"])
+		if map.data["map"] in ["g", "h", "i"]:
+			var water := _art(map.data["map"], "Water")
+			if water == null and DisplayServer.get_name() != "headless":
+				water = WaterBlockout.new().build(map)
+			if water != null:
+				water.name = "Water"
+				skin.add_child(water)
+		return skin
 	return _shell(piece, tones)
 
 
@@ -831,6 +840,8 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 				skin.put(_slab(Vector3(0.6, 0.4, 0.35), chalk), Vector3(0.0, 0.2, -0.8))
 		"fire":
 			_stand_in_fire(skin, piece, tones)
+		"splash":
+			_stand_in_splash(skin, piece, tones)
 		"kickrock":
 			_stand_in_rock(skin, piece, tones)
 		"dummy":  # 서 있으면 멀쩡하고, 멈춘 동안 뒤로 젖혀지며 머리 위에 고리가 뜬다
@@ -868,6 +879,13 @@ static func _stand_in_item(skin: Proxy, item: String, ink: Material, chalk: Mate
 				root.rotation_degrees = Vector3(16.0, turn, 0.0)
 				skin.put(root, Vector3(0.0, 0.24, 0.0))
 			skin.put(_ball(0.22, 0.1, ink), Vector3(0.0, 0.46, 0.0))
+		"trace_g", "trace_h", "trace_i":
+			# 얇은 비늘 세 장을 세워 필드 아이템과 구분한다.
+			for n: int in 3:
+				var scale_mark := _ball(0.48 - n * 0.06, 0.12, chalk)
+				scale_mark.rotation_degrees.x = 50.0
+				skin.put(scale_mark, Vector3(0, 0.25 + 0.3 * n, 0))
+			skin.put(_ring(0.36, ink), Vector3.UP * 0.11)
 		"skirt":  # 횃대에 걸린 치마. 사람 키에 가까운 종 모양이라 발치에 놓인 먹을 것과 멀리서도 갈린다
 			skin.put(_post(0.04, 0.04, 1.5, ink), Vector3(0.0, 0.75, 0.0))
 			skin.put(_slab(Vector3(1.0, 0.06, 0.06), ink), Vector3(0.0, 1.46, 0.0))
@@ -961,6 +979,22 @@ static func _stand_in_fire(skin: Proxy, piece: Node3D, tones: Dictionary) -> voi
 
 ## 차는 돌은 어둡고 모난 덩어리라 희고 둥근 소원성취돌과 갈린다. 넓은 받침은 돌이 나간 동안에도 남아 돌아올 자리를 알린다.
 ## 받침은 기운 바닥에서 뜨지 않도록 아래로 묻힌다. 부스러기는 실제로 표적을 멈추는 폭의 양 끝에만 놓는다.
+static func _stand_in_splash(skin: Proxy, piece: Node3D, tones: Dictionary) -> void:
+	skin.put(_post(0.84, 0.72, 0.3, tones["ink"]), Vector3.DOWN * 0.1)
+	for radius: float in [0.35, 0.63]:
+		skin.put(_ring(radius, tones["chalk"]), Vector3.UP * 0.075, ["set"])
+	skin.embers = Node3D.new()
+	for n: int in range(1, 6):
+		var reach: float = piece.REACH * n / 5.0
+		for side: int in [-1, 0, 1]:
+			var chip := _ball(0.25, 0.4, tones["chalk"])
+			var off: float = side * piece.spread(reach) * 0.85
+			chip.position = Vector3(off, 0.0, -sqrt(reach * reach - off * off))
+			skin.embers.add_child(chip)
+	skin.put(skin.embers, Vector3.UP * 0.14)
+	skin.embers.hide()
+
+
 static func _stand_in_rock(skin: Rock, piece: Node3D, tones: Dictionary) -> void:
 	skin.put(_post(0.6, 0.52, 0.3, tones["ink"]), Vector3(0.0, -0.09, 0.0))
 	skin.put(_lump(tones), Vector3.UP * Rock.RISE, ["set"])

@@ -31,7 +31,7 @@ func _test():
 		return
 	j = root.get_node("Journey")
 	var skirt := ""
-	for letter in "abcdef":
+	for letter in "abcdefghi":
 		fields[letter] = load("res://maps/" + letter + "_data.gd").get_script_constant_map()["DATA"]
 		for row in fields[letter].props:
 			if row.get("item") == "skirt":
@@ -39,12 +39,10 @@ func _test():
 	expect(j.stage == 2, "CLI stage")
 	expect(skirt != "", "skirt exists")
 	var saved := {}
-	for key in ["a", "d", "b", "e", "c", "f"]:
+	for key in ["a", "d", "g", "b", "e", "h", "c", "f", "i"]:
 		var other: String = "d" if key in "abc" else "a"
-		var stage := 1 if key in "abc" else 2
-		var foreign := 3 - stage
+		var stage := 1 if key in "abc" else (2 if key in "def" else 3)
 		var path := "user://s%d.json" % stage
-		var other_path := "user://s%d.json" % foreign
 		j.begin(key)
 		j.arrive(fields[key].default_entry)
 		expect(j.stage == stage, key + " stage")
@@ -56,6 +54,8 @@ func _test():
 		j.mark("found", first_prop(key, "fox"))
 		if stage == 2:
 			j.mark("taken", skirt)
+		elif stage == 3:
+			j.mark("taken", key + "_trace")
 		j.pray(first_prop(key, "prayer"))
 		expect(j.has_save(), key + " saved")
 		var text := FileAccess.get_file_as_string(path)
@@ -67,9 +67,13 @@ func _test():
 		expect(data.map == key and data.prayer == first_prop(key, "prayer"), key + " location")
 		expect(data.stones.get(first_prop(key, "stone"), {}).get("at") == "carried", key + " stone")
 		expect(data.marks.taken.has(skirt) == (stage == 2), key + " quest")
+		expect(data.marks.taken.has(key + "_trace") == (stage == 3), key + " clue")
 		expect(data.fog[key].size() == 2 and not data.fog.has(other), key + " fog")
 		expect(not FileAccess.file_exists(path + ".tmp"), key + " committed")
-		if saved.has(foreign):
+		for foreign in saved:
+			if foreign == stage:
+				continue
+			var other_path := "user://s%d.json" % foreign
 			expect(saved[foreign] == FileAccess.get_file_as_string(other_path), key + " other save unchanged")
 			_write(path, saved[foreign])
 			expect(not j.has_save(), key + " cross-stage save rejected")

@@ -6,7 +6,9 @@ const Water := preload("res://src/geo/water.gd")
 const STEP := 0.05
 
 func _initialize() -> void:
-	var data: Dictionary = load("res://maps/d_data.gd").DATA
+	var args := OS.get_cmdline_user_args()
+	var field := args[1] if args.size() > 1 else "d"
+	var data: Dictionary = load("res://maps/%s_data.gd" % field).DATA
 	var ground := Ground.new()
 	ground.setup(data)
 	var walls := {}
@@ -15,7 +17,7 @@ func _initialize() -> void:
 		wall.setup(row)
 		walls[row["id"]] = wall
 	var water := Water.new()
-	water.setup(data, ground, walls, load("res://maps/d_water.gd").PLAN)
+	water.setup(data, ground, walls, load("res://maps/%s_water.gd" % field).PLAN)
 	var report := {"water_sha256": FileAccess.get_sha256("res://src/geo/water.gd"), "reaches": {}, "falls": {}}
 	var ok := true
 	for river: Dictionary in water.rivers():
@@ -39,10 +41,46 @@ func _initialize() -> void:
 		report.falls[fall.id] = stats
 		ok = ok and stats.dry == 0 and stats.rise_m == 0.0 and stats.end_error_m < 0.001
 	var pieces := {}
-	for label: String in ["source", "bend", "join"]:
+	for label: String in (["source", "bend", "join"] if field == "d" else []):
 		var window: Rect2 = {"source": Rect2(-84.5, -182, 3.5, 5), "bend": Rect2(-49, -170, 4, 5), "join": Rect2(-11, 146, 6, 5)}[label]
 		pieces[label] = _flood(water, window, 0.02)
 	report["windows"] = pieces
+	if field != "d":
+		report["map"] = field
+		report["zones"] = {}
+		report["length_m"] = 0.0
+		report["sections"] = 0
+		report["links"] = {}
+		for zone: Dictionary in water.zones():
+			if zone.id == "":
+				continue
+			var stats := {"kind": zone.kind, "depth_m": zone.depth, "width_m": zone.width}
+			if zone.kind == "ford":
+				stats.merge({"crossing_m": zone.across, "wade_m": zone.wade, "path": zone.path})
+				ok = ok and zone.across > 0.0 and zone.wade > 0.0
+			report.zones[zone.id] = stats
+		var leaps := {}
+		for fall: Dictionary in water.falls():
+			leaps[fall.from] = fall.to
+			report.falls[fall.id].merge({"wall": fall.wall, "width_m": fall.width, "pool": fall.pool, "from": fall.from, "to": fall.to})
+			ok = ok and fall.drop > 0 and (fall.wall == "" or report.zones.has(fall.pool))
+		for river: Dictionary in water.rivers():
+			for i: int in river.reaches.size():
+				var id: String = river.reaches[i]
+				var rows := water.sections(id)
+				report["sections"] += rows.size()
+				report["length_m"] += rows.back().run
+				var next: String = river.reaches[i+1] if i+1 < river.reaches.size() else river.into
+				report.links[id] = next
+				if next == "" or leaps.get(id, "") == next:
+					continue
+				var last: Vector3 = rows.back().center
+				var first: Vector3 = water.sections(next)[0].center if i+1 < river.reaches.size() else last
+				var endpoint := water.at(last.x, last.z)
+				var join_error := absf(last.y - endpoint.get("surface", INF))
+				report.reaches[id]["join_error_m"] = join_error
+				report.reaches[id]["next_gap_m"] = first.distance_to(last)
+				ok = ok and endpoint.get("wet", false) and join_error < 0.003 and last.distance_to(first) < 0.05
 	report["passed_lines"] = ok
 	print(JSON.stringify(report))
 	var out := FileAccess.open(OS.get_cmdline_user_args()[0], FileAccess.WRITE)

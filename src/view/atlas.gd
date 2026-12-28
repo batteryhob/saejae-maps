@@ -23,7 +23,7 @@ const CHALK := Color(0.96, 0.96, 0.96)
 const NAMES := {"portal": "이웃 맵으로 가는 길", "gate": "보스전 입구", "prayer": "기도굴", "plinth": "돌을 쌓는 기단",
 	"wall": "등반벽", "lever": "레버", "npc": "장인", "midboss": "필드 중간보스 자리", "stone": "소원성취돌",
 	"loot": "숨은 물건"}
-const GATES := {"c": "산군전 입구", "f": "성황신전 입구"}  # 관문이 있는 맵 → NAMES의 gate 대신 부르는 이름
+const GATES := {"c": "산군전 입구", "f": "성황신전 입구", "i": "2관 · 왕꾸구리전 입구"}  # 관문이 있는 맵 → NAMES의 gate 대신 부르는 이름
 
 var full := false
 

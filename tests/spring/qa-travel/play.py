@@ -13,8 +13,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = next((p for p in ROOT.parents if (p / 'project.godot').is_file()), None)
-FIELDS = {1:list("abc"), 2:list("def")}
-ENTRIES = {"a":["start","AB"],"b":["AB","BC"],"c":["BC"],"d":["start","DE"],"e":["DE","EF"],"f":["EF"]}
+FIELDS = {1:list("abc"), 2:list("def"), 3:list("ghi")}
+ENTRIES = {"a":["start","AB"],"b":["AB","BC"],"c":["BC"],"d":["start","DE"],"e":["DE","EF"],"f":["EF"],
+           "g":["start","GH"],"h":["GH","HI"],"i":["HI"]}
 
 ADAPTER = ROOT / 'adapter.gd'
 
@@ -74,8 +75,8 @@ def validate(plan, stage):
     for i,phase in enumerate(plan['runs']):
         if phase.get('start') == 'resume' and not i:
             raise SystemExit('A resume needs a previous phase in this isolated run.')
-        if phase.get('quest_only') and stage != 2:
-            raise SystemExit('quest_only applies to S2 only.')
+        if phase.get('quest_only') and stage not in (2,3):
+            raise SystemExit('quest_only applies to S2 and S3.')
         if any(k in phase for k in ('fields','stage','first_map','tail')):
             raise SystemExit('Use command-line options for stage, fields and tail.')
         if not isinstance(phase.get("steps"), list):
@@ -139,7 +140,7 @@ def main():
     parser.add_argument('--tail', action='store_true', help='Observe fox sightlines and interaction focus during playback.')
     parser.add_argument('--timeout', type=int, default=1800, help='Maximum wall seconds per process.')
     parser.add_argument('--pad',action='store_true',help='Use InputEventJoypadMotion/Button bindings and check raw strengths.')
-    parser.add_argument('--stage',type=int,choices=(1,2),default=2)
+    parser.add_argument('--stage',type=int,choices=tuple(FIELDS),default=2)
     parser.add_argument('--partial',action='store_true',help='Direct one-map checks with no portals while sibling maps are unavailable.')
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text(encoding='utf-8'))
@@ -198,8 +199,8 @@ def main():
         row = json.loads(result.read_text()) if result.is_file() else {'error': 'missing report'}
         row['engine_exit'] = proc.returncode
         row['engine_error'] = 'ERROR:' in logs or 'SCRIPT ERROR' in logs
-        other=3-args.stage
-        other_save = any(home.rglob(f's{other}.json')) or any(home.rglob(f's{other}.json.tmp'))
+        other_save = any(p.name in (f's{other}.json', f's{other}.json.tmp')
+                         for p in home.rglob('s*.json*') for other in FIELDS if other != args.stage)
         if other_save:
             row['error']='save leaked outside selected stage'
         if any(home.rglob(f's{args.stage}.json.tmp')):

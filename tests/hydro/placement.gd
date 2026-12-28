@@ -102,7 +102,7 @@ func _kick_lines(land: RefCounted, data: Dictionary) -> Dictionary:
 		for row: Dictionary in data.props:
 			if row.get("arena") != arena.id:
 				continue
-			if row.kind in ["fire", "kickrock"]:
+			if row.kind in ["fire", "kickrock", "splash"]:
 				starts.append(row.pos)
 			elif row.kind == "dummy":
 				targets.append(row.pos)

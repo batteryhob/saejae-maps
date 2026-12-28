@@ -1,0 +1,328 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "h",
+      "entry": "GH",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "start",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f1",
+          "from": 0.26,
+          "to": 0.7
+        },
+        {
+          "op": "floor",
+          "id": "h_f3",
+          "from": 0,
+          "to": 0.95
+        },
+        {
+          "op": "use",
+          "id": "h_fox1",
+          "run": false,
+          "r": 1.2
+        },
+        {
+          "op": "floor",
+          "id": "h_f5",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -141.7,
+            31,
+            170
+          ],
+          "r": 0.16,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "hold": {
+            "look_right": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "w3_base",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "climb",
+          "wall": "h_w3",
+          "steps": [
+            {
+              "name": "attach-p1",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "p1",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-p1",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-rim",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "rim",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-rim",
+              "ticks": 181,
+              "expect": "ground"
+            }
+          ],
+          "limit": 14500
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "w3_rim",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f6",
+          "from": 0,
+          "to": 0.74
+        },
+        {
+          "op": "go",
+          "at": [
+            -77,
+            96,
+            60
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f12",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -116,
+            104,
+            17
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f16",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -127.5,
+            106,
+            -29
+          ],
+          "r": 0.15,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "w4_base",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "climb",
+          "wall": "h_w4",
+          "steps": [
+            {
+              "name": "attach-p1",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "p1",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-p1",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-p2",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "move-p2",
+              "ticks": 233,
+              "hold": {
+                "move_right": 0.92,
+                "move_forward": 0.392
+              },
+              "expect": "climb"
+            },
+            {
+              "name": "p2",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-p2",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-rim",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "rim",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-rim",
+              "ticks": 181,
+              "expect": "ground"
+            }
+          ],
+          "limit": 14500
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "w4_rim",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f17",
+          "from": 0,
+          "to": 0.94
+        },
+        {
+          "op": "use",
+          "id": "h_stone1",
+          "run": false,
+          "r": 1.2,
+          "want": {
+            "carried": "h_stone1"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f17",
+          "from": 0.92,
+          "to": 0.68
+        },
+        {
+          "op": "floor",
+          "id": "h_f19",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "h_f23",
+          "from": 0.36,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -106,
+            236,
+            -294
+          ]
+        },
+        {
+          "op": "use",
+          "id": "h_plinth",
+          "run": false,
+          "r": 1.2,
+          "want": {
+            "stacked": 1
+          }
+        },
+        {
+          "op": "use",
+          "id": "h_prayer",
+          "run": false,
+          "r": 1.2,
+          "want": {
+            "save": true
+          }
+        }
+      ]
+    }
+  ]
+}

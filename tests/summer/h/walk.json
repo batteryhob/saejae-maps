@@ -1,0 +1,175 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "h",
+      "entry": "GH",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "gh_in",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f1",
+          "from": 0.26,
+          "to": 0.671
+        },
+        {
+          "op": "use",
+          "id": "h_trace",
+          "run": false,
+          "r": 1.2
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "trace",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f1",
+          "from": 0.725,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            34,
+            20,
+            218
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f8",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            174,
+            66,
+            97
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a2",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f9",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "h_f10",
+          "from": 0.687,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            88,
+            119,
+            -66
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a3",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f20",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "h_f21",
+          "from": 0.3,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            32,
+            220,
+            -214
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a5",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f23",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -106,
+            236,
+            -294
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "prayer",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f24",
+          "from": 0,
+          "to": 0.61
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "hi_mouth",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        }
+      ],
+      "quest_only": true
+    }
+  ]
+}

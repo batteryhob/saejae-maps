@@ -26,6 +26,13 @@ def sample():
 
 
 class StageTest(unittest.TestCase):
+    def test_summer_cannot_reuse_previous_survey(self):
+        new(3, list("ghi"))
+        for ids in ("def", "ihg", "ghf"):
+            with self.assertRaisesRegex(ValueError, "registered stage"):
+                new(3, list(ids))
+        new(4, list("jkl"))
+
     def test_permutation(self):
         ids, fields = sample()
         validate(ids, fields)

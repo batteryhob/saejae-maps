@@ -9,7 +9,7 @@ description: 문경새재의 다음 탐험맵을 기획하거나 Godot 그레이
 
 ## 처음 시작할 때
 
-- **새 맵**은 [다음 스테이지 제작 순서와 A~F의 실제 실패](references/next-stage.md)를 읽고 [작업 기록](templates/stage-plan.md)을 채운다. 새 세 맵의 ID를 정하고 아래 판정표를 초기화한다.
+- **새 맵**은 [다음 스테이지 제작 순서와 A~F의 실제 실패](references/next-stage.md)를 읽고 [작업 기록](templates/stage-plan.md)을 채운다. 새 세 맵의 ID를 정하고 아래 판정표를 초기화한다. 계류·낙차·여울이 있으면 [3스테이지에서 확인한 수계와 시야 오류](references/summer.md)를 적용한다.
 - **수정·검수**는 [지형·수계·배치 재검사](references/pre-art.md)와 [A~F 최종 기술 기록](../../../docs/final/README.md)에서 최신 기준판을 고른다. 공개 원화와 비공개 원화를 구분한다.
 - **정리·인계**는 [소스 정리와 인계 검증](references/clean-handoff.md)을 적용한다. 검수 증거와 런타임 ZIP을 구분하고 실제 다운로드본을 열어 본다.
 

@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-from experience import ready, text
+from experience import KNOWN, ready, text
 
 HERE = Path(__file__).resolve().parent
 FIELD = ("sources", "relief", "wayfinding", "traversal", "encounters", "discovery", "art",
@@ -64,6 +64,7 @@ def new(stage, ids):
     require(stage in range(1, 6), "Set --stage 1..5")
     require(ids and len(ids) == 3 and len(set(ids)) == 3 and all(re.fullmatch("[a-z][a-z0-9]*", n) for n in ids),
             "Use three distinct field IDs without underscores in traversal order")
+    require(stage not in KNOWN or list(ids) == KNOWN[stage], "Wrong fields or traversal order for registered stage")
     return {"stage": stage, "reviewer": "", "boundary": "greybox-to-art", "runtime": "",
             "fields": [{"id": n, "path": f"maps/{n}_data.gd", "gates": blank(FIELD)} for n in ids],
             "common": blank(SHARED), "unverified": [], "playtest": "unmeasured",
@@ -214,7 +215,7 @@ def main():
     refs = evidence(spec, [*source, *tests, p, lock, *HERE.glob("*.py"), *HERE.glob("*.gd")])
     # The integrated build ships an independent Godot measurement. Recompute it before sealing.
     survey_tool = Path("tests/reaudit/space/run.py")
-    if survey_tool.is_file() and spec["stage"] in (1, 2):
+    if survey_tool.is_file() and spec["stage"] in KNOWN:
         subprocess.run([sys.executable, "-B", str(survey_tool), "--check", spec["survey"]],
                        check=True, timeout=600)
     record = {"review": sha(p), "runtime": source, "inventory": info,

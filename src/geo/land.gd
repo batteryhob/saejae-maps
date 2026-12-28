@@ -419,10 +419,10 @@ func _add_spots(data: Dictionary) -> void:
 	# schema.gd가 검증한 전투터별 기믹을 사용한다. 인접 전투터의 더 가까운 돌과 섞지 않는다.
 	var origins := {}
 	for row: Dictionary in data["props"]:
-		if row["kind"] in ["fire", "kickrock"]:
+		if row["kind"] in ["fire", "kickrock", "splash"]:
 			origins[row["arena"]] = Vector2(row["pos"].x, row["pos"].z)
 	for row: Dictionary in data["props"]:
-		if row["pos"] is String or row["kind"] in ["hint", "kickrock"]:
+		if row["pos"] is String or row["kind"] in ["hint", "kickrock", "splash"]:
 			continue
 		var p := Vector2(row["pos"].x, row["pos"].z)
 		if row["kind"] != "dummy":

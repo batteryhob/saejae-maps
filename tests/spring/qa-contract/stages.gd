@@ -41,7 +41,8 @@ func _test():
 	schema = load("res://src/schema.gd")
 	var first := group("abc")
 	var second := group("def")
-	for cohort in [first, second]:
+	var third := group("ghi")
+	for cohort in [first, second, third]:
 		var issues = schema.check_stage(cohort)
 		for issue in issues:
 			print(issue)
@@ -56,7 +57,7 @@ func _test():
 		for field in cohort:
 			var alien: Dictionary = field.duplicate(true)
 			for prop in alien.props:
-				if prop.kind in ["fire", "kickrock"]:
+				if prop.kind in ["fire", "kickrock", "splash"]:
 					prop.kind = "kickrock" if prop.kind == "fire" else "fire"
 			invalid_field(alien, "foreign kick prop")
 			var split: Dictionary = field.duplicate(true)
@@ -70,12 +71,19 @@ func _test():
 				if prop.kind == "fox":
 					prop.reveals = [prop.reveals[0], prop.reveals[0]]
 			invalid_field(stolen, "repeat fox pin")
-			if field.map in "cf":
+			if field.map in "cfi":
 				var bypass: Dictionary = field.duplicate(true)
 				for prop in bypass.props:
 					if prop.kind == "gate":
 						prop.requires = ["skirt"] if field.map == "c" else ["fire", "climb"]
 				invalid_field(bypass, "foreign gate")
+	wrong([first[0], second[1], third[2]], "mixed nine")
+	for field in third:
+		var changed: Dictionary = field.duplicate(true)
+		for prop in changed.props:
+			if prop.id == field.map + "_trace":
+				prop.item = "herb"
+		invalid_field(changed, "missing trace")
 	wrong(first + second, "mixed six")
 	wrong([first[0], second[1], second[2]], "mixed three")
 	var absent := second.duplicate(true)

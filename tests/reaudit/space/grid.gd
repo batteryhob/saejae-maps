@@ -13,11 +13,11 @@ func _initialize() -> void:
 	var roster: Array = []
 	for stage in schema.STAGES:
 		roster.append(stage.maps)
-	if roster.slice(0, 2) != [["a", "b", "c"], ["d", "e", "f"]]:
+	if roster != [["a", "b", "c"], ["d", "e", "f"], ["g", "h", "i"]]:
 		push_error("Unexpected stage roster " + str(roster))
 		quit(1)
 		return
-	for stage in range(2):
+	for stage in roster.size():
 		for id in roster[stage]:
 			if not measure(schema, stage + 1, id):
 				quit(1)

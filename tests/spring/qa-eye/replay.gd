@@ -10,7 +10,7 @@ func _arrive(map_id: String, entry: String, old_count: int) -> void:
 	await super(map_id, entry, old_count)
 	if failure:
 		return
-	if scene_id not in config.fields or config.stage == 2 and journey.get("stage") != 2:
+	if scene_id not in config.fields or int(config.stage) != journey.get("stage"):
 		_fail("Wrong stage at arrival")
 
 func _pulse(actions: Dictionary, allow_cross := false) -> void:

@@ -1,0 +1,171 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "i",
+      "entry": "i_prayer",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24
+        },
+        {
+          "op": "go",
+          "at": [
+            165,
+            203,
+            -236
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "i_f6",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            9,
+            191,
+            -240
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "i_f5",
+          "from": 1,
+          "to": 0.59
+        },
+        {
+          "op": "floor",
+          "id": "i_f20",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -49.3,
+            193,
+            -277
+          ],
+          "r": 0.12,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 34,
+          "hold": {
+            "look_right": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 17,
+          "sample": "i_summit_base"
+        },
+        {
+          "op": "climb",
+          "wall": "i_w5",
+          "steps": [
+            {
+              "name": "attach-p1",
+              "ticks": 180,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "climb"
+            },
+            {
+              "name": "ascend-p1",
+              "ticks": 1150,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "ground"
+            },
+            {
+              "name": "rest-p1",
+              "ticks": 183,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-rim",
+              "ticks": 180,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "climb"
+            },
+            {
+              "name": "ascend-rim",
+              "ticks": 1150,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "ground"
+            },
+            {
+              "name": "rest-rim",
+              "ticks": 183,
+              "expect": "ground"
+            }
+          ],
+          "limit": 12000
+        },
+        {
+          "op": "floor",
+          "id": "i_f21",
+          "from": 0,
+          "to": 0.14
+        },
+        {
+          "op": "use",
+          "id": "i_stone2",
+          "run": false,
+          "r": 1.15
+        },
+        {
+          "op": "floor",
+          "id": "i_f21",
+          "from": 0.15,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            9,
+            191,
+            -240
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "i_f6",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            170,
+            203,
+            -238
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "use",
+          "id": "i_plinth",
+          "run": false,
+          "r": 1.15
+        }
+      ],
+      "portals": []
+    }
+  ]
+}

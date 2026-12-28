@@ -1,4 +1,4 @@
-"""Re-run the stage 1/2 planimetric survey. No third-party Python packages needed."""
+"""Re-run the stage 1/2/3 planimetric survey. No third-party Python packages needed."""
 import argparse
 from collections import Counter
 import hashlib
@@ -12,7 +12,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art")
-GROUPS = {"1": "abc", "2": "def"}
+GROUPS = {"1": "abc", "2": "def", "3": "ghi"}
 CELL = 1.5
 AREA = CELL * CELL
 DECLARED, ROCK, SEED, REACHED, MAIN = 1, 2, 4, 8, 16
@@ -179,7 +179,7 @@ def self_test():
     require(without_neighbors({(4, 0), (3, 3)}, {(0, 0)}, 6) == {(3, 3)}, "Distance boundary")
     require(components({(0, 0), (1, 1)}) == {"count": 2, "largest_m2": AREA}, "Diagonal joined")
     try:
-        stages({k: {} for k in "abcde"})
+        stages({k: {} for k in "abcdefgh"})
     except ValueError:
         return
     raise ValueError("Missing field accepted")
@@ -214,12 +214,12 @@ def main():
         require(not args.out.resolve().is_relative_to(root) and not args.out.exists(), "Use a fresh external path")
     report = measure(root, inputs, expected, args.chart)
     if args.check:
-        print("SPACE a–f reproduced", report["runtime"])
+        print("SPACE a–i reproduced", report["runtime"])
     else:
         with args.out.open("x", encoding="utf-8") as f:
             json.dump(report, f, indent=2, ensure_ascii=False, sort_keys=True, allow_nan=False)
             f.write("\n")
-        print("SPACE a–f recorded", report["runtime"])
+        print("SPACE a–i recorded", report["runtime"])
 
 
 if __name__ == "__main__":

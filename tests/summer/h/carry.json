@@ -1,0 +1,105 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "h",
+      "entry": "HI",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "hi_in",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f24",
+          "from": 0.535,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -106,
+            236,
+            -294
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f23",
+          "from": 1,
+          "to": 0.34
+        },
+        {
+          "op": "floor",
+          "id": "h_f19",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "h_f17",
+          "from": 0.68,
+          "to": 0.94
+        },
+        {
+          "op": "use",
+          "id": "h_stone1",
+          "run": false,
+          "r": 1.2,
+          "want": {
+            "carried": "h_stone1"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f17",
+          "from": 0.92,
+          "to": 0.68
+        },
+        {
+          "op": "floor",
+          "id": "h_f19",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "h_f23",
+          "from": 0.36,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -106,
+            236,
+            -294
+          ]
+        },
+        {
+          "op": "use",
+          "id": "h_plinth",
+          "run": false,
+          "r": 1.2,
+          "want": {
+            "stacked": 1
+          }
+        },
+        {
+          "op": "use",
+          "id": "h_prayer",
+          "run": false,
+          "r": 1.2,
+          "want": {
+            "save": true
+          }
+        }
+      ]
+    }
+  ]
+}

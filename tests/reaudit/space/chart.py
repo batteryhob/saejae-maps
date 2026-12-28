@@ -26,7 +26,7 @@ def portions(item):
 
 
 def chart(directory, report, path, away_fn):
-    image = Image.new("RGB", (1720, 2340), LIGHT)
+    image = Image.new("RGB", (2555, 2340), LIGHT)
     draw = ImageDraw.Draw(image)
 
     def label(x, y, text, size, color=INK, bold=False, align="l"):
@@ -39,21 +39,25 @@ def chart(directory, report, path, away_fn):
             draw.rectangle((round(edge), y, round(right)-1, y+14), color)
             edge = right
 
+    fields = report["fields"]
+    scale = min(0.75, min(min(432/w, 540/h) for w, h in (f["bounds_m"] for f in fields.values())))
+    step = round(100 * scale)
+
     def plan(x, y, key):
-        # z increases down the page. Both stages use 0.75 pixels / metre.
+        # z increases down the page. All maps share one scale.
         meta = json.loads((directory / f"{key}.json").read_text(encoding="utf-8"))
         blob = (directory / f"{key}.bin").read_bytes()
         width, depth = meta["size"]
         on = {(n % width, n // width) for n, f in enumerate(blob) if f & 16}
         walk = {(n % width, n // width) for n, f in enumerate(blob) if f & 8}
         away = away_fn(walk-on, on, 6)
-        cell = meta["cell_m"] * 0.75
-        w, h = [round(side*0.75) for side in meta["bounds_m"]]
+        cell = meta["cell_m"] * scale
+        w, h = [round(side*scale) for side in meta["bounds_m"]]
         left, top = x+(442-w)//2, y+(548-h)//2
         draw.rectangle((left, top, left+w, top+h), "#F3F6F7", "#BED0D4", width=2)
-        for offset in range(75, w-1, 75):
+        for offset in range(step, w-1, step):
             draw.line((left+offset, top, left+offset, top+h), "#DFE7EA")
-        for offset in range(75, h-1, 75):
+        for offset in range(step, h-1, step):
             draw.line((left, top+offset, left+w, top+offset), "#DFE7EA")
         for i, j in walk:
             color = ORANGE if (i, j) in on else TEAL if (i, j) in away else EDGE
@@ -63,26 +67,25 @@ def chart(directory, report, path, away_fn):
     def signed(value):
         return f"{value:+.1%}".replace("-", "−")
 
-    one, two = (report["stages"][s] for s in ("1", "2"))
-    change = two["walkable_m2"] / one["walkable_m2"] - 1
+    one, two, three = (report["stages"][s] for s in ("1", "2", "3"))
+    change = three["walkable_m2"] / two["walkable_m2"] - 1
     draw.rectangle((0, 0, image.width, 212), INK)
-    label(54, 43, "문경새재    /    그레이박스 공간 검수     01 – 02", 25, "#B8D7D1", True)
-    label(50, 111, "같은 축척으로 본 여섯 탐험맵", 58, "white", True)
+    label(54, 43, "문경새재    /    그레이박스 공간 검수     01 – 03", 25, "#B8D7D1", True)
+    label(50, 111, "같은 축척으로 본 아홉 탐험맵", 58, "white", True)
     label(54, 178, "1.5 m 격자에서 추정한 보행 면적    ·    북쪽이 위    ·    옅은 눈금 한 칸은 100 m × 100 m", 26, "#D3E5EA")
-    label(1660, 63, "1 → 2스테이지 보행 면적", 26, "#D3E5EA", True, "r")
-    label(1660, 139, signed(change), 68, "white", True, "r")
+    label(2495, 63, "2 → 3스테이지 보행 면적", 26, "#D3E5EA", True, "r")
+    label(2495, 139, signed(change), 68, "white", True, "r")
     for x, color, text in zip((56, 591, 1132), COLORS, ("주동선에 쓰인 바닥과 벽 띠", "그 바깥 6 m 이내", "그 바깥 6 m 초과")):
         draw.rectangle((x, 250, x+27, 277), color)
         label(x+44, 263, text, 28, INK, True)
-    fields = report["fields"]
     maximum = max(f["walkable_m2"] for f in fields.values())
-    for col, stage in enumerate(("1", "2")):
+    for col, stage in enumerate(("1", "2", "3")):
         x = 36 + col*835
         total = report["stages"][stage]
         label(x+14, 346, stage+"스테이지", 36, INK, True)
         label(x+794, 346, f'{total["walkable_m2"]:,.0f} m²', 38, INK, True, "r")
-        blocks(x+16, 388, total, 780/max(one["walkable_m2"], two["walkable_m2"]))
-        for row, key in enumerate(("abc", "def")[col]):
+        blocks(x+16, 388, total, 780/max(one["walkable_m2"], two["walkable_m2"], three["walkable_m2"]))
+        for row, key in enumerate(("abc", "def", "ghi")[col]):
             y = 429 + row*585
             item = fields[key]
             draw.rounded_rectangle((x, y, x+810, y+566), 16, fill="white", outline="#D4E1E3", width=2)

@@ -38,6 +38,10 @@ var carry_m := 0.0
 var last_frame := {}
 var map_count := 0
 
+func _quest_items() -> Array:
+	return ["g_trace", "h_trace", "i_trace"] if int(config.stage) == 3 else ["f_skirt"]
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -147,7 +151,7 @@ func _prayed(prayer: String) -> void:
 func _changed(key: String, id: String) -> void:
 	if key != "fog":
 		_note("changed", [key, id])
-	if config.get("quest_only", false) and (key in ["stones","found","met","opened"] or (key == "taken" and id not in ["f_skirt"])):
+	if config.get("quest_only", false) and (key in ["stones","found","met","opened"] or (key == "taken" and id not in _quest_items())):
 		_fail("unexpected optional collection")
 	if config.get("no_collection", false) and key in ["stones", "taken"]:
 		_fail("collection on a no-collection route")
@@ -285,7 +289,7 @@ func _arrive(map_id: String, entry: String, old_count: int) -> void:
 		if not current.stones.is_empty() or not current.marks.found.is_empty() or not current.marks.met.is_empty() or not current.marks.opened.is_empty():
 			_fail("optional progress present on quest-only arrival")
 		for item in current.marks.taken:
-			if item not in ["f_skirt"]:
+			if item not in _quest_items():
 				_fail("optional loot present on quest-only arrival")
 	if config.get("no_collection", false) and (not current.stones.is_empty() or not current.marks.taken.is_empty()):
 		_fail("existing collection on a no-collection route")
@@ -539,9 +543,9 @@ func _object(c: Dictionary) -> void:
 			_fail("drawing weapon did not drop carried stone here")
 		return
 	if c.op == "kick":
-		if kind == "kickrock":
+		if kind in ["kickrock", "splash"]:
 			if before.state != "set" or now != "out" or after.stones != old.stones:
-				_fail("kickrock did not change independently of wishing stones")
+				_fail("kickable did not change independently of wishing stones")
 		elif kind != "fire" or before.state != "lit" or now != "out":
 			_fail("kick did not extinguish fire")
 		return

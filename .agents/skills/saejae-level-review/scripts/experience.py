@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-KNOWN = {1: list("abc"), 2: list("def")}
+KNOWN = {1: list("abc"), 2: list("def"), 3: list("ghi")}
 METRICS = ("walkable_m2", "off_main_m2", "off_main_gt6_m2", "core3_m2", "core6_m2", "walls", "ways",
            "floors_m", "off_main_floors_m", "off_main_core6_m2", "arenas", "side")
 TIMES = ("direct_m", "direct_s", "side_m", "side_s")
