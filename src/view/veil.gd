@@ -2,7 +2,7 @@ extends CanvasLayer
 ## 맵을 세우고 바꾸는 동안 화면을 가리는 막. 오토로드 /root/Veil.
 ## 언제 가리고 열지는 Journey의 신호만 정한다. 이 막이 없어도 전환은 똑같이 끝난다.
 
-const FONT_PATH := "res://fonts/NanumGothic-Bold.ttf"
+const UIFont := preload("res://src/ui_font.gd")
 const LAYER := 900  # HUD 위, 제목 화면(1000) 아래
 const OPEN_SECONDS := 0.6
 
@@ -52,10 +52,7 @@ func _fade_to(alpha: float, seconds: float) -> void:
 
 
 func _message(text: String) -> Label:
-	var font := FontFile.new()
-	var error := font.load_dynamic_font(FONT_PATH)
-	if error != OK:
-		push_error("veil: 글꼴을 열 수 없다: %s" % error_string(error))
+	var font := UIFont.get_font()
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_override(&"font", font)

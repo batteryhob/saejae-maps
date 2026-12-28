@@ -67,15 +67,18 @@ func _run() -> void:
 				sites[row.id] += 1
 				if not _reserved(land, Vector2(v[0], v[2]), "channel", "water"):
 					leaks += 1
+	var kick := _kick_lines(land, world.data)
+	var invalid := _bad_queries(land, rect)
 	var same := snapshot == var_to_str(world.snapshot())
 	var result := {"id": id, "land_sha256": FileAccess.get_sha256("res://src/geo/land.gd"), "map_sha256": FileAccess.get_sha256("res://maps/" + id + "_data.gd"),
-		"step_m": STEP, "cells": cells.size(), "allowed": allowed, "conflicts": conflict, "protected_samples": sites, "leaks": leaks,
+		"kick": kick, "invalid_accepted": invalid, "step_m": STEP, "cells": cells.size(), "allowed": allowed, "conflicts": conflict, "protected_samples": sites, "leaks": leaks,
 		"observations": world.data.beats.size(), "mismatches": mismatches, "same": same}
 	print(JSON.stringify(result))
 	var out := FileAccess.open(args[1], FileAccess.WRITE)
 	out.store_string(JSON.stringify(result, "  ") + "\n")
 	out.close()
-	quit(0 if same and not (conflict or leaks or mismatches) else 1)
+	var ok: bool = same and not (conflict or leaks or mismatches or invalid or kick.errors)
+	quit(0 if ok and cells.size() > 0 and not world.data.beats.is_empty() else 1)
 
 
 func _reserved(land: RefCounted, p: Vector2, field: String, reason: String) -> bool:
@@ -86,3 +89,51 @@ func _reserved(land: RefCounted, p: Vector2, field: String, reason: String) -> b
 		if not reason in land.bars(p.x, p.y, kind):
 			return false
 	return true
+
+
+## 전투터 전체가 비어 있어도 개별 발차기 선이 빠질 수 있다. 양끝과 중간 세 곳을 따로 본다.
+func _kick_lines(land: RefCounted, data: Dictionary) -> Dictionary:
+	var lines := 0
+	var errors := 0
+	var samples := 0
+	for arena: Dictionary in data.arenas:
+		var starts: Array[Vector3] = []
+		var targets: Array[Vector3] = []
+		for row: Dictionary in data.props:
+			if row.get("arena") != arena.id:
+				continue
+			if row.kind in ["fire", "kickrock"]:
+				starts.append(row.pos)
+			elif row.kind == "dummy":
+				targets.append(row.pos)
+		if starts.size() != 1 or targets.size() < 2:
+			errors += 1
+			continue
+		for target: Vector3 in targets:
+			lines += 1
+			for i: int in 5:
+				var pos := starts[0].lerp(target, i / 4.0)
+				var reasons: PackedStringArray = land.bars(pos.x, pos.z, "low")
+				if not "kick" in reasons or not "arena" in reasons:
+					errors += 1
+				samples += 1
+	if lines == 0:
+		errors += 1
+	return {"lines": lines, "samples": samples, "errors": errors}
+
+
+func _bad_queries(land: RefCounted, rect: Rect2) -> int:
+	var errors := 0
+	var one := Rect2(rect.get_center(), Vector2.ONE)
+	var bad := PackedStringArray(["invalid"])
+	if land.bars(0, 0, "missing") != bad or land.bars(INF, 0) != bad or land.bars(0, NAN) != bad:
+		errors += 1
+	for size: Vector2 in [Vector2(-1, 4), Vector2(3, 0), Vector2(6.1, 9), Vector2(INF, 7), Vector2(2, NAN)]:
+		if land.bars(0, 0, "tree", size) != bad or not land.raster(one, 1, size).is_empty():
+			errors += 1
+	for step: float in [0.0, -0.5, NAN, INF]:
+		if not land.raster(one, step).is_empty():
+			errors += 1
+	if not land.raster(Rect2(), 1).is_empty() or land.raster(one, 1, Vector2(6, 9)).size() != 1:
+		errors += 1
+	return errors

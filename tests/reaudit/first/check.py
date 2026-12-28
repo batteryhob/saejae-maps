@@ -9,6 +9,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
+import tempfile
 
 CASES = ('gate-left', 'gate-right', 'high-left', 'round-trip', 'stones-loop')
 HZ = 60
@@ -20,6 +21,36 @@ GOALS = {'a_fox1': {'a_stone1', 'a_artisan'}, 'b_fox1': {'b_stone1', 'b_stone2'}
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def optional_contact(name, steps, frame):
+    """Only the main A trail crossing the pool can share this label."""
+    step = frame['step']
+    if (name != 'high-left' or frame['map'] != 'a' or frame['floor'] != 'a_f23'
+            or not 0 <= step < len(steps) or steps[step]['op'] != 'floor'
+            or steps[step].get('id') != 'a_f5' or frame['state'] != 'ground'
+            or frame['focus'] or frame['paused'] or not frame['on_floor']):
+        raise ValueError(f"Unexpected optional floor at tick {frame['tick']}: {frame['floor']}")
+    return [frame['tick'], *frame['pos'], frame['slope']]
+
+
+def check_overlap(project, contacts):
+    """Measure live contacts against the exact project in the playback folder."""
+    if not contacts:
+        raise ValueError('Missing overlap samples')
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work) / 'contacts.json'
+        path.write_text(json.dumps({'high-left': contacts}, allow_nan=False))
+        cmd = ['godot', '--headless', '--path', str(project.resolve()), '--script',
+               str(Path(__file__).with_name('overlap.gd').resolve()), '--', str(path.resolve())]
+        p = subprocess.run(cmd, text=True, capture_output=True, timeout=120)
+        lines = [line for line in p.stdout.splitlines() if line.startswith('{')]
+        if p.returncode or 'ERROR:' in p.stderr + p.stdout or len(lines) != 1:
+            raise ValueError('Unverified optional floor: ' + (p.stderr + p.stdout)[-500:])
+        result = json.loads(lines[0])['high-left']
+        if not all(result[key] == len(contacts) for key in ('samples', 'shared', 'grounded', 'f23')):
+            raise ValueError('Incomplete overlap check')
+        return result
 
 
 def summarize(qa, name, folder):
@@ -63,6 +94,7 @@ def summarize(qa, name, folder):
                 key += '_again'
             hits[key] = at
 
+    contacts = []
     legs = []
     metres = Counter()
     focus = Counter()
@@ -86,6 +118,9 @@ def summarize(qa, name, folder):
             if frame['state'] == 'climb':
                 leg['walls'][frame['wall']] += 1
             floor = frame['floor']
+            if (name in CASES[:3] and not frame['paused'] and frame['on_floor']
+                    and floor in OPTIONS):
+                contacts.append(optional_contact(name, steps, frame))
             if floor and frame['on_floor'] and floor not in leg['floors']:
                 leg['floors'].append(floor)
             focus[frame['focus']] += 1
@@ -124,7 +159,9 @@ def summarize(qa, name, folder):
         require(plan['runs'][0]['no_collection'] and plan['runs'][0]['no_prayer']
                 and not phase['saves'] and not phase['fox_audit'] and not phase['held_ticks']
                 and all(mark == 'lesson' for mark, value in phase['marks']), 'Optional action used')
-        require(OPTIONS.isdisjoint(phase['floor_sequence']), 'Unexpected optional floor')
+        labels = sorted(OPTIONS.intersection(phase['floor_sequence']))
+        require(labels == (['a_f23'] if contacts else []), 'Missing optional floor samples')
+        overlap = check_overlap(folder / 'project', contacts) if contacts else None
     elif name == 'round-trip':
         require([s['map'] for s in legs] == list('abcba') and not phase['boss_events']
                 and not phase['held_ticks'] and ['a_lever1', 'open', 0] in phase['actions']
@@ -151,6 +188,9 @@ def summarize(qa, name, folder):
                segments=legs, saves=len(phase['saves']),
                resume_checks=sum(p['resume_checks'] for p in report['phases']),
                focus_ticks={k:focus[k] for k in ('a_artisan', 'b_loot4', 'c_loot2')})
+    if name in CASES[:3]:
+        out['optional_floor_labels'] = labels
+        out['shared_ground'] = overlap
     for key in ('mode', 'commands', 'portals', 'boss_events', 'gate', 'held_ticks', 'run_carry_ticks',
                 'waist_ticks', 'carry_metres', 'fox_audit', 'actions', 'marks'):
         out[key] = phase[key]

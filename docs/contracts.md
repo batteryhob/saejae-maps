@@ -29,7 +29,7 @@
 ## 3. 편집기 캐시 없이 부팅한다
 - 엔진은 Godot 4.7.2다. `project.godot`에 렌더러 `gl_compatibility`, `physics/3d/physics_engine="Jolt Physics"`, 물리 60 Hz를 적는다. 화면 기준은 1280×720이다. 애드온은 없다.
 - `class_name`, `uid://`, `@tool`을 쓰지 않는다. `const Ground := preload("res://src/geo/ground.gd")`처럼 경로로 부른다. 의존은 `map_root.gd`에서 아래로만 두고, 하위 파일은 `setup()`으로 참조를 받는다.
-- 임포트가 필요한 파일은 `.godot/`가 없으면 `load()`에 실패한다. 글꼴은 `FontFile.new()`의 `load_dynamic_font("res://fonts/NanumGothic-Bold.ttf")`로 읽는다. 텍스처와 모델 파일은 쓰지 않는다.
+- 임포트가 필요한 파일은 `.godot/`가 없으면 `load()`에 실패한다. 제목·전환·HUD는 `src/ui_font.gd`에서 한글 글꼴 하나를 공유한다. 임포트된 리소스가 있으면 먼저 읽고, 임포트 전에는 `FontFile.load_dynamic_font("res://fonts/NanumGothic-Bold.ttf")`로 원본을 연다. 텍스처와 모델 파일은 쓰지 않는다.
 - 오토로드는 `Journey`(`src/journey.gd`)와 `Veil`(`src/view/veil.gd`)이다. 코드에서는 `get_node(^"/root/Journey")`로 찾는다. 전역 이름으로 쓰면 `-s` 검사 스크립트가 그 파일을 preload할 때 컴파일에 실패할 수 있다.
 - 입력은 `_physics_process`에서 `Input` 조회로 읽는다. 검사에 쓰는 `Input.action_press()`는 `_input()`을 부르지 않는다. 마우스 이동과, HUD가 버튼 이름을 고르려고 보는 기기 종류만 이벤트로 받는다.
 - 장면 파일은 `main.tscn`과 맵 세 개뿐이다. 맵 장면에는 `script = map_root.gd`, `data_script = <map>_data.gd`인 Node3D 루트 하나만 둔다. 데이터는 `data_script.get_script_constant_map()["DATA"]`로 읽는다. 저장 검증과 지도는 장면을 열지 않고 `maps/<map>_data.gd`를 이름으로 찾으므로 두 파일의 이름을 지킨다.

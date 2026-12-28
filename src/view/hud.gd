@@ -6,7 +6,7 @@ extends CanvasLayer
 ## 솟은 바위와 벽을 오를 길은 화면에 알리지 않는다.
 
 const Atlas := preload("res://src/view/atlas.gd")
-const FONT_PATH := "res://fonts/NanumGothic-Bold.ttf"
+const UIFont := preload("res://src/ui_font.gd")
 const INK := Color(0.08, 0.08, 0.08)
 const CHALK := Color(0.96, 0.96, 0.96)
 const TALK_WIDTH := 720.0  # 알림 한 줄의 폭
@@ -43,7 +43,7 @@ var _token := RegEx.new()
 var _pad := "xbox"  # PADS의 이름. 키보드와 마우스를 쓰면 ""
 
 var _root := Control.new()
-var _font := FontFile.new()
+var _font := UIFont.get_font()
 var _atlas: Atlas
 var _height: Label
 var _height_from := "이 맵 기준"  # 높이를 재는 곳. 출발점까지 이어지면 "출발점 기준"이다
@@ -429,9 +429,6 @@ static func _coda(word: String) -> String:
 # 세우기 -------------------------------------------------------------------
 
 func _build() -> void:
-	var error := _font.load_dynamic_font(FONT_PATH)
-	if error != OK:
-		push_error("hud: 글꼴을 열 수 없다: %s" % error_string(error))
 	var theme := Theme.new()
 	theme.default_font = _font
 	theme.default_font_size = 20

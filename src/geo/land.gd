@@ -1,6 +1,6 @@
 extends RefCounted
 ## 지면과, 장식을 놓을 자리. 실제 지면의 높이와 법선, 그 자리가 길인지 물가인지 벼랑인지, 무엇을 놓을 수 있고 안 되면 왜인지를 준다.
-## 읽기만 하며 충돌, 판정, 표현을 만들지 않는다. 쓰는 법은 docs/hydro/api.md에 있다. 비우는 자리의 규칙은 tests/river/zones.py와 같다.
+## 읽기만 하며 충돌, 판정, 표현을 만들지 않는다. 쓰는 법은 docs/hydro/api.md에 있다. 배치 검사는 tests/hydro/placement.gd에서 실행한다.
 
 const Ground := preload("res://src/geo/ground.gd")
 const Water := preload("res://src/geo/water.gd")
@@ -113,15 +113,33 @@ func at(x: float, z: float) -> Dictionary:
 
 
 ## 이 자리에 놓으면 안 되는 까닭들. 비었으면 놓아도 된다. what은 low(풀, 이끼, 잔돌), tree, rock이고 size는 [반지름, 키]다.
-## edge 맵 밖, slope 비탈, path 길·다리, water 물·미확정 하상, arena 전투터, kick 차는 줄, prop 물건 곁, wall 벽 앞뒤, solid 이미 놓인 지물, brink 벼랑 끝,
+## invalid 잘못된 종류·좌표·규격, edge 맵 밖, slope 비탈, path 길·다리, water 물·미확정 하상, arena 전투터, kick 차는 줄, prop 물건 곁, wall 벽 앞뒤, solid 이미 놓인 지물, brink 벼랑 끝,
 ## sight 관찰 지점의 시선, ahead 앞길을 보는 시선, camera 카메라가 드는 자리
 func bars(x: float, z: float, what := "low", size := Vector2.ZERO) -> PackedStringArray:
-	return _bars(Vector2(x, z), at(x, z), what, SIZE[what] if size == Vector2.ZERO else size, false)
+	if not SIZE.has(what) or not is_finite(x) or not is_finite(z):
+		return PackedStringArray(["invalid"])
+	if size == Vector2.ZERO:
+		size = SIZE[what]
+	if not _valid_size(size):
+		return PackedStringArray(["invalid"])
+	return _bars(Vector2(x, z), at(x, z), what, size, false)
+
+
+## 배치 후보는 유효한 반지름과 키가 있어야 주변 물길·시야를 검사할 수 있다.
+static func _valid_size(size: Vector2) -> bool:
+	return size.is_finite() and size.x >= 0.0 and size.x <= ROOM and size.y > 0.0
 
 
 ## rect를 step 간격으로 나눈 칸마다 한가운데의 표시. 서쪽에서 동쪽으로, 북쪽 줄부터 적는다. 크기는 [반지름, 키]다.
 func raster(rect: Rect2, step: float, tree := Vector2(3.0, 10.0), rock := Vector2(2.5, 3.0)) -> PackedInt32Array:
-	var count := Vector2i((rect.size / step).ceil())
+	if not rect.is_finite() or not rect.end.is_finite() or not rect.has_area() or step <= 0.0 or not is_finite(step):
+		return PackedInt32Array()
+	if not _valid_size(tree) or not _valid_size(rock):
+		return PackedInt32Array()
+	var shape := (rect.size / step).ceil()
+	if not shape.is_finite() or shape.x * shape.y > 2147483647:
+		return PackedInt32Array()
+	var count := Vector2i(shape)
 	var out := PackedInt32Array()
 	for iz: int in count.y:
 		for ix: int in count.x:
@@ -398,10 +416,11 @@ func _add_spots(data: Dictionary) -> void:
 	for row: Dictionary in data["arenas"]:
 		var mid := Vector2(row["center"].x, row["center"].z)
 		_spots.append(["arena", mid, mid, row["clear"]])
-	var rocks: Array[Vector2] = []
+	# schema.gd가 검증한 전투터별 기믹을 사용한다. 인접 전투터의 더 가까운 돌과 섞지 않는다.
+	var origins := {}
 	for row: Dictionary in data["props"]:
-		if row["kind"] == "kickrock":
-			rocks.append(Vector2(row["pos"].x, row["pos"].z))
+		if row["kind"] in ["fire", "kickrock"]:
+			origins[row["arena"]] = Vector2(row["pos"].x, row["pos"].z)
 	for row: Dictionary in data["props"]:
 		if row["pos"] is String or row["kind"] in ["hint", "kickrock"]:
 			continue
@@ -409,9 +428,7 @@ func _add_spots(data: Dictionary) -> void:
 		if row["kind"] != "dummy":
 			_spots.append(["prop", p, p, 5.0 if row["kind"] == "portal" else 3.0])
 			continue
-		rocks.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(p) < b.distance_to(p))
-		if not rocks.is_empty():
-			_spots.append(["kick", rocks[0], p, 2.0])
+		_spots.append(["kick", origins[row["arena"]], p, 2.0])
 
 
 ## 길 바닥에서 걸어서 이어지는 지면 칸. schema.gd의 Field와 같은 규칙이다.

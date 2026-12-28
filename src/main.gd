@@ -3,7 +3,7 @@ extends Node
 ## 위아래는 할 일, 좌우는 스테이지다. 고른 스테이지는 Journey.stage에만 있고 여기서는 읽어서 보여 준다.
 ## 고르는 입력도 다른 곳처럼 Input 조회로 읽는다. 두 번 처리되지 않도록 버튼의 포커스는 끈다.
 
-const FONT_PATH := "res://fonts/NanumGothic-Bold.ttf"
+const UIFont := preload("res://src/ui_font.gd")
 const LAYER := 1000  # Veil은 시작할 때 화면을 가린다. 제목은 그 위에 놓는다
 const PLACES := {1: "감돌벼루 · 도래골 · 송곳니재", 2: "1관 · 성황신전 · 꽃밭서덜"}  # 스테이지마다 지나는 곳
 
@@ -82,10 +82,7 @@ func _show_stage() -> void:
 
 
 func _build_screen() -> VBoxContainer:
-	var font := FontFile.new()
-	var error := font.load_dynamic_font(FONT_PATH)
-	if error != OK:
-		push_error("main: 글꼴을 열 수 없다: %s" % error_string(error))
+	var font := UIFont.get_font()
 	var layer := CanvasLayer.new()
 	layer.layer = LAYER
 	add_child(layer)
