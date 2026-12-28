@@ -69,6 +69,14 @@ const HUSH := 14.0  # 벽 띠에서 4 m 밖부터 침식이 온전해지기까�
 const ROOM := {"trail": 3.2, "gully": 3.2, "stream": 3.6, "shelf": 1.5, "pad": 2.8}  # 비탈 밑이 물러나는 거리. 너른 자리는 1.4배까지 간다
 const DISH := {"trail": 0.3, "gully": 0.42, "stream": 0.42, "shelf": 0.16}  # 길바닥의 낮은 줄이 적은 고도보다 낮은 깊이
 
+const SHORE := 2.5  # 물길 끝에서 이 안에 물을 막는 땅이 있으면 둑을 쌓지 않는다. water.gd가 적은 폭 밖으로 물가를 찾는 3 m보다 짧다. 아래까지 T-17
+const LEVEE := 0.75  # 둑마루의 반폭. 마루 전체가 격자 한 칸이라 어느 방향으로 뻗어도 끊기지 않는다
+const BEACH := 0.55  # tan 29도. 둑이 물속으로 내려가는 사면
+const RAMP := 0.4  # tan 22도. 둑의 등이 길과 벽 앞 평지로 내려가는 사면. 걸어 넘는다
+const HEAP := 0.95  # 벽 앞 평지에서 둑이 솟는 한도. 더 솟아야 하면 발치가 그만큼 오른 데까지 물러난다. schema.gd는 선언한 발치에서 1 m까지 받는다
+const LIP := 1.5  # 물이 떨어지기 전의 이 길이에는 둑을 세우지 않는다. 격자 한 칸이라 폭포 입술의 단면이 그대로다
+const GUARD := 1.6  # 벽 앞 보호선. 여기까지는 둑이 선언한 발치를 돋우지 않는다. tests/cap_spec.gd는 이 선의 실제 지면을 발치에서 0.4 m까지만 받는다
+
 var origin := Vector2.ZERO
 var cell: float = CELL
 var size := Vector2i.ZERO
@@ -291,6 +299,40 @@ class Axis:
 	var spur: int  # 앞 등의 번호. 적은 산 그대로 두는 등이면 0. T-15
 
 
+## 둑을 놓을 간격으로 편 물길. 배열은 표본마다 한 칸이다. T-17
+class River:
+	var id: String
+	var at := PackedVector2Array()
+	var left := PackedVector2Array()  # 왼쪽으로 1 m
+	var wide := PackedVector2Array()  # [오른쪽 폭, 왼쪽 폭]
+	var fall := PackedVector2Array()  # [오른쪽, 왼쪽] 사면의 tan
+	var hold := PackedFloat32Array()  # 바닥의 낮은 줄. _dam()을 지나면 하류의 목이 붙드는 높이다
+	var box: Rect2
+	var into: River  # 끝에서 물을 받는 물길. 없으면 폭포나 맵 끝이다
+	var meets: int
+	var filled := false
+	var last: int  # 여기까지 둑을 세운다. 떨어지는 물길은 끝에서 LIP만큼 앞이다
+	var others := PackedVector3Array()  # 곁을 지나는 다른 물길의 [x, z, 폭]
+
+	func nearest(p: Vector2) -> int:
+		var found := 0
+		for n: int in at.size():
+			if p.distance_squared_to(at[n]) < p.distance_squared_to(at[found]):
+				found = n
+		return found
+
+	## p가 다른 물길의 폭 안인가. 합류하는 어귀를 둑으로 막지 않게 한다.
+	func crossed(p: Vector2) -> bool:
+		for spot: Vector3 in others:
+			if p.distance_squared_to(Vector2(spot.x, spot.y)) < spot.z * spot.z:
+				return true
+		return false
+
+	## 물이 떨어지는 입술인가. last를 지난 땅은 그대로 둔다.
+	func falls(p: Vector2) -> bool:
+		return last < at.size() - 1 and p.distance_to(at[-1]) < 9.0 and (p - at[last]).dot(at[-1] - at[last]) > 0.0
+
+
 ## 구획 하나의 지면을 정할 수 있는 것들. 큰 구획의 목록을 작은 구획이 이어받아 다시 추린다.
 class Near:
 	var at := Rect2i()  # 맡은 칸들
@@ -451,6 +493,8 @@ func setup(data: Dictionary) -> void:
 	for n: int in ridges.size():  # 길과 벽에서 떨어진 만큼 흩뜨리므로 마지막에 놓는다
 		_add_ridge(ridges[n], n)
 	_compute(data)
+	if data.has("bank"):
+		_add_banks(data)
 
 
 ## 제어점을 지나는 Catmull-Rom 곡선을 약 step 간격으로 편다. 한 행은 [x, y, z, 누적 길이, 나머지 열...].
@@ -1703,6 +1747,197 @@ func _cover(eye: Vector3, goal: Vector3) -> Vector2:
 			best = over
 			out = p
 	return out
+
+
+# 물가의 둑 ------------------------------------------------------------------
+
+## 물길 곁의 땅을 그 물길에 물이 서는 높이보다 bank m 높게 세운다. 적지 않은 맵은 부르지 않는다. T-17
+## 물길은 길처럼 폭만 적으므로 곁의 땅이 낮으면 둑 없는 둑길이 된다. 물은 하류의 목까지 차는데 가장자리에는 막아 줄 땅이 없다.
+## 막아 줄 땅이 이미 SHORE 안에 있으면 그대로 두고, 없는 자리에만 돋운다. 낮추지 않는다.
+func _add_banks(data: Dictionary) -> void:
+	var rivers: Array[River] = []
+	for row: Dictionary in data["floors"]:
+		if row["kind"] == "stream":
+			rivers.append(_river(row))
+	for river: River in rivers:
+		var end := river.at[-1]
+		var best: float = INF
+		for other: River in rivers:
+			if other == river or not other.box.intersects(river.box):
+				continue
+			for n: int in other.at.size():
+				if river.box.has_point(other.at[n]):
+					river.others.append(Vector3(other.at[n].x, other.at[n].y, minf(other.wide[n].x, other.wide[n].y)))
+			var n: int = other.nearest(end)
+			var gap: float = other.at[n].distance_to(end)
+			# 같은 자리에서 그치는 물길은 받는 물길이 아니다
+			if other.at[-1].distance_to(end) > 1.0 and gap < minf(best, maxf(other.wide[n].x, other.wide[n].y)) \
+					and absf(other.hold[n] - river.hold[-1]) < 2.0:
+				best = gap
+				river.into = other
+				river.meets = n
+	for river: River in rivers:
+		_dam(river)
+		river.last = river.at.size() - 1
+		while river.last > 0 and river.into == null and river.at[river.last].distance_to(river.at[-1]) < LIP:  # LIP보다 짧은 물길에는 둑이 서지 않는다
+			river.last -= 1
+	var heaps: Array[Dictionary] = []  # 물길마다 격자점 번호 -> [길과 평지에서의 높이, 산비탈에서의 높이]
+	for river: River in rivers:
+		var marks := {}
+		for side: int in 2:
+			_line_bank(river, side, float(data["bank"]), marks)
+		heaps.append(marks)
+	for i: int in rivers.size():
+		for at: int in heaps[i]:
+			var p := origin + Vector2(at % size.x, floori(float(at) / size.x)) * CELL
+			if not rivers[i].crossed(p) and not rivers[i].falls(p):
+				var mark: Vector2 = heaps[i][at]
+				heights[at] = maxf(heights[at], minf(mark.x if floor_at(p.x, p.y) != "" else mark.y, _guard(p)))
+
+
+func _river(row: Dictionary) -> River:
+	var out := River.new()
+	out.id = row["id"]
+	var rows := trace(row["pts"], CELL * 0.5)
+	# 떨어지는 물을 받는 소는 벽 밑까지 찬다
+	var first := rows[0]
+	var from := Vector2(first[0], first[2])
+	for band: Band in _all.bands:
+		var spot := band.locate(from)
+		if spot[1] > 0.0 or spot[0] > 0.0 or spot[0] < -band.apron or absf(spot[3] - first[1]) > 2.0:
+			continue
+		var foot := Vector2(spot[5], spot[6])
+		foot += from.direction_to(foot) * CELL  # 암벽의 발치는 벽선보다 조금 뒤다
+		for k: int in ceili(from.distance_to(foot) / (CELL * 0.5)):
+			var more := first.duplicate()
+			var p := from.move_toward(foot, (k + 1) * CELL * 0.5)
+			more[0] = p.x
+			more[2] = p.y
+			rows.push_front(more)
+	out.box = Rect2(from, Vector2.ZERO)
+	for n: int in rows.size():
+		var here := rows[n]
+		var a := rows[maxi(n - 1, 0)]
+		var b := rows[mini(n + 1, rows.size() - 1)]
+		var at := Vector2(here[0], here[2])
+		var left := Vector2(b[2] - a[2], a[0] - b[0]).normalized()
+		out.at.append(at)
+		out.left.append(left)
+		out.wide.append(Vector2(here[5], here[4]))
+		out.fall.append(Vector2(tan(deg_to_rad(here[7])), tan(deg_to_rad(here[6]))))
+		out.box = out.box.expand(at)
+		var low: float = INF
+		var side: float = -here[5] * 0.7  # 낮은 줄은 가운데에서 폭의 0.6배까지만 비낀다. T-08
+		while side <= here[4] * 0.7:
+			var p := at + left * side
+			low = minf(low, height(p.x, p.y))
+			side += 0.5
+		out.hold.append(low)
+	out.box = out.box.grow(SHORE + 6.0)
+	return out
+
+
+## 하류에서 거슬러 오르며 물이 서는 높이를 정한다. 목이나 여울보다 상류의 바닥이 낮으면 거기까지 찬다.
+func _dam(river: River) -> void:
+	if river.filled:
+		return
+	river.filled = true
+	var up: float = -INF
+	if river.into != null:
+		_dam(river.into)
+		up = river.into.hold[river.meets]
+	for n: int in range(river.hold.size() - 1, -1, -1):
+		up = maxf(up, river.hold[n])
+		river.hold[n] = up
+
+
+## 물길 한쪽(오른쪽 0, 왼쪽 1)에 둑이 드는 자리를 찾아 marks에 적는다.
+func _line_bank(river: River, side: int, bank: float, marks: Dictionary) -> void:
+	var count: int = river.at.size()
+	var crest := PackedVector2Array()  # 둑마루
+	var most := PackedFloat32Array()  # 거기에 둘 수 있는 고도. 둑을 세우지 않는 자리는 -INF
+	var open := PackedByteArray()  # 막아 줄 땅이 없는 자리
+	crest.resize(count)
+	most.resize(count)
+	most.fill(-INF)
+	open.resize(count)
+	for n: int in river.last + 1:
+		var way := river.left[n] * (side * 2.0 - 1.0)
+		var edge := river.at[n] + way * river.wide[n][side]
+		var wave: float = _waves.get_noise_2d(edge.x / 9.0 + side * 40.0, edge.y / 9.0 + 200.0)  # 물가가 적은 폭과 나란한 줄이 되지 않게 한다
+		var out: float = 1.0 + 0.4 * wave
+		crest[n] = edge + way * out
+		if river.crossed(edge + way * 0.3):
+			continue
+		var top: float = river.hold[n] + bank + 0.05 * wave
+		var land: float = -INF
+		for k: int in 6:
+			var p := edge + way * (SHORE * k * 0.2)
+			land = maxf(land, height(p.x, p.y))
+		open[n] = int(land < top - 0.1)
+		var foot: float = _foot(crest[n])
+		while foot + HEAP < top and out < SHORE + 0.25:
+			out += 0.25
+			crest[n] = edge + way * out
+			foot = _foot(crest[n])
+		most[n] = minf(top, foot + HEAP)
+	# 양 끝은 막아 주는 땅까지 한 칸 겹치고, 거기서 물길을 따라 낮아지며 묻힌다
+	var tops := PackedFloat32Array()
+	tops.resize(count)
+	tops.fill(-INF)
+	for n: int in count:
+		if open[n] == 1:
+			for k: int in range(maxi(n - 2, 0), mini(n + 3, count)):
+				tops[k] = most[k]
+	for n: int in range(1, count):
+		tops[n] = minf(most[n], maxf(tops[n], tops[n - 1] - crest[n].distance_to(crest[n - 1]) * RAMP))
+	for n: int in range(count - 2, -1, -1):
+		tops[n] = minf(most[n], maxf(tops[n], tops[n + 1] - crest[n].distance_to(crest[n + 1]) * RAMP))
+	for n: int in count - 1:
+		if minf(tops[n] - river.hold[n], tops[n + 1] - river.hold[n + 1]) > 0.0:
+			_heap(crest[n], crest[n + 1], tops[n], tops[n + 1], river.left[n] * (side * 2.0 - 1.0), river.fall[n][side], marks)
+
+
+## 벽 앞 평지와 암벽 밑이면 선언한 발치의 고도, 아니면 INF.
+func _foot(p: Vector2) -> float:
+	for band: Band in _all.bands:
+		var spot := band.locate(p)
+		if spot[1] <= 0.0 and spot[0] <= BACK * 0.5 and spot[0] >= -band.apron:
+			return spot[3]
+	return INF
+
+
+## 벽 앞에서 둑이 넘지 못하는 고도. 보호선 안은 선언한 발치이고 거기서 RAMP로 솟으므로, 소의 양옆을 따라온 둑이 벽에 닿기 전에
+## 낮아지며 그친다. 격자가 이 면을 잘라 이어도 보호선의 지면은 0.22 m 넘게 솟지 않는다. 벽 앞이 아니면 INF.
+func _guard(p: Vector2) -> float:
+	var out: float = INF
+	for band: Band in _all.bands:
+		var spot := band.locate(p)
+		if spot[1] <= 0.0 and spot[0] <= BACK * 0.5 and spot[0] >= -band.apron:
+			out = minf(out, spot[3] + maxf(-spot[0] - GUARD, 0.0) * RAMP)
+	return out
+
+
+## 둑마루 한 도막이 덮는 격자점. way는 물에서 멀어지는 쪽이고 fall은 산비탈로 떨어지는 쪽의 사면이다.
+func _heap(a: Vector2, b: Vector2, from: float, to: float, way: Vector2, fall: float, marks: Dictionary) -> void:
+	var ab := b - a
+	var inv: float = 1.0 / maxf(ab.length_squared(), 0.0001)
+	var low := Vector2i(((a.min(b) - Vector2.ONE * 5.0 - origin) / CELL).ceil()).max(Vector2i.ZERO)
+	var high := Vector2i(((a.max(b) + Vector2.ONE * 5.0 - origin) / CELL).floor()).min(size - Vector2i.ONE)
+	for iz: int in range(low.y, high.y + 1):
+		for ix: int in range(low.x, high.x + 1):
+			var p := origin + Vector2(ix, iz) * CELL
+			var t: float = clampf((p - a).dot(ab) * inv, 0.0, 1.0)
+			var v := p - a - ab * t
+			var past: float = maxf(v.length() - LEVEE, 0.0)
+			var top: float = lerpf(from, to, t)
+			var within: bool = v.dot(way) < 0.0
+			var soft: float = top - past * (BEACH if within else RAMP)
+			var at: int = iz * size.x + ix
+			if soft <= heights[at] or _seen(p, a + ab * t, top, _all.cuts, null) <= 0.0:
+				continue
+			var mark: Vector2 = marks.get(at, Vector2(-INF, -INF))
+			marks[at] = mark.max(Vector2(soft, soft if within else top - past * fall))
 
 
 # 조회와 충돌 ----------------------------------------------------------------

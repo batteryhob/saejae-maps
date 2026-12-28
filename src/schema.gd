@@ -7,12 +7,14 @@ extends RefCounted
 ## report       계약서에 [가설]로 적힌 목표의 측정값. 합격을 판정하지 않으며 부팅을 막지 않는다
 
 const Ground := preload("res://src/geo/ground.gd")
+const Wall := preload("res://src/geo/wall.gd")
 const EPS := 0.01  # 데이터에 적은 소수의 반올림 여유
 
 # 필드 형식. place는 Vector3이거나 돌출부 id다.
 const MAP := {"map": "text", "title": "text", "default_entry": "text", "bounds": "rect", "base_y": "number",
 	"kill_y": "number", "rough": "number", "ridges": "list", "floors": "list", "walls": "list", "solids": "list",
 	"links": "list", "arenas": "list", "props": "list", "routes": "list", "beats": "list"}
+const MAP_MAY := {"bank": "number"}  # 적지 않은 맵은 물길에 둑을 세우지 않는다
 const RIDGE := {"id": "text", "why": "text", "pts": "list"}
 const TRAIL := {"id": "text", "kind": "text", "why": "text", "pts": "list"}
 const PAD := {"id": "text", "kind": "text", "why": "text", "y": "number", "tilt": "vec2", "poly": "list"}
@@ -224,7 +226,7 @@ static func check(data: Dictionary) -> PackedStringArray:
 ## 형식과 id를 읽는다. 바깥 틀이 틀리면 rows를 비워 돌려준다.
 static func _read(data: Dictionary) -> Book:
 	var book := Book.new()
-	if not _fields(book, "data", data, MAP):
+	if not _fields(book, "data", data, MAP, MAP_MAY):
 		return book
 	book.map = data["map"]
 	for stage: Dictionary in STAGES:
@@ -339,6 +341,8 @@ static func _check_frame(book: Book, data: Dictionary) -> void:
 		book.fail(book.map + ".bounds", "너비와 깊이가 양수이고 넓이가 360,000 m² 이하여야 한다")
 	if data["rough"] < 0.0 or data["rough"] > 3.0:
 		book.fail(book.map + ".rough", "0~3이어야 한다")
+	if data.get("bank", 0.3) < 0.1 or data.get("bank", 0.3) > 0.6:
+		book.fail(book.map + ".bank", "0.1~0.6 m여야 한다")
 	var entry: String = data["default_entry"]
 	if not book.kinds.get(entry, "") in ["start", "portal", "prayer"]:
 		book.fail(book.map + ".default_entry", "start, 출입구, 기도굴 가운데 하나의 id여야 한다")
@@ -436,15 +440,15 @@ static func _check_wall(book: Book, row: Dictionary) -> void:
 	if not _table(book, id + ".line", row["line"], 4, 2) or not _spaced(book, id + ".line", row["line"], 1):
 		return
 	var line: Array = row["line"]
-	var before := Vector2.ZERO
 	for n: int in line.size():
-		var where: String = "%s.line[%d]" % [id, n]
 		var tall: float = line[n][3] - line[n][2]
 		if tall < 12.0 or tall > 120.0:
-			book.fail(where, "벽 높이가 %.1f m다. 12~120 m여야 한다" % tall)
-		if n + 1 == line.size():
-			break
-		var ab := Vector2(line[n + 1][0] - line[n][0], line[n + 1][1] - line[n][1])
+			book.fail("%s.line[%d]" % [id, n], "벽 높이가 %.1f m다. 12~120 m여야 한다" % tall)
+	var posts: Array = Wall.posts(line)  # 선분과 꺾임은 바위의 것이다. 발치만 적은 점은 선분을 나누지 않는다
+	var before := Vector2.ZERO
+	for n: int in posts.size() - 1:
+		var where: String = "%s.line[%d]" % [id, line.find(posts[n])]
+		var ab := Vector2(posts[n + 1][0] - posts[n][0], posts[n + 1][1] - posts[n][1])
 		if ab.length() < 8.0 - EPS:
 			book.fail(where, "다음 점까지 %.1f m다. 8 m 이상이어야 한다" % ab.length())
 		if n > 0 and absf(rad_to_deg(before.angle_to(ab))) > 40.1:
