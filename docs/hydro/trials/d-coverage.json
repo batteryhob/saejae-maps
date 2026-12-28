@@ -1,0 +1,178 @@
+{
+  "map": "d",
+  "sha256": "82b221157df1b9c8abae947d640c67527cc9caf6cdeaa0186faa5d99b41d05dd",
+  "inputs": [
+    [
+      true,
+      "d_stone1"
+    ]
+  ],
+  "recorded_vs_expected": {
+    "terrain": [
+      1,
+      1
+    ],
+    "cap": [
+      1,
+      1
+    ],
+    "floors": [
+      84,
+      84
+    ],
+    "walls": [
+      12,
+      12
+    ],
+    "tops": [
+      4,
+      4
+    ],
+    "straight": [
+      4,
+      4
+    ],
+    "slope": [
+      10,
+      10
+    ],
+    "joins": [
+      88,
+      88
+    ]
+  },
+  "failed_runs": [],
+  "missing": {},
+  "unlinked_geometry": [
+    "d_pool1",
+    "d_pool2",
+    "d_pool3",
+    "d_pool4",
+    "d_pool5",
+    "d_pool6",
+    "d_pool7",
+    "d_pool8",
+    "d_s3",
+    "d_s4",
+    "d_s5",
+    "d_s6",
+    "d_s7",
+    "d_s8"
+  ],
+  "join_ownership_review": [],
+  "rim_routes": {
+    "d_w1": {
+      "tested": [
+        1,
+        2,
+        3
+      ],
+      "landed": [
+        1,
+        2,
+        3
+      ],
+      "all_ways": true
+    },
+    "d_w2": {
+      "tested": [
+        1,
+        2
+      ],
+      "landed": [
+        1,
+        2
+      ],
+      "all_ways": true
+    },
+    "d_w4": {
+      "tested": [
+        1,
+        2
+      ],
+      "landed": [
+        1,
+        2
+      ],
+      "all_ways": true
+    },
+    "d_w3": {
+      "tested": [
+        1,
+        2
+      ],
+      "landed": [
+        1,
+        2
+      ],
+      "all_ways": true
+    }
+  },
+  "slope_targets": [
+    "d_pool8"
+  ],
+  "sample_warnings": [
+    [
+      "floors",
+      "d_s7",
+      "-",
+      "air",
+      4,
+      "(96.58257, 5.131188, 270.8219)"
+    ],
+    [
+      "slope",
+      "d_pool8",
+      "1.0 +",
+      "air",
+      8,
+      "(-44.63188, 20.72386, 116.412)"
+    ]
+  ],
+  "directional_checks": [],
+  "direct_obstacle_checks": [],
+  "separate_wall_or_encounter_props": [
+    [
+      "d_loot1",
+      "wall perch",
+      "d_w1_p9"
+    ],
+    [
+      "d_loot2",
+      "wall perch",
+      "d_w2_p5"
+    ],
+    [
+      "d_dummy1",
+      "encounter"
+    ],
+    [
+      "d_dummy2",
+      "encounter"
+    ],
+    [
+      "d_dummy3",
+      "encounter"
+    ],
+    [
+      "d_dummy4",
+      "encounter"
+    ],
+    [
+      "d_dummy5",
+      "encounter"
+    ],
+    [
+      "d_dummy6",
+      "encounter"
+    ],
+    [
+      "d_dummy7",
+      "encounter"
+    ],
+    [
+      "d_dummy8",
+      "encounter"
+    ]
+  ]
+}
