@@ -14,7 +14,12 @@ func _initialize():
 
 func survey_instance(key: String, mesh: Mesh, pose: Transform3D, data: Color, stone: bool,
 		crest := false, locked := false):
-	if not assets.has(mesh):
+	# A contact bake needs only a pose and the mesh bounds. Skip the
+	# collision snapshots and keep the original solver format untouched.
+	if not out:
+		if not assets.has(mesh):
+			assets[mesh] = assets.size()
+	elif not assets.has(mesh):
 		assets[mesh] = assets.size()
 		out.store_32(int(stone))
 		out.store_32(mesh.get_surface_count())
@@ -58,8 +63,14 @@ func _ledger(layer):
 func _run():
 	var args := OS.get_cmdline_user_args()
 	var id := args[0]
-	out = FileAccess.open(args[1], FileAccess.WRITE)
-	out.store_32(0)
+	var contacts := args.size() == 3 and args[1] == "--contact"
+	if not contacts:
+		out = FileAccess.open(args[1], FileAccess.WRITE)
+		if not out:
+			push_error("Cannot write placement survey " + args[1])
+			quit(1)
+			return
+		out.store_32(0)
 	if change_scene_to_file("res://maps/%s.tscn" % id) != OK:
 		quit(2)
 		return
@@ -73,6 +84,14 @@ func _run():
 		quit(3)
 		return
 	if skin.has_node("Dressing"):_ledger(skin.get_node("Dressing"))
+	if contacts:
+		var writer = load(get_script().resource_path.get_base_dir().path_join("contact.gd"))
+		if writer.bake(args[2], stage, assets, rows) != OK:
+			push_error("Could not save final ground contacts " + id)
+			quit(4)
+			return
+		quit()
+		return
 	for part in stage.get_node("Pieces").get_children():
 		var kind = part.get_meta("kind","")
 		if kind not in ["wall","boulder","cave","pine"]:continue

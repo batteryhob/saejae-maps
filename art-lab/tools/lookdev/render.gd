@@ -1,22 +1,26 @@
 extends SceneTree
 ## Global knobs are injected in a disposable capture copy only. Set them
 ## between draws in one game tick, so animation, HUD and camera are paired.
-const KEYS = ["crown", "grass", "stone", "air", "edge", "bark"]
+var keys = ["crown", "grass", "stone", "air", "edge", "bark"]
+var prefix := "look_"
 var stage
 var folder: String
 var plan: Dictionary
 var id: String
 
 func _initialize():
-	for key in KEYS:
-		RenderingServer.global_shader_parameter_add("look_"+key, RenderingServer.GLOBAL_VAR_TYPE_INT, 0)
-	_run.call_deferred()
-
-func _run():
 	var args = OS.get_cmdline_user_args()
 	id = args[0]
 	folder = args[1]
 	plan = JSON.parse_string(FileAccess.get_file_as_string(args[2]))
+	if plan.get("palette","")=="chae":
+		keys=["rock","crown","grass","air","light"]
+		prefix="wash_"
+	for key in keys:
+		RenderingServer.global_shader_parameter_add(prefix+key, RenderingServer.GLOBAL_VAR_TYPE_INT, 0)
+	_run.call_deferred()
+
+func _run():
 	if change_scene_to_file("res://maps/"+id+".tscn") != OK:
 		quit(2)
 		return
@@ -69,8 +73,8 @@ func capture(label):
 		return
 	print("VIEW ",JSON.stringify([id,label,str(cam.global_transform),cam.fov,str(stage.player.global_transform),stage.player.is_on_floor()]))
 	for variant in plan.variants:
-		for i in KEYS.size():
-			RenderingServer.global_shader_parameter_set("look_"+KEYS[i],int(variant[1][i]))
+		for i in keys.size():
+			RenderingServer.global_shader_parameter_set(prefix+keys[i],int(variant[1][i]))
 		var dt = float(plan.get("stride", 0))/60. if variant == plan.variants[0] else 0.
 		RenderingServer.force_draw(false,dt)
 		var image=root.get_texture().get_image()

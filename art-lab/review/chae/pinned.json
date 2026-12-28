@@ -1,0 +1,56 @@
+{
+  "a-road209": {
+    "sha256": "8a236e2fc9c67df13039642138ddce6d92472b6a63806c1f740def1564a3c46b",
+    "changed_pixels": 1,
+    "max_rgb": 1,
+    "camera_match": true
+  },
+  "b-road209": {
+    "sha256": "ee22681c9cea6ad180e9b41034f1a3d9966fb53bb9ff4a7810ad67b20d17c6b2",
+    "changed_pixels": 2,
+    "max_rgb": 1,
+    "camera_match": true
+  },
+  "c-road209": {
+    "sha256": "461ab606b389e1ada3e7bec63b8b49930cdaaa746e2d4add99782cd6e064fa6b",
+    "changed_pixels": 0,
+    "max_rgb": 0,
+    "camera_match": true
+  },
+  "d-crest": {
+    "sha256": "aa82f03cd8be66c10adf4e4f2ff8b4874f181c6d90b0084bfecc2a06b62582b6",
+    "changed_pixels": 3,
+    "max_rgb": 1,
+    "camera_match": true
+  },
+  "d-falls": {
+    "sha256": "739e87a430ab29cc7fb900afd915fd2bb32eee8575c50a23b83b0f286a05b9cb",
+    "changed_pixels": 4,
+    "max_rgb": 1,
+    "camera_match": true
+  },
+  "d-ford": {
+    "sha256": "4f18d5ddb19b499a0efc071c7b0eebfdea13b0ce8d8d21b74052b2ab0b6950a1",
+    "changed_pixels": 3,
+    "max_rgb": 1,
+    "camera_match": true
+  },
+  "d-road209": {
+    "sha256": "03d338b00c13e5dce2cf9876cb2cf52f6e39f51824615d3807cb45286bacbe68",
+    "changed_pixels": 4,
+    "max_rgb": 1,
+    "camera_match": true
+  },
+  "e-road209": {
+    "sha256": "7caa12a41ae1327322891c74d78438086880e942a883232d674c6559c0aa4d5b",
+    "changed_pixels": 1,
+    "max_rgb": 1,
+    "camera_match": true
+  },
+  "f-road209": {
+    "sha256": "54f2eefc9eff72cb17daac87ac0a2df396425fc30567e2c520b3906c01f46cf3",
+    "changed_pixels": 2,
+    "max_rgb": 1,
+    "camera_match": true
+  }
+}

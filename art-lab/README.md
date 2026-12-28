@@ -4,7 +4,7 @@
 
 [나무·바위 전수 검사와 다음 맵 적용법](review/placement/README.md) · [풀·억새](review/placement/meadow.md) · [꽃·고사리·관목 등 하층식생 8개 분류](review/placement/flora.md)
 
-[산빛과 붓결 · 16개 재질 후보와 카메라 회전 비교](review/lookdev/README.md)
+[새재 채색 · 절벽, 잎과 풀, 밑동의 그늘](review/chae/README.md) · [산빛과 붓결 · 16개 재질 후보와 카메라 회전 비교](review/lookdev/README.md)
 
 ## D 키트 보존 범위
 

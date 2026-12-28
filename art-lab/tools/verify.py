@@ -89,6 +89,11 @@ def verify_placement(out, manifest):
     plans = {p for p in manifest["added"] if p.endswith("/clearance.json")}
     if plans != {f"art/{name}/clearance.json" for name in expected}:
         raise ValueError("Wrong set of clearance plans for this mode")
+    contacts = {p for p in manifest["added"] if p.endswith("/contact.res")}
+    has_chae = "art/shared/season/ridge.gdshaderinc" in manifest["added"]
+    required = {f"art/{name}/contact.res" for name in expected} if has_chae else set()
+    if contacts != required or (has_chae and not expected):
+        raise ValueError("Wrong set of contact masks for this mode and palette")
     path = out / "placement.json"
     if not expected:
         if path.exists() or path.is_symlink() or "placementSha256" in manifest:

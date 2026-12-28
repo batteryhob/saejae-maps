@@ -72,7 +72,7 @@
 
 ```sh
 python3 -B art-lab/tools/prepare.py . ../before --mode study --look previous
-python3 -B art-lab/tools/prepare.py . ../after --mode study
+python3 -B art-lab/tools/prepare.py . ../after --mode study --look classic
 python3 -B art-lab/tools/verify.py ../after --mode study
 python3 -B art-lab/tools/movement.py ../after ../walk
 python3 -B art-lab/tools/test_lookdev.py

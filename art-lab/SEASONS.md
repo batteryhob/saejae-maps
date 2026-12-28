@@ -12,7 +12,7 @@
 
 `painted`와 `study` 사본 제작에는 C++17 컴파일러(`c++`)가 필요하다. 나무와 바위는 사본 제작 중 [전수 검사 및 재배치](review/placement/README.md)를 거친다. 결과물 옆의 `placement.json`에서 맵별 마지막 검사의 `flaggedByPass` 값이 0인지 확인한다. 이어서 [풀·억새](review/placement/meadow.md)와 [꽃·고사리·관목 등 하층식생](review/placement/flora.md)의 바위 관통을 검사하고 재배치한다. 같은 보고서에서 `meadow.flaggedByPass`와 `flora.flaggedByPass`의 마지막 값도 각각 0이어야 한다.
 
-`study`와 `painted`는 [산빛과 붓결 비교](review/lookdev/README.md)에서 고른 재질을 쓴다. 직전 표현을 다시 보려면 새 출력 경로에 `--look previous`를 추가해 사본을 만든다. `foundation`의 내용과 원맵은 그대로다.
+`study`와 `painted` 사본의 기본 재질은 [새재 채색](review/chae/README.md)이다. 먼저 나무와 바위, 풀, 하층식생의 위치를 확정한 다음 각 맵의 `contact.res`에 밑동과 바닥의 국소 음영을 기록한다. 배치가 달라진 맵은 사본을 다시 만들어야 한다. `--look classic`으로 [산빛과 붓결](review/lookdev/README.md) 단계까지, `--look previous`로 그 전 단계를 재현한다. `foundation`의 내용과 원맵은 그대로다.
 
 ## 1. 인계본과 비교
 

@@ -127,6 +127,26 @@ class PackageTests(unittest.TestCase):
                 self.save()
             verify_inventories(self.root)
 
+    def test_study_checks_contact_coverage_even_with_matching_hashes(self):
+        for name in MAPS:
+            for folder in (self.game, self.art):
+                write(folder / f"art/{name}/contact.res")
+        self.manifest["added"] = inventory(self.art)
+        self.save()
+        with self.assertRaisesRegex(ValueError, "contact masks"):
+            verify_inventories(self.root)
+        for folder in (self.game, self.art):
+            write(folder / "art/shared/season/ridge.gdshaderinc")
+        self.manifest["added"] = inventory(self.art)
+        self.save()
+        verify_inventories(self.root)
+        for folder in (self.game, self.art):
+            (folder / "art/d/contact.res").unlink()
+        self.manifest["added"] = inventory(self.art)
+        self.save()
+        with self.assertRaisesRegex(ValueError, "contact masks"):
+            verify_inventories(self.root)
+
     def test_failure_does_not_leave_old_success(self):
         write(self.root / "checks.json", "old success")
         write(self.root / "placement.json", "changed")

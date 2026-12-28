@@ -1,4 +1,4 @@
-"""Reproduce the shader test on a --mode study --look previous build (X11)."""
+"""Reproduce paired shader trials on a clean study with the matching base palette (X11)."""
 
 import argparse
 import hashlib
@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 import lookdev
+from lookdev import chae
 from prepare import KIT, MAPS, TOOLS, godot, review_env
 from verify import verify_inventories
 
@@ -43,6 +44,26 @@ def recipe(map_id, series):
     return {"ticks": 209, "entries": [209], "sites": spots, "variants": controls + end}
 
 
+def chae_recipe(name, series):
+    plan = recipe(name, "pan" if series == "drift" else series)
+    plan["palette"] = "chae"
+    # The controller squares the distance beyond its 0.2 dead zone.
+    # Measure fine motion and a clearly visible sweep separately.
+    if series == "drift":
+        plan.update(frames=42, stride=4, pan=0.22)
+    if series == "pan":
+        plan.update(frames=27, stride=4, pan=0.42)
+    labels = [("ref", chae.REFERENCE)]
+    if series == "sweep":
+        if name == "d":
+            plan["ticks"] = 209
+            plan["entries"] = [209]
+        labels.extend([("thin", "11111"), ("moss", "21111"), ("bold", "22222")])
+    labels.extend([("pick", chae.SELECTED), ("same", chae.REFERENCE)])
+    plan["variants"] = labels
+    return plan
+
+
 def check_images(output, name, plan):
     labels = ["road" + str(v) for v in plan.get("entries", [])]
     for row in plan.get("sites", []):
@@ -62,11 +83,11 @@ def check_images(output, name, plan):
     return hashes
 
 
-def capture(project, work, output, name, series):
-    plan = recipe(name, series)
+def capture(project, work, output, name, series, palette="classic"):
+    plan = chae_recipe(name, series) if palette == "chae" else recipe(name, series)
     config = output / (name + ".json")
     config.write_text(json.dumps(plan, indent=2) + "\n")
-    resolution = {"wind": "800x450", "pan": "800x450", "pair": "1280x720", "sweep": "960x540"}[series]
+    resolution = {"wind": "800x450", "drift": "800x450", "pan": "800x450", "pair": "1280x720", "sweep": "960x540"}[series]
     cmd = [
         "godot",
         "--path",
@@ -100,12 +121,21 @@ def capture(project, work, output, name, series):
     print("MATCH", name, len(hashes), "paired views with identical repeats", flush=True)
 
 
-def run(source, output, names, series):
+def run(source, output, names, series, palette="classic"):
     if output.is_relative_to(source) or output.is_relative_to(TOOLS.parents[1]):
         raise ValueError("Write test outputs outside the game and build")
+    if not names or len(set(names)) != len(names):
+        raise ValueError("Select each map once")
+    if series in ("drift", "wind", "pan") and list(names) != ["d"]:
+        raise ValueError("Use D alone for the ford camera probes")
+    if series == "drift" and palette != "chae":
+        raise ValueError("The drift test requires the chae palette")
     manifest = verify_inventories(source)
-    if manifest["mode"] != "study" or "art/shared/season/crown.gdshaderinc" in manifest["added"]:
-        raise ValueError("Prepare a clean study with --look previous first")
+    classic = "art/shared/season/crown.gdshaderinc" in manifest["added"]
+    pinned = "art/shared/season/ridge.gdshaderinc" in manifest["added"]
+    if manifest["mode"] != "study" or pinned or classic != (palette == "chae"):
+        base = "classic" if palette == "chae" else "previous"
+        raise ValueError(f"Prepare a clean study with --look {base} first")
     output.mkdir(parents=True)
     with tempfile.TemporaryDirectory(dir=output) as temp:
         work = Path(temp)
@@ -114,16 +144,22 @@ def run(source, output, names, series):
         shutil.copytree(source / "raw", project, ignore=shutil.ignore_patterns(".godot"))
         shutil.copytree(source / "overlay/art", project / "art")
         godot(project, work, "--import")
-        lookdev.install(project / "art", trials=True)
+        if palette == "chae":
+            chae.masks(project, project / "art", work, names, godot)
+        installer = chae.install if palette == "chae" else lookdev.install
+        installer(project / "art", trials=True)
         for name in names:
-            capture(project, work, output, name, series)
+            capture(project, work, output, name, series, palette)
+    if verify_inventories(source) != manifest:
+        raise ValueError("Study changed during the paired renders")
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path)
     cli.add_argument("output", type=Path)
+    cli.add_argument("--palette", choices=("classic", "chae"), default="classic")
     cli.add_argument("--maps", choices=list(MAPS), nargs="+", default=["d"])
-    cli.add_argument("--series", choices=["pair", "sweep", "wind", "pan"], default="pair")
+    cli.add_argument("--series", choices=["pair", "sweep", "wind", "pan", "drift"], default="pair")
     args = cli.parse_args()
-    run(args.source.resolve(strict=True), args.output.resolve(), args.maps, args.series)
+    run(args.source.resolve(strict=True), args.output.resolve(), args.maps, args.series, args.palette)

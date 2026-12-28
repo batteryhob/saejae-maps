@@ -11,6 +11,7 @@ from pathlib import Path
 import lookdev
 import meadow_lod
 import placement
+from lookdev import chae
 
 TOOLS = Path(__file__).resolve().parent
 LAB = TOOLS.parent
@@ -241,7 +242,7 @@ def build(source, out, mode, look="selected"):
         if surveys:
             build_d(source, delta, Path(tmp))
             build_surface(delta, mode == "study")
-            if look == "selected":
+            if look in ("classic", "selected"):
                 lookdev.install(delta / "art")
         for m, season in MAPS.items():
             dest = delta / "art" / m / "ground.tscn"
@@ -258,6 +259,10 @@ def build(source, out, mode, look="selected"):
         if surveys:
             report = placement.bake(project, delta, Path(tmp), godot, surveys)
             (out / "placement.json").write_text(json.dumps(report, indent=2)+"\n")
+            if look == "selected":
+                chae.masks(project, delta / "art", Path(tmp), surveys, godot)
+                chae.install(delta / "art")
+                shutil.copytree(delta / "art", project / "art", dirs_exist_ok=True)
     info = {"mode": mode, "seasons": MAPS, "baseline": inventory(raw), "added": inventory(delta)}
     if surveys:
         info["placementSha256"] = digest(out / "placement.json")
@@ -270,7 +275,7 @@ if __name__ == "__main__":
     cli.add_argument("base", type=Path)
     cli.add_argument("output", type=Path)
     cli.add_argument("--mode", choices=SURVEYS, default="foundation")
-    cli.add_argument("--look", choices=["selected", "previous"], default="selected",
+    cli.add_argument("--look", choices=["selected", "classic", "previous"], default="selected",
                      help="Shader selection for painted and study copies only")
     args = cli.parse_args()
     build(args.base.resolve(strict=True), args.output.resolve(), args.mode, args.look)
