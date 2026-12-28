@@ -9,6 +9,7 @@ var a
 var journey
 var held = {}
 var logf
+var footprints: FileAccess
 var stone = ""
 var lost = false
 var failed = false
@@ -100,6 +101,10 @@ func walk(id, points, direction, emit=true):
 	var n = 0
 	var by_floor = {}
 	var air_first = null
+	var history: Array = []
+	if footprints:
+		var start_foot = a.global_position
+		history.append([0,start_foot.x,start_foot.y,start_foot.z,a.is_on_floor()])
 	for target in points:
 		var attempts = 0
 		while true:
@@ -113,6 +118,9 @@ func walk(id, points, direction, emit=true):
 				break
 			await tick(aim(gap))
 			n += 1
+			if footprints:
+				var foot = a.global_position
+				history.append([n,foot.x,foot.y,foot.z,a.is_on_floor()])
 			var span = a.global_position - prev
 			path += span.length()
 			if span.length() > 1.0:
@@ -174,6 +182,8 @@ func walk(id, points, direction, emit=true):
 		result.contacts = contacts
 	if emit:
 		record(result)
+		if footprints:
+			footprints.store_line(JSON.stringify({"id": id, "direction": direction, "points": history}))
 	return result
 
 
@@ -243,6 +253,8 @@ func go():
 	field = OS.get_environment("FIELD")
 	mode = OS.get_environment("MODE")
 	logf = FileAccess.open(OS.get_environment("REPORT"), FileAccess.WRITE)
+	if mode == "floors" and field in ["g","h","i"]:
+		footprints = FileAccess.open(OS.get_environment("REPORT") + ".positions", FileAccess.WRITE)
 	select = OS.get_environment("ONLY")
 	journey = root.get_node("Journey")
 	change_scene_to_file("res://maps/" + field + ".tscn")
@@ -312,6 +324,8 @@ func go():
 				await test_floor(row)
 	await tick()
 	logf.close()
+	if footprints:
+		footprints.close()
 	print("QA_DONE ",field," ",mode," rows=",count)
 	quit(1 if failed or not count else 0)
 
