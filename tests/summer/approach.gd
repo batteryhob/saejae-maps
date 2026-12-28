@@ -3,7 +3,7 @@ extends SceneTree
 ## 물리 시선만 측정한다. 몸이나 카메라의 방향, 꼬리의 화면 크기, 사람이 봤는지는 별도다.
 
 const PLANS := {
-	"g": {"stone": ["g_fox", "g_fox1"], "splash": ["g_artisan"], "main": ["g_f7"]},
+	"g": {"stone": ["g_fox", "g_fox1", "g_f7"], "splash": ["g_artisan"], "main": ["g_f7"]},
 	"i": {"east": ["i_w2"]},
 }
 var field: Node3D

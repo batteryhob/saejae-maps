@@ -155,6 +155,23 @@ func walk(id, points, direction, emit=true):
 			"at": str(a.global_position),
 			"goal": str(points[min(reach, points.size() - 1)])
 	}
+	if failure == "blocked":
+		# Keep the failed trace. Distinguish a spring rock or cave entrance
+		# at the end of a synthetic line from a blocked player route.
+		var contacts := []
+		for i in a.get_slide_collision_count():
+			var slide = a.get_slide_collision(i)
+			var body = slide.get_collider()
+			var tag = body
+			while tag is Node and not tag.has_meta(&"id"):
+				tag = tag.get_parent()
+			contacts.append({
+				"id": str(tag.get_meta(&"id")) if tag is Node else "",
+				"body": str(body.get_path()) if body is Node else "",
+				"position": str(slide.get_position()),
+				"normal": str(slide.get_normal()),
+			})
+		result.contacts = contacts
 	if emit:
 		record(result)
 	return result
@@ -283,6 +300,10 @@ func go():
 				# F-10 had a local motor snag away from the steepest authored line.
 				if field == "f" and select != "f_f8":
 					select += ",f_f8"
+				# The old east approach could be climbed on its centreline
+				# in one direction while the return failed along the edge.
+				if field == "g" and select != "g_f4":
+					select += ",g_f4"
 			for row in w.data.floors + w.data.links:
 				if select != "" and not row.id in select.split(","):
 					continue

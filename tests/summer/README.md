@@ -86,3 +86,21 @@ python3 tests/summer/assets/verify.py "$out/swap"
 전투터는 6개 패드 계획에 12곳을 나누어 넣었다. 거리·앞뒤·좌우·재사용과 기절 해제, 16방향 회피, 연결 길의 전투 반경 밖으로 나갔다 돌아오는 입력을 확인한다. 외형은 별도의 사본에서 원본, 수면만, 지면만, 지면과 외부 수면 동시, 지면 내장 수면과 대역 모델, 원복 순으로 비교한다. 실제 적 AI와 계절 아트는 포함하지 않는다.
 
 G 동벽 접근 길은 `recovery/g/carry-all.json`과 `recovery/g/empty-all.json`으로 확인한다. 같은 진입점과 벽 발치 사이를 서쪽 경유와 기존 동쪽 경유로 나눠 각각 달리기·걷기 왕복한다. 중앙선의 돌 운반은 `carry-center.json`으로 별도 확인한다. 위의 패드 재생 명령에 각 파일을 넣고 `python3 tests/summer/recovery/g/contact.py <실행폴더>`로 읽는다. 반환점 두 곳 외에 구간 중간의 부유 틱과 접지 경사도 확인한다.
+
+## 이동 중 가림 및 진로가 막힌 원인
+
+`approach.gd`는 `g-stone.jsonl`, `g-splash.jsonl`, `g-main.jsonl`, `i-east.jsonl`을 읽는다. 각 파일은 해당 `<맵>/<계획>.json` 재생의 `000-map/frames.jsonl`을 그대로 쓴다. 윗길 중간에서 합류하는 본길과 첫 굽이부터 걷는 돌 운반을 구분한다.
+
+```sh
+for m in g i
+do
+  godot --headless --path "$src" --script "$PWD/tests/summer/approach.gd" -- \
+    "$m" "$out/rays" "$out/$m-approach.json"
+done
+godot --headless --path "$src" --script "$PWD/tests/summer/exposure.gd" -- \
+  "$out/exposure.json" 'g_f1=g_fox1,g_f2=g_fox1,g_f3=g_fox1,g_bank=g_fox1,g_fox=g_fox1,g_f2=g_artisan,g_smith=g_artisan'
+```
+
+`exposure.gd`는 목표를 향해 카메라를 돌려 본다. 길을 따라 폭 전체에 약 1 m 간격으로, 마당은 1.5 m 격자로 바닥을 찍고 실제 충돌체에서 가림을 확인한다. 지면에서 0.35·0.7·1·1.4 m 높이 중 한 군데라도 가리지 않으면 센다. 여우 모형의 21점, 화면 안에 들어온 시점은 `on_site.gd`와 패드 입력 기록에서 별도로 본다.
+
+`floors`의 기계적인 직선 조종에는 발원 바위와 하구까지 거슬러 가는 하상 중심선, 기도굴 구조물을 가로지르는 마당 지름도 포함된다. `blocked`일 때 멈춘 프레임의 충돌체를 `contacts`에 남긴다. 실패한 입력은 숨기지 않고 ID와 접촉 위치를 실제 플레이 경로와 대조한다. `slope`는 기본 최급경사선에 G 동벽 접근로를 추가해 양쪽 가장자리와 중앙의 역방향을 함께 회귀 검사한다.
