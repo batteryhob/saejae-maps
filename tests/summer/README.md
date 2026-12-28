@@ -84,3 +84,5 @@ python3 tests/summer/assets/verify.py "$out/swap"
 `saves/all.json`은 여우 세 마리와 돌 네 개, 두 차례 이어하기와 맵 왕복을 포함한다. `nofox.json`은 여우를 생략한다. `cross.json`은 운반 중 저장, 다른 맵에서 발도, 저장과 재시작 뒤 회수를 검사한다. `python3 tests/summer/saves/evidence.py <실행폴더>`로 프로필 하나의 증거를 요약한다.
 
 전투터는 6개 패드 계획에 12곳을 나누어 넣었다. 거리·앞뒤·좌우·재사용과 기절 해제, 16방향 회피, 연결 길의 전투 반경 밖으로 나갔다 돌아오는 입력을 확인한다. 외형은 별도의 사본에서 원본, 수면만, 지면만, 지면과 외부 수면 동시, 지면 내장 수면과 대역 모델, 원복 순으로 비교한다. 실제 적 AI와 계절 아트는 포함하지 않는다.
+
+G 동벽 접근 길은 `recovery/g/carry-all.json`과 `recovery/g/empty-all.json`으로 확인한다. 같은 진입점과 벽 발치 사이를 서쪽 경유와 기존 동쪽 경유로 나눠 각각 달리기·걷기 왕복한다. 중앙선의 돌 운반은 `carry-center.json`으로 별도 확인한다. 위의 패드 재생 명령에 각 파일을 넣고 `python3 tests/summer/recovery/g/contact.py <실행폴더>`로 읽는다. 반환점 두 곳 외에 구간 중간의 부유 틱과 접지 경사도 확인한다.
