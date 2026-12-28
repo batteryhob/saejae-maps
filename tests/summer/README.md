@@ -121,3 +121,16 @@ do
     "$p/$check.json" "$out/g-$check.json"
 done
 ```
+
+## G 서벽 세 번째 쉼터 재부착
+
+직전 입력은 세 번째 발판에서 정면만 180틱 밀어도 매달리지 못했다. 원래 돌을 들고 같은 위치까지 간 뒤에만 대각선을 더한다. `g/carry-wall-pad.json`과 `saves/all.json`의 서벽 마지막 재부착은 전진 0.94와 오른쪽 0.34를 사용한다. 이전 경로와 차이는 이 한 명령이다. 시점·체력·스태미나·위치·저장 상태를 조작하지 않는다.
+
+`recovery/g-west-rim.json`은 실패한 전진 180틱을 생략하지 않는다. 손과 허리의 돌을 확인하고 같은 접지 상태에서 전진 0.60, 오른쪽 0.80으로 재부착한다. 정상까지 올라 기도굴에 바치고 저장해야 끝난다. 원래 입력은 `git show 0e99f5a:tests/summer/g/carry-wall-pad.json`으로 꺼낼 수 있다. 예전 입력의 실패는 새 입력의 성공과 구분해 남긴다.
+
+```sh
+python3 -B tests/spring/qa-travel/play.py --pad --tail --stage 3 --source "$src" \
+  --out "$out/g-rim" tests/summer/recovery/g-west-rim.json
+```
+
+아홉 곳의 보조 화면은 수정 전 `recovery/cameras.json`, 수정 후 `recovery/after.json`을 쓴다. G 동쪽 경사를 내린 만큼 한 곳(g-foot)의 발 높이를 따라 내린다. 고정 시야 시험은 이 파일을 쓰지 않는다.

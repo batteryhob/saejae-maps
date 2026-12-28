@@ -285,7 +285,8 @@
               "name": "attach-rim",
               "ticks": 180,
               "hold": {
-                "move_forward": 1.0
+                "move_forward": 0.94,
+                "move_right": 0.34
               },
               "until": "climb"
             },
