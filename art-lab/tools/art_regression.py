@@ -53,9 +53,11 @@ def capture(final_bin):
     for _ in range(count()):
         rock = count()
         signature = hashlib.sha256()
+        vertex_count = 0
         bottom, top = math.inf, -math.inf
         for _ in range(count()):
             shader, n = text(), count()
+            vertex_count += n
             vertices = take(12 * n)
             signature.update(vertices)
             signature.update(take(4 * count()))  # indices
@@ -65,10 +67,11 @@ def capture(final_bin):
                 take(16 * n)  # vertex colors
                 if shader.endswith("/snow/leaves.gdshader"):
                     take(8 * n)
-        assets.append((rock, top - bottom, signature.digest()))
+        assets.append((rock, top - bottom, signature.digest(), vertex_count))
     take(12)  # terrain origin and cell size
     take(4 * count() * count())
     roots, rock_models, labels = {}, Counter(), {}
+    transforms = {}
     models = fixed = 0
     for _ in range(count()):
         key, mesh, flags = text(), count(), count()
@@ -96,9 +99,12 @@ def capture(final_bin):
         if not math.isfinite(height) or height <= 0:
             raise ValueError(f"Invalid height for {key}")
         entry = dict(x=x, y=y, z=z, species=kind, variant=int(variant), profile=profile, flags=flags)
-        root = roots.setdefault((x, z), dict(entry, height=round(height, 3), lods=[]))
+        root = roots.setdefault((x, z), dict(entry, height=round(height, 3), lods=[], vertices=[]))
         if any(root[k] != value for k, value in entry.items()) or int(lod) in root["lods"]:
             raise ValueError(f"Overlapping roots or LOD mismatch for {key} at {x},{z}")
+        if transforms.setdefault((x, z), v[3:12]) != v[3:12]:
+            raise ValueError(f"Tree transform changed across LODs for {key} at {x},{z}")
+        root["vertices"].append(assets[mesh][3])
         # plant_rows submits near first; only the nearest model counts for height.
         root["lods"].append(int(lod))
         models += 1
@@ -181,14 +187,19 @@ def measure(name, audit, placement, camera=None):
             or audit["rocks"] != _families(audit["rockModels"])
             or len({(r["x"], r["z"]) for r in roots}) != len(roots)):
         raise ValueError(f"{name}: placement, mesh survey or unique root counts disagree")
+    for r in roots:
+        if r["flags"] and (r["flags"], r["lods"]) not in ((FIXED, [-1]), (LEDGE, [0])):
+            raise ValueError(f"{name}: invalid special tree or LOD")
     regular = [r for r in roots if not r["flags"]]
     if not regular:
         raise ValueError(f"{name}: no planted trees")
-    allowed_lods = ([0, 1, 2],) if name == "d" else ([0], [1])
     shapes, variants, heights = defaultdict(set), defaultdict(set), defaultdict(list)
     for r in regular:
-        if r["lods"] not in allowed_lods:
+        if r["lods"] != [0, 1, 2]:
             raise ValueError(f"{name}: missing LOD at {r['x']},{r['z']}")
+        sizes = r.get("vertices", [])
+        if len(sizes) != 3 or not sizes[0] > sizes[1] > sizes[2] > 0:
+            raise ValueError(f"{name}: wrong geometry detail for {r['species']} at {r['x']},{r['z']}: {sizes}")
         if r["height"] <= 0 or not math.isfinite(r["height"]):
             raise ValueError(f"{name}: invalid tree height")
         heights[r["species"]].append(r["height"])
@@ -244,6 +255,9 @@ def _audit(build, reviewing=None):
     expected = {"d"} if mode == "painted" else set(sample)
     placement = _read(build / "placement.json")
     hashes = manifest.get("treeAuditSha256", {})
+    if mode == "study" and (set(manifest.get("seasons", {})) != expected or
+                            set(contract["entry209"]) != expected):
+        raise ValueError("Unexpected map set in seasons, samples or camera coverage")
     if mode not in ("painted", "study") or placement.keys() != expected or hashes.keys() != expected:
         raise ValueError("Unexpected map set; review the sample and survey coverage")
     measurements, errors = {}, []
@@ -254,7 +268,11 @@ def _audit(build, reviewing=None):
         if path.is_symlink() or not path.is_file() or _sha(path) != hashes[name]:
             raise ValueError(f"{name}: missing or changed mesh audit")
         camera = contract["entry209"].get(name)
-        values, issues = measure(name, _read(path), placement[name], camera)
+        inventory = _read(path)
+        values, issues = measure(name, inventory, placement[name], camera)
+        exceptions = Counter(r["flags"] for r in inventory["roots"] if r["flags"])
+        if mode == "study" and exceptions != ({FIXED: 3, LEDGE: 3} if name == "d" else {}):
+            raise ValueError(f"{name}: unreviewed exclusions from tree LOD coverage: {exceptions}")
         layout = manifest["baseline"][f"maps/{name}_data.gd"]
         if camera["layout"] != layout:
             issues.append("refresh the 209 camera for this layout")

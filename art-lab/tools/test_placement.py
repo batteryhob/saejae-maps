@@ -141,9 +141,15 @@ class Fitter(unittest.TestCase):
 
         def fake_engine(*args):
             args[-1].write_bytes(tuft)
-            return f"MEADOW test {n} 1"
+            return f"MEADOW_SHARED test {n}\nMEADOW test {n} 1"
 
         return placement.survey_meadow(None, self.work, self.binary, fake_engine, "test")[1]
+
+    def test_missing_meadow_prefix_is_not_a_complete_survey(self):
+        for prefix in ("", "MEADOW_SHARED test 0", "MEADOW_SHARED test 3"):
+            with self.assertRaisesRegex(ValueError, "shared grass prefix"):
+                placement.survey_meadow(None, self.work, self.binary,
+                                        lambda *args: f"{prefix}\nMEADOW test 2 1", "test")
 
     def test_entirely_buried_tuft_and_shared_diagonal(self):
         # No blade touches a surface, and the upward ray lands on an edge.

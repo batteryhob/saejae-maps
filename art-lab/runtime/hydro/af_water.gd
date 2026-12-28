@@ -20,6 +20,39 @@ class Section:
 		p = pos
 		width = radius
 
+# No gameplay level exists on these two maps. For a footfall, test a
+# short segment against the actual horizontal strip, excluding the sheet.
+class Stream extends Yeoul.Channel:
+	var wet := {}
+	var points: PackedVector3Array
+	var faces: PackedInt32Array
+
+	func prepare():
+		var strip := mesh.surface_get_arrays(0)
+		points = strip[Mesh.ARRAY_VERTEX]
+		faces = strip[Mesh.ARRAY_INDEX]
+		var marks: PackedColorArray = strip[Mesh.ARRAY_COLOR]
+		for i in range(0, faces.size(), 3):
+			var a := points[faces[i]]
+			var b := points[faces[i+1]]
+			var c := points[faces[i+2]]
+			if maxf(marks[faces[i]].b,maxf(marks[faces[i+1]].b, marks[faces[i+2]].b)) > .1:continue
+			var lo := Vector3i((a.min(b).min(c) / 4.).floor())
+			var hi := Vector3i((a.max(b).max(c) / 4.).floor())
+			for z in range(lo.z,hi.z+1):
+				for x in range(lo.x,hi.x+1):
+					var key := Vector2i(x,z)
+					if not wet.has(key):wet[key]=[]
+					wet[key].append(i)
+
+	func _at_bank(point: Vector3) -> bool:
+		var key := Vector2i(floori(point.x/4.), floori(point.z/4.))
+		for i in wet.get(key, []):
+			var hit = Geometry3D.segment_intersects_triangle(point+Vector3.UP*.48,point-Vector3.UP*.08,
+				points[faces[i]],points[faces[i+1]],points[faces[i+2]])
+			if hit != null:return true
+		return false
+
 static func install(parent: Node3D, stage) -> void:
 	var id: String = stage.data.map
 	if not REACHES.has(id):
@@ -46,39 +79,40 @@ static func install(parent: Node3D, stage) -> void:
 	var impact := lip.p.lerp(pool.p, .87)
 	impact.y = pool.p.y
 	var out := Vector3(pool.p.x-lip.p.x, 0., pool.p.z-lip.p.z).normalized()
-	_mist(mesh, impact, out, 2.45 if thaw else 1.)
+	var mist := Yeoul.Surface.new()
+	var pearls := Yeoul.Surface.new()
+	var width := minf(2.*pool.width,2.*lip.width)
+	Yeoul.impact(mist, pearls, impact, Vector3.UP.cross(out), out, width, 1529 if thaw else 1541)
+	mist.emit(mesh,"spray")
+	pearls.emit(mesh,"pearls")
 	var pigment := ShaderMaterial.new()
 	pigment.shader = Paint
 	pigment.set_shader_parameter("thaw", float(thaw))
 	var spray := ShaderMaterial.new()
 	spray.shader = preload("res://art/d/fall/spray.gdshader")
 	var paper := preload("res://art/shared/hanji.png")
-	for mat: ShaderMaterial in [pigment, spray]:
+	var droplets := spray.duplicate() as ShaderMaterial
+	droplets.set_shader_parameter("kind", 1)
+	for mat: ShaderMaterial in [pigment, spray, droplets]:
 		mat.set_shader_parameter("paper", paper)
-	var water := Yeoul.Channel.new()
+	var water := Stream.new()
+	pigment.set_shader_parameter("footprints",water.prints)
+	var radius := minf(1.42*width,1.14*pool.width)
+	var center := pool.p + out * (.26*radius)
+	pigment.set_shader_parameter("eddy_pool",Vector4(center.x,center.y,center.z,radius))
 	water.player = stage.player
 	water.paints.append(pigment)
 	water.paints.append(spray)
+	water.paints.append(droplets)
 	water.water = pigment
 	water.name = "MountainStream"
 	mesh.surface_set_material(0, pigment)
 	mesh.surface_set_material(1, spray)
+	mesh.surface_set_material(2, droplets)
 	water.mesh = mesh
+	water.prepare()
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(water)
-
-static func _mist(mesh: ArrayMesh, at: Vector3, direction: Vector3, radius: float) -> void:
-	var spray := Yeoul.Surface.new()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1529
-	for i in 23:
-		var origin := at + direction * rng.randf_range(.04, .76)
-		origin += Vector3.UP.cross(direction) * rng.randf_range(-radius, radius) * .85
-		var shape := Vector2(rng.randf(), rng.randf_range(.56, 1.65))
-		for p in [Vector2(-1,-1), Vector2(1,-1), Vector2(-1,1), Vector2(1,1)]:
-			spray.point(origin, p, shape)
-		spray.row(1)
-	spray.emit(mesh, "spray")
 
 static func _channel(ground, pts: Array, wall_end: bool) -> Array[Section]:
 	var rows: Array[Section] = []

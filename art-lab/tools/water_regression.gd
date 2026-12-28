@@ -61,7 +61,8 @@ func _verify(model: SurfaceArt.Channel, water, ford: Vector3) -> String:
 	if spray.get_shader_parameter("kind") != 1:
 		return "Lost ballistic droplets"
 	var code := model.water.shader.code
-	if code.count("footprints[") < 2 or code.count("pools[") < 2 or code.count("eddy(") < 2:
+	var shared := FileAccess.get_file_as_string("res://art/shared/hydro/current.gdshaderinc")
+	if shared.count("footprints[") < 2 or shared.count("eddy(") < 2 or code.count("pools[") < 2 or not code.contains("foot_wash(") or not code.contains("receiving_pool("):
 		return "Channel shader no longer reads its footfalls or eddies"
 	var anchors: PackedVector4Array = model.water.get_shader_parameter("pools")
 	var drops: Array = water.falls()

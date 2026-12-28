@@ -19,7 +19,7 @@ def _text(s):
 
 def _mesh(stone, tag, n=3):
     shader = "res://art/d/snow/leaves.gdshader" if not stone else "stone"
-    vertices = b"".join(struct.pack("<fff", tag, 4.*i, 0.) for i in range(n))
+    vertices = b"".join(struct.pack("<fff", tag, 4.*(i % 3), 0.) for i in range(n))
     indices = struct.pack("<III", 0, 1, 2)
     extra = bytes(24*n) if not stone else b""  # vertex colors + snow UV
     return _uint(stone) + _uint(1) + _text(shader) + _uint(n) + vertices + _uint(3) + indices + extra
@@ -31,7 +31,7 @@ def _instance(key, flags, x, profile=1., mesh=0):
 
 
 def _snapshot(mismatch=False, duplicate=False):
-    data = _uint(13) + b"".join(_mesh(0, i) for i in range(10))
+    data = _uint(13) + b"".join(_mesh(0, i, 5-(i-1)%3) for i in range(10))
     data += b"".join(_mesh(1, 10 if duplicate else 10+i) for i in range(3))
     data += bytes(12) + _uint(2) + _uint(3) + bytes(6 * 4)
     rows = [_instance("wall", ar.STONE | ar.FIXED, 1., mesh=10), _instance("pine", ar.FIXED, 2.),
@@ -111,6 +111,25 @@ class ArtGate(unittest.TestCase):
         self.audit["roots"][-1]["lods"].pop()
         with self.assertRaisesRegex(ValueError, "LOD"):
             ar.measure("d", self.audit, self.placement)
+
+    def test_missing_and_reversed_detail_on_every_host(self):
+        for name in ("a", "b", "c", "d", "e", "f", "next"):
+            for levels in ([0], [1], [0, 1], [0, 2], [1, 2], [0, 1, 2]):
+                with self.subTest(name=name, levels=levels):
+                    audit = json.loads(self.audit_file.read_text())
+                    audit["map"] = name
+                    audit["roots"][-1].update(lods=levels, vertices=[3, 4, 5])
+                    audit["models"] -= 3-len(levels)
+                    report = dict(self.placement, after=dict(self.placement["after"], models=audit["models"]))
+                    with self.assertRaisesRegex(ValueError, "missing LOD|wrong geometry detail"):
+                        ar.measure(name, audit, report, {"layout": "test"})
+
+    def test_shifted_basis_rejected_even_at_same_root(self):
+        before = _instance("willow_1_0", 0, -0., .25, mesh=2)
+        after = before[:-52] + struct.pack("<f", .9) + before[-48:]
+        self.binary.write_bytes(_snapshot().replace(before, after))
+        with self.assertRaisesRegex(ValueError, "transform changed"):
+            ar.capture(self.binary)
 
     def test_repeat_crosses_grid_boundary(self):
         # The pine pair from sparse release 610084d on map D, plus exact limits.

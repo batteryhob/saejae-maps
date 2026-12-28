@@ -223,6 +223,7 @@ func _admit(row: Array, p: Vector2, seedling:=false) -> bool:
 	if scale_value<=0. and seedling and tree:
 		# Try the smaller, younger cohort using its real dimensions too.
 		scale_value=siting.allow(catalog[model],p,row[3]*.68,true)
+	if tree and scale_value>0.:scale_value=siting.tree_scale(model,field.resource,p,scale_value)
 	if scale_value<=0.:return false
 	copy[3]=scale_value
 	var tile:="%d,%d"%[floori(p.x/Field.TILE),floori(p.y/Field.TILE)]

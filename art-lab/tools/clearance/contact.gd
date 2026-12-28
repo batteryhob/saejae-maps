@@ -1,5 +1,5 @@
 extends RefCounted
-## Compact ground-only mask from the final fitted tree and stone transforms.
+## Ground-only contact mask and offline wash samples from the same fitted poses.
 ## The host shaders map +Z to +V, using the playable bounds before cell rounding.
 static func _stamp(img: Image, center: Vector2, axis: Vector2, radius: Vector2,
 		opacity: float) -> void:
@@ -15,6 +15,38 @@ static func _stamp(img: Image, center: Vector2, axis: Vector2, radius: Vector2,
 			if weight > img.get_pixel(x,y).r:
 				img.set_pixel(x,y,Color(weight,0,0))
 
+# Keep the bake inputs next to the temporary contact image, never in the
+# overlay. The water plans for A/F are visual only. Reuse the actual first
+# surface and its two bank vertices at each section, including the drop lip.
+static func _samples(path: String, stage, poses: PackedFloat32Array) -> Error:
+	var bounds: Rect2 = stage.data.bounds
+	var terrain = stage.ground
+	var banks := PackedFloat32Array()
+	if stage.data.map in ["a","f"]:
+		var stream = stage.piece("ground").get_node_or_null("Skin/SeasonStudy/MountainStream")
+		if not stream or not stream.mesh:return ERR_INVALID_DATA
+		var arrays: Array = stream.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		for i in points.size():
+			if absf(uv[i].x) < .999:continue
+			var point: Vector3 = stream.global_transform * points[i]
+			banks.append(point.x)
+			banks.append(point.z)
+		if banks.size()<8 or banks.size()%4:return ERR_INVALID_DATA
+	var file := FileAccess.open(path,FileAccess.WRITE)
+	if not file:return FileAccess.get_open_error()
+	var header := PackedFloat32Array([
+		bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y,
+		terrain.origin.x,terrain.origin.y,terrain.size.x,terrain.size.y,terrain.cell,
+		poses.size(),banks.size(),
+	])
+	for block: PackedFloat32Array in [header,terrain.heights,poses,banks]:
+		if not block.is_empty() and not file.store_buffer(block.to_byte_array()):
+			return ERR_FILE_CANT_WRITE
+	file.close()
+	return OK
+
 static func bake(path: String, stage, assets: Dictionary, rows: Array) -> Error:
 	var bounds: Rect2 = stage.data.bounds
 	var ppm := minf(3.,2048. / maxf(bounds.size.x,bounds.size.y))
@@ -24,6 +56,7 @@ static func bake(path: String, stage, assets: Dictionary, rows: Array) -> Error:
 	var scale_px := Vector2(dims) / bounds.size
 	var meshes := assets.keys()
 	var seen := {}
+	var poses := PackedFloat32Array()
 	var trees := 0
 	var rocks := 0
 	for row in rows:
@@ -59,10 +92,18 @@ static func bake(path: String, stage, assets: Dictionary, rows: Array) -> Error:
 			radius = Vector2(r,r*.87)
 			opacity = .86
 			trees += 1
+		if stage.data.map!="d":
+			# Crown span comes from the fitted near mesh, not a species count.
+			var span := Vector2(box.size.x * pose.basis.x.length(),box.size.z * pose.basis.z.length())
+			poses.append_array(PackedFloat32Array([foot.x,foot.y,axis.x,axis.y,
+				radius.x,radius.y,opacity,0. if stone else height,span.x,span.y]))
 		_stamp(img,(foot-bounds.position)*scale_px,axis,radius*scale_px,opacity)
 	if trees == 0 or rocks == 0:
 		push_error("Missing contacts, trees=%d stones=%d" % [trees,rocks])
 		return ERR_INVALID_DATA
+	if not poses.is_empty():
+		var status := _samples(path+".samples",stage,poses)
+		if status!=OK:return status
 	var err := img.generate_mipmaps()
 	if err != OK:return err
 	print("CONTACT ",stage.data.map," ",dims," trees=",trees," rocks=",rocks)

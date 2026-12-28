@@ -131,6 +131,10 @@ def survey_meadow(project, work, binary, godot, name):
     if len(counts) != 1:
         raise RuntimeError(log[-800:])
     total, tiles = map(int, counts[0])
+    shared = [int(line.split()[2]) for line in log.splitlines() if line.startswith(f"MEADOW_SHARED {name} ")]
+    if len(shared) != 1 or not 0 < shared[0] <= total:
+        raise ValueError(f"{name}: shared grass prefix absent or larger than the near meadow")
+    print("MEADOW_SHARED", name, shared[0], flush=True)
     rows = subprocess.check_output([binary, work / (name + ".bin"), snapshot],
                                    text=True, timeout=300).splitlines()
     tag, count, silver, special = rows.pop(0).split()
@@ -188,9 +192,11 @@ def require_flora(name, groups):
     extra = groups.keys() - expected
     if extra:
         raise ValueError(f"{name}: unreviewed plant groups {sorted(extra)}")
-    if name == "d" and (not all(g["mid"] for g in groups.values()) or
-                        not all(groups[k]["special"] for k in ("fern", "azalea", "flower", "reed"))):
-        raise ValueError("d: missing mid-distance or special planting")
+    for kind, counts in groups.items():
+        if kind != "berry" and not 0 < counts["mid"] <= counts["roots"]:
+            raise ValueError(f"{name}: missing mid-distance or invalid {kind} coverage")
+    if name == "d" and not all(groups[k]["special"] for k in ("fern", "azalea", "flower", "reed")):
+        raise ValueError("d: missing special planting")
     if name in ("a", "b") and not groups["berry"]["special"]:
         raise ValueError(f"{name}: missing outcrop shrubs")
 

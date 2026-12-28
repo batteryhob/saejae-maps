@@ -1,5 +1,7 @@
 """Build disposable Godot projects and a review-only art/ delta. Never write into a source map."""
 import argparse
+import ast
+import re
 import hashlib
 import json
 import os
@@ -154,7 +156,7 @@ def build_surface(delta, study):
     shared = delta / "art/shared/season"
     shared.mkdir()
     shutil.copytree(RUNTIME / "hydro", shared.parent / "hydro")
-    for script in ("clearance.gd", "stream_grid.gd", "siting.gd"):
+    for script in ("clearance.gd", "root_fit.gd", "stream_grid.gd", "siting.gd"):
         shutil.copyfile(RUNTIME / script, shared.parent / script)
     # Keep pendulous tips clear of the root plane. Only the free ends
     # shorten. The branch sockets and all other tree families are untouched.
@@ -234,6 +236,26 @@ def check_nature(art):
                 raise ValueError(f"Unwanted decoration {marker} in {rel}")
 
 
+def check_registry(source):
+    """Reject an unregistered handoff even if all old hashes still match."""
+    text = (source / "src/journey.gd").read_text(encoding="utf-8")
+    match = re.search(r"^const STAGES\s*:?=\s*(\{[^}]*\})", text, re.MULTILINE)
+    if not match:
+        raise ValueError("Review Journey.STAGES format before building")
+    stages = ast.literal_eval(match.group(1))
+    journey = [m for maps in stages.values() for m in maps]
+    scenes = {p.stem for p in (source / "maps").glob("*.tscn")}
+    data = {p.name.removesuffix("_data.gd") for p in (source / "maps").glob("*_data.gd")}
+    for label, maps in stages.items():
+        seasons = {MAPS.get(name) for name in maps}
+        if label in (1, 2) and seasons != {1: {"thaw"}, 2: {"spring"}}[label]:
+            raise ValueError(f"Unregistered map or unexpected seasons for stage {label}")
+    if journey != list(MAPS) or data != scenes or data != set(MAPS) or tuple(journey) != SURVEYS["study"]:
+        raise ValueError(f"Unregistered map or changed order. Review seasons and coverage: {stages}, {scenes}, {data}")
+    if set(placement.EXPECTED_FLORA) != data:
+        raise ValueError("Incomplete map coverage for undergrowth")
+
+
 def build(source, out, mode, look="selected"):
     if out.exists() or out.is_relative_to(source) or out.is_relative_to(LAB.parent):
         raise ValueError("Choose a new output directory outside both projects")
@@ -245,6 +267,7 @@ def build(source, out, mode, look="selected"):
             raise ValueError(f"Symlink under {root}")
     if digest(source / "src/view/blockout.gd") != LOADER_HASH:
         raise ValueError("Review updated Blockout loader before installing ground Skin")
+    check_registry(source)
     for m in MAPS:
         if f"res://maps/{m}_data.gd" not in (source / f"maps/{m}.tscn").read_text(encoding="utf-8"):
             raise ValueError(f"Review map connection {m}")

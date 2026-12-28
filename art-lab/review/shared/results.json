@@ -1,0 +1,208 @@
+{
+  "handoff": "9557ab2",
+  "previous": "690e5bf",
+  "overlay": "f5d374a",
+  "maps": {
+    "a": {
+      "trees": 737,
+      "regular": 737,
+      "models": 2211,
+      "bySpecies": {
+        "pine": 541,
+        "birch": 196
+      },
+      "rocks": 3845,
+      "meadow": 69184,
+      "understory": 159,
+      "contactsAtEnd": 0,
+      "checks": 42,
+      "census": 5159,
+      "landscape": {
+        "falling": 0,
+        "ridges": 3,
+        "settled": 0
+      },
+      "changedPixels": {
+        "a-209.png": {
+          "verge": 3009,
+          "exposure": 72154,
+          "herbs": 39373
+        },
+        "a-269.png": {
+          "verge": 12190,
+          "exposure": 51961,
+          "herbs": 52168
+        }
+      }
+    },
+    "b": {
+      "trees": 739,
+      "regular": 739,
+      "models": 2217,
+      "bySpecies": {
+        "pine": 618,
+        "birch": 121
+      },
+      "rocks": 4348,
+      "meadow": 91975,
+      "understory": 172,
+      "contactsAtEnd": 0,
+      "checks": 35,
+      "census": 5173,
+      "landscape": {
+        "falling": 0,
+        "ridges": 3,
+        "settled": 0
+      },
+      "changedPixels": {
+        "b-209.png": {
+          "verge": 9963,
+          "exposure": 117685,
+          "herbs": 72259
+        },
+        "b-269.png": {
+          "verge": 15885,
+          "exposure": 92975,
+          "herbs": 75656
+        }
+      }
+    },
+    "c": {
+      "trees": 1713,
+      "regular": 1713,
+      "models": 5139,
+      "bySpecies": {
+        "pine": 1357,
+        "birch": 356
+      },
+      "rocks": 6495,
+      "meadow": 164655,
+      "understory": 2483,
+      "contactsAtEnd": 0,
+      "checks": 42,
+      "census": 11991,
+      "landscape": {
+        "falling": 0,
+        "ridges": 3,
+        "settled": 0
+      },
+      "changedPixels": {
+        "c-209.png": {
+          "verge": 24347,
+          "exposure": 86770,
+          "herbs": 32956
+        },
+        "c-269.png": {
+          "verge": 18327,
+          "exposure": 74182,
+          "herbs": 38359
+        }
+      }
+    },
+    "d": {
+      "trees": 2901,
+      "regular": 2895,
+      "models": 8691,
+      "bySpecies": {
+        "cherry": 460,
+        "pine": 1152,
+        "zelkova": 128,
+        "oak": 442,
+        "birch": 209,
+        "hornbeam": 441,
+        "willow": 69
+      },
+      "rocks": 3697,
+      "meadow": 825010,
+      "understory": 146719,
+      "contactsAtEnd": 0,
+      "checks": 147,
+      "census": 40530,
+      "landscape": {
+        "falling": 0,
+        "ridges": 3,
+        "settled": 0
+      },
+      "changedPixels": {
+        "d-209.png": {
+          "verge": 25901,
+          "exposure": 79892,
+          "herbs": 7671
+        },
+        "d-269.png": {
+          "verge": 17857,
+          "exposure": 64989,
+          "herbs": 15912
+        }
+      }
+    },
+    "e": {
+      "trees": 1211,
+      "regular": 1211,
+      "models": 3633,
+      "bySpecies": {
+        "pine": 696,
+        "oak": 215,
+        "zelkova": 128,
+        "cherry": 172
+      },
+      "rocks": 2585,
+      "meadow": 115274,
+      "understory": 21246,
+      "contactsAtEnd": 0,
+      "checks": 49,
+      "census": 8477,
+      "landscape": {
+        "falling": 1699,
+        "ridges": 3,
+        "settled": 1655
+      },
+      "changedPixels": {
+        "e-209.png": {
+          "verge": 8826,
+          "exposure": 154468,
+          "herbs": 81090
+        },
+        "e-269.png": {
+          "verge": 9974,
+          "exposure": 188427,
+          "herbs": 71448
+        }
+      }
+    },
+    "f": {
+      "trees": 1423,
+      "regular": 1423,
+      "models": 4269,
+      "bySpecies": {
+        "pine": 705,
+        "oak": 282,
+        "zelkova": 215,
+        "cherry": 221
+      },
+      "rocks": 4307,
+      "meadow": 195233,
+      "understory": 40573,
+      "contactsAtEnd": 0,
+      "checks": 63,
+      "census": 9961,
+      "landscape": {
+        "falling": 2201,
+        "ridges": 3,
+        "settled": 2647
+      },
+      "changedPixels": {
+        "f-209.png": {
+          "verge": 7418,
+          "exposure": 66320,
+          "herbs": 44039
+        },
+        "f-269.png": {
+          "verge": 18334,
+          "exposure": 61819,
+          "herbs": 12001
+        }
+      }
+    }
+  }
+}

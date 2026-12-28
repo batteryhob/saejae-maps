@@ -76,6 +76,8 @@ func _sapling(p:Vector2,n:float):
 		var mesh=host._mesh(key)
 		var before=guard.checked
 		if guard.allow(mesh,p,size,true)>0.:
+			size=guard.tree_scale(key,host._mesh,p,size)
+			if size<=0.:continue
 			_register(key,p,size,rng.randf()*TAU)
 			return
 		if before==guard.checked:break

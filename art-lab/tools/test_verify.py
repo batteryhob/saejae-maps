@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from placement import EXPECTED_FLORA
-from prepare import MAPS, digest, inventory
+from prepare import MAPS, check_registry, digest, inventory
 from verify import check_streaming, verify_inventories, verify_package
 
 
@@ -47,7 +47,7 @@ class PackageTests(unittest.TestCase):
         for name, species in EXPECTED_FLORA.items():
             write(self.art / f"art/{name}/clearance.json",
                   json.dumps({"trees": [], "stones": [], "meadow": [], "flora": {}}))
-            groups = {k: {"roots": 2, "mid": int(name == "d"), "special": int(name in "abd")} for k in species}
+            groups = {k: {"roots": 2, "mid": int(k != "berry"), "special": int(name in "abd")} for k in species}
             meadow = {"tufts": 10, "silver": 0, "special": 0, "tiles": 1}
             wood = {"roots": 1, "models": 1, "stones": 1, "fixedMeshes": 1}
             empty = {"flaggedByPass": [0, 0], "contacts": {"root": 0, "body": 0, "wall": 0},
@@ -72,6 +72,24 @@ class PackageTests(unittest.TestCase):
 
     def save(self):
         write(self.root / "manifest.json", json.dumps(self.manifest))
+
+    def test_future_and_unlisted_maps_block_release(self):
+        for name in MAPS:
+            write(self.raw / f"maps/{name}.tscn")
+            write(self.raw / f"maps/{name}_data.gd")
+        stages = self.raw / "src/journey.gd"
+        write(stages, 'const STAGES := {1: ["a", "b", "c"], 2: ["d", "e", "f"]} # note')
+        check_registry(self.raw)
+        with patch.dict(MAPS, {"c": "spring"}):
+            with self.assertRaisesRegex(ValueError, "unexpected seasons"):
+                check_registry(self.raw)
+        write(self.raw / "maps/g.tscn")
+        with self.assertRaisesRegex(ValueError, "Unregistered map"):
+            check_registry(self.raw)
+        write(self.raw / "maps/g_data.gd")
+        write(stages, stages.read_text().replace("}", ', 3: ["g"]}'))
+        with self.assertRaisesRegex(ValueError, "Unregistered map"):
+            check_registry(self.raw)
 
     def test_requires_both_file_inventories(self):
         for side in ("baseline", "added"):
@@ -130,13 +148,26 @@ class PackageTests(unittest.TestCase):
     def test_study_checks_contact_coverage_even_with_matching_hashes(self):
         for name in MAPS:
             for folder in (self.game, self.art):
-                write(folder / f"art/{name}/contact.res")
+                write(folder / f"art/{name}/contact.res", "contact-"+name)
         self.manifest["added"] = inventory(self.art)
         self.save()
         with self.assertRaisesRegex(ValueError, "contact masks"):
             verify_inventories(self.root)
         for folder in (self.game, self.art):
             write(folder / "art/shared/season/ridge.gdshaderinc")
+        for missing in (True, False):
+            for folder in (self.game, self.art):
+                for name in MAPS:
+                    if missing and name == "f":
+                        continue
+                    subdir = "d/site" if name == "d" else name
+                    write(folder / f"art/{subdir}/wash.res", "wash-"+("e" if name == "f" else name))
+            self.manifest["added"] = inventory(self.art)
+            self.save()
+            with self.assertRaisesRegex(ValueError, "exposure masks"):
+                verify_inventories(self.root)
+        for folder in (self.game, self.art):
+            write(folder / "art/f/wash.res", "wash-f")
         self.manifest["added"] = inventory(self.art)
         self.save()
         verify_inventories(self.root)

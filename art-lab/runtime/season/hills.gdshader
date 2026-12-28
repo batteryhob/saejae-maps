@@ -42,6 +42,21 @@ void fragment(){
     float fibre=dab(h*vec2(.522,.414)+.014*stroke);
     float pressure=.17*wash+.125*stroke+.046*fibre;
     float sun=dot(n,vec3(-.386,.734,.559));
+    vec2 uv=(p.xz-bounds.xy)/bounds.zw;
+    vec2 test=min(uv,1.-uv);
+    float inside=step(0.,min(test.x,test.y));
+    vec4 corridor=texture(paths,uv)*inside;
+    float trail=corridor.r;
+#ifdef CHAE_GROUND
+    // Mask coordinates and the meadow's site_bounds refer to the playable
+    // rectangle, not the heightfield's expanded grid or the camera.
+    vec4 survey=texture(wash_field,uv);
+    float wet=smoothstep(.06,.68,survey.g);
+    float dry_ground=wall?0.:inside*(1.-wet);
+    if(wash_light>0 && chae_exposure_enabled){
+        pressure+=.13*(survey.b-.52)*dry_ground;
+    }
+#endif
     float light=.49+.46*(sun-.59)+pressure;
     float face=.38+.38*sun+.17*mass+.105*split+.061*nib;
     float up=n.y+.089*mass+.067*stroke+.052*split;
@@ -58,9 +73,7 @@ void fragment(){
     float cold=step(.01,thaw);
     float shoot=smoothstep(.69,1.11,.51+pressure+.41*sun-.33*thaw);
     vec3 field=mix(green,mix(straw,green,shoot),cold);
-    vec2 uv=(p.xz-bounds.xy)/bounds.zw;
-    vec2 test=min(uv,1.-uv);
-    float path=texture(paths,uv).r*step(0.,min(test.x,test.y));
+    float path=trail;
     path=wall?0.:smoothstep(.47,.73,path+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
     vec3 ochre=planes(vec3(104,79,63),vec3(163,125,83),vec3(214,176,120),light);
     float flake=dab(vec2(.78*h.x,1.3*h.y)+stroke*.024);
@@ -81,6 +94,33 @@ void fragment(){
     col=geology(col,p,n,d,mass,split,nib,1.-path,cold);
     col=mineral_wash(col,wash,stroke,fibre,1.-garden,path,d);
     col=mix(col,snow_light,snow);
+#ifdef CHAE_GROUND
+    if(wash_light>0){
+        float open=1.-(wall?0.:wet);
+        col=chae_bank(col,p,sun,garden*open,path*open,snow,thaw,aspect,.68+.32*COLOR.r);
+        if(!wall && chae_verge_enabled){
+            // Red in the one-metre reservation drops to zero at 3.05 m.
+            // Keep a clean tread, using the unbroken route for the outer
+            // shoulder and the brushed path only for the innermost edge.
+            float edge=(trail-.60)*3.05;
+            float tread=max(path,smoothstep(.51,.76,trail));
+            // The alpha-only corridor is a dry gully, not an ochre path.
+            // Mark either bank but leave the central walking axis open.
+            float gully=corridor.a;
+            float margin=smoothstep(.005,.28,max(trail,gully));
+            margin*=1.-smoothstep(.59,.78,gully);
+            float frost=max(snow,smoothstep(.07,.53,thaw));
+            col=chae_verge(col,p,garden*margin,tread,edge,wet,stroke+.33*wash,frost);
+        }
+        if(!wall && chae_exposure_enabled){
+            // Smaller chroma shift in snow and across the ochre trail.
+            float shade=dry_ground*(1.-.41*path)*(1.-.28*snow);
+            vec3 cast=chae_shadow(col,survey.r,survey.a,stroke,fibre);
+            col=mix(col,cast,shade);
+            col=chae_contact(col,uv,shade*(.78-.39*survey.a));
+        }
+    }
+#endif
     float air=.105*smoothstep(19.,76.,d)+.35*smoothstep(68.,191.,d)+.38*smoothstep(157.,385.,d);
     float level=p.y-8.*mass-14.*dab(h*.0041);
     float cloud=(1.-smoothstep(1.,16.,min(abs(level-32.),abs(level-93.))))*smoothstep(58.,155.,d);

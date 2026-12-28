@@ -76,6 +76,7 @@ def _check_fit(name, plan, report):
             grass["before"]["tufts"] - grass["after"]["tufts"] != grass["excluded"]):
         raise ValueError(f"{name}: grass inventory changed")
     require_flora(name, flora["before"])
+    require_flora(name, flora["after"])
     groups = plan["flora"]
     check_low("flora", flora, [row for edits in groups.values() for row in edits])
     if (groups.keys() | flora["after"].keys()) - flora["before"].keys():
@@ -96,6 +97,13 @@ def verify_placement(out, manifest):
     required = {f"art/{name}/contact.res" for name in expected} if has_chae else set()
     if contacts != required or (has_chae and not expected):
         raise ValueError("Wrong set of contact masks for this mode and palette")
+    masks = {p for p in manifest["added"] if p.endswith("/wash.res")}
+    if has_chae:
+        layouts = {"art/d/site/wash.res"} | {f"art/{name}/wash.res" for name in expected - {"d"}}
+        if masks != layouts or len({manifest["added"][p] for p in masks}) != len(layouts):
+            raise ValueError("Missing or repeated terrain exposure masks")
+        if len({manifest["added"][p] for p in contacts}) != len(contacts):
+            raise ValueError("Repeated terrain contact masks")
     path = out / "placement.json"
     if not expected:
         if path.exists() or path.is_symlink() or "placementSha256" in manifest:

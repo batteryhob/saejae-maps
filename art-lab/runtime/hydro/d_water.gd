@@ -278,10 +278,15 @@ static func _curtain(water, fall: Dictionary, sheet: Surface, mist: Surface, pea
 				sheet.point(p, Vector2(a, t), Vector2(branch.w, width))
 			if k > 0:
 				sheet.row(bands)
+	impact(mist, pearls, fall.foot, across, out, fall.width, 80105)
+
+# The shared splash follows the receiving bank, never the player or camera.
+static func impact(mist: Surface, pearls: Surface, at: Vector3, across: Vector3,
+		out: Vector3, width: float, seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 80105
+	rng.seed = seed_value
 	for k in 48:
-		var p: Vector3 = fall.foot + across * rng.randf_range(-0.81, 0.72) * fall.width
+		var p: Vector3 = at + across * rng.randf_range(-0.81, 0.72) * width
 		p += out * rng.randf_range(0.1, 1.4) + Vector3.UP * rng.randf_range(0.05, 0.76)
 		var shape := Vector2(rng.randf(), rng.randf_range(0.65, 2.7))
 		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
@@ -291,7 +296,7 @@ static func _curtain(water, fall: Dictionary, sheet: Surface, mist: Surface, pea
 	# The same ballistic glints used in the spring test. Attach them to the
 	# new impact line, so they remain in the spray as the wall moves.
 	for k in 392:
-		var p: Vector3 = fall.foot + across * rng.randf_range(-0.74, 0.69) * fall.width
+		var p: Vector3 = at + across * rng.randf_range(-0.74, 0.69) * width
 		p += out * rng.randf_range(0.18, 1.65) + Vector3.UP * 0.04
 		var shape := Vector2(rng.randf(), rng.randf_range(0.021, 0.11))
 		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:

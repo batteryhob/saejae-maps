@@ -120,7 +120,8 @@ func _check_meadow(study: Node) -> void:
 	# The six starting points are fixed by the study hashes. Fail if a
 	# cached D exposure texture was kept or an entire plant group vanishes.
 	for mat in study.get("paints").values():
-		if mat.shader.resource_path.ends_with("/herbs.gdshader") and mat.get_shader_parameter("site") != null:
+		if mat.shader.resource_path.ends_with("/herbs.gdshader") and (
+				not study.get("site_wash") or mat.get_shader_parameter("site") != study.get("site_wash")):
 			errors.append("Foreign exposure map in local grass")
 	for key in {"e": ["fern","clubmat","flower"], "f": ["azalea","yellow","flower"]}.get(report.map, []):
 		if report.stands.get(key, 0) <= 0:
@@ -168,7 +169,7 @@ func _check_stream(layer: Node) -> void:
 	if not report.map in ["a", "f"]:
 		if water:errors.append("Unexpected water in a dry valley")
 		return
-	if not water or not water.is_visible_in_tree() or not water.mesh or water.mesh.get_surface_count()!=2:
+	if not water or not water.is_visible_in_tree() or not water.mesh or water.mesh.get_surface_count()!=3:
 		errors.append("Missing stream, waterfall or mist")
 		return
 	var surface := water.get_active_material(0) as ShaderMaterial
@@ -178,6 +179,14 @@ func _check_stream(layer: Node) -> void:
 		return
 	if not surface.shader.resource_path.ends_with("/hydro/af_water.gdshader") or not mist.shader.resource_path.ends_with("/fall/spray.gdshader"):
 		errors.append("Unexpected water shader")
+	var drop := water.get_active_material(2) as ShaderMaterial
+	if not drop or drop.shader != mist.shader or drop.get_shader_parameter("kind") != 1:
+		errors.append("Missing ballistic spray")
+	if not surface.shader.code.contains("foot_wash(") or not surface.shader.code.contains("receiving_pool("):
+		errors.append("Missing shared wake or eddy")
+	var pool = surface.get_shader_parameter("eddy_pool")
+	if not pool is Vector4 or pool.w<=0.:
+		errors.append("Missing receiving pool")
 	var sheet := water.mesh.surface_get_arrays(0)
 	var positions: PackedVector3Array = sheet[Mesh.ARRAY_VERTEX]
 	var marks: PackedColorArray = sheet[Mesh.ARRAY_COLOR]
@@ -197,6 +206,30 @@ func _check_stream(layer: Node) -> void:
 		if marks[mid].b>.65:falling+=1
 		if marks[mid].a>.65:foam+=1
 	var spray: int = water.mesh.surface_get_array_len(1)
-	if falling==0 or foam==0 or spray!=23*4:
+	var pearls: int = water.mesh.surface_get_array_len(2)
+	if falling==0 or foam==0 or spray!=48*4 or pearls!=392*4:
 		errors.append("Missing waterfall, pool foam or spray")
-	report.water = {"rows":rows,"falling":falling,"foam":foam,"spray":spray}
+	var foot := positions[COLUMNS * 2 + 4]
+	var edge := positions[(rows-3) * COLUMNS + 4]
+	if not _wake_at(water, surface, foot) or not _wake_at(water, surface, edge):
+		errors.append("Wake lost, detached, above water or did not expire")
+	report.water = {"rows":rows,"falling":falling,"foam":foam,"spray":spray,"pearls":pearls}
+
+# Feed a synthetic foot phase at each real reach. Do not move the game actor.
+func _wake_at(channel, paint: ShaderMaterial, point: Vector3) -> bool:
+	var pace := Vector3.RIGHT
+	var at := point - Vector3(.084,0,.104)
+	channel.track(1., at, pace, -1)
+	channel.track(0., at, pace, 0)
+	var wet: PackedVector4Array = paint.get_shader_parameter("footprints")
+	if wet.size()!=4:return false
+	var seen := 0
+	for mark in wet:
+		if mark.w > 0.:
+			if Vector3(mark.x,mark.y,mark.z).distance_to(point) > .001:return false
+			seen+=1
+	channel.track(.8,at,pace,-1)
+	channel.track(0.,at+Vector3.UP*2.,pace,0)
+	for mark in paint.get_shader_parameter("footprints"):
+		if mark.w>0.:return false
+	return seen==1

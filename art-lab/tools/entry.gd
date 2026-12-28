@@ -53,20 +53,28 @@ func _run():
 		if image.get_size()!=Vector2i(1280,720) or image.save_png(out.path_join(filename))!=OK:
 			quit(4)
 			return
+		if study and tick in [209,269]:
+			if not _prove_paint(stage,layer,out.path_join("probes"),filename):
+				push_error("Missing or disabled surface controls on "+filename)
+				quit(6)
+				return
 		print("ENTRY ",JSON.stringify({"image":filename,"tick":tick,"camera":str(camera.global_transform),
 			"actor":str(player.global_transform),"grounded":player.is_on_floor(),"fov":camera.fov}))
 	quit()
 
 func _check_gully(study:Node,tick:int) -> bool:
-	# Inspect the actual generated roots. Direct children hold trees and
-	# rocks, nested tile batches hold the herbs around the traveller.
+	# Both trees and herbs now stream in nested cells. Only the meadow
+	# tile sets are entitled to the looser threshold, including mid LOD.
+	var herbs := {}
+	for table: Dictionary in [study.get("tiles"),study.get("mid_tiles")]:
+		for tile in table.values():herbs[tile]=true
 	var blocked := 0
 	var tested := 0
 	var mask: Image = study.get("mask")
 	var bounds: Rect2 = study.get("bounds")
 	for item in study.find_children("*", "MultiMeshInstance3D", true, false):
 		var batch: MultiMesh = item.multimesh
-		var limit := .60 if item.get_parent() == study else .83
+		var limit := .83 if herbs.has(item.get_parent()) else .60
 		for i in batch.instance_count:
 			var p := batch.get_instance_transform(i).origin
 			var at := Vector2(p.x, p.z)
@@ -77,3 +85,50 @@ func _check_gully(study:Node,tick:int) -> bool:
 				blocked += 1
 	print("GULLY ",JSON.stringify({"tick":tick,"tested":tested,"blocked":blocked}))
 	return tested>0 and blocked==0
+
+# Exercise the materials attached to real draws while the gameplay clock is
+# stationary. No camera, world, HUD, wind or player edits between samples.
+func _enabled(mat: ShaderMaterial, param: StringName) -> bool:
+	var setting=mat.get_shader_parameter(param)
+	if setting==null:
+		setting=RenderingServer.shader_get_parameter_default(mat.shader.get_rid(),param)
+	return setting==true
+
+func _redraw(path: String) -> bool:
+	RenderingServer.force_draw(false,0.)
+	var image=root.get_texture().get_image()
+	return image.get_size()==Vector2i(1280,720) and image.save_png(path)==OK
+
+func _prove_paint(stage: Node, layer: Node, folder: String, filename: String) -> bool:
+	if DirAccess.make_dir_recursive_absolute(folder)!=OK:return false
+	var ground := {}
+	var meadow := {}
+	var skin=stage.piece("ground").get_node("Skin")
+	for node in skin.find_children("*","MeshInstance3D",true,false):
+		var mat=node.material_override
+		if not mat is ShaderMaterial or mat.get_shader_parameter("wall")==true:continue
+		if mat.shader.resource_path.get_file() in ["hills.gdshader","pigment.gdshader"]:
+			ground[mat]=true
+	for node in layer.find_children("*","MultiMeshInstance3D",true,false):
+		if not node.is_visible_in_tree() or not node.multimesh:continue
+		var mesh: Mesh=node.multimesh.mesh
+		for i in mesh.get_surface_count():
+			var mat=mesh.surface_get_material(i)
+			if mat is ShaderMaterial and mat.shader.resource_path.ends_with("/herbs.gdshader"):
+				meadow[mat]=true
+	if ground.is_empty() or meadow.is_empty():return false
+	var path=folder.path_join(filename.get_basename())
+	for test in [["verge",ground,&"chae_verge_enabled"],["exposure",ground,&"chae_exposure_enabled"],
+				["herbs",meadow,&"chae_exposure_enabled"]]:
+		var param: StringName=test[2]
+		var restore := {}
+		for mat: ShaderMaterial in test[1]:
+			if not _enabled(mat,param):return false
+			restore[mat]=mat.get_shader_parameter(param)
+		for mat in restore:mat.set_shader_parameter(param,false)
+		var wrote=_redraw(path+"-"+test[0]+".png")
+		for mat in restore:mat.set_shader_parameter(param,restore[mat])
+		if not wrote:return false
+	if not _redraw(path+"-restore.png"):return false
+	print("PROBE ",JSON.stringify({"image":filename,"ground":ground.size(),"herbs":meadow.size()}))
+	return true

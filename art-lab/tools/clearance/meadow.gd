@@ -9,6 +9,9 @@ var flora: FileAccess
 var plants := {}
 var instances := 0
 var middle := false
+var near_blades := {}
+var shared_blades := 0
+var invalid_prefix := ""
 const LOW := ["berry","flower","yellow","fern","azalea","reed","rockfern","clubmat","hosta","rhodo","daylily"]
 const TREES := ["oak","pine","maple","gold","cherry","birch","willow","hornbeam","zelkova"]
 
@@ -20,6 +23,7 @@ func _initialize():
 
 func survey_meadow(tables: Dictionary, frame := Transform3D.IDENTITY, special := false):
 	if not scanning and not special:return
+	if not middle and not special:near_blades.clear()
 	for key: String in tables:
 		var kind := key.get_slice("_", 0)
 		if kind in TREES or kind in ["slab","stream","shard","gravel","bedrock","talus","tor"]:continue
@@ -27,7 +31,16 @@ func survey_meadow(tables: Dictionary, frame := Transform3D.IDENTITY, special :=
 		if not grass and kind not in LOW:
 			push_error("Unregistered low plant " + key)
 			return
-		if middle and grass:continue
+		if grass and not special:
+			# One solver entry covers both bands only when the same model
+			# retains the exact root, scale and orientation after compaction.
+			if middle:
+				var shared: Array = tables[key]
+				if not near_blades.has(key) or near_blades[key].slice(0,shared.size()) != shared:
+					invalid_prefix = key
+				shared_blades += shared.size()
+				continue
+			near_blades[key] = tables[key]
 		var slots := catalog if grass else plants
 		var dst := out if grass else flora
 		if not slots.has(key):slots[key] = slots.size()
@@ -105,13 +118,23 @@ func _run():
 			var cell := Vector2i(x, z)
 			var batch = layer.tile(cell, Vector2(cell*tile), 0) if streamed else layer._meadow(cell)
 			batch.free()
-			if streamed:
-				# Same roots, different leaves and blooms. Capture the real
-				# medium-distance meshes, including the shared prefix only.
-				middle = true
-				layer.tile(cell, Vector2(cell*tile), 1).free()
-				middle = false
+			# Every forest uses the same prefix at middle distance. Grass
+			# and silver meshes are identical there. Capture the additional
+			# silhouettes of the low plants for the whole-plant solver.
+			middle = true
+			var ring = layer.tile(cell, Vector2(cell*tile), 1) if streamed else layer._meadow(cell, true)
+			ring.free()
+			middle = false
+			if not invalid_prefix.is_empty():
+				push_error("Shared grass changed in %s at %s: %s" % [id,cell,invalid_prefix])
+				quit(4)
+				return
 			count += 1
+	if not shared_blades:
+		push_error("No middle-distance grass in " + id)
+		quit(4)
+		return
+	print("MEADOW_SHARED ", id, " ", shared_blades)
 	# Materials may be rebound after the special batches were built.
 	out.store_32(catalog.size())
 	for key in catalog:

@@ -1,3 +1,18 @@
+// Material-level negative controls for identical-camera review.
+uniform bool chae_verge_enabled=true;
+uniform bool chae_exposure_enabled=true;
+
+// Same interrupted cast and tighter blue-black foot on both host types.
+// The light pass extracts the equivalent local block from D's archive.
+vec3 chae_shadow(vec3 col,float shadow,float root,float stroke,float tooth){
+    float under=smoothstep(.24,.45,shadow+.22*stroke+.16*tooth)*smoothstep(.15,.64,shadow);
+    float contact=clamp(.48*root+.20*smoothstep(.14,.64,root+.105*tooth),.0,.76);
+    vec3 cool=col*vec3(.56,.72,.86)+vec3(.016,.039,.096);
+    col=mix(col,cool,under*.88);
+    col=mix(col,col*vec3(.38,.57,.71)+vec3(.0,.021,.044),contact);
+    return col;
+}
+
 // Separate the broad stain across the ground from fine flecks along
 // the tread. Preserve the original path, water and contact masks.
 vec3 chae_bank(vec3 base,vec3 p,float sun,float slope,float road,

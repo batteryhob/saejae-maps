@@ -80,8 +80,16 @@ jobs:
           LP_NUM_THREADS: "2"
         run: |
           xvfb-run -a -s "-screen 0 1280x720x24" python3 -B art-lab/tools/capture.py "$RUNNER_TEMP/spring" "$RUNNER_TEMP/review"
+          xvfb-run -a python3 -B art-lab/tools/parity.py "$RUNNER_TEMP/study" "$RUNNER_TEMP/parity"
           xvfb-run -a -s "-screen 0 1280x720x24" python3 -B art-lab/tools/entries.py "$RUNNER_TEMP/study" "$RUNNER_TEMP/entries"
-          xvfb-run -a godot --path "$RUNNER_TEMP/study/project" --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 640x360 --disable-render-loop --fixed-fps 60 --script "$PWD/art-lab/tools/lod/check.gd" -- --meadow-render
+          set -o pipefail
+          xvfb-run -a godot --path "$RUNNER_TEMP/study/project" --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 640x360 --disable-render-loop --fixed-fps 60 --script "$PWD/art-lab/tools/lod/check.gd" -- --meadow-render 2>&1 | tee "$RUNNER_TEMP/parity/meadow.log"
+          meadow="$RUNNER_TEMP/parity/meadow.log"
+          if grep -Fq 'ERROR:' "$meadow"; then exit 1; fi
+          grep -Fxq 'LOD errors=0' "$meadow"
+          for shader in looks/light/herbs.gdshader reed/reed.gdshader snow/herbs.gdshader; do
+            test "$(grep -Fc "MEADOW res://art/d/$shader " "$meadow")" = 13
+          done
       - name: Save review output for this revision
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -91,6 +99,8 @@ jobs:
             ${{ runner.temp }}/review
             ${{ runner.temp }}/spring/overlay
             ${{ runner.temp }}/entries
+            ${{ runner.temp }}/parity/*.json
+            ${{ runner.temp }}/parity/*.log
             ${{ runner.temp }}/study/overlay
             ${{ runner.temp }}/study/manifest.json
             ${{ runner.temp }}/spring/manifest.json
