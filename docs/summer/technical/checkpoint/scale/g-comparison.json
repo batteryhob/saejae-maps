@@ -1,0 +1,348 @@
+{
+  "runtime": "00e23e48b3253c0bcea3163fd893ab71cf8b152a199727d3fce8a5df57042c11",
+  "stage": 3,
+  "id": "g",
+  "kind": "comparison",
+  "losses": [
+    "off_main_core6_m2",
+    "side",
+    "walls",
+    "ways"
+  ],
+  "all_losses": [
+    "off_main_core6_m2",
+    "side",
+    "walls",
+    "ways"
+  ],
+  "historical_losses": [
+    "off_main_core6_m2"
+  ],
+  "verdict": "pass",
+  "control": "D / 00e23e48b3253c0bcea3163fd893ab71cf8b152a199727d3fce8a5df57042c11 / 이전 G c7c22fcd119497e6b4f0e034fe2fa363778d3bfaf1c393dcdc2b11c1fc9ccb8c",
+  "candidate": "G / 00e23e48b3253c0bcea3163fd893ab71cf8b152a199727d3fce8a5df57042c11",
+  "result": "주동선에서 6m 초과, 가장자리에서 6m 안쪽 m² 2,016→1,534.5, 선택 루트 수 16→14, 벽 수 4→3, 등반선 수 12→10 / 전판 대비 주동선에서 6m 초과, 가장자리에서 6m 안쪽 m² 1,590.75→1,534.5 / 동쪽과 서쪽 물가, 바위 뒤 여우길을 모두 보존했다. 물차기 갈림과 도하 갈림은 같은 본길에 돌아왔다. 돌을 들고 서벽을 오른 뒤 제단까지 갔고 동벽 진입부 양쪽 가장자리를 걸었다. 이전 G보다 넓은 내부의 일부가 줄었으나 검증한 선택의 손실은 없다.. 동쪽 첫 갈림에서 장인을 만나고 g_f2로 복귀. 146.86m · 24.60초. 직행 대비 +53.36m, +9.02초. 합류점은 (73, 40, 14). 직행과 선택 경로의 합류 위치 차이 0.106m. 별도 귀환 입력 g-return 재생 시 GH에서 출발해 1,082.15m · 181.07초 이동했다.",
+  "stage2": {
+    "walkable_m2": 37876.5,
+    "off_main_m2": 18717.75,
+    "off_main_gt6_m2": 12550.5,
+    "core3_m2": 21966.75,
+    "core6_m2": 8482.5,
+    "walls": 4,
+    "ways": 12,
+    "floors_m": 3510.27,
+    "off_main_floors_m": 2049.25,
+    "off_main_core6_m2": 2016.0,
+    "arenas": 3,
+    "side": 16,
+    "bounds_m2": 344124.0,
+    "off_main_declared_m2": 12825.0,
+    "undeclared_m2": 5892.75,
+    "main": 3,
+    "carry": 2,
+    "return": 2,
+    "main_used_m2": 19158.75
+  },
+  "stage3": {
+    "walkable_m2": 62158.5,
+    "off_main_m2": 29364.75,
+    "off_main_gt6_m2": 22749.75,
+    "core3_m2": 35457.75,
+    "core6_m2": 11583.0,
+    "walls": 3,
+    "ways": 10,
+    "floors_m": 4377.52,
+    "off_main_floors_m": 2342.81,
+    "off_main_core6_m2": 1534.5,
+    "arenas": 4,
+    "side": 14,
+    "bounds_m2": 358560.0,
+    "off_main_declared_m2": 18425.25,
+    "undeclared_m2": 10939.5,
+    "main": 3,
+    "carry": 2,
+    "return": 1,
+    "main_used_m2": 32793.75
+  },
+  "prior3": {
+    "walkable_m2": 61625.25,
+    "off_main_m2": 28867.5,
+    "off_main_gt6_m2": 22209.75,
+    "core3_m2": 35289.0,
+    "core6_m2": 11553.75,
+    "walls": 3,
+    "ways": 10,
+    "floors_m": 4320.9,
+    "off_main_floors_m": 2283.74,
+    "off_main_core6_m2": 1590.75,
+    "arenas": 4,
+    "side": 14,
+    "bounds_m2": 358560.0,
+    "off_main_declared_m2": 18002.25,
+    "undeclared_m2": 10865.25,
+    "main": 3,
+    "carry": 2,
+    "return": 1,
+    "main_used_m2": 32757.75
+  },
+  "branches": [
+    {
+      "plan": "g-splash",
+      "exit_point": [
+        98,
+        29,
+        92
+      ],
+      "join_point": [
+        73,
+        40,
+        14
+      ],
+      "anchor_pair_gaps_m": [
+        0.146,
+        0.106
+      ],
+      "matched": true,
+      "segment_direct": {
+        "start": 3670,
+        "end": 4605,
+        "m": 93.502,
+        "s": 15.583,
+        "ticks": 935,
+        "climb_ticks": 0,
+        "walls": [],
+        "anchor_error_m": [
+          0.2783,
+          0.2774
+        ],
+        "pos": [
+          [
+            97.993,
+            28.722,
+            91.983
+          ],
+          [
+            72.957,
+            39.727,
+            13.977
+          ]
+        ],
+        "floors": [
+          "g_smith",
+          "g_f2"
+        ],
+        "nonclimb_air_ticks": 0
+      },
+      "segment_side": {
+        "start": 3685,
+        "end": 5161,
+        "m": 146.859,
+        "s": 24.6,
+        "ticks": 1476,
+        "climb_ticks": 0,
+        "walls": [],
+        "anchor_error_m": [
+          0.3146,
+          0.2983
+        ],
+        "pos": [
+          [
+            98.13,
+            28.721,
+            91.933
+          ],
+          [
+            72.966,
+            39.733,
+            13.872
+          ]
+        ],
+        "floors": [
+          "g_smith",
+          "g_f2"
+        ],
+        "nonclimb_air_ticks": 0
+      },
+      "actions": [
+        [
+          4415,
+          "g_artisan"
+        ]
+      ],
+      "delta_m": 53.357,
+      "delta_s": 9.017
+    },
+    {
+      "plan": "g-crossings",
+      "exit_point": [
+        75,
+        16.3,
+        177
+      ],
+      "join_point": [
+        62,
+        37,
+        44
+      ],
+      "anchor_pair_gaps_m": [
+        0.529,
+        0.179
+      ],
+      "matched": true,
+      "segment_direct": {
+        "start": 2667,
+        "end": 4279,
+        "m": 161.204,
+        "s": 26.867,
+        "ticks": 1612,
+        "climb_ticks": 0,
+        "walls": [],
+        "anchor_error_m": [
+          0.5362,
+          0.2884
+        ],
+        "pos": [
+          [
+            75.454,
+            16.018,
+            177.038
+          ],
+          [
+            62.031,
+            36.713,
+            44.002
+          ]
+        ],
+        "floors": [
+          "g_f2",
+          "g_smith"
+        ],
+        "nonclimb_air_ticks": 0
+      },
+      "segment_side": {
+        "start": 2599,
+        "end": 6965,
+        "m": 430.21,
+        "s": 72.767,
+        "ticks": 4366,
+        "climb_ticks": 0,
+        "walls": [],
+        "anchor_error_m": [
+          0.3327,
+          0.3221
+        ],
+        "pos": [
+          [
+            74.936,
+            16.007,
+            177.144
+          ],
+          [
+            61.873,
+            36.716,
+            43.918
+          ]
+        ],
+        "floors": [
+          "g_f3",
+          "g_bank",
+          "g_p4",
+          "g_west",
+          "g_weir",
+          "g_f2"
+        ],
+        "nonclimb_air_ticks": 0
+      },
+      "actions": [
+        [
+          4769,
+          "g_kick4"
+        ]
+      ],
+      "delta_m": 269.006,
+      "delta_s": 45.9
+    }
+  ],
+  "loops": [
+    {
+      "plan": "g-stone",
+      "anchor": [
+        -175,
+        99,
+        23
+      ],
+      "action": "g_stone1",
+      "action_tick": 6635,
+      "anchor_error_m": [
+        0.2037,
+        0.2367
+      ],
+      "matched": true,
+      "start": 5660,
+      "end": 7608,
+      "m": 193.531,
+      "s": 32.467,
+      "ticks": 1948,
+      "climb_ticks": 0,
+      "walls": []
+    }
+  ],
+  "cautions": [],
+  "observed_walls": [
+    "g_w1",
+    "g_w2",
+    "g_w3"
+  ],
+  "splash": {
+    "g_kick3": [
+      "g_dummy5",
+      "g_dummy6"
+    ],
+    "g_kick4": [
+      "g_dummy7",
+      "g_dummy8"
+    ],
+    "g_kick1": [
+      "g_dummy1",
+      "g_dummy2"
+    ],
+    "g_kick2": [
+      "g_dummy3",
+      "g_dummy4"
+    ]
+  },
+  "reverse": {
+    "plan": "g-return",
+    "entry": "GH",
+    "m": 1082.15,
+    "s": 181.067,
+    "ticks": 10864,
+    "walls": []
+  },
+  "fox_observations": [
+    {
+      "id": "g_fox1",
+      "pins": [
+        "g_artisan",
+        "g_stone1"
+      ],
+      "fog_same": true
+    },
+    {
+      "id": "g_fox1",
+      "pins": [
+        "g_artisan",
+        "g_stone1"
+      ],
+      "fog_same": true
+    },
+    {
+      "id": "g_fox1",
+      "pins": [
+        "g_artisan",
+        "g_stone1"
+      ],
+      "fog_same": true
+    }
+  ]
+}

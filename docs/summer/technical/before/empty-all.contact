@@ -1,0 +1,9 @@
+west_run_start steps 9 13 complete True m 38.76 ticks 391 air 0 walls 0 states {'ground': 391} carry {'': 391} maxSlope 26.87 floor {'g_smith': 48, 'g_f4': 343}
+west_run_turn steps 15 19 complete True m 38.74 ticks 391 air 0 walls 0 states {'ground': 391} carry {'': 391} maxSlope 26.87 floor {'g_f4': 347, 'g_smith': 44}
+west_walk_start steps 22 26 complete True m 38.73 ticks 583 air 0 walls 0 states {'ground': 583} carry {'': 583} maxSlope 26.87 floor {'g_smith': 72, 'g_f4': 511}
+west_walk_turn steps 28 32 complete True m 38.52 ticks 580 air 0 walls 0 states {'ground': 580} carry {'': 580} maxSlope 26.87 floor {'g_f4': 514, 'g_smith': 66}
+east_run_start steps 35 37 complete True m 41.74 ticks 434 air 56 walls 0 states {'ground': 401, 'air': 33} carry {'': 434} maxSlope 38.68 floor {'g_smith': 34, 'g_f4': 400}
+air starts 6612 [133.76, 30.94, 42.952]
+east_run_turn steps 39 41 complete False m 22.78 ticks 392 air 51 walls 0 states {'ground': 371, 'air': 21} carry {'': 392} maxSlope 39.75 floor {'g_f4': 392}
+air starts 7043 [136.42, 29.21, 47.592]
+{"data":{"collisions":[["/root/G/Pieces/ground/ground_224_288",[0.795630753040314,0.594423890113831,-0.116755448281765]]],"goal":[133.0,30.5,42.0]},"event":"obstruction","map":"g","step":40,"tick":7272}

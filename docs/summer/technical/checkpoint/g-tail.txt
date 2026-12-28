@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== g_data.gd
+  g_p4: 시점 14476 가운데 579에서 보임
+  g_crest: 시점 11025 가운데 105에서 보임
+  g_f5: 시점 6650 가운데 64에서 보임
+  g_f6: 시점 3605 가운데 23에서 보임
+  g_s1: 시점 7070 가운데 56에서 보임
+  합계: 시점 215026, 여우가 보인 시점 827, 격자 변으로 샌 광선 1

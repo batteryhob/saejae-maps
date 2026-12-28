@@ -1,0 +1,101 @@
+{
+  "runtime": "00e23e48b3253c0bcea3163fd893ab71cf8b152a199727d3fce8a5df57042c11",
+  "stage": 3,
+  "fields": {
+    "g": {
+      "previous": "d",
+      "baseline_losses": [
+        "off_main_core6_m2"
+      ],
+      "losses": [
+        "off_main_core6_m2",
+        "side",
+        "walls",
+        "ways"
+      ],
+      "historical_losses": [
+        "off_main_core6_m2"
+      ],
+      "all_losses": [
+        "off_main_core6_m2",
+        "side",
+        "walls",
+        "ways"
+      ],
+      "verdict": "pass",
+      "choice": "동쪽 첫 갈림에서 장인을 만나고 g_f2로 복귀. 146.86m · 24.60초. 직행 대비 +53.36m, +9.02초.",
+      "combat": "전투터 4개, 설계 반경 15m. 물차기 4곳에서 표적 8개의 스턴을 관측했다. 실제 적의 공격과 이탈은 측정하지 않았다.",
+      "budget": "G 본길 1,070.98m · 244.60초 중 등반·턱 넘기 65.37초. 선택 구간, 재시작, 귀환 시간을 더하지 않았다.",
+      "comparison": "주동선에서 6m 초과, 가장자리에서 6m 안쪽 m² 2,016→1,534.5, 선택 루트 수 16→14, 벽 수 4→3, 등반선 수 12→10 / 전판 대비 주동선에서 6m 초과, 가장자리에서 6m 안쪽 m² 1,590.75→1,534.5 / 동쪽과 서쪽 물가, 바위 뒤 여우길을 모두 보존했다. 물차기 갈림과 도하 갈림은 같은 본길에 돌아왔다. 돌을 들고 서벽을 오른 뒤 제단까지 갔고 동벽 진입부 양쪽 가장자리를 걸었다. 이전 G보다 넓은 내부의 일부가 줄었으나 검증한 선택의 손실은 없다.",
+      "reason": "동서 지류로 갈라지는 길과 높은 벽 세 곳에 등반을 집중했다. 장인 쪽과 서안 여울 쪽에서 돌아오는 길을 따로 비교했다.",
+      "resolution": "retested",
+      "route_evidence": "docs/summer/technical/checkpoint/scale/g-input.json",
+      "retest_evidence": "docs/summer/technical/checkpoint/scale/g-comparison.json",
+      "direct_m": 1070.977,
+      "direct_s": 244.6,
+      "side_m": 146.859,
+      "side_s": 24.6,
+      "return": "합류점은 (73, 40, 14). 직행과 선택 경로의 합류 위치 차이 0.106m. 별도 귀환 입력 g-return 재생 시 GH에서 출발해 1,082.15m · 181.07초 이동했다."
+    },
+    "h": {
+      "previous": "e",
+      "baseline_losses": [],
+      "losses": [
+        "off_main_core6_m2",
+        "walls",
+        "ways"
+      ],
+      "historical_losses": [],
+      "all_losses": [
+        "off_main_core6_m2",
+        "walls",
+        "ways"
+      ],
+      "verdict": "pass",
+      "choice": "h_f10에서 서쪽 골짜기로 나가 돌을 회수하고 세 번째 전투터로 복귀. 1,049.14m · 175.98초. 직행 대비 +920.95m, +154.62초.",
+      "combat": "전투터 5개, 설계 반경 16m. 물차기 5곳에서 표적 10개의 스턴을 관측했다. 실제 적의 공격과 이탈은 측정하지 않았다.",
+      "budget": "H 본길 1,048.97m · 291.23초 중 등반·턱 넘기 112.08초. 선택 구간, 재시작, 귀환 시간을 더하지 않았다.",
+      "comparison": "주동선에서 6m 초과, 가장자리에서 6m 안쪽 m² 3,458.25→3,003.75, 벽 수 6→4, 등반선 수 16→14 / 두 폭포 옆 등반과 긴 도보 우회가 모두 가능하다. 도보는 실제로 더 길고 등반에 드는 시간만큼 빨라질 수 있다. 여우와 돌 세 왕복, 귀환, 다섯 전투터에서 독립된 활동을 확인했다.",
+      "reason": "두 단의 폭포와 서쪽 옆벽에 등반을 모으고 바깥 보행로를 나눴다. 돌을 얻고 되돌아오는 구간과 두 벽을 걷기로 우회하는 구간을 분리했다.",
+      "resolution": "retested",
+      "route_evidence": "docs/summer/technical/checkpoint/scale/h-input.json",
+      "retest_evidence": "docs/summer/technical/checkpoint/scale/h-comparison.json",
+      "direct_m": 1048.968,
+      "direct_s": 291.233,
+      "side_m": 1049.138,
+      "side_s": 175.983,
+      "return": "합류점은 (88, 119, -66). 직행과 선택 경로의 합류 위치 차이 0.173m. 별도 귀환 입력 h-reverse 재생 시 HI에서 출발해 1,392.93m · 233.32초 이동했다."
+    },
+    "i": {
+      "previous": "f",
+      "baseline_losses": [],
+      "losses": [
+        "off_main_core6_m2",
+        "side",
+        "walls",
+        "ways"
+      ],
+      "historical_losses": [],
+      "all_losses": [
+        "off_main_core6_m2",
+        "side",
+        "walls",
+        "ways"
+      ],
+      "verdict": "pass",
+      "choice": "첫 갈림에서 여우와 서쪽 돌을 거쳐 i_w3를 올라 i_f4에 합류. 734.25m · 187.50초. 직행 대비 -55.33m, -37.00초.",
+      "combat": "전투터 3개, 설계 반경 18~20m. 물차기 3곳에서 표적 6개의 스턴을 관측했다. 실제 적의 공격과 이탈은 측정하지 않았다.",
+      "budget": "I 본길 1,365.55m · 322.45초 중 등반·턱 넘기 90.58초. 선택 구간, 재시작, 귀환 시간을 더하지 않았다.",
+      "comparison": "주동선에서 6m 초과, 가장자리에서 6m 안쪽 m² 4,664.25→2,479.5, 선택 루트 수 9→6, 벽 수 6→5, 등반선 수 17→13 / 넓은 무장애 면은 F보다 작다. 물가와 상단을 잇는 다섯 벽의 13개 경로를 모두 탔고 도보·서쪽·운반 갈림에서 다시 합류했다. 두 번째 돌은 위쪽에서 두 경로로 왕복했다. 여우나 운반을 건너뛰어도 관문까지 갔다.",
+      "reason": "주벽, 동서 지류와 북쪽 안부로 길을 나눴다. 서쪽 돌을 들고 오르는 옆벽과 긴 보행 우회가 모두 상단 본길에 닿는지 비교했다.",
+      "resolution": "retested",
+      "route_evidence": "docs/summer/technical/checkpoint/scale/i-input.json",
+      "retest_evidence": "docs/summer/technical/checkpoint/scale/i-comparison.json",
+      "direct_m": 1365.551,
+      "direct_s": 322.45,
+      "side_m": 734.254,
+      "side_s": 187.5,
+      "return": "합류점은 (-141, 167, -119). 직행과 선택 경로의 합류 위치 차이 0.085m. 별도 귀환 입력 i-reverse 재생 시 i_prayer에서 출발해 1,700.61m · 283.95초 이동했다."
+    }
+  }
+}
