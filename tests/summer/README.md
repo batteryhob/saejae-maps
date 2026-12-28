@@ -134,3 +134,15 @@ python3 -B tests/spring/qa-travel/play.py --pad --tail --stage 3 --source "$src"
 ```
 
 아홉 곳의 보조 화면은 수정 전 `recovery/cameras.json`, 수정 후 `recovery/after.json`을 쓴다. G 동쪽 경사를 내린 만큼 한 곳(g-foot)의 발 높이를 따라 내린다. 고정 시야 시험은 이 파일을 쓰지 않는다.
+
+## 물가와 하구를 서로 다른 입력으로 확인하기
+
+[강변 대표 단면](shore/README.md)에서 보통 물길과 폭포·소·다른 물과의 겹침을 구분한다. I 상단 i_s4는 별도로 95~119m의 양쪽 가장자리를 잰다. 동쪽 벽 앞과 윗길에서 걸을 수 있는지, 실제 등반 뒤에 쉼터와 정상에 닿는지 함께 본다. 물가가 닫혀도 절벽 발치를 침범하면 해당 구간을 다시 확인한다.
+
+```sh
+godot --headless --path "$src" --script "$PWD/tests/summer/shore/i_edge.gd" -- 95 119
+python3 -B tests/ridge/leap.py --source "$src" \
+  --cases tests/summer/recovery/i-outlet.json --out "$out/i-leap.json"
+```
+
+I 하구는 낙하하면 같은 길로 오르거나 옆 둑으로 돌아오지 못한 구간이다. 위의 난수 시드로 달리기·점프·구르기 400회를 재생한다. H 급류에서는 아래로 내려설 수 있다. H에서는 급류 정면으로 바로 오르지 못하면 옆 기슭으로 이동해서 원래 길에 복귀하는지 본다. 두 경우 모두 리셋이나 세이브 로딩은 복귀로 세지 않는다.
