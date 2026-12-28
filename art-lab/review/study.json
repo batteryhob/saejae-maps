@@ -1,0 +1,417 @@
+[
+  {
+    "before": {
+      "bodies": 183,
+      "cameras": 1,
+      "digest": "2020f6a4ec378905c2ffac609bb69fc0fe7f0dbfca7a11d545a83d801e0f831f",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "AB",
+          "portal",
+          "b",
+          []
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "a",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 182
+    },
+    "after": {
+      "bodies": 183,
+      "cameras": 1,
+      "digest": "2020f6a4ec378905c2ffac609bb69fc0fe7f0dbfca7a11d545a83d801e0f831f",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "AB",
+          "portal",
+          "b",
+          []
+        ]
+      ],
+      "ground": "res://art/a/ground.tscn",
+      "hud": true,
+      "map": "a",
+      "mode": "study",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "thaw",
+      "shapes": 182,
+      "stands": {
+        "bedrock": 361,
+        "berry": 116,
+        "birch": 81,
+        "grass": 2513,
+        "gravel": 1221,
+        "pine": 490,
+        "shard": 1165,
+        "silver": 213,
+        "slab": 347,
+        "talus": 313
+      }
+    }
+  },
+  {
+    "before": {
+      "bodies": 192,
+      "cameras": 1,
+      "digest": "4fe60b8bafa894c52ded172cb3c787b54c9f75fb8739a4cd5be3de0c3210d6ae",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "AB",
+          "portal",
+          "a",
+          []
+        ],
+        [
+          "BC",
+          "portal",
+          "c",
+          []
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "b",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 192
+    },
+    "after": {
+      "bodies": 192,
+      "cameras": 1,
+      "digest": "4fe60b8bafa894c52ded172cb3c787b54c9f75fb8739a4cd5be3de0c3210d6ae",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "AB",
+          "portal",
+          "a",
+          []
+        ],
+        [
+          "BC",
+          "portal",
+          "c",
+          []
+        ]
+      ],
+      "ground": "res://art/b/ground.tscn",
+      "hud": true,
+      "map": "b",
+      "mode": "study",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "thaw",
+      "shapes": 192,
+      "stands": {
+        "bedrock": 381,
+        "berry": 130,
+        "birch": 80,
+        "grass": 1791,
+        "gravel": 1333,
+        "pine": 495,
+        "shard": 1344,
+        "silver": 130,
+        "slab": 370,
+        "talus": 424
+      }
+    }
+  },
+  {
+    "before": {
+      "bodies": 214,
+      "cameras": 1,
+      "digest": "7f535ad0dd808df53b06594550d4f575002063375b9c230bad17fa4785b66f48",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "BC",
+          "portal",
+          "b",
+          []
+        ],
+        [
+          "BOSS",
+          "gate",
+          "",
+          [
+            "climb",
+            "fire"
+          ]
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "c",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 214
+    },
+    "after": {
+      "bodies": 214,
+      "cameras": 1,
+      "digest": "7f535ad0dd808df53b06594550d4f575002063375b9c230bad17fa4785b66f48",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "BC",
+          "portal",
+          "b",
+          []
+        ],
+        [
+          "BOSS",
+          "gate",
+          "",
+          [
+            "climb",
+            "fire"
+          ]
+        ]
+      ],
+      "ground": "res://art/c/ground.tscn",
+      "hud": true,
+      "map": "c",
+      "mode": "study",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "thaw",
+      "shapes": 214,
+      "stands": {
+        "azalea": 28,
+        "bedrock": 567,
+        "birch": 145,
+        "grass": 1771,
+        "gravel": 2060,
+        "pine": 1191,
+        "shard": 2025,
+        "silver": 70,
+        "slab": 570,
+        "talus": 574
+      }
+    }
+  },
+  {
+    "before": {
+      "bodies": 200,
+      "cameras": 1,
+      "digest": "b33fc46c9805c39bbb1b77801081fbe2768a69b76d923ca77af7988fd581c8c0",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "DE",
+          "portal",
+          "e",
+          []
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "d",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 199
+    },
+    "after": {
+      "bodies": 200,
+      "brush_off": true,
+      "cameras": 1,
+      "digest": "b33fc46c9805c39bbb1b77801081fbe2768a69b76d923ca77af7988fd581c8c0",
+      "dressing": true,
+      "errors": [],
+      "exits": [
+        [
+          "DE",
+          "portal",
+          "e",
+          []
+        ]
+      ],
+      "ground": "res://art/d/ground.tscn",
+      "hud": true,
+      "map": "d",
+      "mode": "study",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "spring",
+      "shapes": 199
+    }
+  },
+  {
+    "before": {
+      "bodies": 170,
+      "cameras": 1,
+      "digest": "94ec6e0c5013b7d141cc2c7c3d23b5f5cc2f5c99ded7204779ea68b7ac18f6fb",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "DE",
+          "portal",
+          "d",
+          []
+        ],
+        [
+          "EF",
+          "portal",
+          "f",
+          []
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "e",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 170
+    },
+    "after": {
+      "bodies": 170,
+      "cameras": 1,
+      "digest": "94ec6e0c5013b7d141cc2c7c3d23b5f5cc2f5c99ded7204779ea68b7ac18f6fb",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "DE",
+          "portal",
+          "d",
+          []
+        ],
+        [
+          "EF",
+          "portal",
+          "f",
+          []
+        ]
+      ],
+      "ground": "res://art/e/ground.tscn",
+      "hud": true,
+      "map": "e",
+      "mode": "study",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "spring",
+      "shapes": 170,
+      "stands": {
+        "azalea": 29,
+        "bedrock": 258,
+        "cherry": 81,
+        "clubmat": 50,
+        "fern": 252,
+        "flower": 131,
+        "grass": 1920,
+        "gravel": 784,
+        "oak": 109,
+        "pine": 725,
+        "shard": 841,
+        "slab": 229,
+        "talus": 208,
+        "zelkova": 53
+      }
+    }
+  },
+  {
+    "before": {
+      "bodies": 191,
+      "cameras": 1,
+      "digest": "ee36012787a014ca7244658da50cb78c5a986ad6be2c5b4772ab3a4f0c3f449d",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "BOSS",
+          "gate",
+          "",
+          [
+            "skirt"
+          ]
+        ],
+        [
+          "EF",
+          "portal",
+          "e",
+          []
+        ]
+      ],
+      "ground": "",
+      "hud": true,
+      "map": "f",
+      "mode": "raw",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "",
+      "shapes": 191
+    },
+    "after": {
+      "bodies": 191,
+      "cameras": 1,
+      "digest": "ee36012787a014ca7244658da50cb78c5a986ad6be2c5b4772ab3a4f0c3f449d",
+      "dressing": false,
+      "errors": [],
+      "exits": [
+        [
+          "BOSS",
+          "gate",
+          "",
+          [
+            "skirt"
+          ]
+        ],
+        [
+          "EF",
+          "portal",
+          "e",
+          []
+        ]
+      ],
+      "ground": "res://art/f/ground.tscn",
+      "hud": true,
+      "map": "f",
+      "mode": "study",
+      "msaa_4x": true,
+      "ok": true,
+      "season": "spring",
+      "shapes": 191,
+      "stands": {
+        "azalea": 48,
+        "bedrock": 363,
+        "cherry": 137,
+        "fern": 7,
+        "flower": 73,
+        "grass": 1641,
+        "gravel": 1351,
+        "oak": 155,
+        "pine": 704,
+        "shard": 1397,
+        "slab": 395,
+        "talus": 375,
+        "yellow": 186,
+        "zelkova": 110
+      }
+    }
+  }
+]

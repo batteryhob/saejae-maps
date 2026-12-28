@@ -1,0 +1,36 @@
+{
+  "c_gully": [
+    {
+      "blocked": 0,
+      "tested": 9001,
+      "tick": 100
+    },
+    {
+      "blocked": 0,
+      "tested": 8449,
+      "tick": 209
+    },
+    {
+      "blocked": 0,
+      "tested": 8449,
+      "tick": 269
+    }
+  ],
+  "retained_d_material": [
+    {
+      "herb_materials": 4,
+      "inherited_d_site": false,
+      "map": "e"
+    },
+    {
+      "herb_materials": 4,
+      "inherited_d_site": false,
+      "map": "f"
+    },
+    {
+      "herb_materials": 1,
+      "inherited_d_site": false,
+      "map": "c"
+    }
+  ]
+}

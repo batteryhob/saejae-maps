@@ -1,0 +1,41 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+[map d] 지면 20376 ms, 전체 31347 ms, 시작 start
+[load d] 새로 셈함, ms { "구조 검사": 100, "지면": 20376, "벽 대기": 0, "조각": 2318, "배치": 19, "표현": 8634, "검사 대기": 0, "벽(스레드)": 4016, "높이 검사(스레드)": 2616 }
+MESHES { "ground": 160, "wall": 6, "cave": 1, "boulder": 4 }
+LEDGE pine (8.13, 121.9766, -151.82)
+LEDGE berry (6.62, 122.0104, -153.16)
+LEDGE berry (6.96, 121.9987, -152.67)
+LEDGE berry (2.0, 121.9479, -151.31)
+LEDGE berry (2.65, 121.9778, -152.33)
+LEDGE berry (-0.44, 121.9681, -151.59)
+LEDGE pine (-3.18, 121.6991, -149.9)
+LEDGE pine (-7.76, 121.9675, -151.82)
+WALL TOP 1153
+D HEADWATERS stones=30 herbs=142
+D CASCADE 8 draw meshes, winter=true
+D STYLE light / winter
+D FIELD winter startup_ms=2288 tiles=245
+CENSUS {"active":{"azalea":15,"berry":5,"birch":975,"grass":1763,"pine":2360,"shard":70,"silver":207,"slab":61,"stream":71},"id":"rime","near":{}}
+VIEW {"cam":"(-40.52174, 100.4712, -136.5839)","contacts":0,"floor":true,"player":"(-36.6964, 104.4321, -141.849)","rot":"(57.5, -36.0, 0.0)","row":["rime","d_w1_p10",0.0,-36.0,43.0,0.0,1.0],"state":"ground","wall":""}
+CENSUS {"active":{"azalea":15,"berry":5,"birch":975,"grass":1763,"pine":2360,"shard":70,"silver":207,"slab":61,"stream":71},"id":"left","near":{}}
+VIEW {"cam":"(-42.33904, 101.8319, -137.898)","contacts":0,"floor":true,"player":"(-36.6964, 104.4321, -141.849)","rot":"(45.45887, -55.0, 0.0)","row":["left","d_w1_p10",0.0,-55.0,31.0,0.0,1.0],"state":"ground","wall":""}
+CENSUS {"active":{"azalea":15,"berry":5,"birch":991,"grass":1908,"pine":2433,"shard":55,"silver":212,"slab":62,"stream":77},"id":"right","near":{}}
+VIEW {"cam":"(-12.79237, 76.85965, -147.4001)","contacts":0,"floor":true,"player":"(-19.52346, 80.48996, -147.2826)","rot":"(54.62529, 90.99999, 0.0)","row":["right","d_w1_p8",0.0,91.0,36.0,0.0,1.0],"state":"ground","wall":""}
+CENSUS {"active":{"azalea":15,"berry":5,"birch":997,"grass":2256,"pine":2425,"shard":48,"silver":239,"slab":62,"stream":114},"id":"near","near":{"grass":607,"pine":1,"silver":25,"slab":7,"stream":34}}
+VIEW {"cam":"(-16.33559, 49.44979, -128.1633)","contacts":0,"floor":true,"player":"(-17.67, 49.33246, -130.0)","rot":"(41.79245, 36.0, 0.0)","row":["near",-17.67,-130.0,36.0,29.0,0.0,1.0],"state":"ground","wall":""}
+CENSUS {"active":{"azalea":15,"berry":5,"birch":997,"grass":2256,"pine":2425,"shard":48,"silver":239,"slab":62,"stream":114},"id":"crest","near":{"grass":726,"pine":1,"silver":29,"slab":8,"stream":43}}
+VIEW {"cam":"(-15.22962, 49.2382, -123.4518)","contacts":0,"floor":true,"player":"(-16.3, 49.11196, -125.1)","rot":"(47.29212, 33.0, 0.0)","row":["crest",-16.3,-125.1,33.0,32.0,0.0,1.0],"state":"ground","wall":""}
+CENSUS {"active":{"birch":1022,"grass":1030,"pine":2426,"shard":28,"silver":30,"slab":43,"stream":135},"id":"far","near":{"birch":6,"grass":556,"silver":18,"slab":2,"stream":50}}
+VIEW {"cam":"(3.643409, 41.4483, -65.973)","contacts":0,"floor":true,"player":"(3.0, 40.88542, -69.0)","rot":"(17.98642, 12.0, 0.0)","row":["far",3.0,-69.0,12.0,76.0],"state":"ground","wall":""}
+CENSUS {"active":{"azalea":15,"berry":5,"birch":949,"grass":2023,"pine":2307,"shard":72,"silver":222,"slab":64,"stream":54},"id":"source","near":{"birch":3,"grass":688,"pine":4,"shard":8,"silver":23,"slab":23,"stream":17}}
+VIEW {"cam":"(-32.74976, 123.4364, -161.8591)","contacts":0,"floor":true,"player":"(-31.33813, 120.4708, -157.9066)","rot":"(-19.24816, -160.346, 0.0)","row":["source",-31.2529,-157.8258,199.654,-34.0],"state":"ground","wall":""}
+CENSUS {"active":{"azalea":15,"berry":5,"birch":949,"grass":2023,"pine":2307,"shard":72,"silver":222,"slab":64,"stream":54},"id":"sourceback","near":{"birch":3,"grass":687,"pine":4,"shard":8,"silver":24,"slab":23,"stream":17}}
+VIEW {"cam":"(-29.53982, 124.0257, -153.5636)","contacts":0,"floor":true,"player":"(-31.2582, 120.4917, -158.3761)","rot":"(-21.70452, 19.65, 0.0)","row":["sourceback",-31.2582,-158.3761,19.65,-41.0],"state":"ground","wall":""}
+CENSUS {"active":{"azalea":15,"berry":5,"birch":949,"grass":2023,"pine":2307,"shard":72,"silver":222,"slab":64,"stream":54},"id":"sourceeye","near":{"birch":3,"grass":685,"pine":3,"shard":8,"silver":24,"slab":23,"stream":17}}
+VIEW {"cam":"(-33.06345, 122.3065, -157.6996)","contacts":0,"floor":true,"player":"(-31.0692, 120.4949, -158.4117)","rot":"(-8.3723, -70.35001, 0.0)","row":["sourceeye",-31.0692,-158.4117,289.65,-2.0],"state":"ground","wall":""}
+CENSUS {"active":{"azalea":15,"berry":5,"birch":949,"grass":2023,"pine":2307,"shard":72,"silver":222,"slab":64,"stream":54},"id":"apron","near":{"birch":3,"grass":631,"pine":4,"shard":5,"silver":20,"slab":18,"stream":17}}
+VIEW {"cam":"(-33.54802, 125.2174, -158.3069)","contacts":0,"floor":true,"player":"(-31.791, 122.0, -153.3862)","rot":"(-18.19546, -160.35, 0.0)","row":["apron",-31.791,-153.3862,199.65,-31.0],"state":"ground","wall":""}

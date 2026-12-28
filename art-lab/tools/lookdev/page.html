@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문경새재  ·  산빛과 붓결</title>
+<style>
+:root{color-scheme:light;--bg:#f7f6f0;--ink:#16362f;--pine:#205447;--sub:#576862;--line:#cdd5cb;--red:#a33822;--gold:#dda649;--book:"Iowan Old Style",Georgia,"Nanum Myeongjo","AppleMyungjo","Batang",serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:.75rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.53 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;letter-spacing:-.02em}
+button,a,input{font:inherit;color:inherit;letter-spacing:inherit;-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer;touch-action:manipulation}
+button{border:none;background:none;padding:0;line-height:1.2}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #b54020;outline-offset:3px}
+a{text-decoration:none}
+button:hover,a:hover{color:var(--red)}
+.wrap{width:min(94%,1220px);margin:0 auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:18px 0 16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:var(--book);font-weight:700}
+h1{display:flex;gap:11px;align-items:center;font-size:23px;line-height:1.1;letter-spacing:-.055em}
+.seal{display:block;width:38px;height:38px;color:#fff4e6;background:#ab3927;border-radius:4px;box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3px #f2c8a9;transform:rotate(-4deg);padding:5px}
+.seal svg{display:block;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+h1 small{display:block;font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.08em;color:var(--sub)}
+nav{display:flex;gap:24px;font-weight:650;font-size:15px}
+nav a{border-bottom:1px solid transparent;padding:8px 0}
+nav a:hover{border-color:currentColor}
+section{width:min(100%,max(820px,120svh));margin:0 auto;scroll-margin-top:12px}
+h2{font-size:clamp(23px,2.4vw,36px);line-height:1.25;letter-spacing:-.045em}
+.heading{justify-content:flex-start;align-items:baseline;margin:6px 0 15px}
+.kicker{color:var(--red);font-size:14px;font-weight:750;letter-spacing:.025em;white-space:nowrap}
+.season{color:var(--sub);font-size:14px;font-weight:500;white-space:nowrap}
+.heading .prev{margin-left:auto}
+.arrow{border-radius:100%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex-shrink:0;align-self:center}
+.arrow:hover{border-color:var(--red)}
+.arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.figureWrap{margin:0 auto}
+.frame{--split:50%;position:relative;overflow:hidden;background:var(--ink);isolation:isolate;border-radius:7px;user-select:none;aspect-ratio:16/9}
+.frame>img{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none;object-fit:contain}
+.frame>.before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.frame input{position:absolute;inset:0;z-index:5;opacity:0;margin:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y pinch-zoom}
+.frame:has(input:focus-visible){outline:3px solid var(--red);outline-offset:3px}
+.hair{position:absolute;top:0;left:var(--split);width:2px;height:100%;background:#fffdf6;box-shadow:0 0 6px #0007;transform:translateX(-1px)}
+.hair::after{content:"";position:absolute;left:50%;top:29%;width:40px;height:40px;transform:translate(-50%,-50%);border:1px solid #fff9;border-radius:50%;background:#16362fdf;box-shadow:0 3px 8px #08171652}
+.hair svg{position:absolute;left:50%;top:29%;transform:translate(-50%,-50%);stroke:white;stroke-width:2;fill:none;z-index:1;stroke-linejoin:round;stroke-linecap:round}
+.flag{position:absolute;bottom:15px;background:#102420de;color:#fffefa;border:1px solid #fff4;padding:5px 11px;font-size:14px;line-height:1.35;font-weight:650;border-radius:4px}
+.lflag{left:16px}.rflag{right:16px}
+figcaption{display:flex;align-items:center;gap:14px;padding-top:12px}
+.how{color:var(--sub);font-size:14px;flex:1}
+.toggle{display:flex;align-items:center;gap:2px;border-radius:7px;background:#e7ebe3;padding:3px}
+.toggle button{padding:9px 16px;border-radius:5px;font-weight:650;font-size:14px;white-space:nowrap;min-height:36px}
+.toggle button[aria-pressed=true]{color:white;background:var(--pine)}
+#note,.why{font-size:16px;color:var(--ink);font-weight:600;line-height:1.6;margin:11px 0}
+#places{margin-top:16px;display:flex;gap:10px;padding:6px;overflow-x:auto}
+#places button{text-align:left;flex:1 0 91px;max-width:145px;font-size:14px;font-weight:600}
+#places img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:4px;margin-bottom:9px}
+#places button[aria-pressed=true] img{outline:3px solid var(--red);outline-offset:2px}
+#places button[aria-pressed=true]{color:var(--red)}
+#places small{font:600 12px/1.3 system-ui,sans-serif;opacity:.73;margin-right:5px}
+#lab{margin-top:42px;padding-top:26px;border-top:1px solid var(--line)}
+#lab>p{margin-top:6px;font-size:15px;color:var(--sub)}
+#groups{display:flex;flex-wrap:wrap;gap:7px 22px;margin-top:12px;margin-bottom:15px;border-bottom:1px solid var(--line)}
+#groups button{padding:12px 0;font-size:16px;font-weight:700;border-bottom:3px solid transparent;color:var(--sub)}
+#groups button[aria-pressed=true]{color:var(--red);border-bottom-color:currentColor}
+#groups button:hover{color:var(--ink)}
+#variants{display:flex;gap:6px;flex-wrap:wrap}
+#variants button{display:inline-flex;align-items:center;gap:4px;min-height:39px;border:1px solid var(--line);border-radius:5px;background:transparent;padding:9px 14px;font-size:14px;font-weight:650}
+#variants button[aria-pressed=true]{color:white;border-color:var(--pine);background:var(--pine)}
+#variants small{font-size:11px;color:var(--red);line-height:1.2}
+#variants [aria-pressed=true] small{color:#ffe8b7}
+#focus{display:block;color:var(--pine);font-size:14px;font-weight:600;margin:12px 0 2px}
+#lab #comment{margin:3px 0 12px;min-height:1.6em}
+.why{padding:12px 17px;border-left:3px solid var(--pine);background:#e8eee7;margin:15px 0}
+footer{padding:22px 0 30px;margin-top:32px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);align-items:baseline}
+footer a{white-space:nowrap;color:var(--pine);flex-shrink:0;font-weight:700}
+@media(max-width:985px){
+.keys{display:none}
+#places{display:flex;gap:12px;margin-top:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 5px 10px}
+#places button{flex:0 0 112px;scroll-snap-align:start}
+}
+@media(max-width:620px){
+.wrap{width:92%}header{padding:15px 0 12px;margin-bottom:14px}
+h1{font-size:19px;gap:9px}h1 small{font-size:11px}.seal{width:34px;height:34px}
+nav{gap:14px;font-size:14px}
+.heading{gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+.kicker,.season{font-size:12px}
+.arrow{height:34px;width:34px}
+.frame{margin:0 -4.35%;border-radius:0}
+.hair::after{width:32px;height:32px}
+.flag{bottom:8px;font-size:12px;padding:4px 8px}.lflag{left:9px}.rflag{right:9px}
+figcaption{align-items:flex-start;flex-direction:column-reverse;gap:7px;padding-top:10px}
+.toggle{width:100%}.toggle button{flex:1;padding:8px 3px}
+.how{font-size:13px}
+#places button{flex-basis:102px;font-size:13px}
+#places small{font-size:11px}
+#lab{margin-top:20px;padding-top:16px}
+#groups{column-gap:0;display:grid;grid-template-columns:repeat(3,1fr);row-gap:0;margin-bottom:12px}
+#groups button{font-size:15px}
+#variants button{padding:7px 9px;font-size:13px}
+#focus{font-size:13px}
+#note,.why,#lab>p{font-size:14px}
+footer{font-size:12px;gap:15px}
+}
+@media(max-width:385px){.season{display:none}nav{gap:9px;font-size:13px}.heading{gap:6px}.arrow{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+#motion{border-top:1px solid var(--line);margin-top:32px;padding-top:26px}
+#motion p{font-size:15px;line-height:1.75;color:var(--sub);margin:10px 0}
+#motion table{border-collapse:collapse;font-size:clamp(12px,1.8vw,16px);text-align:right;width:100%;font-variant-numeric:tabular-nums}
+#motion th,#motion td{padding:10px 3px;border-bottom:1px solid var(--line)}
+#motion th:first-child{text-align:left}
+#motion tr:nth-child(4) th,#motion tr:nth-child(4) td{border-top:2px solid var(--pine)}
+#motion td:last-child{font-weight:bold;color:var(--pine)}
+#motion td.more{color:var(--red)}
+</style>
+</head>
+<body id="top">
+<div class="wrap">
+<header>
+<h1><span class="seal" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 23L11 7l4 10 5-13 9 19M5 27c6-5 11 4 22-1M11 18l3 5 5-9 5 7"/></svg></span>
+<span>산빛과 붓결<small>문경새재 · 환경 아트</small></span></h1>
+<nav aria-label="검수 화면"><a id="sceneNav" href="#main">장소별 비교</a><a id="labNav" href="#lab">기법별 실험</a></nav>
+</header>
+<noscript>인터넷 연결 없이 열 수 있는 검수 파일입니다. 비교 기능을 사용하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+<main>
+<section id="main" aria-label="장소별 비교" hidden>
+<div class="row heading" aria-live="polite">
+<span class="kicker" id="num"></span><h2 id="location"></h2><span class="season" id="season"></span>
+<button type="button" class="arrow prev" aria-label="이전 장소"><svg viewBox="0 0 24 24"><path d="M15 5L8 12l7 7"/></svg></button>
+<button type="button" class="arrow next" aria-label="다음 장소"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<div class="figureWrap"></div>
+<p id="note" hidden></p>
+<div id="places" role="group" aria-label="검수 장소"></div>
+</section>
+<section id="lab" aria-labelledby="trials" hidden>
+<h2 id="trials">기법별 실험</h2>
+<p id="intro"></p>
+<div id="groups" role="group" aria-label="표현 기법"></div>
+<div id="variants" role="group" aria-label="실험 후보"></div>
+<div aria-live="polite"><span id="focus"></span><p id="comment"></p></div>
+<div class="figureWrap"></div>
+<p id="reason" class="why" hidden></p>
+</section>
+<section id="motion" hidden>
+<h2>바람이 불고 카메라가 움직일 때</h2>
+<p>4번 너럭여울에서 첫 조합의 풀잎이 카메라를 돌릴 때 유독 튀었습니다. 선택안에서는 가늘게 보이는 잎의 명암을 줄였습니다. 아래 숫자는 이웃한 두 프레임에서 미세한 명암이 얼마나 달라졌는지 나타냅니다.</p>
+<table aria-label="미세 명암의 프레임 간 평균 변화량">
+<thead><tr><th scope="col">관찰 구간</th><th scope="col">기준</th><th scope="col">첫 조합</th><th scope="col">선택안</th><th scope="col">기준 대비</th></tr></thead>
+<tbody></tbody></table>
+<p>800 × 450에서 카메라 고정 8프레임, 회전 14프레임을 사용했습니다. 회전 장면은 물체의 위치를 맞춘 뒤 비교했습니다. 바람에 흔들리는 잎과 붓결의 선명도도 수치에 영향을 줍니다. 이 결과는 여울 한 곳에서 얻었습니다.</p>
+</section>
+</main>
+<footer><span>Godot 4.7.2　·　동일한 카메라와 게임 시점에서 촬영한 화면입니다. 화면 전체에 덧씌우는 붓결은 껐습니다.</span><a href="#top">위로 ↑</a></footer>
+</div>
+<template id="compare">
+<figure>
+<div class="frame">
+<img class="after" alt=""><img class="before" alt="">
+<span class="flag lflag">기준</span><span class="flag rflag"></span>
+<div class="hair" aria-hidden="true"><svg width="26" height="22" viewBox="0 0 26 22"><path d="M9 6L4 11l5 5M17 6l5 5-5 5"/></svg></div>
+<input type="range" aria-keyshortcuts="Space" min="0" max="100" step="1" value="50">
+</div>
+<figcaption>
+<span class="how">경계선을 좌우로 밀어 보세요. <span class="keys">화살표 키로 이동하고 스페이스 키로 전환할 수 있습니다.</span></span>
+<div class="toggle" role="group" aria-label="비교 방식">
+<button type="button" data-value="100">기준</button><button type="button" data-value="50">분할 비교</button><button type="button" data-value="0" class="candidate"></button>
+</div>
+</figcaption>
+</figure>
+</template>
+<script>
+'use strict';
+const data=/*REVIEW_DATA*/;
+const byId=id=>document.getElementById(id);
+if(data.stats){
+ byId('motion').hidden=false;
+ data.stats.forEach((v,i)=>{
+  const label=document.createElement('th'),row=document.createElement('tr');
+  label.scope='row';label.textContent=(i<3?'고정':'회전')+' · '+['버들잎','풀밭','전체'][i%3];
+  row.append(label);
+  const delta=(v[2]/v[0]-1)*100;
+  for(const text of [...v.map(x=>x.toFixed(2)),(delta>0?'+':'')+delta.toFixed(1)+'%']){
+   const cell=document.createElement('td');cell.textContent=text;row.append(cell);
+  }
+  if(delta>0)row.lastElementChild.className='more';
+  byId('motion').querySelector('tbody').append(row);
+ });
+}
+const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on));
+function choice(parent,caption,fn){
+ const b=document.createElement('button');b.type='button';b.textContent=caption;
+ b.addEventListener('click',fn);parent.append(b);return b;
+}
+function arrows(parent){
+ parent.addEventListener('keydown',e=>{
+   const jump={ArrowLeft:-1,ArrowRight:1}[e.key]; if(!jump)return;
+   const opts=[...parent.children],i=opts.indexOf(e.target);if(i<0)return;
+   e.preventDefault();const next=opts[(i+jump+opts.length)%opts.length];next.focus();next.click();
+ });
+}
+function makeView(section,name){
+ const root=byId(section).querySelector('.figureWrap');
+ root.append(byId('compare').content.cloneNode(true));
+ const get=s=>root.querySelector(s), frame=get('.frame'), input=get('input'), hair=get('.hair');
+ const buttons=[...root.querySelectorAll('button')],left=get('.lflag'),right=get('.rflag');
+ get('.candidate').textContent=name;
+ let pointer=null;
+ function adjust(n){
+   n=Math.round(Math.max(0,Math.min(100,n)));input.value=String(n);
+   frame.style.setProperty('--split',n+'%');
+   input.setAttribute('aria-valuetext','기준 '+n+'%, '+name+' '+(100-n)+'%');
+   hair.hidden=!n||n===100;left.hidden=n<18;right.hidden=n>78;
+   buttons.forEach((b,i)=>pressed(b,i===0?n===100:i===1?n>0&&n<100:n===0));
+ }
+ function move(e){const r=frame.getBoundingClientRect();if(r.width)adjust((e.clientX-r.left)*100/r.width)}
+ input.addEventListener('input',()=>adjust(Number(input.value)));
+ input.addEventListener('pointerdown',e=>{
+    if(e.button!==0||pointer!==null)return;
+    e.preventDefault();pointer=e.pointerId;input.focus({preventScroll:true});
+    input.setPointerCapture?.(pointer);move(e);
+ });
+ input.addEventListener('pointermove',e=>{if(pointer===e.pointerId)move(e)});
+ for(const action of ['pointerup','pointercancel','lostpointercapture']){
+    input.addEventListener(action,e=>{if(pointer===e.pointerId)pointer=null});
+ }
+ for(const b of buttons)b.addEventListener('click',()=>adjust(Number(b.dataset.value)));
+ adjust(50);
+ input.addEventListener('keydown',e=>{
+   if(e.key===' '){e.preventDefault();if(!e.repeat)adjust(input.value==='100'?0:100)}
+ });
+ return (record,img,label)=>{
+   if(section==='lab'&&input.value==='100')adjust(0);
+   const site=record.name+(record.scene===record.name?'':' '+record.scene);
+   frame.style.aspectRatio=record.width+' / '+record.height;
+   input.setAttribute('aria-label',site+' 기준과 '+label+' 사이 경계선');
+   get('.after').alt=site+' '+label;get('.before').alt=site+' 기준 화면';
+   get('.after').src=data.imgs[img];get('.before').src=data.imgs[record.before];
+   right.textContent=label;
+ };
+}
+function note(id,text){byId(id).hidden=!text;byId(id).textContent=text||''}
+if(data.scenes.length){
+ const main=byId('main'),places=byId('places'),show=makeView('main','선택안'); main.hidden=false;
+ let at=0;
+ function select(i,scroll){
+   at=(i+data.scenes.length)%data.scenes.length;
+   const s=data.scenes[at],b=places.children[at];
+   [...places.children].forEach((el,k)=>pressed(el,at===k));
+   byId('num').textContent=s.map+'번';
+   byId('location').textContent=s.name+(s.name===s.scene?'':' · '+s.scene);
+   byId('season').textContent=s.season;
+   show(s,s.after,'선택안');note('note',s.note);
+   if(scroll&&places.scrollWidth>places.clientWidth){
+     places.scrollLeft+=b.getBoundingClientRect().left-places.getBoundingClientRect().left-(places.clientWidth-b.offsetWidth)/2;
+   }
+ }
+ data.scenes.forEach((s,i)=>{
+   const b=choice(places,s.scene,()=>select(i,true)),img=new Image(),num=document.createElement('small');
+   img.src=data.imgs[s.after];img.alt='';num.textContent=s.map;b.prepend(img,num);b.setAttribute('aria-label',s.map+'번 '+s.scene);
+ });
+ main.querySelector('.prev').onclick=()=>select(at-1,true);
+ main.querySelector('.next').onclick=()=>select(at+1,true);
+ arrows(places);select(0,false);
+}else byId('sceneNav').hidden=true;
+if(data.groups.length){
+ const list=byId('groups'),variants=byId('variants'),show=makeView('lab','실험안');
+ byId('lab').hidden=false;
+ byId('intro').textContent=data.groups.length+'개 항목을 따로 시험했습니다. 각 항목의 뒤쪽 안에는 앞선 효과가 포함될 수 있습니다. '+data.groups.reduce((n,g)=>n+g.shots.length,0)+'개 실험안을 기준과 비교하세요.';
+ const chosen=data.groups.map(g=>Math.max(0,g.shots.findIndex(x=>x.id===g.best)));
+ function group(i){
+   const g=data.groups[i];
+   [...list.children].forEach((b,j)=>pressed(b,j===i));
+   variants.replaceChildren();
+   function variant(k){
+     chosen[i]=k;
+     [...variants.children].forEach((el,j)=>pressed(el,k===j));
+     const shot=g.shots[k];
+     byId('focus').textContent=g.map+'번 '+g.name+(g.name===g.scene?'':' '+g.scene)+'　·　'+g.hint;
+     byId('comment').textContent=shot.comment;
+     show(g,shot.image,g.title+' '+shot.id+'안');
+   }
+   g.shots.forEach((s,j)=>{
+     const b=choice(variants,s.id+'　'+s.label,()=>variant(j));
+     if(s.id===g.best){
+       const mark=document.createElement('small');mark.textContent='선택';b.append(mark);
+     }
+   });
+   note('reason',g.best===0?'선택안에는 기존 표현을 유지했습니다. '+g.note:g.note);
+   variant(chosen[i]);
+ }
+ data.groups.forEach((g,i)=>choice(list,g.title,()=>group(i)));
+ arrows(list);arrows(variants);group(0);
+}else byId('labNav').hidden=true;
+</script>
+</body></html>

@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+D CASCADE 7 draw meshes, winter=false
+  YeoulFalls ["paper", "yeoul_focus", "winter", "kind"] [P: (-32.20432, 49.49, -148.0482), S: (11.11844, 72.438, 12.27983)]
+  YeoulSpindrift ["paper", "yeoul_focus", "winter", "kind"] [P: (-32.01453, 49.49, -147.9434), S: (11.07505, 72.438, 13.76186)]
+  YeoulEddies ["paper", "yeoul_focus", "winter", "kind"] [P: (-33.97352, 49.407, -143.7437), S: (15.81736, 0.820034, 12.29796)]
+  YeoulBreath ["paper", "yeoul_focus", "winter", "kind"] [P: (-33.19724, 49.97757, -140.0739), S: (12.68849, 2.441772, 5.927383)]
+  YeoulPearls ["paper", "yeoul_focus", "winter", "kind"] [P: (-31.60596, 49.89, -140.8125), S: (11.11823, 0.00001, 5.980759)]
+  YeoulFlakes ["paper", "yeoul_focus", "winter", "kind"] [P: (-32.0646, 121.928, -148.0015), S: (6.068533, 0.00001, 2.167343)]
+  YeoulRunnel ["paper", "kind", "winter", "yeoul_focus"] [P: (-34.63303, 121.928, -162.6133), S: (8.767618, 0.236, 16.8286)]
+14542 verts, 21964 tris
+D CASCADE 8 draw meshes, winter=true
+  YeoulFalls ["paper", "yeoul_focus", "winter", "kind"] [P: (-32.20432, 49.49, -148.0482), S: (11.11844, 72.438, 12.27983)]
+  YeoulSpindrift ["paper", "yeoul_focus", "winter", "kind"] [P: (-32.01453, 49.49, -147.9434), S: (11.07505, 72.438, 13.76186)]
+  YeoulEddies ["paper", "yeoul_focus", "winter", "kind"] [P: (-33.97352, 49.407, -143.7437), S: (15.81736, 0.820034, 12.29796)]
+  YeoulBreath ["paper", "yeoul_focus", "winter", "kind"] [P: (-33.19724, 49.97757, -140.0739), S: (12.68849, 2.441772, 5.927383)]
+  YeoulPearls ["paper", "yeoul_focus", "winter", "kind"] [P: (-31.60596, 49.89, -140.8125), S: (11.11823, 0.00001, 5.980759)]
+  YeoulFlakes ["paper", "yeoul_focus", "winter", "kind"] [P: (-32.0646, 121.928, -148.0015), S: (6.068533, 0.00001, 2.167343)]
+  YeoulRunnel ["paper", "kind", "winter", "yeoul_focus"] [P: (-34.63303, 121.928, -162.6133), S: (8.767618, 0.236, 16.8286)]
+  YeoulRime ["paper", "kind", "winter", "yeoul_focus"] [P: (-34.67382, 115.123, -149.3001), S: (12.04051, 6.442276, 6.51651)]
+16790 verts, 25320 tris

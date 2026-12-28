@@ -1,0 +1,9 @@
+season,trees,poses_checked,radius_m,all_pairs,same_species,same_model_before,same_model_after,same_model_and_profile_after,same_species_and_profile_after,any_same_profile_after
+spring,4731,18924,6,2911,1271,430,0,0,609,1528
+spring,4731,18924,8,6912,2916,997,31,0,1444,3633
+summer,4731,18924,6,2911,1397,471,0,0,671,1528
+summer,4731,18924,8,6912,3253,1120,34,0,1615,3633
+autumn,4731,18924,6,2911,1220,427,0,0,580,1528
+autumn,4731,18924,8,6912,2801,996,29,0,1377,3633
+winter,4731,18924,6,2911,1704,587,0,0,822,1528
+winter,4731,18924,8,6912,3986,1358,62,0,1924,3633

@@ -1,0 +1,423 @@
+{
+  "source": "Art QA study, Godot 4.7.2 X11 gl_compatibility, actual Mesh / MultiMesh after transforms and static wood deformations",
+  "scope": "Terrain-grid triangle clipping of wood >= 0.60 m above height at tree centre, with wood/terrain penetration >0.1 mm. Also tested 0.45 m cutoff both before and after changes. Ground-level crossing of wood and decorative rock triangles in both edge directions, requiring y > local terrain height. No leaf/wind, outside-grid terrain, level walls/obstacle meshes or hidden geometry in these counts. D includes 3 ledger LODs, 3 crest trees and 3 pinned pines.",
+  "maps": [
+    {
+      "map": "a",
+      "before": {
+        "trees": 571,
+        "models": 571,
+        "species": {
+          "birch": 81,
+          "pine": 490
+        },
+        "terrain": 205,
+        "terrainVertices": 188,
+        "artRocks": 3407,
+        "exposedRockHits": 2,
+        "union": 207,
+        "terrain45cm": 243,
+        "union45cm": 245
+      },
+      "after": {
+        "trees": 571,
+        "models": 571,
+        "species": {
+          "birch": 81,
+          "pine": 490
+        },
+        "terrain": 0,
+        "terrainVertices": 0,
+        "artRocks": 3403,
+        "exposedRockHits": 0,
+        "union": 0,
+        "terrain45cm": 0,
+        "union45cm": 0
+      },
+      "missingXZ": [],
+      "newXZ": [],
+      "lostModels": [],
+      "newModels": [],
+      "changedTreeOriginY": [],
+      "issues60cm": [],
+      "issues45cm": [],
+      "rockIssues": [],
+      "clearanceSha256": "bfc3586d11e748a85bb8fb81e9676b9ab909a6dad56174bb73ae5a46d4f0c19a",
+      "terrainIdentical": true,
+      "terrainTrianglesTested": 776254
+    },
+    {
+      "map": "b",
+      "before": {
+        "trees": 575,
+        "models": 575,
+        "species": {
+          "birch": 80,
+          "pine": 495
+        },
+        "terrain": 233,
+        "terrainVertices": 227,
+        "artRocks": 3852,
+        "exposedRockHits": 2,
+        "union": 235,
+        "terrain45cm": 277,
+        "union45cm": 279
+      },
+      "after": {
+        "trees": 575,
+        "models": 575,
+        "species": {
+          "birch": 80,
+          "pine": 495
+        },
+        "terrain": 0,
+        "terrainVertices": 0,
+        "artRocks": 3849,
+        "exposedRockHits": 0,
+        "union": 0,
+        "terrain45cm": 0,
+        "union45cm": 0
+      },
+      "missingXZ": [],
+      "newXZ": [],
+      "lostModels": [],
+      "newModels": [],
+      "changedTreeOriginY": [],
+      "issues60cm": [],
+      "issues45cm": [],
+      "rockIssues": [],
+      "clearanceSha256": "a5b22ce35465d28accf3c3ff12311a51d9033da02295ac6c89bfeaaae19a7e45",
+      "terrainIdentical": true,
+      "terrainTrianglesTested": 764399
+    },
+    {
+      "map": "c",
+      "before": {
+        "trees": 1336,
+        "models": 1336,
+        "species": {
+          "birch": 145,
+          "pine": 1191
+        },
+        "terrain": 559,
+        "terrainVertices": 511,
+        "artRocks": 5796,
+        "exposedRockHits": 1,
+        "union": 560,
+        "terrain45cm": 656,
+        "union45cm": 657
+      },
+      "after": {
+        "trees": 1336,
+        "models": 1336,
+        "species": {
+          "birch": 145,
+          "pine": 1191
+        },
+        "terrain": 0,
+        "terrainVertices": 0,
+        "artRocks": 5795,
+        "exposedRockHits": 0,
+        "union": 0,
+        "terrain45cm": 0,
+        "union45cm": 0
+      },
+      "missingXZ": [],
+      "newXZ": [],
+      "lostModels": [],
+      "newModels": [],
+      "changedTreeOriginY": [],
+      "issues60cm": [],
+      "issues45cm": [],
+      "rockIssues": [],
+      "clearanceSha256": "7478296082dbf196b3920066ce7a8c5a0fc9af0e538d7723d2a6b4c5db50cba8",
+      "terrainIdentical": true,
+      "terrainTrianglesTested": 1774095
+    },
+    {
+      "map": "d",
+      "before": {
+        "trees": 4737,
+        "models": 14199,
+        "species": {
+          "birch": 301,
+          "cherry": 1076,
+          "hornbeam": 427,
+          "oak": 653,
+          "pine": 2189,
+          "willow": 27,
+          "zelkova": 64
+        },
+        "terrain": 2484,
+        "terrainVertices": 2390,
+        "artRocks": 2963,
+        "exposedRockHits": 52,
+        "union": 2512,
+        "terrain45cm": 2787,
+        "union45cm": 2813
+      },
+      "after": {
+        "trees": 4737,
+        "models": 14199,
+        "species": {
+          "birch": 301,
+          "cherry": 1076,
+          "hornbeam": 427,
+          "oak": 653,
+          "pine": 2189,
+          "willow": 27,
+          "zelkova": 64
+        },
+        "terrain": 0,
+        "terrainVertices": 0,
+        "artRocks": 2946,
+        "exposedRockHits": 0,
+        "union": 0,
+        "terrain45cm": 0,
+        "union45cm": 0
+      },
+      "missingXZ": [],
+      "newXZ": [],
+      "lostModels": [],
+      "newModels": [],
+      "changedTreeOriginY": [],
+      "issues60cm": [],
+      "issues45cm": [],
+      "rockIssues": [],
+      "crest": {
+        "before": [
+          {
+            "name": "cherry_0_0",
+            "origin": [
+              -7.760000228881836,
+              121.87751007080078,
+              -151.82000732421875
+            ],
+            "rootCustom": [
+              1.0,
+              85.5625,
+              1.0,
+              1.0
+            ],
+            "lowest": 49.79234169953459,
+            "depthBelowTrunk": 72.08516837126619
+          },
+          {
+            "name": "cherry_0_1",
+            "origin": [
+              8.670000076293945,
+              121.88616180419922,
+              -151.82000732421875
+            ],
+            "rootCustom": [
+              1.0,
+              85.5625,
+              1.0,
+              1.0
+            ],
+            "lowest": 49.80083779686572,
+            "depthBelowTrunk": 72.0853240073335
+          },
+          {
+            "name": "pine_0_1",
+            "origin": [
+              -2.819999933242798,
+              121.60881042480469,
+              -149.89999389648438
+            ],
+            "rootCustom": [
+              1.0,
+              100.9375,
+              1.0,
+              1.0
+            ],
+            "lowest": 49.763134515213636,
+            "depthBelowTrunk": 71.84567590959105
+          }
+        ],
+        "after": [
+          {
+            "name": "cherry_0_0",
+            "origin": [
+              -7.760000228881836,
+              121.87751007080078,
+              -151.82000732421875
+            ],
+            "rootCustom": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "lowest": 121.57377187842732,
+            "depthBelowTrunk": 0.30373819237345856
+          },
+          {
+            "name": "cherry_0_1",
+            "origin": [
+              8.670000076293945,
+              121.88616180419922,
+              -151.82000732421875
+            ],
+            "rootCustom": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "lowest": 121.57731991540041,
+            "depthBelowTrunk": 0.3088418887988098
+          },
+          {
+            "name": "pine_0_1",
+            "origin": [
+              -2.819999933242798,
+              121.60881042480469,
+              -149.89999389648438
+            ],
+            "rootCustom": [
+              0.5,
+              0.433349609375,
+              1.0,
+              1.0
+            ],
+            "lowest": 121.12107913597228,
+            "depthBelowTrunk": 0.487731288832407
+          }
+        ]
+      },
+      "clearanceSha256": "9c42ce355aada7319b22f3221870b45d019fd0b0c2de4e2df41200e0172442c7",
+      "terrainIdentical": true,
+      "terrainTrianglesTested": 45029633
+    },
+    {
+      "map": "e",
+      "before": {
+        "trees": 968,
+        "models": 968,
+        "species": {
+          "cherry": 81,
+          "oak": 109,
+          "pine": 725,
+          "zelkova": 53
+        },
+        "terrain": 360,
+        "terrainVertices": 339,
+        "artRocks": 2320,
+        "exposedRockHits": 0,
+        "union": 360,
+        "terrain45cm": 425,
+        "union45cm": 425
+      },
+      "after": {
+        "trees": 968,
+        "models": 968,
+        "species": {
+          "cherry": 81,
+          "oak": 109,
+          "pine": 725,
+          "zelkova": 53
+        },
+        "terrain": 0,
+        "terrainVertices": 0,
+        "artRocks": 2320,
+        "exposedRockHits": 0,
+        "union": 0,
+        "terrain45cm": 0,
+        "union45cm": 0
+      },
+      "missingXZ": [],
+      "newXZ": [],
+      "lostModels": [],
+      "newModels": [],
+      "changedTreeOriginY": [],
+      "issues60cm": [],
+      "issues45cm": [],
+      "rockIssues": [],
+      "clearanceSha256": "7890047043ea6f13ea4132f2ad1beb2cad533ce10275fece97e4b57e1773b401",
+      "terrainIdentical": true,
+      "terrainTrianglesTested": 1339870
+    },
+    {
+      "map": "f",
+      "before": {
+        "trees": 1106,
+        "models": 1106,
+        "species": {
+          "cherry": 137,
+          "oak": 155,
+          "pine": 704,
+          "zelkova": 110
+        },
+        "terrain": 324,
+        "terrainVertices": 304,
+        "artRocks": 3881,
+        "exposedRockHits": 0,
+        "union": 324,
+        "terrain45cm": 382,
+        "union45cm": 382
+      },
+      "after": {
+        "trees": 1106,
+        "models": 1106,
+        "species": {
+          "cherry": 137,
+          "oak": 155,
+          "pine": 704,
+          "zelkova": 110
+        },
+        "terrain": 0,
+        "terrainVertices": 0,
+        "artRocks": 3881,
+        "exposedRockHits": 0,
+        "union": 0,
+        "terrain45cm": 0,
+        "union45cm": 0
+      },
+      "missingXZ": [],
+      "newXZ": [],
+      "lostModels": [],
+      "newModels": [],
+      "changedTreeOriginY": [],
+      "issues60cm": [],
+      "issues45cm": [],
+      "rockIssues": [],
+      "clearanceSha256": "56fbcebbf1c2c9416862d6260c2bc7c17d058f634ea3dbe19fccdaf3c181fdc3",
+      "terrainIdentical": true,
+      "terrainTrianglesTested": 1552040
+    }
+  ],
+  "before": {
+    "trees": 9293,
+    "models": 18755,
+    "terrain": 4165,
+    "terrainVertices": 3959,
+    "artRocks": 22219,
+    "exposedRockHits": 57,
+    "union": 4198,
+    "terrain45cm": 4770,
+    "union45cm": 4801
+  },
+  "after": {
+    "trees": 9293,
+    "models": 18755,
+    "terrain": 0,
+    "terrainVertices": 0,
+    "artRocks": 22194,
+    "exposedRockHits": 0,
+    "union": 0,
+    "terrain45cm": 0,
+    "union45cm": 0
+  },
+  "totals": {
+    "missingXZ": 0,
+    "newXZ": 0,
+    "lostModels": 0,
+    "newModels": 0,
+    "changedTreeOriginY": 0,
+    "issues60cm": 0,
+    "issues45cm": 0,
+    "rockIssues": 0,
+    "triangles": 51236291
+  }
+}

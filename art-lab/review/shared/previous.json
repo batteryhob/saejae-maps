@@ -1,0 +1,26 @@
+{
+  "a": {
+    "status": "fail",
+    "reason": "a: missing LOD at -18.0,5.5"
+  },
+  "b": {
+    "status": "fail",
+    "reason": "b: missing LOD at 121.69999694824219,-104.80000305175781"
+  },
+  "c": {
+    "status": "fail",
+    "reason": "c: missing LOD at 246.5,-256.0"
+  },
+  "d": {
+    "status": "pass",
+    "errors": []
+  },
+  "e": {
+    "status": "fail",
+    "reason": "e: missing LOD at 228.90097045898438,262.3937072753906"
+  },
+  "f": {
+    "status": "fail",
+    "reason": "f: missing LOD at -47.5,-329.79998779296875"
+  }
+}

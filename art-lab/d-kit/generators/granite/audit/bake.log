@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+talus_0 parts 6 vertices 115 triangles 206
+talus_1 parts 9 vertices 168 triangles 300
+talus_2 parts 13 vertices 235 triangles 418
+gravel_0 parts 11 vertices 222 triangles 400
+gravel_1 parts 16 vertices 312 triangles 560
+gravel_2 parts 21 vertices 402 triangles 720
+tor_0 parts 3 vertices 171 triangles 330
+tor_1 parts 4 vertices 221 triangles 426
+tor_2 parts 5 vertices 237 triangles 454
+bedrock_0 parts 2 vertices 133 triangles 258
+bedrock_1 parts 3 vertices 170 triangles 328
+bedrock_2 parts 4 vertices 231 triangles 446
+TOTAL models, parts, vertices, triangles [12, 97, 2617, 4846] errors 0

@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[map d] 지면 37946 ms, 전체 72794 ms, 시작 start
+[load d] 새로 셈함, ms { "구조 검사": 244, "지면": 37946, "벽 대기": 1, "조각": 5825, "배치": 18, "표현": 29003, "검사 대기": 1, "벽(스레드)": 2699, "높이 검사(스레드)": 8614 }
+sampled (317, 485) (-240.0, -432.0)
+ledger 6857 {'pine': 2217, 'deciduous': 1091, 'birch': 314, 'oak': 1058, 'slab': 580, 'stream': 772, 'shard': 825}
+stamp (-144.68, -30.6) True
+stamp (-143.5, -30.88) True
+stamp (-146.09, -30.22) True
+stamp (-143.97, -29.17) True
+stamp (1.17, 250.6) True
+stamp (2.42, 250.61) True
+stamp (3.35, 249.63) True
+stamp (1.01, 249.22) True
+stamp (4.44, 249.42) True
+stamp (-49.75, 98.25) True
+stamp (-49.29, 98.54) True
+art ledger 6857 6912 trees 4680 reach [[-46.56747515  99.80316622   1.3169455 ]
+ [  4.0425295  142.0881814    0.75641065]] channel count 1
+extended 7664 trees 4731 Counter({'pine': 2185, 'deciduous': 885, 'oak': 842, 'hornbeam': 427, 'birch': 301, 'zelkova': 64, 'willow': 27}) new Counter({'willow': 27, 'zelkova': 24})
+rocks 2933 Counter({'shard': 827, 'stream': 819, 'slab': 586, 'gravel': 392, 'talus': 192, 'bedrock': 62, 'tor': 55})
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+

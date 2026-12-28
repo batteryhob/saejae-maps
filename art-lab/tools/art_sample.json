@@ -1,0 +1,200 @@
+{
+  "entry209": {
+    "a": {
+      "forward": [
+        -0.758589,
+        -0.139173,
+        -0.636532
+      ],
+      "layout": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+      "origin": [
+        -0.307157,
+        1.280344,
+        -3.259518
+      ]
+    },
+    "b": {
+      "forward": [
+        0.222762,
+        -0.139173,
+        -0.964888
+      ],
+      "layout": "ea627828b7d754f7b432005b87a56ab57fea2b33f06725b78b67ef7b0c1f8812",
+      "origin": [
+        3.662092,
+        9.179801,
+        17.68262
+      ]
+    },
+    "c": {
+      "forward": [
+        -0.0,
+        -0.139173,
+        -0.990268
+      ],
+      "layout": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39",
+      "origin": [
+        -0.002418,
+        2.49302,
+        -0.45414
+      ]
+    },
+    "d": {
+      "forward": [
+        -0.60967,
+        -0.139173,
+        -0.780342
+      ],
+      "layout": "da5431bf2420564e2313ace201f11ee106f487d35832897018d13c10936757ff",
+      "origin": [
+        94.70276,
+        8.08886,
+        245.6157
+      ]
+    },
+    "e": {
+      "forward": [
+        -0.464903,
+        -0.139173,
+        -0.874355
+      ],
+      "layout": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+      "origin": [
+        68.96541,
+        10.38893,
+        262.2866
+      ]
+    },
+    "f": {
+      "forward": [
+        0.480091,
+        -0.139173,
+        -0.866108
+      ],
+      "layout": "07443e6f459c9453d74b13585b373973174f7655a3c5b9073bc63a7e343ca2df",
+      "origin": [
+        -46.85739,
+        4.597216,
+        88.33463
+      ]
+    }
+  },
+  "entry209Source": "Godot 9557ab2, checks/entries.json tick 209. Position and negative basis Z. front209 counts ground roots in the 60 m, ±45° horizontal sector, excluding ledge and game pines.",
+  "maps": {
+    "a": {
+      "flora.berry": 116,
+      "front209": 0,
+      "height.birch": 6.72,
+      "height.pine": 8.77,
+      "medianHeight": 8.5,
+      "silver": 4567,
+      "stones": 3403,
+      "tree.birch": 81,
+      "tree.pine": 490,
+      "treeCells": 447,
+      "trees": 571,
+      "tufts": 67429
+    },
+    "b": {
+      "flora.berry": 130,
+      "front209": 7,
+      "height.birch": 6.82,
+      "height.pine": 8.59,
+      "medianHeight": 8.3,
+      "silver": 5822,
+      "stones": 3849,
+      "tree.birch": 80,
+      "tree.pine": 495,
+      "treeCells": 472,
+      "trees": 575,
+      "tufts": 90938
+    },
+    "c": {
+      "flora.azalea": 2442,
+      "front209": 12,
+      "height.birch": 6.81,
+      "height.pine": 8.54,
+      "medianHeight": 8.36,
+      "silver": 6859,
+      "stones": 5795,
+      "tree.birch": 145,
+      "tree.pine": 1191,
+      "treeCells": 987,
+      "trees": 1336,
+      "tufts": 162467
+    },
+    "d": {
+      "flora.azalea": 9552,
+      "flora.clubmat": 10947,
+      "flora.fern": 80379,
+      "flora.flower": 12172,
+      "flora.reed": 1630,
+      "flora.rockfern": 8116,
+      "flora.yellow": 3838,
+      "front209": 33,
+      "height.birch": 7.55,
+      "height.cherry": 7.79,
+      "height.hornbeam": 9.95,
+      "height.oak": 8.29,
+      "height.pine": 8.73,
+      "height.willow": 6.25,
+      "height.zelkova": 9.37,
+      "medianHeight": 8.46,
+      "silver": 0,
+      "stones": 2946,
+      "tree.birch": 301,
+      "tree.cherry": 1074,
+      "tree.hornbeam": 427,
+      "tree.oak": 653,
+      "tree.pine": 2185,
+      "tree.willow": 27,
+      "tree.zelkova": 64,
+      "treeCells": 2542,
+      "trees": 4737,
+      "tufts": 823039
+    },
+    "e": {
+      "flora.azalea": 3202,
+      "flora.clubmat": 741,
+      "flora.fern": 4769,
+      "flora.flower": 11309,
+      "front209": 4,
+      "height.cherry": 7.94,
+      "height.oak": 8.36,
+      "height.pine": 8.6,
+      "height.zelkova": 9.6,
+      "medianHeight": 8.54,
+      "silver": 0,
+      "stones": 2320,
+      "tree.cherry": 81,
+      "tree.oak": 109,
+      "tree.pine": 725,
+      "tree.zelkova": 53,
+      "treeCells": 728,
+      "trees": 968,
+      "tufts": 113680
+    },
+    "f": {
+      "flora.azalea": 8452,
+      "flora.fern": 2233,
+      "flora.flower": 10480,
+      "flora.yellow": 19499,
+      "front209": 6,
+      "height.cherry": 7.18,
+      "height.oak": 8.51,
+      "height.pine": 8.67,
+      "height.zelkova": 9.33,
+      "medianHeight": 8.47,
+      "silver": 0,
+      "stones": 3881,
+      "tree.cherry": 137,
+      "tree.oak": 155,
+      "tree.pine": 704,
+      "tree.zelkova": 110,
+      "treeCells": 822,
+      "trees": 1106,
+      "tufts": 188863
+    }
+  },
+  "source": "Chae 12111, c999ca3, ce89167. placement.json and ground-contact survey. Trees by species and height exclude six D ledge and game trees."
+}

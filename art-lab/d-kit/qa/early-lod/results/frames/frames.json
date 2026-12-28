@@ -1,0 +1,922 @@
+{
+  "center_distance_m": 31.0,
+  "godot": "4.7.2-stable (official)",
+  "inventory": {
+    "res://art/d/birch/birch_0_0.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "material1": "res://art/d/birch/birch.tres",
+      "path": "res://art/d/birch/birch_0_0.res",
+      "sha256": "f50241cf80b07172d673b4363617b2c0039139bf2d60c7fbb22f22f20117efcd",
+      "surfaces": 2,
+      "triangles": 15270,
+      "triangles0": 9798,
+      "triangles1": 5472,
+      "vertices": 17824
+    },
+    "res://art/d/birch/birch_0_1.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "material1": "res://art/d/birch/birch.tres",
+      "path": "res://art/d/birch/birch_0_1.res",
+      "sha256": "469253923c0e5585e55754d7526b9e11c53b6987e1fa5ebe19c162798187339a",
+      "surfaces": 2,
+      "triangles": 15270,
+      "triangles0": 9798,
+      "triangles1": 5472,
+      "vertices": 17824
+    },
+    "res://art/d/birch/birch_0_2.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "material1": "res://art/d/birch/birch.tres",
+      "path": "res://art/d/birch/birch_0_2.res",
+      "sha256": "e95e73d1e7b637fb4e72e9d625178ebbef7276f7c5ef1f8d809a66907a27fac4",
+      "surfaces": 2,
+      "triangles": 22536,
+      "triangles0": 14328,
+      "triangles1": 8208,
+      "vertices": 26496
+    },
+    "res://art/d/birch/birch_1_0.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "material1": "res://art/d/birch/birch.tres",
+      "path": "res://art/d/birch/birch_1_0.res",
+      "sha256": "a6e6d39618fda03184d4af19ac45820eb592c0d1735cd5f11451275cae28ffe2",
+      "surfaces": 2,
+      "triangles": 1026,
+      "triangles0": 714,
+      "triangles1": 312,
+      "vertices": 1224
+    },
+    "res://art/d/birch/birch_1_1.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "material1": "res://art/d/birch/birch.tres",
+      "path": "res://art/d/birch/birch_1_1.res",
+      "sha256": "a7bab6db6432854176f68d6ac64af2555cc0ade0329515d9106f86dfddcb3473",
+      "surfaces": 2,
+      "triangles": 1026,
+      "triangles0": 714,
+      "triangles1": 312,
+      "vertices": 1224
+    },
+    "res://art/d/birch/birch_1_2.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "material1": "res://art/d/birch/birch.tres",
+      "path": "res://art/d/birch/birch_1_2.res",
+      "sha256": "463d9271b51096aa434aeef6cb467c0f1bb6c43c9f910bfe6222bf4225339e1f",
+      "surfaces": 2,
+      "triangles": 1446,
+      "triangles0": 978,
+      "triangles1": 468,
+      "vertices": 1760
+    },
+    "res://art/d/birch/birch_2_0.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "material1": "res://art/d/birch/birch.tres",
+      "path": "res://art/d/birch/birch_2_0.res",
+      "sha256": "8b096dee061ed67fe434cdc75bd0799177fb1e569f474df18c303d56685bfd8e",
+      "surfaces": 2,
+      "triangles": 182,
+      "triangles0": 142,
+      "triangles1": 40,
+      "vertices": 218
+    },
+    "res://art/d/birch/birch_2_1.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "material1": "res://art/d/birch/birch.tres",
+      "path": "res://art/d/birch/birch_2_1.res",
+      "sha256": "9ada1c9b3dbbcf622b621fb9229fef164977036cdb667196778f0a84601fbb1e",
+      "surfaces": 2,
+      "triangles": 182,
+      "triangles0": 142,
+      "triangles1": 40,
+      "vertices": 218
+    },
+    "res://art/d/birch/birch_2_2.res": {
+      "material0": "res://art/d/birch/birch_bark.tres",
+      "material1": "res://art/d/birch/birch.tres",
+      "path": "res://art/d/birch/birch_2_2.res",
+      "sha256": "884dc9103c3c16c06ce7f04fc4e5e884ee6ef2bb1b5f8ed079ba123024c3d154",
+      "surfaces": 2,
+      "triangles": 258,
+      "triangles0": 198,
+      "triangles1": 60,
+      "vertices": 315
+    },
+    "res://art/d/looks/maple_0_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/maple.tres",
+      "path": "res://art/d/looks/maple_0_1.res",
+      "sha256": "e12763ce698a4a003a5cee861547b7b5e00d13385f840d0be4909d0f548967dd",
+      "surfaces": 2,
+      "triangles": 19037,
+      "triangles0": 9803,
+      "triangles1": 9234,
+      "vertices": 22928
+    },
+    "res://plants/cherry_0_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/cherry.tres",
+      "path": "res://plants/cherry_0_0.res",
+      "sha256": "31a246406dc59e11ece1a15020dcbb91f09f22b3a6aa39cedf4135aa162f09e7",
+      "surfaces": 2,
+      "triangles": 14771,
+      "triangles0": 8321,
+      "triangles1": 6450,
+      "vertices": 17034
+    },
+    "res://plants/cherry_0_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/cherry.tres",
+      "path": "res://plants/cherry_0_1.res",
+      "sha256": "8f3abe93e29691e95293914e6766dad8ca8f102920e668fa1e3dc1d4edf05cc6",
+      "surfaces": 2,
+      "triangles": 14407,
+      "triangles0": 8257,
+      "triangles1": 6150,
+      "vertices": 16440
+    },
+    "res://plants/cherry_0_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/cherry.tres",
+      "path": "res://plants/cherry_0_2.res",
+      "sha256": "5c375e2083fd7fa7f8d60abeac910c8ed39f043dd618087db6cbff8eca6c5fe8",
+      "surfaces": 2,
+      "triangles": 15071,
+      "triangles0": 8621,
+      "triangles1": 6450,
+      "vertices": 17207
+    },
+    "res://plants/cherry_1_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/cherry.tres",
+      "path": "res://plants/cherry_1_0.res",
+      "sha256": "421238aba4ec1d71394be7ad09e49891e7f4fa8c82212c36a1cdb0f9d9a2e17f",
+      "surfaces": 2,
+      "triangles": 2306,
+      "triangles0": 1446,
+      "triangles1": 860,
+      "vertices": 3710
+    },
+    "res://plants/cherry_1_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/cherry.tres",
+      "path": "res://plants/cherry_1_1.res",
+      "sha256": "6e56e095c3f826d394f995d35d3b59bc4d1544035fcea30b850c582836e25067",
+      "surfaces": 2,
+      "triangles": 2222,
+      "triangles0": 1402,
+      "triangles1": 820,
+      "vertices": 3542
+    },
+    "res://plants/cherry_1_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/cherry.tres",
+      "path": "res://plants/cherry_1_2.res",
+      "sha256": "8a18ded4ce1ced0375fc3b5d7c986af1d889c04fae1ded0a786c36990f23bc62",
+      "surfaces": 2,
+      "triangles": 2332,
+      "triangles0": 1472,
+      "triangles1": 860,
+      "vertices": 3742
+    },
+    "res://plants/cherry_2_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/cherry.tres",
+      "path": "res://plants/cherry_2_0.res",
+      "sha256": "47aa06743d2ccc654b69694fb162c551d290b8a8aa42a658c55e12437590c50a",
+      "surfaces": 2,
+      "triangles": 544,
+      "triangles0": 372,
+      "triangles1": 172,
+      "vertices": 790
+    },
+    "res://plants/cherry_2_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/cherry.tres",
+      "path": "res://plants/cherry_2_1.res",
+      "sha256": "1ea6a6823df16b17a294e9d3fdfe6cd8d56db1911e5838f9e31f70d33ce9aa71",
+      "surfaces": 2,
+      "triangles": 530,
+      "triangles0": 366,
+      "triangles1": 164,
+      "vertices": 762
+    },
+    "res://plants/cherry_2_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/cherry.tres",
+      "path": "res://plants/cherry_2_2.res",
+      "sha256": "dea3240dea9dee59b69eccfcfccca8dea83f4b6867489494b24ebe0841519acf",
+      "surfaces": 2,
+      "triangles": 544,
+      "triangles0": 372,
+      "triangles1": 172,
+      "vertices": 790
+    },
+    "res://plants/gold_0_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/gold.tres",
+      "path": "res://plants/gold_0_0.res",
+      "sha256": "30b25bc4427d63028adf73706bdc16511a31b338bf93842cb46cc7c25d5e9bcf",
+      "surfaces": 2,
+      "triangles": 11743,
+      "triangles0": 7873,
+      "triangles1": 3870,
+      "vertices": 13740
+    },
+    "res://plants/gold_0_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/gold.tres",
+      "path": "res://plants/gold_0_1.res",
+      "sha256": "e952581ddc48591587d0d060d2f3ddbebd8b8346bc8a28b91d1c64af469682af",
+      "surfaces": 2,
+      "triangles": 11373,
+      "triangles0": 7683,
+      "triangles1": 3690,
+      "vertices": 13221
+    },
+    "res://plants/gold_0_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/gold.tres",
+      "path": "res://plants/gold_0_2.res",
+      "sha256": "b1126b4ac359f1292e6e5d6629f8bffe9b8c0f6771e8a752def9684ec4eb7079",
+      "surfaces": 2,
+      "triangles": 11765,
+      "triangles0": 7895,
+      "triangles1": 3870,
+      "vertices": 13754
+    },
+    "res://plants/gold_1_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/gold.tres",
+      "path": "res://plants/gold_1_0.res",
+      "sha256": "c4a66426226dfcccd5579de4ba4f79ce1f7b712c6f745e3d04810aa01a0fffb8",
+      "surfaces": 2,
+      "triangles": 2388,
+      "triangles0": 1528,
+      "triangles1": 860,
+      "vertices": 3774
+    },
+    "res://plants/gold_1_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/gold.tres",
+      "path": "res://plants/gold_1_1.res",
+      "sha256": "1e171f276073c09b3b38a34d797c284f3867dbb1f47f08ab0527eea51dc8d3e8",
+      "surfaces": 2,
+      "triangles": 2176,
+      "triangles0": 1356,
+      "triangles1": 820,
+      "vertices": 3550
+    },
+    "res://plants/gold_1_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/gold.tres",
+      "path": "res://plants/gold_1_2.res",
+      "sha256": "bf184f713164c01aeaa3fbd43b02f707f5ca7a2579b831423589375866177ff2",
+      "surfaces": 2,
+      "triangles": 2248,
+      "triangles0": 1388,
+      "triangles1": 860,
+      "vertices": 3694
+    },
+    "res://plants/gold_2_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/gold.tres",
+      "path": "res://plants/gold_2_0.res",
+      "sha256": "c3e93aabdd532c0232e4643043221b68e02d664d292c9c4339693cc2755cddd3",
+      "surfaces": 2,
+      "triangles": 544,
+      "triangles0": 372,
+      "triangles1": 172,
+      "vertices": 790
+    },
+    "res://plants/gold_2_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/gold.tres",
+      "path": "res://plants/gold_2_1.res",
+      "sha256": "144ffb4545d0f112a8df4a35cd545a5d720259ae2374428dda880ba263ee4ac2",
+      "surfaces": 2,
+      "triangles": 530,
+      "triangles0": 366,
+      "triangles1": 164,
+      "vertices": 762
+    },
+    "res://plants/gold_2_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/gold.tres",
+      "path": "res://plants/gold_2_2.res",
+      "sha256": "8c4b7a720a6a3f4c651184fec88517e951c9592734231ae9a2cfd024928efed1",
+      "surfaces": 2,
+      "triangles": 544,
+      "triangles0": 372,
+      "triangles1": 172,
+      "vertices": 790
+    },
+    "res://plants/maple_0_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/maple.tres",
+      "path": "res://plants/maple_0_0.res",
+      "sha256": "750555e24a04da381747517395ccb8428736b1635bf8a48cd042e4d48cc3a6a1",
+      "surfaces": 2,
+      "triangles": 14895,
+      "triangles0": 7929,
+      "triangles1": 6966,
+      "vertices": 17713
+    },
+    "res://plants/maple_0_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/maple.tres",
+      "path": "res://plants/maple_0_1.res",
+      "sha256": "9cf01b83a7a7c12e907496eb1986d6ade15b039bdebbb4c71abc48794c8d1e21",
+      "surfaces": 2,
+      "triangles": 14417,
+      "triangles0": 7775,
+      "triangles1": 6642,
+      "vertices": 17029
+    },
+    "res://plants/maple_0_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/maple.tres",
+      "path": "res://plants/maple_0_2.res",
+      "sha256": "1cac66ee6e4a1f927dba90f18f70eeae4ce32bfbdde422d9c48678377e71d08e",
+      "surfaces": 2,
+      "triangles": 14879,
+      "triangles0": 7913,
+      "triangles1": 6966,
+      "vertices": 17704
+    },
+    "res://plants/maple_1_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/maple.tres",
+      "path": "res://plants/maple_1_0.res",
+      "sha256": "6f414a99779dd80f06160d0ef0fb25482c88cb9e27a8012f0393b4ba5137c75f",
+      "surfaces": 2,
+      "triangles": 2228,
+      "triangles0": 1368,
+      "triangles1": 860,
+      "vertices": 3691
+    },
+    "res://plants/maple_1_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/maple.tres",
+      "path": "res://plants/maple_1_1.res",
+      "sha256": "c3ff7560b7e91b56b64d886ee8750fdcaee6f1b2153a1d2e7adbf257870195c2",
+      "surfaces": 2,
+      "triangles": 2184,
+      "triangles0": 1364,
+      "triangles1": 820,
+      "vertices": 3563
+    },
+    "res://plants/maple_1_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/maple.tres",
+      "path": "res://plants/maple_1_2.res",
+      "sha256": "172390f44e19523296b3187051903191a344c1e908310cab984bb4ee3c25fe44",
+      "surfaces": 2,
+      "triangles": 2216,
+      "triangles0": 1356,
+      "triangles1": 860,
+      "vertices": 3667
+    },
+    "res://plants/maple_2_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/maple.tres",
+      "path": "res://plants/maple_2_0.res",
+      "sha256": "2e02ae7b4f38497b15f292d8fc7bb9007f1c8e6b0700947afa2932898cbc5a7d",
+      "surfaces": 2,
+      "triangles": 544,
+      "triangles0": 372,
+      "triangles1": 172,
+      "vertices": 790
+    },
+    "res://plants/maple_2_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/maple.tres",
+      "path": "res://plants/maple_2_1.res",
+      "sha256": "cc04c8f80123cfb6c5bd4afa34eade90ef2feebb93b463f615662a0320b98dee",
+      "surfaces": 2,
+      "triangles": 530,
+      "triangles0": 366,
+      "triangles1": 164,
+      "vertices": 762
+    },
+    "res://plants/maple_2_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/maple.tres",
+      "path": "res://plants/maple_2_2.res",
+      "sha256": "b2163c5868673e038fa1e2726482ee8595276328a4b956d083a264cdca9836a7",
+      "surfaces": 2,
+      "triangles": 544,
+      "triangles0": 372,
+      "triangles1": 172,
+      "vertices": 790
+    },
+    "res://plants/oak_0_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/oak.tres",
+      "path": "res://plants/oak_0_0.res",
+      "sha256": "7f3eeaf92e914553b29fd1050fe45490d5a13894ef3d6825675ae6a958c9eb7d",
+      "surfaces": 2,
+      "triangles": 12547,
+      "triangles0": 8677,
+      "triangles1": 3870,
+      "vertices": 14191
+    },
+    "res://plants/oak_0_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/oak.tres",
+      "path": "res://plants/oak_0_1.res",
+      "sha256": "428604061a899e18e756fd1aa909498b5f2620f38241a710e466aede7f16acc7",
+      "surfaces": 2,
+      "triangles": 12117,
+      "triangles0": 8427,
+      "triangles1": 3690,
+      "vertices": 13634
+    },
+    "res://plants/oak_0_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/oak.tres",
+      "path": "res://plants/oak_0_2.res",
+      "sha256": "04ac3366c07b13e5d460ae9e6211266a71e2704059979fc6ea497f72e71ef888",
+      "surfaces": 2,
+      "triangles": 12551,
+      "triangles0": 8681,
+      "triangles1": 3870,
+      "vertices": 14191
+    },
+    "res://plants/oak_1_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/oak.tres",
+      "path": "res://plants/oak_1_0.res",
+      "sha256": "d61dd630f8a8867e57617e071860976db93db577eaa9d117a9b36772829faa98",
+      "surfaces": 2,
+      "triangles": 2324,
+      "triangles0": 1464,
+      "triangles1": 860,
+      "vertices": 3712
+    },
+    "res://plants/oak_1_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/oak.tres",
+      "path": "res://plants/oak_1_1.res",
+      "sha256": "7c7cd672fb824b41e4e7a711debcdc0ea603d1fcb81c792731898359f571fd29",
+      "surfaces": 2,
+      "triangles": 2324,
+      "triangles0": 1504,
+      "triangles1": 820,
+      "vertices": 3592
+    },
+    "res://plants/oak_1_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/oak.tres",
+      "path": "res://plants/oak_1_2.res",
+      "sha256": "a382ffc32ba6c105c9ea939f536eec1099e3b8d46a5080cb98d09f6ce808c3f3",
+      "surfaces": 2,
+      "triangles": 2378,
+      "triangles0": 1518,
+      "triangles1": 860,
+      "vertices": 3760
+    },
+    "res://plants/oak_2_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/oak.tres",
+      "path": "res://plants/oak_2_0.res",
+      "sha256": "c3066a0025612272e52fd929721028c7ab747b2e60654fdd50628b0886838595",
+      "surfaces": 2,
+      "triangles": 610,
+      "triangles0": 438,
+      "triangles1": 172,
+      "vertices": 811
+    },
+    "res://plants/oak_2_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/oak.tres",
+      "path": "res://plants/oak_2_1.res",
+      "sha256": "919ca12b5d98bc97edf2521f499d62b83927116771f3b8a188388f7ff0949576",
+      "surfaces": 2,
+      "triangles": 596,
+      "triangles0": 432,
+      "triangles1": 164,
+      "vertices": 783
+    },
+    "res://plants/oak_2_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/oak.tres",
+      "path": "res://plants/oak_2_2.res",
+      "sha256": "ed3989ad9af5f0b97b17c94b8ed281d22cae922fbd9b02b13bc101eeeb3801af",
+      "surfaces": 2,
+      "triangles": 610,
+      "triangles0": 438,
+      "triangles1": 172,
+      "vertices": 811
+    },
+    "res://plants/pine_0_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_0_0.res",
+      "sha256": "8bdffdb35c19ebf12e8e1b9852eca96bf6893d6ee92448b87b5338fc4a7cdff5",
+      "surfaces": 2,
+      "triangles": 13839,
+      "triangles0": 7239,
+      "triangles1": 6600,
+      "vertices": 14271
+    },
+    "res://plants/pine_0_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_0_1.res",
+      "sha256": "80b9279d46380daa223c08c876eebc48e56cfefd7770bcaf99a8efb1acd20414",
+      "surfaces": 2,
+      "triangles": 14587,
+      "triangles0": 7657,
+      "triangles1": 6930,
+      "vertices": 15022
+    },
+    "res://plants/pine_0_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_0_2.res",
+      "sha256": "5268aa7a12f9ce3ff63e3cd35ee451d31039fb98e985277d74484c62651a269f",
+      "surfaces": 2,
+      "triangles": 14563,
+      "triangles0": 7633,
+      "triangles1": 6930,
+      "vertices": 15001
+    },
+    "res://plants/pine_1_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_1_0.res",
+      "sha256": "92eac6b01c396b3a0871770164e3e22c427066069a8f93cd482c758292fc39db",
+      "surfaces": 2,
+      "triangles": 1946,
+      "triangles0": 1346,
+      "triangles1": 600,
+      "vertices": 2458
+    },
+    "res://plants/pine_1_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_1_1.res",
+      "sha256": "974bc6d3f6c406abfe9fb4e1bacf971070f4c8c03126952c03c9f3860b66ba96",
+      "surfaces": 2,
+      "triangles": 2036,
+      "triangles0": 1406,
+      "triangles1": 630,
+      "vertices": 2562
+    },
+    "res://plants/pine_1_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_1_2.res",
+      "sha256": "bc67701a33eedd10433b5a8f36221be94d20b38b4a60926f03f5f0ecc28e68b4",
+      "surfaces": 2,
+      "triangles": 2004,
+      "triangles0": 1374,
+      "triangles1": 630,
+      "vertices": 2545
+    },
+    "res://plants/pine_2_0.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_2_0.res",
+      "sha256": "22ded801249a7be82bb542cb1c3c88f9b0ccf8c2395bc9f66ae8bead1174e634",
+      "surfaces": 2,
+      "triangles": 498,
+      "triangles0": 378,
+      "triangles1": 120,
+      "vertices": 559
+    },
+    "res://plants/pine_2_1.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_2_1.res",
+      "sha256": "5f480b5a8a7ddeafac7ddc23336cefd02d701db1a33f10107f06ef17a14aa7ec",
+      "surfaces": 2,
+      "triangles": 488,
+      "triangles0": 362,
+      "triangles1": 126,
+      "vertices": 561
+    },
+    "res://plants/pine_2_2.res": {
+      "material0": "res://plants/bark.tres",
+      "material1": "res://plants/pine.tres",
+      "path": "res://plants/pine_2_2.res",
+      "sha256": "3b42a0dd1d68c4cc6ccfeb8ae54985daf4cedebdeccbbe3379fb259ff37c2531",
+      "surfaces": 2,
+      "triangles": 546,
+      "triangles0": 420,
+      "triangles1": 126,
+      "vertices": 594
+    }
+  },
+  "pitch": -8.0,
+  "shots": [
+    {
+      "angle": 17.0,
+      "family": "pine",
+      "image": "pine-summer-17.png",
+      "paths": [
+        "res://plants/pine_0_0.res",
+        "res://plants/pine_1_0.res",
+        "res://plants/pine_2_0.res",
+        "res://plants/pine_0_1.res",
+        "res://plants/pine_1_1.res",
+        "res://plants/pine_2_1.res",
+        "res://plants/pine_0_2.res",
+        "res://plants/pine_1_2.res",
+        "res://plants/pine_2_2.res"
+      ],
+      "season": "summer"
+    },
+    {
+      "angle": 112.0,
+      "family": "pine",
+      "image": "pine-summer-112.png",
+      "paths": [
+        "res://plants/pine_0_0.res",
+        "res://plants/pine_1_0.res",
+        "res://plants/pine_2_0.res",
+        "res://plants/pine_0_1.res",
+        "res://plants/pine_1_1.res",
+        "res://plants/pine_2_1.res",
+        "res://plants/pine_0_2.res",
+        "res://plants/pine_1_2.res",
+        "res://plants/pine_2_2.res"
+      ],
+      "season": "summer"
+    },
+    {
+      "angle": 17.0,
+      "family": "pine",
+      "image": "pine-winter-17.png",
+      "paths": [
+        "res://plants/pine_0_0.res",
+        "res://plants/pine_1_0.res",
+        "res://plants/pine_2_0.res",
+        "res://plants/pine_0_1.res",
+        "res://plants/pine_1_1.res",
+        "res://plants/pine_2_1.res",
+        "res://plants/pine_0_2.res",
+        "res://plants/pine_1_2.res",
+        "res://plants/pine_2_2.res"
+      ],
+      "season": "winter"
+    },
+    {
+      "angle": 112.0,
+      "family": "pine",
+      "image": "pine-winter-112.png",
+      "paths": [
+        "res://plants/pine_0_0.res",
+        "res://plants/pine_1_0.res",
+        "res://plants/pine_2_0.res",
+        "res://plants/pine_0_1.res",
+        "res://plants/pine_1_1.res",
+        "res://plants/pine_2_1.res",
+        "res://plants/pine_0_2.res",
+        "res://plants/pine_1_2.res",
+        "res://plants/pine_2_2.res"
+      ],
+      "season": "winter"
+    },
+    {
+      "angle": 17.0,
+      "family": "cherry",
+      "image": "cherry-spring-17.png",
+      "paths": [
+        "res://plants/cherry_0_0.res",
+        "res://plants/cherry_1_0.res",
+        "res://plants/cherry_2_0.res",
+        "res://plants/cherry_0_1.res",
+        "res://plants/cherry_1_1.res",
+        "res://plants/cherry_2_1.res",
+        "res://plants/cherry_0_2.res",
+        "res://plants/cherry_1_2.res",
+        "res://plants/cherry_2_2.res"
+      ],
+      "season": "spring"
+    },
+    {
+      "angle": 112.0,
+      "family": "cherry",
+      "image": "cherry-spring-112.png",
+      "paths": [
+        "res://plants/cherry_0_0.res",
+        "res://plants/cherry_1_0.res",
+        "res://plants/cherry_2_0.res",
+        "res://plants/cherry_0_1.res",
+        "res://plants/cherry_1_1.res",
+        "res://plants/cherry_2_1.res",
+        "res://plants/cherry_0_2.res",
+        "res://plants/cherry_1_2.res",
+        "res://plants/cherry_2_2.res"
+      ],
+      "season": "spring"
+    },
+    {
+      "angle": 17.0,
+      "family": "oak",
+      "image": "oak-summer-17.png",
+      "paths": [
+        "res://plants/oak_0_0.res",
+        "res://plants/oak_1_0.res",
+        "res://plants/oak_2_0.res",
+        "res://plants/oak_0_1.res",
+        "res://plants/oak_1_1.res",
+        "res://plants/oak_2_1.res",
+        "res://plants/oak_0_2.res",
+        "res://plants/oak_1_2.res",
+        "res://plants/oak_2_2.res"
+      ],
+      "season": "summer"
+    },
+    {
+      "angle": 112.0,
+      "family": "oak",
+      "image": "oak-summer-112.png",
+      "paths": [
+        "res://plants/oak_0_0.res",
+        "res://plants/oak_1_0.res",
+        "res://plants/oak_2_0.res",
+        "res://plants/oak_0_1.res",
+        "res://plants/oak_1_1.res",
+        "res://plants/oak_2_1.res",
+        "res://plants/oak_0_2.res",
+        "res://plants/oak_1_2.res",
+        "res://plants/oak_2_2.res"
+      ],
+      "season": "summer"
+    },
+    {
+      "angle": 17.0,
+      "family": "maple",
+      "image": "maple-autumn-17.png",
+      "paths": [
+        "res://plants/maple_0_0.res",
+        "res://plants/maple_1_0.res",
+        "res://plants/maple_2_0.res",
+        "res://plants/maple_0_1.res",
+        "res://plants/maple_1_1.res",
+        "res://plants/maple_2_1.res",
+        "res://plants/maple_0_2.res",
+        "res://plants/maple_1_2.res",
+        "res://plants/maple_2_2.res"
+      ],
+      "season": "autumn"
+    },
+    {
+      "angle": 112.0,
+      "family": "maple",
+      "image": "maple-autumn-112.png",
+      "paths": [
+        "res://plants/maple_0_0.res",
+        "res://plants/maple_1_0.res",
+        "res://plants/maple_2_0.res",
+        "res://plants/maple_0_1.res",
+        "res://plants/maple_1_1.res",
+        "res://plants/maple_2_1.res",
+        "res://plants/maple_0_2.res",
+        "res://plants/maple_1_2.res",
+        "res://plants/maple_2_2.res"
+      ],
+      "season": "autumn"
+    },
+    {
+      "angle": 17.0,
+      "family": "gold",
+      "image": "gold-autumn-17.png",
+      "paths": [
+        "res://plants/gold_0_0.res",
+        "res://plants/gold_1_0.res",
+        "res://plants/gold_2_0.res",
+        "res://plants/gold_0_1.res",
+        "res://plants/gold_1_1.res",
+        "res://plants/gold_2_1.res",
+        "res://plants/gold_0_2.res",
+        "res://plants/gold_1_2.res",
+        "res://plants/gold_2_2.res"
+      ],
+      "season": "autumn"
+    },
+    {
+      "angle": 112.0,
+      "family": "gold",
+      "image": "gold-autumn-112.png",
+      "paths": [
+        "res://plants/gold_0_0.res",
+        "res://plants/gold_1_0.res",
+        "res://plants/gold_2_0.res",
+        "res://plants/gold_0_1.res",
+        "res://plants/gold_1_1.res",
+        "res://plants/gold_2_1.res",
+        "res://plants/gold_0_2.res",
+        "res://plants/gold_1_2.res",
+        "res://plants/gold_2_2.res"
+      ],
+      "season": "autumn"
+    },
+    {
+      "angle": 17.0,
+      "family": "birch",
+      "image": "birch-summer-17.png",
+      "paths": [
+        "res://art/d/birch/birch_0_0.res",
+        "res://art/d/birch/birch_1_0.res",
+        "res://art/d/birch/birch_2_0.res",
+        "res://art/d/birch/birch_0_1.res",
+        "res://art/d/birch/birch_1_1.res",
+        "res://art/d/birch/birch_2_1.res",
+        "res://art/d/birch/birch_0_2.res",
+        "res://art/d/birch/birch_1_2.res",
+        "res://art/d/birch/birch_2_2.res"
+      ],
+      "season": "summer"
+    },
+    {
+      "angle": 112.0,
+      "family": "birch",
+      "image": "birch-summer-112.png",
+      "paths": [
+        "res://art/d/birch/birch_0_0.res",
+        "res://art/d/birch/birch_1_0.res",
+        "res://art/d/birch/birch_2_0.res",
+        "res://art/d/birch/birch_0_1.res",
+        "res://art/d/birch/birch_1_1.res",
+        "res://art/d/birch/birch_2_1.res",
+        "res://art/d/birch/birch_0_2.res",
+        "res://art/d/birch/birch_1_2.res",
+        "res://art/d/birch/birch_2_2.res"
+      ],
+      "season": "summer"
+    },
+    {
+      "angle": 17.0,
+      "family": "birch",
+      "image": "birch-winter-17.png",
+      "paths": [
+        "res://art/d/birch/birch_0_0.res",
+        "res://art/d/birch/birch_1_0.res",
+        "res://art/d/birch/birch_2_0.res",
+        "res://art/d/birch/birch_0_1.res",
+        "res://art/d/birch/birch_1_1.res",
+        "res://art/d/birch/birch_2_1.res",
+        "res://art/d/birch/birch_0_2.res",
+        "res://art/d/birch/birch_1_2.res",
+        "res://art/d/birch/birch_2_2.res"
+      ],
+      "season": "winter"
+    },
+    {
+      "angle": 112.0,
+      "family": "birch",
+      "image": "birch-winter-112.png",
+      "paths": [
+        "res://art/d/birch/birch_0_0.res",
+        "res://art/d/birch/birch_1_0.res",
+        "res://art/d/birch/birch_2_0.res",
+        "res://art/d/birch/birch_0_1.res",
+        "res://art/d/birch/birch_1_1.res",
+        "res://art/d/birch/birch_2_1.res",
+        "res://art/d/birch/birch_0_2.res",
+        "res://art/d/birch/birch_1_2.res",
+        "res://art/d/birch/birch_2_2.res"
+      ],
+      "season": "winter"
+    },
+    {
+      "angle": 17.0,
+      "family": "birch",
+      "image": "birch-spring-17.png",
+      "paths": [
+        "res://art/d/birch/birch_0_0.res",
+        "res://art/d/birch/birch_1_0.res",
+        "res://art/d/birch/birch_2_0.res",
+        "res://art/d/birch/birch_0_1.res",
+        "res://art/d/birch/birch_1_1.res",
+        "res://art/d/birch/birch_2_1.res",
+        "res://art/d/birch/birch_0_2.res",
+        "res://art/d/birch/birch_1_2.res",
+        "res://art/d/birch/birch_2_2.res"
+      ],
+      "season": "spring"
+    },
+    {
+      "angle": 112.0,
+      "family": "birch",
+      "image": "birch-spring-112.png",
+      "paths": [
+        "res://art/d/birch/birch_0_0.res",
+        "res://art/d/birch/birch_1_0.res",
+        "res://art/d/birch/birch_2_0.res",
+        "res://art/d/birch/birch_0_1.res",
+        "res://art/d/birch/birch_1_1.res",
+        "res://art/d/birch/birch_2_1.res",
+        "res://art/d/birch/birch_0_2.res",
+        "res://art/d/birch/birch_1_2.res",
+        "res://art/d/birch/birch_2_2.res"
+      ],
+      "season": "spring"
+    }
+  ],
+  "slot_px": 224,
+  "span_m": 13.0
+}

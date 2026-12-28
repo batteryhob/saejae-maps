@@ -1,0 +1,424 @@
+{
+  "samples": 108,
+  "count_mismatches": [],
+  "spring": {
+    "instances": {
+      "min": 2500,
+      "median": 3754,
+      "max": 4500
+    },
+    "batches": {
+      "min": 1004,
+      "median": 1332,
+      "max": 1472
+    },
+    "surfaces": {
+      "min": 2008,
+      "median": 2664,
+      "max": 2944
+    },
+    "triangles": {
+      "min": 1472606,
+      "median": 2124913,
+      "max": 2442600
+    },
+    "vertices": {
+      "min": 1832890,
+      "median": 2650912,
+      "max": 3072980
+    },
+    "count_0": {
+      "min": 2,
+      "median": 8,
+      "max": 13
+    },
+    "tris_0": {
+      "min": 28246,
+      "median": 114800,
+      "max": 184592
+    },
+    "count_1": {
+      "min": 1,
+      "median": 18,
+      "max": 32
+    },
+    "tris_1": {
+      "min": 2324,
+      "median": 38502,
+      "max": 66292
+    },
+    "count_2": {
+      "min": 2474,
+      "median": 3726,
+      "max": 4478
+    },
+    "tris_2": {
+      "min": 1278442,
+      "median": 1917608,
+      "max": 2305864
+    },
+    "peak": {
+      "season": "spring",
+      "view": "falls",
+      "instances": 4500,
+      "batches": 1472,
+      "surfaces": 2944,
+      "triangles": 2442600,
+      "vertices": 3072980,
+      "wood_tris": 1767552,
+      "leaf_tris": 675048,
+      "count_0": 6,
+      "tris_0": 104426,
+      "count_1": 16,
+      "tris_1": 32310,
+      "count_2": 4478,
+      "tris_2": 2305864
+    },
+    "far_fraction": 0.9258,
+    "family_fraction": {
+      "pine": 0.4646,
+      "birch": 0.0368,
+      "cherry": 0.3,
+      "oak": 0.1986,
+      "maple": 0.0,
+      "gold": 0.0,
+      "rim": 0.0
+    }
+  },
+  "summer": {
+    "instances": {
+      "min": 2500,
+      "median": 3754,
+      "max": 4500
+    },
+    "batches": {
+      "min": 837,
+      "median": 1098,
+      "max": 1203
+    },
+    "surfaces": {
+      "min": 1674,
+      "median": 2196,
+      "max": 2406
+    },
+    "triangles": {
+      "min": 1516058,
+      "median": 2182237,
+      "max": 2520936
+    },
+    "vertices": {
+      "min": 1844673,
+      "median": 2652338,
+      "max": 3093781
+    },
+    "count_0": {
+      "min": 2,
+      "median": 8,
+      "max": 13
+    },
+    "tris_0": {
+      "min": 25956,
+      "median": 105278,
+      "max": 179848
+    },
+    "count_1": {
+      "min": 1,
+      "median": 18,
+      "max": 32
+    },
+    "tris_1": {
+      "min": 2324,
+      "median": 38926,
+      "max": 66724
+    },
+    "count_2": {
+      "min": 2474,
+      "median": 3726,
+      "max": 4478
+    },
+    "tris_2": {
+      "min": 1330120,
+      "median": 1987898,
+      "max": 2388430
+    },
+    "peak": {
+      "season": "summer",
+      "view": "falls",
+      "instances": 4500,
+      "batches": 1191,
+      "surfaces": 2382,
+      "triangles": 2520936,
+      "vertices": 3093781,
+      "wood_tris": 1850808,
+      "leaf_tris": 670128,
+      "count_0": 6,
+      "tris_0": 99846,
+      "count_1": 16,
+      "tris_1": 32660,
+      "count_2": 4478,
+      "tris_2": 2388430
+    },
+    "far_fraction": 0.933,
+    "family_fraction": {
+      "pine": 0.4519,
+      "birch": 0.0357,
+      "cherry": 0.0,
+      "oak": 0.5123,
+      "maple": 0.0,
+      "gold": 0.0,
+      "rim": 0.0
+    }
+  },
+  "autumn": {
+    "instances": {
+      "min": 2500,
+      "median": 3754,
+      "max": 4500
+    },
+    "batches": {
+      "min": 1075,
+      "median": 1425,
+      "max": 1582
+    },
+    "surfaces": {
+      "min": 2150,
+      "median": 2850,
+      "max": 3164
+    },
+    "triangles": {
+      "min": 1458236,
+      "median": 2102407,
+      "max": 2414516
+    },
+    "vertices": {
+      "min": 1826146,
+      "median": 2639303,
+      "max": 3059427
+    },
+    "count_0": {
+      "min": 2,
+      "median": 8,
+      "max": 13
+    },
+    "tris_0": {
+      "min": 25212,
+      "median": 114190,
+      "max": 189124
+    },
+    "count_1": {
+      "min": 1,
+      "median": 18,
+      "max": 32
+    },
+    "tris_1": {
+      "min": 2184,
+      "median": 37892,
+      "max": 65604
+    },
+    "count_2": {
+      "min": 2474,
+      "median": 3726,
+      "max": 4478
+    },
+    "tris_2": {
+      "min": 1263988,
+      "median": 1899326,
+      "max": 2284480
+    },
+    "peak": {
+      "season": "autumn",
+      "view": "falls",
+      "instances": 4500,
+      "batches": 1582,
+      "surfaces": 3164,
+      "triangles": 2414516,
+      "vertices": 3059427,
+      "wood_tris": 1744388,
+      "leaf_tris": 670128,
+      "count_0": 6,
+      "tris_0": 98358,
+      "count_1": 16,
+      "tris_1": 31678,
+      "count_2": 4478,
+      "tris_2": 2284480
+    },
+    "far_fraction": 0.9261,
+    "family_fraction": {
+      "pine": 0.4691,
+      "birch": 0.0371,
+      "cherry": 0.0,
+      "oak": 0.1179,
+      "maple": 0.2427,
+      "gold": 0.13,
+      "rim": 0.0032
+    }
+  },
+  "winter": {
+    "instances": {
+      "min": 2500,
+      "median": 3754,
+      "max": 4500
+    },
+    "batches": {
+      "min": 723,
+      "median": 939,
+      "max": 1021
+    },
+    "surfaces": {
+      "min": 1446,
+      "median": 1878,
+      "max": 2042
+    },
+    "triangles": {
+      "min": 1219305,
+      "median": 1768476,
+      "max": 2018556
+    },
+    "vertices": {
+      "min": 1388565,
+      "median": 1998999,
+      "max": 2290370
+    },
+    "count_0": {
+      "min": 2,
+      "median": 8,
+      "max": 13
+    },
+    "tris_0": {
+      "min": 29109,
+      "median": 118632,
+      "max": 201520
+    },
+    "count_1": {
+      "min": 1,
+      "median": 18,
+      "max": 32
+    },
+    "tris_1": {
+      "min": 2036,
+      "median": 30888,
+      "max": 55348
+    },
+    "count_2": {
+      "min": 2474,
+      "median": 3726,
+      "max": 4478
+    },
+    "tris_2": {
+      "min": 1019854,
+      "median": 1562804,
+      "max": 1888130
+    },
+    "peak": {
+      "season": "winter",
+      "view": "falls",
+      "instances": 4500,
+      "batches": 1000,
+      "surfaces": 2000,
+      "triangles": 2018556,
+      "vertices": 2290370,
+      "wood_tris": 1519248,
+      "leaf_tris": 499308,
+      "count_0": 6,
+      "tris_0": 106152,
+      "count_1": 16,
+      "tris_1": 24274,
+      "count_2": 4478,
+      "tris_2": 1888130
+    },
+    "far_fraction": 0.9107,
+    "family_fraction": {
+      "pine": 0.8316,
+      "birch": 0.1684,
+      "cherry": 0.0,
+      "oak": 0.0,
+      "maple": 0.0,
+      "gold": 0.0,
+      "rim": 0.0
+    }
+  },
+  "all": {
+    "instances": {
+      "min": 2500,
+      "median": 3754.0,
+      "max": 4500
+    },
+    "batches": {
+      "min": 723,
+      "median": 1153.0,
+      "max": 1582
+    },
+    "surfaces": {
+      "min": 1446,
+      "median": 2306.0,
+      "max": 3164
+    },
+    "triangles": {
+      "min": 1219305,
+      "median": 1919548.5,
+      "max": 2520936
+    },
+    "vertices": {
+      "min": 1388565,
+      "median": 2329326.0,
+      "max": 3093781
+    },
+    "count_0": {
+      "min": 2,
+      "median": 8.0,
+      "max": 13
+    },
+    "tris_0": {
+      "min": 25212,
+      "median": 112238.0,
+      "max": 201520
+    },
+    "count_1": {
+      "min": 1,
+      "median": 18.0,
+      "max": 32
+    },
+    "tris_1": {
+      "min": 2036,
+      "median": 36811.0,
+      "max": 66724
+    },
+    "count_2": {
+      "min": 2474,
+      "median": 3726.0,
+      "max": 4478
+    },
+    "tris_2": {
+      "min": 1019854,
+      "median": 1773103.0,
+      "max": 2388430
+    },
+    "peak": {
+      "season": "summer",
+      "view": "falls",
+      "instances": 4500,
+      "batches": 1191,
+      "surfaces": 2382,
+      "triangles": 2520936,
+      "vertices": 3093781,
+      "wood_tris": 1850808,
+      "leaf_tris": 670128,
+      "count_0": 6,
+      "tris_0": 99846,
+      "count_1": 16,
+      "tris_1": 32660,
+      "count_2": 4478,
+      "tris_2": 2388430
+    },
+    "far_fraction": 0.9246,
+    "family_fraction": {
+      "pine": 0.5416,
+      "birch": 0.065,
+      "cherry": 0.0779,
+      "oak": 0.2188,
+      "maple": 0.0624,
+      "gold": 0.0334,
+      "rim": 0.0008
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "game": "c999ca317247564ad048f87db1ae87e5c8aed750",
+  "previousArt": "22883ea4e6133911159b14b8509d26b9fe3fb9b5",
+  "mode": "study",
+  "seasons": {
+    "a": "thaw",
+    "b": "thaw",
+    "c": "thaw",
+    "d": "spring",
+    "e": "spring",
+    "f": "spring"
+  },
+  "placementSha256": "6ac4be05e9c2284cb7448399da033db403ebd51f76f4f7e4b0285349dca3d613",
+  "layers": [
+    "trees",
+    "meadow",
+    "flora"
+  ],
+  "samples": [
+    0,
+    1.5,
+    3,
+    0.75,
+    2.25,
+    4.5,
+    7.375,
+    11,
+    14.625,
+    21.08,
+    32.4,
+    78.93
+  ],
+  "total": {
+    "old": 1446425,
+    "confirmed": 53,
+    "intermittent": 11,
+    "moved": 49,
+    "excluded": 4,
+    "changes": 100,
+    "removed": 9,
+    "kept": 1446416,
+    "remaining": 0
+  },
+  "maps": [
+    {
+      "map": "a",
+      "old": 67431,
+      "confirmed": 6,
+      "intermittent": 0,
+      "moved": 6,
+      "excluded": 0,
+      "changes": 20,
+      "removed": 2,
+      "kept": 67429,
+      "remaining": 0,
+      "beforeSha256": "f8a547b6de34a56568e495bbf42b6c94dc56308ee7fbe6a8eafc62425c83d096",
+      "afterSha256": "579e03a941acb920db45d187322cf712f283746c1b15f134d056e0acdc6fa433",
+      "layersRemaining": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "map": "b",
+      "old": 90938,
+      "confirmed": 7,
+      "intermittent": 1,
+      "moved": 7,
+      "excluded": 0,
+      "changes": 14,
+      "removed": 0,
+      "kept": 90938,
+      "remaining": 0,
+      "beforeSha256": "24aae410b7b131ce17155cfffa26567fc265fdd08387b4da45812c61249a185a",
+      "afterSha256": "5e99b4df882a963d07ad2a6062fe3f768f1eeb6e7b166caa9b64ea1c57c64813",
+      "layersRemaining": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "map": "c",
+      "old": 162467,
+      "confirmed": 10,
+      "intermittent": 4,
+      "moved": 10,
+      "excluded": 0,
+      "changes": 18,
+      "removed": 0,
+      "kept": 162467,
+      "remaining": 0,
+      "beforeSha256": "ecde3085e054d5fef32f86c7a897b774e30b5eb59ebf0f98e8d7fe9f09dd4800",
+      "afterSha256": "3be7228df77d1712740de4d52524d79be8633de2c7e7e2faf3f822db8fa30e78",
+      "layersRemaining": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "map": "d",
+      "old": 823046,
+      "confirmed": 15,
+      "intermittent": 1,
+      "moved": 11,
+      "excluded": 4,
+      "changes": 19,
+      "removed": 7,
+      "kept": 823039,
+      "remaining": 0,
+      "beforeSha256": "646040718204c11807fdfb39b609c04d878dbc54a30d1cfb38687f26eed26cc9",
+      "afterSha256": "a28b4bb4b2c2bef9c6f4c8607fc116b5e49eaa3a299936c2c59fb58e5d75370d",
+      "layersRemaining": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "map": "e",
+      "old": 113680,
+      "confirmed": 8,
+      "intermittent": 3,
+      "moved": 8,
+      "excluded": 0,
+      "changes": 16,
+      "removed": 0,
+      "kept": 113680,
+      "remaining": 0,
+      "beforeSha256": "ec321692b946e9a29446accacf52fcf0149776f2cf147f01fbdc59b954d503cc",
+      "afterSha256": "2786adf1c711fa7536e8d879236427331e0937d764e7b0e3f9cffbfc5113ab31",
+      "layersRemaining": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "map": "f",
+      "old": 188863,
+      "confirmed": 7,
+      "intermittent": 2,
+      "moved": 7,
+      "excluded": 0,
+      "changes": 13,
+      "removed": 0,
+      "kept": 188863,
+      "remaining": 0,
+      "beforeSha256": "44285a3aec844232cd552dd6cb3267e89f801225906e209acc6b19907772dd83",
+      "afterSha256": "9826eaa6851774d002eeba35c121bd1766e3a7eb67d6c1e1fc1902dbeb3d7aa0",
+      "layersRemaining": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

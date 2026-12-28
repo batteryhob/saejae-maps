@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[map d] 지면 26028 ms, 전체 40442 ms, 시작 start
+[load d] 새로 셈함, ms { "구조 검사": 50, "지면": 26028, "벽 대기": 0, "조각": 2051, "배치": 36, "표현": 12210, "검사 대기": 117, "벽(스레드)": 4829, "높이 검사(스레드)": 6972 }
+STATE d_fox1 hidden true 8
+STATE d_fox1 found true 8
+STATE d_loot1 there true 8
+STATE d_loot1 taken false 0
+STATE d_loot2 there true 8
+STATE d_loot2 taken false 0
+STATE d_loot3 there true 8
+STATE d_loot3 taken false 0
+STATE d_loot4 there true 8
+STATE d_loot4 taken false 0
+STATE d_loot5 there true 8
+STATE d_loot5 taken false 0
+STATE d_loot6 there true 8
+STATE d_loot6 taken false 0
+STATE d_loot7 there true 8
+STATE d_loot7 taken false 0
+STATE d_plinth 0 true 8
+STATE d_stone1 rest true 8
+STATE d_stone1 carried true 0
+STATE d_plinth 1 true 8
+STATE d_stone1 stacked false 0
+STATE d_kick1 set true 8
+STATE d_kick1 out true 8
+STATE d_kick2 set true 8
+STATE d_kick2 out true 8
+STATE d_kick3 set true 8
+STATE d_kick3 out true 8
+STATE d_dummy1 stunned true 8
+STATE d_dummy2 stunned true 8
+STATE d_dummy3 stunned true 8
+STATE d_dummy4 stunned true 8
+STATE d_dummy5 stunned true 8
+STATE d_dummy6 stunned true 8
+STATE d_dummy7 stunned true 8
+STATE d_dummy8 stunned true 8
+STATE d_dummy1 idle true 8
+STATE d_dummy2 idle true 8
+STATE d_dummy3 idle true 8
+STATE d_dummy4 idle true 8
+STATE d_dummy5 idle true 8
+STATE d_dummy6 idle true 8
+STATE d_dummy7 idle true 8
+STATE d_dummy8 idle true 8
+STATE d_kick1 set true 8
+STATE d_kick2 set true 8
+STATE d_kick3 set true 8
+ASSERTIONS 92 FAILED []

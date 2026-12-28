@@ -1,0 +1,233 @@
+{
+  "width": 1280,
+  "height": 720,
+  "pixels": 583666,
+  "excluded_at_800x450": [
+    [
+      643,
+      0,
+      800,
+      171
+    ],
+    [
+      275,
+      0,
+      525,
+      103
+    ],
+    [
+      347,
+      183,
+      454,
+      343
+    ],
+    [
+      0,
+      382,
+      800,
+      450
+    ]
+  ],
+  "mask_pad_px": 4,
+  "tile_px": 64,
+  "views": {
+    "a-road209": {
+      "ref": {
+        "fine": 4.6604,
+        "local": 25.0386,
+        "chroma": 47.4155,
+        "sat_pct": 25.4499,
+        "luma": 171.1548
+      },
+      "pick": {
+        "fine": 3.4533,
+        "local": 21.95,
+        "chroma": 50.5878,
+        "sat_pct": 26.3376,
+        "luma": 176.6525
+      },
+      "mean_abs_rgb_change": 11.9317,
+      "sha256": {
+        "ref": "0f653082597e7c65c47a7259f86220ec44e4b4a270352f05de5703a6aa7d1d9d",
+        "pick": "91549e4a6197004fe8f5a70a6830db01bdf853ee772c8a20a819055f84200a3c",
+        "same": "0f653082597e7c65c47a7259f86220ec44e4b4a270352f05de5703a6aa7d1d9d"
+      }
+    },
+    "b-road209": {
+      "ref": {
+        "fine": 4.0943,
+        "local": 20.8281,
+        "chroma": 53.4176,
+        "sat_pct": 32.3065,
+        "luma": 148.7152
+      },
+      "pick": {
+        "fine": 3.331,
+        "local": 17.8428,
+        "chroma": 57.9406,
+        "sat_pct": 33.4008,
+        "luma": 150.6997
+      },
+      "mean_abs_rgb_change": 11.1889,
+      "sha256": {
+        "ref": "cf9b0f853aebbc7c02827a4d28d51366c7008263967e542f6c7bb76cc32a9d66",
+        "pick": "6a7e4ccb89041189b6770ffa110119113e88df5abc78e3c4037272ca56f97b2c",
+        "same": "cf9b0f853aebbc7c02827a4d28d51366c7008263967e542f6c7bb76cc32a9d66"
+      }
+    },
+    "c-road209": {
+      "ref": {
+        "fine": 3.7886,
+        "local": 22.386,
+        "chroma": 50.7911,
+        "sat_pct": 32.3284,
+        "luma": 130.8007
+      },
+      "pick": {
+        "fine": 2.9573,
+        "local": 19.1206,
+        "chroma": 59.5672,
+        "sat_pct": 36.1431,
+        "luma": 135.0492
+      },
+      "mean_abs_rgb_change": 10.3834,
+      "sha256": {
+        "ref": "6efd3d25e4d91a87ebde888bf628f78ca246a19b3f4d4043f8ae84b634de1f03",
+        "pick": "461ab606b389e1ada3e7bec63b8b49930cdaaa746e2d4add99782cd6e064fa6b",
+        "same": "6efd3d25e4d91a87ebde888bf628f78ca246a19b3f4d4043f8ae84b634de1f03"
+      }
+    },
+    "d-crest": {
+      "ref": {
+        "fine": 5.7437,
+        "local": 19.1548,
+        "chroma": 90.1919,
+        "sat_pct": 47.6372,
+        "luma": 150.1504
+      },
+      "pick": {
+        "fine": 4.8808,
+        "local": 17.7579,
+        "chroma": 89.9915,
+        "sat_pct": 46.176,
+        "luma": 157.6003
+      },
+      "mean_abs_rgb_change": 9.5833,
+      "sha256": {
+        "ref": "ea0042a855fc7b51d21bda9dcc2dce6e14759c55bddb49e0c58735c8c20da73c",
+        "pick": "7702755391cb2ba6492bc1678d87864d3db0ae9622326aeb3ba5f2e5e20e0f9e",
+        "same": "ea0042a855fc7b51d21bda9dcc2dce6e14759c55bddb49e0c58735c8c20da73c"
+      }
+    },
+    "d-falls": {
+      "ref": {
+        "fine": 4.7074,
+        "local": 21.1404,
+        "chroma": 65.7991,
+        "sat_pct": 48.0131,
+        "luma": 119.6409
+      },
+      "pick": {
+        "fine": 3.9561,
+        "local": 19.9687,
+        "chroma": 65.9622,
+        "sat_pct": 47.9622,
+        "luma": 120.7969
+      },
+      "mean_abs_rgb_change": 10.0832,
+      "sha256": {
+        "ref": "87584870d3459ee5112123a53adfc937f14229ea72e9c892d87405f96f85518c",
+        "pick": "bc38e939d7ce2a2cd7497a7bea7ec177467791361c66e5aaa570091393204980",
+        "same": "87584870d3459ee5112123a53adfc937f14229ea72e9c892d87405f96f85518c"
+      }
+    },
+    "d-ford": {
+      "ref": {
+        "fine": 5.7081,
+        "local": 20.1391,
+        "chroma": 78.7538,
+        "sat_pct": 48.1592,
+        "luma": 143.1483
+      },
+      "pick": {
+        "fine": 4.8633,
+        "local": 18.5848,
+        "chroma": 80.1463,
+        "sat_pct": 49.5071,
+        "luma": 141.3353
+      },
+      "mean_abs_rgb_change": 10.5098,
+      "sha256": {
+        "ref": "4cd700f7cfcf3041f3cc5e4e4465d633c329183cf62376a281401adca08c202c",
+        "pick": "2ef42567dca88f4f1f9c02ee48f988d5c87632b739733376a8774eda79b4b700",
+        "same": "4cd700f7cfcf3041f3cc5e4e4465d633c329183cf62376a281401adca08c202c"
+      }
+    },
+    "d-road209": {
+      "ref": {
+        "fine": 4.6189,
+        "local": 19.6022,
+        "chroma": 75.6024,
+        "sat_pct": 56.1008,
+        "luma": 118.2588
+      },
+      "pick": {
+        "fine": 3.8888,
+        "local": 17.9461,
+        "chroma": 77.0116,
+        "sat_pct": 56.0365,
+        "luma": 119.0996
+      },
+      "mean_abs_rgb_change": 10.6107,
+      "sha256": {
+        "ref": "94801edf0cbb0773606b0217ee9e7e6241c3bfa7e0288ffd0805f09e9aa7d53a",
+        "pick": "49077974f3161b4536f13ca83946b97b2ac8a6199d3f9287b17d1e72f22f1beb",
+        "same": "94801edf0cbb0773606b0217ee9e7e6241c3bfa7e0288ffd0805f09e9aa7d53a"
+      }
+    },
+    "e-road209": {
+      "ref": {
+        "fine": 3.4576,
+        "local": 14.5912,
+        "chroma": 64.3969,
+        "sat_pct": 50.7639,
+        "luma": 107.7282
+      },
+      "pick": {
+        "fine": 2.4107,
+        "local": 12.1979,
+        "chroma": 65.4298,
+        "sat_pct": 49.9005,
+        "luma": 113.1675
+      },
+      "mean_abs_rgb_change": 9.611,
+      "sha256": {
+        "ref": "d19db2524f0d7719081897f947a0c29cc11a87954e24cad0ef305c7aee259e61",
+        "pick": "36e5c423b51c0be125d4ee5563cbc5b8c2a05649dee093159c5329bc4f6f5180",
+        "same": "d19db2524f0d7719081897f947a0c29cc11a87954e24cad0ef305c7aee259e61"
+      }
+    },
+    "f-road209": {
+      "ref": {
+        "fine": 4.2471,
+        "local": 17.0429,
+        "chroma": 72.1734,
+        "sat_pct": 41.1782,
+        "luma": 149.3642
+      },
+      "pick": {
+        "fine": 3.3351,
+        "local": 15.2387,
+        "chroma": 74.9409,
+        "sat_pct": 42.1148,
+        "luma": 151.5807
+      },
+      "mean_abs_rgb_change": 10.5503,
+      "sha256": {
+        "ref": "e5496762b382d00fde0ed89703ab66771b55c462d78d242baed624f30856f692",
+        "pick": "f20b44a76d7c83cab180e1b196c8c3ebe741aa8b23409b9358a2be035ff4db39",
+        "same": "e5496762b382d00fde0ed89703ab66771b55c462d78d242baed624f30856f692"
+      }
+    }
+  }
+}

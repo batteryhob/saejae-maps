@@ -1,0 +1,129 @@
+{
+  "a": {
+    "before": {
+      "roots": 571,
+      "models": 571,
+      "stones": 3407,
+      "fixedMeshes": 16
+    },
+    "after": {
+      "roots": 571,
+      "models": 571,
+      "stones": 3403,
+      "fixedMeshes": 16
+    },
+    "flaggedByPass": [
+      342,
+      0
+    ],
+    "reoriented": 340,
+    "resized": 0,
+    "excluded": 4
+  },
+  "b": {
+    "before": {
+      "roots": 575,
+      "models": 575,
+      "stones": 3852,
+      "fixedMeshes": 21
+    },
+    "after": {
+      "roots": 575,
+      "models": 575,
+      "stones": 3849,
+      "fixedMeshes": 21
+    },
+    "flaggedByPass": [
+      401,
+      0
+    ],
+    "reoriented": 399,
+    "resized": 0,
+    "excluded": 3
+  },
+  "c": {
+    "before": {
+      "roots": 1336,
+      "models": 1336,
+      "stones": 5796,
+      "fixedMeshes": 20
+    },
+    "after": {
+      "roots": 1336,
+      "models": 1336,
+      "stones": 5795,
+      "fixedMeshes": 20
+    },
+    "flaggedByPass": [
+      944,
+      0
+    ],
+    "reoriented": 943,
+    "resized": 1,
+    "excluded": 1
+  },
+  "d": {
+    "before": {
+      "roots": 4737,
+      "models": 14199,
+      "stones": 2963,
+      "fixedMeshes": 13
+    },
+    "after": {
+      "roots": 4737,
+      "models": 14199,
+      "stones": 2946,
+      "fixedMeshes": 13
+    },
+    "flaggedByPass": [
+      3852,
+      3,
+      0
+    ],
+    "reoriented": 3841,
+    "resized": 40,
+    "excluded": 17
+  },
+  "e": {
+    "before": {
+      "roots": 968,
+      "models": 968,
+      "stones": 2320,
+      "fixedMeshes": 10
+    },
+    "after": {
+      "roots": 968,
+      "models": 968,
+      "stones": 2320,
+      "fixedMeshes": 10
+    },
+    "flaggedByPass": [
+      634,
+      0
+    ],
+    "reoriented": 634,
+    "resized": 0,
+    "excluded": 0
+  },
+  "f": {
+    "before": {
+      "roots": 1106,
+      "models": 1106,
+      "stones": 3881,
+      "fixedMeshes": 12
+    },
+    "after": {
+      "roots": 1106,
+      "models": 1106,
+      "stones": 3881,
+      "fixedMeshes": 12
+    },
+    "flaggedByPass": [
+      580,
+      0
+    ],
+    "reoriented": 580,
+    "resized": 1,
+    "excluded": 0
+  }
+}

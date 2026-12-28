@@ -1,0 +1,99 @@
+extends SceneTree
+# D. Direct mouse look. Leave world, projection, following arm and pawn under game control.
+signal after_idle
+var path=OS.get_environment("OUT")
+var size=Vector2i(int(OS.get_environment("WIDTH")),int(OS.get_environment("WIDTH"))*9/16)
+var slug=OS.get_environment("PICK")
+var step=int(OS.get_environment("STRIDE"))
+var bench=int(OS.get_environment("BENCH"))
+var runs=JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("SAMPLES")))
+
+func _initialize():
+    root.set_deferred("size",size)
+    run.call_deferred()
+
+func idle():
+    after_idle.emit()
+
+func smooth(t,fade):
+    t=clamp(t,0.,1.)
+    if t<fade:return (.5*t*t/fade)/(1.-fade)
+    if t>1.-fade:return 1.-(.5*(1.-t)*(1.-t)/fade)/(1.-fade)
+    return (t-.5*fade)/(1.-fade)
+
+func angles(shot,t):
+    var keys=shot.track
+    if t<=0.:return Vector2(keys[0][1],keys[0][2])
+    for j in range(1,len(keys)):
+        var a=keys[j-1]
+        var b=keys[j]
+        if t<=b[0]:
+            return Vector2(a[1],a[2]).lerp(Vector2(b[1],b[2]),smooth((t-a[0])/(b[0]-a[0]),min(.32,.68/(b[0]-a[0]))))
+    return Vector2(keys[-1][1],keys[-1][2])
+
+func aim(cam,deg):
+    var turn=Vector2(rad_to_deg(angle_difference(deg_to_rad(deg.x),cam.yaw)),rad_to_deg(cam.pitch)-deg.y)
+    var event=InputEventMouseMotion.new()
+    event.screen_relative=turn/.12
+    event.relative=event.screen_relative
+    cam._input(event)
+
+func check(ok,msg):
+    if not ok:
+        push_error(msg)
+        quit(2)
+        assert(false,msg)
+
+func run():
+    var shot=runs[slug]
+    change_scene_to_file("res://maps/d.tscn")
+    await scene_changed
+    var m=current_scene
+    if not m.snapshot().playable:await m.playable
+    var p=m.player
+    for i in 235:await process_frame
+    var x=shot.x
+    var z=shot.z
+    var y=shot.get("y",m.ground.height(x,z))
+    var cam=p.camera
+    var begin=angles(shot,0.)
+    var hud=m.get_node("Hud")
+    for tick in range(1,84):
+        await physics_frame
+        if tick==1:p.place(Transform3D(Basis(Vector3.UP,deg_to_rad(begin.x)),Vector3(x,y,z)))
+        Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+        if tick>=3:aim(cam,begin)
+        await process_frame
+    var subset=OS.get_environment("FRAMES").split(",",false)
+    var selected={}
+    for part in subset:
+        var w=part.split("-")
+        for t in range(int(w[0]),int(w[1])+1 if len(w)>1 else int(w[0])+1,int(w[2]) if len(w)>2 else 1):
+            selected[t]=true
+    var prev=-1
+    var last=int(OS.get_environment("REVERSE"))
+    var start=Engine.get_physics_frames()
+    var duration=shot.track[-1][0]
+    var count=int(duration*60)/step
+    if bench>0:count=bench
+    var run=Time.get_ticks_msec()
+    print("READY ",size," ",slug," ",count," cam ",cam.global_rotation_degrees," HUD ",hud.visible)
+    if bench>0:duration=count*step/60.0
+    var full=count
+    if last>0:full+=last
+    for i in full:
+        for j in step:
+            await physics_frame
+            aim(cam,angles(shot,duration-abs(duration-(i*step+j+1)/60.)))
+            await process_frame
+        idle.call_deferred()
+        await after_idle
+        var tick=Engine.get_physics_frames()
+        var t0=Time.get_ticks_msec()
+        check(tick-start==step*(i+1) and cam==root.get_camera_3d(),"ticks or camera")
+        check(p.is_on_floor(),"lost ground")
+        hud.visible=false
+        if not selected.is_empty() and not selected.has(i):continue
+        print("PAN ",JSON.stringify({"id":slug,"i":i,"t":tick-start,"xyz":str(cam.global_position),"eye":str(cam.global_rotation_degrees),"yaw":rad_to_deg(cam.yaw),"pitch":rad_to_deg(cam.pitch),"actor":str(p.global_position),"floor":p.is_on_floor()}))
+    print("DONE ",slug," ",count)
+    quit()

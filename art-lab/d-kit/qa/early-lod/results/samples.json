@@ -1,0 +1,1838 @@
+[
+  {
+    "season": "spring",
+    "view": "bend",
+    "player": [
+      65.0,
+      9.602169,
+      196.0
+    ],
+    "active": {
+      "pine": 1117,
+      "birch": 215,
+      "cherry": 848,
+      "oak": 550,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "ford",
+    "player": [
+      14.0,
+      13.95377,
+      145.0
+    ],
+    "active": {
+      "pine": 1288,
+      "birch": 231,
+      "cherry": 904,
+      "oak": 581,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "fox",
+    "player": [
+      -69.0,
+      14.57275,
+      179.0
+    ],
+    "active": {
+      "pine": 1154,
+      "birch": 217,
+      "cherry": 857,
+      "oak": 554,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "flat",
+    "player": [
+      -16.0,
+      28.26883,
+      49.0
+    ],
+    "active": {
+      "pine": 1738,
+      "birch": 268,
+      "cherry": 1067,
+      "oak": 657,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "creek",
+    "player": [
+      23.6,
+      32.6603,
+      -19.5
+    ],
+    "active": {
+      "pine": 2026,
+      "birch": 292,
+      "cherry": 1189,
+      "oak": 721,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "falls",
+    "player": [
+      3.0,
+      40.88542,
+      -69.0
+    ],
+    "active": {
+      "pine": 2159,
+      "birch": 305,
+      "cherry": 1260,
+      "oak": 776,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "pool",
+    "player": [
+      -5.0,
+      48.83746,
+      -119.0
+    ],
+    "active": {
+      "pine": 2069,
+      "birch": 296,
+      "cherry": 1167,
+      "oak": 704,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "lip",
+    "player": [
+      -24.65,
+      121.4445,
+      -147.62
+    ],
+    "active": {
+      "pine": 2039,
+      "birch": 289,
+      "cherry": 1135,
+      "oak": 684,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "crest",
+    "player": [
+      4.0,
+      121.9121,
+      -150.7
+    ],
+    "active": {
+      "pine": 1989,
+      "birch": 278,
+      "cherry": 1084,
+      "oak": 636,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "shelf",
+    "player": [
+      103.0,
+      87.24815,
+      13.0
+    ],
+    "active": {
+      "pine": 1774,
+      "birch": 265,
+      "cherry": 1054,
+      "oak": 637,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "pass",
+    "player": [
+      -93.0,
+      130.2197,
+      -202.0
+    ],
+    "active": {
+      "pine": 1746,
+      "birch": 237,
+      "cherry": 925,
+      "oak": 561,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "cave",
+    "player": [
+      37.0,
+      139.5144,
+      -347.0
+    ],
+    "active": {
+      "pine": 1513,
+      "birch": 156,
+      "cherry": 718,
+      "oak": 420,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "garden",
+    "player": [
+      -34.0,
+      123.4046,
+      -168.0
+    ],
+    "active": {
+      "pine": 1941,
+      "birch": 258,
+      "cherry": 1032,
+      "oak": 610,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "riverpath",
+    "player": [
+      -42.0,
+      20.98837,
+      107.0
+    ],
+    "active": {
+      "pine": 1411,
+      "birch": 244,
+      "cherry": 948,
+      "oak": 609,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "upstream",
+    "player": [
+      -17.0,
+      17.91145,
+      131.0
+    ],
+    "active": {
+      "pine": 1295,
+      "birch": 233,
+      "cherry": 909,
+      "oak": 581,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "head",
+    "player": [
+      -149.08,
+      82.90377,
+      -28.9
+    ],
+    "active": {
+      "pine": 1743,
+      "birch": 268,
+      "cherry": 1072,
+      "oak": 671,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "drain",
+    "player": [
+      2.5,
+      6.286123,
+      243.0
+    ],
+    "active": {
+      "pine": 972,
+      "birch": 203,
+      "cherry": 793,
+      "oak": 532,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "shrine",
+    "player": [
+      37.0,
+      139.5162,
+      -353.0
+    ],
+    "active": {
+      "pine": 1489,
+      "birch": 150,
+      "cherry": 694,
+      "oak": 404,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "rise",
+    "player": [
+      -16.3,
+      49.11196,
+      -125.1
+    ],
+    "active": {
+      "pine": 2055,
+      "birch": 294,
+      "cherry": 1156,
+      "oak": 698,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "reed",
+    "player": [
+      -94.0,
+      20.24961,
+      154.0
+    ],
+    "active": {
+      "pine": 1216,
+      "birch": 225,
+      "cherry": 879,
+      "oak": 559,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "slope",
+    "player": [
+      121.0,
+      93.11057,
+      -40.0
+    ],
+    "active": {
+      "pine": 1944,
+      "birch": 278,
+      "cherry": 1077,
+      "oak": 625,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "peak",
+    "player": [
+      -24.0,
+      121.5992,
+      -148.0
+    ],
+    "active": {
+      "pine": 2039,
+      "birch": 289,
+      "cherry": 1135,
+      "oak": 684,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "fruit",
+    "player": [
+      126.0,
+      107.0235,
+      -114.0
+    ],
+    "active": {
+      "pine": 1941,
+      "birch": 269,
+      "cherry": 1041,
+      "oak": 609,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "dawn",
+    "player": [
+      -24.65,
+      121.9531,
+      -149.7
+    ],
+    "active": {
+      "pine": 2039,
+      "birch": 289,
+      "cherry": 1135,
+      "oak": 684,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "fountain",
+    "player": [
+      -31.33813,
+      120.4708,
+      -157.9066
+    ],
+    "active": {
+      "pine": 1991,
+      "birch": 273,
+      "cherry": 1078,
+      "oak": 649,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "apron",
+    "player": [
+      -31.791,
+      122.0,
+      -153.3862
+    ],
+    "active": {
+      "pine": 1991,
+      "birch": 273,
+      "cherry": 1078,
+      "oak": 649,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "spring",
+    "view": "target",
+    "player": [
+      -14.0,
+      28.43507,
+      47.0
+    ],
+    "active": {
+      "pine": 1738,
+      "birch": 268,
+      "cherry": 1067,
+      "oak": 657,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "bend",
+    "player": [
+      65.0,
+      9.602169,
+      196.0
+    ],
+    "active": {
+      "pine": 1117,
+      "birch": 215,
+      "cherry": 0,
+      "oak": 1398,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "ford",
+    "player": [
+      14.0,
+      13.95377,
+      145.0
+    ],
+    "active": {
+      "pine": 1288,
+      "birch": 231,
+      "cherry": 0,
+      "oak": 1485,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "fox",
+    "player": [
+      -69.0,
+      14.57275,
+      179.0
+    ],
+    "active": {
+      "pine": 1154,
+      "birch": 217,
+      "cherry": 0,
+      "oak": 1411,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "flat",
+    "player": [
+      -16.0,
+      28.26883,
+      49.0
+    ],
+    "active": {
+      "pine": 1738,
+      "birch": 268,
+      "cherry": 0,
+      "oak": 1724,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "creek",
+    "player": [
+      23.6,
+      32.6603,
+      -19.5
+    ],
+    "active": {
+      "pine": 2026,
+      "birch": 292,
+      "cherry": 0,
+      "oak": 1910,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "falls",
+    "player": [
+      3.0,
+      40.88542,
+      -69.0
+    ],
+    "active": {
+      "pine": 2159,
+      "birch": 305,
+      "cherry": 0,
+      "oak": 2036,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "pool",
+    "player": [
+      -5.0,
+      48.83746,
+      -119.0
+    ],
+    "active": {
+      "pine": 2069,
+      "birch": 296,
+      "cherry": 0,
+      "oak": 1870,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "lip",
+    "player": [
+      -24.65,
+      121.4445,
+      -147.62
+    ],
+    "active": {
+      "pine": 2039,
+      "birch": 289,
+      "cherry": 0,
+      "oak": 1818,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "crest",
+    "player": [
+      4.0,
+      121.9121,
+      -150.7
+    ],
+    "active": {
+      "pine": 1989,
+      "birch": 278,
+      "cherry": 0,
+      "oak": 1719,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "shelf",
+    "player": [
+      103.0,
+      87.24815,
+      13.0
+    ],
+    "active": {
+      "pine": 1774,
+      "birch": 265,
+      "cherry": 0,
+      "oak": 1691,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "pass",
+    "player": [
+      -93.0,
+      130.2197,
+      -202.0
+    ],
+    "active": {
+      "pine": 1746,
+      "birch": 237,
+      "cherry": 0,
+      "oak": 1486,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "cave",
+    "player": [
+      37.0,
+      139.5144,
+      -347.0
+    ],
+    "active": {
+      "pine": 1513,
+      "birch": 156,
+      "cherry": 0,
+      "oak": 1138,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "garden",
+    "player": [
+      -34.0,
+      123.4046,
+      -168.0
+    ],
+    "active": {
+      "pine": 1941,
+      "birch": 258,
+      "cherry": 0,
+      "oak": 1641,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "riverpath",
+    "player": [
+      -42.0,
+      20.98837,
+      107.0
+    ],
+    "active": {
+      "pine": 1411,
+      "birch": 244,
+      "cherry": 0,
+      "oak": 1557,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "upstream",
+    "player": [
+      -17.0,
+      17.91145,
+      131.0
+    ],
+    "active": {
+      "pine": 1295,
+      "birch": 233,
+      "cherry": 0,
+      "oak": 1490,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "head",
+    "player": [
+      -149.08,
+      82.90377,
+      -28.9
+    ],
+    "active": {
+      "pine": 1743,
+      "birch": 268,
+      "cherry": 0,
+      "oak": 1743,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "drain",
+    "player": [
+      2.5,
+      6.286123,
+      243.0
+    ],
+    "active": {
+      "pine": 972,
+      "birch": 203,
+      "cherry": 0,
+      "oak": 1325,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "shrine",
+    "player": [
+      37.0,
+      139.5162,
+      -353.0
+    ],
+    "active": {
+      "pine": 1489,
+      "birch": 150,
+      "cherry": 0,
+      "oak": 1098,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "rise",
+    "player": [
+      -16.3,
+      49.11196,
+      -125.1
+    ],
+    "active": {
+      "pine": 2055,
+      "birch": 294,
+      "cherry": 0,
+      "oak": 1853,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "reed",
+    "player": [
+      -94.0,
+      20.24961,
+      154.0
+    ],
+    "active": {
+      "pine": 1216,
+      "birch": 225,
+      "cherry": 0,
+      "oak": 1438,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "slope",
+    "player": [
+      121.0,
+      93.11057,
+      -40.0
+    ],
+    "active": {
+      "pine": 1944,
+      "birch": 278,
+      "cherry": 0,
+      "oak": 1702,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "peak",
+    "player": [
+      -24.0,
+      121.5992,
+      -148.0
+    ],
+    "active": {
+      "pine": 2039,
+      "birch": 289,
+      "cherry": 0,
+      "oak": 1818,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "fruit",
+    "player": [
+      126.0,
+      107.0235,
+      -114.0
+    ],
+    "active": {
+      "pine": 1941,
+      "birch": 269,
+      "cherry": 0,
+      "oak": 1650,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "dawn",
+    "player": [
+      -24.65,
+      121.9531,
+      -149.7
+    ],
+    "active": {
+      "pine": 2039,
+      "birch": 289,
+      "cherry": 0,
+      "oak": 1818,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "fountain",
+    "player": [
+      -31.33813,
+      120.4708,
+      -157.9066
+    ],
+    "active": {
+      "pine": 1991,
+      "birch": 273,
+      "cherry": 0,
+      "oak": 1726,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "apron",
+    "player": [
+      -31.791,
+      122.0,
+      -153.3862
+    ],
+    "active": {
+      "pine": 1991,
+      "birch": 273,
+      "cherry": 0,
+      "oak": 1726,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "summer",
+    "view": "target",
+    "player": [
+      -14.0,
+      28.43507,
+      47.0
+    ],
+    "active": {
+      "pine": 1738,
+      "birch": 268,
+      "cherry": 0,
+      "oak": 1724,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "bend",
+    "player": [
+      65.0,
+      9.602169,
+      196.0
+    ],
+    "active": {
+      "pine": 1117,
+      "birch": 215,
+      "cherry": 0,
+      "oak": 321,
+      "maple": 706,
+      "gold": 371
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "ford",
+    "player": [
+      14.0,
+      13.95377,
+      145.0
+    ],
+    "active": {
+      "pine": 1288,
+      "birch": 231,
+      "cherry": 0,
+      "oak": 344,
+      "maple": 744,
+      "gold": 397
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "fox",
+    "player": [
+      -69.0,
+      14.57275,
+      179.0
+    ],
+    "active": {
+      "pine": 1154,
+      "birch": 217,
+      "cherry": 0,
+      "oak": 325,
+      "maple": 713,
+      "gold": 373
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "flat",
+    "player": [
+      -16.0,
+      28.26883,
+      49.0
+    ],
+    "active": {
+      "pine": 1738,
+      "birch": 268,
+      "cherry": 0,
+      "oak": 390,
+      "maple": 878,
+      "gold": 456
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "creek",
+    "player": [
+      23.6,
+      32.6603,
+      -19.5
+    ],
+    "active": {
+      "pine": 2026,
+      "birch": 292,
+      "cherry": 0,
+      "oak": 426,
+      "maple": 966,
+      "gold": 518
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "falls",
+    "player": [
+      3.0,
+      40.88542,
+      -69.0
+    ],
+    "active": {
+      "pine": 2159,
+      "birch": 305,
+      "cherry": 0,
+      "oak": 451,
+      "maple": 1040,
+      "gold": 545
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "pool",
+    "player": [
+      -5.0,
+      48.83746,
+      -119.0
+    ],
+    "active": {
+      "pine": 2069,
+      "birch": 296,
+      "cherry": 0,
+      "oak": 400,
+      "maple": 965,
+      "gold": 506
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "lip",
+    "player": [
+      -24.65,
+      121.4445,
+      -147.62
+    ],
+    "active": {
+      "pine": 2039,
+      "birch": 289,
+      "cherry": 0,
+      "oak": 388,
+      "maple": 945,
+      "gold": 486
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "crest",
+    "player": [
+      4.0,
+      121.9121,
+      -150.7
+    ],
+    "active": {
+      "pine": 1989,
+      "birch": 278,
+      "cherry": 0,
+      "oak": 365,
+      "maple": 887,
+      "gold": 468
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "shelf",
+    "player": [
+      103.0,
+      87.24815,
+      13.0
+    ],
+    "active": {
+      "pine": 1774,
+      "birch": 265,
+      "cherry": 0,
+      "oak": 377,
+      "maple": 864,
+      "gold": 450
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "pass",
+    "player": [
+      -93.0,
+      130.2197,
+      -202.0
+    ],
+    "active": {
+      "pine": 1746,
+      "birch": 237,
+      "cherry": 0,
+      "oak": 321,
+      "maple": 756,
+      "gold": 409
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "cave",
+    "player": [
+      37.0,
+      139.5144,
+      -347.0
+    ],
+    "active": {
+      "pine": 1513,
+      "birch": 156,
+      "cherry": 0,
+      "oak": 243,
+      "maple": 577,
+      "gold": 318
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "garden",
+    "player": [
+      -34.0,
+      123.4046,
+      -168.0
+    ],
+    "active": {
+      "pine": 1941,
+      "birch": 258,
+      "cherry": 0,
+      "oak": 350,
+      "maple": 843,
+      "gold": 449
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "riverpath",
+    "player": [
+      -42.0,
+      20.98837,
+      107.0
+    ],
+    "active": {
+      "pine": 1411,
+      "birch": 244,
+      "cherry": 0,
+      "oak": 364,
+      "maple": 775,
+      "gold": 418
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "upstream",
+    "player": [
+      -17.0,
+      17.91145,
+      131.0
+    ],
+    "active": {
+      "pine": 1295,
+      "birch": 233,
+      "cherry": 0,
+      "oak": 343,
+      "maple": 744,
+      "gold": 403
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "head",
+    "player": [
+      -149.08,
+      82.90377,
+      -28.9
+    ],
+    "active": {
+      "pine": 1743,
+      "birch": 268,
+      "cherry": 0,
+      "oak": 388,
+      "maple": 876,
+      "gold": 479
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "drain",
+    "player": [
+      2.5,
+      6.286123,
+      243.0
+    ],
+    "active": {
+      "pine": 972,
+      "birch": 203,
+      "cherry": 0,
+      "oak": 312,
+      "maple": 665,
+      "gold": 348
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "shrine",
+    "player": [
+      37.0,
+      139.5162,
+      -353.0
+    ],
+    "active": {
+      "pine": 1489,
+      "birch": 150,
+      "cherry": 0,
+      "oak": 234,
+      "maple": 556,
+      "gold": 308
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "rise",
+    "player": [
+      -16.3,
+      49.11196,
+      -125.1
+    ],
+    "active": {
+      "pine": 2055,
+      "birch": 294,
+      "cherry": 0,
+      "oak": 396,
+      "maple": 961,
+      "gold": 497
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "reed",
+    "player": [
+      -94.0,
+      20.24961,
+      154.0
+    ],
+    "active": {
+      "pine": 1216,
+      "birch": 225,
+      "cherry": 0,
+      "oak": 331,
+      "maple": 722,
+      "gold": 385
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "slope",
+    "player": [
+      121.0,
+      93.11057,
+      -40.0
+    ],
+    "active": {
+      "pine": 1944,
+      "birch": 278,
+      "cherry": 0,
+      "oak": 367,
+      "maple": 883,
+      "gold": 452
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "peak",
+    "player": [
+      -24.0,
+      121.5992,
+      -148.0
+    ],
+    "active": {
+      "pine": 2039,
+      "birch": 289,
+      "cherry": 0,
+      "oak": 388,
+      "maple": 945,
+      "gold": 486
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "fruit",
+    "player": [
+      126.0,
+      107.0235,
+      -114.0
+    ],
+    "active": {
+      "pine": 1941,
+      "birch": 269,
+      "cherry": 0,
+      "oak": 361,
+      "maple": 837,
+      "gold": 452
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "dawn",
+    "player": [
+      -24.65,
+      121.9531,
+      -149.7
+    ],
+    "active": {
+      "pine": 2039,
+      "birch": 289,
+      "cherry": 0,
+      "oak": 388,
+      "maple": 945,
+      "gold": 486
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "fountain",
+    "player": [
+      -31.33813,
+      120.4708,
+      -157.9066
+    ],
+    "active": {
+      "pine": 1991,
+      "birch": 273,
+      "cherry": 0,
+      "oak": 370,
+      "maple": 890,
+      "gold": 467
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "apron",
+    "player": [
+      -31.791,
+      122.0,
+      -153.3862
+    ],
+    "active": {
+      "pine": 1991,
+      "birch": 273,
+      "cherry": 0,
+      "oak": 370,
+      "maple": 890,
+      "gold": 467
+    }
+  },
+  {
+    "season": "autumn",
+    "view": "target",
+    "player": [
+      -14.0,
+      28.43507,
+      47.0
+    ],
+    "active": {
+      "pine": 1738,
+      "birch": 268,
+      "cherry": 0,
+      "oak": 390,
+      "maple": 878,
+      "gold": 456
+    }
+  },
+  {
+    "season": "winter",
+    "view": "bend",
+    "player": [
+      65.0,
+      9.602169,
+      196.0
+    ],
+    "active": {
+      "pine": 1845,
+      "birch": 885,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "ford",
+    "player": [
+      14.0,
+      13.95377,
+      145.0
+    ],
+    "active": {
+      "pine": 2052,
+      "birch": 952,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "fox",
+    "player": [
+      -69.0,
+      14.57275,
+      179.0
+    ],
+    "active": {
+      "pine": 1886,
+      "birch": 896,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "flat",
+    "player": [
+      -16.0,
+      28.26883,
+      49.0
+    ],
+    "active": {
+      "pine": 2595,
+      "birch": 1135,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "creek",
+    "player": [
+      23.6,
+      32.6603,
+      -19.5
+    ],
+    "active": {
+      "pine": 2967,
+      "birch": 1261,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "falls",
+    "player": [
+      3.0,
+      40.88542,
+      -69.0
+    ],
+    "active": {
+      "pine": 3167,
+      "birch": 1333,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "pool",
+    "player": [
+      -5.0,
+      48.83746,
+      -119.0
+    ],
+    "active": {
+      "pine": 2977,
+      "birch": 1259,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "lip",
+    "player": [
+      -24.65,
+      121.4445,
+      -147.62
+    ],
+    "active": {
+      "pine": 2916,
+      "birch": 1231,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "crest",
+    "player": [
+      4.0,
+      121.9121,
+      -150.7
+    ],
+    "active": {
+      "pine": 2801,
+      "birch": 1186,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "shelf",
+    "player": [
+      103.0,
+      87.24815,
+      13.0
+    ],
+    "active": {
+      "pine": 2614,
+      "birch": 1116,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "pass",
+    "player": [
+      -93.0,
+      130.2197,
+      -202.0
+    ],
+    "active": {
+      "pine": 2453,
+      "birch": 1016,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "cave",
+    "player": [
+      37.0,
+      139.5144,
+      -347.0
+    ],
+    "active": {
+      "pine": 2040,
+      "birch": 767,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "garden",
+    "player": [
+      -34.0,
+      123.4046,
+      -168.0
+    ],
+    "active": {
+      "pine": 2718,
+      "birch": 1123,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "riverpath",
+    "player": [
+      -42.0,
+      20.98837,
+      107.0
+    ],
+    "active": {
+      "pine": 2213,
+      "birch": 999,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "upstream",
+    "player": [
+      -17.0,
+      17.91145,
+      131.0
+    ],
+    "active": {
+      "pine": 2062,
+      "birch": 956,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "head",
+    "player": [
+      -149.08,
+      82.90377,
+      -28.9
+    ],
+    "active": {
+      "pine": 2617,
+      "birch": 1137,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "drain",
+    "player": [
+      2.5,
+      6.286123,
+      243.0
+    ],
+    "active": {
+      "pine": 1674,
+      "birch": 826,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "shrine",
+    "player": [
+      37.0,
+      139.5162,
+      -353.0
+    ],
+    "active": {
+      "pine": 1997,
+      "birch": 740,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "rise",
+    "player": [
+      -16.3,
+      49.11196,
+      -125.1
+    ],
+    "active": {
+      "pine": 2953,
+      "birch": 1250,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "reed",
+    "player": [
+      -94.0,
+      20.24961,
+      154.0
+    ],
+    "active": {
+      "pine": 1955,
+      "birch": 924,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "slope",
+    "player": [
+      121.0,
+      93.11057,
+      -40.0
+    ],
+    "active": {
+      "pine": 2760,
+      "birch": 1164,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "peak",
+    "player": [
+      -24.0,
+      121.5992,
+      -148.0
+    ],
+    "active": {
+      "pine": 2916,
+      "birch": 1231,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "fruit",
+    "player": [
+      126.0,
+      107.0235,
+      -114.0
+    ],
+    "active": {
+      "pine": 2726,
+      "birch": 1134,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "dawn",
+    "player": [
+      -24.65,
+      121.9531,
+      -149.7
+    ],
+    "active": {
+      "pine": 2916,
+      "birch": 1231,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "fountain",
+    "player": [
+      -31.33813,
+      120.4708,
+      -157.9066
+    ],
+    "active": {
+      "pine": 2818,
+      "birch": 1173,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "apron",
+    "player": [
+      -31.791,
+      122.0,
+      -153.3862
+    ],
+    "active": {
+      "pine": 2818,
+      "birch": 1173,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  },
+  {
+    "season": "winter",
+    "view": "target",
+    "player": [
+      -14.0,
+      28.43507,
+      47.0
+    ],
+    "active": {
+      "pine": 2595,
+      "birch": 1135,
+      "cherry": 0,
+      "oak": 0,
+      "maple": 0,
+      "gold": 0
+    }
+  }
+]

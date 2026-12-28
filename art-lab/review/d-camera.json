@@ -1,0 +1,296 @@
+{
+  "views": [
+    {
+      "cam": "(65.93796, 12.13845, 201.3194)",
+      "floor": true,
+      "player": "(65.0, 9.602169, 196.0)",
+      "rot": "(-10.86026, 10.0, 0.0)",
+      "row": [
+        "bend",
+        65.0,
+        196.0,
+        10.0,
+        -10.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(18.37945, 16.42645, 148.1819)",
+      "floor": true,
+      "player": "(14.0, 13.95377, 145.0)",
+      "rot": "(-10.18638, 54.0, 0.0)",
+      "row": [
+        "ford",
+        14.0,
+        145.0,
+        54.0,
+        -8.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(-63.82875, 17.07705, 180.581)",
+      "floor": true,
+      "player": "(-69.0, 14.57275, 179.0)",
+      "rot": "(-10.52124, 73.0, 0.0)",
+      "row": [
+        "fox",
+        -69.0,
+        179.0,
+        73.0,
+        -9.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(-21.04273, 30.80511, 50.93572)",
+      "floor": true,
+      "player": "(-16.0, 28.26883, 49.0)",
+      "rot": "(-10.86026, -68.99999, 0.0)",
+      "row": [
+        "flat",
+        -16.0,
+        49.0,
+        -69.0,
+        -10.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(23.6, 35.457, -14.15504)",
+      "floor": true,
+      "player": "(23.6, 32.6603, -19.5)",
+      "rot": "(-13.63664, 0.0, 0.0)",
+      "row": [
+        "creek",
+        23.6,
+        -19.5,
+        0.0,
+        -18.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(3.64464, 41.44866, -65.96721)",
+      "floor": true,
+      "player": "(3.0, 40.88542, -69.0)",
+      "rot": "(17.93893, 12.0, 0.0)",
+      "row": [
+        "falls",
+        3.0,
+        -69.0,
+        12.0,
+        76.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(-0.980039, 50.53069, -115.2513)",
+      "floor": true,
+      "player": "(-5.0, 48.83746, -119.0)",
+      "rot": "(-2.013251, 47.0, 0.0)",
+      "row": [
+        "pool",
+        -5.0,
+        -119.0,
+        47.0,
+        19.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(-22.38579, 125.8493, -151.7047)",
+      "floor": true,
+      "player": "(-24.65, 121.4445, -147.62)",
+      "rot": "(-31.88095, 151.0, 0.0)",
+      "row": [
+        "lip",
+        -24.65,
+        -147.62,
+        151.0,
+        -70.0,
+        122.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(4.812293, 125.2252, -155.8286)",
+      "floor": true,
+      "player": "(4.0, 121.9121, -150.7)",
+      "rot": "(-19.24816, 171.0, 0.0)",
+      "row": [
+        "crest",
+        4.0,
+        -150.7,
+        171.0,
+        -34.0,
+        122.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(107.8433, 89.84908, 10.63775)",
+      "floor": true,
+      "player": "(103.0, 87.24815, 13.0)",
+      "rot": "(-11.54674, 116.0, 0.0)",
+      "row": [
+        "shelf",
+        103.0,
+        13.0,
+        116.0,
+        -12.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(-88.15668, 132.8206, -199.6378)",
+      "floor": true,
+      "player": "(-93.0, 130.2197, -202.0)",
+      "rot": "(-11.54674, 64.0, 0.0)",
+      "row": [
+        "pass",
+        -93.0,
+        -202.0,
+        64.0,
+        -12.0
+      ],
+      "state": "ground"
+    },
+    {
+      "cam": "(37.0, 142.1153, -341.6113)",
+      "floor": true,
+      "player": "(37.0, 139.5144, -347.0)",
+      "rot": "(-11.54674, 0.0, 0.0)",
+      "row": [
+        "cave",
+        37.0,
+        -347.0,
+        0.0,
+        -12.0
+      ],
+      "state": "ground"
+    }
+  ],
+  "quality": [
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "bend",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "ford",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "fox",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "flat",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "creek",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.3527374267578,
+      "id": "falls",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "pool",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "lip",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "crest",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "shelf",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "pass",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    },
+    {
+      "brush": false,
+      "eco": true,
+      "fov": 65.0,
+      "id": "cave",
+      "ink": true,
+      "msaa": 2,
+      "post_aa": 0,
+      "scale": 1.0
+    }
+  ]
+}

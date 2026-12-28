@@ -1,0 +1,2 @@
+Python 3.12.14 NumPy 2.3.5 SciPy 1.17.0
+4.7.2.stable.official.ed1daf0bf

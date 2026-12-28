@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://plants/pine_0_0.res" id="1_pine"]
+
+[ext_resource type="Script" path="res://art/d/field.gd" id="2_script"]
+
+[node name="PineGroup" type="Node3D"]
+script = ExtResource("2_script")
+
+[node name="Pine1" type="MeshInstance3D" parent="."]
+position = Vector3(19.5, 29.7, 26)
+scale = Vector3(0.498, 0.875, 0.605)
+mesh = ExtResource("1_pine")
+
+[node name="Pine2" type="MeshInstance3D" parent="."]
+position = Vector3(20.5, 131.2, -273)
+rotation = Vector3(0, 0.523598776, 0)
+scale = Vector3(0.498, 0.875, 0.605)
+mesh = ExtResource("1_pine")
+
+[node name="Pine3" type="MeshInstance3D" parent="."]
+position = Vector3(49, 140, -343.5)
+scale = Vector3(0.498, 0.875, 0.605)
+mesh = ExtResource("1_pine")

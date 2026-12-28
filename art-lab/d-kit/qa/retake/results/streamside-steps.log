@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+D ART / original traveller
+[map d] 지면 19459 ms, 전체 29687 ms, 시작 start
+[load d] 새로 셈함, ms { "구조 검사": 25, "지면": 19459, "벽 대기": 0, "조각": 2164, "배치": 18, "표현": 8045, "검사 대기": 1, "벽(스레드)": 5154, "높이 검사(스레드)": 3174 }
+MESHES { "ground": 160, "wall": 6, "cave": 1, "boulder": 4 }
+LEDGE bamboo (7.65, 121.9771, -151.82)
+LEDGE bamboo (10.23, 121.822, -149.9)
+LEDGE bamboo (8.91, 121.9589, -151.14)
+LEDGE bamboo (-4.34, 121.9789, -151.9)
+LEDGE oak (-3.18, 121.6991, -149.9)
+LEDGE pine (-7.76, 121.9675, -151.82)
+WALL TOP 2115
+D HEADWATERS stones=30 herbs=298
+D SHELTER stone=24+15 vegetation=285
+D CASCADE 7 draw meshes, winter=false
+D STYLE light / summer
+ECO true MUK true
+D FIELD summer startup_ms=3364 tiles=275
+READY (704, 396) streamside 400 cam (2.0, 77.0, 0.0) HUD true
+PAN {"actor":"(23.6, 32.08564, -14.0)","dt":[22911,0,576,34596],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":399,"id":"streamside","pitch":13.0,"t":1200,"xyz":"(27.80733, 32.53064, -12.03809)","yaw":65.0}
+PAN {"actor":"(22.82572, 32.1194, -14.35891)","dt":[7139,0,862,42673],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":404,"id":"streamside","pitch":13.0,"t":1215,"xyz":"(27.24436, 32.52391, -12.29873)","yaw":65.0}
+PAN {"actor":"(21.93606, 32.22012, -14.77133)","dt":[9711,0,875,53386],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":409,"id":"streamside","pitch":13.0,"t":1230,"xyz":"(26.6824, 32.51571, -12.55833)","yaw":65.0}
+PAN {"actor":"(21.85421, 32.23711, -14.80881)","dt":[6261,0,1092,61199],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":414,"id":"streamside","pitch":13.0,"t":1245,"xyz":"(26.67971, 32.52579, -12.55864)","yaw":65.0}
+PAN {"actor":"(22.62054, 32.13026, -14.45128)","dt":[4890,0,319,66500],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":419,"id":"streamside","pitch":13.0,"t":1260,"xyz":"(27.05085, 32.51651, -12.38544)","yaw":65.0}
+PAN {"actor":"(23.52598, 32.08794, -14.02904)","dt":[2459,0,301,69347],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":424,"id":"streamside","pitch":13.0,"t":1275,"xyz":"(27.51926, 32.57218, -12.16694)","yaw":65.0}
+PAN {"actor":"(24.43176, 32.0773, -13.60607)","dt":[3153,0,165,72807],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":429,"id":"streamside","pitch":13.0,"t":1290,"xyz":"(27.95452, 32.66898, -11.96348)","yaw":65.0}
+PAN {"actor":"(25.30327, 32.09266, -13.19815)","dt":[2456,0,485,75870],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":434,"id":"streamside","pitch":13.0,"t":1305,"xyz":"(28.30151, 32.81723, -11.80015)","yaw":65.0}
+PAN {"actor":"(25.3145, 32.09379, -13.19274)","dt":[3758,0,953,80671],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":439,"id":"streamside","pitch":13.0,"t":1320,"xyz":"(28.53108, 32.79058, -11.69284)","yaw":65.0}
+PAN {"actor":"(24.45361, 32.07851, -13.59416)","dt":[3494,0,355,84671],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":444,"id":"streamside","pitch":13.0,"t":1335,"xyz":"(28.03181, 32.70722, -11.92562)","yaw":65.0}
+PAN {"actor":"(23.61514, 32.08449, -13.98415)","dt":[2842,0,322,87892],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":449,"id":"streamside","pitch":13.0,"t":1350,"xyz":"(27.55165, 32.60823, -12.14871)","yaw":65.0}
+PAN {"actor":"(23.59626, 32.0852, -13.99289)","dt":[2580,0,263,90784],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":454,"id":"streamside","pitch":13.0,"t":1365,"xyz":"(27.70596, 32.55441, -12.07651)","yaw":65.0}
+PAN {"actor":"(23.59626, 32.0852, -13.99289)","dt":[2640,0,269,93764],"eye":"(13.0, 65.0, 0.0)","floor":true,"i":459,"id":"streamside","pitch":13.0,"t":1380,"xyz":"(27.77692, 32.53684, -12.04342)","yaw":65.0}
+DONE streamside 400
