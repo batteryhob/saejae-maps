@@ -1,0 +1,223 @@
+{
+ "a": {
+  "map": "a",
+  "same_state": true,
+  "rivers": 0,
+  "point_count": 27,
+  "land_count": 27,
+  "rasters": [
+   [
+    -5.0,
+    -8.0,
+    10,
+    10,
+    1
+   ]
+  ],
+  "placement": [
+   {
+    "n": 100,
+    "water": 0,
+    "path": 64,
+    "tree": 2,
+    "rock": 3,
+    "path_with_tree_or_rock": 0
+   }
+  ],
+  "times_ms": {
+   "first tree": 786.81,
+   "land.at": 2.039,
+   "land.bars": 198.992,
+   "of": 157.325,
+   "raster": 12.614,
+   "water.at": 0.071
+  }
+ },
+ "b": {
+  "map": "b",
+  "same_state": true,
+  "rivers": 0,
+  "point_count": 39,
+  "land_count": 39,
+  "rasters": [
+   [
+    -1.5,
+    13.2000007629395,
+    10,
+    10,
+    1
+   ]
+  ],
+  "placement": [
+   {
+    "n": 100,
+    "water": 0,
+    "path": 74,
+    "tree": 5,
+    "rock": 0,
+    "path_with_tree_or_rock": 0
+   }
+  ],
+  "times_ms": {
+   "first tree": 289.73,
+   "land.at": 3.119,
+   "land.bars": 261.694,
+   "of": 80.213,
+   "raster": 7.758,
+   "water.at": 0.114
+  }
+ },
+ "c": {
+  "map": "c",
+  "same_state": true,
+  "rivers": 0,
+  "point_count": 35,
+  "land_count": 35,
+  "rasters": [
+   [
+    -5.0,
+    -5.0,
+    10,
+    10,
+    1
+   ]
+  ],
+  "placement": [
+   {
+    "n": 100,
+    "water": 0,
+    "path": 68,
+    "tree": 3,
+    "rock": 0,
+    "path_with_tree_or_rock": 0
+   }
+  ],
+  "times_ms": {
+   "first tree": 414.824,
+   "land.at": 1.835,
+   "land.bars": 220.902,
+   "of": 70.084,
+   "raster": 4.446,
+   "water.at": 0.068
+  }
+ },
+ "e": {
+  "map": "e",
+  "same_state": true,
+  "rivers": 0,
+  "point_count": 14,
+  "land_count": 14,
+  "rasters": [
+   [
+    65.0,
+    259.0,
+    10,
+    10,
+    1
+   ]
+  ],
+  "placement": [
+   {
+    "n": 100,
+    "water": 0,
+    "path": 67,
+    "tree": 1,
+    "rock": 0,
+    "path_with_tree_or_rock": 0
+   }
+  ],
+  "times_ms": {
+   "first tree": 349.776,
+   "land.at": 3.145,
+   "land.bars": 86.511,
+   "of": 48.202,
+   "raster": 7.332,
+   "water.at": 0.035
+  }
+ },
+ "f": {
+  "map": "f",
+  "same_state": true,
+  "rivers": 0,
+  "point_count": 24,
+  "land_count": 24,
+  "rasters": [
+   [
+    -52.0,
+    83.5,
+    10,
+    10,
+    1
+   ]
+  ],
+  "placement": [
+   {
+    "n": 100,
+    "water": 0,
+    "path": 81,
+    "tree": 2,
+    "rock": 0,
+    "path_with_tree_or_rock": 0
+   }
+  ],
+  "times_ms": {
+   "first tree": 895.523,
+   "land.at": 1.335,
+   "land.bars": 278.506,
+   "of": 204.981,
+   "raster": 9.031,
+   "water.at": 0.049
+  }
+ },
+ "d": {
+  "map": "d",
+  "same_state": true,
+  "rivers": 2,
+  "point_count": 2007,
+  "land_count": 24,
+  "rasters": [
+   [
+    -60,
+    100,
+    80,
+    70,
+    1.0
+   ],
+   [
+    -60,
+    -171,
+    80,
+    70,
+    1.0
+   ]
+  ],
+  "placement": [
+   {
+    "n": 5600,
+    "water": 356,
+    "path": 990,
+    "tree": 310,
+    "rock": 913,
+    "path_with_tree_or_rock": 0
+   },
+   {
+    "n": 5600,
+    "water": 390,
+    "path": 2357,
+    "tree": 146,
+    "rock": 205,
+    "path_with_tree_or_rock": 0
+   }
+  ],
+  "times_ms": {
+   "first tree": 294.738,
+   "land.at": 2.62,
+   "land.bars": 116.112,
+   "of": 578.216,
+   "raster": 1661.632,
+   "water.at": 146.909
+  },
+  "wet_ticks": 94,
+  "max_center_depth": 0.1294182190870945
+ }
+}
