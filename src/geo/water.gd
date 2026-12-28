@@ -181,7 +181,7 @@ func at(x: float, z: float) -> Dictionary:
 		var side := -v.length() * signf(ab.cross(v))
 		var ends := a.shore.lerp(b.shore, t)
 		var up := lerpf(a.up, b.up, t)
-		var beyond := (along < 0.0 and n == 0) or (along > 1.0 and n + 2 == _cuts[id].size())  # 구간의 끝을 지났다
+		var beyond: bool = (along < 0.0 and n == 0) or (along > 1.0 and n + 2 == _cuts[id].size())  # 구간의 끝을 지났다
 		var wet := ground < up and side > ends.x and side < ends.y and not beyond
 		var far := v.length() + (0.0 if wet else NEAR)
 		if far < score and v.length() <= NEAR:
