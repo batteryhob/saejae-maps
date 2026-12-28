@@ -100,7 +100,7 @@ var _r_swell := PackedFloat32Array()  # 둥글림이 사면을 돋우는 한계
 var _r_run := PackedFloat32Array()  # 첫 점부터의 길이
 var _r_long := PackedFloat32Array()  # 선분의 길이. 마지막 점은 0
 var _r_gully := PackedInt32Array()  # 이 점이 든 물골. 사면의 점이 드는 물골을 여기서부터 앞뒤로 찾는다
-var _r_total := PackedFloat32Array()  # 능선의 길이. 여기부터 넷은 능선 하나 안에서 같다
+var _r_total := PackedFloat32Array()  # 능선의 길이. 여기부터 넷은 능선마다 한 칸이다
 var _r_lean := PackedFloat32Array()
 var _r_lane := PackedFloat32Array()
 var _r_ends := PackedVector2Array()  # 첫 물골이 시작하고 마지막 물골이 끝나는 자리
@@ -301,7 +301,6 @@ class Axis:
 
 ## 둑을 놓을 간격으로 편 물길. 배열은 표본마다 한 칸이다. T-17
 class River:
-	var id: String
 	var at := PackedVector2Array()
 	var left := PackedVector2Array()  # 왼쪽으로 1 m
 	var wide := PackedVector2Array()  # [오른쪽 폭, 왼쪽 폭]
@@ -340,8 +339,7 @@ class Near:
 	var peaks := PackedInt32Array()  # 그 가운데 높이를 정할 수 있는 조각. 능선이 끝날 때마다 -1 - 능선 번호로 끊는다
 	var steps := PackedInt32Array()  # 길 선분
 	var pads: Array[Pad] = []
-	var bands: Array[Band] = []
-	var quiet: Array[Band] = []  # 지면을 정하지는 않고 침식만 재우는 벽
+	var bands: Array[Band] = []  # 지면을 정하거나 침식을 재우는 벽
 	var cuts: Array[Band] = []  # 구획과 floor 사이를 가릴 수 있는 벽
 	var least: float = 0.0  # 구획 안 어디서나 맨산은 least보다 높고, 능선은 most보다 낮다
 	var most: float = 0.0
@@ -580,7 +578,10 @@ func _add_ridge(ridge: Dictionary, key: int) -> void:
 
 	var first: int = _g_span.size()
 	_add_gullies(crest, key)
-	var ends := Vector2(_g_span[first].x, _g_span[-1].z - 0.01)
+	_r_total.append(crest.runs[-1])
+	_r_lean.append(crest.lean)
+	_r_lane.append(crest.lane)
+	_r_ends.append(Vector2(_g_span[first].x, _g_span[-1].z - 0.01))
 	var seats := PackedInt32Array()  # 표본점이 든 물골
 	var forms := PackedVector4Array()
 	var seat: int = first
@@ -630,10 +631,6 @@ func _add_ridge(ridge: Dictionary, key: int) -> void:
 		_r_run.append(crest.runs[n])
 		_r_long.append(ab.length())
 		_r_gully.append(seats[n])
-		_r_total.append(crest.runs[-1])
-		_r_lean.append(crest.lean)
-		_r_lane.append(crest.lane)
-		_r_ends.append(ends)
 	_all.flanks[key] = pieces
 
 
@@ -950,8 +947,6 @@ func _gather(p: Vector2, pull: Pull) -> void:
 	pull.still = minf(_gain, 1.0)
 	for calm: Vector2 in pull.calms:
 		pull.still = minf(pull.still, clampf((p.distance_to(calm) - 12.0) / (CALM - 12.0), 0.0, 1.0))
-	for band: Band in pull.near.quiet:
-		pull.still = minf(pull.still, band.hush(band.locate(p)))
 	for band: Band in pull.near.bands:
 		var spot := band.locate(p)
 		pull.still = minf(pull.still, band.hush(spot))
@@ -1089,14 +1084,9 @@ func _sift_floors(wide: Near, near: Near, mid: Vector2, reach: float) -> void:
 			hull = hull.merge(pad.box)
 	for n: int in wide.bands.size():
 		var band := wide.bands[n]
-		if near.matters(band.low, band.high, band_rises[n]):
+		if near.matters(band.low, band.high, band_rises[n]) or band.away(mid) - reach < band.wide + HUSH + 4.0:
 			near.bands.append(band)
 			hull = hull.merge(band.box)
-		elif band.away(mid) - reach < band.wide + HUSH + 4.0:
-			near.quiet.append(band)
-	for band: Band in wide.quiet:
-		if band.away(mid) - reach < band.wide + HUSH + 4.0:
-			near.quiet.append(band)
 	hull = hull.grow(SHADOW)
 	for band: Band in wide.cuts:
 		if band.box.intersects(hull) or band.away(mid) - reach < band.wide:
@@ -1364,9 +1354,9 @@ static func _spur(axis: Axis, before: PackedVector4Array, after: PackedVector4Ar
 ## 40도보다 완만하게 적은 능선은 걷는 둔덕이라 깎지 않는다.
 ## 마루의 어느 자리에 딸린 사면인지는 가까운 조각들의 평균으로 정한다. 조각마다 따로 정하면 8 m마다 줄무늬가 선다.
 func _erode(p: Vector2, rock: Vector4, shown: bool, pull: Pull) -> float:
-	var pieces: PackedInt32Array = pull.near.flanks[int(rock.w)]
-	var head: int = pieces[0]
-	var total: float = _r_total[head]
+	var ridge: int = int(rock.w)
+	var pieces: PackedInt32Array = pull.near.flanks[ridge]
+	var total: float = _r_total[ridge]
 	var spots := Vector4.ZERO  # 가중치, 마루 위의 자리, 자리의 제곱, 마루까지의 거리
 	var tilts := Vector4.ZERO  # 왼쪽이면 1이고 오른쪽이면 -1, 사면의 tan, 내려가는 방향 x, z
 	for i: int in pieces:
@@ -1402,11 +1392,11 @@ func _erode(p: Vector2, rock: Vector4, shown: bool, pull: Pull) -> float:
 	pull.flow = Vector2(tilts.z, tilts.w).normalized() * maxf(far * fall * bold, 0.001)
 
 	# 어느 물골의 어디인가
-	var lane: float = _r_lane[head] + tilts.x * 1.5
+	var lane: float = _r_lane[ridge] + tilts.x * 1.5
 	var past: float = clampf(maxf(spots.y - total, -spots.y) / FAN, 0.0, 1.0)  # 능선 끝을 돌아간 정도
-	var at: float = spots.y + SIDE * tilts.x + _drift(far, spots.y, lane, _r_lean[head]) * (1.0 - past)
-	at = clampf(at, _r_ends[head].x, _r_ends[head].y)
-	var k: int = _r_gully[head]
+	var at: float = spots.y + SIDE * tilts.x + _drift(far, spots.y, lane, _r_lean[ridge]) * (1.0 - past)
+	at = clampf(at, _r_ends[ridge].x, _r_ends[ridge].y)
+	var k: int = _r_gully[pieces[0]]
 	while at >= _g_span[k].z:
 		k += 1
 	while at < _g_span[k].x:
@@ -1462,12 +1452,9 @@ func _erode(p: Vector2, rock: Vector4, shown: bool, pull: Pull) -> float:
 	return minf(out, minf(DEEP, _room(rock) * maxf(dig.y, hold)))
 
 
-func _gully(x: float, lane: float, blunt: float) -> float:
-	return _hollow(_waves.get_noise_2d(x, lane), blunt)
-
-
 ## 0은 지능선의 등, 1은 그 사이 물골의 바닥. 등은 둥글고, 바닥은 blunt가 작을수록 V자로 꺾인다.
-static func _hollow(n: float, blunt: float) -> float:
+func _gully(x: float, lane: float, blunt: float) -> float:
+	var n: float = _waves.get_noise_2d(x, lane)
 	return pow(maxf(0.0, 1.0 - (sqrt(n * n + blunt * blunt) - blunt) / 0.55), 1.3)
 
 
@@ -1797,7 +1784,6 @@ func _add_banks(data: Dictionary) -> void:
 
 func _river(row: Dictionary) -> River:
 	var out := River.new()
-	out.id = row["id"]
 	var rows := trace(row["pts"], CELL * 0.5)
 	# 떨어지는 물을 받는 소는 벽 밑까지 찬다
 	var first := rows[0]
@@ -1965,6 +1951,56 @@ func height(x: float, z: float) -> float:
 	if fx + fz <= 1.0:
 		return a + (b - a) * fx + (c - a) * fz
 	return d + (c - d) * (1.0 - fx) + (b - d) * (1.0 - fz)
+
+
+## 충돌 삼각형의 법선. height()와 같은 면이고, bounds 밖에서는 가장 가까운 칸의 면이다.
+func normal(x: float, z: float) -> Vector3:
+	var gx: float = (x - origin.x) / cell
+	var gz: float = (z - origin.y) / cell
+	var ix: int = clampi(int(gx), 0, size.x - 2)
+	var iz: int = clampi(int(gz), 0, size.y - 2)
+	var fx: float = gx - ix
+	var fz: float = gz - iz
+	var at: int = iz * size.x + ix
+	var a: float = heights[at]
+	var b: float = heights[at + 1]
+	var c: float = heights[at + size.x]
+	var d: float = heights[at + size.x + 1]
+	var rise := Vector2(d - c, d - b)
+	if absf(a - d) <= absf(b - c):
+		rise = Vector2(b - a, d - b) if fx >= fz else Vector2(d - c, c - a)
+	elif fx + fz <= 1.0:
+		rise = Vector2(b - a, c - a)
+	return Vector3(-rise.x, cell, -rise.y).normalized()
+
+
+## open의 칸에서 상하좌우로 걸어서 이어지는 칸마다 state에 mark를 더한다. shut이 적힌 칸과, 두 삼각형 가운데 하나라도 tan이 most를
+## 넘는 칸에서 멈춘다. state는 칸마다 하나로 서쪽에서 동쪽으로, 북쪽 줄부터 적고 open은 비워진다. 나누는 대각선은 height()와 같다.
+func flood(state: PackedByteArray, open: PackedInt32Array, mark: int, shut: int, most: float) -> void:
+	var wide: int = size.x - 1
+	most *= cell
+	while not open.is_empty():
+		var i: int = open[-1]
+		open.resize(open.size() - 1)
+		if (state[i] & (mark | shut)) != 0:
+			continue
+		var at: int = i + floori(float(i) / wide)
+		var a: float = heights[at]
+		var b: float = heights[at + 1]
+		var c: float = heights[at + size.x]
+		var d: float = heights[at + size.x + 1]
+		var one := Vector2(b - a, d - b)
+		var two := Vector2(d - c, c - a)
+		if absf(a - d) > absf(b - c):
+			one = Vector2(b - a, c - a)
+			two = Vector2(d - c, d - b)
+		if one.length() > most or two.length() > most:
+			continue
+		state[i] |= mark
+		for step: int in [-1, 1, -wide, wide]:
+			var j: int = i + step
+			if j >= 0 and j < state.size() and (absi(step) != 1 or absi(j % wide - i % wide) == 1):
+				open.append(j)
 
 
 ## 이 자리를 폭 안에 둔 floor의 id. 겹치면 더 깊이 들어간 쪽이다.

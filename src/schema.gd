@@ -164,36 +164,12 @@ class Field:
 	func middle(i: int) -> Vector2:
 		return ground.origin + Vector2(i % wide + 0.5, floori(float(i) / wide) + 0.5) * ground.cell
 
-	## 칸을 이루는 두 삼각형이 모두 걷는 경사인가. 나누는 대각선은 ground.gd와 같다.
-	func walkable(i: int) -> bool:
-		if (state[i] & ROCK) != 0:
-			return false
-		var at: int = i + floori(float(i) / wide)
-		var a: float = ground.heights[at]
-		var b: float = ground.heights[at + 1]
-		var c: float = ground.heights[at + wide + 1]
-		var d: float = ground.heights[at + wide + 2]
-		var most: float = STEEP * ground.cell
-		if absf(a - d) <= absf(b - c):
-			return Vector2(b - a, d - b).length() <= most and Vector2(d - c, c - a).length() <= most
-		return Vector2(b - a, c - a).length() <= most and Vector2(d - c, d - b).length() <= most
-
 	func flood() -> void:
 		var open := PackedInt32Array()
 		for i: int in state.size():
-			if (state[i] & SEED) != 0 and walkable(i):
-				state[i] |= REACHED
+			if (state[i] & SEED) != 0:
 				open.append(i)
-		while not open.is_empty():
-			var i: int = open[-1]
-			open.resize(open.size() - 1)
-			for step: int in [-1, 1, -wide, wide]:
-				var j: int = i + step
-				if j < 0 or j >= state.size() or (absi(step) == 1 and absi(j % wide - i % wide) != 1):
-					continue
-				if (state[j] & REACHED) == 0 and walkable(j):
-					state[j] |= REACHED
-					open.append(j)
+		ground.flood(state, open, REACHED, ROCK, STEEP)
 
 
 static func check(data: Dictionary) -> PackedStringArray:
@@ -280,18 +256,18 @@ static func _fields(book: Book, label: String, value: Variant, need: Dictionary,
 		return false
 	var row: Dictionary = value
 	var name: String = str(row["id"]) if row.has("id") else label
+	var types := need.merged(may)
 	var ok: bool = true
 	for key: Variant in row:
-		if not need.has(key) and not may.has(key):
+		if not types.has(key):
 			book.fail("%s.%s" % [name, key], "모르는 키다")
 	for key: String in need:
 		if not row.has(key):
 			book.fail("%s.%s" % [name, key], "없다. 비울 목록은 []로 적는다" if need[key] == "list" else "없다")
 			ok = false
-	for key: String in need.merged(may):
-		var type: String = need.get(key, may.get(key, ""))
-		if row.has(key) and not _typed(row[key], type):
-			book.fail("%s.%s" % [name, key], "%s이어야 한다" % KOREAN[type])
+	for key: String in types:
+		if row.has(key) and not _typed(row[key], types[key]):
+			book.fail("%s.%s" % [name, key], "%s이어야 한다" % KOREAN[types[key]])
 			ok = false
 	return ok
 
@@ -612,7 +588,7 @@ static func _check_wall_gaps(book: Book) -> void:
 			var line: Array = book.lines[a]
 			for n: int in ceili(_length(line) / 2.0) + 1:
 				var u: float = minf(n * 2.0, _length(line))
-				var s := _side(book.lines[b], Vector2(_wall_y(line, u, 0), _wall_y(line, u, 1)))
+				var s := _side(book.lines[b], _on_line(line, u))
 				if s[0] > 0.0 or s[1] > 0.0:
 					continue
 				var t := _side(line, Vector2(s[2], s[3]))
@@ -964,7 +940,7 @@ static func _cores(plot: Plot) -> PackedVector2Array:
 		var to: float = 10.5 if plot.top else 2.5
 		for n: int in floori((long - 1.0) / 2.0) + 1:
 			var u: float = 0.5 + n * 2.0
-			var at := Vector2(_wall_y(plot.line, u, 0), _wall_y(plot.line, u, 1))
+			var at := _on_line(plot.line, u)
 			var s := _side(plot.line, at)
 			for behind: float in [from, (from + to) * 0.5, to]:
 				out.append(at + Vector2(s[4], s[5]) * behind)
@@ -1270,7 +1246,7 @@ static func _stamp(field: Field, plot: Plot, flags: int) -> void:
 					field.mark(p, flags)
 	if not plot.line.is_empty():
 		for n: int in floori(_length(plot.line) / 0.75) + 1:
-			var at := Vector2(_wall_y(plot.line, n * 0.75, 0), _wall_y(plot.line, n * 0.75, 1))
+			var at := _on_line(plot.line, n * 0.75)
 			var s := _side(plot.line, at)
 			var behind: float = plot.near
 			while behind <= plot.far:
@@ -1294,7 +1270,7 @@ static func check_stage(maps: Array) -> PackedStringArray:
 	var books: Dictionary = {}
 	var stage: Dictionary = {}  # 처음 읽힌 맵의 스테이지. 다른 스테이지의 맵이 섞이면 그 맵이 오류다
 	for n: int in maps.size():
-		var book := _survey(maps[n]) if maps[n] is Dictionary else Book.new()
+		var book := _read(maps[n]) if maps[n] is Dictionary else Book.new()
 		if book.rows.is_empty():
 			out.append("stage.maps[%d]: check를 먼저 통과한 맵 데이터여야 한다" % n)
 			continue
@@ -1496,6 +1472,11 @@ static func _length(line: Array) -> float:
 	for n: int in range(1, line.size()):
 		sum += Vector2(line[n][0], line[n][1]).distance_to(Vector2(line[n - 1][0], line[n - 1][1]))
 	return sum
+
+
+## 벽선을 따라 u만큼 간 자리의 (x, z).
+static func _on_line(line: Array, u: float) -> Vector2:
+	return Vector2(_wall_y(line, u, 0), _wall_y(line, u, 1))
 
 
 ## 벽선을 따라 u만큼 간 자리의 발치(column 2)나 꼭대기(column 3).

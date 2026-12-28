@@ -216,20 +216,16 @@ func recorded_stones() -> PackedStringArray:
 
 ## 손이 비었을 때만 든다. 스테이지 전체에서 하나만 들 수 있다.
 func lift(id: String) -> void:
-	if carried() == "":
+	if carried() == "" and _is_free(id):
 		_put(id, {"at": "carried"})
 
 
 func set_down(map_id: String, pos: Vector3) -> void:
-	var id := carried()
-	if id != "":
-		_put(id, {"at": "ground", "map": map_id, "pos": pos})
+	_put(carried(), {"at": "ground", "map": map_id, "pos": pos})
 
 
 func stack() -> void:
-	var id := carried()
-	if id != "":
-		_put(id, {"at": "plinth"})
+	_put(carried(), {"at": "plinth"})
 
 
 ## 놓을 바닥이 없는 돌을 데이터의 자리로 돌려보낸다.
@@ -239,8 +235,9 @@ func send_home(id: String) -> void:
 		changed.emit("stones", id)
 
 
+## id가 비었으면 든 돌이 없는 것이라 아무 일도 없다.
 func _put(id: String, record: Dictionary) -> void:
-	if _is_free(id):
+	if id != "":
 		_stones[id] = record
 		changed.emit("stones", id)
 
