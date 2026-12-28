@@ -32,3 +32,17 @@ G 32/32, H 22/22, I 17/17. 보여야 하는 곳과 가려야 하는 곳을 함�
 G 하류 g_s4 오른쪽 X 38.60, Z 169.52 부근은 계획 수면보다 바깥 30cm의 마른 땅이 약 37cm 낮다. I의 i_s4도 물가 일부가 비어 있다. 흐름선과 도하가 이어져도 옆 지형이 수면까지 닿는지 따로 검사한다. 실제 낙차, 암벽과 다른 물줄기의 겹침을 분리하고 건너편 마른 땅으로 새는 경우를 우선한다.
 
 실제 초행 관찰, 계절 아트와 실전 적 AI는 이 기록에 없다. 최종 결정권은 사용자에게 있다.
+
+## 물가를 다시 잰 결과
+
+[검사 절차와 재현 도구](../../../tests/summer/shore/README.md) · [구간별 표본 수](checkpoint/shore/totals.json) · [대표 단면 표](checkpoint/shore/coast.csv) · [양방향 충돌과 강변 판정](checkpoint/shore/index.json) · [실제 도하 위치](checkpoint/shore/bank-matches.json)
+
+이 판본의 20개 수로 양안에서 최대 5cm 간격으로 156,895개 표본을 검사했다. 다른 수면과의 겹침, 중간에 높아지는 둑, 폭포와 소, 하천을 가로지르는 끝 단면을 구분했다. 일반 옆면에서 물이 있는 지점과 맞닿은 마른 땅이 계획 수면보다 낮고, 30cm부터 1.5m까지 수면 높이의 절벽 충돌도 없는 사례가 14개 수로의 대표 단면 45개다. 단면 수는 결함의 개수나 길이가 아니다. i_s4 같은 별도 대조 구간도 공개 표에 포함한다.
+
+|G 합류부|H 여울|I 본류|
+|---|---|---|
+|[![하류 좌우](checkpoint/shore/g-s4.png)](checkpoint/shore/g-s4.png)|[![H 좌안](checkpoint/shore/h-s2.png)](checkpoint/shore/h-s2.png)|[![I 좌안](checkpoint/shore/i-s5.png)](checkpoint/shore/i-s5.png)|
+|X 38.61, Z 169.49|X −14.55, Z 18.43|X 48.45, Z 19.94|
+|30cm 바깥의 지면이 36.68cm 낮음|15.68cm 낮음|39.99cm 낮음|
+
+[H 소](checkpoint/shore/h-s2-pool.png) · [I 소](checkpoint/shore/i-s5-pool.png) · [I 서쪽](checkpoint/shore/i-s7.png) · [실제 카메라 위치](../../../tests/summer/shore/cameras.json). 표의 좌표는 대표 단면의 물가다. 카메라는 그 근처에서 캐릭터가 설 수 있는 곳에 두었다. 수심이나 단차는 사진만으로 추정하지 않았다.
