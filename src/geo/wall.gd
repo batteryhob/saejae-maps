@@ -369,7 +369,7 @@ var _stands: Dictionary = {}  # 돌출부 id -> 설 자리
 func setup(row: Dictionary) -> void:
 	_id = row["id"]
 	_salt = hash(_id) & 0xffff
-	_lay_frame(row["line"])
+	_lay_frame(posts(row["line"]))
 	_toe = clampf(float(row["apron"]) * 0.12, 0.4, 1.3)
 	var ribs: Array[Dictionary] = []
 	for feature: Dictionary in row.get("relief", []):
@@ -435,6 +435,20 @@ func stand(perch_id: String) -> Vector3:
 
 
 # 뼈대 ----------------------------------------------------------------------
+
+## 바위를 세우는 점. 앞뒤 점을 이은 직선 위에 있고 꼭대기도 그 직선을 따르는 점은 발치의 높낮이만 적은 것이라 뺀다.
+## 폭포 밑 소의 둘레처럼 벽이 꺾이는 간격보다 촘촘히 오르내리는 땅을 적어도 바위와 등반면은 그대로다.
+static func posts(line: Array) -> Array:
+	var out: Array = [line[0]]
+	for n: int in range(1, line.size() - 1):
+		var here := Vector3(line[n][0], line[n][1], line[n][3])
+		var from := Vector3(out[-1][0], out[-1][1], out[-1][3])
+		var to := Vector3(line[n + 1][0], line[n + 1][1], line[n + 1][3])
+		if Geometry3D.get_closest_point_to_segment(here, from, to).distance_to(here) > 0.01:  # 소수 셋째 자리로 적은 반올림의 여유
+			out.append(line[n])
+	out.append(line[-1])
+	return out
+
 
 # line의 양 끝에 바위 쪽으로 꺾은 옆면을 더한다.
 func _lay_frame(line: Array) -> void:

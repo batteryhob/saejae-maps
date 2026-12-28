@@ -60,18 +60,28 @@
           219
         ],
         "limit": 340,
-        "jump": 0,
-        "phase": 10
+        "jump": 300,
+        "phase": 146
+      },
+      {
+        "to": [
+          -12,
+          211.85
+        ],
+        "jump": 62,
+        "phase": 40,
+        "hold": 0,
+        "limit": 206
       },
       {
         "to": [
           -12.8,
           212.2
         ],
-        "jump": 300,
-        "phase": 40,
+        "jump": 0,
+        "phase": 10,
         "hold": 70,
-        "limit": 260
+        "limit": 54
       },
       {
         "to": [
@@ -79,8 +89,8 @@
           205
         ],
         "limit": 340,
-        "jump": 0,
-        "phase": 10
+        "jump": 45,
+        "phase": 31
       },
       {
         "to": [
@@ -180,8 +190,8 @@
           205
         ],
         "limit": 340,
-        "jump": 0,
-        "phase": 10
+        "jump": 45,
+        "phase": 31
       },
       {
         "to": [

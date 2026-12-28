@@ -51,9 +51,11 @@ done
 - 유출부는 상단에서 내려간 뒤 위치 초기화 없이 같은 시도에서 복귀한다. 기본은 좌우 위치 5개와 점프 여부, `lanes`는 중앙에서 내려간 뒤 복귀 방향 11개다. `down`은 하단 목표 Z의 5 m 앞을 지난 경우다. `back`은 상류에서 높이·위치·접지를 회복한 경우다. 하류 어귀가 닫혔는지, 우회 복귀가 있는지는 결과와 궤적을 함께 읽는다. 종료 코드 0만으로 통과를 판단하지 않는다.
 - 낙하 후 갇힘 후보는 `tests/rework/quick.py`의 `survey`로 높이 격자를 만든 다음 `tests/ridge/trap.py --map i --out "$out/grid" --json "$out/i.json"`으로 추린다. `tests/ridge/nook.py --source "$src" --map i --out "$out/probe" --drop 167.2 -5.2`처럼 시험한다. 6 m 이동 가능한지와 정상 길까지 돌아오는지는 구별한다.
 
-아래 복귀 검사는 실제 길에서 출발해 저점을 지나 길로 다시 나간다. 개발판에서 실행한다.
+아래 복귀 검사는 실제 길에서 출발해 저점을 지나 길로 다시 나간다. 개발판에서 실행한다. H의 `h-before-banks.json`은 강변을 보강하기 전 입력이다. 현재 AB·B에서 각 한 곳씩 다음 목표로 걸어 올라갈 수 없어 원본을 실패 재현용으로 남겼다. `h.json`은 같은 저점에서 점프와 방향 입력을 사용한다. AB에서 기존 260틱을 방향 전환 전후 206틱과 54틱으로 나눴다. 모든 저점, 정지 후 거리(0.35m 이내), 최종 길 접지(30틱), 위치 초기화 0회의 검증은 같다.
 
 ```sh
+godot --headless --path . --script res://tests/summer/shore/bank_spec.gd > "$out/bank.txt" 2>&1
+grep -q '^BANK_UNIT failures=0$' "$out/bank.txt" && ! grep -q 'ERROR:' "$out/bank.txt"
 godot --headless --path . --fixed-fps 60 --script res://tests/summer/recovery/h_back.gd -- \
     "$PWD/tests/summer/recovery/h.json" "$out/h.jsonl" all --stage=3
 python3 tests/summer/recovery/check_h.py "$out/h"
