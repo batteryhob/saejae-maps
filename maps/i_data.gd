@@ -282,6 +282,7 @@ const DATA := {
 				{"id": "i_w2_p8", "kind": "cone", "u": 39, "y": 110, "out": 2.2, "half": 2.1, "root": 6.5},
 				{"id": "i_w2_p9", "kind": "cone", "u": 12, "y": 64, "out": 2.2, "half": 2.1, "root": 6.5},
 				{"id": "i_w2_r10", "kind": "rib", "u": 68, "y0": 55, "y1": 121, "out": 3.1, "half": 2.5},
+				{"id": "i_w2_r11", "kind": "groove", "u": 43.8, "y0": 112, "y1": 123.5, "out": -1.2, "half": 2.2},
 			],
 			"slick": [
 				{"id": "i_w2_s1", "poly": [Vector2(50, 128), Vector2(59, 128), Vector2(61, 113), Vector2(58, 94), Vector2(63, 76), Vector2(60, 49), Vector2(47, 48), Vector2(50, 77), Vector2(48, 95), Vector2(51, 114)]},
