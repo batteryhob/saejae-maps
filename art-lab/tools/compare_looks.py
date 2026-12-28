@@ -3,14 +3,13 @@
 import argparse
 import hashlib
 import json
-import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 import lookdev
-from prepare import KIT, MAPS, TOOLS, godot
+from prepare import KIT, MAPS, TOOLS, godot, review_env
 from verify import verify_inventories
 
 
@@ -31,17 +30,17 @@ def recipe(map_id, series):
             raise ValueError("The fixed wind and pan probes use D's ford")
         camera = next(r for r in spots if r[0] == "ford")
         if series == "pan":
-            return dict(
-                ticks=100, sites=[camera], stride=4, frames=14, pan=0.36, variants=[controls[0]] + end
-            )
+            return {
+                "ticks": 100, "sites": [camera], "stride": 4, "frames": 14, "pan": 0.36, "variants": [controls[0]] + end
+            }
         variants = [controls[0]]
-        return dict(ticks=100, sites=[camera], stride=4, frames=8, pan=0, variants=variants + end)
+        return {"ticks": 100, "sites": [camera], "stride": 4, "frames": 8, "pan": 0, "variants": variants + end}
     if series == "pair":
-        return dict(ticks=209, entries=[209], sites=spots, variants=[controls[0]] + end)
+        return {"ticks": 209, "entries": [209], "sites": spots, "variants": [controls[0]] + end}
     # No road input before the two D sites in the isolated material tests.
     if map_id == "d":
-        return dict(ticks=100, sites=spots[:2], variants=controls + end)
-    return dict(ticks=209, entries=[209], sites=spots, variants=controls + end)
+        return {"ticks": 100, "sites": spots[:2], "variants": controls + end}
+    return {"ticks": 209, "entries": [209], "sites": spots, "variants": controls + end}
 
 
 def check_images(output, name, plan):
@@ -67,21 +66,6 @@ def capture(project, work, output, name, series):
     plan = recipe(name, series)
     config = output / (name + ".json")
     config.write_text(json.dumps(plan, indent=2) + "\n")
-    env = dict(
-        os.environ,
-        HOME=str(work),
-        XDG_DATA_HOME=str(work / "data"),
-        XDG_CACHE_HOME=str(work / "cache"),
-        XDG_CONFIG_HOME=str(work / "config"),
-        D_STYLE="light",
-        D_SEASON="spring",
-        D_BRUSH="raw",
-        D_ECO="on",
-        D_MUK="all",
-        D_CORD="on",
-        D_RANGES="on",
-        D_SHELTER="on",
-    )
     resolution = {"wind": "800x450", "pan": "800x450", "pair": "1280x720", "sweep": "960x540"}[series]
     cmd = [
         "godot",
@@ -106,7 +90,7 @@ def capture(project, work, output, name, series):
         str(config),
     ]
     proc = subprocess.run(
-        cmd, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=1800
+        cmd, env=review_env(work), text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False, timeout=1800
     )
     (output / (name + ".log")).write_text(proc.stdout)
     if proc.returncode or "ERROR:" in proc.stdout or f"FINISH {name}" not in proc.stdout:

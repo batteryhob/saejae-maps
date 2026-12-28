@@ -1,13 +1,12 @@
 """Capture actual 1280x720 game views in a disposable build using X11 / Xvfb."""
 import argparse
 import json
-import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
-from prepare import KIT, TOOLS, godot
+from prepare import KIT, TOOLS, godot, review_env
 from verify import verify_inventories
 
 
@@ -15,17 +14,14 @@ def capture(root, name, target, scratch):
     source = root / name
     target.mkdir()
     godot(source, scratch, "--import")
-    env = dict(os.environ, HOME=str(scratch), XDG_CONFIG_HOME=str(scratch / "config"),
-               XDG_CACHE_HOME=str(scratch / "cache"), XDG_DATA_HOME=str(scratch / "data"),
-               WIDTH="1280", CHECK_ART=str(int(name == "project")), OUT=str(target),
-               SAMPLES=str(KIT / "qa/chosen.json"), D_STYLE="light", D_SEASON="spring",
-               D_BRUSH="raw", D_ECO="on", D_MUK="all", D_CORD="on", D_RANGES="on", D_SHELTER="on")
+    env = review_env(scratch, WIDTH="1280", CHECK_ART=str(int(name == "project")),
+                     OUT=str(target), SAMPLES=str(KIT / "qa/chosen.json"))
     cmd = ["godot", "--path", str(source), "--display-driver", "x11",
            "--rendering-method", "gl_compatibility", "--audio-driver", "Dummy",
            "--resolution", "1280x720", "--disable-render-loop", "--fixed-fps", "60",
            "--script", str(TOOLS / "survey.gd")]
     run = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         env=env, text=True, timeout=360)
+                         env=env, text=True, check=False, timeout=360)
     if run.returncode or "ERROR:" in run.stdout:
         print(run.stdout[:3000])
         raise RuntimeError(run.stdout[-2000:])

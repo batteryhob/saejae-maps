@@ -1,13 +1,12 @@
 """Verify the assembled directory in independent Godot processes. Run outside the source tree."""
 import argparse
 import json
-from pathlib import Path
 import re
 import tempfile
+from pathlib import Path
 
-from prepare import MAPS, TOOLS, digest, godot
-
-MODES = ("foundation", "painted", "study")
+from placement import require_flora
+from prepare import MAPS, SURVEYS, TOOLS, digest, godot
 
 
 def _generated_sidecar(path, rel, expected):
@@ -49,16 +48,75 @@ def _check_tree(root, expected, imported):
         raise ValueError(f"Missing files in {root.name}: {sorted(missing)}")
 
 
+def _check_fit(name, plan, report):
+    """Match the actual edit lists to the three final game reloads."""
+    grass, flora = report["meadow"], report["flora"]
+    for layer, section in (("trees", report), ("meadow", grass), ("flora", flora)):
+        passes = section["flaggedByPass"]
+        if not passes or passes[-1] != 0:
+            raise ValueError(f"{name}/{layer}: unresolved placement")
+    removed = sum(row[2] == 0 for row in plan["stones"])
+    if (len(plan["trees"]) != report["reoriented"] or removed != report["excluded"] or
+            len(plan["stones"]) != removed + report["resized"] or
+            report["after"] != dict(report["before"], stones=report["before"]["stones"] - removed)):
+        raise ValueError(f"{name}: tree or stone counts disagree with clearance.json")
+
+    def check_low(label, section, rows):
+        excluded = sum(len(row) == 3 for row in rows)
+        if (excluded != section["excluded"] or
+                len(rows) != excluded + section["relocated"] + section.get("seated", 0) or
+                len(rows) != sum(section["contacts"].values()) or
+                section["flaggedByPass"] != [len(rows), 0]):
+            raise ValueError(f"{name}/{label}: placement counts disagree with clearance.json")
+
+    check_low("meadow", grass, plan["meadow"])
+    if (grass["before"]["tiles"] != grass["after"]["tiles"] or
+            grass["before"]["tufts"] - grass["after"]["tufts"] != grass["excluded"]):
+        raise ValueError(f"{name}: grass inventory changed")
+    require_flora(name, flora["before"])
+    groups = plan["flora"]
+    check_low("flora", flora, [row for edits in groups.values() for row in edits])
+    if (groups.keys() | flora["after"].keys()) - flora["before"].keys():
+        raise ValueError(f"{name}: unknown plant in clearance or reload")
+    for kind, counts in flora["before"].items():
+        removed = sum(len(row) == 3 for row in groups.get(kind, []))
+        if counts["roots"] - removed != flora["after"].get(kind, {}).get("roots", 0):
+            raise ValueError(f"{name}/{kind}: unexpected plant count")
+
+
+def verify_placement(out, manifest):
+    expected = set(SURVEYS[manifest["mode"]])
+    plans = {p for p in manifest["added"] if p.endswith("/clearance.json")}
+    if plans != {f"art/{name}/clearance.json" for name in expected}:
+        raise ValueError("Wrong set of clearance plans for this mode")
+    path = out / "placement.json"
+    if not expected:
+        if path.exists() or path.is_symlink() or "placementSha256" in manifest:
+            raise ValueError("Unexpected placement report in foundation")
+        return
+    if path.is_symlink() or not path.is_file() or digest(path) != manifest.get("placementSha256"):
+        raise ValueError("Missing or changed placement.json. Rebuild the review copy with prepare.py")
+    report = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(report, dict) or report.keys() != expected:
+        raise ValueError("Wrong set of maps in placement.json")
+    for name in sorted(expected):
+        plan = out / "overlay" / "art" / name / "clearance.json"
+        try:
+            _check_fit(name, json.loads(plan.read_text(encoding="utf-8")), report[name])
+        except (KeyError, TypeError, IndexError, AttributeError) as error:
+            raise ValueError(f"{name}: malformed placement record") from error
+
+
 def verify_inventories(out):
     """Check all three copies before loading any project code in Godot."""
     path = out / "manifest.json"
     if path.is_symlink() or not path.is_file():
         raise ValueError("Expected a regular manifest.json")
     manifest = json.loads(path.read_text(encoding="utf-8"))
-    if manifest.get("mode") not in MODES or manifest.get("seasons") != MAPS:
+    if manifest.get("mode") not in SURVEYS or manifest.get("seasons") != MAPS:
         raise ValueError("Unexpected mode or map seasons")
     baseline, added = manifest.get("baseline"), manifest.get("added")
-    if not isinstance(baseline, dict) or not isinstance(added, dict):
+    if not all(isinstance(files, dict) and files for files in (baseline, added)):
         raise ValueError("Missing or invalid package inventories")
     if any(p.startswith("art/") for p in baseline) or any(not p.startswith("art/") for p in added):
         raise ValueError("Only the overlay may supply art/ files")
@@ -67,6 +125,7 @@ def verify_inventories(out):
     _check_tree(out / "overlay", added, False)
     _check_tree(out / "raw", baseline, True)
     _check_tree(out / "project", {**baseline, **added}, True)
+    verify_placement(out, manifest)
     return manifest
 
 
@@ -81,7 +140,26 @@ def sample(project, home, name, mode):
     return rows[0]
 
 
+def check_streaming(project, home):
+    """Keep D materials alive across all five meadows and check real tile reuse."""
+    log = godot(project, home, "--audio-driver", "Dummy", "--resolution", "1280x720",
+                "--fixed-fps", "60", "--disable-render-loop", "--script",
+                TOOLS / "check_season_cache.gd")
+    results = [json.loads(line.removeprefix("CACHE_CHECK ")) for line in log.splitlines()
+               if line.startswith("CACHE_CHECK ")]
+    maps = [row["map"] for row in results]
+    if (sorted(maps) != sorted(MAPS.keys() - {"d"}) or
+            any(not row["stable_window"] or row["inherited_d_site"] or not row["herb_materials"]
+                for row in results)):
+        raise ValueError(f"Incomplete or unstable seasonal window: {results}")
+    print("MATCH stable tiles and local materials", *maps, flush=True)
+
+
 def verify_package(out, expected_mode=None):
+    checks = out / "checks.json"
+    # A failed rerun must not leave the previous successful run on display.
+    if all((out / item).is_dir() for item in ("raw", "overlay", "project")) and (out / "manifest.json").is_file():
+        checks.unlink(missing_ok=True)
     manifest = verify_inventories(out)
     mode = manifest["mode"]
     if expected_mode and expected_mode != mode:
@@ -89,7 +167,7 @@ def verify_package(out, expected_mode=None):
     raw = out / "raw"
     project = out / "project"
 
-    accounts = []
+    accounts = {}
     with tempfile.TemporaryDirectory(dir=out) as location:
         work = Path(location)
         for name in MAPS:
@@ -97,16 +175,16 @@ def verify_package(out, expected_mode=None):
             art = sample(project, work / ("art-" + name), name, mode)
             if base["digest"] != art["digest"]:
                 raise RuntimeError(f"Different map geometry, exits or camera in {name}")
-            accounts.append({"before": base, "after": art})
+            accounts[name] = {"before": base, "after": art}
             print("MATCH", name, art["digest"], art["shapes"], art["season"], flush=True)
-        if mode in ("painted", "study"):
+        if SURVEYS[mode]:
             # The pine slot can disappear without taking the entire D scene with it.
             pine = project / "art/d/d_pine1.tscn"
             unused = work / pine.name
             pine.rename(unused)
             try:
                 without_pine = sample(project, work / "no-pine", "d", mode)
-                if without_pine["digest"] != accounts[3]["before"]["digest"]:
+                if without_pine["digest"] != accounts["d"]["before"]["digest"]:
                     raise RuntimeError("D changed when the pine Skin was removed")
                 print("MATCH d without pine Skin", flush=True)
             finally:
@@ -117,14 +195,16 @@ def verify_package(out, expected_mode=None):
             for row in trial.splitlines():
                 if "flips=" in row or "LOD errors=" in row:
                     print(row)
+        if mode == "study":
+            check_streaming(project, work / "seasons")
     if verify_inventories(out) != manifest:
         raise ValueError("Package changed during the Godot checks")
-    (out / "checks.json").write_text(json.dumps(accounts, indent=2)+"\n", encoding="utf-8")
+    checks.write_text(json.dumps(list(accounts.values()), indent=2)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("prepared", type=Path)
-    cli.add_argument("--mode", choices=MODES, help="Require a specific prepared mode")
+    cli.add_argument("--mode", choices=SURVEYS, help="Require a specific prepared mode")
     args = cli.parse_args()
     verify_package(args.prepared.resolve(strict=True), args.mode)

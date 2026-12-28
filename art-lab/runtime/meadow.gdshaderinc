@@ -9,7 +9,7 @@ uniform sampler2D site : hint_default_white,filter_linear,repeat_disable;
 uniform vec4 site_bounds=vec4(-240.,-432.,474.,726.);
 varying vec2 tint_seed;
 varying float bank_shadow;
-#include "res://art/d/view/clear.gdshaderinc"
+#include "res://art/shared/season/near_fade.gdshaderinc"
 void vertex(){
     local_p=VERTEX;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
@@ -45,15 +45,7 @@ void vertex(){
 #ifdef SAJ_RIME
     VERTEX.y*=mix(.873,.751,smoothstep(.72,1.51,h));
 #endif
-    // Only the extra near roots have a distance range in metres. Fold
-    // at the root after wind so the entire silhouette, including tilted
-    // stems and their shadows, reaches zero before the tile can switch.
-    // The existing actor position is shared by the eye and shadow passes.
-    if(INSTANCE_CUSTOM.g>1. && actor_base.y<9000.){
-        float distance_xz=length(g-actor_base.xz);
-        float crown=1.-smoothstep(INSTANCE_CUSTOM.r,INSTANCE_CUSTOM.g,distance_xz);
-        VERTEX*=crown;
-    }
+    VERTEX*=near_scale(g,INSTANCE_CUSTOM.rg);
 }
 void fragment(){
     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;

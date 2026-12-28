@@ -2,14 +2,14 @@
 
 import hashlib
 import json
-from pathlib import Path
 import re
 import tempfile
 import unittest
+from pathlib import Path
 
 import lookdev
+from compare_looks import check_images, recipe
 from lookdev import review
-from compare_looks import recipe, check_images
 from prepare import KIT, build_surface, relocate_text
 
 
@@ -69,7 +69,7 @@ class ArtTests(unittest.TestCase):
 
     def test_supported_levels_and_guard(self):
         cases = recipe("d", "sweep")["variants"]
-        self.assertEqual(len(set(x[1] for x in cases)), sum(lookdev.LEVELS) + 2)
+        self.assertEqual(len({x[1] for x in cases}), sum(lookdev.LEVELS) + 2)
         for tag, code in cases:
             art = tree(self.root / tag)
             lookdev.install(art, code)

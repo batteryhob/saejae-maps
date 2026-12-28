@@ -3,7 +3,8 @@ extends Node3D
 const PAPER = preload("res://art/shared/hanji.png")
 const HILLS = preload("res://art/shared/season/hills.gdshader")
 const PHASE = {"a": .64, "b": .46, "c": .29, "e": 0., "f": 0.}
-const TILE = 10
+const StreamGrid = preload("res://art/shared/stream_grid.gd")
+const TILE = StreamGrid.SIZE
 const STONE = ["gravel","shard","slab","talus","bedrock"]
 var stage
 var ground
@@ -419,21 +420,30 @@ func _meadow(id:Vector2i):
 		_submit(batch,tables,true)
 	return batch
 
+func _stream_tiles(point: Vector2):
+	var center := StreamGrid.center(point, last)
+	if center == last:
+		return
+	last = center
+	for id in tiles.keys():
+		var edge: Vector2i = (id - center).abs()
+		if maxi(edge.x, edge.y) <= 2:
+			continue
+		for kind in lower_counts[id]:
+			counts[kind] -= lower_counts[id][kind]
+		lower_counts.erase(id)
+		tiles[id].free()
+		tiles.erase(id)
+	for z in range(-2, 3):
+		for x in range(-2, 3):
+			var id := center + Vector2i(x, z)
+			if not tiles.has(id):
+				tiles[id] = _meadow(id)
+
 func _process(_delta):
-	if not built:return
-	var actor=stage.player.global_position
-	var center=Vector2i((Vector2(actor.x,actor.z)/TILE).floor())
-	if center!=last:
-		last=center
-		for id in tiles.keys():
-			var edge=(id-center).abs()
-			if maxi(edge.x,edge.y)>2:
-				for kind in lower_counts[id]:counts[kind]-=lower_counts[id][kind]
-				lower_counts.erase(id)
-				tiles[id].free()
-				tiles.erase(id)
-		for z in range(-2,3):
-			for x in range(-2,3):
-				var id=center+Vector2i(x,z)
-				if not tiles.has(id):tiles[id]=_meadow(id)
-	for mat in paints.values():mat.set_shader_parameter("actor_base",actor)
+	if not built:
+		return
+	var actor: Vector3 = stage.player.global_position
+	_stream_tiles(Vector2(actor.x, actor.z))
+	for mat in paints.values():
+		mat.set_shader_parameter("actor_base", actor)

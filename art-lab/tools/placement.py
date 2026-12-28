@@ -1,8 +1,8 @@
 """Fit dressing against actual Godot scene geometry, then reload until clear."""
-from copy import deepcopy
 import json
-from pathlib import Path
 import subprocess
+from copy import deepcopy
+from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent / "clearance"
 EMPTY = '{"trees":[],"stones":[]}\n'
@@ -56,6 +56,8 @@ def fit(project, overlay, work, binary, godot, name):
     for _ in range(5):
         inventory, rows = survey(project, work, binary, godot, name)
         if not passes:
+            if min(inventory.values()) <= 0 or inventory["models"] < inventory["roots"]:
+                raise ValueError(f"{name}: incomplete tree or stone survey {inventory}")
             initial = inventory
         expected = dict(initial, stones=initial["stones"] - sum(v == 0 for v in stones.values()))
         if inventory != expected:
@@ -70,14 +72,14 @@ def fit(project, overlay, work, binary, godot, name):
         for point, factor in updates.items():
             # A second contact after root fitting invalidates the first resize.
             stones[point] = factor if point not in stones else 0
-        plan = dict(trees=[[*p, *basis] for p, basis in sorted(trees.items())],
-                    stones=[[*p, factor] for p, factor in sorted(stones.items())])
+        plan = {"trees": [[*p, *basis] for p, basis in sorted(trees.items())],
+                "stones": [[*p, factor] for p, factor in sorted(stones.items())]}
         (project / relative).write_text(json.dumps(plan, separators=(",", ":"), allow_nan=False)+"\n")
     else:
         raise ValueError(f"{name}: remaining contacts {rows[:4]}")
     (overlay / relative).write_bytes((project / relative).read_bytes())
-    return dict(before=initial, after=inventory, flaggedByPass=passes, reoriented=len(trees),
-                resized=sum(v > 0 for v in stones.values()), excluded=sum(v == 0 for v in stones.values()))
+    return {"before": initial, "after": inventory, "flaggedByPass": passes, "reoriented": len(trees),
+            "resized": sum(v > 0 for v in stones.values()), "excluded": sum(v == 0 for v in stones.values())}
 
 
 def survey_meadow(project, work, binary, godot, name):
@@ -94,7 +96,7 @@ def survey_meadow(project, work, binary, godot, name):
     tag, count, silver, special = rows.pop(0).split()
     if tag != "COUNT" or int(count) != total or not total or not tiles:
         raise ValueError(f"{name}: incomplete meadow survey")
-    inventory = dict(tufts=total, silver=int(silver), special=int(special), tiles=tiles)
+    inventory = {"tufts": total, "silver": int(silver), "special": int(special), "tiles": tiles}
     print("MEADOW", name, inventory, "flagged", len(rows), flush=True)
     return inventory, [line.split() for line in rows]
 
@@ -115,9 +117,10 @@ def parse_flora(text, name):
         words = line.split()
         if words[0] == "GROUP":
             _, kind, near, mid, special = words
-            if kind in groups or int(near) < int(mid) + int(special):
+            if (kind in groups or int(near) <= 0 or int(mid) < 0 or int(special) < 0 or
+                    int(near) < int(mid) + int(special)):
                 raise ValueError(f"{name}: inconsistent plant group {line}")
-            groups[kind] = dict(roots=int(near), mid=int(mid), special=int(special))
+            groups[kind] = {"roots": int(near), "mid": int(mid), "special": int(special)}
         else:
             rows.append(words)
     if (tag != "COUNT" or sum(g["roots"] for g in groups.values()) != int(count) or
@@ -138,9 +141,13 @@ EXPECTED_FLORA = {
 
 
 def require_flora(name, groups):
-    missing = EXPECTED_FLORA.get(name, set()) - groups.keys()
+    expected = EXPECTED_FLORA.get(name, set())
+    missing = expected - groups.keys()
     if missing:
         raise ValueError(f"{name}: missing plant groups {sorted(missing)}")
+    extra = groups.keys() - expected
+    if extra:
+        raise ValueError(f"{name}: unreviewed plant groups {sorted(extra)}")
     if name == "d" and (not all(g["mid"] for g in groups.values()) or
                         not all(groups[k]["special"] for k in ("fern", "azalea", "flower", "reed"))):
         raise ValueError("d: missing mid-distance or special planting")
@@ -150,7 +157,7 @@ def require_flora(name, groups):
 
 def plan_flora(before, changes):
     expected = deepcopy(before)
-    edits, contacts = {}, dict(root=0, body=0, wall=0)
+    edits, contacts = {}, {"root": 0, "body": 0, "wall": 0}
     removed = 0
     for reason, kind, band, *values in changes:
         points = edits.setdefault(kind, {})
@@ -168,8 +175,8 @@ def plan_flora(before, changes):
             g["mid"] -= int(band == "2")
     plan = {key: [pts[p] for p in sorted(pts)] for key, pts in sorted(edits.items())}
     after = {key: g for key, g in expected.items() if g["roots"] or g["mid"] or g["special"]}
-    report = dict(before=before, after=after, contacts=contacts, relocated=len(changes)-removed,
-                  excluded=removed)
+    report = {"before": before, "after": after, "contacts": contacts,
+              "relocated": len(changes) - removed, "excluded": removed}
     return plan, report
 
 
@@ -180,18 +187,15 @@ def check_flora(name, report, scan):
     report["flaggedByPass"] = [sum(report["contacts"].values()), 0]
 
 
-def fit_meadow(project, overlay, work, binary, godot, name):
-    before, changes = survey_meadow(project, work, binary, godot, name)
-    coverage, proposals = flora_scan(work, binary, name)
-    require_flora(name, coverage)
-    flora, report = plan_flora(coverage, proposals)
+def plan_meadow(name, before, changes):
     expected = before.copy()
-    reasons = dict(root=0, body=0, wall=0)
+    reasons = {"root": 0, "body": 0, "wall": 0}
     edits = {}
     seated = 0
     for reason, kind, special, *values in changes:
         row = tuple(map(float, values))
-        if len(row) not in (3, 6) or row[:3] in edits:
+        if (kind not in ("grass", "silver") or special not in ("0", "1") or
+                len(row) not in (3, 6) or row[:3] in edits):
             raise ValueError(f"{name}: invalid or duplicate meadow root {row}")
         reasons[reason] += 1
         edits[row[:3]] = row
@@ -201,21 +205,33 @@ def fit_meadow(project, overlay, work, binary, godot, name):
             expected["special"] -= int(special)
         else:
             seated += int(special)
+    dropped = before["tufts"] - expected["tufts"]
+    report = {"before": before, "after": expected, "contacts": reasons,
+              "relocated": len(changes) - dropped - seated, "seated": seated, "excluded": dropped}
+    return [edits[key] for key in sorted(edits)], report
+
+
+def fit_meadow(project, overlay, work, binary, godot, name):
+    """Fit grass and other low plants from a single pair of Godot snapshots."""
+    before, changes = survey_meadow(project, work, binary, godot, name)
+    coverage, proposals = flora_scan(work, binary, name)
+    require_flora(name, coverage)
+    meadow, report = plan_meadow(name, before, changes)
+    flora, low = plan_flora(coverage, proposals)
+
     relative = Path("art", name, "clearance.json")
     path = project / relative
     plan = json.loads(path.read_text())
-    plan["meadow"] = [edits[key] for key in sorted(edits)]
-    plan["flora"] = flora
+    plan.update(meadow=meadow, flora=flora)
     path.write_text(json.dumps(plan, separators=(",", ":"), allow_nan=False)+"\n")
+
     after, remaining = survey_meadow(project, work, binary, godot, name)
-    check_flora(name, report, flora_scan(work, binary, name))
-    if after != expected or remaining:
-        raise ValueError(f"{name}: unexpected meadow {expected} -> {after}, remaining {remaining[:4]}")
+    check_flora(name, low, flora_scan(work, binary, name))
+    if after != report["after"] or remaining:
+        raise ValueError(f"{name}: unexpected meadow {report['after']} -> {after}, remaining {remaining[:4]}")
+    report["flaggedByPass"] = [len(changes), len(remaining)]
     (overlay / relative).write_bytes(path.read_bytes())
-    dropped = before["tufts"] - after["tufts"]
-    return dict(before=before, after=after, flaggedByPass=[len(changes), len(remaining)],
-                contacts=reasons, relocated=len(changes)-dropped-seated, seated=seated, excluded=dropped,
-                flora=report)
+    return report, low
 
 
 def bake(project, overlay, work, godot, names):
@@ -223,7 +239,5 @@ def bake(project, overlay, work, godot, names):
     report = {}
     for name in names:
         report[name] = fit(project, overlay, work, binary, godot, name)
-        meadow = fit_meadow(project, overlay, work, binary, godot, name)
-        report[name]["flora"] = meadow.pop("flora")
-        report[name]["meadow"] = meadow
+        report[name]["meadow"], report[name]["flora"] = fit_meadow(project, overlay, work, binary, godot, name)
     return report

@@ -40,7 +40,7 @@ func grass(batch)->Dictionary:
 				clumps[pose]=key
 	return clumps
 
-# Test every low plant using the meadow shader. Count transforms, not mesh
+# Test low plants in both the meadow and reed shaders. Count transforms, not mesh
 # names, since flowers and shrubs can retain their roots at a lower detail.
 func meadow(field,batch)->Dictionary:
 	var clumps:={}
@@ -48,7 +48,7 @@ func meadow(field,batch)->Dictionary:
 	var starts:Dictionary=batch.get_meta("detail_starts")
 	for key:String in placements:
 		var species:=key.get_slice("_",0)
-		if species not in ["grass","silver","flower","yellow","fern","azalea"] and species not in field.LOW:
+		if species not in ["grass","silver","flower","yellow","fern","azalea","reed"] and species not in field.LOW:
 			expect(not starts.has(key),"non-meadow fade "+key)
 			continue
 		var first:int=starts.get(key,placements[key].size())
@@ -117,6 +117,7 @@ func check_season(season:String):
 		field.player.position=Vector3(step[0],0,step[1])
 		field._process(0.)
 		expect(field.last==Vector2i(step[2],step[3]),"corner or teleport at "+str(step))
+	var reeds:=0
 	for point in [Vector2(-15,30.85),Vector2(-15,29.15),Vector2(23.6,-14),Vector2(3,-69),Vector2(103,13)]:
 		field.player.position=Vector3(point.x,0,point.y)
 		field._process(0.)
@@ -145,13 +146,16 @@ func check_season(season:String):
 			var placements:Dictionary=batch.get_meta("placements")
 			batches+=placements.size()
 			for key:String in placements:
+				if key.begins_with("reed_") and lod==0:
+					reeds+=placements[key].size()-batch.get_meta("detail_starts").get(key,placements[key].size())
 				var n:int=triangle_count(field,key)*placements[key].size()
 				budget+=n
 				if key.begins_with("grass_"):blades+=n
 		expect(counts==[9,20],"near and mid counts "+str(counts))
 	print(season," flips=",flips," shared=",shared," missing=",missing," remeshed=",changed,
 			" meadow_shared=",kept," extras=",extras," outgoing=",outgoing," incoming=",incoming,
-			" batches=",batches," triangles=",budget," grass=",blades)
+			" batches=",batches," triangles=",budget," grass=",blades," near_reeds=",reeds)
+	if season=="spring":expect(reeds>0,"empty near reed sample")
 	expect(outgoing>0 and incoming>0 and kept>0 and extras>0,"empty meadow seam sample")
 	expect(shared>0 and missing==0 and changed==0,"grass did not retain the same transform and mesh")
 	field.player.free()
@@ -180,17 +184,24 @@ func render_meadow():
 	cam.environment=Environment.new()
 	cam.environment.background_mode=Environment.BG_COLOR
 	cam.environment.background_color=Color.BLACK
+	# This isolated shader sample has no playable map to clear the loading veil.
+	for overlay in root.find_children("*","CanvasLayer",true,false):overlay.visible=false
 	var blade=load("res://art/shared/plants/blade.tres")
 	blade.shader=load("res://art/d/looks/light/herbs.gdshader")
 	blade.set_shader_parameter("paper",field.PAPER)
-	blade.set_shader_parameter("wind",0.)
+	await render_pair(field,layer,"grass_1_0",blade)
+	await render_pair(field,layer,"reed_0_0",load("res://art/d/reed/reed.tres"))
+	for node in [field.scenery,field.highland,field.water_fx,field.valley,field,layer]:node.free()
+
+func render_pair(field,layer,key:String,material:ShaderMaterial):
+	var batch=Node3D.new()
+	layer.add_child(batch)
 	var pair=[Transform3D(Basis.IDENTITY,Vector3(-.72,0,0)),Transform3D(Basis.IDENTITY,Vector3(.72,0,0))]
-	field.commit(layer,{"grass_1_0":pair},{"grass_1_0":1})
-	# This isolated shader sample has no playable map to clear the loading veil.
-	for overlay in root.find_children("*","CanvasLayer",true,false):overlay.visible=false
+	field.commit(batch,{key:pair},{key:1})
+	material.set_shader_parameter("wind",0.)
 	var sizes:=[]
-	for dist in [4.,5.8,7.4,9.,12.,7.4,4.]:
-		blade.set_shader_parameter("actor_base",Vector3(.72,0,-dist))
+	for dist in [4.,6.4,7.4,9.,12.,7.4,4.]:
+		material.set_shader_parameter("actor_base",Vector3(.72,0,-dist))
 		await process_frame
 		await process_frame
 		RenderingServer.force_draw(false,0.0)
@@ -201,13 +212,13 @@ func render_meadow():
 			var side:=int(x>=img.get_width()/2)
 			for y in img.get_height():
 				if img.get_pixel(x,y)!=bg:counts[side]+=1
-		print("MEADOW ",dist," shared=",counts[0]," detail=",counts[1])
-		expect(counts[0]>0 and (sizes.is_empty() or counts[0]==sizes[0][0]),"shared blade changed")
+		print("MEADOW ",key," ",dist," shared=",counts[0]," detail=",counts[1])
+		expect(counts[0]>0 and (sizes.is_empty() or counts[0]==sizes[0][0]),key+" shared plant changed")
 		sizes.append(counts)
-	expect(sizes[0][1]>=sizes[1][1] and sizes[1][1]>sizes[2][1] and sizes[2][1]>0,"missing gradual reduction")
-	expect(sizes[3][1]==0 and sizes[4][1]==0,"detail visible past cut")
-	expect(sizes[5]==sizes[2] and sizes[6]==sizes[0],"different silhouette on return")
-	for node in [field.scenery,field.highland,field.water_fx,field.valley,field,layer]:node.free()
+	expect(sizes[0][1]>sizes[1][1] and sizes[1][1]>sizes[2][1] and sizes[2][1]>0,key+" missing gradual reduction")
+	expect(sizes[3][1]==0 and sizes[4][1]==0,key+" detail visible past cut")
+	expect(sizes[5]==sizes[2] and sizes[6]==sizes[0],key+" different silhouette on return")
+	batch.free()
 
 func check_meadow_compaction():
 	# One excluded shared root, one moved and one excluded detail root.

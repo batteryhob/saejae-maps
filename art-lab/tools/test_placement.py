@@ -88,16 +88,15 @@ class Fitter(unittest.TestCase):
         self.assertTrue(int(rows[0][4]) & 8)
 
     def test_reload_and_survivor_counts(self):
-        inventory = dict(roots=4, models=8, stones=2, fixedMeshes=1)
+        inventory = {"roots": 4, "models": 8, "stones": 2, "fixedMeshes": 1}
         first = [["TREE","2","3","pine","4","1","1","0","0","0"],
                  ["STONE","2","3","slab",".78"], ["STONE","2","3","slab",".55"]]
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
             (folder/"art/new_map").mkdir(parents=True)
-            with patch("placement.survey", side_effect=[(inventory, first),
-                                                         (dict(inventory, roots=3), [])]):
-                with self.assertRaisesRegex(ValueError, "coverage changed"):
-                    placement.fit(folder, folder, None, None, None, "new_map")
+            lost = [(inventory, first), (dict(inventory, roots=3), [])]
+            with patch("placement.survey", side_effect=lost), self.assertRaisesRegex(ValueError, "coverage changed"):
+                placement.fit(folder, folder, None, None, None, "new_map")
             with patch("placement.survey", side_effect=[(inventory, first), (inventory, [])]):
                 report = placement.fit(folder, folder, None, None, None, "new_map")
             self.assertEqual(report["flaggedByPass"], [1, 0])
@@ -105,7 +104,7 @@ class Fitter(unittest.TestCase):
             self.assertIn("0.55", (folder/"art/new_map/clearance.json").read_text())
 
     def meadow(self, x=.5, stone=(-.13, .13), top=.3, *, u=.4, special=0,
-               kind="grass", wall=False, wind=0., lane=None, downhill=False):
+               kind="grass", wall=False, wind=0., lane=None, downhill=False, detached=None):
         # A horizontal slab enclosing a tuft, or an open sheet. The model
         # origin intentionally lies elsewhere to rule out centre-distance tests.
         lo, hi = (x+d for d in stone)
@@ -128,8 +127,14 @@ class Fitter(unittest.TestCase):
             tuft += points(start, -.03, .5, 1, 0, 0, 0, 1, 0, 0, 0, 1)
         tuft += numbers(1) + label(kind + "_1_1") + numbers(1, 0, 0) + points(wind)
         blade = (.19, -.06, 0, .25, .5, 0, .255, .5, .08) if downhill else (0, 0, 0, .25, .5, 0, .255, .5, .08)
-        tuft += numbers(3) + points(*blade) + numbers(0)
-        tuft += points(0, u, 0, u, 0, u) + points(*([1.] * 12)) + numbers(10, 1) + points(0, 0)
+        uv = (0, u, 0, u, 0, u)
+        if detached:
+            extra, coords = detached
+            blade += extra
+            uv += coords
+        vertices = len(blade) // 3
+        tuft += numbers(vertices) + points(*blade) + numbers(0)
+        tuft += points(*uv) + points(*([1.] * (4 * vertices))) + numbers(10, 1) + points(0, 0)
         tuft += numbers(n, 1, 0)  # first RGBA8 mask pixel is unrestricted
         if lane is not None:
             tuft += numbers(lane << 24)
@@ -171,6 +176,36 @@ class Fitter(unittest.TestCase):
         row, = self.meadow(stone=(.12, .28), top=-.07, downhill=True)
         self.assertEqual(row[0], "body")
 
+    def test_detached_blade_inside_stone(self):
+        # The main blade ends at x=.755, before the slab at .81..95.
+        # The second blade grows wholly inside. Only its tip is above soil
+        # at the original vertices, so check the 75% cut as well.
+        blade = (.32, 0, 0, .35, 0, 0, .42, .35, .02)
+        uv = (0, .065, 1, .065, .5, .935)
+
+        def scan(kind="grass", coords=uv, shape=blade, **kw):
+            return self.meadow(stone=(.31, .45), top=.6, kind=kind, detached=(shape, coords), **kw)
+
+        self.assertEqual(scan()[0][:2], ["body", "grass"])
+        tip = (0, .85, 1, .85, .5, .935)
+        self.assertFalse(scan(coords=tip))
+        self.assertEqual(scan("silver", tip)[0][:2], ["body", "silver"])
+        self.assertFalse(scan(wall=True))
+        self.assertFalse(scan(shape=(.32, 0, 0, .35, 0, 0, .42, .045, .02)))
+
+    def test_gust_exposes_a_blade_over_lower_soil_inside_the_slab(self):
+        # The detached blade stays inside the rock, but moves downhill.
+        # Its tip is below the soil tolerance until the gust arrives.
+        def scan(height, wind):
+            blade = (-.31, 0, 0, -.29, 0, .01, -.245, height, .02)
+            uv = (0, .065, 1, .065, .5, .5)
+            return self.meadow(stone=(-.40, -.10), top=.6, downhill=True, wind=wind,
+                               detached=(blade, uv))
+
+        self.assertFalse(scan(.19, 0.))
+        self.assertFalse(scan(.15, 1.))
+        self.assertEqual(scan(.19, 1.)[0][0], "body")
+
     def test_only_short_grass_in_a_dry_lane(self):
         # The slab covers the first cell. A short tuft in the second cell
         # does not mean that it is also safe to put a plume there.
@@ -182,7 +217,7 @@ class Fitter(unittest.TestCase):
         self.assertEqual(len(fit(140)), 6)
 
     def test_meadow_survivors_and_reload_guard(self):
-        inv = dict(tufts=12, silver=3, special=1, tiles=1)
+        inv = {"tufts": 12, "silver": 3, "special": 1, "tiles": 1}
         changes = [["root", "silver", "0", "0", "0", "0"],
                    ["wall", "grass", "0", "1", "2", "3", "1.2", "2", "3"]]
         with tempfile.TemporaryDirectory() as work:
@@ -192,11 +227,13 @@ class Fitter(unittest.TestCase):
             path.write_text('{"trees":[[1]],"stones":[]}')
 
             def run(after, remaining):
-                with patch("placement.survey_meadow", side_effect=[(inv, changes), (after, remaining)]):
-                    with patch("placement.flora_scan", return_value=({}, [])):
-                        return placement.fit_meadow(folder, folder, None, None, None, "test")
+                scans = [(inv, changes), (after, remaining)]
+                meadow = patch("placement.survey_meadow", side_effect=scans)
+                with meadow, patch("placement.flora_scan", return_value=({}, [])):
+                    return placement.fit_meadow(folder, folder, None, None, None, "test")
+
             expected = dict(inv, tufts=11, silver=2)
-            result = run(expected, [])
+            result, _ = run(expected, [])
             self.assertEqual((result["relocated"], result["excluded"]), (1, 1))
             self.assertIn('"trees":[[1]]', path.read_text())
             with self.assertRaisesRegex(ValueError, "unexpected meadow"):
@@ -226,7 +263,7 @@ class Fitter(unittest.TestCase):
         mid = (0,0,0, .25,.5,0, .25,.5,.08)
         self.assertFalse(self.flora("flower", [near])[1])
         groups, rows = self.flora("flower", [near], [mid])
-        self.assertEqual(groups["flower"], dict(roots=1, mid=1, special=0))
+        self.assertEqual(groups["flower"], {"roots": 1, "mid": 1, "special": 0})
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][:3], ["body","flower","2"])
 
@@ -248,16 +285,23 @@ class Fitter(unittest.TestCase):
         _, (row,) = self.flora("flower", [blade], lane=180)
         self.assertEqual(len(row), 6)
 
+    def test_rejects_unreviewed_or_empty_species(self):
+        with self.assertRaisesRegex(ValueError, "unreviewed"):
+            placement.require_flora("c", {"azalea": {}, "daylily": {}})
+        for row in ("0 0 0", "2 -1 0", "2 2 1"):
+            with self.assertRaisesRegex(ValueError, "inconsistent"):
+                placement.parse_flora(f"COUNT 2 2\nGROUP fern {row}", "test")
+
     def test_missing_species_and_mid_reload_are_not_clear(self):
         with self.assertRaisesRegex(ValueError, "missing plant groups"):
             placement.require_flora("a", {})
         with self.assertRaisesRegex(ValueError, "missing mid-distance"):
-            placement.require_flora("d", {k:dict(roots=2, mid=0, special=1)
+            placement.require_flora("d", {k: {"roots": 2, "mid": 0, "special": 1}
                                            for k in placement.EXPECTED_FLORA["d"]})
-        inv = dict(fern=dict(roots=3, mid=2, special=1))
+        inv = {"fern": {"roots": 3, "mid": 2, "special": 1}}
         changes = [["root","fern","2","4","5","6"], ["body","fern","1","1","2","3","1","2.3","3"]]
         plan, report = placement.plan_flora(inv, changes)
-        self.assertEqual(report["after"]["fern"], dict(roots=2, mid=1, special=1))
+        self.assertEqual(report["after"]["fern"], {"roots": 2, "mid": 1, "special": 1})
         self.assertEqual(len(plan["fern"]), 2)
         with self.assertRaisesRegex(ValueError, "unexpected plants"):
             placement.check_flora("test", report, (inv, []))

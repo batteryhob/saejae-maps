@@ -158,7 +158,15 @@ struct Probe {
     Index index;
     vector<V> bent;
     vector<float> reach;
-    explicit Probe(Scene &s, const Terrain &g) : scene(s), land(g), index(s.faces) {}
+    vector<Box> solids;
+    vector<V> clipped;
+    vector<float> clipped_reach;
+    explicit Probe(Scene &s, const Terrain &g) : scene(s), land(g), index(s.faces), solids(s.stones.size()) {
+        for (auto &f : s.faces) {
+            solids[f.stone].add(f.box.lo);
+            solids[f.stone].add(f.box.hi);
+        }
+    }
 
     bool inside(V p) const {
         std::map<int, int> winding;
@@ -171,6 +179,47 @@ struct Probe {
         });
         for (auto &v : winding)
             if (v.second) return true;
+        return false;
+    }
+
+    // A disconnected blade or frond can be entirely inside a solid even
+    // when the clump centre is clear and no exposed triangle crosses a face.
+    bool enclosed(Box zone, const vector<V> &points, bool raised, float floor, float burial,
+                  const vector<float> &sway, bool upright = false) const {
+        if (points.empty()) return false;
+        Box plant;
+        for (V q : points) plant.add(q);
+        vector<int> nearby;
+        index.visit(zone, [&](const Obstacle &f) {
+            if (scene.stones[f.stone].key != "wall" && solids[f.stone].meets(plant) &&
+                std::find(nearby.begin(), nearby.end(), f.stone) == nearby.end())
+                nearby.push_back(f.stone);
+            return false;
+        });
+        if (nearby.empty()) return false;
+        for (size_t i = 0; i < points.size(); ++i) {
+            V q = points[i];
+            for (int id : nearby) {
+                if (!solids[id].meets({q, q})) continue;
+                float soil = raised ? floor : land.height(q);
+                float pad = sway[i];
+                // A tilted frond may rise. An upright blade stays at the same
+                // height, but the ground underneath it can fall away in a gust.
+                if (!upright) {
+                    if (q.y + 2.f * pad >= soil + burial && inside(q)) return true;
+                } else if (q.y >= soil + burial) {
+                    if (inside(q)) return true;
+                } else if (!raised && inside(q)) {
+                    // Same four wind limits as wind_axes, in world space.
+                    for (float a : {-pad, pad})
+                        for (float b : {-.25f * pad, .25f * pad}) {
+                            V d{.904f * a - .427f * b, 0, .427f * a + .904f * b};
+                            if (q.y >= land.height(q + d) + burial) return true;
+                        }
+                }
+                break;
+            }
+        }
         return false;
     }
 
@@ -245,10 +294,13 @@ struct Probe {
         auto &idx = fan.mesh.indices;
         auto &uv = fan.mesh.uv;
         fan.bend(t, bent, reach);
+        clipped.clear();
+        clipped_reach.clear();
         for (size_t i = 0; i < idx.size(); i += 3) {
             // Clip in blade space. Silvergrass bristles have independent
             // UVs, so their bases are not treated as flexible leaf tips.
             V poly[4];
+            float margin[4];
             int count = 0;
             float pad = 0;
             unsigned a = idx[i + 2];
@@ -257,14 +309,22 @@ struct Probe {
                 float u = fan.silver ? 0 : uv[a].u, v = fan.silver ? 0 : uv[b].u;
                 if ((u < .75f) != (v < .75f)) {
                     float f = (.75f - u) / (v - u);
+                    margin[count] = reach[a] + (reach[b] - reach[a]) * f;
+                    pad = max(pad, margin[count]);
                     poly[count++] = bent[a] + (bent[b] - bent[a]) * f;
-                    pad = max(pad, reach[a] + (reach[b] - reach[a]) * f);
                 }
                 if (v < .75f) {
+                    margin[count] = reach[b];
                     poly[count++] = bent[b];
                     pad = max(pad, reach[b]);
                 }
                 a = b;
+            }
+            // Include the cut at 75% even if the only original vertex
+            // above ground is an exempt tip. Silvergrass keeps every point.
+            if (!fan.silver && count >= 3) {
+                clipped.insert(clipped.end(), poly, poly + count);
+                clipped_reach.insert(clipped_reach.end(), margin, margin + count);
             }
             for (int j = 2; j < count; ++j) {
                 Tri blade{poly[0], poly[j - 1], poly[j]};
@@ -283,7 +343,9 @@ struct Probe {
                 if (index.visit(area, hit)) return wall ? WALL : BLADE;
             }
         }
-        return CLEAR;
+        const auto &points = fan.silver ? bent : clipped;
+        const auto &sway = fan.silver ? reach : clipped_reach;
+        return enclosed(extent, points, raised, floor, .02f, sway, true) ? BLADE : CLEAR;
     }
 };
 

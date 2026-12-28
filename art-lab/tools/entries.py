@@ -1,13 +1,12 @@
 """Match six gameplay spawns, forward walks and turns on X11, without setting a pose."""
 import argparse
 import json
-import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
-from prepare import LAB, MAPS, TOOLS, digest, godot
+from prepare import LAB, MAPS, TOOLS, digest, godot, review_env
 from verify import verify_inventories
 
 TICKS = [100, 209, 269]
@@ -16,16 +15,12 @@ TICKS = [100, 209, 269]
 def capture(source, mode, target, scratch, name):
     home = scratch / (mode + "-" + name)
     home.mkdir()
-    env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / "config"),
-               XDG_CACHE_HOME=str(home / "cache"), XDG_DATA_HOME=str(home / "data"),
-               D_STYLE="light", D_SEASON="spring", D_BRUSH="raw", D_ECO="on", D_MUK="all",
-               D_CORD="on", D_RANGES="on", D_SHELTER="on")
     cmd = ["godot", "--path", str(source), "--display-driver", "x11",
            "--rendering-method", "gl_compatibility", "--audio-driver", "Dummy",
            "--resolution", "1280x720", "--disable-render-loop", "--fixed-fps", "60",
            "--script", str(TOOLS / "entry.gd"), "--", name, str(target), mode]
-    run = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         text=True, timeout=300)
+    run = subprocess.run(cmd, env=review_env(home), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         text=True, check=False, timeout=300)
     (target / (name + ".log")).write_text(run.stdout, encoding="utf-8")
     if run.returncode:
         raise RuntimeError(run.stdout[-2000:])

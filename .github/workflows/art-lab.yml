@@ -21,9 +21,7 @@ jobs:
           (cd art-lab && sha256sum --quiet -c d-kit.sha256)
           python3 -B art-lab/d-kit/check_delivery.py
           node art-lab/tools/test-art-check.cjs
-          python3 -B art-lab/tools/test_verify.py
-          python3 -B art-lab/tools/test_placement.py
-          python3 -B art-lab/tools/test_lookdev.py
+          python3 -B -m unittest discover -s art-lab/tools -p 'test_*.py'
       - name: Get the matching official Godot build
         working-directory: ${{ runner.temp }}
         run: |
@@ -39,17 +37,16 @@ jobs:
       - name: Compare clean maps with the six seasonal hosts
         run: |
           python3 -B art-lab/tools/prepare.py . "$RUNNER_TEMP/hosts"
-          python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/hosts"
+          python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/hosts" --mode foundation
       - name: Check spring D with and without its pine Skin
         run: |
           python3 -B art-lab/tools/prepare.py . "$RUNNER_TEMP/spring" --mode painted
-          python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/spring"
+          python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/spring" --mode painted
       - name: Verify the opt-in six-map study and replay the spring route
         run: |
           python3 -B art-lab/tools/prepare.py . "$RUNNER_TEMP/study" --mode study
           python3 -B art-lab/tools/verify.py "$RUNNER_TEMP/study" --mode study
           python3 -B art-lab/tools/movement.py "$RUNNER_TEMP/study" "$RUNNER_TEMP/motion"
-          godot --headless --path "$RUNNER_TEMP/study/project" --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --disable-render-loop --script "$PWD/art-lab/tools/check_season_cache.gd"
       - name: Validate the generated overlay against the actual Git tree
         run: |
           git clone -q --no-checkout --shared . "$RUNNER_TEMP/candidate"
@@ -82,6 +79,8 @@ jobs:
             ${{ runner.temp }}/spring/overlay
             ${{ runner.temp }}/entries
             ${{ runner.temp }}/study/overlay
+            ${{ runner.temp }}/study/manifest.json
+            ${{ runner.temp }}/spring/manifest.json
             ${{ runner.temp }}/study/checks.json
             ${{ runner.temp }}/study/placement.json
             ${{ runner.temp }}/spring/placement.json

@@ -2,9 +2,9 @@
 import argparse
 import base64
 import json
-from pathlib import Path
 import shutil
 import subprocess
+from pathlib import Path
 
 from entries import TICKS, compare, frames
 from prepare import KIT, MAPS

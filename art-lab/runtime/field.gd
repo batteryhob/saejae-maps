@@ -4,8 +4,9 @@ const Ground = preload("res://src/geo/ground.gd")
 const PAPER = preload("res://art/shared/hanji.png")
 const RECT = Rect2(-240,-432,474,726)
 const PX = 2
-const TILE = 10
-const TILE_MARGIN = .6
+const StreamGrid = preload("res://art/shared/stream_grid.gd")
+const TILE = StreamGrid.SIZE
+const TILE_MARGIN = StreamGrid.MARGIN
 const NEAR_SAMPLES = 698
 const MID_SAMPLES = 158
 const STONES = ["slab","stream","shard","gravel","bedrock","talus","tor"]
@@ -258,14 +259,8 @@ func footprints(delta):
 		phase_mark=-1
 	shader_land.set_shader_parameter("footprints",prints)
 
-# Keep each axis until the player has crossed its edge by 60 cm. Steering
-# along one seam must not repeatedly rebuild the other row or its shadows.
 func stream_center(point:Vector2)->Vector2i:
-	var center:=Vector2i((point/TILE).floor())
-	var offset:=point-(Vector2(last)+Vector2(.5,.5))*TILE
-	if absf(offset.x)<TILE*.5+TILE_MARGIN:center.x=last.x
-	if absf(offset.y)<TILE*.5+TILE_MARGIN:center.y=last.y
-	return center
+	return StreamGrid.center(point, last)
 
 func _process(_delta):
 	if not player:return
@@ -471,9 +466,9 @@ func tile(id:Vector2i,origin:Vector2,lod:int):
 			if k=="azalea" and var_id==1 and eco.b<.69:var_id=0 if i%2 else 2
 			if k in ["clubmat","rockfern"] and m>.241:continue
 			# Per mesh, the extra meadow instances always follow the common
-			# prefix. Reeds use a separate shader. Hand-placed batches never
+			# prefix. Reeds also use this range. Hand-placed batches never
 			# supply a boundary and retain their original height at all ranges.
-			if i>=MID_SAMPLES and k!="reed":
+			if i>=MID_SAMPLES:
 				var group_key:="%s_%d_%d"%[k,detail,var_id]
 				if not detail_starts.has(group_key):
 					detail_starts[group_key]=tables[group_key].size() if tables.has(group_key) else 0

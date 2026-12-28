@@ -33,14 +33,7 @@ V unit(V a) {
 struct Check {
     Probe probe;
     const vector<Model> &models;
-    vector<Box> solids;
-    Check(Scene &s, const Terrain &g, const vector<Model> &m)
-        : probe(s, g), models(m), solids(s.stones.size()) {
-        for (auto &f : s.faces) {
-            solids[f.stone].add(f.box.lo);
-            solids[f.stone].add(f.box.hi);
-        }
-    }
+    Check(Scene &s, const Terrain &g, const vector<Model> &m) : probe(s, g), models(m) {}
 
     Contact surface(const Tuft &t, const Model &model, const Fan &fan, bool raised, float floor) {
         V o = t.p;
@@ -103,31 +96,8 @@ struct Check {
             };
             if (probe.index.visit(area, hit)) return wall ? WALL : BLADE;
         }
-        // A separate frond can be wholly enclosed while the root is outside.
-        // With the swept surface test clear, an enclosed vertex can only
-        // change sides underground. Include the wind margin near the soil.
-        Box plant;
-        for (V point : v) plant.add(point);
-        vector<int> nearby;
-        probe.index.visit(zone, [&](const Obstacle &f) {
-            if (probe.scene.stones[f.stone].key != "wall" && solids[f.stone].meets(plant) &&
-                std::find(nearby.begin(), nearby.end(), f.stone) == nearby.end())
-                nearby.push_back(f.stone);
-            return false;
-        });
-        if (!nearby.empty()) {
-            for (size_t i = 0; i < v.size(); ++i) {
-                V q = v[i];
-                float soil = raised ? floor : probe.land.height(q);
-                if (q.y + 2.f * pad[i] < soil + .005f) continue;
-                for (int id : nearby) {
-                    if (!solids[id].meets({q, q})) continue;
-                    if (probe.inside(q)) return BLADE;
-                    break;
-                }
-            }
-        }
-        return CLEAR;
+        // A tilted frond can rise out of the ground as it moves.
+        return probe.enclosed(zone, v, raised, floor, .005f, pad) ? BLADE : CLEAR;
     }
 
     Contact test(const Plant &plant) {

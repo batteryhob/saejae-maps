@@ -3,19 +3,21 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
-import placement
 import lookdev
+import meadow_lod
+import placement
 
 TOOLS = Path(__file__).resolve().parent
 LAB = TOOLS.parent
 KIT = LAB / "d-kit"
 RUNTIME = LAB / "runtime"
 MAPS = {"a": "thaw", "b": "thaw", "c": "thaw", "d": "spring", "e": "spring", "f": "spring"}
+SURVEYS = {"foundation": (), "painted": ("d",), "study": tuple(MAPS)}
 ASSETS = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces")
 # Only the adapter calls private Blockout methods. Review the contract when this changes.
 LOADER_HASH = "1c44a818ae273c75773ab54bb6710becb3d91994009ab98ea961cf1250afa355"
@@ -58,12 +60,18 @@ def game_copy(source, dest):
             raise ValueError(f"Missing game asset {name}")
 
 
+def review_env(home, **extra):
+    """Keep the same spring layout and lighting in every probe, including headless checks."""
+    return dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home / "data"),
+                XDG_CACHE_HOME=str(home / "cache"), XDG_CONFIG_HOME=str(home / "config"),
+                D_STYLE="light", D_SEASON="spring", D_BRUSH="raw", D_MUK="all",
+                D_ECO="on", D_CORD="on", D_RANGES="on", D_SHELTER="on", **extra)
+
+
 def godot(project, home, *args):
-    env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home / "data"),
-               XDG_CACHE_HOME=str(home / "cache"), XDG_CONFIG_HOME=str(home / "config"))
     cmd = ["godot", "--headless", "--path", str(project), *map(str, args)]
-    run = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         text=True, timeout=240)
+    run = subprocess.run(cmd, env=review_env(home), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         text=True, check=False, timeout=240)
     if run.returncode or "ERROR:" in run.stdout:
         raise RuntimeError(run.stdout[-5000:])
     return run.stdout
@@ -140,7 +148,8 @@ def build_surface(delta, study):
     """Reuse the kit's colour math without the old camera shader or duplicate uniforms."""
     shared = delta / "art/shared/season"
     shared.mkdir()
-    shutil.copyfile(RUNTIME / "clearance.gd", shared.parent / "clearance.gd")
+    for script in ("clearance.gd", "stream_grid.gd"):
+        shutil.copyfile(RUNTIME / script, shared.parent / script)
     # Keep pendulous tips clear of the root plane. Only the free ends
     # shorten. The branch sockets and all other tree families are untouched.
     grove = delta / "art/d/mountain/grove.gdshader"
@@ -161,6 +170,7 @@ def build_surface(delta, study):
         encoding="utf-8")
     light = delta / "art/d/looks/light"
     shutil.copyfile(RUNTIME / "meadow.gdshaderinc", light / "meadow.gdshaderinc")
+    meadow_lod.install(delta / "art")
     file = light / "pigment.gdshader"
     text = file.read_text(encoding="utf-8")
     at = '    col=yeoul_wet('
@@ -213,7 +223,8 @@ def build(source, out, mode, look="selected"):
     for m in MAPS:
         if f"res://maps/{m}_data.gd" not in (source / f"maps/{m}.tscn").read_text(encoding="utf-8"):
             raise ValueError(f"Review map connection {m}")
-    if mode in ("painted", "study"):
+    surveys = SURVEYS[mode]
+    if surveys:
         verify(KIT / "patch", KIT / "patch.sha256")
         verify(source, KIT / "qa/movement/results/raw.game.sha256")
         if (source / "pieces").exists():
@@ -227,7 +238,7 @@ def build(source, out, mode, look="selected"):
     (delta / "art/shared").mkdir(parents=True)
     shutil.copyfile(RUNTIME / "ground.gd", delta / "art/shared/ground.gd")
     with tempfile.TemporaryDirectory(dir=out) as tmp:
-        if mode in ("painted", "study"):
+        if surveys:
             build_d(source, delta, Path(tmp))
             build_surface(delta, mode == "study")
             if look == "selected":
@@ -235,8 +246,8 @@ def build(source, out, mode, look="selected"):
         for m, season in MAPS.items():
             dest = delta / "art" / m / "ground.tscn"
             dest.parent.mkdir(exist_ok=True)
-            dest.write_text(ground_scene(season, mode in ("painted", "study") and m == "d", mode == "study" and m != "d"), encoding="utf-8")
-        surveys = list(MAPS) if mode == "study" else (["d"] if mode == "painted" else [])
+            scene = ground_scene(season, painted=m in surveys and m == "d", study=m in surveys and m != "d")
+            dest.write_text(scene, encoding="utf-8")
         for m in surveys:
             (delta / "art" / m / "clearance.json").write_text(placement.EMPTY)
         raw, project = out / "raw", out / "project"
@@ -248,6 +259,8 @@ def build(source, out, mode, look="selected"):
             report = placement.bake(project, delta, Path(tmp), godot, surveys)
             (out / "placement.json").write_text(json.dumps(report, indent=2)+"\n")
     info = {"mode": mode, "seasons": MAPS, "baseline": inventory(raw), "added": inventory(delta)}
+    if surveys:
+        info["placementSha256"] = digest(out / "placement.json")
     (out / "manifest.json").write_text(json.dumps(info, indent=2)+"\n", encoding="utf-8")
     print(f"{mode}: {len(info['added'])} files in {delta}, playable copy in {project}")
 
@@ -256,7 +269,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("base", type=Path)
     cli.add_argument("output", type=Path)
-    cli.add_argument("--mode", choices=["foundation", "painted", "study"], default="foundation")
+    cli.add_argument("--mode", choices=SURVEYS, default="foundation")
     cli.add_argument("--look", choices=["selected", "previous"], default="selected",
                      help="Shader selection for painted and study copies only")
     args = cli.parse_args()

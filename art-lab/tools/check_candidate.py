@@ -1,13 +1,49 @@
-"""Check the staged tree's actual bytes and destinations against the approved overlay."""
+"""Match the candidate's game and art files to the copies used during review."""
 import argparse
 import hashlib
 import json
-from pathlib import Path
-import re
 import subprocess
+from pathlib import Path
 
-from prepare import TOOLS
+from prepare import ASSETS, TOOLS
 from verify import verify_inventories
+
+
+def verify_git_files(repository, revision, baseline, added):
+    # art-check compares commits. Also catch uncommitted inputs that were
+    # copied from the designer's worktree into the reviewed game.
+    git = ["git", "--no-replace-objects"]
+    listing = subprocess.check_output(
+        [*git, "ls-tree", "-rz", "--full-tree", revision, "--", *ASSETS, "art"], cwd=repository)
+    blobs = {}
+    for row in listing.split(b"\0"):
+        if not row:
+            continue
+        meta, path = row.split(b"\t", 1)
+        mode, kind, oid = meta.split()
+        name = path.decode("utf-8")
+        if kind != b"blob" or mode not in (b"100644", b"100755"):
+            raise ValueError(f"Expected a regular file in the candidate: {name}")
+        blobs[name] = oid
+    expected = {**baseline, **added}
+    if blobs.keys() != expected.keys():
+        raise ValueError(f"Different game or art files in the candidate: {sorted(blobs.keys() ^ expected.keys())}")
+
+    # Request object IDs, so filenames are never interpreted as batch commands.
+    request = b"".join(oid + b"\n" for oid in blobs.values())
+    stream = subprocess.check_output([*git, "cat-file", "--batch"], input=request, cwd=repository)
+    offset = 0
+    for name, oid in blobs.items():
+        end = stream.index(b"\n", offset)
+        actual, kind, size = stream[offset:end].split()
+        start = end + 1
+        finish = start + int(size)
+        if (actual != oid or kind != b"blob" or stream[finish:finish+1] != b"\n" or
+                hashlib.sha256(stream[start:finish]).hexdigest() != expected[name]):
+            raise ValueError(f"{name} does not match the reviewed package")
+        offset = finish + 1
+    if offset != len(stream):
+        raise ValueError("Unexpected trailing Git objects")
 
 
 def verify_candidate(build, repository, base, candidate):
@@ -19,26 +55,8 @@ def verify_candidate(build, repository, base, candidate):
     added = manifest["added"]
     if set(added) != set(data["added"]):
         raise ValueError("Different file set in the candidate")
-    # --batch reads committed blobs without the checkout's filters or untracked files.
-    if any(re.search(r"[\r\n\x00]", path) for path in added):
-        raise ValueError("Invalid candidate path")
-    sha = data["art"]
-    request = "".join(f"{sha}:{path}\n" for path in added)
-    stream = subprocess.check_output(["git", "--no-replace-objects", "cat-file", "--batch"],
-                                     input=request.encode(), cwd=repository)
-    offset = 0
-    for name, expected in added.items():
-        end = stream.index(b"\n", offset)
-        _, kind, size = stream[offset:end].split()
-        start = end + 1
-        finish = start + int(size)
-        if (kind != b"blob" or stream[finish:finish+1] != b"\n" or
-                hashlib.sha256(stream[start:finish]).hexdigest() != expected):
-            raise ValueError(f"{name} does not match the reviewed art")
-        offset = finish + 1
-    if offset != len(stream):
-        raise ValueError("Unexpected trailing Git objects")
-    print("MATCH", len(added), "new regular files, all SHA-256 values match")
+    verify_git_files(repository, data["art"], manifest["baseline"], added)
+    print("MATCH", len(manifest["baseline"]), "game files and", len(added), "new art files, all SHA-256 values match")
 
 
 if __name__ == "__main__":

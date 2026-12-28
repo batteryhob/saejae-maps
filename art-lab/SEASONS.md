@@ -22,6 +22,7 @@
 MAP_SHA=c999ca317247564ad048f87db1ae87e5c8aed750
 node art-lab/tools/art-check.cjs "$MAP_SHA"
 node art-lab/tools/test-art-check.cjs
+python3 -B -m unittest discover -s art-lab/tools -p 'test_*.py'
 ```
 
 이 검사는 Git에 저장된 파일과 현재 맵 데이터 형식을 읽는다. 출력에서 변경한 관찰점과 다시 점검할 구간을 확인한다. 기준본의 관찰점은 129곳, 보여야 하는 대상은 162건, 가려야 하는 대상은 136건이다. AB·BC·DE·EF는 양쪽을 함께 본다. 실제 시야 판정은 같은 카메라로 촬영해 별도로 한다.
@@ -32,13 +33,14 @@ node art-lab/tools/test-art-check.cjs
 
 ```sh
 python3 -B art-lab/tools/prepare.py . ../saejae-base --mode foundation
-python3 -B art-lab/tools/verify.py ../saejae-base
+python3 -B art-lab/tools/verify.py ../saejae-base --mode foundation
 python3 -B art-lab/tools/prepare.py . ../saejae-spring --mode painted
-python3 -B art-lab/tools/verify.py ../saejae-spring
+python3 -B art-lab/tools/verify.py ../saejae-spring --mode painted
 godot --path ../saejae-spring/project res://maps/d.tscn
 ```
 
 - `raw/`는 원래 게임 파일, `project/`는 아트가 연결된 검수용 사본이다. `overlay/art/`에는 추가 파일만 들어간다. `manifest.json`에 사본의 입력과 추가 파일 체크섬을 남긴다.
+- `painted`는 D, `study`는 A~F의 `placement.json`을 만들고 `manifest.json`의 `placementSha256`에 해시를 기록한다. `verify.py`는 맵 목록, 보정표별 이동·제외 수, 각 분류의 전후 수량과 남은 문제를 대조한다. 이전 버전의 두 모드에 이 해시가 없다면 새 경로에 사본을 다시 만든다. `foundation`에는 배치 보고서가 없어야 한다.
 - `ground.tscn`이 기존 지형 표현 코드를 호출해 같은 면을 그리고, D의 경우 그 아래에 `Dressing`을 둔다. 소나무 외형은 나무 세 그루만 맡는다. 기존 플레이어, HUD, 카메라, 이동, 충돌, MSAA 설정을 유지한다. 화면 전체에 붓결을 올리는 사각형과 전환 키는 넣지 않는다.
 - 압축 메시 안의 재질 참조도 Godot으로 다시 저장한다. 공통 식생과 그 재질·셰이더는 `art/shared/`, 배치와 해당 지형에 맞춘 자료는 `art/d/`에 둔다. 지형 로더 변경 시 공통 어댑터를 재검수한다. D 데이터, 기반 코드, 충돌 사본이 바뀌면 기존 배치의 자동 이식을 막는다.
 - `verify.py`는 맵별로 원본과 사본을 각각 열어 실제 충돌 형상과 출입구, 카메라를 대조한다. D에서는 소나무 외형을 임시로 빼고 다시 연다. 풀 전환 시험은 같은 위치의 풀 묶음이 같은 메시를 유지하는지, 경계 왕복으로 타일이 반복 생성되는지 확인한다. GPU 비용, 화면상의 깜빡임, 시야 통과 여부는 이 시험만으로 판정하지 않는다.
@@ -73,7 +75,7 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 -B art-lab/tools/capture.py ../six-s
 godot --path ../six-study/project res://maps/a.tscn
 ```
 
-검수 명령은 순서대로 실행한다. `verify.py`의 소나무 분리 시험 중에는 해당 조각이 잠시 사라진다. `entries.py`는 맵마다 기본 진입 위치에서 100, 209, 269틱에 찍는다. 비교한 항목은 플레이어와 카메라의 변환, 시야각, 접지다. `capture.py`의 D 추가 구도는 검수용 좌표에 플레이어를 놓고 촬영한다.
+[배치와 거리 전환 검사 결과](review/placement/audit.md)를 참고한다. 검수 명령은 순서대로 실행한다. `verify.py`의 소나무 분리 시험 중에는 해당 조각이 잠시 사라진다. `entries.py`는 맵마다 기본 진입 위치에서 100, 209, 269틱에 찍는다. 비교한 항목은 플레이어와 카메라의 변환, 시야각, 접지다. `capture.py`의 D 추가 구도는 검수용 좌표에 플레이어를 놓고 촬영한다.
 
 ```sh
 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path ../six-study/project --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 640x360 --disable-render-loop --fixed-fps 60 --script "$PWD/art-lab/tools/lod/check.gd" -- --meadow-render
@@ -82,7 +84,7 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path ../six-study/project --display-
 ffmpeg -framerate 20 -start_number 1 -i ../six-walk/%04d.png -c:v libx264 -crf 15 -pix_fmt yuv420p -movflags +faststart ../six-walk.mp4
 ```
 
-`python3 -B art-lab/tools/check_candidate.py ../six-study <후보_저장소> <기준_SHA> <후보_SHA>`로 Git 객체의 내용까지 대조한다. 디자이너 검수본의 연결 검사에는 `prepare.py <검수본_경로> ../new-hosts --mode foundation`과 `verify.py ../new-hosts`를 사용한다.
+`python3 -B art-lab/tools/check_candidate.py ../six-study <후보_저장소> <기준_SHA> <후보_SHA>`로 후보 커밋의 게임 파일과 추가한 아트 파일 전체를 검수 사본과 대조한다. 디자이너 검수본의 연결 검사에는 `prepare.py <검수본_경로> ../new-hosts --mode foundation`과 `verify.py ../new-hosts`를 사용한다.
 
 
 ### 비교 파일과 맵별 풀 재질 검사
@@ -91,7 +93,8 @@ ffmpeg -framerate 20 -start_number 1 -i ../six-walk/%04d.png -c:v libx264 -crf 1
 
 ```sh
 python3 -B art-lab/tools/gallery.py ../six-entries ../six-d ../six-review.html
-godot --headless --path ../six-study/project --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --disable-render-loop --script "$PWD/art-lab/tools/check_season_cache.gd"
 ```
 
-이전 캡처가 있으면 첫 명령 뒤에 `--prior-study ../older-entries/study --prior-spring ../older-d/spring`을 덧붙인다. 기존 캡처를 사용할 때는 3·5·6번의 진입과 이동, 4번 관찰점의 인물 및 카메라 기록이 일치해야 한다. 이번 비교에는 3·5·6번의 `17a37ab` 상태와 4번의 앞선 봄 캡처를 넣었다. `check_season_cache.gd`는 4번 원본 재질에 남은 지형별 그늘 정보가 이웃 맵으로 새어 들어가는지 확인한다.
+이전 캡처가 있으면 위 명령 뒤에 `--prior-study ../older-entries/study --prior-spring ../older-d/spring`을 덧붙인다. 기존 캡처를 사용할 때는 3·5·6번의 진입과 이동, 4번 관찰점의 인물 및 카메라 기록이 일치해야 한다. 이번 비교에는 3·5·6번의 `17a37ab` 상태와 4번의 앞선 봄 캡처를 넣었다.
+
+`verify.py --mode study`가 `check_season_cache.gd`를 자동으로 실행한다. 4번의 재질을 메모리에 둔 채 5·6·3·2·1번을 차례로 불러와 그늘 정보가 섞이는지, 각 맵의 풀이 타일 경계에서 반복 생성되는지 확인한다. 실제 출입구를 통과하는 조작 시험은 별도다.

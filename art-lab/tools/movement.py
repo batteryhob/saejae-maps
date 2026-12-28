@@ -1,14 +1,13 @@
 """Replay D's 12 archived movement probes against a prepared spring overlay."""
 import argparse
 import json
-import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
-from prepare import KIT, LAB, digest, godot
+from prepare import KIT, LAB, digest, godot, review_env
 from verify import verify_inventories
 
 PROBES = KIT / "qa/movement"
@@ -34,17 +33,14 @@ def replay(source, work, script, trace):
     shutil.copytree(source, project, ignore=shutil.ignore_patterns(".godot"))
     godot(project, home, "--import")
     trace.mkdir(parents=True)
-    env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home / "data"),
-               XDG_CONFIG_HOME=str(home / "config"), XDG_CACHE_HOME=str(home / "cache"),
-               TRACE_DIR=str(trace), VIEWS=str(PROBES / "chosen.json"),
-               CHECK_ART=str(int(trace.name == "spring")), D_STYLE="light", D_SEASON="spring",
-               D_BRUSH="raw", D_MUK="all", D_ECO="on", D_CORD="on", D_RANGES="on", D_SHELTER="on")
+    env = review_env(home, TRACE_DIR=str(trace), VIEWS=str(PROBES / "chosen.json"),
+                     CHECK_ART=str(int(trace.name == "spring")))
     cmd = ["godot", "--headless", "--path", str(project), "--audio-driver", "Dummy",
            "--resolution", "1280x720", "--disable-render-loop", "--fixed-fps", "60",
            "--script", str(script)]
     log = trace / "walk.log"
     with log.open("w", encoding="utf-8") as stream:
-        run = subprocess.run(cmd, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=600)
+        run = subprocess.run(cmd, env=env, stdout=stream, stderr=subprocess.STDOUT, check=False, timeout=600)
     text = log.read_text(encoding="utf-8")
     if run.returncode or "ERROR:" in text:
         raise RuntimeError(f"Replay failed at {trace}\n{text[-2500:]}")
@@ -66,6 +62,8 @@ def review(root, output):
             "".join(f"{digest(p)}  {p.name}\n" for p in recipe), encoding="utf-8")
         for folder, season in (("raw", "raw"), ("project", "spring")):
             replay(root / folder, work / season, script, output / "trials" / season)
+    if verify_inventories(root) != info:
+        raise ValueError("Package changed during the movement comparison")
     # The archived comparator uses assertions. Isolate it from PYTHONOPTIMIZE.
     subprocess.run([sys.executable, "-I", "-B", str(PROBES / "check.py"), str(output), "spring"],
                    check=True, timeout=60)
