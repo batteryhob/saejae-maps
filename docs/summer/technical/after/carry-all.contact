@@ -1,0 +1,8 @@
+west_run_start steps 24 28 complete True m 38.76 ticks 391 air 0 walls 0 states {'ground': 391} carry {'g_stone1': 391} maxSlope 27.09 floor {'g_smith': 55, 'g_f4': 336}
+west_run_turn steps 30 34 complete True m 38.74 ticks 391 air 0 walls 0 states {'ground': 391} carry {'g_stone1': 391} maxSlope 27.09 floor {'g_f4': 342, 'g_smith': 49}
+west_walk_start steps 37 41 complete True m 38.67 ticks 582 air 0 walls 0 states {'ground': 582} carry {'g_stone1': 582} maxSlope 27.09 floor {'g_smith': 83, 'g_f4': 499}
+west_walk_turn steps 43 47 complete True m 38.52 ticks 580 air 0 walls 0 states {'ground': 580} carry {'g_stone1': 580} maxSlope 27.09 floor {'g_f4': 507, 'g_smith': 73}
+east_run_start steps 50 52 complete True m 38.97 ticks 393 air 0 walls 0 states {'ground': 393} carry {'g_stone1': 393} maxSlope 26.89 floor {'g_smith': 34, 'g_f4': 359}
+east_run_turn steps 54 56 complete True m 39.14 ticks 395 air 0 walls 0 states {'ground': 395} carry {'g_stone1': 395} maxSlope 26.89 floor {'g_f4': 366, 'g_smith': 29}
+east_walk_start steps 59 61 complete True m 39.08 ticks 588 air 0 walls 0 states {'ground': 588} carry {'g_stone1': 588} maxSlope 26.89 floor {'g_smith': 51, 'g_f4': 537}
+east_walk_turn steps 63 65 complete True m 38.92 ticks 586 air 0 walls 0 states {'ground': 586} carry {'g_stone1': 586} maxSlope 26.89 floor {'g_f4': 543, 'g_smith': 43}

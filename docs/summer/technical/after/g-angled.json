@@ -1,0 +1,45 @@
+{
+  "boss_events": 0,
+  "carry_m": 1072.50606327894,
+  "distance_m": 1726.94368416724,
+  "distance_xz": 1641.96610566009,
+  "error": "",
+  "last_frame": {
+    "armed": false,
+    "cam_pitch": -0.00000000000000000000000000000001,
+    "cam_yaw": 117.915603923006,
+    "carried": "",
+    "carrying": false,
+    "floor": "g_refuge",
+    "focus": "g_prayer",
+    "hold": {},
+    "map": "g",
+    "on_floor": true,
+    "paused": false,
+    "physics": 20254,
+    "pos": [
+      46.1286163330078,
+      173.001022338867,
+      -325.570190429688
+    ],
+    "slope": 0.0,
+    "stamina": 100.0,
+    "state": "ground",
+    "step": 35,
+    "tick": 20253,
+    "vel": [
+      0.672683656215668,
+      0.0,
+      -0.331420868635178
+    ],
+    "wall": "",
+    "yaw": -63.7462852973232
+  },
+  "portals": [],
+  "saves": [
+    "g_prayer"
+  ],
+  "seconds": 337.55,
+  "step": 35,
+  "ticks": 20253
+}

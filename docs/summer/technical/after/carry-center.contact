@@ -1,0 +1,2 @@
+center_start steps 24 24 complete True m 38.77 ticks 391 air 0 walls 0 states {'ground': 391} carry {'g_stone1': 391} maxSlope 26.12 floor {'g_smith': 31, 'g_f4': 360}
+center_turn steps 26 26 complete True m 38.64 ticks 390 air 0 walls 0 states {'ground': 390} carry {'g_stone1': 390} maxSlope 26.12 floor {'g_f4': 367, 'g_smith': 23}
