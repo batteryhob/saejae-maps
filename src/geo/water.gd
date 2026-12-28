@@ -260,9 +260,7 @@ func at(x: float, z: float) -> Dictionary:
 	if edge < 0:
 		return {}
 	var n := edge >> 1
-	var line := _right if edge & 1 else _left
-	var way := line[n + 1] - line[n]
-	var t := clampf((Geometry2D.get_closest_point_to_segment(p, _shore_a[edge], _shore_b[edge]) - line[n]).dot(way) / maxf(way.length_squared(), 1e-9), 0.0, 1.0)
+	var t := _down(edge, Geometry2D.get_closest_point_to_segment(p, _shore_a[edge], _shore_b[edge]))
 	if gap < FINE:
 		var film := _margin(p, ground)
 		if film > 0.0:
@@ -282,10 +280,7 @@ func _margin(p: Vector2, ground: float) -> float:
 			var d2 := p.distance_squared_to(q)
 			if d2 >= FINE * FINE:
 				continue
-			var line := _right if k & 1 else _left
-			var way := line[n + 1] - line[n]
-			var t := clampf((q - line[n]).dot(way) / maxf(way.length_squared(), 1e-9), 0.0, 1.0)
-			var up := lerpf(_ups[n], _ups[n + 1], t)
+			var up := lerpf(_ups[n], _ups[n + 1], _down(k, q))
 			var head: float = up - _ground.height(q.x, q.y)
 			var weight := (1.0 - d2 / (FINE * FINE)) / maxf(d2, 1e-10)
 			total += weight
@@ -294,6 +289,14 @@ func _margin(p: Vector2, ground: float) -> float:
 			var skin := head * (1.0 - smoothstep(0.0, width, sqrt(d2))) if width > 0.0 else head
 			depth += weight * minf(up - ground, skin)
 	return maxf(depth / total, 0.0) if total > 0.0 else 0.0
+
+
+## 물가 k 위의 점 q가 제 조각에서 차지하는 하류 쪽 비율. k는 _shore_a의 번호다.
+func _down(k: int, q: Vector2) -> float:
+	var n := k >> 1
+	var line := _right if k & 1 else _left
+	var way := line[n + 1] - line[n]
+	return clampf((q - line[n]).dot(way) / maxf(way.length_squared(), 1e-9), 0.0, 1.0)
 
 
 ## 폭포. top은 물길이 끝나는 자리, foot은 아래 물에 닿는 자리다. line은 그 사이에 물이 지나는 자리들이다.

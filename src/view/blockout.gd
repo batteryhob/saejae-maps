@@ -612,7 +612,7 @@ static func dress(map: Node3D) -> void:
 		if map.is_ancestor_of(piece) and not piece.has_node(^"Skin"):
 			_wear(piece, _skin(map, piece, tones))
 	if not map.has_node(^"Sky"):
-		var sky := _art(map.data["map"], "Sky")
+		var sky := _art(map, "Sky")
 		if sky == null:
 			sky = _sky(map.data, map.ground, tones["ground"])
 		sky.name = "Sky"
@@ -623,7 +623,7 @@ static func dress(map: Node3D) -> void:
 static func _skin(map: Node3D, piece: Node3D, tones: Dictionary) -> Node3D:
 	var id: String = piece.get_meta(&"id")
 	var kind: String = piece.get_meta(&"kind")
-	var art := _art(map.data["map"], id)
+	var art := _art(map, id)
 	if art != null:
 		return art
 	if kind == "player":
@@ -633,7 +633,7 @@ static func _skin(map: Node3D, piece: Node3D, tones: Dictionary) -> Node3D:
 	if kind == "ground" and piece.scene_file_path.is_empty():  # 충돌을 교체한 지면은 높이 격자와 어긋날 수 있다
 		var skin := _terrain(piece, map.ground, tones["ground"])
 		if map.data["map"] in ["g", "h", "i"]:
-			var water := _art(map.data["map"], "Water")
+			var water := _art(map, "Water")
 			if water == null and DisplayServer.get_name() != "headless":
 				water = WaterBlockout.new().build(map)
 			if water != null:
@@ -651,11 +651,10 @@ static func _wear(piece: Node3D, skin: Node3D) -> void:
 		piece.connect(&"state_changed", Callable(skin, &"on_state"))
 
 
-## 다른 맵에서 들고 온 돌은 id 앞글자의 맵에서 찾는다. 쓸 수 없는 장면은 이유를 알리고 null을 준다.
-static func _art(map_id: String, id: String) -> Node3D:
-	var home := id.get_slice("_", 0) if id.contains("_") else map_id
-	var path := "res://art/%s/%s.tscn" % [home, id]
-	if not ResourceLoader.exists(path):
+## 그림을 바꿀 장면. 쓸 수 없는 장면은 이유를 알리고 null을 준다.
+static func _art(map: Node3D, id: String) -> Node3D:
+	var path: String = map.swap_path("art", id)
+	if path == "":
 		return null
 	var scene := load(path) as PackedScene
 	var root: Node = scene.instantiate() if scene != null else null
@@ -963,22 +962,18 @@ static func _stand_in_fire(skin: Proxy, piece: Node3D, tones: Dictionary) -> voi
 		skin.put(stick, Vector3(0.0, 0.08, 0.0))
 	skin.put(_post(0.3, 0.0, 0.9, tones["glow"]), Vector3(0.0, 0.55, 0.0), ["lit"])
 	skin.put(_lamp(8.0, 0.9), Vector3(0.0, 1.0, 0.0), ["lit"])
-	var rule: Dictionary = (piece.get_script() as GDScript).get_script_constant_map()
-	var reach: float = rule.get("REACH", 7.0)
-	var spread: float = rule.get("SPREAD_DEG", 35.0)
 	skin.embers = Node3D.new()
 	for far: float in [0.45, 0.72, 1.0]:
 		for side: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 			var ember := _ball(0.16, 0.16, tones["glow"])
-			var away := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(side * spread))
-			ember.position = away * reach * far
+			var away := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(side * piece.SPREAD_DEG))
+			ember.position = away * piece.REACH * far
 			skin.embers.add_child(ember)
 	skin.put(skin.embers, Vector3.UP * 0.12)  # 불씨가 바닥에서 뜨는 높이. 퍼지는 동안에도 줄지 않는다
 	skin.embers.hide()
 
 
-## 차는 돌은 어둡고 모난 덩어리라 희고 둥근 소원성취돌과 갈린다. 넓은 받침은 돌이 나간 동안에도 남아 돌아올 자리를 알린다.
-## 받침은 기운 바닥에서 뜨지 않도록 아래로 묻힌다. 부스러기는 실제로 표적을 멈추는 폭의 양 끝에만 놓는다.
+## 바닥에 고인 웅덩이. 고리는 찰 수 있을 때만 보이고, 튄 물은 실제로 표적을 멈추는 부채꼴 안에만 놓는다.
 static func _stand_in_splash(skin: Proxy, piece: Node3D, tones: Dictionary) -> void:
 	skin.put(_post(0.84, 0.72, 0.3, tones["ink"]), Vector3.DOWN * 0.1)
 	for radius: float in [0.35, 0.63]:
@@ -995,6 +990,8 @@ static func _stand_in_splash(skin: Proxy, piece: Node3D, tones: Dictionary) -> v
 	skin.embers.hide()
 
 
+## 차는 돌은 어둡고 모난 덩어리라 희고 둥근 소원성취돌과 갈린다. 넓은 받침은 돌이 나간 동안에도 남아 돌아올 자리를 알린다.
+## 받침은 기운 바닥에서 뜨지 않도록 아래로 묻힌다. 부스러기는 실제로 표적을 멈추는 폭의 양 끝에만 놓는다.
 static func _stand_in_rock(skin: Rock, piece: Node3D, tones: Dictionary) -> void:
 	skin.put(_post(0.6, 0.52, 0.3, tones["ink"]), Vector3(0.0, -0.09, 0.0))
 	skin.put(_lump(tones), Vector3.UP * Rock.RISE, ["set"])
@@ -1136,8 +1133,6 @@ static func _distance(data: Dictionary, ground: RefCounted, tone: Material) -> M
 static func _spread(count: int, work: Callable) -> Array:
 	var out := []
 	out.resize(count)
-	if count == 0:
-		return out
 	var lock := Mutex.new()
 	var one := func(n: int) -> void:
 		var made: Variant = work.call(n)

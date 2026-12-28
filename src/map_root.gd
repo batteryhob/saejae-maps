@@ -47,6 +47,7 @@ const BODY_CENTER := Vector3(0.0, 0.9, 0.0)
 const ENTRY_KINDS: Array[String] = ["start", "portal", "gate", "prayer"]  # gate는 본편이 보스전에서 돌아올 때 쓴다
 const DOOR_KINDS: Array[String] = ["portal", "gate"]
 const ARRIVAL_INSET := 6.0  # 출입구 판정(앞뒤 2 m) 밖에서 도착한다
+const ARRIVAL_REACH := ARRIVAL_INSET * tan(deg_to_rad(30.0)) + 1.0  # 그 사이가 30° 비탈이어도 바닥을 찾는다
 const CLIMB_LESSON_GAIN := 10.0
 const FOG_CELL := 10.0
 const FOG_REACH := 30.0
@@ -136,6 +137,9 @@ func _ready() -> void:
 	# 새 충돌이 물리 공간에 들어간 뒤에야 레이로 바닥을 찾을 수 있다
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	if _refuse_ground():  # settle()은 바닥이 없는 돌을 처음 자리로 돌려보낸다. 그 전에 가린다
+		await get_tree().physics_frame
+		await get_tree().physics_frame
 	for prop in _folder("Props").get_children():
 		prop.settle()
 
@@ -223,7 +227,7 @@ func anchor(id: String) -> Vector3:
 func pins() -> Array:
 	var told := _told()
 	var out: Array = []
-	for row: Dictionary in _list("walls"):
+	for row: Dictionary in data["walls"]:
 		var foot := _wall_middle(row, 2)
 		if _is_clear(foot):
 			out.append({"id": row["id"], "kind": "wall", "pos": foot})
@@ -276,6 +280,14 @@ func snapshot() -> Dictionary:
 		"pieces": pieces,
 		"pins": pins() if _open else [],
 	}
+
+
+## id를 바꿀 장면 <folder>/<맵>/<id>.tscn. 충돌은 pieces, 그림은 art에서 찾고 없으면 빈 문자열이다.
+## 다른 맵에서 들고 온 돌은 id 앞글자의 맵에서 찾는다. 출입구처럼 밑줄이 없는 id는 이 맵의 것이다.
+func swap_path(folder: String, id: String) -> String:
+	var home: String = id.get_slice("_", 0) if id.contains("_") else data["map"]
+	var path := "res://%s/%s/%s.tscn" % [folder, home, id]
+	return path if ResourceLoader.exists(path) else ""
 
 
 # 돌 내려놓기 ---------------------------------------------------------------
@@ -406,30 +418,25 @@ func _report(errors: PackedStringArray) -> bool:
 	return not errors.is_empty()
 
 
-## 데이터의 목록 하나. 다리나 지물이 없는 맵은 그 키를 비워 둘 수 있다.
-func _list(title: String) -> Array:
-	return data.get(title, [])
-
-
 func _index() -> void:
 	for title: String in ["floors", "walls", "solids", "links", "arenas", "props"]:
-		for row: Dictionary in _list(title):
+		for row: Dictionary in data[title]:
 			_rows[row["id"]] = row
 			_lists[row["id"]] = title
-	for wall: Dictionary in _list("walls"):
-		for bump: Dictionary in wall.get("relief", []):
+	for wall: Dictionary in data["walls"]:
+		for bump: Dictionary in wall["relief"]:
 			_rows[bump["id"]] = wall
 			_lists[bump["id"]] = "relief"
 
 
 func _build_pieces() -> void:
 	_raise("ground", "ground", Callable(ground, &"build"))
-	for row: Dictionary in _list("walls"):
+	for row: Dictionary in data["walls"]:
 		var wall: RefCounted = walls[row["id"]]
 		_raise(row["id"], "wall", Callable(wall, &"build"))
-	for row: Dictionary in _list("solids"):
+	for row: Dictionary in data["solids"]:
 		_raise(row["id"], row["kind"], func(node: Node3D) -> void: Solids.build(row, node))
-	for row: Dictionary in _list("links"):
+	for row: Dictionary in data["links"]:
 		_raise(row["id"], "link", func(node: Node3D) -> void: Solids.build(row, node))
 		_show_link(row["id"])
 	_journey.changed.connect(_on_journey_changed)
@@ -463,7 +470,7 @@ func _unfold(id: String, build: Callable) -> Node3D:
 
 
 func _build_props() -> void:
-	for row: Dictionary in _list("props"):
+	for row: Dictionary in data["props"]:
 		if row["kind"] != "stone" or _is_here(row["id"]):
 			_spawn(row)
 	# 돌은 출신이 아니라 기록을 보고 만든다. 다른 맵에서 들고 온 돌과 쌓은 돌이 여기서 생긴다
@@ -488,14 +495,10 @@ func _spawn(row: Dictionary) -> void:
 	node.setup(self, row)
 
 
-## pieces/<map>/<id>.tscn. 다른 맵에서 온 돌은 id 앞글자의 맵에서 찾는다.
-## 길이나 판정을 끊을 장면은 이유를 알리고 버린다. null이면 부른 쪽이 기본 조각을 세운다.
+## 충돌을 바꿀 장면. 길이나 판정을 끊을 장면은 이유를 알리고 버린다. null이면 부른 쪽이 기본 조각을 세운다.
 func _replacement(id: String, kind: String) -> Node3D:
-	var home: String = data["map"]
-	if not _rows.has(id) and id != "ground":
-		home = id.get_slice("_", 0)
-	var path := "res://pieces/%s/%s.tscn" % [home, id]
-	if not ResourceLoader.exists(path):
+	var path := swap_path("pieces", id)
+	if path == "":
 		return null
 	var scene := load(path) as PackedScene
 	var root: Node = scene.instantiate() if scene != null else null
@@ -510,6 +513,32 @@ func _replacement(id: String, kind: String) -> Node3D:
 	if root != null:
 		root.free()
 	return null
+
+
+## 교체한 지면에서 출입구의 도착 자리에 바닥이 없으면 그 지면을 버리고 기본 지면을 세운다. 버렸으면 true다.
+## 그대로 쓰면 판정 안에 선 몸이 떨어졌다 돌아올 때마다 문을 지나 두 맵을 끝없이 오간다. 바닥은 _arrival()과 똑같이 찾는다.
+func _refuse_ground() -> bool:
+	var swapped := piece("ground")
+	if swapped.scene_file_path == "":  # 기본 지면이다
+		return false
+	var bare := PackedStringArray()
+	for row: Dictionary in data["props"]:
+		if row["kind"] in DOOR_KINDS:
+			var pos := where(row)
+			pos = _floor_near(pos, 1.0).get("position", pos)  # settle()이 문을 놓을 자리
+			var facing := Basis(Vector3.UP, deg_to_rad(row.get("yaw", 0.0))).rotated(Vector3.UP, PI)
+			if _floor_near(pos + facing * Vector3.FORWARD * ARRIVAL_INSET, ARRIVAL_REACH).is_empty():
+				bare.append(row["id"])
+	if bare.is_empty():
+		return false
+	push_error("map %s: ground 교체 장면을 쓰지 않는다. %s의 도착 자리에 바닥이 없다: %s" % [
+			data["map"], ", ".join(bare), swapped.scene_file_path])
+	swapped.free()
+	var node := _unfold("ground", Callable(ground, &"build"))
+	_tag(node, "ground", "ground")
+	_folder("Pieces").add_child(node)
+	_folder("Pieces").move_child(node, 0)  # 처음부터 기본 지면을 세운 것과 같은 순서다
+	return true
 
 
 ## 교체 장면을 쓰지 않을 이유. 없으면 빈 문자열이다. 닿지 않는 모양과 물체는 구멍일 수 있어 idle에 적는다.
@@ -550,7 +579,7 @@ func _flaw(root: Node, id: String, kind: String, idle: Array[String]) -> String:
 		return "루트가 Node3D가 아니다"
 	if kind == "ground" and root is CollisionObject3D:  # 구획별 물체를 묶는 빈 루트다. docs/replacement.md
 		return "지면은 물체를 루트가 아니라 그 아래에 둔다"
-	return _layer_flaw(nodes, kind, not _rows.get(id, {}).get("slick", []).is_empty(), idle)
+	return _layer_flaw(nodes, kind, kind == "wall" and not _rows[id]["slick"].is_empty(), idle)
 
 
 ## 충돌을 만드는 노드인가. GridMap, SoftBody3D, CSGShape3D는 CollisionObject3D가 아니면서 충돌을 만들므로 속성으로 찾는다.
@@ -634,7 +663,7 @@ func _folder(title: String) -> Node:
 ## Skin은 조각의 자식이라 visible을 따라간다. 표현이 따로 켜고 끌 일은 없다.
 func _show_link(id: String) -> void:
 	var node := piece(id)
-	var open: bool = _rows[id].get("open", true) or _journey.marked("opened", id)
+	var open: bool = _rows[id]["open"] or _journey.marked("opened", id)
 	node.visible = open
 	node.process_mode = Node.PROCESS_MODE_INHERIT if open else Node.PROCESS_MODE_DISABLED
 
@@ -677,7 +706,7 @@ func _arrival(id: String) -> Transform3D:
 	if _rows[id]["kind"] in DOOR_KINDS:
 		facing = facing.rotated(Vector3.UP, PI)
 		var inside := pos + facing * Vector3.FORWARD * ARRIVAL_INSET
-		var hit := _floor_near(inside, ARRIVAL_INSET * tan(deg_to_rad(30.0)) + 1.0)
+		var hit := _floor_near(inside, ARRIVAL_REACH)
 		if hit.is_empty() or ground.floor_at(inside.x, inside.z) == "":
 			push_error("map %s: %s의 도착 자리가 길 밖이다: %s" % [data["map"], id, inside])
 		if not hit.is_empty():

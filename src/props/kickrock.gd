@@ -24,13 +24,9 @@ func kick(_from: Vector3) -> bool:
 		return false
 	var ahead: Vector3 = -map.player.carry_point().basis.z
 	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized()
-	path = _roll(ahead)
+	path = _roll(ahead)  # 표현이 _burst()의 알림에서 길과 거리를 읽으므로 먼저 정한다
 	run = minf(path.size() * STEP, REACH)  # 막힌 걸음까지 친다. 벽에 붙어 선 표적도 맞는다
-	look_at(global_position + ahead)
-	_hold(RESET)
-	for target: Area3D in map.props_of("dummy"):
-		if target.row["arena"] == row["arena"] and _in_lane(target.global_position - global_position, ahead):
-			target.stun()
+	_burst(ahead, RESET, _in_lane)
 	return true
 
 

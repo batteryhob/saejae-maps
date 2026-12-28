@@ -865,7 +865,7 @@ func _walk(rng: RandomNumberGenerator, r: int, y: float, head: float, peak: floa
 
 
 # 고도 y에 놓을 다음 마디의 이마. 두 모서리가 저마다 LINE_GAP 안팎으로 움직이는 자리 가운데 goal에 가깝고 빈 벽이 넓은 쪽이다.
-func _shift(rng: RandomNumberGenerator, now: Vector4i, goal: float, y: float, peak: float, own: Perch, side := 1.0) -> Vector2i:
+func _shift(rng: RandomNumberGenerator, now: Vector4i, goal: float, y: float, peak: float, own: Perch, side: float) -> Vector2i:
 	var best := -INF
 	var found := Vector2i(now.y, now.z)
 	for from: int in [_hop(now.y, -1), now.y, _hop(now.y, 1)]:
@@ -1839,11 +1839,7 @@ func _index() -> void:
 		var box := _box_of(t)
 		for i in range(floori((box.position.x - 0.4) / BIN), floori((box.end.x + 0.4) / BIN) + 1):
 			for j in range(floori((box.position.y - 0.01) / BIN), floori((box.end.y + 0.01) / BIN) + 1):
-				var key := Vector2i(i, j)
-				if not _bins.has(key):
-					_bins[key] = []
-				var bin: Array = _bins[key]
-				bin.append(t)
+				_bins.get_or_add(Vector2i(i, j), []).append(t)
 
 
 # 벽 앞에서 (u, y)를 마주 볼 때 꼭짓점이 놓인 자리. x는 오른쪽, y는 위, z는 바깥으로 나온 거리다.

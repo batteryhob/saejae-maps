@@ -38,10 +38,7 @@ func interact() -> void:
 		var item: String = row["item"]
 		var message: String = WORDS[item][1]
 		if item in TRACES:
-			var count := 0
-			for trace: String in TRACES:
-				if holds(journey, trace):
-					count += 1
+			var count := TRACES.filter(func(trace: String) -> bool: return holds(journey, trace)).size()
 			message += "  왕꾸구리 흔적 %d/3" % count
 			if count == TRACES.size():
 				message += "  2관으로 가자."

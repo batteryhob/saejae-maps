@@ -54,7 +54,7 @@ func setup(on_map: Node3D, data_row: Dictionary) -> void:
 func settle() -> void:
 	_place()
 	refresh()
-	journey.changed.connect(_on_journey_changed)
+	journey.changed.connect(refresh.unbind(2))
 
 
 ## 데이터의 고도를 실제 바닥에 맞춘다.
@@ -115,6 +115,19 @@ func _physics_process(delta: float) -> void:
 		refresh()
 
 
+## 차인 물건이 way로 튄다. 그쪽을 -Z로 남기고(표현이 읽는다) seconds 동안 다른 상태로 둔다. 같은 전투터의 표적 가운데
+## hits(물건에서 표적까지, way)가 고른 것을 모두 멈추고, 하나라도 있으면 true다. fire와 kickrock이 쓴다.
+func _burst(way: Vector3, seconds: float, hits: Callable) -> bool:
+	look_at(global_position + way)
+	_hold(seconds)
+	var stunned := false
+	for target: Area3D in map.props_of("dummy"):
+		if target.row["arena"] == row["arena"] and hits.call(target.global_position - global_position, way):
+			target.stun()
+			stunned = true
+	return stunned
+
+
 ## 월드에 있는지를 정한다. Skin은 자식이라 함께 숨는다. 표현은 이 값을 읽기만 한다.
 func _exist(on: bool) -> void:
 	visible = on
@@ -140,7 +153,3 @@ func _add_shape(shape: Shape3D, up: float) -> void:
 	node.shape = shape
 	node.position.y = up
 	add_child(node)
-
-
-func _on_journey_changed(_key: String, _id: String) -> void:
-	refresh()
