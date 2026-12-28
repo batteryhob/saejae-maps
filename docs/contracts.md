@@ -146,6 +146,8 @@ static func build(row: Dictionary, piece: Node3D) -> void  # solids.gd. solids�
 static func trace(pts: Array, step: float) -> Array[PackedFloat32Array]  # ground.gd. 능선과 길의 곡선. 행은 [x, y, z, 누적 길이, 나머지 열]
 var origin: Vector2; var cell: float; var size: Vector2i; var heights: PackedFloat32Array  # ground.gd. heights[iz * size.x + ix]
 func height(x: float, z: float) -> float; func floor_at(x: float, z: float) -> String  # ground.gd. 충돌 면의 높이. floor_at은 floor id, 벽 띠면 벽 id, 없으면 ""
+func normal(x: float, z: float) -> Vector3  # ground.gd. height와 같은 삼각형의 법선. 배치 도구는 Land.normal을 써도 된다
+func flood(state: PackedByteArray, open: PackedInt32Array, mark: int, shut: int, most: float) -> void  # ground.gd. 지형 검수와 배치 조회의 내부 계산. most는 경사각의 탄젠트. 시작 칸 목록 open을 비우며 state에 mark를 더한다
 func point(u: float, y: float) -> Vector3; func stand(perch_id: String) -> Vector3  # wall.gd. 벽면 위의 점, cone과 fan에서 설 자리
 # src/player/player.gd  CharacterBody3D, 그룹 "player", 원점은 발바닥. new, add_child, setup, place 순서로 부른다
 signal climb_started(wall_id: String); signal topped(wall_id: String, gain: float); signal slipped(reason: String); signal landed(drop: float)  # reason은 "released"나 "stamina"
@@ -157,6 +159,7 @@ var map: Node3D; var row: Dictionary; var id: String; var journey: Node; func se
 # src/map_root.gd  그룹 "map"
 signal playable(); var data: Dictionary; var ground: RefCounted; var walls: Dictionary; var player: CharacterBody3D  # walls는 id → wall.gd
 func piece(id: String) -> Node3D; func anchor(id: String) -> Vector3; func pins() -> Array; func props_of(kind: String) -> Array  # piece는 없으면 null
+func swap_path(folder: String, id: String) -> String  # "art" 또는 "pieces". 없으면 빈 문자열. 경로를 찾아도 장면 유효성은 각 로더가 검사한다
 func drop_carried() -> void; func drop_spot() -> Vector3; func where(row: Dictionary) -> Vector3; func on_floor(id: String, pos: Vector3) -> Vector3; func has_floor(pos: Vector3) -> bool
 # src/journey.gd  /root/Journey
 signal changed(key: String, id: String); signal notice(text: String); signal saved(prayer_id: String); signal boss_reached()

@@ -1,0 +1,160 @@
+{
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "integrated": "55d70adf46c6016ed9ada3dbacd4373123df7b872a5c3ddc175959510ad526cc",
+  "public_commit": "da502ca1cdee1723b30129cac823474de04dc44f",
+  "public_zip": {
+    "runtime": "f818b58b122d75dbc9b272cc488c0a47ee8e73f6d2c3bfac52937e1f284a8466",
+    "files": 60,
+    "zip_bytes": 1161504,
+    "zip_sha256": "9bc2207d63526fed569ea1ec972c90373d1c3682aa69487901ec6eced3162604"
+  },
+  "integrated_play": {
+    "1": {
+      "plans": 3,
+      "phases": 4,
+      "ticks": 136658
+    },
+    "2": {
+      "plans": 2,
+      "phases": 2,
+      "ticks": 79016
+    },
+    "3": {
+      "plans": 6,
+      "phases": 10,
+      "ticks": 224830
+    }
+  },
+  "zip_resume": [
+    [
+      "000-new",
+      12568
+    ],
+    [
+      "001-resume",
+      2199
+    ],
+    [
+      "002-resume",
+      2231
+    ]
+  ],
+  "integrated_swap": {
+    "a": {
+      "yards": 3,
+      "modes": [
+        "plain",
+        "swap",
+        "restored"
+      ],
+      "trace_sha256": "a3dc4d99e697664bdcdd0e4b51abf9f5607834b85036979c821ac27ed849516f"
+    },
+    "b": {
+      "yards": 2,
+      "modes": [
+        "plain",
+        "swap",
+        "restored"
+      ],
+      "trace_sha256": "45edabd3c4f034e910be3cab29813353f2bae4fde160e2a0fa94d83c5423448c"
+    },
+    "c": {
+      "yards": 3,
+      "modes": [
+        "plain",
+        "swap",
+        "restored"
+      ],
+      "trace_sha256": "0f5eae8f6e79b2fc070daae526e7dc54d6998c549181dc43602f25a6dc8bbbdb"
+    },
+    "d": {
+      "modes": [
+        "plain",
+        "swap",
+        "restored"
+      ],
+      "trace_sha256": "36970e07592b120d2599872cc0a73b1f0fc29d8cf6d692743abac3d5708f6836",
+      "not_applicable": [
+        "link-not-removed"
+      ]
+    },
+    "e": {
+      "modes": [
+        "plain",
+        "swap",
+        "restored"
+      ],
+      "trace_sha256": "642ec60009fc3e443f50c2e0a3377a4b8a8c870c906c04f0cf0afa68ae73e2eb",
+      "not_applicable": [
+        "bad-crown",
+        "link-not-removed"
+      ]
+    },
+    "f": {
+      "modes": [
+        "plain",
+        "swap",
+        "restored"
+      ],
+      "trace_sha256": "891682054a7f714818e31f315864ddc4e88f4fa528c4409f46cc8c7d701c1588",
+      "not_applicable": []
+    },
+    "g": {
+      "modes": [
+        "plain",
+        "water",
+        "ground",
+        "both",
+        "swap",
+        "restored"
+      ],
+      "trace_sha256": "863ce585868f095b65859769b338140793cf4a7866d8e3d90d429c855ec6ec0c",
+      "ticks": 791
+    },
+    "h": {
+      "modes": [
+        "plain",
+        "water",
+        "ground",
+        "both",
+        "swap",
+        "restored"
+      ],
+      "trace_sha256": "9875b86cfb96ad2f013437a7402b6955260636eb045b0b7619df82fd69774fea",
+      "ticks": 789
+    },
+    "i": {
+      "modes": [
+        "plain",
+        "water",
+        "ground",
+        "both",
+        "swap",
+        "restored"
+      ],
+      "trace_sha256": "14de790f15ff5f3f4e24f792ca9e94226c800e7504110668cf8d6f413d13188b",
+      "ticks": 799
+    }
+  },
+  "zip_rock_ticks": {
+    "d1": 6416,
+    "d2": 8246,
+    "d3": 5022,
+    "e1": 5128,
+    "e2": 7006,
+    "e3": 6138,
+    "e4": 5842,
+    "f1": 6264,
+    "f2": 14697,
+    "f3": 5914
+  },
+  "zip_splash": {
+    "cases": 96,
+    "dodges": 192,
+    "exits": 40,
+    "original_hits": 12,
+    "ticks": 44172,
+    "air": 0,
+    "walls": 0
+  }
+}

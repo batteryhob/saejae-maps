@@ -1,0 +1,135 @@
+{
+  "a": {
+    "cells": 3920,
+    "conflicts": 0,
+    "mismatches": 0,
+    "invalid_accepted": 0,
+    "leaks": 0,
+    "same": true,
+    "kick": {
+      "errors": 0,
+      "lines": 16,
+      "samples": 80
+    }
+  },
+  "b": {
+    "cells": 4774,
+    "conflicts": 0,
+    "mismatches": 0,
+    "invalid_accepted": 0,
+    "leaks": 0,
+    "same": true,
+    "kick": {
+      "errors": 0,
+      "lines": 8,
+      "samples": 40
+    }
+  },
+  "c": {
+    "cells": 5185,
+    "conflicts": 0,
+    "mismatches": 0,
+    "invalid_accepted": 0,
+    "leaks": 0,
+    "same": true,
+    "kick": {
+      "errors": 0,
+      "lines": 9,
+      "samples": 45
+    }
+  },
+  "d": {
+    "cells": 5310,
+    "conflicts": 0,
+    "mismatches": 0,
+    "invalid_accepted": 0,
+    "leaks": 0,
+    "same": true,
+    "kick": {
+      "errors": 0,
+      "lines": 8,
+      "samples": 40
+    },
+    "lines": true,
+    "raw": false,
+    "falls": 2,
+    "reaches": 6
+  },
+  "e": {
+    "cells": 4740,
+    "conflicts": 0,
+    "mismatches": 0,
+    "invalid_accepted": 0,
+    "leaks": 0,
+    "same": true,
+    "kick": {
+      "errors": 0,
+      "lines": 8,
+      "samples": 40
+    }
+  },
+  "f": {
+    "cells": 5200,
+    "conflicts": 0,
+    "mismatches": 0,
+    "invalid_accepted": 0,
+    "leaks": 0,
+    "same": true,
+    "kick": {
+      "errors": 0,
+      "lines": 6,
+      "samples": 30
+    }
+  },
+  "g": {
+    "cells": 5580,
+    "conflicts": 0,
+    "mismatches": 0,
+    "invalid_accepted": 0,
+    "leaks": 0,
+    "same": true,
+    "kick": {
+      "errors": 0,
+      "lines": 8,
+      "samples": 40
+    },
+    "lines": true,
+    "raw": true,
+    "falls": 4,
+    "reaches": 9
+  },
+  "h": {
+    "cells": 5544,
+    "conflicts": 0,
+    "mismatches": 0,
+    "invalid_accepted": 0,
+    "leaks": 0,
+    "same": true,
+    "kick": {
+      "errors": 0,
+      "lines": 15,
+      "samples": 75
+    },
+    "lines": true,
+    "raw": true,
+    "falls": 3,
+    "reaches": 4
+  },
+  "i": {
+    "cells": 5589,
+    "conflicts": 0,
+    "mismatches": 0,
+    "invalid_accepted": 0,
+    "leaks": 0,
+    "same": true,
+    "kick": {
+      "errors": 0,
+      "lines": 6,
+      "samples": 30
+    },
+    "lines": true,
+    "raw": true,
+    "falls": 4,
+    "reaches": 7
+  }
+}

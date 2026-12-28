@@ -37,9 +37,30 @@ func invalid_field(field: Dictionary, label: String):
 	expect(not schema.check(field).is_empty(), field.map + " " + label)
 
 
+# A bad next point must produce the existing map error without a script error in the turn calculation.
+func broken_coordinates(cohort: Array):
+	for spec in [["ridges", "pts", 2], ["floors", "poly", 1], ["walls", "line", 1]]:
+		var group_name: String = spec[0]
+		var key: String = spec[1]
+		var index: int = cohort[0][group_name].find_custom(func(row): return row.get(key, []).size() > 4)
+		if index < 0:
+			expect(false, "missing coordinate fixture " + key)
+			continue
+		var size: int = cohort[0][group_name][index][key].size()
+		for i in [floori(size / 2.0), size - 1]:
+			var text: Array = cohort[0][group_name][index][key][i].duplicate()
+			text[spec[2]] = "x"
+			for invalid in [null, [0], text]:
+				var trial := cohort.duplicate(true)
+				trial[0][group_name][index][key][i] = invalid
+				var issues: PackedStringArray = schema.check(trial[0])
+				expect(not issues.is_empty() and schema.check_stage(trial) == issues, "%s[%s]" % [key, i])
+
+
 func _test():
 	schema = load("res://src/schema.gd")
 	var first := group("abc")
+	broken_coordinates(first)
 	var second := group("def")
 	var third := group("ghi")
 	for cohort in [first, second, third]:

@@ -1,6 +1,8 @@
 # 문경새재 탐험맵 담당 범위
 
-**3스테이지 G~I · 2관 여름 계곡** · [기술 재검사](docs/summer/technical/README.md) · [플레이 시점과 상공도](docs/summer/technical/screens.md) · [강변·낙차·배치 기준](docs/summer/technical/water.md) · [A~I 게임 전용 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/907e09825fcce7c4e30352571ac1b485b639f8d9)
+**A~I 공통 코드 정리** · [정리 전후 비교와 검수](docs/cleanup/README.md) · [그림과 충돌 교체 규칙](docs/replacement.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/da502ca1cdee1723b30129cac823474de04dc44f)
+
+**3스테이지 G~I · 2관 여름 계곡** · [기술 재검사](docs/summer/technical/README.md) · [플레이 시점과 상공도](docs/summer/technical/screens.md) · [강변·낙차·배치 기준](docs/summer/technical/water.md)
 
 Godot 4.7.2에서 타이틀의 3스테이지를 골라 시작한다. 기술 검수와 별도로 처음 플레이하는 사람의 관찰과 최종 아트 착수 판단은 사용자에게 남아 있다.
 

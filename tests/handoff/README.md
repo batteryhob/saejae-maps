@@ -28,3 +28,17 @@ python3 -B tests/handoff/probe.py --source . --out ../inspection
 - 저장 폴더 안의 `handoff.json`에 맵별 검사, 소스 및 검사 파일 해시를 남긴다. 실패한 경우 해당 로그의 `FAIL`, `ERROR:`와 맵별 JSON을 검토한다.
 
 이 검사는 지금의 모닥불과 표적, `Journey`, 조각 인터페이스를 사용한다. 다음 스테이지에서 바뀐 지물의 효과 범위·형태·상태 전이와 복귀 규칙에 맞춰 해당 부분을 갱신한다. 모닥불 기준이 그대로 통과해도 다음 스테이지 지물이나 실제 적 AI의 전투감을 보장하지 않는다.
+
+## A~I 기본 장면 비교
+
+프로젝트 루트에서 X11과 Godot 4.7.2를 쓴다. 두 버전을 같은 렌더러와 새 사용자 폴더에서 실행해 JSON을 비교한다. 입력 파일은 테스트할 게임과 분리해도 된다.
+
+```sh
+out=$(mktemp -d)
+HOME="$out" XDG_DATA_HOME="$out/data" XDG_CONFIG_HOME="$out/config" XDG_CACHE_HOME="$out/cache" \
+  LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' \
+  godot --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 \
+  --path . --script "$PWD/tests/handoff/parity.gd" -- "$out/maps.json"
+```
+
+아트와 충돌을 교체하지 않은 프로젝트에서 실행한다. 진입 직후 메시, 충돌, 변환, 조각 ID와 기준점, 맵과 진행 상태를 기록한다. G·H·I의 기본 수면 메시를 포함하기 위해 그래픽 장치를 연다. 그리기는 꺼 두므로 색상이나 HUD의 변화는 별도 화면 검사에서 확인한다. [비교 기준](../../docs/cleanup/geometry.json)
