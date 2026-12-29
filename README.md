@@ -1,10 +1,35 @@
-# 문경새재 1~6번 맵 자연물 아트
+# 문경새재 1~3스테이지 자연물 아트
 
-**아트 작업 기준 브랜치는 `art/af-nature`다.** 이 브랜치 하나에서 게임을 실행하고 검수본을 만들 수 있다. 기준 지형은 `handoff/saejae-af`의 `9557ab2`다. 맵 디자이너의 49개 원본 파일은 유지한다.
+**아트 작업 기준 브랜치는 `art/af-nature`다.** 이 브랜치 하나에서 게임을 실행하고 검수본을 만들 수 있다. 승인된 채색과 먹선은 `e4f17bf`, 맵과 플레이 코드는 `handoff/saejae-ghi`의 `da502ca`가 기준이다. 인계본 60개 파일의 내용을 유지한다.
+
+| 스테이지 | 계절 | 맵 |
+|---|---|---|
+| 1 | 늦겨울부터 해빙기 | A 감돌벼루 · B 도래골 · C 송곳니재 |
+| 2 | 봄 | D 너럭여울 · E 겹굽이벼랑 · F 감투바위재 |
+| 3 | 여름 | G 물안개골 · H 층층폭포 · I 용추물목 |
+
+여름 계곡에는 소나무와 참나무류, 서어나무, 느티나무, 버드나무를 군락으로 심었다. 음지에는 고사리와 비비추, 양지에는 원추리를 배치했다. 세 맵의 수로 20구간과 낙차 11곳은 맵이 제공하는 수면 단면과 벽을 따라 그린다. 하천 양안의 실제 물가를 따라 낮은 풀을 비우고 그 경계에 젖은 바위와 흙의 색을 드러낸다. [여름 배치 재생성과 검증](tools/woodland/summer/README.md)
+
+## 9개 맵 검사
+
+Godot 4.7.2에서 저장소 루트를 연다. 별도의 사용자 프로필에서 아래 명령으로 맵별 보행과 시점, 계절, 접지 음영, 수관과 줄기 먹선, 수로·낙차 연결을 검사한다. G·H·I에서는 물가나 전망을 한 차례, 숲길을 한 차례씩 걷는다.
+
+```sh
+godot --headless --path . --import
+godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/nine.gd -- abcdefghi
+```
+
+화면이 있는 환경에서는 다음 명령으로 동일한 구간의 실제 플레이 카메라와 HUD를 PNG로 저장한다. 첫 번째 인수를 `ghi`로 바꾸면 여름만 확인한다.
+
+```sh
+godot -w --path . --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --disable-render-loop --fixed-fps 60 --script tools/woodland/audit/nine.gd -- abcdefghi "$PWD/../saejae-shots"
+```
+
+## 이전 A~F 승인본과 비교 자료
 
 [능선과 암벽의 먹선 비교](https://saejae-seasons.chipperpilot128.chatgpt.site/ridge/) · [14개 구간 걷기와 전후 비교](https://saejae-pass.chipperpilot128.chatgpt.site/groves) · [4번 여울](https://saejae-pass.chipperpilot128.chatgpt.site/groves#ford) · [실행 중 확인할 항목](art/WOODLAND.md)
 
-## 능선과 암벽의 먹선
+### 능선과 암벽의 먹선
 
 기준 커밋 `2ca927d`에서 아트 파일 30개를 수정하고 9개를 추가했다. 지형과 이동, 충돌, 저장을 담당하는 원본 파일 49개는 그대로다.
 
@@ -12,7 +37,7 @@
 - **먹선 농도**는 직전의 옅은 먹선 시험본을 기준으로 배경 산과 암벽에서 1.18배가 됐다. [대상별 설정](art/shared/season/ink.gd)의 `MORE`를 참조한다. 일반 지형은 40m까지 기존 농도이고 80m부터 1.18배다. 거리로 구분하기 때문에 먼 평지의 윤곽선도 진해질 수 있다. 이번 농도 조정에서 선폭과 색, 식생·개별 바위·동굴의 선은 유지했다.
 - **날씨 시험**은 [별도 도구](tools/woodland/weather/README.md)에서 C 송곳니재의 가을 노을과 D 너럭여울의 여름비를 재현한다. 기본 계절과 본편 3·4스테이지에는 이 효과를 적용하지 않았다.
 
-### 통합 검수
+### A~F 통합 검수 기록
 
 Godot 4.7.2에서 [14개 지점 검수본](tools/woodland/review/README.md)을 다시 만들었다. 기존판과 14곳의 이동 거리, 나무 표시 단계, 시간대 기록이 일치했다. 별도의 A~F 입력 재생 14개 구간에서 6,000틱 모두 접지를 유지했다. 검수 도구로 찍은 낮 4장, 여름비 6장, 노을 3장은 같은 환경에서 촬영한 외부 시험본 PNG와 일치했다.
 
@@ -20,9 +45,9 @@ Godot 4.7.2에서 [14개 지점 검수본](tools/woodland/review/README.md)을 �
 
 ## 바로 실행하기
 
-Godot 4.7.2로 루트의 `project.godot`을 열고 F5를 누른다. 원래 제목 화면에서 시작한다. 개별 맵은 `maps/a.tscn`부터 `maps/f.tscn`까지 열어 F6으로 실행한다.
+Godot 4.7.2로 루트의 `project.godot`을 열고 F5를 누른다. 원래 제목 화면에서 시작한다. 개별 맵은 `maps/a.tscn`부터 `maps/i.tscn`까지 열어 F6으로 실행한다.
 
-영상과 같은 조명, 봄의 추가 꽃잎, 촬영지 이동 기능은 별도 검수본에만 들어간다. 저장소 루트에서 다음 명령으로 프로젝트 밖에 사본을 만든다. 숫자 1~6으로 맵을 선택하고 대괄호 키로 구간을 옮긴다.
+기존 A~F 14개 지점의 영상과 같은 조명, 봄의 추가 꽃잎, 촬영지 이동 기능은 별도 검수본에만 들어간다. 저장소 루트에서 다음 명령으로 프로젝트 밖에 사본을 만든다. 숫자 1~6으로 맵을 선택하고 대괄호 키로 구간을 옮긴다.
 
 ```sh
 python3 tools/woodland/review/build.py --game . --out ../saejae-review
@@ -38,7 +63,7 @@ godot --path ../saejae-review
 |[tools/woodland/](tools/woodland/)|현재 배치 생성기와 회귀 검사, 검수본 제작, 촬영 스크립트|
 |[art-lab/](art-lab/)|이전 수종·바위 제작기, D맵 사계절 키트, 과거 실험과 검수 기록|
 
-두 도구 폴더는 `.gdignore`로 게임의 리소스 가져오기 대상에서 분리했다. 실행본을 다른 프로젝트에 옮길 때는 같은 지형인지 먼저 확인한다. 이 인계본에 적용할 변경 범위는 `art/`다. 지형과 물길이 바뀌면 이전 좌표를 그대로 옮기지 말고 [배치와 음영을 다시 계산](tools/woodland/placement/README.md)한다.
+두 도구 폴더는 `.gdignore`로 게임의 리소스 가져오기 대상에서 분리했다. 실행본을 다른 프로젝트에 옮길 때는 같은 지형인지 먼저 확인한다. 이 인계본에 적용할 변경 범위는 `art/`다. 지형과 물길이 바뀌면 이전 좌표를 그대로 옮기지 말고 [A~F](tools/woodland/placement/README.md) 또는 [G~I](tools/woodland/summer/README.md) 절차로 배치와 음영을 다시 계산한다.
 
 ## 보관 기준
 

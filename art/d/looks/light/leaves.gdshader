@@ -10,6 +10,7 @@ render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabl
 uniform sampler2D sprays : source_color, filter_linear_mipmap,repeat_disable;
 uniform int species = 0;
 uniform bool autumn=false;
+uniform bool summer=false;
 uniform float wind = 1.;
 uniform float light_wrap = .28;
 varying float forsythia;
@@ -119,6 +120,13 @@ void fragment(){
         vec3 body=vec3(.270,.655,.285);
         vec3 lightc=vec3(.610,.840,.270);
         vec3 shoot=vec3(.900,.950,.420);
+        if(summer){
+            // Closed oak canopy over the summer ravines, light catches the last tier.
+            deep=vec3(.035,.282,.270);
+            body=vec3(.118,.521,.290);
+            lightc=vec3(.418,.752,.282);
+            shoot=vec3(.777,.925,.402);
+        }
         if(autumn){
             deep=vec3(.520,.200,.095);
             body=vec3(.845,.395,.110);

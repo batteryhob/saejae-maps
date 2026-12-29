@@ -1,14 +1,16 @@
 extends Node3D
-## Disposable surface study. Rebuild all masks from the active map, keep the D ledger separate.
+## Terrain and foliage shared by A–C and E–I. D has its own field and waterfall.
 const PAPER = preload("res://art/shared/hanji.png")
 const HILLS = preload("res://art/shared/season/hills.gdshader")
-const PHASE = {"a": .64, "b": .46, "c": .29, "e": 0., "f": 0.}
+const PHASE = {"a": .64, "b": .46, "c": .29, "e": 0., "f": 0., "g": 0., "h": 0., "i": 0.}
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
 const Vale = preload("res://art/shared/season/vale.gd")
 # 큰 형태를 두르는 먹선
 var ink = preload("res://art/shared/season/ink.gd").new()
 # How much of the valley is still snow. Turns sky and mist from paper to grey ink.
-const FROST = {"a": 1., "b": .85, "c": .22, "e": 0., "f": 0.}
+const FROST = {"a": 1., "b": .85, "c": .22, "e": 0., "f": 0., "g": 0., "h": 0., "i": 0.}
+const SummerFloor = preload("res://art/shared/season/summer_floor.gd")
+var summer: SummerFloor
 const TILE = StreamGrid.SIZE
 const STONE = ["gravel","shard","slab","talus","bedrock"]
 var stage
@@ -49,6 +51,7 @@ func _ready():
 	if not stage.snapshot().playable:await stage.playable
 	index=stage.data.map
 	climate=PHASE[index]
+	if index in SummerFloor.GRASS:summer=SummerFloor.new()
 	clearance=preload("res://art/shared/clearance.gd").new(index)
 	ground=stage.ground
 	bounds=stage.data.bounds
@@ -65,12 +68,18 @@ func _ready():
 	companions=preload("res://art/shared/edge/stand.gd").new(index)
 	companions.highland(plan.trees)
 	layout=preload("res://art/shared/grove_layout.gd").new(index,clearance)
+	var water
+	if summer:
+		water=preload("res://src/geo/water.gd").of(stage)
+		summer.reserve(self,water)
 	_surfaces()
 	_woodland(plan.trees)
 	_outcrops(plan.stones)
 	preload("res://art/shared/season/landscape.gd").install(self, stage, plan.trees, climate)
 	if index in ["a","f"]:
 		preload("res://art/shared/hydro/af_water.gd").install(self, stage)
+	elif summer:
+		preload("res://art/shared/hydro/summer.gd").new().build(stage,self,water)
 	Vale.dress_tree(self,vale)
 	built=true
 	_process(0.)
@@ -122,7 +131,9 @@ func _reserve():
 			_stamp(rect.get_center(),rect.get_center(),.5*rect.size.length()+2.,false,false)
 		# Follow the same curved stream corridor as Land, including bends
 		# between the authored samples. Keep low cover out of the bed.
-		if row.kind=="stream":
+		# The summer planner reserves the broad channel for trees, rocks and
+		# shrubs. Low grass in the running game follows the actual water cuts.
+		if row.kind=="stream" and (not summer or get_tree().has_method(&"plan_sites")):
 			var trace = preload("res://src/geo/ground.gd").trace(row.pts,2.)
 			for j in range(1,trace.size()):
 				var a=trace[j-1]
@@ -138,7 +149,7 @@ func _reserve():
 			_stamp(Vector2(a[0],a[1]),Vector2(b[0],b[1]),8.,false,true)
 	var origins={}
 	for row in stage.data.props:
-		if row.kind in ["fire","kickrock"]:origins[row.arena]=Vector2(row.pos.x,row.pos.z)
+		if row.kind in ["fire","kickrock","splash"]:origins[row.arena]=Vector2(row.pos.x,row.pos.z)
 	for row in stage.data.props:
 		if row.kind=="dummy" and origins.has(row.arena):
 			_stamp(origins[row.arena],Vector2(row.pos.x,row.pos.z),3.,false,true)
@@ -158,7 +169,8 @@ func _surfaces():
 	land.set_shader_parameter("paths",ImageTexture.create_from_image(mask))
 	land.set_shader_parameter("bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
 	land.set_shader_parameter("thaw",climate)
-	land.set_shader_parameter("aspect",-1. if index=="e" else (1. if index=="f" else 0.))
+	land.set_shader_parameter("summer_banks",summer!=null)
+	land.set_shader_parameter("aspect",-1. if index in ["e","g","h"] else (1. if index=="f" else 0.))
 	var roots_image: Image = load("res://art/%s/contact.res" % index)
 	land.set_shader_parameter("root_mask", ImageTexture.create_from_image(roots_image))
 	var wash_image: Image = load("res://art/%s/wash.res" % index)
@@ -224,7 +236,10 @@ func _paint(original:ShaderMaterial):
 		if name_only=="herbs.gdshader":
 			mat.set_shader_parameter("site",site_wash)
 			mat.set_shader_parameter("site_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
-	mat.set_shader_parameter("spring",climate==0.)
+	# The green-season grass uses the same fern rib and tuft brush in summer.
+	mat.set_shader_parameter("spring",climate==0. and (not summer or name_only=="herbs.gdshader"))
+	if summer and name_only in ["leaves.gdshader","grove.gdshader"]:
+		mat.set_shader_parameter("summer",true)
 	mat.set_shader_parameter("winter",climate>0.)
 	mat.set_shader_parameter("autumn",false)
 	Vale.dress(mat,vale)
@@ -258,13 +273,15 @@ func _mesh(key:String):
 	for i in mesh.get_surface_count():
 		var ink=_paint(source.surface_get_material(i))
 		# Grass shares blade.tres with the flowers. Never tint their petals.
-		var tinted:bool=role=="grass" and index in ["e","f"]
+		var tinted:bool=role=="grass" and (index in ["e","f"] or summer!=null)
 		if tinted or sown!=null:
 			ink=ink.duplicate()
 			if sown!=null:ink.set_shader_parameter("sward",1.)
 			if tinted:
 				# E is the jade gorge, F the sunward meadow.
-				ink.set_shader_parameter("tint",Color(.865,.99,1.065) if index=="e" else Color(1.06,1.01,.925))
+				var tint:=Color(.865,.99,1.065) if index=="e" else Color(1.06,1.01,.925)
+				if summer:tint=SummerFloor.GRASS[index]
+				ink.set_shader_parameter("tint",tint)
 				ink.set_shader_parameter("tuft",1.)
 			paints[key+str(i)]=ink
 		mesh.surface_set_material(i,ink)
@@ -549,7 +566,9 @@ func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={},
 		var first_detail:int=detail_starts.get(key,list.size())
 		for i in list.size():
 			var t:Transform3D=list[i]
-			if stone:t=clearance.fit(t,true)
+			if stone:
+				t=clearance.fit(t,true)
+				if summer:summer.mark_stone(key,mm.mesh,t)
 			mm.set_instance_transform(i,t)
 			mm.set_instance_color(i,Color.WHITE)
 			var seed_position:Vector3=layout.source(t.origin) if not low and not stone and key!="berry" else t.origin
@@ -718,7 +737,7 @@ func _meadow(id:Vector2i,middle:=false):
 	var detail_starts:={}
 	var rng=RandomNumberGenerator.new()
 	rng.seed=hash(Vector3i(id.x,id.y,stem_seed))
-	var samples:=568 if index in ["a","e","f"] else 495
+	var samples:=568 if index in ["a","e","f"] or summer else 495
 	var prefix:=StreamGrid.meadow_prefix(samples)
 	if not middle:
 		lower_counts[id]={}
@@ -741,7 +760,8 @@ func _meadow(id:Vector2i,middle:=false):
 		if climate>0.:
 			if f<.092 and sweep>.04:species="silver"
 			if climate<.36 and f<.055 and sweep>.91:species="azalea"
-		elif c.r<.25:species=_spring_herb(p,slope,f,sweep)
+		elif c.r<.25:
+			species=summer.herb(p,slope,f,sweep,_shelter(p,slope)) if summer else _spring_herb(p,slope,f,sweep)
 		var scale_amount=(.79+.16*sweep+.27*rng.randf())*(1.-c.r*.74)
 		if species=="grass" and climate==0.:scale_amount*=_stand(p)
 		if c.a>.38:
@@ -751,6 +771,7 @@ func _meadow(id:Vector2i,middle:=false):
 			species="grass"
 			scale_amount*=lerpf(1.,.19,smoothstep(.38,.84,c.a))
 		if species=="azalea":scale_amount*=.82 if index=="f" else .71
+		if summer and not summer.clear(p,species,scale_amount):continue
 		var variant=i%3
 		if species=="azalea" and index in ["c","f"] and variant==1:variant=(i%2)*2
 		# Change the mesh, never the seed stream or the position. Common

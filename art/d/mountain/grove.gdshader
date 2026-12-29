@@ -9,6 +9,7 @@ render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabl
 #include "res://art/shared/shaders/paint.gdshaderinc"
 uniform int family = 0;
 uniform bool spring = false;
+uniform bool summer = false;
 uniform bool autumn = false;
 uniform bool winter = false;
 uniform float wind = 1.;
@@ -135,6 +136,13 @@ void fragment(){
         lightc=vec3(.760,.900,.290);
         shoot=vec3(.960,.970,.470);
         v+=tassel?.12*t-.02:.05;
+    }
+    if(summer){
+        // Zelkova in leaf, hornbeam in the cooler gullies, willow tips still yellow-green.
+        deep*=vec3(.57,.76,1.);
+        body*=vec3(.60,.84,1.02);
+        lightc*=family==2?vec3(.88,.97,1.):vec3(.71,.91,1.);
+        shoot*=vec3(.93,.98,1.);
     }
     if(autumn){
         deep=family==0?vec3(.560,.140,.090):vec3(.480,.270,.080);

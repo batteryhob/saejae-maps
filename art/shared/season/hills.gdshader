@@ -11,6 +11,7 @@ uniform vec4 bounds;
 uniform float thaw;
 uniform float aspect;
 uniform bool wall;
+uniform bool summer_banks = false;
 uniform vec3 walker = vec3(0.,-9999.,0.);
 varying vec3 world_p;
 varying vec3 world_n;
@@ -60,6 +61,14 @@ void fragment(){
     float soil=smoothstep(.685,.765,up);
     float path=wall?0.:smoothstep(.47,.73,corridor.r+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
 
+    if(summer_banks && !wall){
+        // The surveyed water mask has a half-metre apron. Reveal the wet
+        // mineral ground in it, easing into broken ochre above the waterline.
+        float margin=textureLod(wash_field,uv,2.).g*inside;
+        float shore=smoothstep(.12,.58,margin+.18*stroke+.14*fibre+.08*wash);
+        soil*=1.-.86*wet;
+        path=max(path,.78*shore);
+    }
     // Snow lingers on cool sheltered faces. The trodden path stays earth.
     float cold=step(.01,thaw);
     float pressure=.17*wash+.125*stroke+.046*fibre+.13*(survey.b-.52)*dry_ground;
