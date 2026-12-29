@@ -1,0 +1,69 @@
+{
+  "run": "20261229T135602Z-s4-6q35n9e1",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "535d74854e2bf94e6890b3b09eac13866929bcdf4e837530bf536f29ff2721a4",
+  "plan_sha256": "95643b5c15b061bc953c4628b403a8a6241fdbc2b9fbbfa45104331300a35e32",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 13,
+      "ticks": 13660,
+      "climbs": [],
+      "unpaused_ticks": {
+        "l": 13655
+      },
+      "arrivals": [
+        [
+          "l",
+          "l_prayer"
+        ]
+      ],
+      "portals": [],
+      "metres": 1364.81,
+      "floor_sequence": [
+        "l_refuge",
+        "l_south",
+        "l_p3",
+        "l_f6",
+        "l_f4",
+        "l_p2",
+        "l_slip",
+        "l_sun",
+        "l_p0"
+      ],
+      "wall_ticks": {},
+      "min_stamina": 100.0,
+      "held_ticks": {},
+      "carry_metres": 0.0,
+      "waist_ticks": 0,
+      "run_carry_ticks": 0,
+      "max_attachment_gap": 0.0,
+      "fox_audit": [],
+      "tail_framed": {
+        "l": 0
+      },
+      "actions": [],
+      "marks": [],
+      "saves": [],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "d211fd360eba9a2a8da5c8e03e5303acb831331b7eb1a123871344c2cb898090",
+        "events.jsonl": "c0c7858f6d0d4fd7f7b9ad6022cfb8048639fdff26130b9386209253b3a93b78",
+        "run.json": "69a4b41a25fd130d28065efdc2d64c500e3240c306389d0addada7ce47df4b4c"
+      }
+    }
+  ],
+  "compared_fields": "l",
+  "comment_only_differences": {}
+}

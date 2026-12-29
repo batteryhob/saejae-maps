@@ -1,0 +1,154 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "l",
+   "entry": "KL",
+   "minimum": {
+    "hand_ticks": 1000,
+    "run_carry_ticks": 1000
+   },
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 24,
+     "sample": "l_entry"
+    },
+    {
+     "op": "floor",
+     "id": "l_f1",
+     "from": 0.021,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      190,
+      34.18,
+      -120
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_f2",
+     "from": 0.01,
+     "to": 0.258
+    },
+    {
+     "op": "floor",
+     "id": "l_dark",
+     "from": 0.02,
+     "to": 0.236
+    },
+    {
+     "op": "floor",
+     "id": "l_den",
+     "from": 0.03,
+     "to": 0.433
+    },
+    {
+     "op": "use",
+     "id": "l_stone1",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "stones": {
+       "l_stone1": "carried"
+      }
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12,
+     "sample": "l_stone1"
+    },
+    {
+     "op": "floor",
+     "id": "l_den",
+     "from": 0.457,
+     "to": 1
+    },
+    {
+     "op": "floor",
+     "id": "l_dark",
+     "from": 0.599,
+     "to": 1
+    },
+    {
+     "op": "floor",
+     "id": "l_f5",
+     "from": 0.979,
+     "to": 0.02
+    },
+    {
+     "op": "go",
+     "at": [
+      -28,
+      159.1,
+      10
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_f4",
+     "from": 0.99,
+     "to": 0.526
+    },
+    {
+     "op": "floor",
+     "id": "l_f6",
+     "from": 0.01,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -226,
+      261.79,
+      6
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_south",
+     "from": 0.046,
+     "to": 1
+    },
+    {
+     "op": "use",
+     "id": "l_plinth",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "stacked": 1
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_plinth"
+    },
+    {
+     "op": "use",
+     "id": "l_prayer",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "save": true
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_prayer"
+    }
+   ]
+  }
+ ]
+}

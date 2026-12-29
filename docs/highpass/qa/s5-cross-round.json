@@ -1,0 +1,309 @@
+{
+  "run": "20261229T140628Z-s5-dsl3y0ti",
+  "stage": 5,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "535d74854e2bf94e6890b3b09eac13866929bcdf4e837530bf536f29ff2721a4",
+  "plan_sha256": "b583abc7206b9f4329574d8f59ef5578e80009f2ad80bd414d30ddb1556d175c",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 95,
+      "ticks": 112674,
+      "climbs": [
+        {
+          "wall": "m_w1",
+          "step": 44,
+          "climb_ticks": 4626,
+          "min_verified_contacts": 2,
+          "min_stamina": 50.40000000000137,
+          "first": [
+            74.51258087158203,
+            43.985897064208984,
+            16.55888557434082
+          ],
+          "last": [
+            76.80423736572266,
+            148.3199462890625,
+            21.515460968017578
+          ],
+          "topped_m": [
+            105.70486831665039
+          ],
+          "slipped": []
+        },
+        {
+          "wall": "n_w1",
+          "step": 58,
+          "climb_ticks": 4531,
+          "min_verified_contacts": 2,
+          "min_stamina": 50.20000000000136,
+          "first": [
+            -38.34108352661133,
+            47.00100326538086,
+            68.2741470336914
+          ],
+          "last": [
+            -30.630483627319336,
+            148.8439178466797,
+            60.403724670410156
+          ],
+          "topped_m": [
+            103.22340774536133
+          ],
+          "slipped": []
+        },
+        {
+          "wall": "n_w3",
+          "step": 64,
+          "climb_ticks": 2780,
+          "min_verified_contacts": 2,
+          "min_stamina": 54.66666666666825,
+          "first": [
+            13.789304733276367,
+            162.00103759765625,
+            -102.18157958984375
+          ],
+          "last": [
+            19.855674743652344,
+            224.48214721679688,
+            -106.48841094970703
+          ],
+          "topped_m": [
+            63.82859802246094
+          ],
+          "slipped": []
+        },
+        {
+          "wall": "o_w1",
+          "step": 78,
+          "climb_ticks": 5335,
+          "min_verified_contacts": 2,
+          "min_stamina": 50.00000000000135,
+          "first": [
+            32.70851516723633,
+            43.12519073486328,
+            102.73779296875
+          ],
+          "last": [
+            33.608436584472656,
+            160.7725830078125,
+            101.89968872070312
+          ],
+          "topped_m": [
+            119.02777862548828
+          ],
+          "slipped": []
+        },
+        {
+          "wall": "o_w2",
+          "step": 87,
+          "climb_ticks": 4414,
+          "min_verified_contacts": 2,
+          "min_stamina": 51.20000000000141,
+          "first": [
+            12.794611930847168,
+            186.2575225830078,
+            -99.93416595458984
+          ],
+          "last": [
+            5.385226249694824,
+            283.59100341796875,
+            -98.9984359741211
+          ],
+          "topped_m": [
+            98.70314025878906
+          ],
+          "slipped": []
+        }
+      ],
+      "unpaused_ticks": {
+        "o": 46518,
+        "n": 34086,
+        "m": 31957
+      },
+      "arrivals": [
+        [
+          "o",
+          "o_prayer"
+        ],
+        [
+          "n",
+          "NO"
+        ],
+        [
+          "m",
+          "MN"
+        ],
+        [
+          "n",
+          "MN"
+        ],
+        [
+          "o",
+          "NO"
+        ]
+      ],
+      "portals": [
+        "o>NO>n",
+        "n>MN>m",
+        "m>MN>n",
+        "n>NO>o"
+      ],
+      "metres": 9099.05,
+      "floor_sequence": [
+        "o_p7",
+        "o_f21",
+        "o_p5",
+        "o_f15",
+        "o_f14",
+        "o_f17",
+        "o_f14",
+        "o_f17",
+        "o_f14",
+        "o_p10",
+        "o_f13",
+        "o_p13",
+        "o_f12",
+        "o_p6",
+        "o_f9",
+        "o_p4",
+        "o_f6",
+        "o_p2",
+        "o_f3",
+        "o_p1",
+        "o_f1",
+        "n_f4",
+        "n_p7",
+        "n_f16",
+        "n_p6",
+        "n_f15",
+        "n_p5",
+        "n_f6",
+        "n_p3",
+        "n_f3",
+        "n_p1",
+        "n_f1",
+        "m_f7",
+        "m_p6",
+        "m_f6",
+        "m_p5",
+        "m_f22",
+        "m_f19",
+        "m_f20",
+        "m_f19",
+        "m_p1",
+        "m_f1",
+        "m_f8",
+        "m_f1",
+        "m_f8",
+        "m_f1",
+        "m_p1",
+        "m_f2",
+        "m_p2",
+        "m_f3",
+        "m_p8",
+        "m_w1",
+        "m_f4",
+        "m_f23",
+        "m_p4",
+        "m_f5",
+        "m_p5",
+        "m_f6",
+        "m_p6",
+        "m_f7",
+        "n_f1",
+        "n_p1",
+        "n_f2",
+        "n_p2",
+        "n_w1",
+        "n_f23",
+        "n_p4",
+        "n_f5",
+        "n_w3",
+        "n_p5",
+        "n_f15",
+        "n_p6",
+        "n_f16",
+        "n_p7",
+        "n_f4",
+        "o_f1",
+        "o_p1",
+        "o_f3",
+        "o_p2",
+        "o_w1",
+        "o_f18",
+        "o_f20",
+        "o_f18",
+        "o_p3",
+        "o_f19",
+        "o_w2",
+        "o_f27",
+        "o_f24",
+        "o_p5",
+        "o_f21",
+        "o_p7",
+        "o_f22"
+      ],
+      "wall_ticks": {
+        "m_w1": 4626,
+        "n_w1": 4531,
+        "n_w3": 2780,
+        "o_w1": 5335,
+        "o_w2": 4414
+      },
+      "min_stamina": 46.2000000000012,
+      "held_ticks": {},
+      "carry_metres": 0.0,
+      "waist_ticks": 0,
+      "run_carry_ticks": 0,
+      "max_attachment_gap": 0.0,
+      "fox_audit": [],
+      "tail_framed": {
+        "m": 0,
+        "n": 0,
+        "o": 0
+      },
+      "actions": [],
+      "marks": [
+        [
+          "lesson",
+          "climb"
+        ]
+      ],
+      "saves": [],
+      "resume_checks": 0,
+      "gate": [
+        "open"
+      ],
+      "boss_events": 1,
+      "gate_feedback": [
+        {
+          "state": "open",
+          "pin_count": 1,
+          "hud": [
+            "산신들의 놀이터를 올라 학주전 앞에 섰다. 5스테이지 탐험은 여기까지다."
+          ]
+        }
+      ],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "68f4ac2bf17d3ea958ef6709f455dcbf2702d555bd9e9efea7bd41f5f0001d1b",
+        "events.jsonl": "691736e252bfcc59b88ca14c9413d4b9a6cb1d99822dd7c8fce04dbd086c765f",
+        "run.json": "1c5459d3ad723de5e65255ddfcd790a282a4707b6985ba257ed7583e26fdeb84"
+      }
+    }
+  ],
+  "compared_fields": "mno",
+  "comment_only_differences": {
+    "maps/n_data.gd": {
+      "tested": "f9f7b3b0f84667e4f6faa31002fe48a0628aaebb14057e7d1a418db33862ea55",
+      "final": "2f6b6469a005871b19494f9da3a0f7a866dd5187a96bc7e9eb42e24e9456f8ef"
+    }
+  }
+}

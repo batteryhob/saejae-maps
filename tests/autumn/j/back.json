@@ -1,0 +1,81 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "j",
+   "entry": "JK",
+   "no_collection": true,
+   "no_prayer": true,
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "j_door"
+    },
+    {
+     "op": "floor",
+     "id": "j_f4b",
+     "from": 0.822,
+     "to": 0.539
+    },
+    {
+     "op": "floor",
+     "id": "j_upper",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "j_west",
+     "from": 0.948,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      -88,
+      115,
+      -6
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_wash",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "hold",
+     "ticks": 30,
+     "want": {
+      "state": "ground"
+     },
+     "sample": "j_drop"
+    },
+    {
+     "op": "floor",
+     "id": "j_nook",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "j_f1",
+     "from": 0.193,
+     "to": 0.06
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "want": {
+      "map": "j",
+      "state": "ground"
+     },
+     "sample": "j_home"
+    }
+   ]
+  }
+ ]
+}

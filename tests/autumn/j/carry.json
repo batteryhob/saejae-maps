@@ -1,0 +1,255 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "j",
+   "entry": "start",
+   "minimum": {
+    "hand_ticks": 1000,
+    "run_carry_ticks": 1000
+   },
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "j_entry"
+    },
+    {
+     "op": "floor",
+     "id": "j_f1",
+     "from": 0,
+     "to": 0.193
+    },
+    {
+     "op": "floor",
+     "id": "j_nook",
+     "from": 0,
+     "to": 0.86
+    },
+    {
+     "op": "use",
+     "id": "j_fox1",
+     "r": 1.1,
+     "run": false,
+     "want": {
+      "pins": [
+       "j_artisan",
+       "j_stone1"
+      ],
+      "hidden": [
+       "j_prayer"
+      ]
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12,
+     "sample": "j_fox"
+    },
+    {
+     "op": "floor",
+     "id": "j_nook",
+     "from": 0.86,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "j_f1",
+     "from": 0.193,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -38,
+      15,
+      257
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_south",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      98,
+      52,
+      116
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      94,
+      51.5,
+      117
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_f2b",
+     "from": 0,
+     "to": 0.18
+    },
+    {
+     "op": "floor",
+     "id": "j_trav",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "floor",
+     "id": "j_f3",
+     "from": 0.08,
+     "to": 0.522
+    },
+    {
+     "op": "floor",
+     "id": "j_gap",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "hold",
+     "ticks": 12,
+     "sample": "j_gap"
+    },
+    {
+     "op": "go",
+     "at": [
+      -19,
+      108.6,
+      70
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_stone",
+     "from": 0,
+     "to": 0.95
+    },
+    {
+     "op": "use",
+     "id": "j_stone1",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "stones": {
+       "j_stone1": "carried"
+      }
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12,
+     "sample": "j_stone"
+    },
+    {
+     "op": "floor",
+     "id": "j_stone",
+     "from": 0.95,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "j_gap",
+     "from": 0.8,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "j_f3",
+     "from": 0.547,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -78,
+      113,
+      0
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_west",
+     "from": 0,
+     "to": 0.943
+    },
+    {
+     "op": "floor",
+     "id": "j_upper",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "floor",
+     "id": "j_f4b",
+     "from": 0.549,
+     "to": 0.744
+    },
+    {
+     "op": "go",
+     "at": [
+      38.5,
+      213.7,
+      -277
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      31,
+      213.7,
+      -275
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "use",
+     "id": "j_plinth",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "stacked": 1
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "j_plinth"
+    },
+    {
+     "op": "use",
+     "id": "j_prayer",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "save": true
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "j_prayer"
+    }
+   ]
+  }
+ ]
+}

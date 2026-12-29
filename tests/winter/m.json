@@ -1,0 +1,45 @@
+{"runs": [
+  {"name": "m_w1", "start": "map", "map": "m", "entry": "start", "steps": [
+    {"op": "stand", "wall": "m_w1", "way": 0},
+    {"op": "way", "wall": "m_w1", "way": 0},
+    {"op": "stand", "wall": "m_w1", "way": 1},
+    {"op": "way", "wall": "m_w1", "way": 1},
+    {"op": "stand", "wall": "m_w1", "way": 2},
+    {"op": "way", "wall": "m_w1", "way": 2},
+    {"op": "stand", "wall": "m_w1", "way": 3},
+    {"op": "way", "wall": "m_w1", "way": 3},
+    {"op": "stand", "wall": "m_w1", "way": 4},
+    {"op": "way", "wall": "m_w1", "way": 4}]},
+  {"name": "m_w2", "start": "map", "map": "m", "entry": "start", "steps": [
+    {"op": "stand", "wall": "m_w2", "way": 0},
+    {"op": "way", "wall": "m_w2", "way": 0},
+    {"op": "stand", "wall": "m_w2", "way": 1},
+    {"op": "way", "wall": "m_w2", "way": 1},
+    {"op": "stand", "wall": "m_w2", "way": 2},
+    {"op": "way", "wall": "m_w2", "way": 2}]},
+  {"name": "m_w3", "start": "map", "map": "m", "entry": "start", "steps": [
+    {"op": "stand", "wall": "m_w3", "way": 0},
+    {"op": "way", "wall": "m_w3", "way": 0},
+    {"op": "stand", "wall": "m_w3", "way": 1},
+    {"op": "way", "wall": "m_w3", "way": 1}]},
+  {"name": "m_w4", "start": "map", "map": "m", "entry": "start", "steps": [
+    {"op": "stand", "wall": "m_w4", "way": 0},
+    {"op": "way", "wall": "m_w4", "way": 0},
+    {"op": "stand", "wall": "m_w4", "way": 1},
+    {"op": "way", "wall": "m_w4", "way": 1}]},
+  {"name": "m_w5", "start": "map", "map": "m", "entry": "start", "steps": [
+    {"op": "stand", "wall": "m_w5", "way": 0},
+    {"op": "way", "wall": "m_w5", "way": 0},
+    {"op": "stand", "wall": "m_w5", "way": 1},
+    {"op": "way", "wall": "m_w5", "way": 1}]},
+  {"name": "m_w6", "start": "map", "map": "m", "entry": "start", "steps": [
+    {"op": "stand", "wall": "m_w6", "way": 0},
+    {"op": "way", "wall": "m_w6", "way": 0},
+    {"op": "stand", "wall": "m_w6", "way": 1},
+    {"op": "way", "wall": "m_w6", "way": 1}]},
+  {"name": "m_w7", "start": "map", "map": "m", "entry": "start", "steps": [
+    {"op": "stand", "wall": "m_w7", "way": 0},
+    {"op": "way", "wall": "m_w7", "way": 0},
+    {"op": "stand", "wall": "m_w7", "way": 1},
+    {"op": "way", "wall": "m_w7", "way": 1}]}
+]}

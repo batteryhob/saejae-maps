@@ -1,0 +1,117 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "l",
+   "entry": "l_prayer",
+   "no_collection": true,
+   "no_prayer": true,
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "l_prayer"
+    },
+    {
+     "op": "go",
+     "at": [
+      -303,
+      285.45,
+      -2
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_south",
+     "from": 0.902,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      -216,
+      261.92,
+      4
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_f6",
+     "from": 0.99,
+     "to": 0.013
+    },
+    {
+     "op": "floor",
+     "id": "l_f4",
+     "from": 0.497,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      30,
+      111.38,
+      122
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      44,
+      111.14,
+      117
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_slip",
+     "from": 0.162,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      92,
+      69.47,
+      193
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_sun",
+     "from": 0.86,
+     "to": 0.023
+    },
+    {
+     "op": "go",
+     "at": [
+      291,
+      9.96,
+      131
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "l_home",
+     "want": {
+      "map": "l",
+      "state": "ground"
+     }
+    }
+   ]
+  }
+ ]
+}

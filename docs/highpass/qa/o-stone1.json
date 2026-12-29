@@ -1,0 +1,155 @@
+{
+  "run": "20261229T134640Z-s5-8ol1bomr",
+  "stage": 5,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "8e90531e2b4bfc46a7ce4c0667978ac65de28fd1cb3a8cce2c7d98e13389c337",
+  "plan_sha256": "42528af7613e75c98283ea9084615f31212e1e022b9d71fd9c49b43a6bf8cd7b",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 35,
+      "ticks": 26774,
+      "climbs": [
+        {
+          "wall": "o_w3",
+          "step": 14,
+          "climb_ticks": 2279,
+          "min_verified_contacts": 2,
+          "min_stamina": 53.0000000000015,
+          "first": [
+            -134.5003662109375,
+            58.01895523071289,
+            177.18687438964844
+          ],
+          "last": [
+            -136.09820556640625,
+            111.3225326538086,
+            176.9279022216797
+          ],
+          "topped_m": [
+            54.662776947021484
+          ],
+          "slipped": []
+        }
+      ],
+      "unpaused_ticks": {
+        "o": 26769
+      },
+      "arrivals": [
+        [
+          "o",
+          "NO"
+        ]
+      ],
+      "portals": [],
+      "metres": 2442.63,
+      "floor_sequence": [
+        "o_f1",
+        "o_f2",
+        "o_p1",
+        "o_f2",
+        "o_p1",
+        "o_f3",
+        "o_p2",
+        "o_f6",
+        "o_w3",
+        "o_p8",
+        "o_f8",
+        "o_p4",
+        "o_f9",
+        "o_p6",
+        "o_f12",
+        "o_p13",
+        "o_f13",
+        "o_p10",
+        "o_f14",
+        "o_f17",
+        "o_f14",
+        "o_f17",
+        "o_f14",
+        "o_f15",
+        "o_p5",
+        "o_f21",
+        "o_p7"
+      ],
+      "wall_ticks": {
+        "o_w3": 2279
+      },
+      "min_stamina": 49.2000000000013,
+      "held_ticks": {
+        "o_stone1": 15703
+      },
+      "carry_metres": 1567.69,
+      "waist_ticks": 0,
+      "run_carry_ticks": 15663,
+      "max_attachment_gap": 0.171923741698265,
+      "fox_audit": [
+        [
+          "o_fox1",
+          [
+            "o_stone1",
+            "o_stone2"
+          ],
+          193
+        ]
+      ],
+      "tail_framed": {
+        "o": 72
+      },
+      "actions": [
+        [
+          "o_fox1",
+          "found",
+          0
+        ],
+        [
+          "o_stone1",
+          "carried",
+          0
+        ],
+        [
+          "o_plinth",
+          "1",
+          1
+        ]
+      ],
+      "marks": [
+        [
+          "found",
+          "o_fox1"
+        ],
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "stones",
+          "o_stone1"
+        ],
+        [
+          "stones",
+          "o_stone1"
+        ]
+      ],
+      "saves": [],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "18249ebe0603570ff2c553101c1d02ebb5fa99f833b869a97eb9fe447d5a3468",
+        "events.jsonl": "e1944768fba69545d20b0065c3aab0eeddca0e5e7a4a1eee4392e45e52b647a4",
+        "run.json": "3114424972cf3a264ab671eccd55ee32febe04486b755ce78b3914fa6cae7fb1"
+      }
+    }
+  ],
+  "compared_fields": "mo",
+  "comment_only_differences": {}
+}

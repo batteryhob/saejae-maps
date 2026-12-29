@@ -1,0 +1,109 @@
+{
+  "run": "20261229T135800Z-s4-gnsh37vr",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "ef33c01e91ca5bce7754f978a5520ff6b474129ab670b4672408fec3af8be63b",
+  "plan_sha256": "eb3785653419718b54b24b124cfd785fd8312443312fe6cf4df92be7e3547e04",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 45,
+      "ticks": 21714,
+      "climbs": [],
+      "unpaused_ticks": {
+        "k": 21709
+      },
+      "arrivals": [
+        [
+          "k",
+          "JK"
+        ]
+      ],
+      "portals": [],
+      "metres": 2145.9,
+      "floor_sequence": [
+        "k_f1",
+        "k_p1",
+        "k_fe",
+        "k_p2",
+        "k_fe",
+        "k_fl",
+        "k_terr",
+        "k_fl2",
+        "k_fr",
+        "k_fe",
+        "k_p3",
+        "k_fc1",
+        "k_fc2",
+        "k_p4",
+        "k_fx0",
+        "k_fr",
+        "k_fh",
+        "k_p5",
+        "k_fu1",
+        "k_lobe",
+        "k_fu4",
+        "k_refuge",
+        "k_fu2"
+      ],
+      "wall_ticks": {},
+      "min_stamina": 100.0,
+      "held_ticks": {},
+      "carry_metres": 0.0,
+      "waist_ticks": 0,
+      "run_carry_ticks": 0,
+      "max_attachment_gap": 0.0,
+      "fox_audit": [],
+      "tail_framed": {
+        "k": 0
+      },
+      "actions": [
+        [
+          "k_leaf1",
+          "out",
+          0
+        ],
+        [
+          "k_leaf2",
+          "out",
+          0
+        ],
+        [
+          "k_leaf3",
+          "out",
+          0
+        ],
+        [
+          "k_leaf4",
+          "out",
+          0
+        ],
+        [
+          "k_leaf5",
+          "out",
+          0
+        ]
+      ],
+      "marks": [],
+      "saves": [],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "0c4aa7d1e3666039c0ad8445b271db2be37666cd34495c29423ae47630bacf3e",
+        "events.jsonl": "99b71f56a8d1abc7dee66c77d4954d08f1cd687ba80a02ee2f694dfacc1a32ce",
+        "run.json": "be55cc0032e9ca8899b64d870f7456751430f08fef666ff716c8169b1b488738"
+      }
+    }
+  ],
+  "compared_fields": "k",
+  "comment_only_differences": {}
+}

@@ -1,0 +1,184 @@
+{
+  "run": "20261229T134855Z-s5-1qaftox7",
+  "stage": 5,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "8e90531e2b4bfc46a7ce4c0667978ac65de28fd1cb3a8cce2c7d98e13389c337",
+  "plan_sha256": "4fa975d90d93575228c1fd3ad97f63951b17d92f9ce6a853ca0e8f7aa560d9e0",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 17,
+      "ticks": 8276,
+      "climbs": [
+        {
+          "wall": "o_w6",
+          "step": 12,
+          "climb_ticks": 1677,
+          "min_verified_contacts": 2,
+          "min_stamina": 56.80000000000169,
+          "first": [
+            186.27841186523438,
+            246.49783325195312,
+            30.372455596923828
+          ],
+          "last": [
+            184.94944763183594,
+            289.061767578125,
+            24.429214477539062
+          ],
+          "topped_m": [
+            43.926971435546875
+          ],
+          "slipped": []
+        }
+      ],
+      "unpaused_ticks": {
+        "o": 8271
+      },
+      "arrivals": [
+        [
+          "o",
+          "o_prayer"
+        ]
+      ],
+      "portals": [],
+      "metres": 649.8,
+      "floor_sequence": [
+        "o_p7",
+        "o_f21",
+        "o_p5",
+        "o_f15",
+        "o_f14",
+        "o_f23",
+        "o_p11",
+        "o_w6",
+        "o_p7"
+      ],
+      "wall_ticks": {
+        "o_w6": 1677
+      },
+      "min_stamina": 53.0000000000015,
+      "held_ticks": {
+        "o_stone2": 2964
+      },
+      "carry_metres": 125.45,
+      "waist_ticks": 1812,
+      "run_carry_ticks": 431,
+      "max_attachment_gap": 0.12395578622818,
+      "fox_audit": [],
+      "tail_framed": {
+        "o": 0
+      },
+      "actions": [
+        [
+          "o_stone2",
+          "carried",
+          0
+        ],
+        [
+          "o_plinth",
+          "1",
+          1
+        ],
+        [
+          "o_prayer",
+          "on",
+          1
+        ]
+      ],
+      "marks": [
+        [
+          "stones",
+          "o_stone2"
+        ],
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "stones",
+          "o_stone2"
+        ]
+      ],
+      "saves": [
+        "o_prayer"
+      ],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "96a3d483ddd443e9ed58398b10c5ffe6ac6d8b404af98f3f20780fbbb8239448",
+        "events.jsonl": "eb3f71ddcf409ca8fe4df374d0262be5d5db3339ac5ed25108c0929977c225a5",
+        "run.json": "ec72aafc7fd61cd0793dfd8e01d696948934c94e0e2885dd94c59344346765c5"
+      }
+    },
+    {
+      "mode": "resume",
+      "commands": 3,
+      "ticks": 630,
+      "climbs": [],
+      "unpaused_ticks": {
+        "o": 597
+      },
+      "arrivals": [
+        [
+          "o",
+          "o_prayer"
+        ]
+      ],
+      "portals": [],
+      "metres": 56.5,
+      "floor_sequence": [
+        "o_p7",
+        "o_f22"
+      ],
+      "wall_ticks": {},
+      "min_stamina": 100.0,
+      "held_ticks": {},
+      "carry_metres": 0.0,
+      "waist_ticks": 0,
+      "run_carry_ticks": 0,
+      "max_attachment_gap": 0.0,
+      "fox_audit": [],
+      "tail_framed": {
+        "o": 0
+      },
+      "actions": [],
+      "marks": [],
+      "saves": [],
+      "resume_checks": 1,
+      "gate": [
+        "open"
+      ],
+      "boss_events": 1,
+      "gate_feedback": [
+        {
+          "state": "open",
+          "pin_count": 1,
+          "hud": [
+            "산신들의 놀이터를 올라 학주전 앞에 섰다. 5스테이지 탐험은 여기까지다."
+          ]
+        }
+      ],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "f6e6a7181e2d05f0cc1aa044f650cd6be962637e036903986d373ea468a7109a",
+        "events.jsonl": "4b3807909382bde1784db2c388f4d0acdaba2a2ea5a1af2b5e438bf03d2367fb",
+        "run.json": "9257b28628e87c13e877f88c75589a29703bd52b7c8b33639ed12acd60666d39"
+      }
+    }
+  ],
+  "compared_fields": "mo",
+  "comment_only_differences": {}
+}

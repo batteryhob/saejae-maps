@@ -1,0 +1,125 @@
+{
+  "run": "20261229T140322Z-s4-lp3u9tlk",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "535d74854e2bf94e6890b3b09eac13866929bcdf4e837530bf536f29ff2721a4",
+  "plan_sha256": "837476663e954fd9410393c4a7e0b808dcd4752cf65fb2ffacd24ffd81aade7b",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 23,
+      "ticks": 17773,
+      "climbs": [
+        {
+          "wall": "l_w3",
+          "step": 15,
+          "climb_ticks": 5066,
+          "min_verified_contacts": 2,
+          "min_stamina": 47.73333333333457,
+          "first": [
+            -140.92715454101562,
+            147.81072998046875,
+            -86.79656219482422
+          ],
+          "last": [
+            -146.1000518798828,
+            264.229248046875,
+            -85.75501251220703
+          ],
+          "topped_m": [
+            117.77920532226562
+          ],
+          "slipped": []
+        }
+      ],
+      "unpaused_ticks": {
+        "l": 17768
+      },
+      "arrivals": [
+        [
+          "l",
+          "KL"
+        ]
+      ],
+      "portals": [],
+      "metres": 1223.75,
+      "floor_sequence": [
+        "l_p0",
+        "l_f1",
+        "l_p1",
+        "l_f2",
+        "l_dark",
+        "l_den",
+        "l_dark",
+        "l_f5",
+        "l_dark",
+        "l_f5",
+        "l_w3",
+        "l_brow",
+        "l_p3",
+        "l_south",
+        "l_refuge"
+      ],
+      "wall_ticks": {
+        "l_w3": 5066
+      },
+      "min_stamina": 43.9333333333344,
+      "held_ticks": {
+        "l_stone1": 12089
+      },
+      "carry_metres": 661.95,
+      "waist_ticks": 5381,
+      "run_carry_ticks": 4890,
+      "max_attachment_gap": 0.16296124458313,
+      "fox_audit": [],
+      "tail_framed": {
+        "l": 0
+      },
+      "actions": [
+        [
+          "l_stone1",
+          "carried",
+          0
+        ],
+        [
+          "l_plinth",
+          "1",
+          1
+        ]
+      ],
+      "marks": [
+        [
+          "stones",
+          "l_stone1"
+        ],
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "stones",
+          "l_stone1"
+        ]
+      ],
+      "saves": [],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "4fbf2390c4b2ce90c08665ad960ddb8404b75c24d4d80c86d8ba6dabb39705e4",
+        "events.jsonl": "3d6a2b6b2c83998970a5bcb4c8e4cdb3aa0d0d9e75b4bf5672ccb5e603805a32",
+        "run.json": "6afdd6b257d49165a0b07c4cb38beec577cf96d5efa48da5debfbb097f3d935a"
+      }
+    }
+  ],
+  "compared_fields": "l",
+  "comment_only_differences": {}
+}

@@ -1,0 +1,107 @@
+{
+  "run": "20261229T140040Z-s4-viuo52gb",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "535d74854e2bf94e6890b3b09eac13866929bcdf4e837530bf536f29ff2721a4",
+  "plan_sha256": "10e568103c67ed7f47bab1b7f98e66b4aa6dce0fb9c46d450b1b01d626562ebd",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 20,
+      "ticks": 19003,
+      "climbs": [],
+      "unpaused_ticks": {
+        "l": 18998
+      },
+      "arrivals": [
+        [
+          "l",
+          "KL"
+        ]
+      ],
+      "portals": [],
+      "metres": 1885.18,
+      "floor_sequence": [
+        "l_p0",
+        "l_f1",
+        "l_p1",
+        "l_f2",
+        "l_dark",
+        "l_den",
+        "l_dark",
+        "l_f5",
+        "l_dark",
+        "l_f5",
+        "l_m2",
+        "l_f5",
+        "l_m2",
+        "l_f4",
+        "l_f6",
+        "l_p3",
+        "l_south",
+        "l_refuge"
+      ],
+      "wall_ticks": {},
+      "min_stamina": 100.0,
+      "held_ticks": {
+        "l_stone1": 13223
+      },
+      "carry_metres": 1318.11,
+      "waist_ticks": 0,
+      "run_carry_ticks": 13153,
+      "max_attachment_gap": 0.16490176320076,
+      "fox_audit": [],
+      "tail_framed": {
+        "l": 0
+      },
+      "actions": [
+        [
+          "l_stone1",
+          "carried",
+          0
+        ],
+        [
+          "l_plinth",
+          "1",
+          1
+        ],
+        [
+          "l_prayer",
+          "on",
+          1
+        ]
+      ],
+      "marks": [
+        [
+          "stones",
+          "l_stone1"
+        ],
+        [
+          "stones",
+          "l_stone1"
+        ]
+      ],
+      "saves": [
+        "l_prayer"
+      ],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "177dc5887c118db89ff2335ed31918dc6a38bbc2efbfc2a469fe8e129cb39165",
+        "events.jsonl": "90d4c8221f9e118f5fe136c12418bdf2da1584412192f8e015c80625930b65f7",
+        "run.json": "93509780e6c7bf35f6cd953e5dc4fbb344bfa1f754623a2a4c7c5ea4d1df6bd7"
+      }
+    }
+  ],
+  "compared_fields": "l",
+  "comment_only_differences": {}
+}

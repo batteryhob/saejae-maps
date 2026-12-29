@@ -1,0 +1,15 @@
+{"runs": [{"start": "map", "map": "k", "entry": "KL", "quest_only": true, "steps": [
+    {"op": "hold", "ticks": 20, "sample": "kl_in", "want": {"state": "ground", "map": "k"}},
+    {"op": "floor", "id": "k_fu2", "from": 0.431, "to": 0},
+    {"op": "go", "at": [-120, 274.37, -275]},
+    {"op": "floor", "id": "k_fu4", "from": 1, "to": 0},
+    {"op": "go", "at": [-56, 272.0, -282]},
+    {"op": "floor", "id": "k_fu1", "from": 1, "to": 0},
+    {"op": "go", "at": [-2, 268.15, -229]},
+    {"op": "floor", "id": "k_fh", "from": 1, "to": 0},
+    {"op": "floor", "id": "k_fr", "from": 0.443, "to": 0},
+    {"op": "floor", "id": "k_fl2", "from": 1, "to": 0},
+    {"op": "go", "at": [150, 67.01, 121]},
+    {"op": "floor", "id": "k_fg", "from": 1, "to": 0},
+    {"op": "floor", "id": "k_f1", "from": 0.828, "to": 0.094},
+    {"op": "hold", "ticks": 20, "sample": "jk_mouth", "want": {"state": "ground", "map": "k"}}]}]}

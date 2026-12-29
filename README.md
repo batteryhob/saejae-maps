@@ -1,4 +1,12 @@
-# 문경새재 · 새재 초입과 1관, 2관
+# 문경새재 · 1~5스테이지 탐험맵
+
+**4·5스테이지 J~O** · [통합 검수](docs/highpass/README.md) · [플레이 시점과 상공도](docs/highpass/screens.md) · [15개 맵 규모](docs/highpass/scale.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/fd28bc101a10386ab6571547baf3f86df8bedb7d)
+
+Godot 4.7.2에서 ZIP을 풀고 `project.godot`을 열어 실행한다. 타이틀에서 좌우로 스테이지를 바꾸고 **새로 시작**을 고른다. 가을은 4스테이지 3관, 겨울은 5스테이지 산신들의 놀이터다. 기존 1~3스테이지도 함께 들어 있다.
+
+맵 디자인 검수용 회색 지형이다. 아트 브랜치와 분리해 관리한다. [가을 설계](docs/autumn/README.md) · [겨울 설계](docs/winter/README.md) · [기존 아홉 맵 점검](docs/highpass/baseline.md)
+
+## 1~3스테이지의 이전 검수 기록
 
 **A~I 공통 코드 정리** · [정리 전후 비교와 검수](docs/cleanup/README.md) · [그림과 충돌 교체 규칙](docs/replacement.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/da502ca1cdee1723b30129cac823474de04dc44f)
 

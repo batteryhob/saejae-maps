@@ -1,0 +1,136 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "l",
+   "entry": "l_prayer",
+   "minimum": {
+    "hand_ticks": 400,
+    "run_carry_ticks": 400
+   },
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 24,
+     "sample": "l_entry"
+    },
+    {
+     "op": "go",
+     "at": [
+      -303,
+      285.45,
+      -2
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_south",
+     "from": 0.902,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      -208,
+      262.16,
+      -12
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_brow",
+     "from": 0.99,
+     "to": 0.198
+    },
+    {
+     "op": "floor",
+     "id": "l_cleft",
+     "from": 0.05,
+     "to": 0.93
+    },
+    {
+     "op": "use",
+     "id": "l_stone2",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "stones": {
+       "l_stone2": "carried"
+      }
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12,
+     "sample": "l_stone2"
+    },
+    {
+     "op": "floor",
+     "id": "l_cleft",
+     "from": 0.93,
+     "to": 0.05
+    },
+    {
+     "op": "floor",
+     "id": "l_brow",
+     "from": 0.191,
+     "to": 0.02
+    },
+    {
+     "op": "floor",
+     "id": "l_rimw",
+     "from": 0.02,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -226,
+      261.79,
+      5
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_south",
+     "from": 0.046,
+     "to": 1
+    },
+    {
+     "op": "use",
+     "id": "l_plinth",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "stacked": 1
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_plinth"
+    },
+    {
+     "op": "use",
+     "id": "l_prayer",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "save": true
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_prayer"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,367 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "o",
+   "entry": "NO",
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20
+    },
+    {
+     "op": "floor",
+     "id": "o_f1",
+     "from": 0.031,
+     "to": 0.759
+    },
+    {
+     "op": "floor",
+     "id": "o_f2",
+     "from": 0,
+     "to": 0.33
+    },
+    {
+     "op": "use",
+     "id": "o_fox1"
+    },
+    {
+     "op": "assert",
+     "want": {
+      "pins": [
+       "o_stone1",
+       "o_stone2"
+      ]
+     }
+    },
+    {
+     "op": "floor",
+     "id": "o_f2",
+     "from": 0.394,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      130,
+      20,
+      188
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "floor",
+     "id": "o_f3",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -18,
+      44,
+      146
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "floor",
+     "id": "o_f6",
+     "from": 0,
+     "to": 0.216
+    },
+    {
+     "at": [
+      -133.5,
+      58.0,
+      176.1
+     ],
+     "dy": 3.0,
+     "op": "go",
+     "r": 0.25,
+     "run": false
+    },
+    {
+     "op": "hold",
+     "ticks": 16
+    },
+    {
+     "hold": {
+      "look_right": 1.0
+     },
+     "op": "hold",
+     "ticks": 54
+    },
+    {
+     "op": "hold",
+     "ticks": 16
+    },
+    {
+     "op": "climb",
+     "steps": [
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "attach-p1",
+       "ticks": 200,
+       "until": "climb"
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "p1",
+       "ticks": 1300,
+       "until": "ground"
+      },
+      {
+       "expect": "ground",
+       "name": "rest-p1",
+       "ticks": 55
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "attach-p2",
+       "ticks": 200,
+       "until": "climb"
+      },
+      {
+       "expect": "climb",
+       "hold": {
+        "move_forward": 0.392,
+        "move_right": 0.92
+       },
+       "name": "shift-p2",
+       "ticks": 384
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "p2",
+       "ticks": 1300,
+       "until": "ground"
+      },
+      {
+       "expect": "ground",
+       "name": "rest-p2",
+       "ticks": 77
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "attach-p3",
+       "ticks": 200,
+       "until": "climb"
+      },
+      {
+       "expect": "climb",
+       "hold": {
+        "move_forward": 0.392,
+        "move_left": 0.92
+       },
+       "name": "shift-p3",
+       "ticks": 320
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "p3",
+       "ticks": 1300,
+       "until": "ground"
+      },
+      {
+       "expect": "ground",
+       "name": "rest-p3",
+       "ticks": 73
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "attach-rim",
+       "ticks": 200,
+       "until": "climb"
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "rim",
+       "ticks": 1300,
+       "until": "ground"
+      }
+     ],
+     "wall": "o_w3"
+    },
+    {
+     "op": "go",
+     "at": [
+      -162,
+      113,
+      193
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "go",
+     "at": [
+      -175.5,
+      113,
+      200
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "use",
+     "id": "o_stone1"
+    },
+    {
+     "op": "go",
+     "at": [
+      -175.5,
+      113,
+      200
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "go",
+     "at": [
+      -162,
+      113,
+      193
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "floor",
+     "id": "o_f8",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -158,
+      96,
+      -126
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "floor",
+     "id": "o_f9",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      98,
+      131,
+      -208
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "floor",
+     "id": "o_f12",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      160,
+      140.6,
+      -184
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "floor",
+     "id": "o_f13",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      77,
+      187,
+      -110
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "floor",
+     "id": "o_f14",
+     "from": 0,
+     "to": 1.0
+    },
+    {
+     "op": "floor",
+     "id": "o_f15",
+     "from": 0.105,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      20,
+      284,
+      -26
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "floor",
+     "id": "o_f21",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      158,
+      291,
+      42
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "use",
+     "id": "o_plinth"
+    },
+    {
+     "op": "assert",
+     "want": {
+      "stacked": 1,
+      "carried": "",
+      "stones": {
+       "o_stone1": "plinth"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+  "run": "20261229T134125Z-s4-wewzckx_",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "8e90531e2b4bfc46a7ce4c0667978ac65de28fd1cb3a8cce2c7d98e13389c337",
+  "plan_sha256": "393799defa46bcbe357517db5eb5dfe95398b557e7c9717560b40363f2a78c28",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 46,
+      "ticks": 22051,
+      "climbs": [
+        {
+          "wall": "j_w1",
+          "step": 7,
+          "climb_ticks": 901,
+          "min_verified_contacts": 2,
+          "min_stamina": 69.00000000000176,
+          "first": [
+            5.961463451385498,
+            19.001020431518555,
+            184.63900756835938
+          ],
+          "last": [
+            7.158905029296875,
+            44.22450637817383,
+            183.80909729003906
+          ],
+          "topped_m": [
+            26.58683967590332
+          ],
+          "slipped": []
+        },
+        {
+          "wall": "j_w2",
+          "step": 17,
+          "climb_ticks": 1496,
+          "min_verified_contacts": 2,
+          "min_stamina": 58.06666666666842,
+          "first": [
+            22.68108558654785,
+            66.00100708007812,
+            71.91812133789062
+          ],
+          "last": [
+            24.453250885009766,
+            104.56796264648438,
+            66.24578857421875
+          ],
+          "topped_m": [
+            39.9356689453125
+          ],
+          "slipped": []
+        },
+        {
+          "wall": "j_w3",
+          "step": 35,
+          "climb_ticks": 2735,
+          "min_verified_contacts": 2,
+          "min_stamina": 46.53333333333451,
+          "first": [
+            -16.099077224731445,
+            122.0009994506836,
+            -105.48967742919922
+          ],
+          "last": [
+            -15.750162124633789,
+            186.96070861816406,
+            -106.2967529296875
+          ],
+          "topped_m": [
+            66.33531951904297
+          ],
+          "slipped": []
+        }
+      ],
+      "unpaused_ticks": {
+        "j": 22046
+      },
+      "arrivals": [
+        [
+          "j",
+          "start"
+        ]
+      ],
+      "portals": [],
+      "metres": 1568.51,
+      "floor_sequence": [
+        "j_f1",
+        "j_p1",
+        "j_f1b",
+        "j_w1",
+        "j_f2",
+        "j_p2",
+        "j_f2b",
+        "j_lee",
+        "j_w2",
+        "j_d2",
+        "j_f3",
+        "j_d2",
+        "j_f3",
+        "j_gap",
+        "j_stone",
+        "j_gap",
+        "j_f3",
+        "j_p3",
+        "j_f3b",
+        "j_w3",
+        "j_d2",
+        "j_w3",
+        "j_f4",
+        "j_p4",
+        "j_f4b",
+        "j_refuge"
+      ],
+      "wall_ticks": {
+        "j_w1": 901,
+        "j_w2": 1496,
+        "j_w3": 2735
+      },
+      "min_stamina": 42.7333333333343,
+      "held_ticks": {
+        "j_stone1": 10029
+      },
+      "carry_metres": 692.89,
+      "waist_ticks": 2915,
+      "run_carry_ticks": 5768,
+      "max_attachment_gap": 0.171640008687973,
+      "fox_audit": [],
+      "tail_framed": {
+        "j": 0
+      },
+      "actions": [
+        [
+          "j_stone1",
+          "carried",
+          0
+        ],
+        [
+          "j_plinth",
+          "1",
+          1
+        ],
+        [
+          "j_prayer",
+          "on",
+          1
+        ]
+      ],
+      "marks": [
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "stones",
+          "j_stone1"
+        ],
+        [
+          "stones",
+          "j_stone1"
+        ]
+      ],
+      "saves": [
+        "j_prayer"
+      ],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "147b01b225d2c9e07bdf3469f4ea555960c55b486acf0cfd16a8e73f739d5217",
+        "events.jsonl": "67a17fdb86ef1d1ee2a3e57a43720be11ea707f5b1148b62835ea7b58e7c6781",
+        "run.json": "98a1dcf30637938cfc20178f12d17bc9f868d9a16654831b5b5722ccade7c10d"
+      }
+    }
+  ],
+  "compared_fields": "j",
+  "comment_only_differences": {}
+}

@@ -1,0 +1,348 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "l",
+   "entry": "KL",
+   "no_prayer": true,
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 24,
+     "sample": "l_entry"
+    },
+    {
+     "op": "floor",
+     "id": "l_f1",
+     "from": 0.021,
+     "to": 0.404
+    },
+    {
+     "op": "floor",
+     "id": "l_fox",
+     "from": 0.029,
+     "to": 0.328
+    },
+    {
+     "op": "floor",
+     "id": "l_nook",
+     "from": 0.1,
+     "to": 0.93
+    },
+    {
+     "op": "use",
+     "id": "l_fox1",
+     "r": 1.1,
+     "run": false,
+     "want": {
+      "pins": [
+       "l_stone1",
+       "l_stone2"
+      ],
+      "hidden": [
+       "l_prayer"
+      ]
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12,
+     "sample": "l_fox"
+    },
+    {
+     "op": "floor",
+     "id": "l_nook",
+     "from": 0.93,
+     "to": 0.1
+    },
+    {
+     "op": "floor",
+     "id": "l_fox",
+     "from": 0.341,
+     "to": 0.005
+    },
+    {
+     "op": "floor",
+     "id": "l_f1",
+     "from": 0.411,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      203.04,
+      33.95,
+      -112.48
+     ],
+     "r": 0.4,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      201.34,
+      34.01,
+      -113.33
+     ],
+     "r": 0.3,
+     "dy": 3,
+     "run": false
+    },
+    {
+     "op": "hold",
+     "ticks": 12
+    },
+    {
+     "op": "kick",
+     "id": "l_leaf1",
+     "r": 1.2,
+     "run": false
+    },
+    {
+     "op": "assert",
+     "want": {
+      "pieces": {
+       "l_dummy1": "stunned",
+       "l_dummy2": "stunned"
+      }
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_leaf1"
+    },
+    {
+     "op": "go",
+     "at": [
+      186,
+      34.42,
+      -104
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      176,
+      34.43,
+      -118
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_f2",
+     "from": 0.042,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      119,
+      87.92,
+      0
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_f3",
+     "from": 0.035,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      34.4,
+      112.17,
+      103.6
+     ],
+     "r": 0.4,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      33.06,
+      112.14,
+      104.94
+     ],
+     "r": 0.3,
+     "dy": 3,
+     "run": false
+    },
+    {
+     "op": "hold",
+     "ticks": 12
+    },
+    {
+     "op": "kick",
+     "id": "l_leaf2",
+     "r": 1.2,
+     "run": false
+    },
+    {
+     "op": "assert",
+     "want": {
+      "pieces": {
+       "l_dummy3": "stunned",
+       "l_dummy4": "stunned"
+      }
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_leaf2"
+    },
+    {
+     "op": "go",
+     "at": [
+      14,
+      112.06,
+      118
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_f4",
+     "from": 0.051,
+     "to": 0.526
+    },
+    {
+     "op": "floor",
+     "id": "l_f6",
+     "from": 0.01,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -213.09,
+      262.09,
+      -9.75
+     ],
+     "r": 0.4,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -214.71,
+      262.06,
+      -8.77
+     ],
+     "r": 0.3,
+     "dy": 3,
+     "run": false
+    },
+    {
+     "op": "hold",
+     "ticks": 12
+    },
+    {
+     "op": "kick",
+     "id": "l_leaf3",
+     "r": 1.2,
+     "run": false
+    },
+    {
+     "op": "assert",
+     "want": {
+      "pieces": {
+       "l_dummy5": "stunned",
+       "l_dummy6": "stunned"
+      }
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_leaf3"
+    },
+    {
+     "op": "go",
+     "at": [
+      -226,
+      261.78,
+      8
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_south",
+     "from": 0.046,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -302,
+      285.57,
+      -15
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -284.74,
+      284.54,
+      -42.98
+     ],
+     "r": 0.4,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -286.56,
+      284.63,
+      -42.43
+     ],
+     "r": 0.3,
+     "dy": 3,
+     "run": false
+    },
+    {
+     "op": "hold",
+     "ticks": 12
+    },
+    {
+     "op": "kick",
+     "id": "l_leaf4",
+     "r": 1.2,
+     "run": false
+    },
+    {
+     "op": "assert",
+     "want": {
+      "pieces": {
+       "l_dummy7": "stunned",
+       "l_dummy8": "stunned"
+      }
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_leaf4"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "l_end"
+    }
+   ]
+  }
+ ]
+}

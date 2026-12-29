@@ -1,0 +1,127 @@
+{
+  "run": "20261229T140211Z-s4-q8_w6eb1",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "ef33c01e91ca5bce7754f978a5520ff6b474129ab670b4672408fec3af8be63b",
+  "plan_sha256": "aeb75a783e60de6eafdbb91923dbffa00bc21d56bb4e76addd404bfd60de4dae",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 21,
+      "ticks": 13964,
+      "climbs": [
+        {
+          "wall": "k_w8",
+          "step": 13,
+          "climb_ticks": 3543,
+          "min_verified_contacts": 2,
+          "min_stamina": 46.3333333333345,
+          "first": [
+            -183.38433837890625,
+            185.25547790527344,
+            -233.02801513671875
+          ],
+          "last": [
+            -177.99703979492188,
+            269.94183349609375,
+            -237.3721466064453
+          ],
+          "topped_m": [
+            86.01573181152344
+          ],
+          "slipped": []
+        }
+      ],
+      "unpaused_ticks": {
+        "k": 13959
+      },
+      "arrivals": [
+        [
+          "k",
+          "JK"
+        ]
+      ],
+      "portals": [],
+      "metres": 994.75,
+      "floor_sequence": [
+        "k_f1",
+        "k_ff",
+        "k_fb",
+        "k_fs1",
+        "k_fb",
+        "k_fs1",
+        "k_fb",
+        "k_fs1",
+        "k_fs2",
+        "k_fs1",
+        "k_fs2",
+        "k_wh",
+        "k_fs2",
+        "k_wh",
+        "k_cirque",
+        "k_w8",
+        "k_wx",
+        "k_refuge",
+        "k_fu2"
+      ],
+      "wall_ticks": {
+        "k_w8": 3543
+      },
+      "min_stamina": 42.5333333333343,
+      "held_ticks": {},
+      "carry_metres": 0.0,
+      "waist_ticks": 0,
+      "run_carry_ticks": 0,
+      "max_attachment_gap": 0.0,
+      "fox_audit": [
+        [
+          "k_fox1",
+          [
+            "k_midboss",
+            "k_stone1"
+          ],
+          145
+        ]
+      ],
+      "tail_framed": {
+        "k": 304
+      },
+      "actions": [
+        [
+          "k_fox1",
+          "found",
+          0
+        ]
+      ],
+      "marks": [
+        [
+          "found",
+          "k_fox1"
+        ],
+        [
+          "lesson",
+          "climb"
+        ]
+      ],
+      "saves": [],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "612ef9765731be5002f5c9ca1cff40ad7fc96e8e276bd671e06bcc086893af12",
+        "events.jsonl": "8f10a8dbf7ccc9b0a6dc333580744006500a195d8adb49dec8536a01538e5fa2",
+        "run.json": "4657bd9f3e37ef70a9be8116da617b60513ab440c43ca3c4eca7e027493d4a64"
+      }
+    }
+  ],
+  "compared_fields": "k",
+  "comment_only_differences": {}
+}

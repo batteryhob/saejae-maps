@@ -1,0 +1,114 @@
+{
+  "run": "20261229T135211Z-s4-gakzq7ru",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "ef33c01e91ca5bce7754f978a5520ff6b474129ab670b4672408fec3af8be63b",
+  "plan_sha256": "da47c59bfbd89a74bbcb56b6896297c246688f9f259bde41bca8c6bf2fee8634",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 21,
+      "ticks": 17951,
+      "climbs": [],
+      "unpaused_ticks": {
+        "k": 17946
+      },
+      "arrivals": [
+        [
+          "k",
+          "JK"
+        ]
+      ],
+      "portals": [],
+      "metres": 1777.32,
+      "floor_sequence": [
+        "k_f1",
+        "k_p1",
+        "k_fe",
+        "k_fl",
+        "k_terr",
+        "k_fl2",
+        "k_fr",
+        "k_fe",
+        "k_p3",
+        "k_tip",
+        "k_p3",
+        "k_tip",
+        "k_p3",
+        "k_tip",
+        "k_p3",
+        "k_fe",
+        "k_fr",
+        "k_fl2",
+        "k_fr",
+        "k_fh",
+        "k_p5",
+        "k_fu1",
+        "k_lobe",
+        "k_fu4",
+        "k_refuge"
+      ],
+      "wall_ticks": {},
+      "min_stamina": 100.0,
+      "held_ticks": {
+        "k_stone1": 8434
+      },
+      "carry_metres": 839.64,
+      "waist_ticks": 0,
+      "run_carry_ticks": 8342,
+      "max_attachment_gap": 0.16476383805275,
+      "fox_audit": [],
+      "tail_framed": {
+        "k": 0
+      },
+      "actions": [
+        [
+          "k_stone1",
+          "carried",
+          0
+        ],
+        [
+          "k_plinth",
+          "1",
+          1
+        ],
+        [
+          "k_prayer",
+          "on",
+          1
+        ]
+      ],
+      "marks": [
+        [
+          "stones",
+          "k_stone1"
+        ],
+        [
+          "stones",
+          "k_stone1"
+        ]
+      ],
+      "saves": [
+        "k_prayer"
+      ],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "d1ed9be88fa96f5a7c4a5c58424bf7e67706122018344978fba15e57fb6586bb",
+        "events.jsonl": "eaf4a3faa3340ecf182f2fd345beefc8a7ce51427fb7e91de5f01512f9a32552",
+        "run.json": "cf6261e06cb5e742b755c5fb603058777d79aa4b2b3d29a0587eb690eb8d04a1"
+      }
+    }
+  ],
+  "compared_fields": "k",
+  "comment_only_differences": {}
+}

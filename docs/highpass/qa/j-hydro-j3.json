@@ -1,0 +1,92 @@
+{
+  "falls": {},
+  "length_m": 421.15562438964844,
+  "links": {
+    "j_s1": "j_s2",
+    "j_s2": ""
+  },
+  "map": "j",
+  "passed_lines": true,
+  "passed_raw_joins": true,
+  "raw_required": false,
+  "reaches": {
+    "j_s1": {
+      "bed": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 1.9072128196739868e-06,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 15.845247171168253,
+        "peak": [],
+        "points": 11833,
+        "samples": 11833
+      },
+      "center": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 1.9071709402851411e-06,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 15.78993356803063,
+        "peak": [],
+        "points": 8675,
+        "samples": 8675
+      },
+      "flow_error_m3_s": 0.0,
+      "join_error_m": 1.4193421833397224e-06,
+      "next_gap_m": 0.0,
+      "outflow_m3_s": 0.09
+    },
+    "j_s2": {
+      "bed": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 1.9073014385639908e-06,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 0.015593091835341966,
+        "peak": [],
+        "points": 2125,
+        "samples": 2125
+      },
+      "center": {
+        "dry": 0,
+        "examples": [],
+        "max_anchor_error_m": 1.9060915192881112e-06,
+        "max_rise_at_m": 0.0,
+        "max_rise_plan_m": 0.0,
+        "min_depth_m": 0.03452883602057,
+        "peak": [],
+        "points": 1726,
+        "samples": 1726
+      }
+    }
+  },
+  "sections": 3897,
+  "water_sha256": "f7bd160c860e934988a95b5cbf8fb525d5e00028554fe77c140244df7dcc7dd7",
+  "windows": {},
+  "zones": {
+    "j_ford1": {
+      "crossing_m": 5.5736083984375,
+      "depth_m": 28.97542005633074,
+      "kind": "ford",
+      "path": "j_f1",
+      "wade_m": 28.727233218155213,
+      "width_m": 4.800000190734863
+    },
+    "j_ford2": {
+      "crossing_m": 4.466800689697266,
+      "depth_m": 22.27366075061732,
+      "kind": "ford",
+      "path": "j_f1b",
+      "wade_m": 22.091462583262455,
+      "width_m": 4.078122854232788
+    },
+    "j_pool1": {
+      "depth_m": 32.956752470365544,
+      "kind": "pool",
+      "width_m": 5.199999809265137
+    }
+  }
+}

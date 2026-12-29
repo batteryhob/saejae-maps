@@ -1,0 +1,57 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "o",
+   "entry": "NO",
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20
+    },
+    {
+     "op": "floor",
+     "id": "o_f1",
+     "from": 0.031,
+     "to": 0.759
+    },
+    {
+     "op": "floor",
+     "id": "o_f2",
+     "from": 0,
+     "to": 0.33
+    },
+    {
+     "op": "use",
+     "id": "o_fox1"
+    },
+    {
+     "op": "assert",
+     "want": {
+      "pins": [
+       "o_stone1",
+       "o_stone2"
+      ],
+      "carried": ""
+     }
+    },
+    {
+     "op": "floor",
+     "id": "o_f2",
+     "from": 0.394,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      130,
+      20,
+      188
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    }
+   ]
+  }
+ ]
+}

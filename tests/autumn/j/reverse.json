@@ -1,0 +1,111 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "j",
+   "entry": "JK",
+   "no_collection": true,
+   "no_prayer": true,
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "j_door"
+    },
+    {
+     "op": "floor",
+     "id": "j_f4b",
+     "from": 0.822,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      20,
+      194.5,
+      -187
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_f4",
+     "from": 1,
+     "to": 0.471
+    },
+    {
+     "op": "floor",
+     "id": "j_west",
+     "from": 0.971,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      -66,
+      112.6,
+      14
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_f3",
+     "from": 1,
+     "to": 0.028
+    },
+    {
+     "op": "floor",
+     "id": "j_trav",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "j_f2b",
+     "from": 0.18,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      90,
+      51.5,
+      117
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_smith",
+     "from": 0,
+     "to": 0.151
+    },
+    {
+     "op": "floor",
+     "id": "j_south",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "j_f1",
+     "from": 1,
+     "to": 0.06
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "want": {
+      "map": "j",
+      "state": "ground"
+     },
+     "sample": "j_home"
+    }
+   ]
+  }
+ ]
+}

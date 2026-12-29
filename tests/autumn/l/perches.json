@@ -1,0 +1,394 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "l",
+   "entry": "KL",
+   "no_prayer": true,
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 24,
+     "sample": "l_entry"
+    },
+    {
+     "op": "floor",
+     "id": "l_f1",
+     "from": 0.021,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      205,
+      34.0,
+      -84
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      212,
+      34.0,
+      -83
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      218.94,
+      34.0,
+      -86.19
+     ],
+     "r": 0.12,
+     "dy": 3,
+     "run": false
+    },
+    {
+     "op": "hold",
+     "ticks": 16
+    },
+    {
+     "op": "hold",
+     "ticks": 37,
+     "hold": {
+      "look_left": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 18,
+     "sample": "w1_p6_base"
+    },
+    {
+     "op": "climb",
+     "wall": "l_w1",
+     "steps": [
+      {
+       "name": "attach-p6",
+       "ticks": 200,
+       "hold": {
+        "move_forward": 1.0
+       },
+       "until": "climb"
+      },
+      {
+       "name": "up-p6",
+       "ticks": 1180,
+       "hold": {
+        "move_forward": 1.0
+       },
+       "until": "ground"
+      },
+      {
+       "name": "rest-p6",
+       "ticks": 60,
+       "expect": "ground"
+      }
+     ]
+    },
+    {
+     "op": "use",
+     "id": "l_loot2",
+     "r": 1.15,
+     "run": false,
+     "approach": false
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_loot2"
+    },
+    {
+     "op": "climb",
+     "wall": "l_w1",
+     "steps": [
+      {
+       "name": "back-off",
+       "ticks": 120,
+       "hold": {
+        "move_back": 1.0
+       },
+       "until": "climb"
+      },
+      {
+       "name": "down",
+       "ticks": 900,
+       "hold": {
+        "move_back": 1.0
+       },
+       "until": "ground"
+      }
+     ]
+    },
+    {
+     "op": "hold",
+     "ticks": 45,
+     "hold": {
+      "move_back": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "w1_p6_down"
+    },
+    {
+     "op": "go",
+     "at": [
+      212,
+      34.0,
+      -83
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      205,
+      34.0,
+      -84
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      190,
+      34.18,
+      -120
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_f2",
+     "from": 0.01,
+     "to": 0.258
+    },
+    {
+     "op": "floor",
+     "id": "l_dark",
+     "from": 0.02,
+     "to": 0.388
+    },
+    {
+     "op": "floor",
+     "id": "l_spur6",
+     "from": 0.05,
+     "to": 0.947
+    },
+    {
+     "op": "go",
+     "at": [
+      18.99,
+      88.61,
+      -99.32
+     ],
+     "r": 0.12,
+     "dy": 3,
+     "run": false
+    },
+    {
+     "op": "hold",
+     "ticks": 16
+    },
+    {
+     "op": "hold",
+     "ticks": 18,
+     "sample": "w6_p7_base"
+    },
+    {
+     "op": "climb",
+     "wall": "l_w6",
+     "steps": [
+      {
+       "name": "attach-p7",
+       "ticks": 200,
+       "hold": {
+        "move_forward": 1.0
+       },
+       "until": "climb"
+      },
+      {
+       "name": "up-p7",
+       "ticks": 1180,
+       "hold": {
+        "move_forward": 1.0
+       },
+       "until": "ground"
+      },
+      {
+       "name": "rest-p7",
+       "ticks": 60,
+       "expect": "ground"
+      }
+     ]
+    },
+    {
+     "op": "use",
+     "id": "l_loot4",
+     "r": 1.15,
+     "run": false,
+     "approach": false
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_loot4"
+    },
+    {
+     "op": "climb",
+     "wall": "l_w6",
+     "steps": [
+      {
+       "name": "back-off",
+       "ticks": 120,
+       "hold": {
+        "move_back": 1.0
+       },
+       "until": "climb"
+      },
+      {
+       "name": "down",
+       "ticks": 900,
+       "hold": {
+        "move_back": 1.0
+       },
+       "until": "ground"
+      }
+     ]
+    },
+    {
+     "op": "hold",
+     "ticks": 45,
+     "hold": {
+      "move_back": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "w6_p7_down"
+    },
+    {
+     "op": "floor",
+     "id": "l_spur6",
+     "from": 0.947,
+     "to": 0.05
+    },
+    {
+     "op": "floor",
+     "id": "l_dark",
+     "from": 0.41,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -163.64,
+      146.49,
+      -87.39
+     ],
+     "r": 0.12,
+     "dy": 3,
+     "run": false
+    },
+    {
+     "op": "hold",
+     "ticks": 16
+    },
+    {
+     "op": "hold",
+     "ticks": 18,
+     "sample": "w3_p25_base"
+    },
+    {
+     "op": "climb",
+     "wall": "l_w3",
+     "steps": [
+      {
+       "name": "attach-p25",
+       "ticks": 200,
+       "hold": {
+        "move_forward": 1.0
+       },
+       "until": "climb"
+      },
+      {
+       "name": "up-p25",
+       "ticks": 1180,
+       "hold": {
+        "move_forward": 1.0
+       },
+       "until": "ground"
+      },
+      {
+       "name": "rest-p25",
+       "ticks": 60,
+       "expect": "ground"
+      }
+     ]
+    },
+    {
+     "op": "use",
+     "id": "l_loot1",
+     "r": 1.15,
+     "run": false,
+     "approach": false
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_loot1"
+    },
+    {
+     "op": "climb",
+     "wall": "l_w3",
+     "steps": [
+      {
+       "name": "back-off",
+       "ticks": 120,
+       "hold": {
+        "move_back": 1.0
+       },
+       "until": "climb"
+      },
+      {
+       "name": "down",
+       "ticks": 900,
+       "hold": {
+        "move_back": 1.0
+       },
+       "until": "ground"
+      }
+     ]
+    },
+    {
+     "op": "hold",
+     "ticks": 45,
+     "hold": {
+      "move_back": 1.0
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "w3_p25_down"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "l_end"
+    }
+   ]
+  }
+ ]
+}
