@@ -131,6 +131,10 @@ void fragment(){
         float apron=smoothstep(.87,.98,face.y)*(1.-smoothstep(.68,.92,n.y));
         n=normalize(mix(n,face,apron));
     }
+    // 벽 머리를 덮은 판은 뒤끝에서 1 m에 .43 m 기울어 땅에 묻힌다(src/geo/wall.gd의 CAP_LIFT+CAP_DROP). 그 면의 n.y는
+    // .9187이고 머리가 옆으로 기운 만큼만 낮아진다. 묻히기 전에 드러난 10 cm는 앞뒤가 모두 누운 땅이다.
+    // 벼랑으로 읽으면 물가를 가로지르는 풀빛 줄이 된다.
+    if(summer_banks && wall && n.y>.9146 && n.y<.9190)n=vec3(0.,1.,0.);
     float d=length(VERTEX);
     vec2 h=p.xz+vec2(.21,.41)*p.y;
     float wash=dab(.034*h);
