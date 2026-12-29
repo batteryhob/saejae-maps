@@ -1,0 +1,205 @@
+{
+  "map": "n",
+  "views": [
+    {
+      "id": "n-b11-a5",
+      "field": "n",
+      "requested": [
+        -27.0,
+        240.0,
+        -220.0
+      ],
+      "player": [
+        -27.0,
+        239.834823608398,
+        -220.0
+      ],
+      "drift_m": 0.165176391601562,
+      "on_floor": true,
+      "aspect": 1.77777779102325,
+      "camera": [
+        -29.756908416748,
+        242.850860595703,
+        -224.51123046875
+      ],
+      "yaw_deg": -148.570001618551,
+      "pitch_deg": -16.0000015836054,
+      "fov": 65.0,
+      "targets": [],
+      "camera_to_foot_m": 6.09,
+      "body_xy": [
+        [
+          640,
+          498
+        ],
+        [
+          640,
+          330
+        ]
+      ],
+      "bands": [
+        24,
+        25,
+        19,
+        15,
+        13
+      ],
+      "median_hit_m": 53.9,
+      "max_drop_m": 29.3,
+      "image_sha256": "c55c180cb596f75be8aa2ec55f348fa99629174d498159991972343b76136b39"
+    },
+    {
+      "id": "n-b7-w3",
+      "field": "n",
+      "requested": [
+        6.0,
+        150.0,
+        20.0
+      ],
+      "player": [
+        6.0,
+        150.000076293945,
+        20.0
+      ],
+      "drift_m": 7.62939453125e-05,
+      "on_floor": true,
+      "aspect": 1.77777779102325,
+      "camera": [
+        5.05914783477783,
+        150.274047851562,
+        25.3141384124756
+      ],
+      "yaw_deg": -10.0399998581935,
+      "pitch_deg": 13.0000006463492,
+      "fov": 65.0,
+      "targets": [],
+      "camera_to_foot_m": 5.4,
+      "body_xy": [
+        [
+          640,
+          521
+        ],
+        [
+          640,
+          332
+        ]
+      ],
+      "bands": [
+        0,
+        0,
+        77,
+        16,
+        3
+      ],
+      "median_hit_m": 79.7,
+      "max_drop_m": 0.0,
+      "image_sha256": "e167588377a220646acec806bc40f26d5df4523197320226199d50cc99b3cee5"
+    },
+    {
+      "id": "n-b8-a1",
+      "field": "n",
+      "requested": [
+        11.0,
+        150.0,
+        51.4000015258789
+      ],
+      "player": [
+        11.0,
+        149.775390625,
+        51.4000015258789
+      ],
+      "drift_m": 0.224609375,
+      "on_floor": true,
+      "aspect": 1.77777779102325,
+      "camera": [
+        9.96133899688721,
+        153.857482910156,
+        46.6561660766602
+      ],
+      "yaw_deg": -167.649998461198,
+      "pitch_deg": -28.0000019175358,
+      "fov": 65.0,
+      "targets": [],
+      "camera_to_foot_m": 6.34,
+      "body_xy": [
+        [
+          640,
+          481
+        ],
+        [
+          640,
+          332
+        ]
+      ],
+      "bands": [
+        22,
+        6,
+        5,
+        42,
+        21
+      ],
+      "median_hit_m": 179.2,
+      "max_drop_m": 121.2,
+      "image_sha256": "cc21cef34a54e6a2ed6426c99be6cfe47b1d263584fa1aab98540dc613b23903"
+    }
+  ],
+  "captures": {
+    "n-north.png": "47ee28548d7253c148ddb8ed2afdb8cbde89e27d7d7f0d9c2d2dadd2a3df6078",
+    "n-relief.png": "b0b1fc140ff48e60c5c70cd1aae2ab9b681d8ab47eec0b5568f502159d2a6d03",
+    "n-sides.png": "5a1cfef11fa054bdfd9d49c78d493056ee7d13425a533090ed90cfc27b458ddc",
+    "n-step.png": "4d93c5d4335aa647e079502cd83bfa08708f3f25b56d9f62e8347d256ca539d3",
+    "n-b11-a5.png": "c55c180cb596f75be8aa2ec55f348fa99629174d498159991972343b76136b39",
+    "n-b7-w3.png": "e167588377a220646acec806bc40f26d5df4523197320226199d50cc99b3cee5",
+    "n-b8-a1.png": "cc21cef34a54e6a2ed6426c99be6cfe47b1d263584fa1aab98540dc613b23903"
+  },
+  "sources": {
+    "maps/n.tscn": "68c0f9a79746a8a47f62e9359388c44c2ea9dc152b6f66f3c5e96b585a9ff552",
+    "maps/n_data.gd": "2f6b6469a005871b19494f9da3a0f7a866dd5187a96bc7e9eb42e24e9456f8ef"
+  },
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "entry": {
+    "boss_events": 0,
+    "carry_m": 0.0,
+    "distance_m": 1.98751874919981,
+    "distance_xz": 1.98241665028036,
+    "error": "",
+    "last_frame": {
+      "armed": false,
+      "cam_pitch": -8.0,
+      "cam_yaw": -49.9999934228227,
+      "carried": "",
+      "carrying": false,
+      "floor": "n_f1",
+      "focus": "",
+      "hold": {
+        "move_forward": 1.0
+      },
+      "map": "n",
+      "on_floor": true,
+      "paused": false,
+      "physics": 278,
+      "pos": [
+        -225.885513305664,
+        11.8306446075439,
+        262.868530273438
+      ],
+      "slope": 4.44288608338426,
+      "stamina": 100.0,
+      "state": "ground",
+      "step": 1,
+      "tick": 277,
+      "vel": [
+        3.05419898033142,
+        0.302009552717209,
+        -2.56530737876892
+      ],
+      "wall": "",
+      "yaw": -49.9999934228227
+    },
+    "portals": [],
+    "saves": [],
+    "seconds": 4.61666666666667,
+    "step": 1,
+    "ticks": 277
+  }
+}
