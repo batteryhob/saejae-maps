@@ -11,7 +11,6 @@ extends RefCounted
 const WaterBlockout := preload("res://src/view/water_blockout.gd")
 const POSE_PATH := "res://src/player/pose.gd"
 const LAYER_WORLD := 1 << 0
-const WATER_MAPS := ["g", "h", "i", "j", "k", "l", "m", "n", "o"]  # 계획 수면을 회색 면으로 보이는 맵. 물 계획이 없으면 그리지 않는다
 
 # 면의 밝기(선형). 같은 빛에서 걷는 면, 잡히는 벽, 막힌 사면, 젖은 벽 순으로 밝다.
 const WALK := 0.5
@@ -651,10 +650,9 @@ static func _skin(map: Node3D, piece: Node3D, tones: Dictionary) -> Node3D:
 		return _stand_in(piece, kind, tones)
 	if kind == "ground" and piece.scene_file_path.is_empty():  # 충돌을 교체한 지면은 높이 격자와 어긋날 수 있다
 		var skin := _terrain(piece, map.ground, tones["ground"])
-		if map.data["map"] in WATER_MAPS:
+		if ResourceLoader.exists("res://maps/%s_water.gd" % map.data["map"]):  # 물 계획이 있는 맵. water.gd의 of()도 이 파일로 가린다
 			var water := _art(map, "Water")
-			var planned := ResourceLoader.exists("res://maps/%s_water.gd" % map.data["map"])
-			if water == null and planned and DisplayServer.get_name() != "headless":
+			if water == null and DisplayServer.get_name() != "headless":
 				water = WaterBlockout.new().build(map)
 			if water != null:
 				water.name = "Water"

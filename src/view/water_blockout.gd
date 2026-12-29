@@ -6,6 +6,7 @@ const Water := preload("res://src/geo/water.gd")
 const COLUMNS := 16
 const FACE_STEP := 0.25
 const FACE_CLEARANCE := 0.17
+const FACE_TOUCH := 0.02  # 칸의 가운데에서 벽이 물막에 이보다 가까우면 그 칸의 다른 데는 이미 뚫린 것으로 본다
 var _verts := PackedVector3Array()
 var _tones := PackedColorArray()
 var _indices := PackedInt32Array()
@@ -87,12 +88,17 @@ func _drop(map: Node3D, water: RefCounted, fall: Dictionary) -> void:
 			side = -side
 	var prev: Vector3 = line[0]["pos"]
 	var prev_half: float = fall["width"] * 0.5
+	var start := _verts.size()
+	var rows := PackedVector2Array()  # 줄마다 (물의 반폭, 높이)
 	for n: int in line.size():
 		var center: Vector3 = line[n]["pos"]
 		var half: float = fall["width"] * 0.5
 		var wet: Array = line[n]["wet"]
 		if wet.size() == 2:
 			half = minf(half, wet[0].distance_to(wet[1]) * 0.47)
+			# wet은 손이 안 붙는 바위의 폭이다. 벼랑 끝의 목에서만 물을 모으고, 그 아래 톱니의 뾰족한 끝에서는 벌어진 물이 도로 좁아지지 않는다.
+			if n > 1:
+				half = maxf(half, prev_half)
 		# 1 m 단면만 이으면 비스듬한 암벽의 삼각형 모서리가 물막을 뚫는다.
 		# 물길의 공개 표본은 그대로 두고 검수용 면만 더 촘촘히 자른다.
 		var slices := maxi(1, ceili(absf(prev.y - center.y) / FACE_STEP)) if wall != null and n > 1 else 1
@@ -100,6 +106,7 @@ func _drop(map: Node3D, water: RefCounted, fall: Dictionary) -> void:
 			var t := float(k) / slices
 			var mid := prev.lerp(center, t)
 			var radius := lerpf(prev_half, half, t)
+			rows.append(Vector2(radius, mid.y))
 			var shift := Vector3.ZERO
 			if wall != null and n > 0:
 				shift = forward * FACE_CLEARANCE
@@ -118,3 +125,42 @@ func _drop(map: Node3D, water: RefCounted, fall: Dictionary) -> void:
 				_connect(COLUMNS + 1)
 		prev = center
 		prev_half = half
+	if wall != null:
+		_clear(wall, axis, forward, start, rows)
+
+
+## 턱이 선 칸에서는 네 점이 모두 벽 앞에 있어도 그 사이로 바위 모서리가 나온다. 턱의 높이는 칸을 잘게 잘라도 줄지 않는다.
+## 벽이 물막에 닿은 칸만 네 점을 그 칸에서 가장 나온 데까지 내민다. 물이 넘어오는 두 줄과 소에 닿는 끝 줄은 움직이지 않는다.
+func _clear(wall: RefCounted, axis: float, forward: Vector3, start: int, rows: PackedVector2Array) -> void:
+	var count := COLUMNS + 1
+	# 물이 나가는 쪽은 벽의 법선과 어긋날 수 있다(A 22°). 그쪽으로 밀면 점이 옆 칸으로 새므로 낙수 면 전체의 법선을 쓴다.
+	var along := Vector3.ZERO
+	for n: int in range(2, rows.size() - 1):
+		along += _verts[start + n * count + COLUMNS] - _verts[start + n * count]
+	var out := along.cross(Vector3.UP).normalized()
+	if out.dot(forward) < 0.0:
+		out = -out
+	var far := PackedFloat64Array()
+	var push := PackedFloat64Array()
+	for n: int in range(start, _verts.size()):
+		far.append(_verts[n].dot(out))
+		push.append(0.0)
+	for n: int in range(2, rows.size() - 2):
+		var mid := rows[n].lerp(rows[n + 1], 0.5)
+		for j: int in COLUMNS:
+			var a := n * count + j
+			var b := a + count
+			var front := maxf(maxf(far[a], far[a + 1]), maxf(far[b], far[b + 1]))
+			var middle := (far[a] + far[b + 1]) * 0.5  # 두 삼각형이 함께 쓰는 대각선의 가운데
+			if front - middle <= FACE_CLEARANCE * 0.5:  # 네 점의 벽이 모두 가운데의 물막보다 여유의 절반 넘게 뒤에 있다
+				continue
+			var u := (j + 0.5) * 2.0 / COLUMNS - 1.0
+			var rock: float = wall.point(axis + mid.x * u, mid.y).dot(out)
+			if rock < middle - FACE_TOUCH:
+				continue
+			front = maxf(front, rock + FACE_CLEARANCE)
+			for k: int in [a, a + 1, b, b + 1]:
+				push[k] = maxf(push[k], front - far[k])
+	for n: int in push.size():
+		if push[n] > 0.0:
+			_verts[start + n] += out * push[n]
