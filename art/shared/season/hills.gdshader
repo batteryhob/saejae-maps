@@ -20,6 +20,7 @@ varying float press;
 varying vec4 figure;
 varying float figure_z;
 #include "res://art/shared/season/sansu_land.gdshaderinc"
+#include "res://art/shared/season/fall_wash.gdshaderinc"
 
 float dab(vec2 at_){
     return clamp((texture(paper,at_).r-.57)*3.95,-1.,1.);
@@ -153,6 +154,9 @@ void fragment(){
         lit*=mix(vec3(1.),vec3(.85,.905,.965),tamp)*(1.-vec3(.10,.07,.03)*lip);
         shade*=mix(vec3(1.),vec3(.88,.925,.975),tamp)*(1.-vec3(.08,.05,.02)*lip);
     }
+
+    // 폭포가 적신 바위. 흙, 풀, 눈, 길은 그대로 둔다.
+    fw_soak(p,px,py,n,d,(1.-soil)*(1.-snow)*(1.-path)*(1.-cap)*(1.-smoothstep(.62,.86,n.y)),lit,shade);
 
     float halo=ss_halo(SCREEN_UV,figure,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y)*smoothstep(-.4,.8,d-figure_z);
     float moon=1.-halo*mix(.17,.24,snow);
