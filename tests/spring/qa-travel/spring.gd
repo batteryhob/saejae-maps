@@ -1,6 +1,14 @@
 extends "tail_sight.gd"
 # External QA only. Read state after actual input, never write actors/world/save.
 
+# Expected placement from the brief. GATE: stage -> [field, requires in exactly this order].
+const GATE := {2: ["f", ["skirt"]], 3: ["i", ["trace_g", "trace_h", "trace_i"]], 4: ["l", ["help", "story"]], 5: ["o", []]}
+const FOX_PAIR := {"d": "midboss stone", "e": "npc stone", "f": "stone stone",
+	"g": "npc stone", "h": "midboss stone", "i": "stone stone",
+	"j": "npc stone", "k": "midboss stone", "l": "stone stone",
+	"m": "npc stone", "n": "midboss stone", "o": "stone stone"}
+const SUBJECT := {"j_story": "사연", "l_help": "증표"}  # the word that names each S4 errand on screen
+
 var fox_before := {}
 var n_fox := 0
 var n_kick := 0
@@ -128,13 +136,18 @@ func _skirt_state(taken: bool) -> void:
 
 func _gate(c: Dictionary) -> void:
 	var opening: bool = c.get("expect","open") == "open"
-	if int(config.stage) == 3:
+	var number := int(config.stage)
+	if number >= 3:
 		var gate := _row("props","BOSS")
+		if failure:
+			return
 		var ready := true
-		for trace in _quest_items():
-			ready = ready and journey.marked("taken", trace)
-		if failure or scene_id != "i" or gate.get("requires",[]) != ["trace_g", "trace_h", "trace_i"] or opening != ready:
-			_fail("2nd pass must require all three clues and nothing else")
+		for item in _quest_items():
+			ready = ready and journey.marked("taken", item)
+		var needs: Array = gate.get("requires",[])
+		if scene_id != GATE[number][0] or needs != GATE[number][1] or opening != ready:
+			_fail("S%d gate belongs to %s and requires %s and nothing else. Found %s in %s, quest complete %s, plan expects %s" % [
+				number, GATE[number][0], GATE[number][1], needs, scene_id, ready, c.get("expect","open")])
 			return
 	var prior := boss
 	var notice_count := notices.size()
@@ -150,11 +163,12 @@ func _gate(c: Dictionary) -> void:
 	if failure:
 		return
 	var gate_note := {"state": c.get("expect", "open"),"boss_events":boss,"frame":last_frame}
-	if int(config.stage) == 2:
+	if number in [2, 4, 5]:
 		await _idle(24)
 		if failure:
 			return
-		_skirt_state(opening)
+		if number == 2:
+			_skirt_state(opening)
 		var talks := _messages()
 		var latest := notices.slice(notice_count)
 		var text := " ".join(PackedStringArray(talks))
@@ -169,7 +183,9 @@ func _gate(c: Dictionary) -> void:
 			_fail("duplicate gate event while standing still")
 		if pin_count != 1:
 			_fail("gate marker missing or duplicated in actual atlas")
-		if opening:
+		if number != 2:
+			_gate_words(opening, latest, text)
+		elif opening:
 			if "성황신의 치마" not in text or "성황신전" not in text or "2스테이지" not in text:
 				_fail("S2 completion text missing in HUD")
 		else:
@@ -184,22 +200,44 @@ func _gate(c: Dictionary) -> void:
 		n_closed += 1
 	_note("gate_checked",gate_note)
 
+# S4 and S5. The arrival line names its own stage. A refusal comes once and names
+# exactly the errands still missing, so one of the two S4 errands is never enough.
+func _gate_words(opening: bool, latest: Array, text: String) -> void:
+	if opening:
+		if "%d스테이지" % int(config.stage) not in text:
+			_fail("S%d completion text missing in HUD: %s" % [int(config.stage), text])
+		return
+	var refusals := latest.filter(func(line: String) -> bool: return line.begins_with("아직 할 일이 남았다."))
+	if refusals.size() != 1 or refusals[0] not in text:
+		_fail("gate refusal must appear once in HUD: " + text)
+		return
+	for item in _quest_items():
+		if (SUBJECT[item] in refusals[0]) == journey.marked("taken", item):
+			_fail("gate refusal disagrees with " + item + ": " + refusals[0])
+
+
 func _object(c: Dictionary) -> void:
 	var id := str(c.get("id",""))
 	var obj: Node3D = world.call("piece",id)
 	var was_fox: bool = obj != null and obj.get_meta("kind","") == "fox"
 	var notice_count := notices.size()
 	var prior_boss := boss
+	var errand: bool = int(config.stage) == 4 and id in _quest_items()
 	if id == "f_skirt":
 		_skirt_state(false)
 		if failure:
+			return
+	elif errand:
+		var row := _row("props",id)
+		if failure or row.kind != "loot" or row.get("item","") != QUEST[4][id] or not obj.is_visible_in_tree():
+			_fail("S4 errand %s must be visible loot carrying item %s" % [id, QUEST[4][id]])
 			return
 	await super(c)
 	if failure:
 		return
 	if was_fox:
 		_audit_fox(id)
-	elif c.op == "kick" and obj and obj.get_meta("kind","") in ["kickrock", "splash"]:
+	elif c.op == "kick" and obj and obj.get_meta("kind","") in KICKED.values():
 		var hit := []
 		for target: Area3D in world.call("props_of","dummy"):
 			if target.get("row").arena == obj.get("row").arena and target.call("state") == "stunned":
@@ -217,6 +255,17 @@ func _object(c: Dictionary) -> void:
 		_note("quest_pickup", {"id":id, "notices":lines, "boss":boss})
 		if lines.size() != 1 or text not in lines[0] or boss != prior_boss or not journey.marked("taken",id):
 			_fail("unexpected clue feedback")
+	elif errand:
+		var count := 0
+		for item in _quest_items():
+			count += int(journey.marked("taken", item))
+		var lines := notices.slice(notice_count)
+		var talks := _messages()
+		_note("quest_pickup", {"id":id, "notices":lines, "hud":talks, "boss":boss})
+		if lines.size() != 1 or lines[0] not in talks or SUBJECT[id] not in lines[0] or "%d/%d" % [count, _quest_items().size()] not in lines[0]:
+			_fail("S4 errand feedback missing, repeated or miscounted: " + str(lines))
+		elif boss != prior_boss or not journey.marked("taken",id) or obj.is_visible_in_tree() or obj.call("prompt") != "":
+			_fail("S4 errand not recorded, still offered or opened the gate early")
 	elif id == "f_skirt":
 		_skirt_state(true)
 		var message := "성황신의 잃어버린 치마를 챙겼다. 성황신전 입구로 가져가자."
@@ -271,19 +320,19 @@ func _audit_fox(id: String) -> void:
 	kinds.sort()
 	if " ".join(PackedStringArray(kinds)) not in ["midboss stone","npc stone","stone stone"]:
 		_fail("invalid fox target combination")
-	if int(config.stage)==3 and " ".join(PackedStringArray(kinds)) != {"g":"npc stone","h":"midboss stone","i":"stone stone"}[scene_id]:
-		_fail("S3 fox markers disagree with field roles")
-	if int(config.stage)==2 and " ".join(PackedStringArray(kinds)) != {"d":"midboss stone","e":"npc stone","f":"stone stone"}[scene_id]:
-		_fail("wrong fox pair for this field")
+	if FOX_PAIR.has(scene_id) and " ".join(PackedStringArray(kinds)) != FOX_PAIR[scene_id]:
+		_fail("wrong fox pair for field %s: %s" % [scene_id, kinds])
 	n_fox += 1
 	_note("fox_audit",{"id":id,"goals":goals,"kinds":kinds,"before":fox_before.pins,"after":actual,"atlas":atlas_pins.keys(),"unchanged_fog":_same(current.fog,fox_before.fog),"cells":current.fog[scene_id].size()})
 	fox_before = {}
 
 func _finish() -> void:
-	var summary := {"fields":config.get("fields",[]),"foxes":n_fox,"kickrock":n_kick if int(config.stage)==2 else 0,"splash":n_kick if int(config.stage)==3 else 0,"open_gate":n_open,"closed_gate":n_closed,
+	var summary := {"fields":config.get("fields",[]),"foxes":n_fox,"open_gate":n_open,"closed_gate":n_closed,
 		"run_carry_ticks":carry_run_ticks,"climb_carry_ticks":carry_climb_ticks,"waist_ticks":carry_waist_ticks,
 		"hand_ticks":carry_hand_ticks,"max_carry_ground_speed":max_carry_speed,"max_attachment_gap":max_attachment_error,
 		"low":low_height,"high":peak_height,"floor_ticks":seen_floors}
+	for number in KICKED:
+		summary[KICKED[number]] = n_kick if int(config.stage) == number else 0
 	for metric in config.get("minimum",{}):
 		if not summary.has(metric) or float(summary[metric]) < float(config.minimum[metric]):
 			_fail("missing required coverage for " + str(metric))
@@ -297,7 +346,7 @@ func _finish() -> void:
 
 func _dispatch(c: Dictionary) -> void:
 	if c.op == "rock_suite":
-		if int(config.stage) not in [2,3] or c.get("map",scene_id) != scene_id:
+		if not KICKED.has(int(config.stage)) or c.get("map",scene_id) != scene_id:
 			_fail("rock_suite stage or map mismatch")
 			return
 		var audit: Script = load(out.get_base_dir().path_join("rock_audit.gd"))

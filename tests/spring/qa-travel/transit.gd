@@ -11,6 +11,11 @@ const START_LIMIT := 900
 const CONTROL_RADIUS := 0.35
 const REACH := 0.5
 const Y_TOL := 1.5
+# Expected placement per stage, written from the brief and not read from game data.
+# KICKED: prop kind of the arena gimmick. QUEST: loot id -> item that opens the gate.
+const KICKED := {2: "kickrock", 3: "splash", 4: "leaf", 5: "snow"}
+const QUEST := {2: {"f_skirt": "skirt"}, 3: {"g_trace": "trace_g", "h_trace": "trace_h", "i_trace": "trace_i"},
+	4: {"j_story": "story", "l_help": "help"}, 5: {}}
 
 var config: Dictionary
 var out: String
@@ -39,7 +44,7 @@ var last_frame := {}
 var map_count := 0
 
 func _quest_items() -> Array:
-	return ["g_trace", "h_trace", "i_trace"] if int(config.stage) == 3 else ["f_skirt"]
+	return QUEST.get(int(config.stage), {}).keys()
 
 
 func _initialize() -> void:
@@ -341,6 +346,8 @@ func _dispatch(c: Dictionary) -> void:
 				await _pulse(c.get("hold", {}))
 		"climb":
 			await _climb(c)
+		"face":
+			await _face(c)
 		"assert":
 			if not c.has("want"):
 				_fail("missing assertion")
@@ -404,6 +411,25 @@ func _move(at: Variant, c: Dictionary, crossing := false) -> void:
 			return
 		var input := _actions(_xz(gap).normalized(), c.get("run", true)) if dist > 0.05 else {}
 		await _pulse(input, crossing)
+
+# Turn the camera with the stick to where it points on a fresh arrival at the start row.
+# Look steps are relative, so a plan written for that arrival needs this after a walk back.
+func _face(c: Dictionary) -> void:
+	var row := _row("props", c.id)
+	if failure or row.kind != "start":
+		_fail("face needs the start row")
+		return
+	var began := tick
+	while failure.is_empty():
+		var off := rad_to_deg(angle_difference(deg_to_rad(last_frame.cam_yaw), deg_to_rad(row.get("yaw", 0.0))))
+		if absf(off) < 0.15:
+			break
+		if tick - began > 6 * HZ:
+			_fail("camera did not reach the start direction")
+			return
+		await _pulse({"look_left" if off > 0.0 else "look_right": clampf(absf(off) / 20.0, 0.35, 1.0)})
+	await _idle(10)
+	_note("faced", {"id": c.id, "ticks": tick - began, "cam_yaw": last_frame.cam_yaw})
 
 func _row(section: String, id: String) -> Dictionary:
 	for row in world.get("data").get(section, []):
@@ -543,7 +569,7 @@ func _object(c: Dictionary) -> void:
 			_fail("drawing weapon did not drop carried stone here")
 		return
 	if c.op == "kick":
-		if kind in ["kickrock", "splash"]:
+		if kind in KICKED.values():
 			if before.state != "set" or now != "out" or after.stones != old.stones:
 				_fail("kickable did not change independently of wishing stones")
 		elif kind != "fire" or before.state != "lit" or now != "out":

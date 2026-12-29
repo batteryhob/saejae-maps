@@ -16,6 +16,7 @@ from stage import RUNTIME, files, fingerprint, require
 def measured(survey):
     source = files(RUNTIME)
     record = json.loads(survey.read_text(encoding="utf-8"))
+    require("partial" not in record, "An interim --maps record cannot back a handoff. Measure every map.")
     require(source == record["inputs"] and fingerprint(source) == record["runtime"],
             "Runtime differs from survey. Measure and inspect the new inventory first.")
     for key in ("project.godot", "main.tscn", "src/map_root.gd"):

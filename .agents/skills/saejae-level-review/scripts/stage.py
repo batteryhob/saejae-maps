@@ -18,6 +18,16 @@ FIELD = ("sources", "relief", "wayfinding", "traversal", "encounters", "discover
 SHARED = ("return", "optional", "persistence", "replacement", "clean_import",
           "progression", "first_play")
 RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art")
+# Kick prop, gate conditions and the loot that satisfies them. Written apart from src/schema.gd on purpose:
+# a stage whose schema and maps drift together must still disagree with this table.
+RULES = {
+    1: {"kick": "fire", "requires": ["climb", "fire"], "quest": {}},
+    2: {"kick": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}},
+    3: {"kick": "splash", "requires": ["trace_g", "trace_h", "trace_i"],
+        "quest": {"g_trace": "trace_g", "h_trace": "trace_h", "i_trace": "trace_i"}},
+    4: {"kick": "leaf", "requires": ["help", "story"], "quest": {"j_story": "story", "l_help": "help"}},
+    5: {"kick": "snow", "requires": [], "quest": {}},
+}
 
 
 def require(ok, message):
@@ -133,6 +143,25 @@ def validate(ids, info):
     require(not doors.intersection(used), "Portal and prop share ID")
     require(len(doors) == 2 and len(stones) == 4 and sorted(combinations) ==
             [("artisan","stone"), ("midboss","stone"), ("stone","stone")], "Stage distribution")
+    for stage, known in KNOWN.items():
+        if ids == known:
+            gimmicks(ids, info, RULES[stage])
+
+
+def gimmicks(ids, info, rule):
+    """One kick prop per arena, a single gate at the last field, and every required item where it belongs."""
+    quest = {}
+    for n, m in zip(ids, info):
+        require(all(kind == rule["kick"] for _, kind, _ in m["kicks"]), f"{n} kick kind, expected {rule['kick']}")
+        require(len(m["grounds"]) == m["arenas"] and sorted(a for *_, a in m["kicks"]) == sorted(m["grounds"]),
+                n+" needs one kick prop in each arena")
+        require({k for k, *_ in m["kicks"]} | set(m["items"]) <= set(m["owned"]), n+" missing local kick or loot")
+        quest.update({k: item for k, item in m["items"].items()
+                      if k in rule["quest"] or item in rule["quest"].values()})
+        gates = {k: sorted(v) for k, v in m["gates"].items()}
+        require(gates == ({"BOSS": rule["requires"]} if n == ids[-1] else {}),
+                f"{n} gate conditions, expected {rule['requires']} at {ids[-1]} only")
+    require(quest == rule["quest"], f"Required quest items {quest}, expected {rule['quest']}")
 
 
 def evidence(spec, excluded=()):
@@ -217,7 +246,7 @@ def main():
     survey_tool = Path("tests/reaudit/space/run.py")
     if survey_tool.is_file() and spec["stage"] in KNOWN:
         subprocess.run([sys.executable, "-B", str(survey_tool), "--check", spec["survey"]],
-                       check=True, timeout=600)
+                       check=True, timeout=1500)
     record = {"review": sha(p), "runtime": source, "inventory": info,
               "tests": tests, "evidence": refs, "review_tool": {
                   t.name: sha(t) for t in HERE.iterdir() if t.suffix in (".gd", ".py", ".json")

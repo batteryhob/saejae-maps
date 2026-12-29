@@ -45,9 +45,9 @@ def select(args, source):
 
 def execute(args, batch, group, path):
     key = group + '-' + path.stem
-    command = [sys.executable,'-B',str(batch / 'tools' / 'play.py'),
+    command = [sys.executable,'-B',str(args.driver or batch / 'tools' / 'play.py'),
                str(batch / 'tools' / 'plans' / group / path.name),
-               '--stage','2','--pad','--tail','--source',str(batch / 'game'),
+               '--stage',str(args.stage),'--pad','--tail','--source',str(batch / 'game'),
                '--out',str(batch),'--timeout',str(args.timeout)]
     if args.partial:
         command.append('--partial')
@@ -59,7 +59,7 @@ def execute(args, batch, group, path):
         raise ValueError(f'playback exit {process.returncode}, see {log.name}')
     run = Path(log.read_text(encoding='utf-8').splitlines()[0])
     result = review.review(run)
-    if group=='cross':
+    if group=='cross' and args.stage==2:
         result['evidence'] = combined.inspect(run, result, path.stem)
     play.dump(batch / (key+'.review.json'),result)
     return dict(plan=key,run=run.name,project_sha256=result['project_sha256'],
@@ -84,6 +84,7 @@ def main():
     parser.add_argument('--check',action='store_true',help='Validate plan format and map presence only. Does not launch Godot.')
     parser.add_argument('--timeout',type=int,default=1800,help='Wall seconds per engine process.')
     args = parser.parse_args()
+    args.stage, args.driver = 2, None
     if args.timeout<=0:
         parser.error('timeout must be positive')
     if args.only and not args.group:
@@ -93,8 +94,13 @@ def main():
     if args.check:
         print(f'{len(plans)} plan files validated. No playback.')
         return
+    replay(args,source,plans)
+
+
+def replay(args, source, plans):
+    """Freeze the game once, play every (group, path) in args.stage and write summary.json."""
     output = play.output_root(args.out,source)
-    batch = Path(tempfile.mkdtemp(prefix='saejae-s2-',dir=output))
+    batch = Path(tempfile.mkdtemp(prefix=f'saejae-s{args.stage}-',dir=output))
     print(batch,flush=True)
     play.copy_project(source,batch/'game')
     tools = batch / 'tools'
@@ -102,6 +108,14 @@ def main():
     for path in play.ROOT.iterdir():
         if path.suffix in ('.py','.gd'):
             (tools / path.name).write_bytes(path.read_bytes())
+    if args.driver:
+        # A wrapper such as tests/winter/run.py loads ../spring/qa-travel/play.py. Freeze both in that layout.
+        for folder,dest in ((play.ROOT,tools/'driver/spring/qa-travel'),(args.driver.parent,tools/'driver'/args.driver.parent.name)):
+            dest.mkdir(parents=True)
+            for path in folder.iterdir():
+                if path.suffix in ('.py','.gd'):
+                    (dest / path.name).write_bytes(path.read_bytes())
+        args.driver = dest / args.driver.name
     for group,path in plans:
         dest = tools / 'plans' / group / path.name
         dest.parent.mkdir(parents=True,exist_ok=True)

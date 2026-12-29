@@ -26,7 +26,7 @@ func execute(qa, c: Dictionary) -> void:
 	target_name = str(c.target)
 	rock = qa.world.call("piece",rock_name)
 	target = qa.world.call("piece",target_name)
-	var expected := "splash" if int(qa.config.stage) == 3 else "kickrock"
+	var expected: String = qa.KICKED[int(qa.config.stage)]
 	if not rock or rock.get_meta("kind","") != expected or not target or target.get_meta("kind","") != "dummy":
 		qa._fail("rock_suite must name a live stage-specific kicker and dummy")
 		return
@@ -59,7 +59,7 @@ func execute(qa, c: Dictionary) -> void:
 		qa.n_kick += accepted
 		qa._note("rock_suite",{"id":rock_name,"target":target_name,"cases":CASES,
 			"accepted":accepted,"carried":before.carried,"end_tick":qa.tick})
-		if expected == "splash":
+		if int(qa.config.stage) >= 3:
 			await _space()
 
 
@@ -232,6 +232,10 @@ func _space() -> void:
 			"advance":dx.dot(v),"end_state":end_state,"returned":not driver.failure})
 		if driver.failure: return
 	for exit_id in arena.exits:
+		if not _walkable(exit_id):
+			# A wall or a bridge is a legal exit too. Name it here, a climb plan has to cover it.
+			driver._note("exit_not_walked", {"arena":arena.id,"exit":exit_id})
+			continue
 		var floor_row: Dictionary = driver._row("floors",exit_id)
 		var gs: Script = driver.world.get("ground").get_script()
 		var curve: Array = gs.call("trace",floor_row.pts,1.0)
@@ -254,6 +258,12 @@ func _space() -> void:
 			"beyond":actual_dist-float(arena.clear),"returned":not driver.failure})
 		if driver.failure: return
 	await _recenter(back)
+
+func _walkable(id: String) -> bool:
+	for row: Dictionary in driver.world.get("data").floors:
+		if row.id == id:
+			return row.has("pts")
+	return false
 
 func _vec(point) -> Vector3:
 	return Vector3(point[0],point[1],point[2])

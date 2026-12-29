@@ -17,6 +17,24 @@ python3 -B tests/spring/qa-travel/suite.py --partial --group e --out /tmp/saejae
 - 패드 이벤트를 60 Hz로 넣고 화면비 16:9의 헤드리스 카메라에서 관찰한다. `--partial`에서는 지정한 실제 출입구에서 시작해 같은 맵에서만 이동·저장·이어하기를 검사한다. 직접 시작, 타이틀 진입과 맵 전환은 결과에서 구분한다.
 - `summary.json`의 complete와 failed, 각 `*.review.json`의 바닥·벽 접점·지도·운반·관문 결과를 함께 본다. 실패한 단계의 engine.log, events.jsonl, frames.jsonl과 climb.jsonl이 재현 근거다. 꼬리 광선은 카메라에서 보일 가능성을 측정한다. 실제 화면과 초행 플레이 평가는 별도로 진행한다.
 
+## 다른 스테이지
+
+`suite.py`와 `plans/`는 2스테이지 전용이다. 재생 드라이버 `play.py`와 기록 검수 `review.py`는 `--stage 1`부터 5까지 받는다.
+
+```sh
+python3 -B tests/spring/qa-travel/play.py --pad --tail --stage 4 --out /tmp/saejae-qa 계획.json
+python3 -B tests/spring/qa-travel/review.py /tmp/saejae-qa/<실행폴더>
+```
+
+|스테이지|`rock_suite`의 지물|`quest_only`에서 챙길 수 있는 것|관문|
+|---|---|---|---|
+|2|kickrock|`f_skirt`|F, 치마|
+|3|splash|`g_trace` `h_trace` `i_trace`|I, 흔적 셋|
+|4|leaf|`j_story` `l_help`|L, 둘 다|
+|5|snow|없음|O, 조건 없음|
+
+3스테이지부터 `rock_suite`는 `--pad`가 있어야 하고 회피 공간과 출구 왕복까지 잰다. 세 맵을 잇는 도구와 일괄 실행은 3스테이지가 [route.py](../../summer/README.md), 4·5스테이지가 [tests/highpass/travel](../../highpass/travel/README.md)에 있다.
+
 ## 합본 경로
 
 ```sh

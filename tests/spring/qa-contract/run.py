@@ -22,6 +22,6 @@ with tempfile.TemporaryDirectory(prefix="stage-test-") as temp:
         if marker=='TITLE':cmd+=['--fixed-fps','60']
         res=subprocess.run(cmd+([] if marker=='TITLE' else ['--','--stage=2']),env=opt,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=140)
         print(res.stdout)
-        valid = ('TITLE [1, 2, 3, 3, 2, 1]' in res.stdout if marker == 'TITLE' else re.search(marker+r' [1-9]\d* failures=0',res.stdout))
+        valid = ('TITLE [1, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 1]' in res.stdout if marker == 'TITLE' else re.search(marker+r' [1-9]\d* failures=0',res.stdout))
         if res.returncode or 'ERROR:' in res.stdout or not a.check_only and not valid:
             raise SystemExit(1)

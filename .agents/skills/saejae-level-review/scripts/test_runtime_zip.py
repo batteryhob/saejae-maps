@@ -68,6 +68,12 @@ class PackageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected"):
             measured(self.survey)
 
+    def test_interim_survey(self):
+        record = json.loads(self.survey.read_text())
+        self.survey.write_text(json.dumps(record | {"partial": ["j"]}))
+        with self.assertRaisesRegex(ValueError, "interim"):
+            measured(self.survey)
+
     def test_missing_license(self):
         Path("fonts/OFL.txt").unlink()
         self.refresh()

@@ -5,6 +5,10 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import play
+
+# Loot a quest-only route may take, same as QUEST in transit.gd. S5 has none.
+QUEST = {1:(), 2:('f_skirt',), 3:('g_trace','h_trace','i_trace'), 4:('j_story','l_help'), 5:()}
 
 
 def load(path):
@@ -57,10 +61,25 @@ def wall_samples(folder, index, command):
                 min_stamina=minimum,first=first,last=last,topped_m=top,slipped=slips)
 
 
+def arena_space(name, events):
+    """Same limits as tests/summer/arenas/report.py: 16 dodges and a round trip through every exit."""
+    dodges = [v for k,v in events if k=='evasion']
+    exits = [v for k,v in events if k=='exit_roundtrip']
+    other = [v['exit'] for k,v in events if k=='exit_not_walked']
+    require([v['index'] for v in dodges]==list(range(16)) and exits and len(exits)+len(other)>=2,
+            name+': arena space not measured')
+    require(all(v['end_state']=='ground' and v['advance']>0 for v in dodges), name+': dodge stalled')
+    require(all(v['beyond']>0 for v in exits), name+': exit did not leave the clear radius')
+    require(all(v['returned'] and not v['air'] and not v['walls'] for v in dodges+exits),
+            name+': left the ground, touched a wall or did not return')
+    return dict(id=name,min_advance=round(min(v['advance'] for v in dodges),2),
+                exits=[[v['exit'],round(v['beyond'],2)] for v in exits],not_walked=other)
+
+
 def review(run):
     meta = load(run / 'manifest.json')
     stage = meta['stage']
-    fields = list({1:'abc', 2:'def'}[stage])
+    fields = play.FIELDS[stage]
     planned = load(run / 'plan.json')['runs']
     results = load(run / 'results.json')
     require(len(planned)==len(results)>0,'incomplete plan')
@@ -83,7 +102,7 @@ def review(run):
         require(not result['error'] and result['step']==len(phase['steps'])-1, 'last command missing')
         require(audit['fields']==fields,'stage mismatch')
         starts,ends,arrivals,trips,marks,fox,gate,actions = [],[],[],[],[],[],[],[]
-        rock_cases, rock_suites, gate_feedback, quest = [], [], [], []
+        rock_cases, rock_suites, gate_feedback, quest, space = [], [], [], [], []
         counts = Counter()
         for event in lines(folder / 'events.jsonl'):
             k,v=event['event'],event['data']
@@ -129,6 +148,9 @@ def review(run):
                     if not s['case'].startswith('outside_'):
                         require(abs(s['reset_ticks']-480)<=1,'incorrect kickrock reset')
                 rock_suites.append(v)
+                space.append([])
+            if k in ('evasion','exit_roundtrip','exit_not_walked'):
+                space[-1].append((k,v))
             if k=='gate_feedback':
                 require(v['pin_count']==1 and v['boss_after_wait']==v['boss_events'], 'gate feedback mismatch')
                 gate_feedback.append({'state':v['state'],'pin_count':v['pin_count'],'hud':v['hud']})
@@ -143,16 +165,18 @@ def review(run):
                 gate.count('shut')==audit['closed_gate'],'interaction event count mismatch')
         require(counts['boss_reached']==result['boss_events'],'boss event count mismatch')
         require(len(rock_suites)==sum(s['op']=='rock_suite' for s in phase['steps']),'unverified kickrock suite')
-        if stage==2:
+        arenas = [arena_space(v['id'],own) for v,own in zip(rock_suites,space)] if stage>=3 else []
+        if stage in (2,4,5):
             require(len(gate)==len(gate_feedback)==sum(s['op']=='gate' for s in phase['steps']),
-                    'missing S2 gate checks')
-            require(counts['quest_pickup']==sum(s['op']=='use' and s['id']=='f_skirt' for s in phase['steps']),
-                    'missing skirt pickup audit')
+                    f'missing S{stage} gate checks')
+        if stage>=2:
+            require(counts['quest_pickup']==sum(s['op']=='use' and s['id'] in QUEST[stage] for s in phase['steps']),
+                    'missing quest pickup audit')
         require(counts['saved']==counts['save_check']==len(result['saves']),'save check count mismatch')
         require(counts['resume_check']==int(phase['start']=='resume'),'resume check mismatch')
         if phase.get('quest_only'):
             require(not any(k in ('stones','met','opened','found') or k=='taken' and
-                    v!='f_skirt' for k,v in marks),'optional interaction on quest-only path')
+                    v not in QUEST[stage] for k,v in marks),'optional interaction on quest-only path')
         ticks=0
         physics=None
         floors=[]
@@ -194,7 +218,7 @@ def review(run):
             run_carry_ticks=audit['run_carry_ticks'],max_attachment_gap=audit['max_attachment_gap'],
             fox_audit=fox,tail_framed={m:v['framed'] for m,v in tails.items()},actions=actions,marks=marks,
             saves=result['saves'],resume_checks=counts['resume_check'],gate=gate,boss_events=result['boss_events'],
-            gate_feedback=gate_feedback,quest=quest,rock_suites=rock_suites,rock_cases=rock_cases))
+            gate_feedback=gate_feedback,quest=quest,rock_suites=rock_suites,rock_cases=rock_cases,arenas=arenas))
     return dict(run=run.name,stage=stage,engine=meta['godot'],project_sha256=game.hexdigest(),
                 plan_sha256=meta['sha256']['plan.json'],pad=meta['pad'],render=meta['render'],partial=meta.get('partial',False),phases=observed)
 

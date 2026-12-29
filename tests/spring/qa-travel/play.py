@@ -13,9 +13,10 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = next((p for p in ROOT.parents if (p / 'project.godot').is_file()), None)
-FIELDS = {1:list("abc"), 2:list("def"), 3:list("ghi")}
+FIELDS = {1:list("abc"), 2:list("def"), 3:list("ghi"), 4:list("jkl"), 5:list("mno")}
 ENTRIES = {"a":["start","AB"],"b":["AB","BC"],"c":["BC"],"d":["start","DE"],"e":["DE","EF"],"f":["EF"],
-           "g":["start","GH"],"h":["GH","HI"],"i":["HI"]}
+           "g":["start","GH"],"h":["GH","HI"],"i":["HI"],
+           "j":["start","JK"],"k":["JK","KL"],"l":["KL"],"m":["start","MN"],"n":["MN","NO"],"o":["NO"]}
 
 ADAPTER = ROOT / 'adapter.gd'
 
@@ -75,8 +76,9 @@ def validate(plan, stage):
     for i,phase in enumerate(plan['runs']):
         if phase.get('start') == 'resume' and not i:
             raise SystemExit('A resume needs a previous phase in this isolated run.')
-        if phase.get('quest_only') and stage not in (2,3):
-            raise SystemExit('quest_only applies to S2 and S3.')
+        # S5 has no errand, so quest_only there means nothing at all was collected.
+        if phase.get('quest_only') and stage not in (2,3,4,5):
+            raise SystemExit('quest_only applies to S2 through S5.')
         if any(k in phase for k in ('fields','stage','first_map','tail')):
             raise SystemExit('Use command-line options for stage, fields and tail.')
         if not isinstance(phase.get("steps"), list):
@@ -91,15 +93,15 @@ def validate(plan, stage):
         for c in phase['steps']:
             if not isinstance(c, dict) or c.get('op') not in {
                 'go', 'path', 'floor', 'bridge', 'portal', 'gate', 'use', 'kick',
-                'drop', 'hold', 'climb', 'assert', 'rock_suite'
+                'drop', 'hold', 'climb', 'assert', 'rock_suite', 'face'
             }:
                 raise SystemExit('Invalid command: ' + str(c))
             if int(c.get('ticks', 1)) <= 0 or int(c.get('limit', 12000)) <= 0:
                 raise SystemExit('Ticks and limits must be positive.')
             if c['op'] == 'path' and not c.get('points'):
                 raise SystemExit('Empty path.')
-            if c['op'] == 'rock_suite' and (not c.get('id') or not c.get('target') or stage not in (2, 3)):
-                raise SystemExit('rock_suite requires an actual S2 kickrock or S3 splash id and dummy target id.')
+            if c['op'] == 'rock_suite' and (not c.get('id') or not c.get('target') or stage not in (2, 3, 4, 5)):
+                raise SystemExit('rock_suite requires an actual S2 kickrock, S3 splash, S4 leaf or S5 snow id and dummy target id.')
             if c['op'] == 'climb' and not ADAPTER.is_file():
                 raise SystemExit('No climb adapter at ' + str(ADAPTER))
 
@@ -150,8 +152,8 @@ def main():
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text(encoding='utf-8'))
     validate(plan,args.stage)
-    if args.stage == 3 and not args.pad and any(c['op'] == 'rock_suite' for r in plan['runs'] for c in r['steps']):
-        parser.error('Stage 3 arena checks require --pad for contact and movement measurements.')
+    if args.stage >= 3 and not args.pad and any(c['op'] == 'rock_suite' for r in plan['runs'] for c in r['steps']):
+        parser.error('Arena checks from stage 3 on require --pad for contact and movement measurements.')
     source = find_project(args.source)
     output = output_root(args.out, source)
     required = required_maps(plan, args.stage, args.partial)

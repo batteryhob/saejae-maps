@@ -12,6 +12,7 @@ EDGE = "#7888A0"
 LIGHT = "#F7F9FA"
 COLORS = (ORANGE, EDGE, TEAL)
 FONT = Path("/usr/share/fonts/opentype/noto")
+NUMERAL = {3: "아홉", 4: "열두", 5: "열다섯"}
 
 
 @lru_cache(maxsize=32)
@@ -26,7 +27,9 @@ def portions(item):
 
 
 def chart(directory, report, path, away_fn):
-    image = Image.new("RGB", (2555, 2340), LIGHT)
+    stages = report["stages"]
+    count = len(stages)
+    image = Image.new("RGB", (50+835*count, 2340), LIGHT)
     draw = ImageDraw.Draw(image)
 
     def label(x, y, text, size, color=INK, bold=False, align="l"):
@@ -61,31 +64,32 @@ def chart(directory, report, path, away_fn):
             draw.line((left, top+offset, left+w, top+offset), "#DFE7EA")
         for i, j in walk:
             color = ORANGE if (i, j) in on else TEAL if (i, j) in away else EDGE
-            draw.rectangle((left+round(i*cell), top+round(j*cell),
-                            left+round((i+1)*cell)-1, top+round((j+1)*cell)-1), color)
+            x0, y0 = left+round(i*cell), top+round(j*cell)
+            # Wide maps can shrink a cell below 1 px. It still gets one pixel.
+            draw.rectangle((x0, y0, max(x0, left+round((i+1)*cell)-1),
+                            max(y0, top+round((j+1)*cell)-1)), color)
 
     def signed(value):
         return f"{value:+.1%}".replace("-", "−")
 
-    one, two, three = (report["stages"][s] for s in ("1", "2", "3"))
-    change = three["walkable_m2"] / two["walkable_m2"] - 1
+    change = stages[str(count)]["walkable_m2"] / stages[str(count-1)]["walkable_m2"] - 1
     draw.rectangle((0, 0, image.width, 212), INK)
-    label(54, 43, "문경새재    /    그레이박스 공간 검수     01 – 03", 25, "#B8D7D1", True)
-    label(50, 111, "같은 축척으로 본 아홉 탐험맵", 58, "white", True)
+    label(54, 43, f"문경새재    /    그레이박스 공간 검수     01 – 0{count}", 25, "#B8D7D1", True)
+    label(50, 111, f"같은 축척으로 본 {NUMERAL[count]} 탐험맵", 58, "white", True)
     label(54, 178, "1.5 m 격자에서 추정한 보행 면적    ·    북쪽이 위    ·    옅은 눈금 한 칸은 100 m × 100 m", 26, "#D3E5EA")
-    label(2495, 63, "2 → 3스테이지 보행 면적", 26, "#D3E5EA", True, "r")
-    label(2495, 139, signed(change), 68, "white", True, "r")
+    label(image.width-60, 63, f"{count-1} → {count}스테이지 보행 면적", 26, "#D3E5EA", True, "r")
+    label(image.width-60, 139, signed(change), 68, "white", True, "r")
     for x, color, text in zip((56, 591, 1132), COLORS, ("주동선에 쓰인 바닥과 벽 띠", "그 바깥 6 m 이내", "그 바깥 6 m 초과")):
         draw.rectangle((x, 250, x+27, 277), color)
         label(x+44, 263, text, 28, INK, True)
     maximum = max(f["walkable_m2"] for f in fields.values())
-    for col, stage in enumerate(("1", "2", "3")):
+    for col, stage in enumerate(stages):
         x = 36 + col*835
-        total = report["stages"][stage]
+        total = stages[stage]
         label(x+14, 346, stage+"스테이지", 36, INK, True)
         label(x+794, 346, f'{total["walkable_m2"]:,.0f} m²', 38, INK, True, "r")
-        blocks(x+16, 388, total, 780/max(one["walkable_m2"], two["walkable_m2"], three["walkable_m2"]))
-        for row, key in enumerate(("abc", "def", "ghi")[col]):
+        blocks(x+16, 388, total, 780/max(t["walkable_m2"] for t in stages.values()))
+        for row, key in enumerate(k for k, f in fields.items() if str(f["stage"]) == stage):
             y = 429 + row*585
             item = fields[key]
             draw.rounded_rectangle((x, y, x+810, y+566), 16, fill="white", outline="#D4E1E3", width=2)

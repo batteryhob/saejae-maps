@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parents[2] if len(ROOT.parents) > 2 else Path.cwd()
 MODES = "check terrain cap straight floors slope joins walls tops ledges"
+FIELDS = "abcdefghijklmno"  # Three maps per stage, in play order
 SPEC = {
     "terrain": ("terrain_spec.gd", "TERRAIN_UNIT rays="),
     "cap": ("cap_spec.gd", "CAP_UNIT rays="),
@@ -45,7 +46,7 @@ def run():
     p.add_argument("--source", type=Path, default=PROJECT)
     p.add_argument("--out", type=Path, help="New directory for snapshot and reports")
     p.add_argument("--godot", default="godot", help="Godot executable")
-    p.add_argument("--field", required=True, choices=list("abcdefghi"))
+    p.add_argument("--field", required=True, choices=list(FIELDS))
     p.add_argument("modes", nargs="+", choices=MODES.split())
     p.add_argument(
         "--only",
@@ -85,7 +86,7 @@ def run():
         p.error("Godot executable missing")
     exe = str(Path(exe).resolve())
     field = a.field
-    stage = "3" if field in "ghi" else "2" if field in "def" else "1"
+    stage = str(FIELDS.index(field) // 3 + 1)
     if not (src / "maps" / (field + "_data.gd")).is_file():
         p.error("missing data file")
     if len(set(a.modes)) != len(a.modes):
