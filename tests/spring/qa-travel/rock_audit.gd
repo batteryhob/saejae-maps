@@ -204,7 +204,8 @@ func _case(label: String) -> void:
 	driver._note("rock_case",evidence)
 
 # Start from the actual kick location and reach the center using stick movement.
-# Try 16 radial dodges, then follow each declared exit 5 m onto the connected trail and return.
+# Try 16 radial dodges, then follow each declared exit 5 m onto the connected trail, farther if that is still
+# inside the clear radius, and return.
 func _space() -> void:
 	var arena: Dictionary = driver._row("arenas", rock.get("row").arena)
 	var center: Vector3 = arena.center
@@ -242,15 +243,25 @@ func _space() -> void:
 		if center.distance_squared_to(_vec(curve[0])) > center.distance_squared_to(_vec(curve[-1])):
 			curve.reverse()
 		var near: Vector3 = _vec(curve[0])
-		var target_pos: Vector3 = _vec(curve[mini(5,curve.size()-1)])
+		var first: int = mini(5,curve.size()-1)
+		var turn: int = first
 		var tick0: int = driver.tick
 		driver.measure()
 		await driver._move(near,{"r":0.30,"dy":1.5})
-		await driver._move(target_pos,{"r":0.25,"dy":1.5})
-		var reached_tick: int = driver.tick
+		await driver._move(_vec(curve[turn]),{"r":0.25,"dy":1.5})
 		var crossed: Vector3 = driver.actor.global_position
-		var crossed_floor: String=driver.last_frame.floor
 		var actual_dist: float = driver._xz(crossed-center).length()
+		# A trail that starts deep inside the arena is still within the clear radius here. Stay on it until the
+		# body itself is outside. If the trail ends first, "beyond" is not positive and review fails as before.
+		while not driver.failure and actual_dist <= float(arena.clear) and turn < curve.size()-1:
+			turn += 1
+			await driver._move(_vec(curve[turn]),{"r":0.25,"dy":1.5})
+			crossed = driver.actor.global_position
+			actual_dist = driver._xz(crossed-center).length()
+		var reached_tick: int = driver.tick
+		var crossed_floor: String=driver.last_frame.floor
+		for i in range(turn-1,first-1,-1): # Come back over the same extra points.
+			await driver._move(_vec(curve[i]),{"r":0.25,"dy":1.5})
 		await driver._move(near,{"r":0.30,"dy":1.5})
 		await _recenter(center)
 		driver.report("exit_roundtrip", {"arena":arena.id,"exit":exit_id,"start":tick0,"cross":reached_tick,
