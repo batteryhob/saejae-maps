@@ -26,6 +26,77 @@ float dab(vec2 at_){
     return clamp((texture(paper,at_).r-.57)*3.95,-1.,1.);
 }
 
+// 여름 물가(G–I). 젖은 자리를 한 가지 바위색으로 메우지 않는다. 마른 모래, 자갈, 젖은 돌이 붓에서 차례로 끊긴다.
+// 물감과 돌은 D의 물가(art/d/site/brook.gdshaderinc)에서 왔다. 길의 황토는 섞지 않아 여울과 마른 길이 갈린다.
+// 자리는 물가 마스크만 보고 정한다. 수면이 실제로 끝나는 선은 이 재질이 모르고, 바꾸지도 않는다.
+
+// 물살이 가려 놓은 둥근 돌 한 겹. at_: 돌 한 자리가 1인 땅의 좌표, crowd_: 돌이 놓인 몫, rag_: 한지 결, soft_: 반 픽셀.
+// x: 배 밑과 발치의 먹, y: 등의 밝기, z: 돌의 몫.
+vec3 cobbles(vec2 at_,float crowd_,float rag_,float soft_){
+    vec2 cell_=floor(at_);
+    vec2 local_=fract(at_);
+    vec3 stone_=vec3(0.);
+    float foot_=0.;
+    for(int u_=-1;u_<=1;++u_){
+        for(int v_=-1;v_<=1;++v_){
+            vec2 id_=vec2(float(u_),float(v_));
+            vec2 kind_=ss_hash(cell_+id_+vec2(41.3,7.1));
+            // 무리의 가장자리에서는 돌이 잘리지 않고 잘아진다.
+            float grown_=smoothstep(0.,.09,crowd_-kind_.x);
+            if(grown_<.2)continue;
+            vec2 spot_=ss_hash(cell_+id_+vec2(3.7,11.9));
+            float size_=mix(.17,.42,kind_.y*kind_.y)*grown_;
+            float turn_=6.283*spot_.x;
+            vec2 off_=(local_-id_-.5-.46*(spot_-.5))/size_;
+            vec2 lean_=vec2(off_.x*cos(turn_)+off_.y*sin(turn_),(off_.y*cos(turn_)-off_.x*sin(turn_))*1.42);
+            float s_=length(lean_)+.09*rag_;
+            float up_=dot(off_,normalize(SS_SUN.xz))+.16*rag_;
+            float w_=.05+soft_/size_;
+            float whole_=1.-smoothstep(.97-w_,.97+w_,s_);
+            foot_=max(foot_,(1.-smoothstep(1.06,1.26+w_,s_))*smoothstep(.10,.42,-up_));
+            if(whole_>stone_.z){
+                stone_=vec3(smoothstep(.72,.90,s_)*smoothstep(.05,.50,-up_),
+                    smoothstep(-.70,-.34,up_)*(.34+.66*fract(spot_.y*7.3)),whole_);
+            }
+        }
+    }
+    return vec3(max(foot_*(1.-stone_.z),stone_.x*stone_.z),stone_.yz);
+}
+// margin_: 물가 마스크를 2 m로 뭉갠 값. 마스크의 변에서 .5이고 물 쪽으로 1이 된다. hand_: 한지의 wash, stroke, fibre, mass.
+// lay_: 모래가 얹힐 만큼 누운 정도. 선 자리는 0이라 바위 붓질이 그대로 남는다.
+void summer_bank(vec3 at_,float pixel_,float metres_,float level_,float key_,float ao_,float margin_,float lay_,vec4 hand_,
+                 inout vec3 lit_,inout vec3 dark_){
+    float reach_=margin_+.17*hand_.x+.05*hand_.w;
+    float belt_=lay_*smoothstep(.40,.60,smoothstep(.36,.66,reach_)+.17*hand_.z+.24*hand_.y);
+    if(belt_<.004)return;
+    vec3 silt_=mix(vec3(.640,.690,.690),vec3(.885,.840,.715),smoothstep(-.55,.60,hand_.y+.25*hand_.z));
+    // 볕이 드는 자리는 마른 붓이 종이를 남긴다.
+    silt_=mix(silt_,vec3(.955,.905,.785),.50*smoothstep(.06,.62,hand_.y+.30*hand_.z)*smoothstep(.30,.68,key_));
+    float glow_=mix(.84,1.04,smoothstep(.05,.75,key_+.12*hand_.y));
+    // 젖은 돌은 같은 돌에 먹을 한 겹, 물에 닿는 데서 한 겹 더 얹은 것이다.
+    float soak_=smoothstep(.42,.60,smoothstep(.62,.94,reach_)+.19*hand_.z+.16*hand_.y);
+    float deep_=smoothstep(.42,.60,smoothstep(.80,.98,margin_)+.22*hand_.z-.20*hand_.y);
+    vec3 damp_=mix(vec3(1.),vec3(.530,.715,.890),soak_)*mix(vec3(1.),vec3(.620,.810,.850),deep_);
+    vec3 bed_=silt_*glow_*damp_;
+    float seen_=belt_*(1.-smoothstep(18.,42.,metres_));
+    if(seen_>.01){
+        // 굵은 돌은 누운 자리에만 드물게 얹히고, 잔자갈은 무리를 지어 비탈까지 오른다.
+        float family_=smoothstep(-.28,.42,(textureLod(paper,.047*at_.xz+vec2(.41,.17),5.).r-.57)*8.)*smoothstep(.46,.74,margin_);
+        for(int k_=0;k_<2;k_++){
+            float size_=k_==0?2.07:4.9;
+            float crowd_=k_==0?smoothstep(.955,.990,level_)*(.08+.34*family_):smoothstep(.90,.96,level_)*(.02+.56*family_);
+            vec3 cob_=cobbles(at_.xz*size_+vec2(17.3*float(k_)),crowd_,hand_.z,.5*size_*pixel_);
+            float near_=seen_*(k_==0?1.:1.-smoothstep(11.,24.,metres_));
+            vec3 back_=mix(vec3(.470,.645,.750),vec3(.955,.900,.775),cob_.y)*glow_*mix(vec3(1.),damp_,.55);
+            bed_=mix(bed_,back_,cob_.z*near_);
+            bed_*=1.-.46*cob_.x*near_;
+        }
+    }
+    bed_*=mix(vec3(.70,.81,.90),vec3(1.),ao_);
+    lit_=mix(lit_,bed_,belt_);
+    dark_=mix(dark_,ss_shade(bed_,0.),belt_);
+}
+
 void vertex(){
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
@@ -84,12 +155,18 @@ void fragment(){
     float soil=smoothstep(.685,.765,up);
     float path=wall?0.:smoothstep(.47,.73,corridor.r+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
 
+    float margin=0.;
+    float lay=0.;
+    float turf=soil;
     if(summer_banks && (!wall || cap>0.)){
         // The surveyed water mask has a half-metre apron. Reveal the wet
         // mineral ground in it, easing into broken ochre above the waterline.
-        float margin=textureLod(wash_field,uv,2.).g*inside;
+        margin=textureLod(wash_field,uv,2.).g*inside;
         float shore=smoothstep(.12,.58,margin+.18*stroke+.14*fibre+.08*wash);
         soil*=1.-.86*wet;
+        // 누운 물가는 summer_bank가 모래와 자갈로 덮는다. 그 붓이 끊긴 틈으로는 바위가 아니라 흙과 풀이 비친다.
+        lay=smoothstep(.58,.74,n.y)*(wall?cap:1.);
+        turf=mix(soil,turf,lay);
         path=max(path,.78*shore*(wall?cap:1.));
     }
     // Snow lingers on cool sheltered faces. The trodden path stays earth.
@@ -133,7 +210,7 @@ void fragment(){
         trail=mud;
         straw=.34;
     }
-    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,cap)*soil:soil,trail,wet,snow,aspect,
+    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,cap)*turf:turf,trail,wet,snow,aspect,
             straw,cast,root,lit,shade,nib);
     press=nib*2.-1.;
     if(deep){
@@ -154,6 +231,8 @@ void fragment(){
         lit*=mix(vec3(1.),vec3(.85,.905,.965),tamp)*(1.-vec3(.10,.07,.03)*lip);
         shade*=mix(vec3(1.),vec3(.88,.925,.975),tamp)*(1.-vec3(.08,.05,.02)*lip);
     }
+
+    if(lay>0.)summer_bank(p,max(length(px.xz),length(py.xz)),d,n.y,sunlit,COLOR.r,margin,lay,vec4(wash,stroke,fibre,mass),lit,shade);
 
     // 폭포가 적신 바위. 흙, 풀, 눈, 길은 그대로 둔다.
     fw_soak(p,px,py,n,d,(1.-soil)*(1.-snow)*(1.-path)*(1.-cap)*(1.-smoothstep(.62,.86,n.y)),lit,shade);

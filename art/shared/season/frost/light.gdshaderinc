@@ -118,6 +118,10 @@ float still_inside(vec2 p_){
 // 빙벽. 언 물이 턱마다 함께 흘러 굵은 기둥이 되고, 턱 끝에서 크고 작은 고드름으로 끊긴다. 턱의 선은 벽을 따라
 // 완만하게 굽고 그 밑은 그늘진 속얼음이다. glaze_: 얼음 둘레까지 푸르게 언 바위의 몫. 붙을 수 없는 면의 넓이와 같다.
 const float STILL_TIER = 7.6;
+// 멀리서 본 빙벽의 결. 두세 미터 굵기의 획이 벽을 타고 길게 내린다. 종이가 아니라 벽에 맞춘 크기라 한 폭에 대여섯 줄이 선다.
+float still_run(vec2 m_,vec2 mx_,vec2 my_,vec2 size_){
+    return clamp((textureGrad(paper,ss_nib(m_*size_),ss_nib(mx_*size_),ss_nib(my_*size_)).r-.57)*5.,-1.,1.);
+}
 float still_fall(vec2 m_,vec3 nrm_,float metres_,out vec3 c_,out float glaze_){
     vec2 mx_=dFdx(m_);
     vec2 my_=dFdy(m_);
@@ -134,7 +138,9 @@ float still_fall(vec2 m_,vec3 nrm_,float metres_,out vec3 c_,out float glaze_){
     float px_=max(span_.x/.74,.012);
     float fine_=1.-smoothstep(.16,.44,px_);
     float rise_=(m_.y+2.4*sag_)/STILL_TIER;
-    float tier_=1.-smoothstep(.05,.16,span_.y/STILL_TIER);
+    // 턱은 벽 앞에 선 사람의 것이다. 멀리서는 같은 간격의 가로줄이 사다리로 읽혀, 턱을 거두고 세로획으로 갈아 준다.
+    float afar_=smoothstep(38.,105.,metres_);
+    float tier_=(1.-smoothstep(.05,.16,span_.y/STILL_TIER))*(1.-afar_);
     float up_=fract(rise_)*STILL_TIER;   // 제 턱에서 위로
     float down_=STILL_TIER-up_;          // 윗단의 턱에서 아래로
     vec2 pick_=ss_hash(vec2(own_,floor(rise_)+1.));
@@ -143,6 +149,7 @@ float still_fall(vec2 m_,vec3 nrm_,float metres_,out vec3 c_,out float glaze_){
     float side_=clamp(1.7*dot(normalize(vec2(nrm_.z,-nrm_.x)+vec2(.0001)),SS_SUN.xz),-1.,1.);
     float v_=.56+.21*broad_+.15*pull_+.10*(clamp(dot(nrm_,SS_SUN),-.2,1.)-.3);
     v_+=fine_*(.13*(round_-.62)+.12*side_*x_*2.);
+    v_+=afar_*(.27*still_run(m_+vec2(5.,0.),mx_,my_,vec2(.040,.0085))+.15*still_run(m_+vec2(2.3,31.),mx_,my_,vec2(.095,.021)));
     // 턱 밑은 깊고, 그 아래 어깨가 볕을 받아 가장 밝다. 제 턱에 가까울수록 속이 비쳐 옥빛이 돈다.
     v_-=tier_*.40*(1.-smoothstep(.25,2.3,down_));
     v_+=tier_*(.15*smoothstep(1.7,3.1,down_)*(1.-smoothstep(3.6,6.2,down_))-.10*(1.-smoothstep(0.,1.3,up_)));
