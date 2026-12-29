@@ -1,0 +1,177 @@
+// Ground, path, snow and rock of one valley, painted by one hand. The A-F hills
+// and the D pigment pass both arrive here with their own masks.
+#include "res://art/shared/season/sansu.gdshaderinc"
+
+// 눈이 막 걷힌 골(C, 0.22)에서만 1. 한겨울(A·B)과 눈 없는 골(D·E·F)은 0이라 제 물감을 그대로 쓴다.
+float ss_thaw(float cold_){
+    return smoothstep(.05,.18,cold_)*(1.-smoothstep(.35,.60,cold_));
+}
+vec3 ss_lawn(float v_,float side_,float dry_,float cold_){
+    // Malachite. Blue-green in the hollows, clear green on the flats, and only the
+    // sunlit pulls turn yellow. The woods stay darker and bluer than this, so meadow
+    // and forest never merge.
+    vec3 m_=mix(vec3(.150,.475,.400),vec3(.245,.605,.390),smoothstep(.20,.40,v_));
+    m_=mix(m_,vec3(.400,.735,.410),smoothstep(.40,.60,v_));
+    m_=mix(m_,vec3(.585,.830,.445),smoothstep(.60,.82,v_));
+    m_=mix(m_,vec3(.745,.890,.540),smoothstep(.86,1.,v_));
+    if(side_<-.5)m_*=vec3(.92,1.01,1.06);
+    if(side_>.5)m_*=vec3(1.06,1.01,.91);
+    // Where the snow has just left, green returns a little olive, never grey.
+    m_=mix(m_,vec3(dot(m_,vec3(.30,.55,.15)))*vec3(.94,1.05,.66),.16*cold_);
+    // 원화 9의 양지. 민트로 뜨던 낮은 단계만 풀빛으로 돌리고, 밝은 단계는 색상을 지킨 채 형광만 한 겹 던다.
+    m_*=mix(vec3(1.),mix(vec3(1.36,.98,.80),vec3(.965,.960,.955),smoothstep(.40,.66,v_)),ss_thaw(cold_));
+    // Last year's straw holds the sun.
+    vec3 straw_=mix(vec3(.620,.480,.310),vec3(.950,.845,.590),smoothstep(.16,.86,v_));
+    return mix(m_,straw_,dry_);
+}
+// A trodden path is warm ochre, polished by feet. In the snow valleys it is the
+// one warm brown that crosses the blue and the white.
+vec3 ss_earth(float v_,float cold_){
+    vec3 c_=mix(vec3(.565,.430,.310),vec3(.745,.610,.435),smoothstep(.12,.48,v_));
+    c_=mix(c_,vec3(.905,.795,.605),smoothstep(.54,.95,v_));
+    vec3 f_=mix(vec3(.365,.280,.260),vec3(.590,.455,.350),smoothstep(.12,.48,v_));
+    f_=mix(f_,vec3(.790,.650,.490),smoothstep(.54,.95,v_));
+    return mix(c_,f_,cold_);
+}
+// Snow turned from the sun is lit by the sky alone.
+vec3 ss_snowfield(float v_){
+    vec3 c_=mix(vec3(.510,.735,.955),vec3(.745,.885,.985),smoothstep(.08,.46,v_));
+    return mix(c_,SS_SNOW,smoothstep(.42,.82,v_));
+}
+
+// at_, dx_, dy_: world position and its screen derivatives. nrm_: world normal.
+// eye_: towards the lens. ao_: 1 in the open. soil_: 1 where earth covers rock.
+// tread_, wet_, snow_, cast_ (canopy shade), root_ (contact): 0..1.
+// lit_ is what the sun shows. dark_ is the same place under one wash of ink.
+void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float ao_,
+             float soil_,float tread_,float wet_,float snow_,float side_,float dry_,
+             float cast_,float root_,out vec3 lit_,out vec3 dark_,out float nib_){
+    vec2 k_=vec2(.21,.41);
+    vec2 g_=at_.xz+k_*at_.y;
+    vec2 gx_=dx_.xz+k_*dx_.y;
+    vec2 gy_=dy_.xz+k_*dy_.y;
+    float brush_=ss_near_gain(SS_LAND_STROKE,metres_);
+    float wash_=ss_wash(g_,gx_,gy_,metres_,6.5);
+    float stain_=ss_wash(g_+vec2(13.7,41.3),gx_,gy_,metres_,1.9);
+    // The tooth of the sheet itself, two or three pixels wide at any distance.
+    float grain_=ss_mark(g_*.63,gx_*.63,gy_*.63,metres_,1.,.8);
+    float key_=dot(nrm_,SS_SUN);
+    vec4 basin_=textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.);
+    float cold_=clamp(basin_.b,0.,1.);
+    float rise_=at_.y-basin_.r;
+    float high_=smoothstep(6.,55.,rise_);
+    float steep_=1.-smoothstep(.62,.86,nrm_.y+.08*stain_);
+    nib_=clamp(.5+.55*stain_,0.,1.);
+
+    // Rock. Long folds first. Short strokes gather inside a fold and leave the
+    // sheet empty between two folds, so a cliff has a few dark places and rest.
+    // Far away the hand spends fewer, larger strokes, then only the one wash.
+    float far_=smoothstep(48.,210.,metres_);
+    // 중경. The mountains past this valley, seen through clear air. Nothing within 120 m of
+    // the eye is touched by it.
+    float mid_=smoothstep(120.,380.,metres_);
+    float gather_=0.;
+    float mark_=0.;
+    float hair_=0.;
+    float jun_=0.;
+    if(steep_>.005){
+        float reach_=metres_*(1.+.9*far_);
+        float fold_=ss_jun(at_+vec3(31.7,3.1,12.9),dx_,dy_,nrm_,reach_,5.6);
+        jun_=ss_jun(at_,dx_,dy_,nrm_,reach_,1.7);
+        gather_=(1.-smoothstep(-.34,.26,fold_+.55*(key_-.30)-.10*high_))*steep_;
+        mark_=smoothstep(.16+.12*far_,.58+.12*far_,-jun_)*mix(.07,1.,gather_)*steep_;
+        if(metres_<120.)hair_=smoothstep(.26,.64,-ss_jun(at_+vec3(5.3,2.1,8.7),dx_,dy_,nrm_,metres_,.46))
+            *gather_*(1.-smoothstep(45.,110.,metres_));
+    }
+    // The strokes themselves decide where one tone gives way to the next. Without
+    // them a tone would stop along the straight edge of a triangle of the mesh.
+    float v_=.68+(.28-.06*steep_)*(key_-.30)+.11*wash_+.06*stain_+.065*jun_*steep_*brush_+.07*(1.-high_);
+    v_=mix(v_,.97,.78*(1.-steep_)*smoothstep(-.25,.45,key_));
+    v_-=.15*gather_*(1.-.35*far_);
+    v_=mix(v_,.64,.42*far_*steep_);
+    v_-=(mix(.29,.42,high_)*mark_*(1.-.66*far_)+.12*hair_)*brush_;
+    v_-=.24*(1.-ao_);
+    // 기준서 3, 바림. Beyond the walls one can touch, a mountain is one graded wash, dark
+    // under the crest and open at the foot. The sunny flank takes half of it. Near walls
+    // keep their steps. A crest stands about one relief above its floor. The wash is thinned
+    // by a third in 중경, so that the crest is held by its line and not by grey.
+    float lee_=far_*steep_*mix(1.,.5,smoothstep(-.10,.55,key_+.18*wash_));
+    v_+=lee_*mix(.12,mix(-.36,-.23,mid_),smoothstep(.30,1.05,rise_/max(basin_.g,24.)));
+    // Air fills the darks first. A far face keeps its folds but no longer turns grey.
+    v_=mix(v_,.26+.74*v_,mid_);
+    v_=mix(v_,ss_tone(v_),.62*(1.-.5*far_)*(1.-.7*lee_));
+    // A wall gives its red up to the air long before it gives up its drawing.
+    vec3 rock_=ss_rock(v_)*mix(vec3(1.),vec3(.80,.96,1.08),far_);
+
+    // Living ground. Flat pulls of a wide brush laid beside each other. Each
+    // stops with an edge, and on the lit flats the dry end of a pull leaves the
+    // sheet showing.
+    vec2 r_=vec2(g_.x*.83+g_.y*.56,g_.y*.83-g_.x*.56);
+    vec2 rx_=vec2(gx_.x*.83+gx_.y*.56,gx_.y*.83-gx_.x*.56);
+    vec2 ry_=vec2(gy_.x*.83+gy_.y*.56,gy_.y*.83-gy_.x*.56);
+    float pull_=ss_stroke(r_,rx_,ry_,metres_,3.6);
+    float near_=1.-smoothstep(70.,180.,metres_);
+    float lv_=.55+.60*(key_-.62)+.17*wash_+.13*pull_*brush_+.04*stain_;
+    // What the cliffs taught, laid flat. Short blades gather where a pull runs dark
+    // and leave the lit side of it open. They cross the pull, or grass looks raked.
+    if(near_>.01&&soil_>.01){
+        mat2 turn_=mat2(vec2(.79,-.61),vec2(.61,.79));
+        float blade_=ss_stroke(turn_*r_+vec2(7.1,2.9),turn_*rx_,turn_*ry_,metres_,1.2);
+        lv_-=.13*brush_*near_*smoothstep(.08,.52,-blade_)*(1.-smoothstep(-.30,.50,pull_+.45*wash_));
+    }
+    lv_=mix(lv_,ss_tone(lv_),.74*near_);
+    // New green and last year's straw are not stirred together on the palette,
+    // which only makes mud. Each pull of the brush is loaded with one of them.
+    float load_=smoothstep(.36,.62,dry_+(.40*pull_+.24*stain_)*4.*dry_*(1.-dry_));
+    vec3 lawn_=ss_lawn(lv_,side_,load_,cold_);
+    float fly_=smoothstep(.30,.66,pull_+.30*stain_+.22*grain_)*smoothstep(.34,.70,key_)*(1.-smoothstep(26.,90.,metres_));
+    lawn_=mix(lawn_,vec3(.915,.945,.600),.34*fly_*(1.-.5*load_));
+    // Turf on a far shoulder is part of the mountain. It turns blue-green with the rock.
+    lawn_=mix(lawn_,dot(lawn_,vec3(.30,.55,.15))*vec3(.76,1.02,1.04),.58*mid_);
+
+    // The path keeps one clear edge, where the ochre wash stopped and dried.
+    float ev_=.58+.40*(key_-.60)+.15*wash_+.11*pull_*brush_+.05*stain_;
+    ev_=mix(ev_,ss_tone(ev_),.55*near_);
+    vec3 earth_=ss_earth(ev_,cold_);
+    float path_=smoothstep(.36,.58,tread_);
+    float rim_=smoothstep(.16,.42,tread_)*(1.-smoothstep(.46,.78,tread_));
+    vec3 field_=mix(lawn_,earth_,path_);
+    field_*=vec3(1.)-vec3(.20,.30,.42)*rim_*(1.-.6*snow_);
+
+    vec3 c_=mix(rock_,field_,soil_);
+    // Moss dots come in small families, and only where turf breaks over a steep
+    // lip of rock. On an open slope they would only read as stains.
+    float lip_=smoothstep(.10,.40,soil_)*(1.-smoothstep(.62,.95,soil_))*smoothstep(.24,.58,steep_);
+    float moss_=ss_dots(g_,metres_,.40)*lip_*smoothstep(.05,.45,-stain_)*(1.-path_)*(1.-smoothstep(90.,200.,metres_));
+    c_=mix(c_,vec3(.070,.325,.225),.58*moss_);
+    c_*=mix(vec3(1.),vec3(.58,.80,.86),.75*wet_);
+
+    // In a thawing valley the last patches of a far slope would only read as white specks.
+    float cover_=snow_*(1.-.72*mark_)*(1.-.55*mid_*(1.-cold_));
+    vec3 fall_=ss_snowfield(.60+.60*(key_-.55)+.15*wash_+.06*pull_*brush_+.04*stain_);
+    // 풀밭에 남은 잔설은 볕에서 순백으로 날아가지 않게 한지빛으로 한 겹 누른다.
+    fall_*=mix(vec3(1.),vec3(.905,.910,.890),ss_thaw(cold_));
+    c_=mix(c_,fall_,cover_);
+    c_=mix(c_,vec3(.140,.290,.400),.40*moss_*snow_);
+    c_*=1.+.036*grain_*(1.-.4*cover_);
+
+    // Shade of the canopy, and of what stands on the ground.
+    float under_=smoothstep(.22,.46,cast_+.13*stain_+.05*pull_);
+    // It is sky light through leaves, cool on turf and snow, milder on bare earth.
+    vec3 cool_=mix(vec3(.600,.820,1.),vec3(.770,.800,.870),path_*soil_);
+    c_*=mix(vec3(1.),mix(cool_,vec3(.765,.900,.985),cover_),under_);
+    c_*=vec3(1.)-mix(vec3(.42,.31,.18),vec3(.34,.22,.08),cover_)*root_;
+    c_*=mix(mix(vec3(.70,.81,.90),vec3(.82,.92,.99),cover_),vec3(1.),ao_);
+
+    // 기준서 1·2. Near the walker only rock that stands has a line. Turf, path and snow lie
+    // flat and have none. Farther off the same ground is a mountain, and its crest is drawn
+    // whatever covers it. The air pales that line but does not end it, and in 중경 the brush
+    // is a finer one.
+    float afar_=ss_afar(metres_);
+    float line_=ss_contour(nrm_,eye_,mix(1.5,1.05,mid_),mix(ss_press(.8*stain_,key_),ss_crest(stain_),afar_));
+    line_*=mix(steep_*(1.-soil_)*(1.-cover_),1.-.35*cover_,afar_);
+    c_=ss_hold(c_,mix(.60,.48,afar_)*line_*ss_near_gain(SS_ROCK_INK,metres_));
+
+    lit_=c_;
+    dark_=ss_shade(c_,cover_);
+}

@@ -1,0 +1,70 @@
+// 해질녘의 먼 산. 게임의 ranges.gdshader와 같은 산줄기, 같은 바림과 산마루 선이고 물감만 다르다.
+// 가까운 줄기는 짙은 자주이고 뒤로 갈수록 자줏빛 안개로 연해진다. 해 쪽 발치는 살구빛에 잠긴다.
+// 빛을 받지 않으므로 ALBEDO가 곧 보이는 색이다.
+shader_type spatial;
+render_mode unshaded, cull_disabled, fog_disabled;
+uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
+varying vec3 wp;
+varying vec3 wn;
+#include "dusk.gdshaderinc"
+
+float bank_seed(vec3 cell_){
+	vec3 a_=fract(cell_*.1031);
+	a_+=dot(a_,a_.zyx+31.32);
+	return fract((a_.x+a_.y)*a_.z);
+}
+float bank(vec3 at_){
+	vec3 i_=floor(at_);
+	vec3 f_=at_-i_;
+	f_=f_*f_*(3.-2.*f_);
+	float a_=mix(mix(bank_seed(i_),bank_seed(i_+vec3(1.,0.,0.)),f_.x),
+		mix(bank_seed(i_+vec3(0.,1.,0.)),bank_seed(i_+vec3(1.,1.,0.)),f_.x),f_.y);
+	float b_=mix(mix(bank_seed(i_+vec3(0.,0.,1.)),bank_seed(i_+vec3(1.,0.,1.)),f_.x),
+		mix(bank_seed(i_+vec3(0.,1.,1.)),bank_seed(i_+vec3(1.,1.,1.)),f_.x),f_.y);
+	return mix(a_,b_,f_.z);
+}
+
+void vertex(){
+	wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	wn=MODEL_NORMAL_MATRIX*NORMAL;
+}
+
+void fragment(){
+	vec3 ax=dFdx(wp);
+	vec3 ay=dFdy(wp);
+	vec3 n=normalize(wn);
+	vec3 lens=INV_VIEW_MATRIX[3].xyz;
+	if(dot(n,lens-wp)<0.)n=-n;
+	float d=length(VERTEX);
+	float tier=clamp(UV.x,0.,1.);
+	float close=1.-tier;
+	float up=UV.y;
+	float jun=ss_jun(wp,ax,ay,n,d,1.7);
+	vec2 k=vec2(.31,.22);
+	float wash=ss_wash(wp.xz+k*wp.y,ax.xz+k*ax.y,ay.xz+k*ay.y,d,8.);
+	vec3 low=wp*vec3(.0046,.021,.0046);
+	float drift=.65*bank(low)+.35*bank(low*2.3+vec3(7.1,3.7,1.9))-.5;
+
+	float toward=dusk_toward(wp-lens);
+	vec3 air=mix(vec3(.775,.600,.700),vec3(1.,.770,.555),toward);
+	vec3 front=mix(vec3(.430,.325,.560),vec3(.755,.495,.515),toward);
+	vec3 back=mix(vec3(.675,.500,.665),vec3(.950,.665,.570),toward);
+	vec3 dye=mix(front,back,pow(tier,.8));
+	float sunny=smoothstep(-.10,.45,dot(n,DUSK_SUN)+.16*wash);
+	vec3 tone=mix(dye,vec3(.925,.640,.550),.45*close*sunny*smoothstep(.40,.95,up));
+	tone=mix(tone,dye*vec3(.78,.76,.86),.38*close*smoothstep(.10,.55,-jun)*smoothstep(.34,.86,up));
+
+	// 바림. 산마루가 가장 짙고 내려오며 안개에 풀린다.
+	float lift=up+.22*drift+.05*wash;
+	float body=mix(smoothstep(.36,.97,lift),smoothstep(.22,.74,lift),tier);
+	body*=smoothstep(.40,1.25,UV2.y+.45*drift);
+	vec3 col=mix(air,tone,body);
+	col=mix(col,dye*vec3(.70,.68,.84),.32*close*mix(1.,.45,sunny)*smoothstep(.55,1.02,lift)*body);
+
+	float reach=1.-smoothstep(.10,.55,tier);
+	if(reach>0.){
+		float off=abs(UV2.x)/max(fwidth(UV2.x),.00001);
+		col=ss_hold(col,.36*reach*body*ss_nibline(off,1.45*(1.-.35*tier),ss_crest(wash+.6*jun)));
+	}
+	ALBEDO=col;
+}
