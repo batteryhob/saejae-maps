@@ -122,6 +122,12 @@ int main(int argc, char **argv) try {
     std::cout << std::setprecision(10);
     auto report = [&](const char *what, const Instance &r, const std::map<int, Hit> &hits) {
         for (auto &[name, h] : hits) {
+            // 맵이 세운 소나무는 뺄 수 없다. 넘는 자리만 따로 적어 사람이 본다.
+            if (space.pines.count({r.pos.x, r.pos.z})) {
+                std::cout << "PINE " << r.pos.x << " " << r.pos.z << " " << r.key << " " << space.names[name] << " " << h.rays
+                          << " at " << h.at.x << " " << h.at.y << " " << h.at.z << "\n";
+                continue;
+            }
             // 카메라가 드는 자리는 잎이 옅어지며 비켜 준다. 수만 적는다.
             bool light = space.names[name] == "camera";
             (light ? soft : hard) += 1;
@@ -130,8 +136,7 @@ int main(int argc, char **argv) try {
                       << space.names[name] << " " << h.rays << " at " << h.at.x << " " << h.at.y << " " << h.at.z << "\n";
         }
     };
-    for (auto &[root, models] : scene.trees) {
-        if (space.pines.count(root)) continue;
+    for (auto &[_, models] : scene.trees) {
         std::map<int, Hit> hits;
         std::set<int> crossed;
         for (auto &part : scene.shape(models)) {

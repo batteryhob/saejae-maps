@@ -112,7 +112,7 @@ def survey(folder, m, label):
 
 
 def bend(folder, m, report):
-    """맵이 정한 소나무가 solve.cpp의 기울임으로 풀리지 않으면 lean.cpp가 찾은 자세로 바꾼다. 그래도 없으면 fit()이 멈춘다."""
+    """맵이 정한 소나무가 solve.cpp로 풀리지 않거나 너비가 8할에 못 미치면 lean.cpp가 찾은 자세로 바꾼다. 그래도 없으면 fit()이 멈춘다."""
     work = folder / m
     rows = json.loads((work / "siting.json").read_text())
     young = json.loads((work / "edge.json").read_text())["young"]
@@ -121,7 +121,8 @@ def bend(folder, m, report):
     for line in report.read_text().splitlines():
         kind, x, z, *rest = line.split()
         if kind == "TREE":
-            bent = rest[2] != "1" and root([None, float(x), float(z)]) in pinned
+            stands = rest[2] == "1" and np.hypot(float(rest[3]), float(rest[4])) >= .799
+            bent = not stands and root([None, float(x), float(z)]) in pinned
             if bent:
                 found = subprocess.run([folder / "lean", report.with_suffix(".bin"), x, z], stdout=subprocess.PIPE, text=True)
                 print("BENT", m, found.stdout.strip() or line, flush=True)
@@ -187,10 +188,13 @@ def prune(work, crossed):
     for line in crossed:
         _, what, x, z, *_ = line.split()
         spots[what].add(root([None, float(x), float(z)]))
-    named = {root([None, *row[:2]]) for row in json.loads((work / "groups.json").read_text())["named"]}
-    if spots["TREE"] & named:
+    named = {root([None, *row[:2]]): row for row in json.loads((work / "groups.json").read_text())["named"]}
+    if spots["TREE"] & named.keys():
         raise RuntimeError(f"A named tree crosses the protected space: {crossed}")
     rows = json.loads((work / "siting.json").read_text())
+    lost = named.keys() - {root(r) for r in rows["trees"]}
+    if lost:
+        print("LOST", [named[at] for at in lost], flush=True)
     edge = json.loads((work / "edge.json").read_text())
     fits = json.loads((work / "clearance.json").read_text())
     rows["trees"] = [r for r in rows["trees"] if root(r) not in spots["TREE"]]
@@ -224,9 +228,6 @@ def build(folder, m):
     work.mkdir(exist_ok=True)
     stage(folder, m)
     godot(folder, HERE / "plan.gd", m, work)
-    missing = json.loads((work / "groups.json").read_text())["missing"]
-    if missing:
-        raise RuntimeError(f"{m}: no room for the named trees {missing}")
 
     def place():
         shutil.copyfile(work / "siting.json", art / m / "siting.json")

@@ -13,6 +13,7 @@ const STUBBORN: Array[String] = ["invalid", "edge", "slope", "path", "brink", "a
 var site
 var land
 var guard
+var sea := -INF  # 이 높이 아래는 떨어진 사람을 돌려보내는 곳이다. O의 구름바다에 숲이 뜨지 않게 아무것도 두지 않는다
 var scene: Dictionary
 var fills: Array
 var woods: Dictionary
@@ -33,7 +34,6 @@ var shrubs := []
 var samples := []
 var assets := {}
 var sizes := {}
-var missing := []
 var named := []  # 구성표가 부른 나무의 실제 자리
 var perches := []  # 벽 윗면에 선 소나무 [표의 x, z, 실제 x, y, z]. art/shared/groves의 줄과 같다
 var boughs := {}  # 모델 → 방위와 거리마다 가장 낮은 가지의 높이
@@ -81,7 +81,7 @@ func _run():
 		"edge": {"young": young, "herbs": herbs},
 		"groves": perches,
 		"banks": _banks(),
-		"groups": {"missing": missing, "named": named, "patches": patches.map(func(t): return [t.id, t.wood, t.c.x, t.c.y, t.r.x, t.r.y, t.turn, t.n]),
+		"groups": {"named": named, "patches": patches.map(func(t): return [t.id, t.wood, t.c.x, t.c.y, t.r.x, t.r.y, t.turn, t.n]),
 			"holds": holds.map(func(h): return [h[0].x, h[0].y, h[1].x, h[1].y, h[2]])},
 	}
 	for key: String in out:
@@ -274,14 +274,19 @@ func _family(key: String) -> Vector2:
 		var size := Vector2.ZERO
 		for lod in 3:
 			size = size.max(guard._size(site._mesh("%s_%d_%s" % [key.get_slice("_", 0), lod, key.get_slice("_", 2)]), true))
-		if key.get_slice("_", 0) in ["maple", "gold"]:
+		if _ruffled(key):
 			size += Vector2.ONE * RUFFLE
 		sizes[key] = size
 	return sizes[key]
 
 
+func _ruffled(key: String) -> bool:
+	return key.get_slice("_", 0) in ["maple", "gold"]
+
+
 const FACES := 16
 const HEADROOM := 2.7  # 길 위로 뻗은 가지 밑에 남기는 높이
+const SHOULDER := .5  # 길 밖으로 이만큼까지 함께 본다. sight.gd가 세우는 걷는 기둥의 굵기와 같다
 
 
 ## 줄기에서 본 방위와 거리마다 가장 낮은 잎과 가지. Land는 수관을 원통으로 보아 처진 가지를 모른다.
@@ -295,9 +300,11 @@ func _bough(key: String) -> PackedFloat32Array:
 		var mesh: Mesh = site._mesh("%s_%d_%s" % [key.get_slice("_", 0), lod, key.get_slice("_", 2)])
 		for i in mesh.get_surface_count():
 			for v: Vector3 in mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
-				var r := int(Vector2(v.x, v.z).length() * 2.)
-				var n := posmod(int(floor(atan2(v.z, v.x) / TAU * FACES)), FACES) * 16 + mini(r, 15)
-				low[n] = minf(low[n], v.y)
+				for push: float in [0., RUFFLE] if _ruffled(key) else [0.]:
+					var tip := v + Vector3(v.x, .4 * (v.y - 4.6), v.z).normalized() * push
+					var r := int(Vector2(tip.x, tip.z).length() * 2.)
+					var n := posmod(int(floor(atan2(tip.z, tip.x) / TAU * FACES)), FACES) * 16 + mini(r, 15)
+					low[n] = minf(low[n], tip.y)
 	boughs[key] = low
 	return low
 
@@ -309,7 +316,7 @@ func _droops(key: String, p: Vector2, s: float, turn: float) -> bool:
 	var foot := _h(p) - .10 - minf(.72, site._slope(p).length() * .53)
 	var near := []
 	for n: int in land._by_road.get(Land._tile(p), []):
-		if land._roads[n].edge(p) < reach:
+		if land._roads[n].edge(p) < reach + SHOULDER:
 			near.append(land._roads[n])
 	if near.is_empty():
 		return false
@@ -317,12 +324,12 @@ func _droops(key: String, p: Vector2, s: float, turn: float) -> bool:
 	for x in range(-n, n + 1):
 		for z in range(-n, n + 1):
 			var d := Vector2(x, z)
-			if d.length() > reach or not near.any(func(road): return road.edge(p + d) < 0.):
+			if d.length() > reach or not near.any(func(road): return road.edge(p + d) < SHOULDER):
 				continue
 			var face := floori((d.angle() + turn) / TAU * FACES)
 			for spread in [-1, 0, 1]:
-				for ring in [0, 1]:
-					var y: float = low[posmod(face + spread, FACES) * 16 + mini(int(d.length() / s * 2.) + ring, 15)]
+				for ring in [-1, 0, 1]:
+					var y: float = low[posmod(face + spread, FACES) * 16 + clampi(int(d.length() / s * 2.) + ring, 0, 15)]
 					if foot + y * s < _h(p + d) + HEADROOM:
 						return true
 	return false
@@ -421,7 +428,7 @@ func _mark(row: Array) -> bool:
 		for k in (1 if not ring else 6 + 2 * ring):
 			var p := home + Vector2.from_angle(TAU * k / (6 + 2 * ring) + .7 * ring) * .75 * ring
 			var here: Dictionary = land.at(p.x, p.y)
-			if here.edge < 1.6 or here.area & TAKEN or site._slope(p).length() > .70 or _held(p, 4.5):
+			if here.edge < 1.6 or here.area & TAKEN or site._slope(p).length() > .70 or _held(p, 4.5) or _h(p) < sea:
 				continue
 			var used := {}
 			var free := true
@@ -469,7 +476,7 @@ func _grow(cells: Array):
 # 돌 ------------------------------------------------------------------------
 
 func _stone(key: String, q: Vector2, amount: float, angle: float) -> bool:
-	if not site.bounds.grow(-1.6).has_point(q) or _held(q, .8):
+	if not site.bounds.grow(-1.6).has_point(q) or _held(q, .8) or _h(q) < sea:
 		return false
 	var mask: Color = site._reserve_cell(q)
 	if mask.b > .5 or mask.r > .25:
@@ -570,7 +577,7 @@ func _clear_of(q: Vector2, r: float) -> bool:
 
 
 func _low(kind: String, q: Vector2, amount: float, turn: float) -> bool:
-	if not site.bounds.grow(-1.).has_point(q):
+	if not site.bounds.grow(-1.).has_point(q) or _h(q) < sea:
 		return false
 	var mask: Color = site._reserve_cell(q)
 	var grad: Vector2 = site._slope(q)
@@ -675,6 +682,7 @@ func plan_sites(layer):
 	broad.frequency = .021
 	close.frequency = .054
 	land = Land.of(site.stage)
+	sea = site.stage.data.kill_y + 3.
 	for row in scene.views:
 		var goal: Vector3 = land._target(site.stage, row[2]) if row[2] is String else row[2]
 		land._add_sight(Vector3(row[0], _h(Vector2(row[0], row[1])), row[1]), goal)
@@ -697,10 +705,11 @@ func plan_sites(layer):
 			# 지면 격자는 벽 윗면의 자리에서 벽 밑의 높이를 돌려준다. 거기 선 소나무는 밑동을 맵이 적은 높이로 올린다.
 			if at[1] > _h(p) + 1.2:
 				perches.append([p.x, p.y, p.x, at[1] - .2, p.y])
-	for row in scene.marks:
-		if not _mark(row):
-			missing.append(row)
-			print("MARK MISSING ", row)
+	var missing: Array = scene.marks.filter(func(row): return not _mark(row))
+	if not missing.is_empty():
+		push_error("No room for the named trees " + str(missing))
+		quit(7)
+		return
 	_survey_roads()
 	_patches()
 	var cells := []
@@ -711,7 +720,7 @@ func plan_sites(layer):
 		for x in int(box.size.x / step):
 			var p := box.position + Vector2(x + rng.randf(), z + rng.randf()) * step
 			var rise: float = land.normal(p.x, p.y).y
-			if rise < .65:
+			if rise < .65 or _h(p) < sea:
 				continue
 			var mask: Color = site._reserve_cell(p)
 			if mask.b > .5 or mask.r > .23:
