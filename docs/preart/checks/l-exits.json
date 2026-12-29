@@ -1,0 +1,1046 @@
+[
+  {
+    "run": "20261229T190901Z-s4-zxw930ys",
+    "stage": 4,
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "project_sha256": "344f440ea07aaab1ef2606b464319168bbf0a03070c21e5862652c777ed39c00",
+    "plan_sha256": "885525161108e33adf645e168bab0d189a4f6be532351b97b1ef79b714ebaf07",
+    "pad": true,
+    "render": false,
+    "partial": true,
+    "phases": [
+      {
+        "mode": "map",
+        "commands": 22,
+        "ticks": 46744,
+        "climbs": [],
+        "unpaused_ticks": {
+          "l": 46739
+        },
+        "arrivals": [
+          [
+            "l",
+            "KL"
+          ]
+        ],
+        "portals": [],
+        "metres": 3201.71,
+        "floor_sequence": [
+          "l_p0",
+          "l_f1",
+          "l_p1",
+          "l_f2",
+          "l_m1",
+          "l_f3",
+          "l_p2",
+          "l_f4",
+          "l_f6",
+          "l_p3",
+          "l_brow",
+          "l_p3",
+          "l_rimw",
+          "l_p3",
+          "l_f6",
+          "l_p3",
+          "l_south",
+          "l_p3",
+          "l_south",
+          "l_refuge",
+          "l_p4",
+          "l_north",
+          "l_p4",
+          "l_refuge",
+          "l_p4",
+          "l_gate",
+          "l_p4"
+        ],
+        "wall_ticks": {},
+        "min_stamina": 100.0,
+        "held_ticks": {},
+        "carry_metres": 0.0,
+        "waist_ticks": 0,
+        "run_carry_ticks": 0,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [],
+        "tail_framed": {
+          "l": 0
+        },
+        "actions": [],
+        "marks": [],
+        "saves": [],
+        "resume_checks": 0,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [],
+        "rock_suites": [
+          {
+            "accepted": 5,
+            "carried": "",
+            "cases": [
+              "outside_left",
+              "outside_right",
+              "outside_back",
+              "target_left",
+              "target_right",
+              "target_back",
+              "front",
+              "reuse"
+            ],
+            "end_tick": 6741,
+            "id": "l_leaf1",
+            "target": "l_dummy1"
+          },
+          {
+            "accepted": 5,
+            "carried": "",
+            "cases": [
+              "outside_left",
+              "outside_right",
+              "outside_back",
+              "target_left",
+              "target_right",
+              "target_back",
+              "front",
+              "reuse"
+            ],
+            "end_tick": 17620,
+            "id": "l_leaf2",
+            "target": "l_dummy3"
+          },
+          {
+            "accepted": 5,
+            "carried": "",
+            "cases": [
+              "outside_left",
+              "outside_right",
+              "outside_back",
+              "target_left",
+              "target_right",
+              "target_back",
+              "front",
+              "reuse"
+            ],
+            "end_tick": 33079,
+            "id": "l_leaf3",
+            "target": "l_dummy5"
+          },
+          {
+            "accepted": 5,
+            "carried": "",
+            "cases": [
+              "outside_left",
+              "outside_right",
+              "outside_back",
+              "target_left",
+              "target_right",
+              "target_back",
+              "front",
+              "reuse"
+            ],
+            "end_tick": 43067,
+            "id": "l_leaf4",
+            "target": "l_dummy7"
+          }
+        ],
+        "rock_cases": [
+          {
+            "id": "l_leaf1",
+            "target": "l_dummy1",
+            "case": "outside_left",
+            "angle_to_rock": 89.1429708579925,
+            "angle_to_dummy_from_rock": 91.181126627081,
+            "stunned": [],
+            "start": 3393,
+            "end": 3422
+          },
+          {
+            "id": "l_leaf1",
+            "target": "l_dummy1",
+            "case": "outside_right",
+            "angle_to_rock": 90.3942956648847,
+            "angle_to_dummy_from_rock": 89.9079657054123,
+            "stunned": [],
+            "start": 3540,
+            "end": 3569
+          },
+          {
+            "id": "l_leaf1",
+            "target": "l_dummy1",
+            "case": "outside_back",
+            "angle_to_rock": 179.988844479853,
+            "angle_to_dummy_from_rock": 179.988844479853,
+            "stunned": [],
+            "start": 3687,
+            "end": 3716
+          },
+          {
+            "id": "l_leaf1",
+            "target": "l_dummy1",
+            "case": "target_left",
+            "angle_to_rock": 0.391137826453362,
+            "angle_to_dummy_from_rock": 90.3965427971216,
+            "stunned": [],
+            "start": 3848,
+            "end": 4343,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf1",
+            "target": "l_dummy1",
+            "case": "target_right",
+            "angle_to_rock": 0.0442195751665348,
+            "angle_to_dummy_from_rock": 89.9480657460294,
+            "stunned": [],
+            "start": 4486,
+            "end": 4981,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf1",
+            "target": "l_dummy1",
+            "case": "target_back",
+            "angle_to_rock": 0.343690583362546,
+            "angle_to_dummy_from_rock": 179.655367323816,
+            "stunned": [],
+            "start": 5113,
+            "end": 5608,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf1",
+            "target": "l_dummy1",
+            "case": "front",
+            "angle_to_rock": 0.0815144257420544,
+            "angle_to_dummy_from_rock": 0.0903738214257956,
+            "stunned": [
+              "l_dummy1",
+              "l_dummy2"
+            ],
+            "start": 5751,
+            "end": 6246,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy1": 181,
+              "l_dummy2": 181
+            }
+          },
+          {
+            "id": "l_leaf1",
+            "target": "l_dummy1",
+            "case": "reuse",
+            "angle_to_rock": 0.0815144257420544,
+            "angle_to_dummy_from_rock": 0.0903738214257956,
+            "stunned": [
+              "l_dummy1",
+              "l_dummy2"
+            ],
+            "start": 6246,
+            "end": 6741,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy1": 181,
+              "l_dummy2": 181
+            }
+          },
+          {
+            "id": "l_leaf2",
+            "target": "l_dummy3",
+            "case": "outside_left",
+            "angle_to_rock": 91.1325503217038,
+            "angle_to_dummy_from_rock": 91.6918540222687,
+            "stunned": [],
+            "start": 14272,
+            "end": 14301
+          },
+          {
+            "id": "l_leaf2",
+            "target": "l_dummy3",
+            "case": "outside_right",
+            "angle_to_rock": 89.0414879073044,
+            "angle_to_dummy_from_rock": 90.0033014858473,
+            "stunned": [],
+            "start": 14419,
+            "end": 14448
+          },
+          {
+            "id": "l_leaf2",
+            "target": "l_dummy3",
+            "case": "outside_back",
+            "angle_to_rock": 179.882990208096,
+            "angle_to_dummy_from_rock": 179.896350058112,
+            "stunned": [],
+            "start": 14566,
+            "end": 14595
+          },
+          {
+            "id": "l_leaf2",
+            "target": "l_dummy3",
+            "case": "target_left",
+            "angle_to_rock": 0.416703731444822,
+            "angle_to_dummy_from_rock": 90.4268688370365,
+            "stunned": [],
+            "start": 14727,
+            "end": 15222,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf2",
+            "target": "l_dummy3",
+            "case": "target_right",
+            "angle_to_rock": 0.00385181606344893,
+            "angle_to_dummy_from_rock": 90.0040801274127,
+            "stunned": [],
+            "start": 15365,
+            "end": 15860,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf2",
+            "target": "l_dummy3",
+            "case": "target_back",
+            "angle_to_rock": 0.457091307017768,
+            "angle_to_dummy_from_rock": 179.532082409297,
+            "stunned": [],
+            "start": 15992,
+            "end": 16487,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf2",
+            "target": "l_dummy3",
+            "case": "front",
+            "angle_to_rock": 0.00350609068068826,
+            "angle_to_dummy_from_rock": 0.00642704667577834,
+            "stunned": [
+              "l_dummy3",
+              "l_dummy4"
+            ],
+            "start": 16630,
+            "end": 17125,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy3": 181,
+              "l_dummy4": 181
+            }
+          },
+          {
+            "id": "l_leaf2",
+            "target": "l_dummy3",
+            "case": "reuse",
+            "angle_to_rock": 0.00350609068068826,
+            "angle_to_dummy_from_rock": 0.00642704667577834,
+            "stunned": [
+              "l_dummy3",
+              "l_dummy4"
+            ],
+            "start": 17125,
+            "end": 17620,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy3": 181,
+              "l_dummy4": 181
+            }
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "outside_left",
+            "angle_to_rock": 91.5053010654681,
+            "angle_to_dummy_from_rock": 91.6683923224697,
+            "stunned": [],
+            "start": 29731,
+            "end": 29760
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "outside_right",
+            "angle_to_rock": 88.6456647845238,
+            "angle_to_dummy_from_rock": 89.9992785044261,
+            "stunned": [],
+            "start": 29878,
+            "end": 29907
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "outside_back",
+            "angle_to_rock": 179.974268856164,
+            "angle_to_dummy_from_rock": 179.975634893998,
+            "stunned": [],
+            "start": 30025,
+            "end": 30054
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "target_left",
+            "angle_to_rock": 0.394876074363474,
+            "angle_to_dummy_from_rock": 90.4007706842178,
+            "stunned": [],
+            "start": 30186,
+            "end": 30681,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "target_right",
+            "angle_to_rock": 0.00097128341571356,
+            "angle_to_dummy_from_rock": 90.0007948064219,
+            "stunned": [],
+            "start": 30824,
+            "end": 31319,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "target_back",
+            "angle_to_rock": 0.347219229842504,
+            "angle_to_dummy_from_rock": 179.65105064426,
+            "stunned": [],
+            "start": 31451,
+            "end": 31946,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "front",
+            "angle_to_rock": 0.00398578307032939,
+            "angle_to_dummy_from_rock": 0.00423360004255051,
+            "stunned": [
+              "l_dummy5",
+              "l_dummy6"
+            ],
+            "start": 32089,
+            "end": 32584,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy5": 181,
+              "l_dummy6": 181
+            }
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "reuse",
+            "angle_to_rock": 0.00398578307032939,
+            "angle_to_dummy_from_rock": 0.00423360004255051,
+            "stunned": [
+              "l_dummy5",
+              "l_dummy6"
+            ],
+            "start": 32584,
+            "end": 33079,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy5": 181,
+              "l_dummy6": 181
+            }
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "outside_left",
+            "angle_to_rock": 89.8259624542371,
+            "angle_to_dummy_from_rock": 91.6535025100791,
+            "stunned": [],
+            "start": 39719,
+            "end": 39748
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "outside_right",
+            "angle_to_rock": 90.2992535825839,
+            "angle_to_dummy_from_rock": 89.9789655218345,
+            "stunned": [],
+            "start": 39866,
+            "end": 39895
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "outside_back",
+            "angle_to_rock": 179.998065235232,
+            "angle_to_dummy_from_rock": 179.997928631449,
+            "stunned": [],
+            "start": 40013,
+            "end": 40042
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "target_left",
+            "angle_to_rock": 0.285304765635528,
+            "angle_to_dummy_from_rock": 90.282342034199,
+            "stunned": [],
+            "start": 40174,
+            "end": 40669,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "target_right",
+            "angle_to_rock": 0.0293318205037966,
+            "angle_to_dummy_from_rock": 89.967777671974,
+            "stunned": [],
+            "start": 40812,
+            "end": 41307,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "target_back",
+            "angle_to_rock": 0.344664872495051,
+            "angle_to_dummy_from_rock": 179.654411097332,
+            "stunned": [],
+            "start": 41439,
+            "end": 41934,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "front",
+            "angle_to_rock": 0.0565212627949902,
+            "angle_to_dummy_from_rock": 0.0633689543247511,
+            "stunned": [
+              "l_dummy7",
+              "l_dummy8"
+            ],
+            "start": 42077,
+            "end": 42572,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy7": 181,
+              "l_dummy8": 181
+            }
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "reuse",
+            "angle_to_rock": 0.0565212627949902,
+            "angle_to_dummy_from_rock": 0.0633689543247511,
+            "stunned": [
+              "l_dummy7",
+              "l_dummy8"
+            ],
+            "start": 42572,
+            "end": 43067,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy7": 181,
+              "l_dummy8": 181
+            }
+          }
+        ],
+        "arenas": [
+          {
+            "id": "l_leaf1",
+            "min_advance": 4.0,
+            "exits": [
+              [
+                "l_f1",
+                3.64
+              ],
+              [
+                "l_f2",
+                5.16
+              ]
+            ],
+            "not_walked": [
+              "l_w1"
+            ]
+          },
+          {
+            "id": "l_leaf2",
+            "min_advance": 3.99,
+            "exits": [
+              [
+                "l_f3",
+                4.71
+              ],
+              [
+                "l_slip",
+                4.92
+              ],
+              [
+                "l_f4",
+                8.47
+              ]
+            ],
+            "not_walked": [
+              "l_w2",
+              "l_w7"
+            ]
+          },
+          {
+            "id": "l_leaf3",
+            "min_advance": 4.0,
+            "exits": [
+              [
+                "l_brow",
+                13.8
+              ],
+              [
+                "l_rimw",
+                10.73
+              ],
+              [
+                "l_f6",
+                7.25
+              ],
+              [
+                "l_north",
+                0.62
+              ],
+              [
+                "l_south",
+                1.13
+              ]
+            ],
+            "not_walked": [
+              "l_bank"
+            ]
+          },
+          {
+            "id": "l_leaf4",
+            "min_advance": 4.0,
+            "exits": [
+              [
+                "l_north",
+                0.74
+              ],
+              [
+                "l_south",
+                22.45
+              ],
+              [
+                "l_gate",
+                0.61
+              ]
+            ],
+            "not_walked": [
+              "l_refuge"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "20261229T191037Z-s4-0vahzy4l",
+    "stage": 4,
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "project_sha256": "344f440ea07aaab1ef2606b464319168bbf0a03070c21e5862652c777ed39c00",
+    "plan_sha256": "5b7404d9e374f272e9b4ff60e9d9d061b56bba46a24c84a8683459e1a1533af0",
+    "pad": true,
+    "render": false,
+    "partial": true,
+    "phases": [
+      {
+        "mode": "map",
+        "commands": 20,
+        "ticks": 18822,
+        "climbs": [],
+        "unpaused_ticks": {
+          "l": 18817
+        },
+        "arrivals": [
+          [
+            "l",
+            "l_prayer"
+          ]
+        ],
+        "portals": [],
+        "metres": 1123.59,
+        "floor_sequence": [
+          "l_refuge",
+          "l_p4",
+          "l_refuge",
+          "l_p4",
+          "l_north",
+          "l_p4",
+          "l_refuge",
+          "l_p4",
+          "l_gate",
+          "l_p4",
+          "l_north",
+          "l_p3",
+          "l_bank",
+          "l_p3",
+          "l_brow",
+          "l_p3",
+          "l_rimw",
+          "l_p3",
+          "l_f6",
+          "l_p3",
+          "l_south",
+          "l_p3"
+        ],
+        "wall_ticks": {},
+        "min_stamina": 100.0,
+        "held_ticks": {},
+        "carry_metres": 0.0,
+        "waist_ticks": 0,
+        "run_carry_ticks": 0,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [],
+        "tail_framed": {
+          "l": 0
+        },
+        "actions": [],
+        "marks": [],
+        "saves": [],
+        "resume_checks": 0,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [],
+        "rock_suites": [
+          {
+            "accepted": 5,
+            "carried": "",
+            "cases": [
+              "outside_left",
+              "outside_right",
+              "outside_back",
+              "target_left",
+              "target_right",
+              "target_back",
+              "front",
+              "reuse"
+            ],
+            "end_tick": 4728,
+            "id": "l_leaf4",
+            "target": "l_dummy7"
+          },
+          {
+            "accepted": 5,
+            "carried": "",
+            "cases": [
+              "outside_left",
+              "outside_right",
+              "outside_back",
+              "target_left",
+              "target_right",
+              "target_back",
+              "front",
+              "reuse"
+            ],
+            "end_tick": 14000,
+            "id": "l_leaf3",
+            "target": "l_dummy5"
+          }
+        ],
+        "rock_cases": [
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "outside_left",
+            "angle_to_rock": 88.6469625204661,
+            "angle_to_dummy_from_rock": 90.5899942449839,
+            "stunned": [],
+            "start": 1380,
+            "end": 1409
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "outside_right",
+            "angle_to_rock": 90.4053537411509,
+            "angle_to_dummy_from_rock": 89.9717665024493,
+            "stunned": [],
+            "start": 1527,
+            "end": 1556
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "outside_back",
+            "angle_to_rock": 179.997860329557,
+            "angle_to_dummy_from_rock": 179.997764706909,
+            "stunned": [],
+            "start": 1674,
+            "end": 1703
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "target_left",
+            "angle_to_rock": 0.305892449897828,
+            "angle_to_dummy_from_rock": 90.3007152430663,
+            "stunned": [],
+            "start": 1835,
+            "end": 2330,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "target_right",
+            "angle_to_rock": 0.0300798929705783,
+            "angle_to_dummy_from_rock": 89.9699086909951,
+            "stunned": [],
+            "start": 2473,
+            "end": 2968,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "target_back",
+            "angle_to_rock": 0.337036324924514,
+            "angle_to_dummy_from_rock": 179.661610116717,
+            "stunned": [],
+            "start": 3100,
+            "end": 3595,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "front",
+            "angle_to_rock": 0.0548297837893137,
+            "angle_to_dummy_from_rock": 0.0604943718289947,
+            "stunned": [
+              "l_dummy7",
+              "l_dummy8"
+            ],
+            "start": 3738,
+            "end": 4233,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy7": 181,
+              "l_dummy8": 181
+            }
+          },
+          {
+            "id": "l_leaf4",
+            "target": "l_dummy7",
+            "case": "reuse",
+            "angle_to_rock": 0.0548297837893137,
+            "angle_to_dummy_from_rock": 0.0604943718289947,
+            "stunned": [
+              "l_dummy7",
+              "l_dummy8"
+            ],
+            "start": 4233,
+            "end": 4728,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy7": 181,
+              "l_dummy8": 181
+            }
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "outside_left",
+            "angle_to_rock": 91.2932100313609,
+            "angle_to_dummy_from_rock": 92.1247923929991,
+            "stunned": [],
+            "start": 10652,
+            "end": 10681
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "outside_right",
+            "angle_to_rock": 89.3117994738969,
+            "angle_to_dummy_from_rock": 90.0002210705316,
+            "stunned": [],
+            "start": 10799,
+            "end": 10828
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "outside_back",
+            "angle_to_rock": 179.986508555156,
+            "angle_to_dummy_from_rock": 179.986631498561,
+            "stunned": [],
+            "start": 10946,
+            "end": 10975
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "target_left",
+            "angle_to_rock": 0.393840526971851,
+            "angle_to_dummy_from_rock": 90.3995617407347,
+            "stunned": [],
+            "start": 11107,
+            "end": 11602,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "target_right",
+            "angle_to_rock": 0.00110884019059591,
+            "angle_to_dummy_from_rock": 89.999032617616,
+            "stunned": [],
+            "start": 11745,
+            "end": 12240,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "target_back",
+            "angle_to_rock": 0.346060045354732,
+            "angle_to_dummy_from_rock": 179.652457663229,
+            "stunned": [],
+            "start": 12372,
+            "end": 12867,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {}
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "front",
+            "angle_to_rock": 0.00293035855256292,
+            "angle_to_dummy_from_rock": 0.00306765290043828,
+            "stunned": [
+              "l_dummy5",
+              "l_dummy6"
+            ],
+            "start": 13010,
+            "end": 13505,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy5": 181,
+              "l_dummy6": 181
+            }
+          },
+          {
+            "id": "l_leaf3",
+            "target": "l_dummy5",
+            "case": "reuse",
+            "angle_to_rock": 0.00293035855256292,
+            "angle_to_dummy_from_rock": 0.00306765290043828,
+            "stunned": [
+              "l_dummy5",
+              "l_dummy6"
+            ],
+            "start": 13505,
+            "end": 14000,
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "stun_ticks": {
+              "l_dummy5": 181,
+              "l_dummy6": 181
+            }
+          }
+        ],
+        "arenas": [
+          {
+            "id": "l_leaf4",
+            "min_advance": 4.0,
+            "exits": [
+              [
+                "l_north",
+                0.74
+              ],
+              [
+                "l_south",
+                22.45
+              ],
+              [
+                "l_gate",
+                0.61
+              ]
+            ],
+            "not_walked": [
+              "l_refuge"
+            ]
+          },
+          {
+            "id": "l_leaf3",
+            "min_advance": 4.0,
+            "exits": [
+              [
+                "l_brow",
+                13.8
+              ],
+              [
+                "l_rimw",
+                10.73
+              ],
+              [
+                "l_f6",
+                7.25
+              ],
+              [
+                "l_north",
+                0.62
+              ],
+              [
+                "l_south",
+                1.13
+              ]
+            ],
+            "not_walked": [
+              "l_bank"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

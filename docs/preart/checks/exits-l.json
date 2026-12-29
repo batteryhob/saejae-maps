@@ -1,0 +1,193 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "l",
+   "entry": "l_prayer",
+   "no_prayer": true,
+   "no_collection": true,
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "l_prayer",
+     "want": {
+      "state": "ground",
+      "map": "l"
+     }
+    },
+    {
+     "op": "go",
+     "at": [
+      -303,
+      285.6,
+      -12
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -294,
+      285,
+      -38
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_a4_centre",
+     "want": {
+      "state": "ground",
+      "map": "l"
+     }
+    },
+    {
+     "op": "go",
+     "at": [
+      -303,
+      285.6,
+      -12
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -306,
+      285.6,
+      -4
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "on_l_refuge",
+     "want": {
+      "state": "ground",
+      "map": "l"
+     }
+    },
+    {
+     "op": "go",
+     "at": [
+      -303,
+      285.6,
+      -12
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -284,
+      284.5,
+      -43
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "rock_suite",
+     "id": "l_leaf4",
+     "target": "l_dummy7"
+    },
+    {
+     "op": "floor",
+     "id": "l_north",
+     "from": 0.975,
+     "to": 0.042
+    },
+    {
+     "op": "go",
+     "at": [
+      -222,
+      261.94,
+      -4
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "l_a3_centre",
+     "want": {
+      "state": "ground",
+      "map": "l"
+     }
+    },
+    {
+     "op": "go",
+     "at": [
+      -205,
+      262.1,
+      -11
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -184,
+      264.2,
+      -9
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "on_l_bank",
+     "want": {
+      "state": "ground",
+      "map": "l"
+     }
+    },
+    {
+     "op": "go",
+     "at": [
+      -205,
+      262.1,
+      -11
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -211,
+      262.12,
+      -11
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "rock_suite",
+     "id": "l_leaf3",
+     "target": "l_dummy5"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "l_end",
+     "want": {
+      "state": "ground",
+      "map": "l"
+     }
+    }
+   ]
+  }
+ ]
+}
