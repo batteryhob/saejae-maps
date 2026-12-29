@@ -205,11 +205,13 @@
         },
         "traversal": {
           "verdict": "pass",
-          "observation": "O 학둥지봉의 관문행과 복귀, 최대 설계 경사 구간 5열 양방향에서 운반을 확인했다. 모든 등반선 조합은 미측정이다.",
+          "observation": "O 학둥지봉의 관문행과 복귀, 최대 설계 경사 구간 5열 양방향에서 운반을 확인했다. 25개 갈래 중 10개는 길에서 이어 올랐고 15개는 벽 아래에서 등반만 따로 확인했다.",
           "evidence": [
             "docs/highpass/qa/s5-cross-forward.json",
             "docs/highpass/qa/s5-cross-round.json",
-            "docs/highpass/qa/ground.json"
+            "docs/highpass/qa/ground.json",
+            "docs/highpass/qa/o-branches.json",
+            "docs/highpass/verification.md"
           ]
         },
         "encounters": {
