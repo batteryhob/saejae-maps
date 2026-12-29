@@ -1,0 +1,104 @@
+"""Read-only placement statistics for the Saejae art review. No visual pass/fail."""
+import argparse
+import ast
+import json
+import math
+from pathlib import Path
+from statistics import median
+import struct
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def xz(x, z):
+    # GroveLayout looks up roots by single-precision Godot Vector2 keys.
+    if not math.isfinite(x) or not math.isfinite(z):
+        raise ValueError("Non-finite XZ")
+    return struct.unpack("ff", struct.pack("ff", x, z))
+
+
+def roots(art, field, young):
+    if field == "d":
+        # D shares a ledger between trees and rocks.
+        code = (art / "d/field.gd").read_text(encoding="utf-8")
+        stones = ast.literal_eval(code.split("const STONES = ", 1)[1].splitlines()[0])
+        ledger = read(art / "d/site/ledger.json")
+        rows = [r for tile in ledger.values() for r in tile if r[0] not in stones]
+    else:
+        rows = read(art / field / "siting.json")["trees"]
+    original = [xz(*r[1:3]) for r in rows]
+    valid = {xz(*r[:2]) for r in read(art / field / "clearance.json")["trees"]}
+    code = (art / "shared/clearance.gd").read_text(encoding="utf-8")
+    stands = ast.literal_eval(code.split("const YOUNG_STANDS := ", 1)[1])
+    shift = {}
+    for row in stands.get(field, []):
+        point = xz(*row[:2])
+        if len(row) == 9 and point in valid:
+            dx, dz = xz(row[6], row[8])
+            shift[point] = xz(point[0] + dx, point[1] + dz)
+    aliases = {v: k for k, v in shift.items()}
+    moves = {}
+    for x, z, new_x, _, new_z in read(art / "shared/groves" / (field + ".json")):
+        point = xz(x, z)
+        key = aliases.get(point, point)
+        if key in moves:
+            raise ValueError(f"{field}: duplicate relocation {key}")
+        moves[key] = xz(new_x, new_z)
+    unknown = moves.keys() - set(original) - {xz(*r[1:3]) for r in young}
+    if unknown:
+        raise ValueError(f"{field}: unmatched relocations {len(unknown)}")
+    return [moves.get(p, shift.get(p, p)) for p in original]
+
+
+def sample(points, trees):
+    return [[x, z, sum(math.dist((x, z), t) <= 30 for t in trees)]
+            for x, z in sorted(set(points))]
+
+
+def summary(area, adults, young, herbs, silver, samples):
+    if not samples or not math.isfinite(area) or area <= 0:
+        raise ValueError("Missing sight positions or invalid walkable area")
+    counts = [s[2] for s in samples]
+    return dict(walk_m2=area, adults=adults, adults_per_walk_ha=round(adults*10000/area, 2),
+                young=young, extra_herbs=herbs, silver_in_extra_herbs=silver,
+                sites=len(counts), median_30m=median(counts), empty_30m=counts.count(0))
+
+
+def audit(root, areas, sight, groups):
+    if not groups or any(len(g) != 3 or not g.isalpha() for g in groups):
+        raise ValueError("Specify three map letters per stage")
+    fields = "".join(groups)
+    if len(set(fields)) != len(fields):
+        raise ValueError("Repeated map ID")
+    maps, stages = {}, {}
+    for field in fields:
+        edge = read(root / "art/shared/edge" / (field + ".json"))
+        trees = roots(root / "art", field, edge["young"])
+        pts = [xz(*r["first"]["foot"][::2]) for r in sight["targets"] if r["map"] == field]
+        samples = sample(pts, trees)
+        herbs = edge["herbs"]
+        silver = sum(r[0].split("_")[0] == "silver" for r in herbs)
+        maps[field] = summary(areas[field]["walk_after"], len(trees), len(edge["young"]),
+                              len(herbs), silver, samples)
+        maps[field]["xz_adults_30m"] = samples
+    for group in groups:
+        keys = ("walk_m2", "adults", "young", "extra_herbs", "silver_in_extra_herbs")
+        totals = [sum(maps[m][k] for m in group) for k in keys]
+        stages[group] = summary(*totals, [s for m in group for s in maps[m]["xz_adults_30m"]])
+    return dict(stages=stages, maps=maps, visual_review="unmeasured")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("groups", nargs="+", help="e.g. abc def ghi jkl mno")
+    parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--areas", type=Path, default=Path("docs/preart/checks/counts.json"))
+    parser.add_argument("--sight", type=Path, default=Path("docs/nature/checks/gl-sight.json"))
+    args = parser.parse_args()
+    try:
+        result = audit(args.root, read(args.root/args.areas), read(args.root/args.sight), args.groups)
+    except (OSError, KeyError, TypeError, IndexError, ValueError, SyntaxError, OverflowError) as err:
+        parser.error(f"Cannot measure this placement version: {err}")
+    print(json.dumps(result, indent=2, allow_nan=False))
