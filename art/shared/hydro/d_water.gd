@@ -103,8 +103,66 @@ class Channel extends MeshInstance3D:
 		water.set_shader_parameter("running", minf(1.0, player.velocity.length() * 0.4) if step >= 0 else 0.0)
 
 
+# D only. SummerChannel extends the class above and has a pool of its own.
+# A lens under the surface used to find the back of the opaque sheet laid over the
+# walker and the falls. While it is down there the channel leaves its back unpainted
+# and two thin washes stand for the water instead. Above the water nothing changes.
+class River extends Channel:
+	const HOLD := 0.15 # the camera's ball keeps 0.2 m off the bed. Shallower water never closes over it
+	const BESIDE := 0.4 # the basin runs a little past the end of the baked sheet
+	var lid := TriangleMesh.new()
+	var deep: ShaderMaterial
+
+	func cover(river: Array) -> void:
+		var points: PackedVector3Array = river[Mesh.ARRAY_VERTEX]
+		var tex: PackedVector2Array = river[Mesh.ARRAY_TEX_UV]
+		var extra: PackedVector2Array = river[Mesh.ARRAY_TEX_UV2]
+		var order: PackedInt32Array = river[Mesh.ARRAY_INDEX]
+		var faces := PackedVector3Array()
+		var head := 0.0 # the run is negative only below a fall, and lowest where the water meets the cliff
+		for n in range(0, order.size(), 3):
+			var a := order[n]
+			var b := order[n + 1]
+			var c := order[n + 2]
+			if maxf(extra[a].x, maxf(extra[b].x, extra[c].x)) > HOLD:
+				faces.append(points[a])
+				faces.append(points[b])
+				faces.append(points[c])
+				head = minf(head, tex[a].y)
+		lid.create_from_faces(faces)
+		for bed in [false, true]:
+			var wash := ShaderMaterial.new()
+			wash.shader = load("res://art/shared/hydro/d_deep.gdshader")
+			wash.render_priority = 1 # after the mist and every other thin thing out in the air
+			for key in ["paper", "pools"]:
+				wash.set_shader_parameter(key, water.get_shader_parameter(key))
+			wash.set_shader_parameter("bed", bed)
+			wash.set_shader_parameter("head", head)
+			wash.next_pass = deep
+			deep = wash
+			paints.append(wash)
+
+	func sunk(eye: Vector3) -> bool:
+		for side: Vector3 in [Vector3.ZERO, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			var over := eye + side * BESIDE + Vector3.UP * 3.0
+			var hit := lid.intersect_segment(over, over + Vector3.DOWN * 3.5)
+			if not hit.is_empty():
+				return hit.position.y > eye.y
+		return false
+
+	func _process(delta: float) -> void:
+		super(delta)
+		var lens := get_viewport().get_camera_3d()
+		if not lens:
+			return
+		var under := sunk(lens.global_position)
+		if under != (water.next_pass != null):
+			water.next_pass = deep if under else null
+			water.set_shader_parameter("sunk", under)
+
+
 static func install(parent: Node3D, stage) -> void:
-	var model := Channel.new()
+	var model := River.new()
 	model.name = "Yeoul"
 	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	model.player = stage.player
@@ -125,6 +183,7 @@ static func install(parent: Node3D, stage) -> void:
 			model.water = mat
 			mat.set_shader_parameter("footprints", model.prints)
 			mat.set_shader_parameter("pools", mesh.get_meta("pools"))
+			model.cover(mesh.surface_get_arrays(i))
 		else:
 			if key == "pearls":
 				mat.set_shader_parameter("kind", 1)

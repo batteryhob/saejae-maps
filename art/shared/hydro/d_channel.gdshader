@@ -10,6 +10,7 @@ uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
 #include "res://art/shared/hydro/sansu_water.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 uniform vec4 pools[2]; // baked impact centres and receiving widths
+uniform bool sunk = false; // the lens is under the surface. d_water.gd keeps it
 varying vec3 world;
 
 const vec3 YR_WHITE = vec3(.975,.986,.990);
@@ -91,6 +92,14 @@ void vertex() {
 }
 
 void fragment() {
+    // From inside the water the back of the sheet is left open, or it lies over the walker
+    // and the falls like a lid. d_deep.gdshader draws what is seen there. Half a degree short
+    // of level still counts as the back. A far pool would flash there as a white thread.
+    if (sunk) {
+        vec3 eye = CAMERA_POSITION_WORLD-world;
+        vec3 rise = normalize(cross(dFdx(world),dFdy(world)));
+        if (dot(eye,rise)*sign(rise.y) < .009*length(eye)) { discard; }
+    }
     float depth = UV2.x;
     float speed = UV2.y;
     float d = length(VERTEX);
