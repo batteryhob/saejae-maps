@@ -16,6 +16,16 @@
 uniform sampler2D vale : hint_default_black,filter_linear,repeat_disable; // R valley floor (m), G relief (m), B frost
 uniform vec4 vale_bounds = vec4(0.,0.,1.,1.);
 
+// Separate controls for colour strokes and silhouette ink. Only the near field
+// changes. Long views go back to the original paper, line and aerial perspective.
+const float SS_BARK_STROKE = 1.08;
+const float SS_LAND_STROKE = 1.08;
+const float SS_TREE_INK = 1.13;
+const float SS_ROCK_INK = 1.19;
+float ss_near_gain(float gain_,float metres_){
+    return mix(gain_,1.,smoothstep(14.,55.,metres_));
+}
+
 const vec3 SS_PAPER = vec3(.980,.950,.870);
 const vec3 SS_SNOW = vec3(.995,.980,.945);
 // 먹 반, 쪽빛 반. The restrained ink of the first painting is ground back into the
@@ -221,8 +231,7 @@ float ss_lap(vec2 uv_,vec2 ring_,float near_,float far_,mat4 lens_){
 // own_: 제 형태의 깊이. gap_: 뒤가 이만큼은 비어야 긋기 시작하고 다섯 배쯤 비면 온전히 긋는다. 겹친 산은 그만큼 옅다.
 // body_: 제 몸으로 치는 두께. 앞을 지나는 풀과 사람, 뒤에 선 덤불은 그 밖이라 두르지 않는다.
 // clump_: 수관처럼 성긴 형태를 한 덩어리로 보는 반지름. 꽉 찬 형태는 0.
-float ss_meok(vec2 uv_,vec2 page_,float own_,float width_,float gap_,float body_,float clump_,mat4 lens_){
-    float here_=ss_deep(uv_,lens_);
+float ss_meok_at(vec2 uv_,vec2 page_,float own_,float width_,float gap_,float body_,float clump_,mat4 lens_,float here_){
     float open_=smoothstep(gap_,5.*gap_,here_-own_);
     width_*=.55+.45*open_;
     if(open_<.02||width_<.25)return 0.;
@@ -242,6 +251,9 @@ float ss_meok(vec2 uv_,vec2 page_,float own_,float width_,float gap_,float body_
         ink_*=mix(smoothstep(.26,.36,mass_),1.,smoothstep(40.,90.,own_))*(1.-smoothstep(.56,.70,mass_));
     }
     return ink_*open_*smoothstep(.25,.95,width_);
+}
+float ss_meok(vec2 uv_,vec2 page_,float own_,float width_,float gap_,float body_,float clump_,mat4 lens_){
+    return ss_meok_at(uv_,page_,own_,width_,gap_,body_,clump_,lens_,ss_deep(uv_,lens_));
 }
 // clip_ moved px_ pixels along the normal as it lies on the page.
 vec4 ss_swell(vec4 clip_,vec3 n_,float px_,mat4 lens_,vec2 page_){

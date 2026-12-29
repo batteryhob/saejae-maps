@@ -12,7 +12,7 @@
 
 ## 9개 맵 검사
 
-Godot 4.7.2에서 저장소 루트를 연다. 별도의 사용자 프로필에서 아래 명령으로 맵별 보행과 시점, 계절, 접지 음영, 수관과 줄기 먹선, 수로·낙차 연결을 검사한다. G·H·I에서는 물가나 전망을 한 차례, 숲길을 한 차례씩 걷는다.
+Godot 4.7.2에서 저장소 루트를 연다. 별도의 사용자 프로필에서 아래 명령으로 맵별 보행과 시점, 계절, 접지 음영, 수관과 줄기 먹선, 가림 처리, 벽과 바위의 먹선 재질, 기본 돌다리와 폭포 윗줄의 연결을 검사한다. G·H·I에서는 물가나 전망을 한 차례, 숲길을 한 차례씩 걷는다.
 
 ```sh
 godot --headless --path . --import
@@ -23,6 +23,24 @@ godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/nine.gd -
 
 ```sh
 godot -w --path . --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --disable-render-loop --fixed-fps 60 --script tools/woodland/audit/nine.gd -- abcdefghi "$PWD/../saejae-shots"
+```
+
+## 가까운 절벽과 바위의 먹선
+
+[인게임 전후 비교](https://saejae-pass.chipperpilot128.chatgpt.site/near)에서 E-RIB1의 앞 벼랑과 E-EDGE1의 이끼 낀 바위를 먼저 본다. 인물을 가리는지와 무관하게 앞면과 뒤편 풍경 사이에 깊이 차가 있으면 선을 긋는다. 바닥과의 접점이나 평평한 길은 둘러싸지 않는다.
+
+- [공통 채색 설정](art/shared/season/sansu.gdshaderinc)에서 나무껍질과 지형의 붓결 대비는 각각 `SS_BARK_STROKE`, `SS_LAND_STROKE`로 조절한다. 둘 다 1.08이다. 윤곽선 농도는 별도로 `SS_TREE_INK` 1.13과 `SS_ROCK_INK` 1.19를 쓴다. 이 배수는 카메라에서 14m까지 적용하고 55m에서 1로 돌아온다. 화면의 전체 밝기나 채도를 바꾸는 값은 아니다.
+- [절벽과 바위](art/shared/season/ink_land.gdshader)는 열린 암벽 앞면도 근경에서 선을 그릴 수 있게 하고, 큰 바위의 평평한 윗면은 최소 필압을 유지한다. [배치한 돌](art/d/stone/stone.gdshader)은 실제 폭과 화면 크기를 함께 본다. 작은 돌의 추가 먹선은 10~28m에서 사라지며 자갈은 제외한다.
+- [산 그림자](art/shared/season/hills.gdshader)는 그림자 계산에서만 골바닥보다 높이 솟은 지면에 한지 붓결을 반영한다. 플레이 화면의 지형 정점과 충돌은 움직이지 않는다. D의 전용 지면은 공통 채색과 먹선을 사용하고 이 그림자 보정은 쓰지 않는다.
+- 줄기와 가지는 인물 바로 앞에서 얇게 비친다. 나무가 겹치면 색이 짙어질 수 있다. 낮은 식생의 가림 규칙은 유지했다. 활엽수 잎은 가까이서 끝이 가늘어지고 작아지면 기존의 둥근 붓점으로 돌아간다.
+- A·B·F의 기본 돌다리에 석재 이음매와 계절색을 입힌다. G·H·I에서 벼랑을 넘어가는 폭포는 상류 수면과 폭포 윗줄의 정점을 맞춘다. 레버, 통행, 수위와 물 판정은 맵이 정한 값을 유지한다.
+
+### 실제 화면에서 선 확인
+
+아래 검사는 화면을 그릴 수 있는 Godot 환경이 필요하다. 게임 카메라를 고정하고 검사 대상의 먹선만 숨겨 한 번 더 그린다. 절벽 모서리와 바위 윗면에서 밝기 차이가 0.12를 넘는 픽셀이 각 영역의 1% 이상, 12.5% 미만이어야 통과한다. E의 지형이나 카메라가 바뀌면 [검사 위치와 영역](tools/woodland/audit/near_ink.gd)을 함께 검토한다.
+
+```sh
+godot -w --path . --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --disable-render-loop --fixed-fps 60 --script tools/woodland/audit/near_ink.gd
 ```
 
 ## 이전 A~F 승인본과 비교 자료

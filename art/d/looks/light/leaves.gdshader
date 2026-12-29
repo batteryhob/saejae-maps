@@ -47,7 +47,7 @@ void fragment(){
     if(ink<.04)discard;
     // 꽃나무는 검게 두르지 않는다. 제 꽃빛을 머금은 묽은 먹이다.
     ALBEDO=species==1?mix(ss_sumi(d),vec3(.47,.13,.31),.7):ss_sumi(d);
-    ALPHA=ink*ss_load(d);
+    ALPHA=ink*ss_load(d)*ss_near_gain(SS_TREE_INK,d);
 #else
     vec2 uv_px=fwidth(UV);
     vec2 g=vec2(local_p.x-.41*local_p.z,local_p.y+.13*local_p.x+.116*local_p.z);

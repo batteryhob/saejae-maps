@@ -51,6 +51,7 @@ func _land(kind: String) -> ShaderMaterial:
 		ink.shader = LAND
 		ink.set_shader_parameter("paper", PAPER)
 		ink.set_shader_parameter("more", MORE.get(kind, Vector2.ZERO))
+		ink.set_shader_parameter("boulder", kind == "boulder")
 		ink.render_priority = -4
 		_lands[kind] = ink
 	return _lands[kind]

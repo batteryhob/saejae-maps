@@ -32,6 +32,9 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 	var reaches := PackedStringArray()
 	var falls := PackedStringArray()
 	var pools := PackedVector4Array()
+	var ends := {}
+	var lips := PackedVector4Array()
+	var approaches := PackedVector4Array()
 	for branch: Dictionary in water.rivers():
 		var run := .0
 		for id: String in branch.reaches:
@@ -39,6 +42,7 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 			_course(river, stage.ground, rows, run)
 			reaches.append(id)
 			run += rows[-1].run
+			ends[id] = run
 	for fall: Dictionary in water.falls():
 		var above: Dictionary = water.sections(fall.from)[-1]
 		var below: Dictionary = water.sections(fall.to)[0]
@@ -50,12 +54,22 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 			_slide(river, stage.ground, fall, above, below)
 		else:
 			var wall: RefCounted = stage.walls[fall.wall]
-			_fall(sheet, wall, fall, above, below)
+			var axis: Vector3 = above.axis
+			var approach: Vector3 = fall.line[1].pos - axis
+			approach.y = 0.
+			lips.append(Vector4(axis.x, above.surface, axis.z, .5 * fall.width))
+			approaches.append(Vector4(approach.normalized().x, approach.normalized().z, approach.length(), 0.))
+			var rim := sheet.points.size()
+			var bands := maxi(BANDS, ceili(fall.width * 2.5))
+			_fall(sheet, wall, fall, above, below, bands)
+			_apron(river, stage.ground, sheet.points.slice(rim, rim + bands + 1), fall, above, ends[fall.from])
 			var out := _outward(above, below)
 			Yeoul.impact(mist, pearls, fall.foot, Vector3.UP.cross(out), out, fall.width, hash(fall.id))
 	if pools.size() > POOLS:
 		push_error("More summer drops than receiving pool uniforms")
 	pools.resize(POOLS)
+	lips.resize(POOLS)
+	approaches.resize(POOLS)
 	mesh.set_meta("reaches", reaches)
 	mesh.set_meta("falls", falls)
 	river.emit(mesh, "channel")
@@ -71,6 +85,8 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 				mat.shader = CHANNEL
 				mat.set_shader_parameter("footprints", model.prints)
 				mat.set_shader_parameter("pools", pools)
+				mat.set_shader_parameter("lips", lips)
+				mat.set_shader_parameter("approaches", approaches)
 				model.water = mat
 			"fall":
 				mat.shader = CURTAIN
@@ -147,23 +163,45 @@ func _slide(river, ground, fall: Dictionary, above: Dictionary, below: Dictionar
 			river.row(BANDS)
 
 
+# Carry the surveyed channel pigment over the cap up to the falling sheet.
+# Reuse both end rows. The lip sits on a rock shelf; sampling the heightfield
+# alone here would give a false depth equal to the full height of the cliff.
+func _apron(river, ground, crest: PackedVector3Array, fall: Dictionary, above: Dictionary, run: float) -> void:
+	var bands := crest.size() - 1
+	var reach: float = fall.line[1].run
+	var rows := maxi(2, ceili(reach / FACE_STEP))
+	for i in rows + 1:
+		var t := float(i) / rows
+		var distance := reach * t
+		# Negative velocity marks the channel-to-curtain span only.
+		var speed := -lerpf(above.speed, 3.0, smoothstep(.0, 1., t))
+		for j in bands + 1:
+			var u := float(j) / bands
+			var start: Vector3 = above.left.lerp(above.right, u)
+			start.y = above.surface
+			var end := crest[j]
+			var p := end if i == rows else start.lerp(end, t)
+			var side := absf(u * 2. - 1.)
+			# Let the shallow margins sink into the bank.
+			p.y += sin(PI * t) * (.035 - .17 * smoothstep(.64, 1., side))
+			var shallow := maxf(.0, start.y - ground.height(start.x, start.z))
+			var depth := lerpf(shallow, .20 - .16 * pow(side, 3.), smoothstep(.0, .45, t))
+			river.point(p, Vector2(u * 2. - 1., run + distance), Vector2(depth, speed))
+		if i > 0:
+			river.row(bands)
+
+
 # Each wall has its own bearing. Follow the actual rock profile in quarter
-# metre steps. The first row coincides with the upstream water; the final row
+# metre steps. The first row is shared with the apron; the final row
 # settles in the receiving pool with no visible gap behind the spray.
-func _fall(sheet, wall, fall: Dictionary, above: Dictionary, below: Dictionary) -> void:
+func _fall(sheet, wall, fall: Dictionary, above: Dictionary, below: Dictionary, bands: int) -> void:
 	var out := _outward(above, below)
 	var y: float = fall.line[1].pos.y
 	var a: Vector3 = wall.point(fall.axis - .5, y)
 	var b: Vector3 = wall.point(fall.axis + .5, y)
 	var sign_u := 1. if (b - a).dot(above.right - above.left) > 0. else -1.
-	var bands := maxi(12, ceili(fall.width * 2.5))
 	var flight := sqrt(2. * fall.drop / 9.81)
 	var half: float = .5 * fall.width
-	for j in bands + 1:
-		var u := float(j) / bands
-		var pos: Vector3 = above.left.lerp(above.right, u)
-		pos.y = above.surface
-		sheet.point(pos, Vector2(2. * u - 1., -fall.line[1].run / (flight * 3.)), Vector2(half, flight))
 	for n in range(1, fall.line.size()):
 		var prev: Vector3 = fall.line[n - 1].pos
 		var point: Vector3 = fall.line[n].pos
@@ -184,5 +222,6 @@ func _fall(sheet, wall, fall: Dictionary, above: Dictionary, below: Dictionary) 
 				var u := float(j) * 2. / bands - 1.
 				var pos: Vector3 = wall.point(fall.axis + sign_u * u * span, h) + shift
 				sheet.point(pos, Vector2(u, phase), Vector2(span, flight))
-			sheet.row(bands)
+			if n > 1:
+				sheet.row(bands)
 		half = radius

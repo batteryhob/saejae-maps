@@ -50,6 +50,7 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     vec2 g_=at_.xz+k_*at_.y;
     vec2 gx_=dx_.xz+k_*dx_.y;
     vec2 gy_=dy_.xz+k_*dy_.y;
+    float brush_=ss_near_gain(SS_LAND_STROKE,metres_);
     float wash_=ss_wash(g_,gx_,gy_,metres_,6.5);
     float stain_=ss_wash(g_+vec2(13.7,41.3),gx_,gy_,metres_,1.9);
     // The tooth of the sheet itself, two or three pixels wide at any distance.
@@ -84,11 +85,11 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     }
     // The strokes themselves decide where one tone gives way to the next. Without
     // them a tone would stop along the straight edge of a triangle of the mesh.
-    float v_=.68+(.28-.06*steep_)*(key_-.30)+.11*wash_+.06*stain_+.065*jun_*steep_+.07*(1.-high_);
+    float v_=.68+(.28-.06*steep_)*(key_-.30)+.11*wash_+.06*stain_+.065*jun_*steep_*brush_+.07*(1.-high_);
     v_=mix(v_,.97,.78*(1.-steep_)*smoothstep(-.25,.45,key_));
     v_-=.15*gather_*(1.-.35*far_);
     v_=mix(v_,.64,.42*far_*steep_);
-    v_-=mix(.29,.42,high_)*mark_*(1.-.66*far_)+.12*hair_;
+    v_-=(mix(.29,.42,high_)*mark_*(1.-.66*far_)+.12*hair_)*brush_;
     v_-=.24*(1.-ao_);
     // 기준서 3, 바림. Beyond the walls one can touch, a mountain is one graded wash, dark
     // under the crest and open at the foot. The sunny flank takes half of it. Near walls
@@ -110,13 +111,13 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     vec2 ry_=vec2(gy_.x*.83+gy_.y*.56,gy_.y*.83-gy_.x*.56);
     float pull_=ss_stroke(r_,rx_,ry_,metres_,3.6);
     float near_=1.-smoothstep(70.,180.,metres_);
-    float lv_=.55+.60*(key_-.62)+.17*wash_+.13*pull_+.04*stain_;
+    float lv_=.55+.60*(key_-.62)+.17*wash_+.13*pull_*brush_+.04*stain_;
     // What the cliffs taught, laid flat. Short blades gather where a pull runs dark
     // and leave the lit side of it open. They cross the pull, or grass looks raked.
     if(near_>.01&&soil_>.01){
         mat2 turn_=mat2(vec2(.79,-.61),vec2(.61,.79));
         float blade_=ss_stroke(turn_*r_+vec2(7.1,2.9),turn_*rx_,turn_*ry_,metres_,1.2);
-        lv_-=.13*near_*smoothstep(.08,.52,-blade_)*(1.-smoothstep(-.30,.50,pull_+.45*wash_));
+        lv_-=.13*brush_*near_*smoothstep(.08,.52,-blade_)*(1.-smoothstep(-.30,.50,pull_+.45*wash_));
     }
     lv_=mix(lv_,ss_tone(lv_),.74*near_);
     // New green and last year's straw are not stirred together on the palette,
@@ -129,7 +130,7 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     lawn_=mix(lawn_,dot(lawn_,vec3(.30,.55,.15))*vec3(.76,1.02,1.04),.58*mid_);
 
     // The path keeps one clear edge, where the ochre wash stopped and dried.
-    float ev_=.58+.40*(key_-.60)+.15*wash_+.11*pull_+.05*stain_;
+    float ev_=.58+.40*(key_-.60)+.15*wash_+.11*pull_*brush_+.05*stain_;
     ev_=mix(ev_,ss_tone(ev_),.55*near_);
     vec3 earth_=ss_earth(ev_,cold_);
     float path_=smoothstep(.36,.58,tread_);
@@ -147,7 +148,7 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
 
     // In a thawing valley the last patches of a far slope would only read as white specks.
     float cover_=snow_*(1.-.72*mark_)*(1.-.55*mid_*(1.-cold_));
-    vec3 fall_=ss_snowfield(.60+.60*(key_-.55)+.15*wash_+.06*pull_+.04*stain_);
+    vec3 fall_=ss_snowfield(.60+.60*(key_-.55)+.15*wash_+.06*pull_*brush_+.04*stain_);
     // 풀밭에 남은 잔설은 볕에서 순백으로 날아가지 않게 한지빛으로 한 겹 누른다.
     fall_*=mix(vec3(1.),vec3(.905,.910,.890),ss_thaw(cold_));
     c_=mix(c_,fall_,cover_);
@@ -169,7 +170,7 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     float afar_=ss_afar(metres_);
     float line_=ss_contour(nrm_,eye_,mix(1.5,1.05,mid_),mix(ss_press(.8*stain_,key_),ss_crest(stain_),afar_));
     line_*=mix(steep_*(1.-soil_)*(1.-cover_),1.-.35*cover_,afar_);
-    c_=ss_hold(c_,mix(.60,.48,afar_)*line_);
+    c_=ss_hold(c_,mix(.60,.48,afar_)*line_*ss_near_gain(SS_ROCK_INK,metres_));
 
     lit_=c_;
     dark_=ss_shade(c_,cover_);

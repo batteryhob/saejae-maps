@@ -129,17 +129,17 @@
  #include "res://art/d/view/clear.gdshaderinc"
 +#include "res://review/wash.gdshaderinc"
  void fragment(){
-     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
- #ifdef SS_BACK
-@@ -70,6 +71,8 @@
+     float lift=0.;
+     if(PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72)lift=body_cover(VERTEX,VIEW_MATRIX,true);
+@@ -84,6 +85,8 @@
      ALBEDO=vec3(1.);
      EMISSION=shade;
      direct=ss_direct(lit,shade);
 +
 +    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ #ifdef SS_BACK
+     }
  #endif
- }
- #ifndef SS_BACK
 --- a/art/d/drift.gdshader
 +++ b/art/d/drift.gdshader
 @@ -1,5 +1,7 @@
@@ -295,7 +295,7 @@
      // 꽃나무는 검게 두르지 않는다. 제 꽃빛을 머금은 묽은 먹이다.
 -    ALBEDO=species==1?mix(ss_sumi(d),vec3(.47,.13,.31),.7):ss_sumi(d);
 +    ALBEDO=species==1?mix(ss_sumi(d),SJ_SHADE*vec3(.47,.13,.31),.7):ss_sumi(d);
-     ALPHA=ink*ss_load(d);
+     ALPHA=ink*ss_load(d)*ss_near_gain(SS_TREE_INK,d);
  #else
      vec2 uv_px=fwidth(UV);
 @@ -186,6 +187,8 @@
@@ -444,17 +444,17 @@
  #include "res://art/d/view/clear.gdshaderinc"
 +#include "res://review/wash.gdshaderinc"
  void fragment(){
-     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
- #ifdef SS_BACK
-@@ -66,6 +67,8 @@
+     float lift=0.;
+     if(PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72)lift=body_cover(VERTEX,VIEW_MATRIX,true);
+@@ -80,6 +81,8 @@
      ALBEDO=vec3(1.);
      EMISSION=shade;
      direct=ss_direct(lit,shade);
 +
 +    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ #ifdef SS_BACK
+     }
  #endif
- }
- #ifndef SS_BACK
 --- a/art/d/mountain/grove.gdshader
 +++ b/art/d/mountain/grove.gdshader
 @@ -38,6 +38,7 @@
@@ -482,17 +482,17 @@
  #include "res://art/d/view/clear.gdshaderinc"
 +#include "res://review/wash.gdshaderinc"
  void fragment(){
-     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
- #ifdef SS_BACK
-@@ -71,6 +72,8 @@
+     float lift=0.;
+     if(PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72)lift=body_cover(VERTEX,VIEW_MATRIX,true);
+@@ -85,6 +86,8 @@
      ALBEDO=vec3(1.);
      EMISSION=shade;
      direct=ss_direct(lit,shade);
 +
 +    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ #ifdef SS_BACK
+     }
  #endif
- }
- #ifndef SS_BACK
 --- a/art/d/pigment.gdshader
 +++ b/art/d/pigment.gdshader
 @@ -5,6 +5,8 @@

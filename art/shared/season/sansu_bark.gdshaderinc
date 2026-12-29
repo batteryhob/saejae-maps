@@ -34,7 +34,8 @@ vec3 ss_plate(vec2 at_,float round_){
     return vec3(b_-a_,own_,fall_);
 }
 vec3 ss_bark(vec2 uv_,float age_,float lobe_,float key_,float height_,float metres_,float grain_,int kind_){
-    float v_=.47+.40*key_+.12*lobe_+.11*grain_;
+    float brush_=ss_near_gain(SS_BARK_STROKE,metres_);
+    float v_=.47+.40*key_+.12*lobe_+.11*grain_*brush_;
     vec3 c_=vec3(.5);
     float mark_=0.;
     if(kind_==0){
@@ -48,7 +49,7 @@ vec3 ss_bark(vec2 uv_,float age_,float lobe_,float key_,float height_,float metr
         // Two dry pulls along the limb. They break the cracks and leave paper.
         float dry_=clamp((texture(paper,uv_*vec2(2.,.19)+vec2(.13,.41)).r-.57)*4.2,-1.,1.);
         float tooth_=clamp((texture(paper,uv_*vec2(3.,1.10)+vec2(.61,.07)).r-.57)*3.9,-1.,1.);
-        v_+=(.26*(p_.y-.5)-.07)*seen_+.13*dry_*age_;
+        v_+=(.26*(p_.y-.5)-.07)*seen_+.13*dry_*age_*brush_;
         float lo_=smoothstep(.22,.40,v_);
         float hi_=smoothstep(.60,.76,v_);
         vec3 a_=mix(vec3(.225,.150,.175),vec3(.385,.165,.130),red_);
@@ -63,7 +64,7 @@ vec3 ss_bark(vec2 uv_,float age_,float lobe_,float key_,float height_,float metr
         mark_*=seen_;
         // A few long furrows run on through all of it.
         mark_=max(mark_,.62*smoothstep(.30,.72,-dry_)*smoothstep(.10,.42,age_)*(1.-smoothstep(24.,60.,metres_))*mix(1.,.45,red_));
-        return mix(c_,vec3(.120,.085,.140),.74*mark_);
+        return mix(c_,vec3(.120,.085,.140),min(1.,.74*mark_*brush_));
     }
     float lo_=smoothstep(.22,.40,v_);
     float hi_=smoothstep(.60,.76,v_);
@@ -94,5 +95,5 @@ vec3 ss_bark(vec2 uv_,float age_,float lobe_,float key_,float height_,float metr
         mark_=(1.-smoothstep(.05,.13+.3*w_,abs(f_.y)))*(1.-smoothstep(.16,.36,abs(f_.x)))*step(.40,h_.y);
         mark_*=smoothstep(.06,.28,age_)*(1.-smoothstep(.22,.55,w_));
     }
-    return mix(c_,vec3(.115,.105,.160),.74*mark_);
+    return mix(c_,vec3(.115,.105,.160),min(1.,.74*mark_*brush_));
 }

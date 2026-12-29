@@ -28,6 +28,17 @@ float dab(vec2 at_){
 void vertex(){
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+    // Give the edge of a cast mountain shadow the broken tips of a
+    // brush. Only the sun sees this relief. The visible faces stay put.
+    if(IN_SHADOW_PASS && !wall){
+        float low=textureLod(vale,(world_p.xz-vale_bounds.xy)/vale_bounds.zw,0.).r;
+        float relief=smoothstep(4.,16.,world_p.y-low);
+        vec2 st=world_p.xz+world_p.y*vec2(.21,.41);
+        float grain=textureLod(paper,.08*st,2.).r;
+        float mark=textureLod(paper,.023*st,2.).r;
+        float cut=smoothstep(.35,.76,.65*grain+.35*mark);
+        VERTEX.y-=.62*relief*cut;
+    }
     vec4 foot=VIEW_MATRIX*vec4(walker,1.);
     vec4 head=VIEW_MATRIX*vec4(walker+vec3(0.,1.75,0.),1.);
     figure=ss_figure(PROJECTION_MATRIX*foot,PROJECTION_MATRIX*head);
@@ -39,6 +50,15 @@ void fragment(){
     vec3 px=dFdx(p);
     vec3 py=dFdy(p);
     vec3 n=normalize(world_n);
+    // At a summer spillway the heightfield drops below the rock cap in
+    // one cell. Its shared normals lean towards the submerged cliff even
+    // on a nearly level triangle. Correct only this extreme mismatch.
+    if(summer_banks && !wall){
+        vec3 face=normalize(cross(px,py));
+        face*=sign(face.y);
+        float apron=smoothstep(.87,.98,face.y)*(1.-smoothstep(.68,.92,n.y));
+        n=normalize(mix(n,face,apron));
+    }
     float d=length(VERTEX);
     vec2 h=p.xz+vec2(.21,.41)*p.y;
     float wash=dab(.034*h);
@@ -53,7 +73,9 @@ void fragment(){
     vec4 corridor=texture(paths,uv)*inside;
     vec4 survey=texture(wash_field,uv);
     float contact=texture(root_mask,uv).r;
-    float wet=wall?0.:inside*smoothstep(.06,.68,survey.g);
+    // Continue the meadow and its wet margin onto the walkable wall cap.
+    float cap=(summer_banks && wall)?smoothstep(.92,.99,n.y)*corridor.b:0.;
+    float wet=(wall?cap:1.)*inside*smoothstep(.06,.68,survey.g);
     float dry_ground=wall?0.:inside*(1.-wet);
 
     // Turf climbs the foot of a wall in tongues and stops where the brush did.
@@ -61,13 +83,13 @@ void fragment(){
     float soil=smoothstep(.685,.765,up);
     float path=wall?0.:smoothstep(.47,.73,corridor.r+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
 
-    if(summer_banks && !wall){
+    if(summer_banks && (!wall || cap>0.)){
         // The surveyed water mask has a half-metre apron. Reveal the wet
         // mineral ground in it, easing into broken ochre above the waterline.
         float margin=textureLod(wash_field,uv,2.).g*inside;
         float shore=smoothstep(.12,.58,margin+.18*stroke+.14*fibre+.08*wash);
         soil*=1.-.86*wet;
-        path=max(path,.78*shore);
+        path=max(path,.78*shore*(wall?cap:1.));
     }
     // Snow lingers on cool sheltered faces. The trodden path stays earth.
     float cold=step(.01,thaw);
@@ -110,7 +132,7 @@ void fragment(){
         trail=mud;
         straw=.34;
     }
-    ss_land(p,px,py,n,eye,d,COLOR.r,wall?.62*soil:soil,trail,wet,snow,aspect,
+    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,cap)*soil:soil,trail,wet,snow,aspect,
             straw,cast,root,lit,shade,nib);
     press=nib*2.-1.;
     if(deep){

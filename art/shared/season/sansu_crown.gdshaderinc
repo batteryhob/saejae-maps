@@ -94,6 +94,17 @@ float ss_glyph(vec2 o_,float r_,float spin_,int kind_){
     if(kind_==3)return 1.04*r_-length(o_*vec2(1.,1.12));
     return r_-length(vec2(1.75*o_.x+.45*(spin_-.5)*o_.y,.86*o_.y));
 }
+// Turn broadleaf dabs into bent, pointed leaves where the card resolves them.
+// The cell seed fixes the lean and fold through camera motion and gusts.
+float ss_leaf(vec2 o_,float r_,vec2 h_,bool broad_,out float fold_){
+    float lean_=2.1*(fract(h_.x+.61*h_.y)-.5);
+    vec2 axis_=normalize(vec2(lean_,1.));
+    float t_=clamp(dot(o_,axis_)/max(1.16*r_,.001),-1.5,1.5);
+    float x_=dot(o_,vec2(axis_.y,-axis_.x))+.37*r_*(h_.x-.5)*(t_*t_-.36);
+    float w_=(broad_?.96:.67)*r_;
+    fold_=.04*t_+.047*clamp(4.*x_/max(w_,.001),-1.,1.);
+    return w_*(1.-t_*t_)*(1.-.24*t_)-abs(x_);
+}
 // Three passes over the same cluster: the dark first, the young leaves last.
 // kind_: 1 petals, 2 gae, 3 round, 4 rice. per_: marks along one card unit.
 void ss_dabs(vec2 card_,float px_,float per_,float seed_,int kind_,out float in_,out float tone_,out float heart_,out float twig_){
@@ -113,10 +124,19 @@ void ss_dabs(vec2 card_,float px_,float per_,float seed_,int kind_,out float in_
         float on_=(1.-smoothstep(.70,1.02,rim_))*step(h_.x*.55,1.12-rim_);
         vec2 o_=fract(at_)-.5-.24*(h_-.5);
         float r_=(.30+.08*h_.y)*on_;
-        float m_=ss_glyph(o_,r_,h_.x,kind_)/s_+.5*px_*on_;
+        float mark_=ss_glyph(o_,r_,h_.x,kind_);
+        float fold_=0.;
+        // Blend back to the original rice and round marks below four pixels.
+        if(kind_>=3 && px_*s_<.18){
+            float detail_=1.-smoothstep(.055,.18,px_*s_);
+            float leaf_=ss_leaf(o_,r_,h_,kind_==3,fold_);
+            mark_=mix(mark_,leaf_,detail_);
+            fold_*=detail_;
+        }
+        float m_=mark_/s_+.5*px_*on_;
         if(on_<.02)m_=-1.;
         if(m_>0.){
-            tone_=(h_.y-.5)*.24+(f_-1.)*.11;
+            tone_=(h_.y-.5)*.24+(f_-1.)*.11+fold_;
             heart_=length(o_)/max(r_,.001);
         }
         in_=max(in_,m_);

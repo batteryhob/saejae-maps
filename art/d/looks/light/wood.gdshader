@@ -1,7 +1,7 @@
 shader_type spatial;
 // SS_BACK: ink.gd가 거는 먹 사본. 줄기와 가지를 제 굵기만큼 조금 크게 찍고 ss_meok()가 양옆에 붓선을 세운다.
 #ifdef SS_BACK
-render_mode cull_disabled, unshaded, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode cull_disabled, depth_draw_never, specular_disabled, ambient_light_disabled, fog_disabled;
 varying float load;
 #else
 render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
@@ -34,14 +34,22 @@ void vertex(){
 }
 #include "res://art/d/view/clear.gdshaderinc"
 void fragment(){
-    if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
+    float lift=0.;
+    if(PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72)lift=body_cover(VERTEX,VIEW_MATRIX,true);
 #ifdef SS_BACK
-    float metres=length(VERTEX);
-    float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,load*ss_touch(world_p,metres),.25+.02*metres,1.6,0.,PROJECTION_MATRIX);
-    if(ink<.03)discard;
-    ALBEDO=ss_sumi(metres);
-    ALPHA=ink*ss_load(metres);
+    if(lift<=.001){
+        float metres=length(VERTEX);
+        float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,load*ss_touch(world_p,metres),.25+.02*metres,1.6,0.,PROJECTION_MATRIX);
+        if(ink<.03)discard;
+        ALBEDO=vec3(0.);
+        EMISSION=ss_sumi(metres);
+        direct=vec3(0.);
+        press=0.;
+        ALPHA=ink*ss_load(metres)*ss_near_gain(SS_TREE_INK,metres);
+    }else{
 #else
+    if(lift>.001)discard;
+#endif
     vec3 n=normalize(world_n);
     float d=length(VERTEX);
     float grain=dab(world_p.xy*vec2(.15,.117)+world_p.z*.085);
@@ -63,14 +71,20 @@ void fragment(){
     vec4 veil=ss_veil(world_p,d);
     vec3 lit=mix(wood,veil.rgb,veil.a);
     vec3 shade=mix(ss_shade(wood,0.),veil.rgb,veil.a);
+#ifdef SS_BACK
+    // Back faces are normally hidden by the trunk's depth. Blending
+    // them on top would reveal bright patches from the far side.
+    if(dot(n,eye)<0.)discard;
+    ALPHA=1.-.82*lift;
+#endif
     ALBEDO=vec3(1.);
     EMISSION=shade;
     direct=ss_direct(lit,shade);
+#ifdef SS_BACK
+    }
 #endif
 }
-#ifndef SS_BACK
 void light(){
     float open=ATTENUATION+.2*press*(1.-abs(2.*ATTENUATION-1.));
     DIFFUSE_LIGHT+=direct*.195*band(open,.50,.23);
 }
-#endif

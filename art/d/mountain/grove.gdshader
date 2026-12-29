@@ -52,7 +52,7 @@ void fragment(){
     float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,width,1.4*size,4.*size,ss_span(.8*size,dist,PROJECTION_MATRIX),PROJECTION_MATRIX)*(1.-smoothstep(170.,235.,dist));
     if(ink<.04)discard;
     ALBEDO=ss_sumi(dist);
-    ALPHA=ink*ss_load(dist);
+    ALPHA=ink*ss_load(dist)*ss_near_gain(SS_TREE_INK,dist);
 #else
     bool dotted=!winter && family<2;
     vec2 uv_px=fwidth(UV);

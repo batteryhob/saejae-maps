@@ -190,6 +190,8 @@ func _surfaces():
 		for surface in skin.find_children("*","MeshInstance3D",true,false):
 			surface.material_override=land if kind=="ground" else cliff
 			ink.trace(surface,kind)
+	for link in stage.data.links:
+		_stone_link(link)
 	for node in stage.get_node("Sky").get_children():
 		if node is MeshInstance3D:
 			node.material_override=cliff
@@ -214,6 +216,21 @@ func _surfaces():
 			node.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 			# Without this the two cascades meet in a straight seam on the ground.
 			node.directional_shadow_blend_splits=true
+
+# The lever owns visibility. Dress even a closed link under its existing Skin,
+# but leave a bespoke art/<map>/<id>.tscn in the artist's hands.
+func _stone_link(link: Dictionary) -> void:
+	var skin: Node = stage.piece(link.id).get_node_or_null("Skin")
+	if not skin or not skin.scene_file_path.is_empty():return
+	var stone := ShaderMaterial.new()
+	stone.shader=preload("res://art/shared/season/stone_link.gdshader")
+	stone.set_shader_parameter("paper",PAPER)
+	stone.set_shader_parameter("span",Vector4(link.from.x,link.from.z,link.to.x,link.to.z))
+	stone.set_shader_parameter("width",link.w)
+	Vale.dress(stone,vale)
+	for surface in skin.find_children("*","MeshInstance3D",true,false):
+		surface.material_override=stone
+		ink.trace(surface,"link")
 
 # Copy materials per scene. Crossing into D must never change the retained
 # blade, branch or bud uniforms via the ResourceLoader cache.

@@ -1,5 +1,5 @@
-// The same white and celadon as the spring falls. UV.y is signed distance
-// along the approach, then sqrt(drop / height) to accelerate the strokes.
+// The same white and celadon as the spring falls. The channel hands off
+// at the lip. UV.y is sqrt(drop / height) to accelerate the strokes.
 shader_type spatial;
 render_mode cull_disabled, unshaded, fog_disabled;
 
@@ -16,7 +16,7 @@ void fragment() {
     float t = UV.y;
     float across = UV.x * UV2.x;
     float d = length(VERTEX);
-    // UV2.y is the travel time in seconds. Over the lip y is negative.
+    // UV2.y is the travel time in seconds. The apron already reaches the lip.
     float fall_time = t * UV2.y;
     float run = fall_time - TIME;
     float sway = ss_tide(vec2(across * .109, .17 * run));
