@@ -1,0 +1,207 @@
+// 4스테이지의 땅. season/hills.gdshader와 같은 면, 같은 마스크, 같은 붓(ss_land)에 물감만 가을이다.
+// 한낮의 가을 색을 끝까지 칠한 다음, 마지막에 비낀 볕과 남색 먹그늘로 가른다. 정점을 옮기지 않으므로 지형은 같다.
+shader_type spatial;
+render_mode specular_disabled, ambient_light_disabled, fog_disabled;
+uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
+uniform sampler2D paths : filter_linear,repeat_disable;
+uniform sampler2D wash_field : filter_linear_mipmap,repeat_disable;
+uniform sampler2D root_mask : hint_default_black,filter_linear_mipmap,repeat_disable;
+uniform sampler2D litter : hint_default_black,filter_linear,repeat_disable; // R 붉은 잎, G 노란 잎. 실제로 선 나무의 발치다
+uniform sampler2D reeds : hint_default_black,filter_linear,repeat_disable;  // R 억새 군락, G 가랑잎이 깔린 벌
+uniform vec4 bounds;
+uniform float aspect;
+uniform bool wall;
+uniform bool summer_banks = false; // 물이 흐르는 맵의 젖은 물가. 이름은 season/hills.gdshader와 같다
+uniform bool dry_fall = false;     // 물이 끊긴 폭포가 지나던 면
+uniform vec3 walker = vec3(0.,-9999.,0.);
+varying vec3 world_p;
+varying vec3 world_n;
+varying vec3 direct;
+varying float press;
+varying vec4 figure;
+varying float figure_z;
+#include "res://art/shared/season/dusk/light.gdshaderinc"
+#include "res://art/shared/season/sansu_land.gdshaderinc"
+#include "res://art/shared/season/fall_wash.gdshaderinc"
+
+float dab(vec2 at_){
+    return clamp((texture(paper,at_).r-.57)*3.95,-1.,1.);
+}
+
+void vertex(){
+    world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+    // 산 그림자의 끝을 붓끝처럼 흩는다. season/hills.gdshader와 같은 식이고 해만 이것을 본다.
+    if(IN_SHADOW_PASS && !wall){
+        float low=textureLod(vale,(world_p.xz-vale_bounds.xy)/vale_bounds.zw,0.).r;
+        vec2 st=world_p.xz+world_p.y*vec2(.21,.41);
+        float cut=smoothstep(.35,.76,.65*textureLod(paper,.08*st,2.).r+.35*textureLod(paper,.023*st,2.).r);
+        VERTEX.y-=.62*smoothstep(4.,16.,world_p.y-low)*cut;
+    }
+    vec4 foot=VIEW_MATRIX*vec4(walker,1.);
+    vec4 head=VIEW_MATRIX*vec4(walker+vec3(0.,1.75,0.),1.);
+    figure=ss_figure(PROJECTION_MATRIX*foot,PROJECTION_MATRIX*head);
+    figure_z=-foot.z;
+}
+
+void fragment(){
+    vec3 p=world_p;
+    vec3 px=dFdx(p);
+    vec3 py=dFdy(p);
+    vec3 n=normalize(world_n);
+    if(summer_banks && !wall){
+        // 물 어귀에서 한 칸 만에 꺼지는 바닥의 법선만 바로잡는다.
+        vec3 face=normalize(cross(px,py));
+        face*=sign(face.y);
+        n=normalize(mix(n,face,smoothstep(.87,.98,face.y)*(1.-smoothstep(.68,.92,n.y))));
+    }
+    float d=length(VERTEX);
+    vec2 h=p.xz+vec2(.21,.41)*p.y;
+    vec2 hx=px.xz+vec2(.21,.41)*px.y;
+    vec2 hy=py.xz+vec2(.21,.41)*py.y;
+    float wash=dab(.034*h);
+    float stroke=dab(h*vec2(.165,.079)+.012*wash);
+    float fibre=dab(h*vec2(.522,.414)+.014*stroke);
+    float mass=dab(vec2(dot(p.xz,vec2(.81,.57))-.18*p.y,p.y+.28*p.z)*vec2(.023,.011));
+    float sunlit=dot(n,SS_SUN);
+
+    vec2 uv=(p.xz-bounds.xy)/bounds.zw;
+    vec2 frame=min(uv,vec2(1.)-uv);
+    float inside=step(0.,min(frame.x,frame.y));
+    vec4 corridor=texture(paths,uv)*inside;
+    vec4 survey=texture(wash_field,uv);
+    float contact=texture(root_mask,uv).r;
+    float cap=(summer_banks && wall)?smoothstep(.92,.99,n.y)*corridor.b:0.;
+    float wet=summer_banks?(wall?cap:1.)*inside*smoothstep(.06,.68,survey.g):0.;
+    float dry_ground=wall?0.:inside*(1.-wet);
+
+    float up=n.y+.089*mass+.067*stroke+.040*fibre;
+    float soil=smoothstep(.685,.765,up);
+    float path=wall?0.:smoothstep(.47,.73,corridor.r+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
+    if(summer_banks && (!wall || cap>0.)){
+        float margin=textureLod(wash_field,uv,2.).g*inside;
+        float shore=smoothstep(.12,.58,margin+.18*stroke+.14*fibre+.08*wash);
+        soil*=1.-.86*wet;
+        path=max(path,.78*shore*(wall?cap:1.));
+    }
+    float cast=survey.r*dry_ground*(1.-.41*path);
+    float root=max(contact,.45*survey.a)*dry_ground;
+
+    // 억새와 풀이 길섶까지 들어와 사람이 밟는 줄만 남는다.
+    float worn=smoothstep(.70,1.06,corridor.r+.24*stroke+.13*fibre+.10*wash);
+    vec2 field=texture(reeds,uv).rg*inside;
+    float stand=smoothstep(.16,.62,field.r+.20*wash+.13*stroke);
+    vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-p);
+    vec3 lit;
+    vec3 shade;
+    float nib;
+    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,cap)*soil:soil,path*mix(worn,1.,.35),wet,0.,aspect,
+            mix(.24,.66,stand),cast,root,lit,shade,nib);
+    press=nib*2.-1.;
+
+    float turf=soil*(1.-.8*path*worn)*(wall?.62:1.);
+    float ripe=smoothstep(.10,.62,.62*wash+.30*stroke+.22*mass);
+    lit=dusk_olive(lit,ripe,.66*turf);
+    shade=dusk_olive(shade,ripe,.66*turf);
+
+    // 억새벌. 가까이서는 포기가 서고 바닥은 마른 붓결만 남긴다. 포기가 끝나는 데서부터 땅이 이삭 빛을 잇는다.
+    float far_field=smoothstep(22.,48.,d);
+    float plume=stand*turf*(.18+.62*far_field);
+    if(plume>.02){
+        float comb=ss_stroke(vec2(h.x*.94+h.y*.34,h.y*.94-h.x*.34),vec2(hx.x*.94+hx.y*.34,hx.y*.94-hx.x*.34),
+            vec2(hy.x*.94+hy.y*.34,hy.y*.94-hy.x*.34),d,1.5);
+        vec3 ear=mix(vec3(.700,.620,.400),vec3(.965,.895,.690),smoothstep(-.45,.55,comb+.30*wash));
+        float laid=plume*smoothstep(-.62,.12,comb+.35*stroke);
+        lit=mix(lit,ear,laid);
+        shade=mix(shade,ear*vec3(.560,.570,.720),laid);
+    }
+
+    // 낙엽. 종이 위에서 크기가 같은 점을 무리 지어 찍고, 사이로는 바탕의 녹색을 남긴다.
+    vec2 pile=texture(litter,uv).rg*inside;
+    float heap=max(max(pile.r,pile.g),.92*field.g);
+    float drift=step(.02,heap)*smoothstep(.10,.85,heap+.34*stroke+.22*fibre);
+    // 비탈에서 등고선을 따라 길게 눕는 주황 띠. 멀리 선 떨기 숲이다.
+    float ledge=dab(vec2(.017*dot(p.xz,vec2(.74,-.67))+.21,.071*p.y+.013*dot(p.xz,vec2(.67,.74))));
+    float belt=smoothstep(.06,.56,ledge+.34*stroke+.16*fibre)*smoothstep(13.,28.,d)*(1.-smoothstep(.90,.975,n.y))*(1.-.7*stand);
+    float flock=max(drift,belt)*smoothstep(.25,.70,turf);
+    if(flock>.02){
+        float speck=ss_mark(h*.74,hx*.74,hy*.74,d,1.,1.2);
+        float tone=clamp(.5+.55*fibre+.75*ss_mark(h*.27+vec2(.61,.23),hx*.27,hy*.27,d,1.,1.),0.,1.);
+        vec3 red=mix(vec3(.700,.215,.135),vec3(.915,.450,.200),tone);
+        vec3 yellow=mix(vec3(.870,.590,.160),vec3(.985,.810,.275),tone);
+        vec3 ember=mix(vec3(.760,.370,.165),vec3(.945,.635,.280),tone);
+        vec3 brown=mix(vec3(.560,.330,.180),vec3(.860,.590,.320),tone);
+        vec3 leaf=mix(ember,mix(red,yellow,step(pile.r,pile.g)),step(belt,drift));
+        leaf=mix(leaf,brown,.75*smoothstep(.1,.5,field.g-max(pile.r,pile.g)));
+        // 무리 한가운데는 절반쯤 덮고 가장자리로 갈수록 점이 드물어진다.
+        float bar=mix(.80,-.04,flock);
+        float cover=.94*smoothstep(bar,bar+.16,speck);
+        float soaked=.30*flock;
+        lit=mix(mix(lit,leaf,soaked),leaf,cover);
+        shade=mix(mix(shade,leaf*vec3(.62,.60,.78),soaked),leaf*vec3(.640,.590,.800),cover);
+    }
+
+    float rock=(1.-soil)*(1.-path)*(1.-cap)*(1.-smoothstep(.62,.86,n.y));
+    float soot=0.;
+    float lime=0.;
+    float dried=0.;
+    if(dry_fall){
+        // 물이 끊긴 자리. 깎인 바위 위로 옛 물길이 검은 때와 흰 석회 줄로 남고, 가장자리 이끼는 갈색으로 말랐다.
+        float side=smoothstep(.30,.70,n.x*n.x/max(n.x*n.x+n.z*n.z,.0001));
+        vec2 m=vec2(mix(p.x,p.z,step(.5,side)),p.y);
+        vec2 mx=vec2(mix(px.x,px.z,step(.5,side)),px.y);
+        vec2 my=vec2(mix(py.x,py.z,step(.5,side)),py.y);
+        float run=ss_mark(fw_nib(m,vec2(9.,58.)),fw_nib(mx,vec2(9.,58.)),fw_nib(my,vec2(9.,58.)),d,1.,1.1);
+        float hair=ss_mark(fw_nib(m+vec2(2.3,7.),vec2(3.2,31.)),fw_nib(mx,vec2(3.2,31.)),fw_nib(my,vec2(3.2,31.)),d,1.,1.);
+        float tide=clamp((textureLod(paper,fw_nib(m,vec2(31.,120.)),4.).r-.57)*7.,-1.,1.);
+        vec3 worn_rock=mix(lit,vec3(dot(lit,DUSK_LUM))*vec3(1.05,1.02,.97)+.03,.55);
+        soot=rock*smoothstep(-.10,.62,-run+.45*tide);
+        lime=rock*smoothstep(.34,.66,run+.25*hair-.30*tide);
+        dried=rock*smoothstep(.30,.70,hair-.55*run)*(1.-lime);
+        worn_rock=mix(worn_rock,worn_rock*vec3(.400,.420,.480),.80*soot);
+        worn_rock=mix(worn_rock,vec3(.905,.880,.820),.62*lime);
+        worn_rock=mix(worn_rock,vec3(.420,.330,.190),.45*dried);
+        lit=mix(lit,worn_rock,rock);
+        shade=mix(shade,ss_shade(lit,0.),rock);
+    }
+    float ink=fw_soak(p,px,py,n,d,rock,lit,shade);
+
+    float halo=ss_halo(SCREEN_UV,figure,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y)*smoothstep(-.4,.8,d-figure_z);
+    float moon=1.-halo*.17;
+    lit*=moon;
+    shade*=moon;
+
+    // 풀밭은 풀잎과 같은 식으로 물든다. 드러난 바위만 볕에서 살구색, 그늘에서 남색 먹이 된다.
+    vec3 lens=INV_VIEW_MATRIX[3].xyz;
+    vec3 gilt=dusk_gild(lit,dusk_toward(p-lens));
+    vec3 cool=dusk_cool(shade,0.);
+    float bare=.86*(1.-(wall?.62*soil:soil));
+    float tone=dot(lit,DUSK_LUM);
+    gilt=mix(gilt,dusk_cliff(tone,vec3(.315,.240,.310),vec3(.630,.460,.440),vec3(.915,.690,.545),vec3(.995,.845,.650)),bare);
+    // 그늘에서는 볕의 도움이 없으므로 준법의 농담을 벌려 붓결이 남게 한다.
+    // 같은 농담을 두 벌의 물감으로 칠한다. 해 쪽 먼 산은 장밋빛과 살구, 해에서 먼 산은 남색이다.
+    float glow=dusk_glow(p,d,lens);
+    float grade=clamp(.50+1.45*(tone-.50)+.14*glow,0.,1.);
+    vec3 navy=dusk_cliff(grade,vec3(.070,.105,.225),vec3(.190,.255,.450),vec3(.370,.430,.610),vec3(.600,.610,.730));
+    vec3 rose=dusk_cliff(grade,vec3(.220,.165,.265),vec3(.690,.465,.500),vec3(.875,.630,.565),vec3(.975,.790,.650));
+    cool=mix(cool,mix(navy,rose,glow),bare);
+    if(dry_fall){
+        // 바위는 밝기만 보고 다시 칠했으므로, 물이 끊긴 자리의 때와 석회와 마른 이끼는 그 위에 제 빛깔로 얹는다.
+        gilt=mix(mix(mix(gilt,vec3(.345,.265,.285),.62*soot),vec3(.560,.410,.250),.42*dried),vec3(1.,.950,.860),.72*lime);
+        cool=mix(mix(mix(cool,vec3(.100,.118,.190),.62*soot),vec3(.330,.300,.335),.42*dried),vec3(.800,.815,.890),.72*lime);
+    }
+    // 낮은 해는 저를 보는 면만 스친다. 볕의 가장자리는 붓이 멎은 자리다.
+    float rake=smoothstep(.02,.20,dot(n,DUSK_SUN)+.09*press+.05*stroke)*dusk_open(p,d)
+        *dusk_behind(p,d,lens,dot(n,eye))*(1.-.85*ink); // 물에 젖은 먹은 볕에서도 쪽빛이다
+
+    vec4 veil=dusk_veil(p,d,lens);
+    gilt=mix(gilt,veil.rgb,veil.a);
+    cool=mix(cool,veil.rgb,veil.a);
+    ALBEDO=vec3(1.);
+    EMISSION=cool;
+    direct=dusk_add(mix(cool,gilt,rake),cool);
+}
+void light(){
+    float open=ATTENUATION+.24*press*(1.-abs(2.*ATTENUATION-1.));
+    DIFFUSE_LIGHT+=direct*.195*smoothstep(.28,.78,open);
+}
