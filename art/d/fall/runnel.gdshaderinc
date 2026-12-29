@@ -15,7 +15,7 @@ vec3 yeoul_runnel(vec3 wp,float a,float t,float clock){
     float fringe=smoothstep(.43,1.,edge);
     float spill=t-.165*clock;
     vec3 col;
-    // A broad jade glint between two veins of shallower reflected sky.
+    // A celadon wash between two veins of shallower water.
     // On the horizontal apron, strokes use metres rather than tapering UV.
     float u=dot(wp.xz-vec2(-44.,-140.),vec2(.94174191,-.336336397));
     vec2 st=vec2(u,spill*13.4);
@@ -27,17 +27,18 @@ vec3 yeoul_runnel(vec3 wp,float a,float t,float clock){
     float arcsign=cos(u*4.68+.72*pressure+twist*.18+t*7.);
     band+=.163*arcsign;
     float sky=clamp(.309+.537*band+.372*smoothstep(-.26,.109,t)+fringe*.23*(1.-smoothstep(-.18,-.015,t)),0.,1.);
-    vec3 deep=winter?vec3(.417,.676,.845):vec3(.026,.346,.464);
-    vec3 glass=winter?vec3(.604,.839,.974):vec3(.105,.595,.653);
-    vec3 jade=winter?vec3(.745,.907,.995):vec3(.292,.799,.785);
+    vec3 deep=winter?vec3(.290,.610,.810):vec3(.060,.560,.650);
+    vec3 glass=winter?vec3(.580,.815,.930):vec3(.310,.805,.760);
+    vec3 jade=winter?vec3(.820,.935,.975):vec3(.700,.945,.860);
     col=mix(deep,glass,smoothstep(.18,.48,sky));
     col=mix(col,jade,smoothstep(.50,.73,sky));
-    col=mix(col,vec3(.667,.925,.952),.84*smoothstep(.69,.78,sky));
     float rim=smoothstep(.727,.825,edge+.036*rough+.047*pressure+.053*twist)*(1.-smoothstep(-.19,-.02,t));
     float arcs=sin(102.*spill+1.6*pressure+.33*rough+u*.88)+.38*sin(14.*u+twist*1.3);
     float wake=smoothstep(1.21,1.33,arcs+.28*twist)*smoothstep(.06,.32,band+.15);
     float lace=smoothstep(.46,.79,band+.32*fibre+.18*twist);
-    col=mix(col,vec3(.959,1.,.992),max(max(lace,wake),rim*.82));
+    // The water turns white as it leans over the lip.
+    lace=max(lace,.82*smoothstep(-.03,.085,t+.02*pressure));
+    col=mix(col,vec3(.980,.998,.990),max(max(lace,wake),rim*.82));
     if(t<-.021){
         float v=dot(wp.xz-vec2(-44.,-140.),vec2(.336336397,.94174191));
         vec2 p=vec2(u,v);
@@ -45,8 +46,8 @@ vec3 yeoul_runnel(vec3 wp,float a,float t,float clock){
         float wake2=runnel_wake(p-vec2(16.56,-8.99),.427,clock,pressure);
         float wake3=runnel_wake(p-vec2(18.79,-7.22),.78,clock,twist);
         float neck=max(wake1,max(wake2,wake3));
-        col=mix(col,vec3(.895,.99,.986),neck*(winter?.38:.93));
+        col=mix(col,vec3(.970,.992,.985),neck*(winter?.38:.93));
     }
-    col+=.047*twist+.019*fibre;
+    col+=.022*twist+.010*fibre;
     return col;
 }

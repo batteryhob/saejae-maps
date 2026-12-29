@@ -21,7 +21,7 @@ void vertex() {
     float d = distance(CAMERA_POSITION_WORLD, base);
     scale *= smoothstep(1.9,3.8,d) * (1.-smoothstep(15.,29.,d));
     VERTEX = base + fold * scale;
-    pigment = mix(vec3(1.,.51,.61), vec3(1.,.93,.89), seed);
+    pigment = mix(vec3(.985,.545,.685), vec3(1.,.930,.930), seed);
     pigment *= .92 + .08 * smoothstep(-.012,.013,fold.y);
 }
 

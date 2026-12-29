@@ -1,5 +1,11 @@
 shader_type spatial;
+// SS_BACK: ink.gd가 거는 먹 사본. 잎판은 붓을 댈 자리만 알리고, ss_meok()가 수관과 큰 잎 뭉치의 테두리만 두른다.
+#ifdef SS_BACK
+render_mode cull_disabled, unshaded, depth_draw_never, shadows_disabled, fog_disabled;
+varying float size;
+#else
 render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
+#endif
 #include "res://art/shared/shaders/paint.gdshaderinc"
 uniform sampler2D sprays : source_color, filter_linear_mipmap,repeat_disable;
 uniform int species = 0;
@@ -9,7 +15,8 @@ uniform float light_wrap = .28;
 varying float forsythia;
 const int look_crown = 2;
 #include "res://art/shared/season/crown.gdshaderinc"
-#include "res://art/d/forest/crown.gdshaderinc"
+#include "res://art/shared/season/sansu.gdshaderinc"
+#include "res://art/shared/season/sansu_crown.gdshaderinc"
 #include "res://art/d/forest/silhouette.gdshaderinc"
 void vertex(){
     tree_envelope(VERTEX,INSTANCE_CUSTOM.a);
@@ -22,95 +29,167 @@ void vertex(){
     float wave=sin(phase+.54*sin(TIME*1.84+world_p.z*.55))+.46*sin(phase*1.9-world_p.y*1.8);
     float rise=(species==3 || species>=6)? clamp(VERTEX.y,0.,1.9)*.053 : (.032+.007*VERTEX.y)*COLOR.b;
     VERTEX.xz+=wind*rise*vec2(wave, .35*sin(phase+.33));
+#ifdef SS_BACK
+    vec3 seen=(VIEW_MATRIX*MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    size=length(MODEL_MATRIX[1].xyz);
+    POSITION=ss_swell(PROJECTION_MATRIX*vec4(seen,1.),mat3(VIEW_MATRIX)*sc_volume.xyz,ss_brush(length(seen)),PROJECTION_MATRIX,VIEWPORT_SIZE);
+    if(PROJECTION_MATRIX[3][3]!=0.||distance(MODEL_MATRIX[3].xyz,INV_VIEW_MATRIX[3].xyz)>240.)POSITION=vec4(2.,2.,2.,1.);
+#endif
 }
 #include "res://art/d/view/clear.gdshaderinc"
-const int look_edge = 2;
-const int look_air = 1;
-#include "res://art/shared/season/air.gdshaderinc"
 void fragment(){
     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
-    vec4 leaf=texture(sprays,UV,.04);
-    vec2 footprint=fwidth(UV)*vec2(textureSize(sprays,0));
-    float mip=clamp(log2(max(1.,max(footprint.x,footprint.y))),0.,5.);
-
-    if(species!=3 && species<6){
-        ALPHA=COLOR.a<.5 ? 1. : leaf.a;
-        float edge=(species==0 ? .29 : .44);
-        ALPHA_SCISSOR_THRESHOLD=mix(edge,.19,smoothstep(10.,40.,length(VERTEX)));
-        if(look_edge>0){
-            float target=species==0?.29+.022*mip:.44+.01*min(mip,4.);
-            float strength=look_edge==1?1.:.48;
-            ALPHA_SCISSOR_THRESHOLD=mix(ALPHA_SCISSOR_THRESHOLD,target,strength);
-        }
-        ALBEDO=vec3(1.);
-        vec3 dusk;
-        vec3 solar;
-        crown_ink(leaf.rgb,COLOR,length(VERTEX),false,normalize(CAMERA_POSITION_WORLD-world_p),dusk,solar);
-        EMISSION=dusk;
-        direct=solar;
-    }else{
-        // Retain the established herb and shrub palette for species 3, 6, 7.
-        ALPHA=leaf.a;
-        ALPHA_SCISSOR_THRESHOLD=mix(.33,.186,smoothstep(8.,34.,length(VERTEX)));
-        vec2 q=world_p.xy+world_p.z*vec2(.43,.58);
-        float layin=dab(q*.108);
-        float dry=dab(q*.548+vec2(.13,.41));
-        float brush=layin*.123+dry*.058;
-        float key=dot(sun,world_n);
-        vec3 block=local_p*vec3(1.61,2.4,1.5);
-        float clump=.084*sin(block.y+.8*sin(block.x)+.43*block.z)+.065*cos(block.y*.7+block.z*.42);
-        float speck=dot(leaf.rgb,vec3(.37,.45,.18))-.55;
-        float volume=dot(sun,normalize(vec3(local_p.x,local_p.y-4.9,local_p.z)));
-        float level=.456+volume*.239+(key-.4)*light_wrap*.6+brush+clump+speck*.22;
-        vec3 a;vec3 b;vec3 c;
-        if (species==6){
-            a=ink(188,37,90);b=ink(245,68,119);c=ink(255,138,169);
-            level=.15+local_p.y*.445+speck*.81+brush+.091*key;
-            if(forsythia>.749){a=ink(197,124,3);b=ink(246,180,3);c=ink(251,218,54);}
-            if(leaf.g>leaf.r*1.03){
-                a=ink(17,77,75);b=ink(57,127,59);c=ink(127,174,68);
+    float d=length(VERTEX);
+#ifdef SS_BACK
+    float width=.85*ss_brush(d)*ss_touch(world_p,d)*min(1.,1.4*size);
+    float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,width,1.4*size,4.*size,ss_span(.8*size,d,PROJECTION_MATRIX),PROJECTION_MATRIX)*(1.-smoothstep(170.,235.,d));
+    if(ink<.04)discard;
+    // 꽃나무는 검게 두르지 않는다. 제 꽃빛을 머금은 묽은 먹이다.
+    ALBEDO=species==1?mix(ss_sumi(d),vec3(.47,.13,.31),.7):ss_sumi(d);
+    ALPHA=ink*ss_load(d);
+#else
+    vec2 uv_px=fwidth(UV);
+    vec2 g=vec2(local_p.x-.41*local_p.z,local_p.y+.13*local_p.x+.116*local_p.z);
+    float wash=dab(g*vec2(.064,.102));
+    vec3 mass=normalize(sc_volume.xyz+vec3(.0001));
+    float v=ss_crown_light(mass,COLOR,wash)+.05*sc_volume.w;
+    float soft=.03+.05*smoothstep(12.,60.,d);
+    float mask=1.;
+    float pix=.01;
+    vec3 col=vec3(.5);
+    float warm_shade=0.;
+    vec2 pad=vec2(local_p.x+.23*local_p.y,local_p.z-.31*local_p.y)*2.7;
+    float pad_px=max(length(dFdx(pad)),length(dFdy(pad)));
+    if(species==0){
+        // Pinus densiflora. Deep jade over indigo, young light on the tips.
+        vec3 deep=vec3(.020,.185,.265);
+        vec3 body=vec3(.035,.385,.365);
+        vec3 lightc=vec3(.190,.610,.425);
+        vec3 shoot=vec3(.580,.810,.360);
+        if(COLOR.a>=.5){
+            vec2 card=vec2((UV.x/.5016-.483)*2.,(1.-UV.y/.4785)*1.9);
+            pix=max(uv_px.x*3.99,uv_px.y*3.97);
+            float reach;
+            float gap;
+            float pool;
+            float twig;
+            ss_needles(card,pix,COLOR.g,mask,reach,gap,pool,twig);
+            float near_mark=1.-smoothstep(.018,.055,pix);
+            float value=v+.40*(reach-.62)-.34*pool-.36*near_mark*gap;
+            col=ss_ramp(deep,body,lightc,shoot,value,soft);
+            if(twig>mask){
+                col=mix(vec3(.210,.110,.130),vec3(.640,.325,.165),smoothstep(.35,.6,v));
+                mask=twig;
             }
-        }else if (species==7){
-            a=ink(18,88,84);b=ink(27,155,86);c=ink(135,212,59);
-            if(autumn){a=ink(53,91,65);b=ink(110,139,57);c=ink(186,187,78);}
-            level=.16+local_p.y*.922+brush+.2*key+.52*speck;
         }else{
-            a=ink(206,122,52);b=ink(240,191,102);c=ink(255,234,170);
-            level=.45+speck*.72+brush*.74+.15*key+.103*sin(world_p.x*3.+world_p.z)+.36*(local_p.y-1.33);
-
+            // Modelled underlayers and single needles of the nearest trees.
+            // A pad is a pool of ink with wheels of needles written over it.
+            float needle=step(.21,COLOR.a);
+            float wheel=(1.-needle)*(.44*ss_wheels(pad,pad_px)-.13);
+            col=ss_ramp(deep,body,lightc,shoot,v-.12+.26*needle*COLOR.b+wheel,soft);
         }
-        // Combine the small leaf strokes into curved tiers, interrupted at the tips.
-        vec2 rake=vec2(local_p.x+.36*local_p.z,local_p.y-.17*local_p.x+.19*local_p.z);
-        float broken=dab(rake*vec2(.195,.86)+.009*dry);
-        float crown=sin(rake.y*3.13+.67*sin(2.46*rake.x)+.62*layin);
-        level+=.097*crown+.082*broken;
-        vec3 col=lay(a,b,c,level);
-        col=mix(col, mix(a,c,clamp(level,0.,1.)),.115);
-        col+=vec3(.044,.045,.036)*band(level+dry*.18,.942,.052);
-        col+=vec3(.089*speck+brush*.148+dry*.012);
-        ALBEDO=vec3(1.);
-        float dist=length(VERTEX);
-        // Air perspective between ridges. Keep colour around the walker.
-        float air=.115*smoothstep(16.,62.,dist)+.24*smoothstep(61.,158.,dist)+.44*smoothstep(148.,357.,dist);
-        float lane=world_p.y+dry*2.+7.*layin;
-        float cloudbank=(1.-smoothstep(3.,16.,abs(lane-49.)))*smoothstep(85.,145.,dist);
-        vec3 mist=mix(ink(55,114,165),ink(99,165,222),smoothstep(27.,105.,dist));
-        mist=mix(mist,ink(213,236,249),.97*cloudbank);
-        air+=cloudbank*(1.-air)*.76;
-        vec3 shadow=col*vec3(.64,.74,.96)+vec3(.02,.042,.08);
-        if(species==3)shadow=col*vec3(.91,.845,.82)+vec3(.01,.012,.047);
-        float rim=band(.43+clump+brush+.43*volume,.71,.055);
-        float tip=band(level+.17*broken+.13*speck,.895,.038);
-        vec3 gleam=mix(ink(241,245,135),ink(255,230,170),float(autumn || species==6));
-        vec3 lit=mix(col,gleam,tip*(.245))+vec3(.038,.024,-.012)*rim;
-        if(species==6)shadow=mix(shadow,col,.44);
-        if(species==3)lit=mix(lit,ink(255,213,115),.35);
-        shadow=mix(shadow,col,tip*.36);
-        EMISSION=mix(shadow,mist,air);
-        direct=max(lit-shadow,vec3(0.))*(1.-air);
+    }else if(species==1){
+        // Cherry. Sunlit white petals over a clear rose underpainting.
+        vec3 deep=vec3(.850,.310,.505);
+        vec3 body=vec3(.985,.545,.685);
+        vec3 lightc=vec3(1.,.765,.825);
+        vec3 shoot=vec3(1.,.950,.940);
+        warm_shade=1.;
+        if(COLOR.a>=.5){
+            vec2 card=vec2(((UV.x-.5088)/.4904-.5)*2.,(1.-UV.y/.4769)*2.);
+            pix=max(uv_px.x*4.08,uv_px.y*4.19);
+            float tone;
+            float heart;
+            float twig;
+            ss_dabs(card,pix,3.7,COLOR.g,1,mask,tone,heart,twig);
+            float near_mark=1.-smoothstep(.03,.12,pix);
+            col=ss_ramp(deep,body,lightc,shoot,v+.13+tone*(.35+.65*near_mark),soft);
+            col=mix(col,vec3(.840,.190,.385),.60*near_mark*(1.-smoothstep(.08,.36,heart)));
+            if(twig>mask){
+                col=vec3(.330,.190,.205);
+                mask=twig;
+            }
+        }else{
+            col=mix(body,shoot,smoothstep(.04,.34,COLOR.b+.06*wash));
+            col=mix(deep,col,smoothstep(.12,.42,v+.10));
+        }
+    }else if(species==5){
+        // Oak and its kin in spring, or turning.
+        vec3 deep=vec3(.070,.380,.290);
+        vec3 body=vec3(.270,.655,.285);
+        vec3 lightc=vec3(.610,.840,.270);
+        vec3 shoot=vec3(.900,.950,.420);
+        if(autumn){
+            deep=vec3(.520,.200,.095);
+            body=vec3(.845,.395,.110);
+            lightc=vec3(.975,.640,.180);
+            shoot=vec3(1.,.850,.400);
+        }
+        vec2 card=vec2((UV.x/.4976-.5)*2.,(1.-(UV.y-.5016)/.492)*2.);
+        pix=max(uv_px.x*4.02,uv_px.y*4.07);
+        float tone;
+        float heart;
+        float twig;
+        ss_dabs(card,pix,3.2,COLOR.g,2,mask,tone,heart,twig);
+        float near_mark=1.-smoothstep(.03,.12,pix);
+        col=ss_ramp(deep,body,lightc,shoot,v+.04+tone*(.35+.65*near_mark),soft);
+        if(twig>mask){
+            col=mix(vec3(.190,.145,.170),vec3(.560,.410,.270),smoothstep(.35,.6,v));
+            mask=twig;
+        }
+    }else{
+        // The other atlas sprays keep their own cutout and take the palette.
+        vec4 leaf=texture(sprays,UV,.04);
+        float luma=dot(leaf.rgb,vec3(.31,.56,.13));
+        mask=(leaf.a-.36)*.05;
+        pix=.004;
+        // The plant's own brush. What the atlas holds darker than its wet wash is a line
+        // of this plant: the veins and speckled throat of jindallae, the comb of a fern.
+        float own=0.;
+        if(species>=6)own=clamp(4.*(luma-dot(texture(sprays,UV,3.).rgb,vec3(.31,.56,.13))),-1.,1.)*(1.-smoothstep(10.,30.,d));
+        vec3 deep=vec3(.600,.105,.090);
+        vec3 body=vec3(.900,.230,.115);
+        vec3 lightc=vec3(.985,.500,.200);
+        vec3 shoot=vec3(1.,.780,.420);
+        if(species==4){deep=vec3(.680,.390,.060);body=vec3(.945,.640,.100);lightc=vec3(1.,.815,.250);shoot=vec3(1.,.930,.540);}
+        if(species==3){deep=vec3(.650,.500,.330);body=vec3(.870,.740,.520);lightc=vec3(.975,.890,.700);shoot=vec3(1.,.965,.860);}
+        if(species==6){
+            deep=vec3(.690,.075,.330);body=vec3(.955,.225,.455);lightc=vec3(1.,.500,.640);shoot=vec3(1.,.790,.850);
+            if(leaf.g>leaf.r*1.03){deep=vec3(.035,.330,.320);body=vec3(.200,.620,.320);lightc=vec3(.610,.850,.300);shoot=lightc;}
+        }
+        float frond=0.;
+        if(species==7){
+            deep=vec3(.025,.310,.320);body=vec3(.130,.580,.350);lightc=vec3(.500,.825,.300);shoot=vec3(.860,.945,.390);
+            // Root to tip along the painted stalk. Heavy jade below, young light above.
+            frond=.22*(clamp(dot(UV-vec2(.742,.490),vec2(.833,-1.725)),0.,1.)-.42);
+        }
+        warm_shade=species==7?0.:.8;
+        col=ss_ramp(deep,body,lightc,shoot,.46+.7*(luma-.45)+.18*dot(world_n,sun)+.10*wash+frond,.05);
+        if(species>=6){
+            col=mix(col,deep*.92,.58*smoothstep(.10,.62,-own));
+            col=mix(col,shoot,.26*smoothstep(.12,.70,own));
+            // 기준서 1. The cut edge of a low plant takes the same line as its stem and stones.
+            float rim=(leaf.a-.36)/max(length(vec2(dFdx(leaf.a),dFdy(leaf.a))),.0001);
+            col=ss_hold(col,.55*ss_nibline(rim,1.,ss_press(wash,dot(world_n,sun)))*ss_carry(d));
+        }
     }
-    EMISSION=air_wash(EMISSION,(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX));
+    ALPHA=smoothstep(-pix,pix,mask);
+    ALPHA_SCISSOR_THRESHOLD=.46;
+
+    vec4 veil=ss_veil(world_p,d);
+    // Blossom in shade turns violet under the sky and keeps its glow.
+    vec3 dusk=mix(ss_shade(col,0.),col*vec3(.800,.665,.860)+vec3(.012,.012,.030),warm_shade);
+    // Fern stands in the same jade shade as the grass around it.
+    if(species==7)dusk=mix(dusk,(.52*dot(col,vec3(.30,.59,.11))+.055)*vec3(.12,1.41,1.06),.55);
+    vec3 lit=mix(col,veil.rgb,veil.a);
+    vec3 shade=mix(dusk,veil.rgb,veil.a);
+    ALBEDO=vec3(1.);
+    EMISSION=shade;
+    direct=ss_direct(lit,shade);
+#endif
 }
+#ifndef SS_BACK
 void light(){
-    DIFFUSE_LIGHT+=direct*.175*band(ATTENUATION,.48,.29);
+    DIFFUSE_LIGHT+=direct*.195*band(ATTENUATION,.48,.27);
 }
+#endif

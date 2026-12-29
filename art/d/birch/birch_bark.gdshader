@@ -1,5 +1,11 @@
 shader_type spatial;
+// SS_BACK: ink.gd가 거는 먹 사본. 뜻은 looks/light/wood.gdshader와 같다.
+#ifdef SS_BACK
+render_mode cull_disabled, unshaded, depth_draw_never, shadows_disabled, fog_disabled;
+varying float load;
+#else
 render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
+#endif
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform bool autumn=false;
 uniform bool winter=false;
@@ -7,8 +13,11 @@ uniform bool spring=false;
 varying vec3 p;
 varying vec3 n;
 varying vec3 direct;
+varying float press;
 float grain(vec2 a){return (texture(paper,a).r-.57)*4.1;}
 #include "res://art/d/forest/silhouette.gdshaderinc"
+#include "res://art/shared/season/sansu.gdshaderinc"
+#include "res://art/shared/season/sansu_bark.gdshaderinc"
 void vertex(){
     tree_envelope(VERTEX,INSTANCE_CUSTOM.a);
     p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -19,45 +28,53 @@ void vertex(){
         VERTEX-=NORMAL*fine*smoothstep(5.,17.,distance(p,MAIN_CAM_INV_VIEW_MATRIX[3].xyz));
     }
     n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+#ifdef SS_BACK
+    // Red is the radius here, 1 for about 22 cm.
+    vec3 seen=(VIEW_MATRIX*MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    float metres=length(seen);
+    load=ss_limb(metres,ss_span(.216*COLOR.r*length(MODEL_MATRIX[1].xyz),metres,PROJECTION_MATRIX));
+    POSITION=ss_swell(PROJECTION_MATRIX*vec4(seen,1.),mat3(VIEW_MATRIX)*n,1.6*load+1.,PROJECTION_MATRIX,VIEWPORT_SIZE);
+    if(PROJECTION_MATRIX[3][3]!=0.)POSITION=vec4(2.,2.,2.,1.);
+#endif
 }
 #include "res://art/d/view/clear.gdshaderinc"
-const int look_bark = 2;
-#include "res://art/shared/season/bark.gdshaderinc"
-const int look_air = 1;
-#include "res://art/shared/season/air.gdshaderinc"
 void fragment(){
     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
+#ifdef SS_BACK
+    float metres=length(VERTEX);
+    float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,load*ss_touch(p,metres),.25+.02*metres,1.6,0.,PROJECTION_MATRIX);
+    if(ink<.03)discard;
+    ALBEDO=ss_sumi(metres);
+    ALPHA=ink*ss_load(metres);
+#else
     float d=length(VERTEX);
-    float key=dot(n,vec3(-.386,.734,.559));
+    vec3 nn=normalize(n);
+    float key=dot(nn,SS_SUN);
     float trunk=smoothstep(.042,.32,COLOR.r);
-    float scuff=grain(UV*vec2(.57,.284)+p.x*.016);
-    float curl=grain(UV*vec2(1.04,1.56)+vec2(.02*scuff,.027*scuff));
-    float chips=grain(UV*vec2(1.083,3.98)+vec2(.03*curl,.035*scuff));
-    float ink=.185*scuff+.108*curl+.066*chips;
-    float tone=.53+.43*key+ink;
-    vec3 cool=vec3(.211,.209,.242);
-    vec3 brown=vec3(.441,.36,.311);
-    vec3 light_bark=vec3(.689,.624,.502);
-    vec3 bark=mix(mix(cool,brown,smoothstep(.36,.436,tone)),light_bark,smoothstep(.666,.733,tone));
-    float patch=trunk*smoothstep(.14,.29,curl+.31*scuff);
-    bark=mix(bark,vec3(.74,.702,.608),patch*.48);
-    bark-=vec3(.139,.102,.069)*smoothstep(.66,.734,-chips+curl*.45)*trunk;
-    bark+=vec3(.24,.23,.21)*smoothstep(.7,.82,chips+.076*scuff)*trunk;
-    bark=mix(vec3(.249,.203,.189)+.032*scuff,bark,.16+.84*trunk);
+    float scuff=clamp(grain(UV*vec2(1.,.284)+p.x*.016),-1.,1.);
+    // Twigs are drawn in plum brown. Only a stem wide enough to show bark is white.
+    vec3 stem=mix(vec3(.330,.245,.290)+.05*key,ss_bark(UV,trunk,.4*scuff,key,p.y,d,.5*scuff,3),.12+.88*trunk);
+    float cover=0.;
     if(winter){
-        float snow=smoothstep(.43,.58,n.y+ink+.054*chips);
-        bark=mix(bark,mix(vec3(.48,.65,.83),vec3(.969,.972,1.),smoothstep(.07,.67,key)),snow);
+        cover=smoothstep(.42,.60,nn.y+.17*scuff)*(.35+.65*trunk);
+        stem=mix(stem,mix(vec3(.640,.820,.980),SS_SNOW,smoothstep(-.10,.55,key)),cover);
     }
-    if(autumn)bark+=vec3(.041,.011,.0)*trunk;
-    if(spring)bark+=vec3(.008,.028,.022)*trunk;
-    if(look_bark>0)bark=bark_marks(bark,UV,MODEL_MATRIX[3].xyz,key,scuff,length(VERTEX));
-    vec3 shade=bark*vec3(.67,.756,.902)+vec3(.023,.026,.055);
-    float haze=.16*smoothstep(10.,46.,d)+.30*smoothstep(51.,151.,d)+.39*smoothstep(135.,360.,d);
+    vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-p);
+    float line=ss_contour(nn,eye,1.5,ss_press(scuff,key))*trunk;
+    stem=ss_hold(stem,.80*line*ss_carry(d));
+    press=clamp(scuff,-1.,1.);
+
+    vec4 veil=ss_veil(p,d);
+    vec3 lit=mix(stem,veil.rgb,veil.a);
+    vec3 shade=mix(ss_shade(stem,max(cover,.45*trunk)),veil.rgb,veil.a);
     ALBEDO=vec3(1.);
-    EMISSION=mix(shade,vec3(.318,.596,.823),haze);
-    direct=max(vec3(0.),bark-shade)*(1.-haze);
-    EMISSION=air_wash(EMISSION,(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX));
+    EMISSION=shade;
+    direct=ss_direct(lit,shade);
+#endif
 }
+#ifndef SS_BACK
 void light(){
-    DIFFUSE_LIGHT+=direct*.176*smoothstep(.28,.76,ATTENUATION);
+    float open=ATTENUATION+.2*press*(1.-abs(2.*ATTENUATION-1.));
+    DIFFUSE_LIGHT+=direct*.195*smoothstep(.28,.76,open);
 }
+#endif

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, specular_disabled, ambient_light_disabled;
+render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
 #include "res://art/shared/shaders/paint.gdshaderinc"
 uniform sampler2D sprays : source_color, filter_linear_mipmap,repeat_disable;
 uniform int species = 0;
@@ -8,7 +8,8 @@ uniform float light_wrap = .28;
 varying float forsythia;
 const int look_crown = 2;
 #include "res://art/shared/season/crown.gdshaderinc"
-#include "res://art/d/forest/crown.gdshaderinc"
+#include "res://art/shared/season/sansu.gdshaderinc"
+#include "res://art/shared/season/sansu_crown.gdshaderinc"
 #include "res://art/d/forest/silhouette.gdshaderinc"
 void vertex(){
     tree_envelope(VERTEX,INSTANCE_CUSTOM.a);
@@ -28,71 +29,79 @@ void vertex(){
     VERTEX.xz+=wind*.44*rise*vec2(wave, .35*sin(phase+.33));
 }
 #include "res://art/d/view/clear.gdshaderinc"
-const int look_edge = 2;
-const int look_air = 1;
-#include "res://art/shared/season/air.gdshaderinc"
 void fragment(){
     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
-    vec4 leaf=texture(sprays,UV,.04);
-    vec2 footprint=fwidth(UV)*vec2(textureSize(sprays,0));
-    float mip=clamp(log2(max(1.,max(footprint.x,footprint.y))),0.,5.);
-
-    if(species!=3 && species<6){
-        ALPHA=COLOR.a<.5 ? 1. : leaf.a;
-        float edge=(species==0 ? .29 : .44);
-        ALPHA_SCISSOR_THRESHOLD=mix(edge,.19,smoothstep(10.,40.,length(VERTEX)));
-        if(look_edge>0){
-            float target=species==0?.29+.022*mip:.44+.01*min(mip,4.);
-            float strength=look_edge==1?1.:.48;
-            ALPHA_SCISSOR_THRESHOLD=mix(ALPHA_SCISSOR_THRESHOLD,target,strength);
+    float d=length(VERTEX);
+    vec2 uv_px=fwidth(UV);
+    vec2 g=vec2(local_p.x-.41*local_p.z,local_p.y+.13*local_p.x+.116*local_p.z);
+    float wash=dab(g*vec2(.064,.102));
+    vec3 mass=normalize(sc_volume.xyz+vec3(.0001));
+    float v=ss_crown_light(mass,COLOR,wash)+.04*sc_volume.w;
+    float soft=.03+.05*smoothstep(12.,60.,d);
+    float mask=1.;
+    float pix=.01;
+    float cover=0.;
+    vec3 col=vec3(.5);
+    // Needles stay deep teal under the lid of snow. The lid is white in the sun and
+    // clear sky blue where it turns away.
+    vec3 deep=vec3(.020,.170,.265);
+    vec3 body=vec3(.030,.350,.380);
+    vec3 lightc=vec3(.170,.570,.490);
+    vec3 shoot=vec3(.510,.780,.530);
+    vec3 cap=mix(vec3(.610,.805,.980),SS_SNOW,smoothstep(.34,.66,v+.05*wash));
+    vec2 pad=vec2(local_p.x+.23*local_p.y,local_p.z-.31*local_p.y)*2.7;
+    float pad_px=max(length(dFdx(pad)),length(dFdy(pad)));
+    if(species==0 && COLOR.a>=.5){
+        vec2 card=vec2((UV.x/.5016-.483)*2.,(1.-UV.y/.4785)*1.9);
+        pix=max(uv_px.x*3.99,uv_px.y*3.97);
+        float reach;
+        float gap;
+        float pool;
+        float twig;
+        ss_needles(card,pix,COLOR.g,mask,reach,gap,pool,twig);
+        float near_mark=1.-smoothstep(.018,.055,pix);
+        float value=v+.30*(reach-.62)-.34*pool-.34*near_mark*gap;
+        col=ss_ramp(deep,body,lightc,shoot,value,soft);
+        // One lid lies over a whole card, not over each fan. Its rim follows
+        // the needles. From a distance the lids join along the shelf of a bough.
+        float lid=.26*card.y+.24*(reach-.6)+.34*(COLOR.r-.45)+.16*mass.y+.05*wash-.05*near_mark*gap;
+        float shelf=.33+.32*(mass.y-.25)+.40*(COLOR.r-.45)+.10*(card.y-1.)+.06*wash;
+        lid=mix(lid,shelf,.78*smoothstep(12.,42.,d));
+        cover=smoothstep(.290,.345,lid)*(1.-.45*pool*near_mark);
+        col=mix(col,cap*(1.-.13*near_mark*gap),cover);
+        if(twig>mask){
+            col=vec3(.295,.170,.165);
+            cover=0.;
+            mask=twig;
         }
-        ALBEDO=vec3(1.);
-        vec3 dusk;
-        vec3 solar;
-        crown_ink(leaf.rgb,COLOR,length(VERTEX),true,normalize(CAMERA_POSITION_WORLD-world_p),dusk,solar);
-        EMISSION=dusk;
-        direct=solar;
+    }else if(species==0){
+        float plate=1.-step(.21,COLOR.a);
+        float wheel=plate*(.42*ss_wheels(pad,pad_px)-.13);
+        col=ss_ramp(deep,body,lightc,shoot,v-.10+.20*(1.-plate)*COLOR.b+wheel,soft);
+        cover=plate*smoothstep(.100,.122,COLOR.a+.010*wash);
+        col=mix(col,cap,cover);
     }else{
-        // Retain the established herb and shrub palette for species 3, 6, 7.
-        ALPHA=leaf.a;
-        ALPHA_SCISSOR_THRESHOLD=mix(.318,.186,smoothstep(8.,34.,length(VERTEX)));
-        vec2 q=world_p.xy+world_p.z*vec2(.43,.58);
-        float layin=dab(q*.108);
-        float dry=dab(q*.548+vec2(.13,.41));
-        float brush=layin*.123+dry*.058;
-        float key=dot(sun,world_n);
-        vec3 block=local_p*vec3(1.61,2.4,1.5);
-        float clump=.084*sin(block.y+.8*sin(block.x)+.43*block.z)+.065*cos(block.y*.7+block.z*.42);
-        float speck=dot(leaf.rgb,vec3(.37,.45,.18))-.55;
-        float volume=dot(sun,normalize(vec3(local_p.x,local_p.y-4.9,local_p.z)));
-        float level=.456+volume*.239+(key-.4)*light_wrap*.6+brush+clump+speck*.22;
-        // Group the white crests in world space so the fall follows whole
-        // sprays and their facets. Use the existing alpha, including needle gaps.
-        float snowline = .47*world_n.y + .265*volume + .12*key + brush*1.63
-            + clump*1.46 + .44*speck;
-        float frost = .434 + .316*key + volume*.29 + brush + .092*dry;
-        vec3 snow = lay(ink(125,162,210),ink(204,225,247),ink(255,251,244),frost);
-        snow = mix(snow,mix(ink(117,151,191),ink(255,254,250),clamp(frost,0.,1.)),.116);
-        float drift = band(snowline,.368,.062);
-        vec3 under = lay(ink(19,46,74),ink(23,78,94),ink(47,118,123),level);
-        if(species==3){
-            under=lay(ink(104,83,89),ink(168,144,121),ink(219,201,173),level);
-            drift=band(.71*local_p.y+brush,.85,.11);
-        }else{
-            under=lay(ink(43,72,97),ink(70,107,129),ink(113,153,167),level);
-            drift=band(.81*local_p.y+dry*.195+speck*.35,.312,.097);
-            if(species==6 && leaf.r>leaf.g*1.28 && forsythia<.46){
-                under=lay(ink(107,22,44),ink(185,31,45),ink(245,73,67),level);
-                drift*=.22;
-            }
-        }
-        vec3 col=mix(under,snow,drift)+.033*speck+.023*dry+.025*layin;
-        ALBEDO=vec3(1.);
-        EMISSION=col*vec3(.63,.739,.898)+ink(3,7,15);
-        direct=max(col-EMISSION,vec3(0.));
+        vec4 leaf=texture(sprays,UV,.04);
+        float luma=dot(leaf.rgb,vec3(.31,.56,.13));
+        mask=(leaf.a-.36)*.05;
+        pix=.004;
+        if(species==3){deep=vec3(.560,.430,.310);body=vec3(.805,.665,.460);lightc=vec3(.945,.845,.650);shoot=vec3(1.,.950,.840);}
+        if(species==6 && leaf.r>leaf.g*1.28 && forsythia<.46){deep=vec3(.480,.040,.100);body=vec3(.860,.110,.110);lightc=vec3(.965,.270,.190);shoot=vec3(1.,.520,.400);}
+        float value=.46+.7*(luma-.45)+.18*dot(world_n,sun)+.10*wash;
+        col=ss_ramp(deep,body,lightc,shoot,value,.05);
+        cover=band(.76*local_p.y+.06*wash,species==3?.85:.33,.10)*(species==6 && leaf.r>leaf.g*1.28 ?.2:1.);
+        col=mix(col,cap,cover);
     }
-    EMISSION=air_wash(EMISSION,(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX));
+    ALPHA=smoothstep(-pix,pix,mask);
+    ALPHA_SCISSOR_THRESHOLD=.46;
+
+    vec4 veil=ss_veil(world_p,d);
+    vec3 lit=mix(col,veil.rgb,veil.a);
+    vec3 shade=mix(ss_shade(col,cover),veil.rgb,veil.a);
+    ALBEDO=vec3(1.);
+    EMISSION=shade;
+    direct=ss_direct(lit,shade);
 }
 void light(){
-    DIFFUSE_LIGHT+=direct*.285*band(ATTENUATION,.48,.29);
+    DIFFUSE_LIGHT+=direct*.195*band(ATTENUATION,.48,.27);
 }

@@ -59,11 +59,11 @@ void fragment(){
     float show=yeoul_visible(CAMERA_POSITION_WORLD,pos);
     if(kind==1){
         float tapered=length(UV*vec2(1.0+.45*UV.y,1.));
-        ALBEDO=mix(vec3(.527,.887,.955),vec3(.995,1.,1.),smoothstep(-.7,.1,UV.y+.43*radius));
+        ALBEDO=mix(vec3(.600,.870,.950),vec3(.990,1.,1.),smoothstep(-.7,.1,UV.y+.43*radius));
         ALPHA=(1.-smoothstep(.578,.854,tapered))*min(1.,cycle*4.)*(winter?.17:.85)*fade*show;
     }else if(kind==2){
         float mark=texture(paper,UV*vec2(.23,.18)+UV2.x+drift).r;
-        ALBEDO=vec3(.905,.985,1.);
+        ALBEDO=vec3(.955,.990,1.);
         ALPHA=(1.-smoothstep(.32,.89,radius+1.17*(mark-.51)))*cycle*(winter?.13:.61)*fade*show;
     }else{
         bool large=UV2.y>2.1;
@@ -87,8 +87,9 @@ void fragment(){
         float haze=1.-smoothstep(-.18,.38,crest+.068*puff);
         float wisp=1.-smoothstep(-.052,.017,body);
         float light=smoothstep(-.31,-.067,uv.y+.31*puff-.47*notch);
-        ALBEDO=mix(vec3(.387,.755,.879),vec3(.984,.995,1.),light);
-        float mist=large?.363:.512;
+        // Sunlit vapour. Its underside takes a breath of the sky.
+        ALBEDO=mix(vec3(.660,.870,.955),vec3(.980,.995,1.),light);
+        float mist=large?.560:.640;
         float pressure=.23*haze+.27*rim+.5*wisp;
         ALPHA=cycle*pressure*mist*(winter?.513:1.)*fade*(.143+.857*show)*(1.-smoothstep(.83,.995,radius));
     }

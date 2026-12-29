@@ -1,11 +1,28 @@
 extends RefCounted
 # Far ridges are original meshes in world metres. Outside both the playable
 # grid (-240, -432) to (234, 294) and the existing 300 m collar beyond it.
+# 첩첩산중. Not a row of lone peaks but ridge behind ridge, long and round-shouldered. One end
+# of every ridge is drawn forward, so its falling shoulder crosses the rise of the next.
 const PAPER=preload("res://art/shared/hanji.png")
 const INK=preload("res://art/d/view/ranges.gdshader")
-const N=896
-const ROWS=17
 const AXIS=Vector3(-3.,0.,-69.)
+# r: radius of the crests. top: height they climb to. wide: depth of the near slope. skew: how
+# far the two ends stand before and behind r. All in metres. n: ridges round the circle, 1 is
+# a closed ring. long: length of one (rad). along: points on its crest. gap: metres from spur
+# to spur. fold: how deep the spurs are cut. crag: how far granite domes break the crest.
+# landscape.gd fits the first and last belt to each map, so keep the nearest foot near 685
+# and the farthest near 1455. Then every map gets the belts at about this spacing.
+const BELTS=[
+	{"r":905.,"top":190.,"wide":150.,"skew":42.,"n":10,"long":1.53,"along":128,"gap":84.,"fold":1.,"crag":1.},
+	{"r":1050.,"top":236.,"wide":150.,"skew":-44.,"n":9,"long":1.70,"along":128,"gap":104.,"fold":.8,"crag":.5},
+	{"r":1200.,"top":288.,"wide":145.,"skew":40.,"n":8,"long":1.92,"along":120,"gap":128.,"fold":.4,"crag":.15},
+	{"r":1368.,"top":335.,"wide":96.,"skew":0.,"n":1,"long":TAU,"along":720,"gap":150.,"fold":0.,"crag":0.},
+]
+# Neighbours cross at about .7 of their height. From a high trail the belts then step up
+# one behind another, and from a valley floor they stay close together over the near one.
+# Rows across a ridge: 1 the foot on the walkers' side, 0 the crest, -1 the far foot.
+const DOWN=[1.,.86,.70,.54,.39,.26,.15,.06,0.,-.12,-.45,-1.]
+const CREST=8
 
 func curve(a:float, harmonics:Array)->float:
 	var sum=0.
@@ -14,78 +31,85 @@ func curve(a:float, harmonics:Array)->float:
 	return sum
 
 func massif(root,season,layer):
+	var belt:Dictionary=BELTS[layer]
+	var far:float=belt.r
+	var wide:float=belt.wide
+	var count:int=belt.n
+	var along:int=belt.along
+	var gap:float=belt.gap
+	var fold:float=belt.fold
+	var crag:float=belt.crag
+	var ring:bool=count==1
+	var rows:int=DOWN.size()
 	var rng=RandomNumberGenerator.new()
 	rng.seed=341739+layer*293
-	var noise=FastNoiseLite.new()
-	noise.seed=601+layer*424
-	noise.noise_type=FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency=.021
-	noise.fractal_octaves=3
-	var peaks=[]
-	var m=[29,41,33][layer]
-	for k in m:
-		peaks.append([TAU*(k+rng.randf_range(-.37,.37))/m,rng.randf_range(.032,.077),rng.randf_range(.57,1.08),rng.randf_range(-.56,.54)])
-	# An open saddle down the river. Offset the summit and the counter-slope.
-	if layer==1:
-		peaks.append([-.363,.048,1.28,.29])
-		peaks.append([-.298,.044,1.19,-.12])
-		peaks.append([.178,.072,1.13,-.29])
 	var vert=PackedVector3Array()
-	var uv=PackedVector2Array()
-	var index=PackedInt32Array()
-	vert.resize(N*ROWS)
-	uv.resize(N*ROWS)
-	var r0=[803.,1034.,1368.][layer]
-	var relief=[72.,114.,106.][layer]
-	var base=[85.,132.,204.][layer]
-	for i in N:
-		var a=TAU*float(i)/N
-		var b=a+layer*2.704
-		var along=Vector3(sin(a),0,cos(a))
-		var lobe=curve(b,[[.19,7.,.38],[.13,13.,1.4],[.056,23.,-2.2],[.071,39.,1.14]])
-		var fold=curve(b,[[42.,4.,.7],[29.,7.,1.12],[13.,23.,3.1],[9.,53.,-.57]])
-		var flank=curve(b,[[.36,17.,-.2],[.29,31.,.55],[.23,63.,1.65],[.15,136.,-.28]])
-		var scalp=0.
-		for peak in peaks:
-			var u=wrapf(a-peak[0],-PI,PI)
-			if abs(u)>.30:continue
-			var w=peak[1]*(1.+peak[3]*sign(u))
-			var ss=abs(u)/(w+.0001)
-			scalp=maxf(scalp,peak[2]*max(0.,1.0-(sqrt(.021+ss*ss)-.145)*.65))
-		var cap=base+relief*(lobe+scalp)+flank*19.0
-		if layer==2:cap+=26.*cos(4.*a+1.6)+16.*sin(13.*a-.14)
-		var radius=r0+fold
-		for j in ROWS:
-			# Fore slopes are narrow, deep flutes and buttresses, not a skyline strip.
-			var v=(float(j)-11.)/11.
-			var dist=radius+v*(158.+layer*21.+37.*flank)
-			var origin=along*dist
-			var t=abs(v)
-			var irregularity=noise.get_noise_2d(origin.x,origin.z)
-			var foot=8.+10.*flank
-			var y=lerpf(cap,foot,min(1.,pow(t,.83)))+irregularity*(12.+.43*relief*t)+31.*flank*t
-			if j==0 or j==ROWS-1:y=-54.
-			if j==ROWS-2:y*=.51
-			var k=i*ROWS+j
-			vert[k]=AXIS+origin+Vector3.UP*y
-			uv[k]=Vector2(float(layer),maxf(0.,y-46.)/maxf(50.,cap-46.))
-			if j>0:
-				var p=((i+1)%N)*ROWS+j
-				index.append_array([k-1,p-1,k,k,p-1,p])
+	var uv=PackedVector2Array() # x: 0 the first belt, 1 the last. y: height within its own ridge.
+	var crest=PackedVector2Array() # x: steps across the ridge, 0 on the crest. y: height in 100 m.
 	var normals=PackedVector3Array()
-	normals.resize(vert.size())
-	for i in N:
-		for j in ROWS:
-			var k=i*ROWS+j
-			var right=vert[((i+1)%N)*ROWS+j]-vert[((i+N-1)%N)*ROWS+j]
-			var up=vert[i*ROWS+mini(ROWS-1,j+1)]-vert[i*ROWS+maxi(0,j-1)]
-			normals[k]=up.cross(right).normalized()
+	var index=PackedInt32Array()
+	for k in count:
+		var first:int=vert.size()
+		var middle:float=TAU*(float(k)+rng.randf_range(-.24,.24))/float(count)
+		var half:float=.5*belt.long*(1. if ring else rng.randf_range(.86,1.16))
+		var summit:float=rng.randf_range(.34,.66)
+		var high:float=belt.top*(1. if ring else rng.randf_range(.86,1.13))
+		var skew:float=belt.skew*rng.randf_range(.8,1.15)
+		var rake:float=rng.randf_range(.25,.75)*(1. if rng.randf()<.5 else -1.)
+		var ph:Array[float]=[]
+		for i in 9:ph.append(rng.randf()*TAU)
+		for i in along:
+			var u:float=float(i)/float(along if ring else along-1)
+			var a:float=middle+half*(2.*u-1.)
+			var cap:float
+			var radius:float
+			if ring:
+				# Whole turns, or half turns under absf, so the ring closes. Folded waves
+				# give it summits where a plain sine would only make it a round hill.
+				var swell:float=curve(a,[[.055,5.,ph[0]],[.040,8.,ph[1]],[.018,29.,ph[2]],[.008,53.,ph[3]]])
+				var summits:float=.11*(.64-absf(sin(6.5*a+ph[4])))+.05*(.64-absf(sin(11.*a+ph[7])))
+				cap=high*(1.+swell+summits)
+				radius=far+curve(a,[[22.,4.,ph[5]],[12.,9.,ph[6]]])
+			else:
+				# A whale's back: round on top, one long shoulder, both ends down in the mist.
+				var x:float=(summit-u)/summit if u<summit else (u-summit)/(1.-summit)
+				var bulk:float=1.-pow(clampf((sqrt(x*x+.014)-.1183)/.8887,0.,1.),1.2)
+				var wave:float=curve(u*TAU,[[.055,2.3,ph[0]],[.040,4.3,ph[1]],[.022,8.9,ph[2]],[.010,17.3,ph[3]]])
+				var dome:float=.080*(absf(sin(PI*8.3*u+ph[4]))-.64)+.032*(absf(sin(PI*19.1*u+ph[5]))-.64)
+				cap=high*(bulk+(wave+crag*dome)*smoothstep(0.,.34,bulk))
+				radius=far+skew*(2.*u-1.)+curve(u*TAU,[[11.,1.3,ph[6]],[5.,3.7,ph[7]]])
+			var way=Vector3(sin(a),0.,cos(a))
+			var s:float=a*far
+			for j in rows:
+				var v:float=DOWN[j]
+				var t:float=absf(v)
+				# Round spurs with a crease between them, running down aslant.
+				var spur:float=fold*(absf(sin(PI*(s+rake*wide*t)/gap+ph[8]+.6*sin(s*.0093+ph[3])))-.62)
+				var dist:float=radius-v*wide*(1. if v>0. else .55)-signf(v)*spur*26.*sqrt(t)*(1.-.35*t)
+				var y:float=-54. if t>=1. else lerpf(cap,-54.,pow(t,.82))+spur*22.*sin(PI*minf(1.,1.12*t))
+				vert.append(AXIS+way*dist+Vector3.UP*y)
+				uv.append(Vector2(clampf((radius-880.)/500.,0.,1.),clampf((y-46.)/maxf(60.,cap-46.),0.,1.)))
+				crest.append(Vector2(v,y*.01))
+		for i in along:
+			var before:int=(i+along-1)%along if ring else maxi(0,i-1)
+			var after:int=(i+1)%along if ring else mini(along-1,i+1)
+			for j in rows:
+				# The crest itself takes the light of the near slope, not of the sky above it.
+				var above:int=j if j==CREST else mini(rows-1,j+1)
+				var right:Vector3=vert[first+after*rows+j]-vert[first+before*rows+j]
+				var up:Vector3=vert[first+i*rows+above]-vert[first+i*rows+maxi(0,j-1)]
+				normals.append(up.cross(right).normalized())
+				if j>0 and (ring or i<along-1):
+					var q:int=first+i*rows+j
+					var p:int=first+after*rows+j
+					index.append_array([q-1,p-1,q,q,p-1,p])
 	var arrays=[]
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=vert
 	arrays[Mesh.ARRAY_INDEX]=index
 	arrays[Mesh.ARRAY_NORMAL]=normals
 	arrays[Mesh.ARRAY_TEX_UV]=uv
+	arrays[Mesh.ARRAY_TEX_UV2]=crest
 	var mesh=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	var mat=ShaderMaterial.new()
@@ -105,4 +129,4 @@ func build(parent,season):
 	var peak=Node3D.new()
 	peak.name="DistantSpurs"
 	parent.add_child(peak)
-	for i in 3:massif(peak,season,i)
+	for i in BELTS.size():massif(peak,season,i)

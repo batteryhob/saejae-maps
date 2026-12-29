@@ -1,110 +1,126 @@
-// Summer above the pass. Analytic banks and brush trails live on the sky
-// sphere, so the sky follows the view direction and cannot slide with the eye.
+// A clear day, as the four paintings have it. One soft wash of sky blue, pale behind the
+// farthest ridge and clearer overhead, and a little thin cloud pulled out level by the wind.
+// 기준서 2·3. A cloud belongs to the sky, so it has no line of its own, and none may stand as
+// tall or as solid as a mountain. The strokes stay on the mountains. The snow valleys have
+// the same sky, a little deeper.
+// Every wisp keeps a bearing and a height on the sky sphere, so it follows the view
+// direction and cannot slide with the eye.
 // Godot GL Compatibility, paper = hanji.png data texture (not source_color).
 shader_type sky;
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform float azimuth : hint_range(-3.142,3.142) = 0.0;
 uniform float elevation : hint_range(-.15,.2) = 0.0;
+uniform float frost : hint_range(0.,1.) = 0.0;
 
-float mark(vec2 q){
-    return clamp((texture(paper,q).r-.57)*4.0,-1.,1.);
+float mark(vec2 at_){
+    return clamp((texture(paper,at_).r-.57)*4.0,-1.,1.);
+}
+float flake(vec2 cell_){
+    vec3 a_ = fract(cell_.xyx*vec3(.1031,.1030,.0973));
+    a_ += dot(a_,a_.yzx+33.33);
+    return fract((a_.x+a_.y)*a_.z);
+}
+float fleece(vec2 at_){
+    vec2 i_ = floor(at_);
+    vec2 f_ = at_-i_;
+    f_ = f_*f_*(3.-2.*f_);
+    return mix(mix(flake(i_),flake(i_+vec2(1.,0.)),f_.x),
+        mix(flake(i_+vec2(0.,1.)),flake(i_+vec2(1.,1.)),f_.x),f_.y);
 }
 
-float dome(vec2 p, float x, float y, float sx, float sy){
-    return (1.-length((p-vec2(x,y))/vec2(sx,sy)))*sy;
-}
-
-// A swelling line of overlapping cloud towers, with windswept bases.
-vec4 cumulus(vec2 p, float variation, vec3 brush){
-    float size = .56 + .57 * variation;
-    p.y = (p.y-.105)/size;
-    p.x *= 1.21-.11*variation;
-    p.x += p.y*(.14+.14*variation) + .014*brush.x+.008*brush.y;
-    p.x *= sign(variation-.72);
-    p.y += .018*brush.x + .008*brush.y+.003*brush.z;
-    float base = dome(p,-.04,.055,.52,.057);
-    float tower = dome(p,-.084,.210,.142,.173);
-    tower = max(tower,dome(p,-.193,.17,.126,.118));
-    tower = max(tower,dome(p,-.159,.27,.078,.073));
-    tower = max(tower,dome(p,.044,.175,.094,.131));
-    tower = max(tower,dome(p,.008,.291,.067,.058));
-    tower = max(tower,dome(p,.196,.12,.099,.075));
-    tower = max(tower,dome(p,.256,.104,.083,.05));
-    tower = max(tower,dome(p,-.300,.115,.084,.085));
-    tower = max(tower,dome(p,-.345,.074,.115,.045));
-    tower = max(tower,dome(p,-.397,.092,.062,.032));
-    tower = max(tower,dome(p,-.444,.138,.047,.021));
-    float low = dome(p,-.202,.101,.136,.083);
-    low = max(low,dome(p,-.136,.135,.071,.061));
-    low = max(low,dome(p,-.008,.114,.10,.043));
-    low = max(low,dome(p,.103,.119,.093,.092));
-    low = max(low,dome(p,.162,.065,.114,.061));
-    low = max(low,dome(p,.321,.073,.093,.043));
-    float edge = max(max(tower,low),base);
-    float light = p.y*1.7 + .28 - tower*2.85 - p.x*.38;
-    light = mix(light,.47 + p.y*2.8 - low*5.7,smoothstep(-.003,.009,low));
-    light += dot(brush,vec3(.145,.097,.046));
-    float ivory = smoothstep(.575,.675,light);
-    float accent = smoothstep(.76,.87,light);
-    vec3 tint = mix(vec3(.604,.772,.894),vec3(.833,.925,.951),smoothstep(.26,.39,light));
-    tint = mix(tint,vec3(.993,.968,.888),ivory);
-    tint = mix(tint,vec3(1.,.997,.971),accent);
-    tint += dot(brush,vec3(.021,.017,.024));
-    return vec4(tint,smoothstep(-.002,.003,edge));
+// One pull of a wide dry brush. at_: bearing and height of its middle. r_: half its length
+// and half its depth. tilt_: how it climbs to the right. It is loaded in the middle, breaks
+// into level streaks and runs dry at both ends. Lower wisps are farther off, so finer.
+void wisp(vec2 p, vec2 at_, vec2 r_, float tilt_, float tooth_, inout float white_){
+    float x = mod(p.x-at_.x+PI,TAU)-PI;
+    float u = x/r_.x;
+    if (abs(u) < 1.) {
+        float own = 17.*at_.x+53.*at_.y;
+        float size = .45+1.5*at_.y;
+        float z = p.y-at_.y-tilt_*x*(1.+.55*u)+.036*size*(fleece(vec2(x*6.5,own))-.5);
+        float in_ = 1.-u*u-z*z/(r_.y*r_.y);
+        if (in_ > 0.) {
+            vec2 q = vec2(x,z)/size+own;
+            float broad = fleece(q*vec2(5.9,50.));
+            float pull = .50*broad+.32*fleece(q*vec2(16.,118.))+.18*fleece(q*vec2(47.,238.));
+            float thick = pull+.50*in_-.71+.05*tooth_;
+            float a_ = .95*smoothstep(0.,.42,thick)*smoothstep(0.,.22,in_);
+            a_ = max(a_,.34*in_*broad);
+            white_ = 1.-(1.-white_)*(1.-a_);
+        }
+    }
 }
 
 void sky(){
     vec3 d = EYEDIR;
     d.xz = mat2(vec2(cos(azimuth),sin(azimuth)),vec2(-sin(azimuth),cos(azimuth)))*d.xz;
-    float h = max(0.,d.y);
-    float y = d.y - elevation;
+    float y = d.y-elevation;
     // Projection of the fibres is continuous at the panorama seam and poles.
-    vec2 uv = vec2(d.x+.24*d.y-.316*d.z, d.y+.22*d.z+.11*d.x);
-    vec2 uv2 = vec2(.94*d.z+.23*d.x, .6*d.y-.92*d.x);
+    vec2 uv = vec2(d.x+.24*d.y-.316*d.z,d.y+.22*d.z+.11*d.x);
+    vec2 uv2 = vec2(.94*d.z+.23*d.x,.6*d.y-.92*d.x);
     float painted = smoothstep(.024,.34,abs(dot(d,vec3(.39,-.07,.91))));
-    float bloom = mix(mark(uv2*.91),mark(uv*.81),painted);
-    float drag = mix(mark(uv2*2.7),mark(uv*vec2(2.64,3.15)+vec2(.13,.01)),painted);
-    float fibre = mix(mark(uv2*8.32),mark(uv*8.64+d.z*.25),painted);
-    float glaze = bloom*.012 + drag*.009 + fibre*.011;
-    vec3 blue = mix(vec3(.68,.872,1.),vec3(.128,.555,.97),smoothstep(-.075,.311,h));
-    blue = mix(blue,vec3(.064,.338,.72),smoothstep(.165,1.,h));
-    float glow = max(0.,dot(d,normalize(vec3(-.386,.734,.559))));
-    blue += pow(glow,9.)*vec3(.085,.089,.045);
-    // High trailing dry brush strokes and the much smaller banks on the horizon.
-    vec2 veils = vec2(d.x*.71+d.z*.37,d.y+.13*d.x-.1*d.z+.053*bloom+.018*drag);
-    float sweep = mark(veils*vec2(.54,5.91));
-    float bristle = mark(veils*vec2(.94,9.7)+.018*fibre);
-    float streak = .65*sweep+.27*bristle+.32*bloom+.10*fibre;
-    float wisp = .115*smoothstep(.22,.62,streak)+.18*smoothstep(.66,.8,streak);
-    blue = mix(blue,vec3(.978,.991,.976),wisp*(1.-smoothstep(.58,.93,h)));
-    if (y < .66 && y > -.055) {
-        float angle = atan(d.x,-d.z);
-        // Small pools of distant light tucked below the main banks.
-        float foot = .096 + .021*sin(7.*angle) + .012*cos(11.*angle) + .023*bloom;
-        float shoals = .046*sqrt(abs(.45+.45*cos(17.*angle)+.16*sin(23.*angle)));
-        float beach = abs(y-foot-.021*drag-.014*fibre)-shoals;
-        float glimmer = smoothstep(-.012,.003,-beach)*smoothstep(.032,.132,y);
-        blue = mix(blue,vec3(.968,.979,.958),glimmer*.58);
-        
-        float lane = angle * (6./TAU) + .43;
-        float index = mod(floor(lane),6.);
-        float variation = .5+.5*cos(index*2.0943951+index*3.14159265+.54);
-        float v = y-.055*variation-.066*sin(index*2.0943951);
-        float side = fract(lane)-.5;
-        vec4 mass = cumulus(vec2(side, v), variation, vec3(bloom,drag,fibre));
-        float fray = 1.-smoothstep(.45,.5,abs(side)+.017*drag+.016*fibre);
-        fray *= 1.-smoothstep(.48,.50,abs(side));
-        float horizon = smoothstep(.028,.22,y);
-        blue = mix(blue,mass.rgb,mass.a*fray*horizon);
-        float w = v-.115+.058*side+.054*sin(angle*7.)+.013*bloom+.006*drag;
-        float tail = (1.-smoothstep(.002,.022,abs(w)+.009*bristle)) * smoothstep(.1,.46,side);
-        blue = mix(blue,vec3(.986,.985,.931),tail*horizon*.83*fray);
-    }
-    // High-troposphere trailing brush flicks aligned with the wind.
-    float scroll = d.y - .532 + .195*sin(4.*d.z-.45*d.x) + .009*bloom+.009*drag;
-    float feather = 1.-smoothstep(.0,.017,abs(scroll)+.014*bristle);
-    float trail = 1.-smoothstep(.0,.014,abs(scroll-.042+.063*d.x)+.016*bristle);
-    float head = smoothstep(.44,.846,d.z-.13*d.x) + smoothstep(.36,.955,-d.x-.21*d.z);
-    blue = mix(blue,vec3(.96,.977,.95),clamp(.16*feather+.24*trail,0.,1.)*head);
-    COLOR = blue + vec3(glaze*.7);
+    float bloom = mix(mark(uv2*.63),mark(uv*.63),painted);
+    float drag = mix(mark(uv2*vec2(1.1,3.4)),mark(uv*vec2(1.1,3.4)),painted);
+    float fibre = mix(mark(uv2*7.6),mark(uv*7.6),painted);
+
+    // It stays pale for ten degrees above the horizon. The last range is a pale plane too
+    // and has only this to stand against.
+    vec3 bare = mix(vec3(.915,.963,.988),vec3(.915,.963,.992),frost);
+    vec3 thin = mix(vec3(.760,.905,.985),vec3(.755,.898,.986),frost);
+    vec3 full = mix(vec3(.310,.630,.935),vec3(.300,.615,.930),frost);
+    vec3 deep = mix(vec3(.175,.480,.860),vec3(.160,.455,.850),frost);
+    // The paper may stir the wash but not stain it. A clear sky has no blotches.
+    float wet = y+.010*bloom+.005*drag;
+    vec3 col = mix(bare,thin,smoothstep(0.,.26,wet));
+    col = mix(col,full,smoothstep(.19,.52,wet));
+    col = mix(col,deep,smoothstep(.52,1.05,wet));
+
+    vec2 p = vec2(atan(d.x,-d.z),y);
+    float tooth = .6*drag+.4*fibre;
+    float white = 0.;
+    // Overhead, broad and few.
+    wisp(p,vec2(-2.55,.580),vec2(.50,.066), .06,tooth,white);
+    wisp(p,vec2(-1.10,.630),vec2(.52,.070),-.05,tooth,white);
+    wisp(p,vec2(  .42,.570),vec2(.46,.062), .07,tooth,white);
+    wisp(p,vec2( 1.98,.610),vec2(.50,.068), .04,tooth,white);
+    // At the height the walker's camera sees most. Level, with one or two on a slant.
+    wisp(p,vec2(-2.94,.335),vec2(.31,.036), .05,tooth,white);
+    wisp(p,vec2(-2.22,.375),vec2(.36,.042),-.06,tooth,white);
+    wisp(p,vec2(-1.52,.310),vec2(.30,.031), .05,tooth,white);
+    wisp(p,vec2( -.80,.385),vec2(.37,.043), .12,tooth,white);
+    wisp(p,vec2( -.10,.320),vec2(.32,.035),-.04,tooth,white);
+    wisp(p,vec2(  .56,.355),vec2(.30,.034), .06,tooth,white);
+    wisp(p,vec2( 1.30,.345),vec2(.36,.041), .06,tooth,white);
+    wisp(p,vec2( 2.16,.370),vec2(.36,.042),-.10,tooth,white);
+    wisp(p,vec2( 2.80,.290),vec2(.28,.028), .04,tooth,white);
+    // Torn pieces scattered over them.
+    wisp(p,vec2(-2.62,.425),vec2(.24,.020), .03,tooth,white);
+    wisp(p,vec2(-1.86,.430),vec2(.22,.018),-.03,tooth,white);
+    wisp(p,vec2(-1.16,.415),vec2(.25,.021), .04,tooth,white);
+    wisp(p,vec2( -.44,.435),vec2(.22,.018),-.02,tooth,white);
+    wisp(p,vec2(  .20,.420),vec2(.24,.020), .03,tooth,white);
+    wisp(p,vec2(  .90,.405),vec2(.24,.020), .04,tooth,white);
+    wisp(p,vec2( 1.72,.400),vec2(.25,.021),-.03,tooth,white);
+    wisp(p,vec2( 2.52,.430),vec2(.23,.019), .02,tooth,white);
+    // Threads just above the crests.
+    wisp(p,vec2(-2.58,.220),vec2(.21,.015), .03,tooth,white);
+    wisp(p,vec2(-1.86,.240),vec2(.23,.017),-.03,tooth,white);
+    wisp(p,vec2(-1.18,.210),vec2(.19,.013), .04,tooth,white);
+    wisp(p,vec2( -.46,.240),vec2(.23,.017), .02,tooth,white);
+    wisp(p,vec2(  .20,.215),vec2(.20,.014),-.03,tooth,white);
+    wisp(p,vec2(  .96,.262),vec2(.20,.017), .05,tooth,white);
+    wisp(p,vec2( 1.44,.212),vec2(.16,.012), .02,tooth,white);
+    wisp(p,vec2( 1.68,.258),vec2(.24,.019),-.04,tooth,white);
+    wisp(p,vec2( 2.46,.228),vec2(.22,.016), .03,tooth,white);
+    wisp(p,vec2( 3.06,.208),vec2(.19,.013),-.02,tooth,white);
+    col = mix(col,vec3(.990,.994,.992),white*smoothstep(.05,.16,y));
+
+    // The sun stands where the key light of the paintings comes from, pale gold
+    // with a little warm air round it.
+    float disc = acos(clamp(dot(d,normalize(vec3(-.386,.734,.559))),-1.,1.));
+    col = mix(col,vec3(1.,.940,.770),(.58-.16*frost)*exp(-9.*disc*disc));
+    float seal = 1.-smoothstep(.050,.057,disc+.004*fibre);
+    col = mix(col,vec3(1.,.985,.885),seal*(.95+.05*drag));
+
+    COLOR = col+vec3(.004*fibre+.003*drag);
 }

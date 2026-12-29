@@ -1,0 +1,337 @@
+#ifndef SS_SANSU
+#define SS_SANSU
+// 맑은 날의 채색. 햇빛은 온색, 그늘은 하늘빛, 먹이 앉던 자리는 쪽빛.
+// A clear morning in mineral colour. Light is a warm glaze, shade is filled by the
+// blue of the sky, and marks that were ink are indigo of the same darkness. So the
+// folds, dry strokes and washes keep their tone and only their hue has come alive.
+//
+// One brush for the whole valley. A mark is measured on the page, not on the
+// mountain, so a far ridge takes a few strokes where a near wall takes many.
+// Every octave stays fixed to the ground. Only the cross-fade follows distance.
+//
+// Colours are display-referred. The including shader declares `paper` first.
+// Built-ins are not visible in here, so they arrive as arguments. Names end in
+// an underscore to stay clear of the uniforms and varyings of the callers.
+
+uniform sampler2D vale : hint_default_black,filter_linear,repeat_disable; // R valley floor (m), G relief (m), B frost
+uniform vec4 vale_bounds = vec4(0.,0.,1.,1.);
+
+const vec3 SS_PAPER = vec3(.980,.950,.870);
+const vec3 SS_SNOW = vec3(.995,.980,.945);
+// 먹 반, 쪽빛 반. The restrained ink of the first painting is ground back into the
+// indigo of the second: half of it in the strokes, less in the open stone. Each wash
+// keeps its luminance (.14 .38 .63 .81), so the modelling of a cliff is untouched.
+const vec3 SS_INK = vec3(.094,.148,.223);
+const vec3 SS_INK2 = vec3(.304,.394,.492);
+const vec3 SS_INK3 = vec3(.548,.647,.735);
+const vec3 SS_INK4 = vec3(.836,.811,.752);
+// Colour of the sun itself. Only what a cast shadow leaves open receives it.
+const vec3 SS_GLOW = vec3(1.46,1.26,.95);
+const vec3 SS_SUN = vec3(-.386,.734,.559);
+
+// ---- the page -------------------------------------------------------------
+// Octave of the brush. Zero from ten to twenty metres, one more per doubling.
+float ss_page(float metres_){
+    return log2(clamp(metres_,3.,4000.)*.1);
+}
+float ss_layer(vec2 at_,vec2 dx_,vec2 dy_,float oct_,float blur_){
+    float s_=exp2(-oct_);
+    return (textureGrad(paper,at_*s_+vec2(.37,.113)*oct_,dx_*(s_*blur_),dy_*(s_*blur_)).r-.57)*3.9;
+}
+// -1 a loaded, dark mark. +1 bare paper.
+float ss_mark(vec2 at_,vec2 dx_,vec2 dy_,float metres_,float blur_,float gain_){
+    float page_=ss_page(metres_);
+    float oct_=floor(page_);
+    float t_=smoothstep(.2,.8,page_-oct_);
+    float v_=mix(ss_layer(at_,dx_,dy_,oct_,blur_),ss_layer(at_,dx_,dy_,oct_+1.,blur_),t_);
+    return clamp(v_*gain_/sqrt(t_*t_+(1.-t_)*(1.-t_)),-1.,1.);
+}
+// Hanji's long diagonal fibre is turned to run along the second axis.
+vec2 ss_nib(vec2 m_){
+    vec2 a_=vec2(m_.x*.33,m_.y*.12);
+    return vec2(a_.y+.51*a_.x,a_.x-.60*a_.y);
+}
+// Strokes along the second axis. size_ is their length in metres, ten metres away.
+float ss_stroke(vec2 m_,vec2 mx_,vec2 my_,float metres_,float size_){
+    float s_=1./size_;
+    return ss_mark(ss_nib(m_)*s_,ss_nib(mx_)*s_,ss_nib(my_)*s_,metres_,1.,1.);
+}
+// A broad wet wash with no direction.
+float ss_wash(vec2 m_,vec2 mx_,vec2 my_,float metres_,float size_){
+    float s_=.12/size_;
+    return ss_mark(m_*s_,mx_*s_,my_*s_,metres_,4.,1.7);
+}
+vec2 ss_side(vec3 v_,float pick_){
+    return pick_>.5?vec2(v_.z+.13*v_.y,v_.y):vec2(v_.x-.17*v_.y,v_.y);
+}
+// Jun. The hand falls with the face and spreads into a wash on a ledge.
+float ss_jun(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,float metres_,float size_){
+    float top_=smoothstep(.70,.90,nrm_.y);
+    float x_=smoothstep(.30,.70,nrm_.x*nrm_.x/max(nrm_.x*nrm_.x+nrm_.z*nrm_.z,.0001));
+    float v_=0.;
+    if(top_<.99){
+        if(x_>.01)v_+=(1.-top_)*x_*ss_stroke(ss_side(at_,1.),ss_side(dx_,1.),ss_side(dy_,1.),metres_,size_);
+        if(x_<.99)v_+=(1.-top_)*(1.-x_)*ss_stroke(ss_side(at_,0.),ss_side(dx_,0.),ss_side(dy_,0.),metres_,size_);
+    }
+    if(top_>.01)v_+=top_*ss_wash(at_.xz,dx_.xz,dy_.xz,metres_,size_*1.6);
+    return clamp(v_*1.25,-1.,1.);
+}
+
+// ---- ink ------------------------------------------------------------------
+// Five washes. Pigment settles in a thin rim where a dark wash stops.
+float ss_tone(float v_){
+    float k_=clamp(v_,0.,.999)*5.;
+    float f_=fract(k_);
+    float w_=.30+min(2.5*fwidth(k_),.6);
+    float rim_=smoothstep(.70,.92,f_)*(1.-smoothstep(.92,1.,f_));
+    return (floor(k_)+smoothstep(0.,w_,f_))*.2-.045*rim_;
+}
+vec3 ss_rock(float v_){
+    vec3 c_=mix(SS_INK,SS_INK2,smoothstep(0.,.30,v_));
+    c_=mix(c_,SS_INK3,smoothstep(.30,.55,v_));
+    c_=mix(c_,SS_INK4,smoothstep(.55,.78,v_));
+    return mix(c_,vec3(.959,.912,.809),smoothstep(.78,.98,v_));
+}
+// The clear sky fills every shadow. Red earth and bark keep their own warmth in it,
+// a stone that is blue already is only deepened, and snow glows a thin sky blue.
+vec3 ss_shade(vec3 c_,float snow_){
+    vec3 fill_=mix(vec3(.500,.680,.900),vec3(.600,.600,.760),smoothstep(.06,.16,c_.r-c_.g));
+    fill_=mix(fill_,vec3(.620,.705,.800),smoothstep(.02,.26,c_.b-c_.r));
+    return c_*mix(fill_,vec3(.650,.805,.955),snow_)+vec3(.010,.018,.032);
+}
+
+// ---- one line ---------------------------------------------------------------
+// 기준서 1. Plants, rock and the crest of a mountain are held by one brush line, and only
+// they are. The ground one walks on, water, sky and cloud have none. Ink, pressure and
+// reach are set here alone, so that no material can drift away from the others.
+// far_: pixels from the edge. press_: 0 the nib is off the paper, 1 the full belly.
+float ss_nibline(float far_,float width_,float press_){
+    float w_=width_*(.45+.95*press_);
+    return (1.-smoothstep(w_*.55,w_+.6,far_))*smoothstep(.14,.44,press_);
+}
+// The hand leans on the side turned from the sun. In the light it lifts and breaks.
+// hand_: -1..1 from the paper. key_: how far that edge faces the sun.
+float ss_press(float hand_,float key_){
+    return clamp(.66-.38*smoothstep(-.10,.60,key_)+.34*hand_,0.,1.);
+}
+// A crest is long and stands against the sky, so the brush stays down on its lit side as
+// well. Only the wrist swells, thins and breaks it.
+float ss_crest(float hand_){
+    return clamp(.54+.52*hand_,0.,1.);
+}
+// Where the ground stops being a floor and becomes a mountain: 0 near the walker, 1 afar.
+float ss_afar(float metres_){
+    return smoothstep(48.,150.,metres_);
+}
+// The silhouette of a modelled form: trunk, boulder, cliff.
+float ss_contour(vec3 nrm_,vec3 eye_,float width_,float press_){
+    float f_=abs(dot(nrm_,eye_));
+    return ss_nibline(.5*f_/max(fwidth(f_),.0001),width_,press_);
+}
+// The two long edges of a blade, a petal or a leaflet. across_ runs 0..1 over its width.
+// lit_ returns which of them faces the sun: -1 the first, 1 the second.
+// Narrower than about four pixels there is no room for a line and the wash remains.
+float ss_ribbon(vec3 at_,float across_,float hand_,out float lit_){
+    vec2 g_=vec2(dFdx(across_),dFdy(across_));
+    float span_=1./max(length(g_),.0001);
+    vec3 way_=dFdx(at_)*g_.x+dFdy(at_)*g_.y;
+    lit_=clamp(3.*dot(way_,SS_SUN)/max(length(way_),.000001),-1.,1.);
+    float first_=ss_nibline(across_*span_,1.,ss_press(hand_,-lit_));
+    float second_=ss_nibline((1.-across_)*span_,1.,ss_press(hand_,lit_));
+    return max(first_,second_)*smoothstep(3.,6.,span_);
+}
+// How far a line carries. A trunk is about six pixels wide where it ends.
+float ss_carry(float metres_){
+    return 1.-smoothstep(14.,46.,metres_);
+}
+// The ink is the thing's own colour ground darker with a little indigo, never black.
+vec3 ss_hold(vec3 own_,float line_){
+    return mix(own_,mix(own_*vec3(.30,.34,.42),vec3(.060,.115,.205),.28),line_);
+}
+
+// ---- 먹선 -------------------------------------------------------------------
+// 산, 벼랑, 큰 바위, 줄기, 수관의 겉을 스치는 가는 선. 풀, 꽃, 잔돌, 걷는 땅, 물, 구름은 두르지 않는다.
+// 테를 둘러 닫지 않는다. 형태는 채색이 세우고, 선은 청먹의 여운만 남기며 군데군데 붓을 든다.
+// ink.gd pulls each large form once more, a little larger. That pull is never painted as it stands,
+// it only tells where a brush may touch the page. ss_meok() looks at what is painted round the spot
+// and leaves a line just outside the edge of that form, where the land behind it falls away.
+// 그래서 발치, 벽과 벽의 이음새, 땅에 묻힌 덮개처럼 뒤가 비지 않은 자리에는 선이 서지 않는다.
+#ifdef SS_BACK
+uniform sampler2D page_depth : hint_depth_texture, filter_nearest, repeat_disable;
+const vec3 SS_MEOK = vec3(.085,.150,.245);
+float ss_seed(vec3 c_){
+    vec3 a_=fract(c_*.1031);
+    a_+=dot(a_,a_.zyx+31.32);
+    return fract((a_.x+a_.y)*a_.z);
+}
+float ss_lump(vec3 at_){
+    vec3 i_=floor(at_);
+    vec3 f_=at_-i_;
+    f_=f_*f_*(3.-2.*f_);
+    float a_=mix(mix(ss_seed(i_),ss_seed(i_+vec3(1.,0.,0.)),f_.x),
+        mix(ss_seed(i_+vec3(0.,1.,0.)),ss_seed(i_+vec3(1.,1.,0.)),f_.x),f_.y);
+    float b_=mix(mix(ss_seed(i_+vec3(0.,0.,1.)),ss_seed(i_+vec3(1.,0.,1.)),f_.x),
+        mix(ss_seed(i_+vec3(0.,1.,1.)),ss_seed(i_+vec3(1.,1.,1.)),f_.x),f_.y);
+    return mix(a_,b_,f_.z);
+}
+// The wrist, -1..1. One swell to about two hundred pixels, near or far, and fixed to the ground.
+float ss_wrist(vec3 at_,float metres_){
+    float page_=max(ss_page(metres_),0.);
+    float oct_=floor(page_);
+    float t_=smoothstep(.2,.8,page_-oct_);
+    float s_=.28*exp2(-oct_);
+    float v_=mix(ss_lump(at_*s_+19.7*oct_),ss_lump(at_*(s_*.5)+19.7*(oct_+1.)),t_)-.5;
+    return clamp(3.1*v_/sqrt(t_*t_+(1.-t_)*(1.-t_)),-1.,1.);
+}
+// Width in pixels of a page 720 lines high. 가까운 선도 석 픽셀 남짓이고 먼 능선은 한 픽셀 안팎이다.
+float ss_brush(float metres_){
+    return 1.15+2.3*exp(-metres_/60.);
+}
+// 붓의 강약. 긴 숨에 짧은 숨을 얹어 굵어졌다 가늘어지고 군데군데 끊긴다. 0에 가까우면 붓이 뜬 자리다.
+float ss_touch(vec3 at_,float metres_){
+    return clamp(.66+.36*ss_wrist(at_,metres_)+.48*ss_wrist(at_*3.1+4.7,metres_),0.,1.3);
+}
+// 줄기와 바위는 앞뒤 두 겹이 포개지므로 땅보다 가늘게 긋는다. 잔가지와 화면에서 작은 돌은 두르지 않는다.
+// half_: the radius of the limb in the same pixels.
+float ss_limb(float metres_,float half_){
+    return min(.8*ss_brush(metres_),.3+.3*half_)*smoothstep(2.5,7.,half_)*(1.-smoothstep(110.,170.,metres_));
+}
+// 먼 먹은 묽고 푸르다. The air takes its strength, whatever the weather behind it.
+vec3 ss_sumi(float metres_){
+    return mix(vec3(.270,.400,.570),SS_MEOK,exp(-metres_/110.));
+}
+float ss_load(float metres_){
+    return .38+.34*exp(-metres_/80.);
+}
+// Metres from the lens to what is painted at that spot of the page.
+float ss_deep(vec2 uv_,mat4 lens_){
+    return lens_[3][2]/(textureLod(page_depth,uv_,0.).r*2.-1.+lens_[2][2]);
+}
+// How much of a ring round the spot lies on one form, on what stands between near_ and far_ metres.
+float ss_lap(vec2 uv_,vec2 ring_,float near_,float far_,mat4 lens_){
+    float lap_=0.;
+    for(int i_=0;i_<12;i_++){
+        float a_=.5236*float(i_)+.2618;
+        float z_=ss_deep(uv_+vec2(cos(a_),sin(a_))*ring_,lens_);
+        lap_+=step(near_,z_)*step(z_,far_);
+    }
+    return lap_/12.;
+}
+// 이 자리에 먹이 얼마나 앉는가, 0..1. 길이는 모두 m이고 width_와 clump_만 붓의 픽셀이다.
+// own_: 제 형태의 깊이. gap_: 뒤가 이만큼은 비어야 긋기 시작하고 다섯 배쯤 비면 온전히 긋는다. 겹친 산은 그만큼 옅다.
+// body_: 제 몸으로 치는 두께. 앞을 지나는 풀과 사람, 뒤에 선 덤불은 그 밖이라 두르지 않는다.
+// clump_: 수관처럼 성긴 형태를 한 덩어리로 보는 반지름. 꽉 찬 형태는 0.
+float ss_meok(vec2 uv_,vec2 page_,float own_,float width_,float gap_,float body_,float clump_,mat4 lens_){
+    float here_=ss_deep(uv_,lens_);
+    float open_=smoothstep(gap_,5.*gap_,here_-own_);
+    width_*=.55+.45*open_;
+    if(open_<.02||width_<.25)return 0.;
+    vec2 px_=vec2(page_.y/720.)/page_;
+    float near_=own_-body_;
+    float far_=min(here_-gap_,own_+body_);
+    // Two rings, so that the outer side of the line thins out instead of ending like a cut.
+    float ink_=smoothstep(.06,.30,.5*(ss_lap(uv_,1.4*width_*px_,near_,far_,lens_)+ss_lap(uv_,.8*width_*px_,near_,far_,lens_)));
+    if(ink_<=0.)return 0.;
+    // 넓은 고리로 곁의 덩어리를 본다. 풀잎과 낱잎은 덩어리가 작고, 잎 사이 틈과 움푹한 모서리는 둘레가 이미 찼다. 둘 다 넘긴다.
+    float reach_=clump_>0.?clamp(clump_,6.,60.):max(6.,2.8*width_);
+    float mass_=ss_lap(uv_,reach_*px_,near_,far_,lens_);
+    if(clump_>0.){
+        // 잎판은 여러 겹이 포개져 먹이 쌓인다. 한 겹을 묽게 두고, 멀어지면 수관부터 붓을 거둔다.
+        ink_*=.40*smoothstep(.10,.24,mass_)*(1.-smoothstep(.46,.62,mass_))*(1.-smoothstep(50.,130.,own_));
+    }else{
+        ink_*=mix(smoothstep(.26,.36,mass_),1.,smoothstep(40.,90.,own_))*(1.-smoothstep(.56,.70,mass_));
+    }
+    return ink_*open_*smoothstep(.25,.95,width_);
+}
+// clip_ moved px_ pixels along the normal as it lies on the page.
+vec4 ss_swell(vec4 clip_,vec3 n_,float px_,mat4 lens_,vec2 page_){
+    vec2 way_=vec2(lens_[0][0]*n_.x,lens_[1][1]*n_.y)*page_;
+    way_/=max(length(way_),.00001);
+    clip_.xy+=way_*(px_*page_.y/720.)*2./page_*clip_.w;
+    return clip_;
+}
+// Pixels of that page covered by size_ metres.
+float ss_span(float size_,float metres_,mat4 lens_){
+    return size_*abs(lens_[1][1])*360./max(metres_,.1);
+}
+#endif
+vec2 ss_hash(vec2 c_){
+    vec3 a_=fract(vec3(c_.xyx)*vec3(.1031,.1030,.0973));
+    a_+=dot(a_,a_.yzx+33.33);
+    return fract((a_.xx+a_.yz)*a_.zy);
+}
+float ss_dot_cell(vec2 at_,float r_){
+    vec2 h_=ss_hash(floor(at_));
+    vec2 o_=fract(at_)-.5-.30*(h_-.5);
+    o_=vec2(o_.x+.35*o_.y,o_.y*1.55);
+    float s_=r_*(.55+.90*h_.x);
+    return (1.-smoothstep(s_-.04,s_+.06,length(o_)))*step(.32,h_.y);
+}
+// Taejeom. Moss dots of one size on the page.
+float ss_dots(vec2 m_,float metres_,float size_){
+    float page_=ss_page(metres_);
+    float oct_=floor(page_);
+    float t_=page_-oct_;
+    vec2 at_=m_*(exp2(-oct_)/size_);
+    float a_=ss_dot_cell(at_+vec2(17.3,5.1)*oct_,.18*(1.-t_))*smoothstep(0.,.3,1.-t_);
+    float b_=ss_dot_cell(at_*.5+vec2(17.3,5.1)*(oct_+1.),.18*t_)*smoothstep(0.,.3,t_);
+    return max(a_,b_);
+}
+
+// ---- light ----------------------------------------------------------------
+// The sun is added after display encoding. This is the inverse, so that a
+// sunlit surface arrives on `lit_` and a shadowed one on `dark_`.
+vec3 ss_direct(vec3 lit_,vec3 dark_){
+    return 1.857*SS_GLOW*pow(max(lit_-dark_,vec3(0.)),vec3(1.64));
+}
+
+// ---- space ----------------------------------------------------------------
+// Blue above, bright below. Two different things happen with distance.
+// Air: a far mountain is one pull of clear azure, darker than the sky behind it.
+// Mist: sunlit vapour lying on the floor of each valley, not at one altitude of
+// the map. Crests keep their marks. RGB = what covers the colour, A = how much.
+vec4 ss_veil(vec3 at_,float metres_){
+    vec4 g_=textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.);
+    float stir_=clamp((textureLod(paper,at_.xz*.0027+vec2(.31,.17),5.).r-.57)*8.,-1.,1.);
+    float h_=at_.y-g_.r+7.*stir_;
+    float cold_=clamp(g_.b,0.,1.);
+    // It climbs to the waist of its own mountain, a tall one or a low one.
+    float waist_=clamp(.56*g_.g,12.,64.);
+    float low_=(.68*smoothstep(32.,128.,metres_)+.12*smoothstep(170.,420.,metres_))
+        *(1.-smoothstep(.05*waist_,waist_,h_))*smoothstep(8.,28.,g_.g);
+    float air_=.76*(1.-exp(-max(metres_-26.,0.)/290.));
+    air_*=1.-.16*smoothstep(24.,90.,h_);
+    vec3 mist_=mix(vec3(.855,.940,.965),vec3(.900,.955,.985),cold_);
+    vec3 far_=mix(vec3(.505,.755,.950),vec3(.590,.795,.965),cold_);
+    // The farther the clearer: past 260 m the blue thins towards that of the ranges behind.
+    far_=mix(far_,vec3(.610,.805,.958),smoothstep(260.,820.,metres_));
+    float a_=1.-(1.-air_)*(1.-low_);
+    return vec4((far_*air_*(1.-low_)+mist_*low_)/max(a_,.0001),a_);
+}
+float ss_frost(vec3 at_){
+    return clamp(textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.).b,0.,1.);
+}
+// Height above the floor of the same valley, in metres.
+float ss_rise(vec3 at_){
+    return at_.y-textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.).r;
+}
+
+// Hongun-takwol, painting the cloud to bring out the moon. The wash gathers
+// behind the walker, so that a pale figure reads on pale ground.
+// page_: SCREEN_UV. fig_: feet.xy and head.xy on the same page.
+float ss_halo(vec2 page_,vec4 fig_,float ratio_){
+    vec2 k_=vec2(ratio_,1.);
+    vec2 a_=fig_.xy*k_;
+    vec2 ab_=fig_.zw*k_-a_;
+    float l_=max(length(ab_),.0001);
+    vec2 o_=page_*k_-a_;
+    float t_=clamp(dot(o_,ab_)/(l_*l_),0.,1.);
+    float r_=length(o_-ab_*t_)/l_;
+    return exp(-r_*r_*5.6)*step(fig_.y,1.5);
+}
+// The figure on the page, from clip coordinates of the feet and the head.
+vec4 ss_figure(vec4 feet_,vec4 head_){
+    if(feet_.w<.2||head_.w<.2)return vec4(9.);
+    return vec4(feet_.xy/feet_.w,head_.xy/head_.w)*.5+.5;
+}
+#endif

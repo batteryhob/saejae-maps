@@ -28,7 +28,8 @@ void receiving_pool(vec4 pool, vec3 world, float now, float tooth, float wave, i
     if (abs(offset.y) < .75 && dot(offset.xz,offset.xz) < 1.6*pool.w*pool.w) {
         vec2 q = offset.xz / pool.w;
         float churn = eddy(q,now,tooth,wave);
-        paint = mix(paint,vec3(.29,.80,.85),.68*(1.-smoothstep(.26,.94,length(q))));
+        // The basin is stirred to milky jade. Its rings are white.
+        paint = mix(paint,vec3(.620,.940,.885),.72*(1.-smoothstep(.26,.94,length(q))));
         foam = max(foam,churn);
     }
 }
@@ -45,7 +46,7 @@ void foot_wash(vec3 world, float d, float tooth, float wave, float drift, inout 
             float grain = smoothstep(-.21,.17,tooth+.37*drift+.39*shoe.w);
             float life = shoe.w*(1.-smoothstep(15.,21.,d));
             foam = max(foam,(.93*arc*grain + .51*hit)*life);
-            paint = mix(paint,vec3(.046,.278,.383),.45*life*(1.-smoothstep(.06,.19,abs(band+.048))));
+            paint = mix(paint,vec3(.010,.380,.490),.55*life*(1.-smoothstep(.06,.19,abs(band+.048))));
         }
     }
 }

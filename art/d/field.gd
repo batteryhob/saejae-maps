@@ -5,6 +5,8 @@ const PAPER = preload("res://art/shared/hanji.png")
 const RECT = Rect2(-240,-432,474,726)
 const PX = 2
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
+const Vale = preload("res://art/shared/season/vale.gd")
+var line = preload("res://art/shared/season/ink.gd").new() # 큰 형태를 두르는 먹선
 const TILE = StreamGrid.SIZE
 const TILE_MARGIN = StreamGrid.MARGIN
 const NEAR_SAMPLES = StreamGrid.NEAR_SAMPLES
@@ -51,6 +53,7 @@ func load_silhouettes()->Dictionary:
 var habitat:Image
 var local_mats=[]
 var highland:=Node3D.new()
+var cliff_meadow:Node3D
 var distant:={}
 var water_fx:=Node3D.new()
 var shelter:Node3D
@@ -102,7 +105,9 @@ func apply_style(mode:String):
 			var roots_image: Image = load("res://art/d/contact.res")
 			shader_land.set_shader_parameter("root_mask", ImageTexture.create_from_image(roots_image))
 	clearances=[]
-	for mat in local_mats+[plants["blade"],plants["bark"],plants["maple"],plants["cherry"],plants["oak"],plants["pine"],plants["gold"],plants["azalea"],plants["fern"],plants["silver"]]:
+	var painted=local_mats+[plants["blade"],plants["bark"],plants["maple"],plants["cherry"],plants["oak"],plants["pine"],plants["gold"],plants["azalea"],plants["fern"],plants["silver"]]
+	# The outline follows the shader just chosen, and clears the walker with the plant it holds.
+	for mat in painted+painted.map(line.back).filter(func(ink):return ink!=null):
 		for uniform in mat.shader.get_shader_uniform_list():
 			if uniform.name=="actor_base":clearances.append(mat)
 	if mode=="light":
@@ -140,11 +145,21 @@ func _ready():
 	scenery.add_child(water_fx)
 	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level)
 	plant_ledge()
+	if season=="spring" and eco_layer:cliff_meadow=preload("res://art/d/fall/foot.gd").new().build(self)
 	if OS.get_environment("D_SHELTER")!="off":shelter=preload("res://art/d/trail/grotto.gd").new().build(self)
 	if OS.get_environment("D_RANGES")!="off":preload("res://art/d/view/ridges.gd").new().build(scenery,season)
 	apply_style(OS.get_environment("D_STYLE"))
+	settle_mist()
 	print("ECO ",eco_layer," MUK ",ink_layer)
 	print("D FIELD ", season," startup_ms=",Time.get_ticks_msec()-t, " tiles=", cells.size())
+
+# One map of valley floors for every material that fades with distance. Streamed
+# tiles reuse these same resources, so later tiles need no second pass.
+func settle_mist():
+	var vale:=Vale.build(ground,RECT,1. if winter else 0.)
+	for mat in [shader_land,shader_rock]+local_mats+plants.values():
+		if mat is ShaderMaterial:Vale.dress(mat,vale)
+	Vale.dress_tree(scenery,vale)
 
 func paths():
 	# Every look shares the handoff survey. The archived ledger used a different river.
@@ -186,14 +201,16 @@ func paint():
 		if not skin:continue
 		for surface in skin.find_children("*","MeshInstance3D",true,false):
 			surface.material_override=shader_land if kind=="ground" else shader_rock
+			line.trace(surface,kind)
 			applied[kind]=applied.get(kind,0)+1
 	print("MESHES ",applied)
 	var sky=level.get_node("Sky")
 	for node in sky.get_children():
 		if node is WorldEnvironment:
+			# Only props and actors still take this fog. It fades them to paper.
 			var env=node.environment
-			env.fog_density=.0054
-			env.fog_light_color=Color("95bcdb")
+			env.fog_density=.0028
+			env.fog_light_color=Color("e9e4d6")
 			env.fog_sky_affect=0.
 			env.background_mode=Environment.BG_SKY
 			env.sky=Sky.new()
@@ -208,7 +225,11 @@ func paint():
 			node.rotation_degrees=Vector3(-63.,-49.,0.)
 			node.directional_shadow_max_distance=34.
 			node.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		if node is MeshInstance3D:node.material_override=shader_rock
+			# Without this the two cascades meet in a straight seam on the ground.
+			node.directional_shadow_blend_splits=true
+		if node is MeshInstance3D:
+			node.material_override=shader_rock
+			line.trace(node,"sky")
 	# Preserve the map or player MSAA choice. Brush controls are independent.
 	brush_layer=CanvasLayer.new()
 	brush_layer.layer=2
@@ -241,8 +262,11 @@ func stream_center(point:Vector2)->Vector2i:
 func _process(_delta):
 	if not player:return
 	for mat in clearances:mat.set_shader_parameter("actor_base",player.global_position)
+	for mat in [shader_land,shader_rock]:
+		if mat:mat.set_shader_parameter("walker",player.global_position)
 	if shelter:shelter.visible=player.global_position.distance_squared_to(Vector3(38,141,-359))<113.*113.
 	highland.visible=player.global_position.distance_to(Vector3(4,122,-150))<86.
+	if cliff_meadow:cliff_meadow.visible=player.global_position.distance_to(Vector3(2,49,-124))<104.
 	var point:=Vector2(player.global_position.x,player.global_position.z)
 	var center=stream_center(point)
 	if not valley.is_inside_tree():

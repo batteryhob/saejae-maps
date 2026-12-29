@@ -1,51 +1,88 @@
+// Far ranges, ridge behind ridge. The first belts still carry strokes and one thin line. Each
+// belt behind gives some of that up, and the last is only a clean plane of pale blue. Every
+// ridge lets go on the way down and stands in low mist, so the crest before it reads.
+// Unshaded, so ALBEDO is the displayed colour.
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform bool snow;
+uniform bool muk = true;
+uniform float sumuk = 0.0;
 varying vec3 wp;
 varying vec3 wn;
+#include "res://art/shared/season/sansu.gdshaderinc"
+
+float bank_seed(vec3 cell_){
+	vec3 a_=fract(cell_*.1031);
+	a_+=dot(a_,a_.zyx+31.32);
+	return fract((a_.x+a_.y)*a_.z);
+}
+// Uneven top of the mist: long and level, about 200 m by 45.
+float bank(vec3 at_){
+	vec3 i_=floor(at_);
+	vec3 f_=at_-i_;
+	f_=f_*f_*(3.-2.*f_);
+	float a_=mix(mix(bank_seed(i_),bank_seed(i_+vec3(1.,0.,0.)),f_.x),
+		mix(bank_seed(i_+vec3(0.,1.,0.)),bank_seed(i_+vec3(1.,1.,0.)),f_.x),f_.y);
+	float b_=mix(mix(bank_seed(i_+vec3(0.,0.,1.)),bank_seed(i_+vec3(1.,0.,1.)),f_.x),
+		mix(bank_seed(i_+vec3(0.,1.,1.)),bank_seed(i_+vec3(1.,1.,1.)),f_.x),f_.y);
+	return mix(a_,b_,f_.z);
+}
+
 void vertex(){
 	wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	wn=MODEL_NORMAL_MATRIX*NORMAL;
 }
-float wet(vec2 p){return clamp((texture(paper,p).r-.57)*4.1,-1.,1.);}
-#include "res://art/d/view/jun.gdshaderinc"
-const int look_air = 1;
-#include "res://art/shared/season/air.gdshaderinc"
+
 void fragment(){
-	vec3 p=wp;
-	vec3 face=cross(dFdx(p),dFdy(p));
-	vec3 n=normalize(mix(wn,sign(dot(wn,face))*normalize(face),.51));
-	float key=dot(n,normalize(vec3(-.72,.44,.49)));
-	float tier=UV.x;
-	vec2 q=vec2(dot(p.xz,vec2(.73,.59))+.27*p.y,p.y);
-	float wash=wet(q*.006);
-	float pull=wet(q*vec2(.015,.0021)+.018*wash);
-	float tooth=wet(q*vec2(.036,.024)+.014*pull);
-	float stroke=.3*wash+.3*pull+.12*tooth;
-	float l=smoothstep(-.153,-.016,key+stroke);
-	float edge=smoothstep(.34,.52,key+.6*stroke);
-	vec3 dye=mix(vec3(.171,.379,.624),vec3(.303,.558,.757),l);
-	dye=mix(dye,vec3(.507,.726,.828),edge);
-	dye+=.051*pull+.021*tooth+.049*wash;
+	vec3 ax=dFdx(wp);
+	vec3 ay=dFdy(wp);
+	vec3 n=normalize(wn);
+	vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-wp);
+	if(dot(n,eye)<0.)n=-n;
+	float d=length(VERTEX);
+	float tier=clamp(UV.x,0.,1.);
+	float close=1.-tier;
+	float up=UV.y;
+	float jun=ss_jun(wp,ax,ay,n,d,1.7);
+	vec2 k=vec2(.31,.22);
+	float wash=ss_wash(wp.xz+k*wp.y,ax.xz+k*ax.y,ay.xz+k*ay.y,d,8.);
+	float key=dot(n,SS_SUN);
+	vec3 low=wp*vec3(.0046,.021,.0046);
+	float drift=.65*bank(low)+.35*bank(low*2.3+vec3(7.1,3.7,1.9))-.5;
+
+	vec3 air=snow?vec3(.900,.958,.992):vec3(.880,.948,.984);
+	// Farther than any painted wall, so paler and bluer than all of them.
+	vec3 dye=mix(vec3(.490,.685,.860),vec3(.632,.815,.953),pow(tier,.8));
+	float lee=1.-smoothstep(-.20,.55,key+.16*wash);
+	float mark=smoothstep(.10,.55,-jun)*smoothstep(.34,.86,up);
+	vec3 tone=mix(dye,dye*vec3(.900,.940,.980),lee*close);
+	tone=mix(tone,vec3(.865,.925,.950),.16*close*(1.-lee));
 	if(snow){
-		float peaks=smoothstep(.31,.43,n.y+.29*stroke+.15*UV.y);
-		dye=mix(vec3(.15,.366,.632),mix(vec3(.486,.704,.939),vec3(.95,.98,1.),edge),peaks);
+		// Close by, sunlit snow and an azure lee. Far off even the snow is a paler plane of
+		// the same blue.
+		vec3 cap=mix(vec3(.628,.806,.962),vec3(.968,.980,.982),smoothstep(-.30,.45,key+.20*wash));
+		tone=mix(cap,vec3(.662,.830,.960),smoothstep(.10,.75,tier));
 	}
-	if(muk){
-        // Scale the strokes up with the size of the sculpted peaks.
-        vec3 local=vec3(p.x*.109,p.y*.127,p.z*.109);
-        dye=geology(dye,local,n,144.,wash,pull,tooth,1.,float(snow));
-        float white=smoothstep(.22,.37,key+.16*pull+.11*tooth)*smoothstep(.41,.89,UV.y);
-        dye=mix(dye,vec3(.88,.94,.901),white*(snow?.15:.37));
-        dye-=vec3(.053,.068,.071)*smoothstep(.2,.48,-key+.21*pull);
-    }
-    float height=p.y+13.*pull+9.*wash;
-	float milk=1.-smoothstep(74.+tier*24.,148.+tier*27.,height);
-	float h=clamp(.17+.208*tier+.13*(1.-UV.y),.1,.78);
-	vec3 tone=mix(dye,vec3(.704,.86,.968),h);
-	float ledge=.53*(1.-smoothstep(.0,24.,abs(height-78.-tier*40.)));
-	tone=mix(tone,vec3(.873,.944,.983),max(milk*.72,ledge));
-	ALBEDO=tone;
-    ALBEDO=air_wash(ALBEDO,(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX));
+	tone=mix(tone,dye*vec3(.80,.885,.955),(.38+.15*sumuk)*mark*close);
+
+	// 기준서 3, 바림. Darkest at the crest, let go on the way down. The last plane stays even
+	// for longer and only its foot is lost.
+	float lift=up+.22*drift+.05*wash;
+	float body=mix(smoothstep(.36,.97,lift),smoothstep(.22,.74,lift),tier);
+	body*=smoothstep(.40,1.25,UV2.y+.45*drift);
+	vec3 col=mix(air,tone,body);
+	float barim=mix(.5,1.,lee)*smoothstep(.55,1.02,lift)*body;
+	col=mix(col,vec3(.405,.555,.735),.26*close*(snow?.4:1.)*barim);
+
+	// 기준서 1, 산마루. These crests are creases, where a facing ratio never reaches zero, so
+	// the line is measured from the crest itself in pixels. Ink and pressure are the shared
+	// ones. 중경 only: the second belt takes half, the third and the last have none.
+	float reach=1.-smoothstep(.10,.55,tier);
+	float off=abs(UV2.x)/max(fwidth(UV2.x),.00001);
+	if(muk&&reach>0.){
+		float line=ss_nibline(off,1.45*(1.-.35*tier),ss_crest(wash+.6*jun));
+		col=ss_hold(col,.36*reach*line*body);
+	}
+	ALBEDO=col;
 }

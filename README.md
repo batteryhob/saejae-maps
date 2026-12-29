@@ -2,7 +2,21 @@
 
 **아트 작업 기준 브랜치는 `art/af-nature`다.** 이 브랜치 하나에서 게임을 실행하고 검수본을 만들 수 있다. 기준 지형은 `handoff/saejae-af`의 `9557ab2`다. 맵 디자이너의 49개 원본 파일은 유지한다.
 
-[14개 구간 걷기와 전후 비교](https://saejae-pass.chipperpilot128.chatgpt.site/groves) · [4번 여울](https://saejae-pass.chipperpilot128.chatgpt.site/groves#ford) · [실행 중 확인할 항목](art/WOODLAND.md)
+[능선과 암벽의 먹선 비교](https://saejae-seasons.chipperpilot128.chatgpt.site/ridge/) · [14개 구간 걷기와 전후 비교](https://saejae-pass.chipperpilot128.chatgpt.site/groves) · [4번 여울](https://saejae-pass.chipperpilot128.chatgpt.site/groves#ford) · [실행 중 확인할 항목](art/WOODLAND.md)
+
+## 능선과 암벽의 먹선
+
+기준 커밋 `2ca927d`에서 아트 파일 30개를 수정하고 9개를 추가했다. 지형과 이동, 충돌, 저장을 담당하는 원본 파일 49개는 그대로다.
+
+- **기본 선폭**은 720p에서 10m 거리 3.1픽셀, 200m 거리 1.2픽셀이다. [공통 셰이더](art/shared/season/sansu.gdshaderinc)의 `ss_brush`에서 조절한다.
+- **먹선 농도**는 직전의 옅은 먹선 시험본을 기준으로 배경 산과 암벽에서 1.18배가 됐다. [대상별 설정](art/shared/season/ink.gd)의 `MORE`를 참조한다. 일반 지형은 40m까지 기존 농도이고 80m부터 1.18배다. 거리로 구분하기 때문에 먼 평지의 윤곽선도 진해질 수 있다. 이번 농도 조정에서 선폭과 색, 식생·개별 바위·동굴의 선은 유지했다.
+- **날씨 시험**은 [별도 도구](tools/woodland/weather/README.md)에서 C 송곳니재의 가을 노을과 D 너럭여울의 여름비를 재현한다. 기본 계절과 본편 3·4스테이지에는 이 효과를 적용하지 않았다.
+
+### 통합 검수
+
+Godot 4.7.2에서 [14개 지점 검수본](tools/woodland/review/README.md)을 다시 만들었다. 기존판과 14곳의 이동 거리, 나무 표시 단계, 시간대 기록이 일치했다. 별도의 A~F 입력 재생 14개 구간에서 6,000틱 모두 접지를 유지했다. 검수 도구로 찍은 낮 4장, 여름비 6장, 노을 3장은 같은 환경에서 촬영한 외부 시험본 PNG와 일치했다.
+
+이전 옅은 먹선 시험에서 C·D·F 이동 화면 34장의 그리기 호출 합계는 먹선을 넣기 전 28,292회에서 적용 후 48,070회로 늘었다. GL Compatibility와 llvmpipe로 잰 값이다. 상용 GPU의 프레임 시간과 떨림은 아직 확인하지 않았다.
 
 ## 바로 실행하기
 

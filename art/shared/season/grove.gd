@@ -4,6 +4,11 @@ const PAPER = preload("res://art/shared/hanji.png")
 const HILLS = preload("res://art/shared/season/hills.gdshader")
 const PHASE = {"a": .64, "b": .46, "c": .29, "e": 0., "f": 0.}
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
+const Vale = preload("res://art/shared/season/vale.gd")
+# 큰 형태를 두르는 먹선
+var ink = preload("res://art/shared/season/ink.gd").new()
+# How much of the valley is still snow. Turns sky and mist from paper to grey ink.
+const FROST = {"a": 1., "b": .85, "c": .22, "e": 0., "f": 0.}
 const TILE = StreamGrid.SIZE
 const STONE = ["gravel","shard","slab","talus","bedrock"]
 var stage
@@ -30,6 +35,9 @@ var tree_cells := forest.cells
 var last := Vector2i(99999,99999)
 var stem_seed := 0
 var lower_counts := {}
+var vale := {}
+var land:ShaderMaterial
+var cliff:ShaderMaterial
 
 func _ready():
 	stage=get_parent()
@@ -63,6 +71,7 @@ func _ready():
 	preload("res://art/shared/season/landscape.gd").install(self, stage, plan.trees, climate)
 	if index in ["a","f"]:
 		preload("res://art/shared/hydro/af_water.gd").install(self, stage)
+	Vale.dress_tree(self,vale)
 	built=true
 	_process(0.)
 	print("GROVE ", index, " ", JSON.stringify(counts))
@@ -142,7 +151,8 @@ func _reserve():
 			_circle(Vector3(at[0],at[1],at[2]),maxf(row.size.x,row.size.z)*.65+1.,false)
 
 func _surfaces():
-	var land=ShaderMaterial.new()
+	vale=Vale.build(ground,bounds,FROST[index])
+	land=ShaderMaterial.new()
 	land.shader=HILLS
 	land.set_shader_parameter("paper",PAPER)
 	land.set_shader_parameter("paths",ImageTexture.create_from_image(mask))
@@ -154,7 +164,8 @@ func _surfaces():
 	var wash_image: Image = load("res://art/%s/wash.res" % index)
 	site_wash=ImageTexture.create_from_image(wash_image)
 	land.set_shader_parameter("wash_field",site_wash)
-	var cliff=land.duplicate()
+	Vale.dress(land,vale)
+	cliff=land.duplicate() as ShaderMaterial
 	cliff.set_shader_parameter("wall",true)
 	for part in stage.get_node("Pieces").get_children():
 		var kind=part.get_meta("kind","")
@@ -166,12 +177,16 @@ func _surfaces():
 			continue
 		for surface in skin.find_children("*","MeshInstance3D",true,false):
 			surface.material_override=land if kind=="ground" else cliff
+			ink.trace(surface,kind)
 	for node in stage.get_node("Sky").get_children():
-		if node is MeshInstance3D:node.material_override=cliff
+		if node is MeshInstance3D:
+			node.material_override=cliff
+			ink.trace(node,"sky")
 		if node is WorldEnvironment:
+			# Only props and actors still take this fog. It fades them to paper.
 			var env=node.environment
-			env.fog_density=.004
-			env.fog_light_color=Color("99c8ed")
+			env.fog_density=.0022
+			env.fog_light_color=Color("e9e4d6").lerp(Color("dcdfdd"),FROST[index])
 			env.fog_sky_affect=0.
 			env.background_mode=Environment.BG_SKY
 			env.sky=Sky.new()
@@ -180,10 +195,13 @@ func _surfaces():
 			sky.shader=load("res://art/d/looks/light/summer.gdshader")
 			sky.set_shader_parameter("paper",PAPER)
 			sky.set_shader_parameter("elevation",-.052)
+			sky.set_shader_parameter("frost",FROST[index])
 			env.sky.sky_material=sky
 		if node is DirectionalLight3D and node.shadow_enabled:
 			node.directional_shadow_max_distance=44.
 			node.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			# Without this the two cascades meet in a straight seam on the ground.
+			node.directional_shadow_blend_splits=true
 
 # Copy materials per scene. Crossing into D must never change the retained
 # blade, branch or bud uniforms via the ResourceLoader cache.
@@ -209,7 +227,11 @@ func _paint(original:ShaderMaterial):
 	mat.set_shader_parameter("spring",climate==0.)
 	mat.set_shader_parameter("winter",climate>0.)
 	mat.set_shader_parameter("autumn",false)
+	Vale.dress(mat,vale)
 	paints[original]=mat
+	mat.next_pass=null
+	var line=ink.back(mat)
+	if line:paints[line]=line
 	return mat
 
 func _mesh(key:String):
@@ -223,18 +245,294 @@ func _mesh(key:String):
 	if birch and climate>0.:
 		mesh=ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,source.surface_get_arrays(0))
+	var role:=key.get_slice("_",0)
+	var sown=null
+	if role=="grass":
+		sown=_sward(source,int(key.get_slice("_",2)))
+	elif role=="azalea":
+		# A shrub grows out of the meadow, not out of a bare floor.
+		sown=_sward(load(base+"grass_1_"+key.get_slice("_",2)+".res"),int(key.get_slice("_",2)),source)
+	elif role=="silver":
+		mesh=_feather(source)
+	if sown!=null:mesh=sown
 	for i in mesh.get_surface_count():
 		var ink=_paint(source.surface_get_material(i))
 		# Grass shares blade.tres with the flowers. Never tint their petals.
-		if key.begins_with("grass_") and index in ["e","f"]:
+		var tinted:bool=role=="grass" and index in ["e","f"]
+		if tinted or sown!=null:
 			ink=ink.duplicate()
-			ink.set_shader_parameter("tint",Color(.61,.96,1.27) if index=="e" else Color(1.34,1.03,.82))
+			if sown!=null:ink.set_shader_parameter("sward",1.)
+			if tinted:
+				# E is the jade gorge, F the sunward meadow.
+				ink.set_shader_parameter("tint",Color(.865,.99,1.065) if index=="e" else Color(1.06,1.01,.925))
+				ink.set_shader_parameter("tuft",1.)
 			paints[key+str(i)]=ink
 		mesh.surface_set_material(i,ink)
 	meshes[key]=mesh
 	return mesh
 
-func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={}):
+const GOLDEN := 2.39996323
+
+# 원화 9의 풀은 발목과 무릎 사이, 원화 12의 억새는 허리께다. The meshes themselves are drawn
+# lower. So the height holds under any shader and at every LOD, and no root, count or transform
+# moves. A and B keep theirs, the snow shader already presses them down by 13 to 25 percent.
+const TURF := .75
+const PLUME := .80
+
+# The strokes of one authored fan. Three points on the spine carry its whole arc.
+func _blades(source:Mesh)->Array:
+	var data:=source.surface_get_arrays(0)
+	var at:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	var face:PackedVector3Array=data[Mesh.ARRAY_NORMAL]
+	var uv:PackedVector2Array=data[Mesh.ARRAY_TEX_UV]
+	var hue:PackedColorArray=data[Mesh.ARRAY_COLOR]
+	var rows:=[]
+	var first:=0
+	for i in at.size():
+		if absf(uv[i].x-.5)>.1:continue
+		# Two edges at every knot, then one free tip.
+		var knots:int=(i-first)>>1
+		if knots<2 or knots*2!=i-first:return []
+		var k:int=first+2*(knots>>1)
+		rows.append({
+			"root":(at[first]+at[first+1])*.5,
+			"belly":(at[k]+at[k+1])*.5,
+			"tip":at[i],
+			"when":(fposmod(uv[k].y,1.)-.065)/.87,
+			"side":(at[first+1]-at[first]).normalized(),
+			"turn":(at[k+1]-at[k]).normalized(),
+			"face":(face[first]+face[first+1]).normalized(),
+			"press":clampf(((hue[i].g-.14)/.72-.35)/.58,0.,1.),
+		})
+		first=i+1
+	return rows if first==at.size() else []
+
+# Pull one of those strokes again, with its own width and its own load of pigment. A pointed
+# stroke starts from one touch of the brush. Its neighbours hide that, and it saves a triangle.
+func _pull(out:Dictionary,row:Dictionary,pose:Transform3D,half:float,knots:Array,press:float,kind:float,pointed:=false):
+	var m:float=row.when
+	var turn:Basis=pose.basis.orthonormalized()
+	var face:Vector3=turn*row.face
+	var before:=0
+	for t:float in knots:
+		var p:Vector3=row.root*((t-m)*(t-1.)/m)+row.belly*(t*(t-1.)/(m*(m-1.)))+row.tip*(t*(t-m)/(1.-m))
+		var across:Vector3=(turn*row.side.lerp(row.turn,minf(t/m,1.5))).normalized()
+		var wide:float=half*(.60+.58*sin(PI*minf(1.08*t,1.)))*(1.-pow(t,2.1))
+		var tone:float=.10+.56*t+.20*sin(2.7*t)+.58*(press-.69)
+		var bearing:=Vector2(atan2(across.z,across.x),asin(clampf(across.y,-1.,1.)))
+		var i:int=out.v.size()
+		var edges:Array=[.5] if t>=1. or (pointed and t<=0.) else [0.,1.]
+		for edge:float in edges:
+			var sway:float=2.*edge-1.
+			out.v.append(pose*p+across*(wide*sway))
+			out.n.append((face+across*(.21*sway)).normalized())
+			out.uv.append(Vector2(edge,.065+.87*t))
+			out.across.append(bearing)
+			out.c.append(Color(press,.14+.72*clampf(tone+.044*sway,0.,1.),kind,1.))
+		if before==1:out.i.append_array([i-1,i+1,i])
+		elif before==2 and edges.size()==1:out.i.append_array([i-2,i-1,i])
+		elif before==2:out.i.append_array([i-2,i-1,i+1,i-2,i+1,i])
+		before=edges.size()
+
+# A root keeps its place, yaw and size, and there are no more of them. Only the drawing on
+# it changes. Snow keeps its fine withered blades and stays a bare sheet between tufts.
+# 원화 9 everywhere else: one broad leaf closes what three hairs leave open. No root costs
+# more triangles than the authored fan did (54 in the common mesh, 175 in the close one).
+# meadow.gdshaderinc reads COLOR as R pressure, G tone, B kind (0 crown, .5 loose or low).
+func _sward(source:Mesh,variant:int,shrub:Mesh=null):
+	var fan:=_blades(source)
+	if fan.is_empty():
+		push_warning("Grass fan left as authored")
+		return null
+	var snow:=climate>.35
+	var close:=fan.size()>20
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=7193+variant
+	var out:={"v":[],"n":[],"uv":[],"across":[],"c":[],"i":[]}
+	if snow:
+		if shrub==null:
+			for row:Dictionary in fan:
+				var step:Vector3=Vector3(row.root.x,0.,row.root.z)*.2
+				var pose:=Transform3D(Basis.from_scale(Vector3(1.,rng.randf_range(1.,1.16),1.)),step)
+				_pull(out,row,pose,rng.randf_range(.0085,.0145),[0.,.24,.5,.76,1.] if close else [0.,.34,.7,1.],row.press,0.)
+		for i in 6:
+			var row:Dictionary=fan[(i*7+3*variant)%fan.size()]
+			var a:float=GOLDEN*i+1.1*variant
+			var size:float=rng.randf_range(.56,.94)
+			var basis:=Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3(size,size*rng.randf_range(1.,1.2),size))
+			var foot:Vector3=Vector3(cos(a),0.,sin(a))*lerpf(.15,.25,sqrt((i+.5)/6.))
+			var pose:=Transform3D(basis,foot-basis*Vector3(row.root.x,0.,row.root.z))
+			_pull(out,row,pose,rng.randf_range(.0075,.0125),[0.,.30,.66,1.] if close else [0.,.44,1.],rng.randf_range(.08,.96),.5)
+	else:
+		# Feet step off the common point and leaves cross, or a root stands alone like an aloe.
+		# The longest rise from its heart with a full arc. The most bent lie low under the rest,
+		# loaded darker, and reach for the next root.
+		fan.sort_custom(func(p,q):return p.root.distance_squared_to(p.tip)>q.root.distance_squared_to(q.tip))
+		var bent:=fan.duplicate()
+		bent.sort_custom(func(p,q):return (p.tip-p.root).normalized().y<(q.tip-q.root).normalized().y)
+		var tall:int=0 if shrub!=null else (20 if close else 16)
+		var lead:int=10 if close else 4
+		var low:int=7 if shrub!=null else (6 if close else 5)
+		for i in tall+low:
+			var lies:bool=i>=tall
+			var n:int=i-tall if lies else i
+			var row:Dictionary=bent[n] if lies else fan[n]
+			var a:float=GOLDEN*n+1.1*variant+(.9 if lies else 0.)
+			var way:float=a+rng.randf_range(-.5,.5)*(1. if lies else 2.3)
+			var size:=Vector3(1.,rng.randf_range(1.04,1.20),1.)
+			if lies:
+				# Pressed flat, these arcs ran in and out of the soil and left loose dark triangles.
+				# The waist stands clear of the ground and its wash, and the tip droops over them.
+				var span:float=rng.randf_range(1.05,1.35)
+				var waist:float=rng.randf_range(.19,.27)
+				size=Vector3(span,1.,span)
+				row=row.duplicate()
+				row.belly.y=waist
+				row.tip.y=.64*waist
+			else:
+				# Shorter from its own root, which stays as deep in the soil as it was.
+				row=row.duplicate()
+				row.belly.y=lerpf(row.root.y,row.belly.y,TURF)
+				row.tip.y=lerpf(row.root.y,row.tip.y,TURF)
+			var lean:float=atan2(row.tip.z-row.root.z,row.tip.x-row.root.x)
+			var basis:=Basis(Vector3.UP,lean-way).scaled(size)
+			var out_by:float=lerpf(.05,.17,fposmod(.618*n+.2,1.)) if lies else .19*sqrt((n+.5)/tall)
+			var foot:=Vector3(cos(a),0.,sin(a))*out_by
+			var pose:=Transform3D(basis,foot-basis*Vector3(row.root.x,0.,row.root.z))
+			if lies:_pull(out,row,pose,rng.randf_range(.028,.036),[0.,.45,1.],rng.randf_range(0.,.5),.5,true)
+			elif n<lead:_pull(out,row,pose,rng.randf_range(.029,.035),[0.,.30,.66,1.],row.press,0.,true)
+			else:_pull(out,row,pose,rng.randf_range(.023,.031),[0.,.42,1.],row.press,0.,true)
+	if shrub!=null:
+		var own:=shrub.surface_get_arrays(0)
+		var k:int=out.v.size()
+		for p in own[Mesh.ARRAY_VERTEX]:
+			out.v.append(p)
+			out.across.append(Vector2.ZERO)
+		for n in own[Mesh.ARRAY_NORMAL]:out.n.append(n)
+		for q in own[Mesh.ARRAY_TEX_UV]:out.uv.append(q)
+		for c in own[Mesh.ARRAY_COLOR]:out.c.append(c)
+		for j in own[Mesh.ARRAY_INDEX]:out.i.append(k+j)
+	var data:=[]
+	data.resize(Mesh.ARRAY_MAX)
+	data[Mesh.ARRAY_VERTEX]=PackedVector3Array(out.v)
+	data[Mesh.ARRAY_NORMAL]=PackedVector3Array(out.n)
+	data[Mesh.ARRAY_TEX_UV]=PackedVector2Array(out.uv)
+	data[Mesh.ARRAY_TEX_UV2]=PackedVector2Array(out.across)
+	data[Mesh.ARRAY_COLOR]=PackedColorArray(out.c)
+	data[Mesh.ARRAY_INDEX]=PackedInt32Array(out.i)
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+	return mesh
+
+# 억새. The barbs of a plume are pulled broader until they close into one feather, and the
+# straps at its foot finer. Off the snow the whole plant then stands lower.
+func _feather(source:Mesh):
+	var data:=source.surface_get_arrays(0)
+	var at:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	var uv:PackedVector2Array=data[Mesh.ARRAY_TEX_UV]
+	for i in at.size()-1:
+		# The two edges of one knot follow each other.
+		if uv[i].x>.01 or uv[i+1].x<.99 or absf(uv[i].y-uv[i+1].y)>.001:continue
+		var part:=floorf(uv[i].y)
+		if part!=1. and part!=3.:continue
+		var spine:Vector3=(at[i]+at[i+1])*.5
+		var half:Vector3=(at[i+1]-at[i])*(.95 if part==3. else .35)
+		at[i]=spine-half
+		at[i+1]=spine+half
+	if climate<=.35:
+		# 원화 12. The plume keeps its long arc and comes down whole. All of the loss is taken
+		# under the lowest plume, on one scale for stalk and strap, so no head leaves its stem.
+		# What is buried stays buried.
+		var top:=0.
+		var collar:=INF
+		for i in at.size():
+			top=maxf(top,at[i].y)
+			if floorf(uv[i].y)==3.:collar=minf(collar,at[i].y)
+		var drop:=top*(1.-PLUME)
+		collar=clampf(collar,2.*drop,top)
+		for i in at.size():
+			if at[i].y>0.:at[i]-=Vector3(0.,drop*minf(1.,at[i].y/collar),0.)
+	data[Mesh.ARRAY_VERTEX]=at
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+	return mesh
+
+# 겹친 먹그늘. Two triangles of thin ink lie on the slope under each near root and mix into
+# whatever ground is there. Where roots stand close the washes add up, and in a big shade they
+# stop at the deep green of the blades' own feet. In the sun a tenth of it is left, so turf and
+# ground read as one sheet. The rim is dry brush and ends at zero.
+const SHADE = """shader_type spatial;
+render_mode unshaded,depth_draw_never,cull_disabled,shadows_disabled,fog_disabled;
+uniform sampler2D paper:filter_linear_mipmap,repeat_enable;
+uniform sampler2D site:hint_default_white,filter_linear,repeat_disable;
+uniform vec4 site_bounds=vec4(-240.,-432.,474.,726.);
+uniform vec3 pigment;
+uniform vec3 actor_base=vec3(9999.);
+varying vec2 place;
+varying float ink;
+void vertex(){
+	place=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;
+	// The big shade at this root, measured as deep in meadow.gdshaderinc.
+	float bank=1.-smoothstep(.21,.66,textureLod(site,(MODEL_MATRIX[3].xz-site_bounds.xy)/site_bounds.zw,0.).b);
+	// Gone before the tile that carries it is replaced. The middle distance pays nothing.
+	ink=INSTANCE_CUSTOM.b*mix(.10,1.,smoothstep(.35,.85,bank))*(1.-smoothstep(10.,INSTANCE_CUSTOM.g,length(MODEL_MATRIX[3].xz-actor_base.xz)));
+	if(ink<.01)VERTEX=vec3(0.);
+}
+void fragment(){
+	float r=length(UV*2.-1.);
+	float fibre=(texture(paper,place*vec2(.47,.21)).r-.57)*3.9;
+	ALBEDO=pigment;
+	ALPHA=ink*(1.-smoothstep(.12,.98,r+.24*fibre))*(1.-smoothstep(.70,1.,r));
+}
+"""
+
+func _shade_under(pools:Array,t:Transform3D,rise:Vector2):
+	var foot:=Vector2(t.origin.x,t.origin.z)
+	var size:float=t.basis.y.length()
+	# Thin on the fringe of a trail and where turf gives way to rock.
+	var ink:float=.78*(1.-smoothstep(.10,.45,_reserve_cell(foot).r))*(1.-smoothstep(.45,.75,rise.length()))
+	if ink<.05:return
+	# As far as the low leaves of the same root reach in meadow.gdshaderinc.
+	var sweep:=sin(.96*foot.x-.52*foot.y)+.68*sin(.97*foot.y+.464*foot.x)+.4*sin(2.4*foot.x)
+	var span:float=.66*size*(1.+.45*smoothstep(.55,.80,size)*(1.-smoothstep(.20,.95,.72+.29*sweep)))
+	var x:Vector3=t.basis.x.normalized()*span
+	var z:Vector3=t.basis.z.normalized()*span
+	x.y=rise.x*x.x+rise.y*x.z
+	z.y=rise.x*z.x+rise.y*z.z
+	var limit:=StreamGrid.meadow_range(foot,2)
+	pools.append([Transform3D(Basis(x,Vector3.UP,z),Vector3(foot.x,ground.height(foot.x,foot.y)+.045,foot.y)),
+		Color(limit.r,limit.g,ink,0.)])
+
+func _shade_view(pools:Array):
+	if not meshes.has("shade"):
+		var mat:=ShaderMaterial.new()
+		mat.shader=Shader.new()
+		mat.shader.code=SHADE
+		mat.render_priority=-8
+		mat.set_shader_parameter("paper",PAPER)
+		mat.set_shader_parameter("site",site_wash)
+		mat.set_shader_parameter("site_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
+		mat.set_shader_parameter("pigment",Vector3(.045,.215,.145) if index=="e" else Vector3(.062,.235,.105))
+		paints["shade"]=mat
+		var sheet:=PlaneMesh.new()
+		sheet.size=Vector2(2.,2.)
+		sheet.material=mat
+		meshes["shade"]=sheet
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.mesh=meshes["shade"]
+	mm.use_custom_data=true
+	mm.instance_count=pools.size()
+	for i in pools.size():
+		mm.set_instance_transform(i,pools[i][0])
+		mm.set_instance_custom_data(i,pools[i][1])
+	var view:=MultiMeshInstance3D.new()
+	view.multimesh=mm
+	view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return view
+
+func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={},shaded:=false):
+	var pools:=[]
 	for key in tables:
 		var list=tables[key]
 		var mm=MultiMesh.new()
@@ -247,6 +545,7 @@ func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={})
 		var shape:=String(key).get_slice("_",0)+"_"+String(key).get_slice("_",2)
 		var fit_roots:bool=not low and String(key).get_slice("_",1) in ["0","1"] and root_fitter.ROOT_ENDS.has(shape)
 		var audit=not low and get_tree().has_method(&"survey_instance")
+		var sown:bool=low and String(key).get_slice("_",0) in ["grass","azalea"]
 		var first_detail:int=detail_starts.get(key,list.size())
 		for i in list.size():
 			var t:Transform3D=list[i]
@@ -262,6 +561,13 @@ func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={})
 			if low:
 				var foot:=Vector2(t.origin.x,t.origin.z)
 				data=StreamGrid.meadow_range(foot,3 if i<first_detail else 2)
+				if sown:
+					# The range leaves two channels free. They lay the turf on its slope,
+					# the transform of the root itself is never touched.
+					var rise:Vector2=_slope(foot).limit_length(.9)
+					data.b=rise.x
+					data.a=rise.y
+					if shaded:_shade_under(pools,t,rise)
 			mm.set_instance_custom_data(i,data)
 			if audit and key!="berry":get_tree().survey_instance(key,mm.mesh,t,data,stone)
 		var view=MultiMeshInstance3D.new()
@@ -269,6 +575,7 @@ func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={})
 		view.set_meta(&"catalog",key)
 		if low or key=="berry":
 			view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if sown:view.extra_cull_margin=.6
 		if not low:
 			if stone or key=="berry":
 				view.visibility_range_end=112.
@@ -280,6 +587,7 @@ func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={})
 				if key.get_slice("_",1)!="0":
 					view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(view)
+	if not pools.is_empty():parent.add_child(_shade_view(pools))
 
 func _add(tables:Dictionary,key:String,p:Vector2,h:float,scale_amount:float,rot:float):
 	if not tables.has(key):tables[key]=[]
@@ -396,6 +704,13 @@ func _spring_herb(p:Vector2,grad:Vector2,f:float,sweep:float):
 	elif f<.14 and sweep>-.21:return "fern"
 	return "grass"
 
+# The rhythm of the sheet. Every tuft of the source meadow stays, on the exact
+# origin that the clearance ledger knows. Between the stands it is only shorter.
+# meadow.gdshaderinc reads the same field and keeps that turf calm.
+func _stand(p:Vector2)->float:
+	var tide:=sin(.137*p.x+.094*p.y)+.71*sin(.121*p.y-.083*p.x+1.7)
+	return lerpf(.72,1.08,smoothstep(-.62,.70,tide))
+
 func _meadow(id:Vector2i,middle:=false):
 	var batch=Node3D.new()
 	add_child(batch)
@@ -428,6 +743,7 @@ func _meadow(id:Vector2i,middle:=false):
 			if climate<.36 and f<.055 and sweep>.91:species="azalea"
 		elif c.r<.25:species=_spring_herb(p,slope,f,sweep)
 		var scale_amount=(.79+.16*sweep+.27*rng.randf())*(1.-c.r*.74)
+		if species=="grass" and climate==0.:scale_amount*=_stand(p)
 		if c.a>.38:
 			# Consume the same random draws before trimming. Keep the next
 			# patch at exactly the same world location when the lane changes.
@@ -465,7 +781,7 @@ func _meadow(id:Vector2i,middle:=false):
 	if get_tree().has_method(&"survey_meadow"):
 		get_tree().survey_meadow(tables)
 	else:
-		_submit(batch,tables,true,detail_starts)
+		_submit(batch,tables,true,detail_starts,not middle and climate==0.)
 	return batch
 
 func _stream_tiles(point: Vector2):
@@ -508,3 +824,5 @@ func _process(_delta):
 	_stream_tiles(Vector2(actor.x, actor.z))
 	for mat in paints.values():
 		mat.set_shader_parameter("actor_base", actor)
+	land.set_shader_parameter("walker",actor)
+	cliff.set_shader_parameter("walker",actor)
