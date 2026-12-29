@@ -76,7 +76,7 @@ class Road:
 		return v.length() - lerpf(wide.x, wide.y, t)
 
 
-## 연 맵의 땅과 물. map은 그룹 "map"의 노드이고 playable 뒤에 부른다. 한 번 만들어 들고 쓴다. 여섯 맵 모두에서 된다.
+## 연 맵의 땅과 물. map은 그룹 "map"의 노드이고 playable 뒤에 부른다. 한 번 만들어 들고 쓴다.
 static func of(map: Node3D) -> RefCounted:
 	var land := new()
 	land._setup(map)
@@ -131,7 +131,7 @@ static func _valid_size(size: Vector2) -> bool:
 
 
 ## rect를 step 간격으로 나눈 칸마다 한가운데의 표시. 서쪽에서 동쪽으로, 북쪽 줄부터 적는다. 크기는 [반지름, 키]다.
-func raster(rect: Rect2, step: float, tree := Vector2(3.0, 10.0), rock := Vector2(2.5, 3.0)) -> PackedInt32Array:
+func raster(rect: Rect2, step: float, tree: Vector2 = SIZE["tree"], rock: Vector2 = SIZE["rock"]) -> PackedInt32Array:
 	if not rect.is_finite() or not rect.end.is_finite() or not rect.has_area() or step <= 0.0 or not is_finite(step):
 		return PackedInt32Array()
 	if not _valid_size(tree) or not _valid_size(rock):
@@ -153,26 +153,9 @@ func raster(rect: Rect2, step: float, tree := Vector2(3.0, 10.0), rock := Vector
 	return out
 
 
-## 충돌 삼각형의 법선. ground.gd의 height()와 같은 면이다.
+## 충돌 삼각형의 법선.
 func normal(x: float, z: float) -> Vector3:
-	var size: Vector2i = _ground.size
-	var gx: float = (x - _ground.origin.x) / _ground.cell
-	var gz: float = (z - _ground.origin.y) / _ground.cell
-	var ix := clampi(int(gx), 0, size.x - 2)
-	var iz := clampi(int(gz), 0, size.y - 2)
-	var fx := gx - ix
-	var fz := gz - iz
-	var n := iz * size.x + ix
-	var a: float = _ground.heights[n]
-	var b: float = _ground.heights[n + 1]
-	var c: float = _ground.heights[n + size.x]
-	var d: float = _ground.heights[n + size.x + 1]
-	var rise := Vector2(d - c, d - b)
-	if absf(a - d) <= absf(b - c):
-		rise = Vector2(b - a, d - b) if fx >= fz else Vector2(d - c, c - a)
-	elif fx + fz <= 1.0:
-		rise = Vector2(b - a, c - a)
-	return Vector3(-rise.x, _ground.cell, -rise.y).normalized()
+	return _ground.normal(x, z)
 
 
 # 표시와 까닭 ----------------------------------------------------------------
@@ -419,10 +402,10 @@ func _add_spots(data: Dictionary) -> void:
 	# schema.gd가 검증한 전투터별 기믹을 사용한다. 인접 전투터의 더 가까운 돌과 섞지 않는다.
 	var origins := {}
 	for row: Dictionary in data["props"]:
-		if row["kind"] in ["fire", "kickrock"]:
+		if row["kind"] in ["fire", "kickrock", "splash"]:
 			origins[row["arena"]] = Vector2(row["pos"].x, row["pos"].z)
 	for row: Dictionary in data["props"]:
-		if row["pos"] is String or row["kind"] in ["hint", "kickrock"]:
+		if row["pos"] is String or row["kind"] in ["hint", "kickrock", "splash"]:
 			continue
 		var p := Vector2(row["pos"].x, row["pos"].z)
 		if row["kind"] != "dummy":
@@ -431,10 +414,9 @@ func _add_spots(data: Dictionary) -> void:
 		_spots.append(["kick", origins[row["arena"]], p, 2.0])
 
 
-## 길 바닥에서 걸어서 이어지는 지면 칸. schema.gd의 Field와 같은 규칙이다.
+## 길 바닥에서 걸어서 이어지는 지면 칸.
 func _flood() -> void:
-	var wide: int = _ground.size.x - 1
-	_state.resize(wide * (_ground.size.y - 1))
+	_state.resize((_ground.size.x - 1) * (_ground.size.y - 1))
 	for line: PackedVector2Array in _walls:  # 벽선 뒤 5 m까지의 격자는 발치 고도지만 바위 속이다
 		for n: int in range(1, line.size()):
 			var ab := line[n] - line[n - 1]
@@ -444,33 +426,9 @@ func _flood() -> void:
 					_state[_quad(line[n - 1] + ab.normalized() * u * 0.75 + back * (0.25 + k * 0.75))] = 2
 	var open := PackedInt32Array()
 	for road: Road in _roads:
-		var i := _quad(Vector2(road.a.x, road.a.z))
-		if road.poly.is_empty() and _state[i] == 0 and _walkable(i):
-			_state[i] = 1
-			open.append(i)
-	while not open.is_empty():
-		var i := open[-1]
-		open.resize(open.size() - 1)
-		for step: int in [-1, 1, -wide, wide]:
-			var j := i + step
-			if j < 0 or j >= _state.size() or (absi(step) == 1 and absi(j % wide - i % wide) != 1):
-				continue
-			if _state[j] == 0 and _walkable(j):
-				_state[j] = 1
-				open.append(j)
-
-
-func _walkable(i: int) -> bool:
-	var wide: int = _ground.size.x - 1
-	var n := i + floori(float(i) / wide)
-	var a: float = _ground.heights[n]
-	var b: float = _ground.heights[n + 1]
-	var c: float = _ground.heights[n + wide + 1]
-	var d: float = _ground.heights[n + wide + 2]
-	var most: float = tan(deg_to_rad(WALKS)) * _ground.cell
-	if absf(a - d) <= absf(b - c):
-		return Vector2(b - a, d - b).length() <= most and Vector2(d - c, c - a).length() <= most
-	return Vector2(b - a, c - a).length() <= most and Vector2(d - c, d - b).length() <= most
+		if road.poly.is_empty():
+			open.append(_quad(Vector2(road.a.x, road.a.z)))
+	_ground.flood(_state, open, 1, 2, tan(deg_to_rad(WALKS)))
 
 
 func _quad(p: Vector2) -> int:

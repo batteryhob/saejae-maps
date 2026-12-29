@@ -11,7 +11,6 @@ const MARGIN := 24.0
 const MINI_SPAN := 130.0  # 작은 지도에 담는 거리, m [가설]
 const LEGEND := 260.0  # 펼친 지도 오른쪽의 범례 폭
 const CONTOUR := 20.0
-const FOG_CELL := 10.0  # 안개 한 칸. 번호는 ix + iz * Journey.FOG_STRIDE다
 const MARK := 10.5  # 표시 원판의 반지름
 const SELF_MARK := 9.0  # 플레이어 원판의 반지름
 
@@ -23,7 +22,7 @@ const CHALK := Color(0.96, 0.96, 0.96)
 const NAMES := {"portal": "이웃 맵으로 가는 길", "gate": "보스전 입구", "prayer": "기도굴", "plinth": "돌을 쌓는 기단",
 	"wall": "등반벽", "lever": "레버", "npc": "장인", "midboss": "필드 중간보스 자리", "stone": "소원성취돌",
 	"loot": "숨은 물건"}
-const GATES := {"c": "산군전 입구", "f": "성황신전 입구"}  # 관문이 있는 맵 → NAMES의 gate 대신 부르는 이름
+const GATES := {"c": "산군전 입구", "f": "성황신전 입구", "i": "2관 · 왕꾸구리전 입구"}  # 관문이 있는 맵 → NAMES의 gate 대신 부르는 이름
 
 var full := false
 
@@ -62,7 +61,7 @@ func setup(map: Node3D) -> void:
 		_add_wall(row["line"])
 	for row: Dictionary in data["props"]:
 		if row["kind"] == "portal":
-			_beyond[row["id"]] = _title_of(row["to"])
+			_beyond[row["id"]] = data_of(row["to"]).get("title", "")
 	spread(false)
 	_clear_fog()
 	_journey.changed.connect(_on_changed, CONNECT_DEFERRED)  # 물건들이 제 상태를 먼저 맞춘 뒤에 읽는다
@@ -151,16 +150,13 @@ func _add_wall(line: Array) -> void:
 			_teeth.append(root + down)
 
 
-## 이웃 맵의 이름. 장면은 열지 않고 데이터만 읽는다.
-static func _title_of(map_id: String) -> String:
+## 이웃 맵의 데이터. 장면은 열지 않는다. 그 맵이 없으면 비어 있다. HUD도 높이를 이을 때 쓴다.
+static func data_of(map_id: String) -> Dictionary:
 	var path := "res://maps/%s_data.gd" % map_id
-	var script: GDScript = null
-	if ResourceLoader.exists(path):
-		script = load(path) as GDScript
-	if script == null:
-		return ""
-	var data: Dictionary = script.get_script_constant_map().get("DATA", {})
-	return data.get("title", "")
+	if not ResourceLoader.exists(path):
+		return {}
+	var script := load(path) as Script
+	return script.get_script_constant_map().get("DATA", {}) if script != null else {}
 
 
 func _on_changed(key: String, id: String) -> void:
@@ -175,9 +171,10 @@ func _read_pins() -> void:
 	_stale = true
 
 
-## 안개 한 칸이 화소 하나다. 늘려 그리면 칸의 경계가 부드럽게 번진다.
+## 안개 한 칸이 화소 하나다. 늘려 그리면 칸의 경계가 부드럽게 번진다. 칸의 크기는 map_root가, 번호는 Journey가 정한다.
 func _clear_fog() -> void:
-	var cells := Vector2i((_bounds.size / FOG_CELL).ceil())
+	var wide: float = _map.FOG_CELL
+	var cells := Vector2i((_bounds.size / wide).ceil())
 	var stride: int = _journey.FOG_STRIDE
 	var bytes := PackedByteArray()
 	bytes.resize(cells.x * cells.y * 4)
@@ -190,7 +187,7 @@ func _clear_fog() -> void:
 		if ix < cells.x and iz < cells.y:
 			bytes[(iz * cells.x + ix) * 4 + 3] = 0
 	_fog.set_image(Image.create_from_data(cells.x, cells.y, false, Image.FORMAT_RGBA8, bytes))
-	_fog_box = Rect2(_bounds.position, Vector2(cells) * FOG_CELL)
+	_fog_box = Rect2(_bounds.position, Vector2(cells) * wide)
 	_read_pins()
 
 
@@ -240,8 +237,6 @@ static func _shove(from: Vector2, to: Vector2, far: float, n: int) -> Vector2:
 # 그리기 -------------------------------------------------------------------
 
 func _draw() -> void:
-	if _map == null or _map.player == null:
-		return
 	var player: Node3D = _map.player
 	var here := _flat(player.global_position)
 	var frame := Rect2(Vector2.ZERO, size)
@@ -263,8 +258,7 @@ func _draw() -> void:
 		draw_polyline(stream, Color(INK, 0.55), 2.0 / zoom, true)
 	for edge: PackedVector2Array in _walls:
 		draw_polyline(edge, INK, 2.5 / zoom, true)
-	if not _teeth.is_empty():
-		draw_multiline(_teeth, INK, 1.5 / zoom, true)
+	draw_multiline(_teeth, INK, 1.5 / zoom, true)
 	for link: Dictionary in _map.data["links"]:
 		if _map.piece(link["id"]).visible:
 			draw_line(_flat(link["from"]), _flat(link["to"]), CHALK, 3.0 / zoom, true)
@@ -367,7 +361,7 @@ func _name_exit(title: String, spot: Vector2, at: Vector2) -> void:
 func _draw_legend(frame: Rect2, zoom: float) -> void:
 	var left := frame.end.x + 28.0
 	_write(_map.data["title"], Vector2(left, 34.0), 26, CHALK)
-	_write("소원성취돌 %d / 4" % _journey.stacked(), Vector2(left, 66.0), 18, GREY)
+	_write("소원성취돌 %d / %d" % [_journey.stacked(), _journey.STAGE_STONES], Vector2(left, 66.0), 18, GREY)
 	var y := 112.0
 	for kind: String in NAMES:
 		if _pins.any(func(pin: Dictionary) -> bool: return pin["kind"] == kind):

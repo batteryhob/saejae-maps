@@ -369,7 +369,7 @@ var _stands: Dictionary = {}  # 돌출부 id -> 설 자리
 func setup(row: Dictionary) -> void:
 	_id = row["id"]
 	_salt = hash(_id) & 0xffff
-	_lay_frame(row["line"])
+	_lay_frame(posts(row["line"]))
 	_toe = clampf(float(row["apron"]) * 0.12, 0.4, 1.3)
 	var ribs: Array[Dictionary] = []
 	for feature: Dictionary in row.get("relief", []):
@@ -435,6 +435,20 @@ func stand(perch_id: String) -> Vector3:
 
 
 # 뼈대 ----------------------------------------------------------------------
+
+## 바위를 세우는 점. 앞뒤 점을 이은 직선 위에 있고 꼭대기도 그 직선을 따르는 점은 발치의 높낮이만 적은 것이라 뺀다.
+## 폭포 밑 소의 둘레처럼 벽이 꺾이는 간격보다 촘촘히 오르내리는 땅을 적어도 바위와 등반면은 그대로다.
+static func posts(line: Array) -> Array:
+	var out: Array = [line[0]]
+	for n: int in range(1, line.size() - 1):
+		var here := Vector3(line[n][0], line[n][1], line[n][3])
+		var from := Vector3(out[-1][0], out[-1][1], out[-1][3])
+		var to := Vector3(line[n + 1][0], line[n + 1][1], line[n + 1][3])
+		if Geometry3D.get_closest_point_to_segment(here, from, to).distance_to(here) > 0.01:  # 소수 셋째 자리로 적은 반올림의 여유
+			out.append(line[n])
+	out.append(line[-1])
+	return out
+
 
 # line의 양 끝에 바위 쪽으로 꺾은 옆면을 더한다.
 func _lay_frame(line: Array) -> void:
@@ -851,7 +865,7 @@ func _walk(rng: RandomNumberGenerator, r: int, y: float, head: float, peak: floa
 
 
 # 고도 y에 놓을 다음 마디의 이마. 두 모서리가 저마다 LINE_GAP 안팎으로 움직이는 자리 가운데 goal에 가깝고 빈 벽이 넓은 쪽이다.
-func _shift(rng: RandomNumberGenerator, now: Vector4i, goal: float, y: float, peak: float, own: Perch, side := 1.0) -> Vector2i:
+func _shift(rng: RandomNumberGenerator, now: Vector4i, goal: float, y: float, peak: float, own: Perch, side: float) -> Vector2i:
 	var best := -INF
 	var found := Vector2i(now.y, now.z)
 	for from: int in [_hop(now.y, -1), now.y, _hop(now.y, 1)]:
@@ -1825,11 +1839,7 @@ func _index() -> void:
 		var box := _box_of(t)
 		for i in range(floori((box.position.x - 0.4) / BIN), floori((box.end.x + 0.4) / BIN) + 1):
 			for j in range(floori((box.position.y - 0.01) / BIN), floori((box.end.y + 0.01) / BIN) + 1):
-				var key := Vector2i(i, j)
-				if not _bins.has(key):
-					_bins[key] = []
-				var bin: Array = _bins[key]
-				bin.append(t)
+				_bins.get_or_add(Vector2i(i, j), []).append(t)
 
 
 # 벽 앞에서 (u, y)를 마주 볼 때 꼭짓점이 놓인 자리. x는 오른쪽, y는 위, z는 바깥으로 나온 거리다.

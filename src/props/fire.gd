@@ -14,20 +14,13 @@ func kick(from: Vector3) -> bool:
 	var away := _flat(global_position - from)
 	if _left > 0.0 or away.is_zero_approx():
 		return false
-	look_at(global_position + away)  # 불씨가 튄 쪽을 -Z로 남긴다. 표현은 이 방향을 읽어 쓴다
-	_hold(RELIGHT)
-	var stunned := false
-	for target: Area3D in map.props_of("dummy"):
-		if target.row["arena"] == row["arena"] and _in_sparks(target.global_position, away):
-			target.stun()
-			stunned = true
-	if stunned:
+	if _burst(away, RELIGHT, _in_sparks):
 		journey.mark("lesson", "fire")
 	return true
 
 
-func _in_sparks(at: Vector3, away: Vector3) -> bool:
-	var to := _flat(at - global_position)
+func _in_sparks(to: Vector3, away: Vector3) -> bool:
+	to = _flat(to)
 	return to.length() <= REACH and rad_to_deg(away.angle_to(to)) <= SPREAD_DEG
 
 

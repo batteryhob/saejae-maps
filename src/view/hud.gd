@@ -7,8 +7,8 @@ extends CanvasLayer
 
 const Atlas := preload("res://src/view/atlas.gd")
 const UIFont := preload("res://src/ui_font.gd")
-const INK := Color(0.08, 0.08, 0.08)
-const CHALK := Color(0.96, 0.96, 0.96)
+const INK := Atlas.INK
+const CHALK := Atlas.CHALK
 const TALK_WIDTH := 720.0  # 알림 한 줄의 폭
 const TALK_SIZE := 22
 const LOW_STAMINA := 0.25
@@ -31,6 +31,7 @@ const CONTROLS := [["{move_forward}", "걷기, 벽에서 옮겨 짚기"], ["{loo
 const ENDINGS := {  # 관문이 있는 맵 → 조건을 채우고 관문에 섰을 때의 말. 보스 장면은 본편 몫이다
 	"c": "산군전 앞에 섰다. 1스테이지 탐험은 여기까지다.",
 	"f": "성황신의 치마를 들고 성황신전 앞에 섰다. 2스테이지 탐험은 여기까지다.",
+	"i": "왕꾸구리의 흔적을 따라 2관에 닿았다. 3스테이지 탐험은 여기까지다.",
 }
 const MAKERS := {  # 기기 이름에 들어 있는 말. 여기에 없으면 xbox로 본다
 	"sony": ["ps3", "ps4", "ps5", "playstation", "sony", "dualshock", "dualsense"],
@@ -99,12 +100,12 @@ func setup(map: Node3D) -> void:
 
 ## 맵이 바뀌는 동안에는 다음 HUD가 이어받으므로 마우스를 그대로 둔다.
 func _exit_tree() -> void:
-	if _journey != null and not _journey.traveling:
+	if not _journey.traveling:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _process(_delta: float) -> void:
-	if _map == null or _page != "":
+	if _page != "":
 		return
 	var now: Dictionary = _map.player.snapshot()
 	var climbing: bool = now["state"] in ["climb", "mantle"]
@@ -122,13 +123,13 @@ func _process(_delta: float) -> void:
 ## 맵 데이터만 읽으므로 어느 맵을 먼저 열어도, 다시 들러도 같다. 출발점까지 이어지지 않으면 null이다.
 static func _start_y(data: Dictionary, passed: Array = []) -> Variant:
 	var doors: Array[Dictionary] = []
-	for row: Dictionary in data.get("props", []):
+	for row: Dictionary in data["props"]:
 		if row["kind"] == "start":
 			return row["pos"].y
 		if row["kind"] == "portal" and not row["to"] in passed:
 			doors.append(row)
 	for door in doors:
-		var beyond := _data_of(door["to"])
+		var beyond := Atlas.data_of(door["to"])
 		for twin: Dictionary in beyond.get("props", []):
 			if twin["id"] != door["id"] or twin["to"] != data["map"]:
 				continue
@@ -138,22 +139,13 @@ static func _start_y(data: Dictionary, passed: Array = []) -> Variant:
 	return null
 
 
-## 이웃 맵의 데이터. 그 맵이 없으면 비어 있다.
-static func _data_of(map_id: String) -> Dictionary:
-	var path := "res://maps/%s_data.gd" % map_id
-	if not ResourceLoader.exists(path):
-		return {}
-	var script := load(path) as Script
-	return script.get_script_constant_map().get("DATA", {}) if script != null else {}
-
-
 # 화면 아래 -----------------------------------------------------------------
 
 func _show_prompt(focus: String) -> void:
 	var prop: Node3D = _map.piece(focus)
 	var text: String = prop.prompt() if prop != null else ""
 	if text != "" and prop.get_meta(&"kind") == "plinth":
-		text += "  %d / 4" % _journey.stacked()
+		text += "  %d / %d" % [_journey.stacked(), _journey.STAGE_STONES]
 	_prompt.visible = text != ""
 	_prompt_text.text = text
 
@@ -243,7 +235,7 @@ func _on_changed(key: String, id: String) -> void:
 # 지도와 쉬는 화면 ------------------------------------------------------------
 
 func _physics_process(_delta: float) -> void:
-	if _map == null or _journey.traveling:
+	if _journey.traveling:
 		return
 	if _page == "":
 		if _resting and not _held(PLAY_ACTIONS):

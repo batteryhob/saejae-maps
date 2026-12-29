@@ -260,9 +260,7 @@ func at(x: float, z: float) -> Dictionary:
 	if edge < 0:
 		return {}
 	var n := edge >> 1
-	var line := _right if edge & 1 else _left
-	var way := line[n + 1] - line[n]
-	var t := clampf((Geometry2D.get_closest_point_to_segment(p, _shore_a[edge], _shore_b[edge]) - line[n]).dot(way) / maxf(way.length_squared(), 1e-9), 0.0, 1.0)
+	var t := _down(edge, Geometry2D.get_closest_point_to_segment(p, _shore_a[edge], _shore_b[edge]))
 	if gap < FINE:
 		var film := _margin(p, ground)
 		if film > 0.0:
@@ -282,10 +280,7 @@ func _margin(p: Vector2, ground: float) -> float:
 			var d2 := p.distance_squared_to(q)
 			if d2 >= FINE * FINE:
 				continue
-			var line := _right if k & 1 else _left
-			var way := line[n + 1] - line[n]
-			var t := clampf((q - line[n]).dot(way) / maxf(way.length_squared(), 1e-9), 0.0, 1.0)
-			var up := lerpf(_ups[n], _ups[n + 1], t)
+			var up := lerpf(_ups[n], _ups[n + 1], _down(k, q))
 			var head: float = up - _ground.height(q.x, q.y)
 			var weight := (1.0 - d2 / (FINE * FINE)) / maxf(d2, 1e-10)
 			total += weight
@@ -294,6 +289,14 @@ func _margin(p: Vector2, ground: float) -> float:
 			var skin := head * (1.0 - smoothstep(0.0, width, sqrt(d2))) if width > 0.0 else head
 			depth += weight * minf(up - ground, skin)
 	return maxf(depth / total, 0.0) if total > 0.0 else 0.0
+
+
+## 물가 k 위의 점 q가 제 조각에서 차지하는 하류 쪽 비율. k는 _shore_a의 번호다.
+func _down(k: int, q: Vector2) -> float:
+	var n := k >> 1
+	var line := _right if k & 1 else _left
+	var way := line[n + 1] - line[n]
+	return clampf((q - line[n]).dot(way) / maxf(way.length_squared(), 1e-9), 0.0, 1.0)
 
 
 ## 폭포. top은 물길이 끝나는 자리, foot은 아래 물에 닿는 자리다. line은 그 사이에 물이 지나는 자리들이다.
@@ -562,6 +565,7 @@ func _slice(id: String, floors: Dictionary) -> Array:
 
 ## 단면을 따라 지면을 읽고 물길 안에서 가장 낮은 표본을 찾는다.
 func _read(cut: Cut) -> void:
+	cut.area = 0.0  # 경사를 다시 읽었으므로 앞 수위와 같아도 양안을 다시 구한다.
 	var first := floori((cut.rim.x - BRIM) / FINE)
 	var last := ceili((cut.rim.y + BRIM) / FINE)
 	cut.from = first * FINE
@@ -735,7 +739,9 @@ func _fill(id: String) -> void:
 	if _follow(id):
 		_level(id)
 		_rise(id)
-	while _mend(id):
+	# 새 단면과 수위가 변한 이웃만 다시 검사한다. 합류 상대는 이미 채워졌고 이 루프에서 바뀌지 않는다.
+	var settled := {}
+	while _mend(id, settled):
 		_rise(id)
 
 
@@ -754,6 +760,8 @@ func _rise(id: String) -> void:
 		if n + 1 < cuts.size():
 			up += TILT * (cuts[n + 1].run - cut.run)
 		up = maxf(up, cut.bed + cut.thin)
+		if cut.up == up and cut.area > 0.0:
+			continue
 		cut.up = up
 		cut.shore = _touch(cut)
 		cut.area = cut.fill(up, cut.shore).x
@@ -788,12 +796,15 @@ func _touch(cut: Cut) -> Vector2:
 ## 이웃한 두 단면의 골바닥을 이은 줄이나 물의 가운데를 이은 줄에서 지면이 드러나면 가장 드러난 자리에 단면을 더 놓는다. 놓은 것이 있으면 참이다.
 ## 턱마루의 단면은 제 수심을 가지므로 물이 턱을 타고 넘고, 턱이 상류의 골바닥보다 높으면 상류의 물이 턱까지 찬다.
 ## 두 단면의 물가를 이은 줄이 땅에서 뜬 데에도 단면을 놓는다. 그 단면은 제 수면에서 둑을 다시 찾는다.
-func _mend(id: String) -> bool:
+func _mend(id: String, settled: Dictionary) -> bool:
 	var cuts: Array = _cuts[id]
 	var out := false
 	for n: int in range(cuts.size() - 2, -1, -1):
 		var a: Cut = cuts[n]
 		var b: Cut = cuts[n + 1]
+		var check: Array = settled.get(a, [])
+		if not check.is_empty() and check[0] == b and check[1] == a.up and check[2] == b.up:
+			continue
 		var at := _ledge(a, b)
 		if at == 0.0:
 			# 실제 내리막에 맞춘 지류를 다시 가로지르면 단면끼리 교차해 수면이 튄다.
@@ -801,6 +812,7 @@ func _mend(id: String) -> bool:
 				continue
 			at = _gape(id, a, b)
 			if at == 0.0 or b.run - a.run < CLOSEST * 2.0:
+				settled[a] = [b, a.up, b.up]
 				continue
 		elif b.run - a.run < FINE:  # 더 나눌 수 없는 턱이면 상류의 물이 그만큼 더 찬다
 			out = true
@@ -1092,14 +1104,15 @@ func _lay_falls(floors: Dictionary) -> void:
 	for fall: Dictionary in _plan["falls"]:
 		var top: Dictionary = _sections[fall["from"]][-1]
 		var foot: Dictionary = _sections[fall["to"]][0]
-		var line := _face(fall, top, foot, _axis(fall, floors)[0]) if fall["wall"] != "" else _slide(top, foot)
+		var axis: float = _axis(fall, floors)[0]
+		var line := _face(fall, top, foot, axis) if fall["wall"] != "" else _slide(top, foot)
 		var length := 0.0
 		for n: int in line.size():
 			if n > 0:
 				length += line[n - 1]["pos"].distance_to(line[n]["pos"])
 			line[n]["run"] = length
 		_falls.append({"id": fall["id"], "name": fall["name"], "from": fall["from"], "to": fall["to"], "wall": fall["wall"], "pool": fall["pool"],
-			"length": length, "top": line[0]["pos"], "foot": line[-1]["pos"], "drop": top["surface"] - line[-1]["pos"].y, "width": top["width"], "line": line})
+			"axis": axis, "length": length, "top": line[0]["pos"], "foot": line[-1]["pos"], "drop": top["surface"] - line[-1]["pos"].y, "width": top["width"], "line": line})
 		var box := Rect2(_flat(line[0]["pos"]), Vector2.ZERO)
 		for spot: Dictionary in line:
 			box = box.expand(_flat(spot["pos"]))
@@ -1159,8 +1172,13 @@ func _slide(top: Dictionary, foot: Dictionary) -> Array[Dictionary]:
 ## wet은 그 높이에서 젖은 면의 두 끝이다. 벽을 마주 보고 왼쪽부터 적는다. 물줄기의 폭이 아니라 손이 안 붙는 바위의 폭이다.
 func _face(fall: Dictionary, top: Dictionary, foot: Dictionary, axis: float) -> Array[Dictionary]:
 	var wall: RefCounted = _walls[fall["wall"]]
-	var out: Array[Dictionary] = [{"pos": top["center"], "free": false, "wet": []}]
-	var y: float = top["surface"]
+	# 굽이에서 단면이 겹치면 가운데 수면이 단면 설계값과 조금 다르다.
+	var lip: Vector3 = top["center"]
+	var inlet := _cover(_flat(lip))
+	if not inlet.is_empty():
+		lip.y = inlet[0]
+	var out: Array[Dictionary] = [{"pos": lip, "free": false, "wet": []}]
+	var y: float = lip.y
 	while y > foot["surface"]:
 		var span := _span(_wall_rows[fall["wall"]]["slick"], y, axis)
 		if span != Vector2.INF:
@@ -1168,7 +1186,21 @@ func _face(fall: Dictionary, top: Dictionary, foot: Dictionary, axis: float) -> 
 		else:
 			out.append({"pos": wall.point(axis, y), "free": true, "wet": []})
 		y -= 1.0
-	out.append({"pos": wall.point(axis, foot["surface"]), "free": false, "wet": []})
+	# 기울어진 벽의 발치가 첫 단면보다 상류에 있으면 at()은 머리 위의 물을 먼저 만난다.
+	# 실제 소 안에서 닿는 첫 위치를 찾는다. 급경사에서도 낙수와 수면은 같은 점을 공유한다.
+	var toe: Vector3 = wall.point(axis, foot["surface"])
+	var low: Vector3 = foot["center"]
+	var steps := maxi(1, ceili(toe.distance_to(low) / 0.05))
+	for n: int in steps + 1:
+		var pos := toe.lerp(low, float(n) / steps)
+		var pool := _cover(_flat(pos))
+		if pool.is_empty() or pool[0] <= _ground.height(pos.x, pos.z) or _rows[pool[1]]["reach"] != foot["reach"]:
+			continue
+		pos.y = pool[0]
+		out.append({"pos": pos, "free": false, "wet": []})
+		return out
+	push_error("water: %s의 발치에 이어진 소가 없다" % fall["id"])
+	out.append({"pos": low, "free": false, "wet": []})
 	return out
 
 

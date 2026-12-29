@@ -7,12 +7,14 @@ extends RefCounted
 ## report       계약서에 [가설]로 적힌 목표의 측정값. 합격을 판정하지 않으며 부팅을 막지 않는다
 
 const Ground := preload("res://src/geo/ground.gd")
+const Wall := preload("res://src/geo/wall.gd")
 const EPS := 0.01  # 데이터에 적은 소수의 반올림 여유
 
 # 필드 형식. place는 Vector3이거나 돌출부 id다.
 const MAP := {"map": "text", "title": "text", "default_entry": "text", "bounds": "rect", "base_y": "number",
 	"kill_y": "number", "rough": "number", "ridges": "list", "floors": "list", "walls": "list", "solids": "list",
 	"links": "list", "arenas": "list", "props": "list", "routes": "list", "beats": "list"}
+const MAP_MAY := {"bank": "number"}  # 적지 않은 맵은 물길에 둑을 세우지 않는다
 const RIDGE := {"id": "text", "why": "text", "pts": "list"}
 const TRAIL := {"id": "text", "kind": "text", "why": "text", "pts": "list"}
 const PAD := {"id": "text", "kind": "text", "why": "text", "y": "number", "tilt": "vec2", "poly": "list"}
@@ -32,6 +34,7 @@ const PROP := {"id": "text", "kind": "text", "pos": "vec3"}
 const PROP_MORE := {"start": {}, "portal": {"to": "text", "w": "number"}, "gate": {"w": "number", "requires": "list"},
 	"prayer": {}, "plinth": {}, "stone": {}, "loot": {"pos": "place", "item": "text"}, "fox": {"reveals": "list"},
 	"npc": {"role": "text", "lines": "list"}, "fire": {"arena": "text"}, "kickrock": {"arena": "text"},
+	"splash": {"arena": "text"},
 	"dummy": {"arena": "text"}, "lever": {"link": "text"}, "hint": {"r": "number", "text": "text"}}
 const KOREAN := {"text": "빈 칸이 아닌 문자열", "number": "유한한 수", "flag": "true나 false", "list": "배열",
 	"rect": "Rect2", "vec2": "유한한 Vector2", "vec3": "유한한 Vector3", "place": "유한한 Vector3나 돌출부 id"}
@@ -49,8 +52,11 @@ const STAGES := [
 	{"maps": ["a", "b", "c"], "doors": {"start": "start", "AB": "portal", "BC": "portal", "BOSS": "gate"},
 		"kicked": "fire", "requires": ["climb", "fire"], "quest": {}},
 	{"maps": ["d", "e", "f"], "doors": {"start": "start", "DE": "portal", "EF": "portal", "BOSS": "gate"},
-		"kicked": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}}]
-const KICKED := {"fire": "불", "kickrock": "차는 돌"}  # 오류에 적는 이름. 차는 돌은 소원성취돌(stone)과 다른 종류다
+		"kicked": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}},
+	{"maps": ["g", "h", "i"], "doors": {"start": "start", "GH": "portal", "HI": "portal", "BOSS": "gate"},
+		"kicked": "splash", "requires": ["trace_g", "trace_h", "trace_i"],
+		"quest": {"g_trace": "trace_g", "h_trace": "trace_h", "i_trace": "trace_i"}}]
+const KICKED := {"fire": "불", "kickrock": "차는 돌", "splash": "물웅덩이"}  # 오류에 적는 이름. 차는 돌은 소원성취돌(stone)과 다른 종류다
 const PER_MAP := {  # 맵마다 정해진 개수. 종류마다 [최소, 최대]
 	"a": {"start": [1, 1], "house": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1],
 		"hint": [2, 99]},
@@ -58,12 +64,16 @@ const PER_MAP := {  # 맵마다 정해진 개수. 종류마다 [최소, 최대]
 	"c": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [1, 1], "npc": [1, 1]},
 	"d": {"start": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1]},
 	"e": {"start": [0, 0], "portal": [2, 2], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1]},
-	"f": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [2, 2], "npc": [0, 0]}}
-const ROLES := {"a": "artisan", "c": "midboss", "d": "midboss", "e": "artisan"}  # 맵마다 정해진 npc의 role. midboss는 필드 중간보스의 자리만 알리는 중립 표식이다
+	"f": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [2, 2], "npc": [0, 0]},
+	"g": {"start": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1]},
+	"h": {"start": [0, 0], "portal": [2, 2], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1]},
+	"i": {"start": [0, 0], "portal": [1, 1], "gate": [1, 1], "stone": [2, 2], "npc": [0, 0]}}
+const ROLES := {"a": "artisan", "c": "midboss", "d": "midboss", "e": "artisan", "g": "artisan", "h": "midboss"}  # 맵마다 정해진 npc의 role. midboss는 필드 중간보스의 자리만 알리는 중립 표식이다
 const NEIGHBORS := {"a": {"AB": "b"}, "b": {"AB": "a", "BC": "c"}, "c": {"BC": "b"},
-	"d": {"DE": "e"}, "e": {"DE": "d", "EF": "f"}, "f": {"EF": "e"}}
-const ENTRY := {"a": "start", "b": "AB", "c": "BC", "d": "start", "e": "DE", "f": "EF"}  # 맵마다 정해진 default_entry
-const TAUGHT := {"a": {"look_up": 99, "kick": 99}, "d": {"kick": 1}}  # 맵의 hint가 반드시 알리는 입력과 그 hint의 최대 개수
+	"d": {"DE": "e"}, "e": {"DE": "d", "EF": "f"}, "f": {"EF": "e"},
+	"g": {"GH": "h"}, "h": {"GH": "g", "HI": "i"}, "i": {"HI": "h"}}
+const ENTRY := {"a": "start", "b": "AB", "c": "BC", "d": "start", "e": "DE", "f": "EF", "g": "start", "h": "GH", "i": "HI"}  # 맵마다 정해진 default_entry
+const TAUGHT := {"a": {"look_up": 99, "kick": 99}, "d": {"kick": 1}, "g": {"kick": 1}}  # 맵의 hint가 반드시 알리는 입력과 그 hint의 최대 개수
 
 
 ## 검사 한 번의 기록. 형식이 맞는 행만 rows에 남아 뒤의 검사가 안심하고 읽는다.
@@ -154,36 +164,12 @@ class Field:
 	func middle(i: int) -> Vector2:
 		return ground.origin + Vector2(i % wide + 0.5, floori(float(i) / wide) + 0.5) * ground.cell
 
-	## 칸을 이루는 두 삼각형이 모두 걷는 경사인가. 나누는 대각선은 ground.gd와 같다.
-	func walkable(i: int) -> bool:
-		if (state[i] & ROCK) != 0:
-			return false
-		var at: int = i + floori(float(i) / wide)
-		var a: float = ground.heights[at]
-		var b: float = ground.heights[at + 1]
-		var c: float = ground.heights[at + wide + 1]
-		var d: float = ground.heights[at + wide + 2]
-		var most: float = STEEP * ground.cell
-		if absf(a - d) <= absf(b - c):
-			return Vector2(b - a, d - b).length() <= most and Vector2(d - c, c - a).length() <= most
-		return Vector2(b - a, c - a).length() <= most and Vector2(d - c, d - b).length() <= most
-
 	func flood() -> void:
 		var open := PackedInt32Array()
 		for i: int in state.size():
-			if (state[i] & SEED) != 0 and walkable(i):
-				state[i] |= REACHED
+			if (state[i] & SEED) != 0:
 				open.append(i)
-		while not open.is_empty():
-			var i: int = open[-1]
-			open.resize(open.size() - 1)
-			for step: int in [-1, 1, -wide, wide]:
-				var j: int = i + step
-				if j < 0 or j >= state.size() or (absi(step) == 1 and absi(j % wide - i % wide) != 1):
-					continue
-				if (state[j] & REACHED) == 0 and walkable(j):
-					state[j] |= REACHED
-					open.append(j)
+		ground.flood(state, open, REACHED, ROCK, STEEP)
 
 
 static func check(data: Dictionary) -> PackedStringArray:
@@ -216,7 +202,7 @@ static func check(data: Dictionary) -> PackedStringArray:
 ## 형식과 id를 읽는다. 바깥 틀이 틀리면 rows를 비워 돌려준다.
 static func _read(data: Dictionary) -> Book:
 	var book := Book.new()
-	if not _fields(book, "data", data, MAP):
+	if not _fields(book, "data", data, MAP, MAP_MAY):
 		return book
 	book.map = data["map"]
 	for stage: Dictionary in STAGES:
@@ -270,18 +256,18 @@ static func _fields(book: Book, label: String, value: Variant, need: Dictionary,
 		return false
 	var row: Dictionary = value
 	var name: String = str(row["id"]) if row.has("id") else label
+	var types := need.merged(may)
 	var ok: bool = true
 	for key: Variant in row:
-		if not need.has(key) and not may.has(key):
+		if not types.has(key):
 			book.fail("%s.%s" % [name, key], "모르는 키다")
 	for key: String in need:
 		if not row.has(key):
 			book.fail("%s.%s" % [name, key], "없다. 비울 목록은 []로 적는다" if need[key] == "list" else "없다")
 			ok = false
-	for key: String in need.merged(may):
-		var type: String = need.get(key, may.get(key, ""))
-		if row.has(key) and not _typed(row[key], type):
-			book.fail("%s.%s" % [name, key], "%s이어야 한다" % KOREAN[type])
+	for key: String in types:
+		if row.has(key) and not _typed(row[key], types[key]):
+			book.fail("%s.%s" % [name, key], "%s이어야 한다" % KOREAN[types[key]])
 			ok = false
 	return ok
 
@@ -331,6 +317,8 @@ static func _check_frame(book: Book, data: Dictionary) -> void:
 		book.fail(book.map + ".bounds", "너비와 깊이가 양수이고 넓이가 360,000 m² 이하여야 한다")
 	if data["rough"] < 0.0 or data["rough"] > 3.0:
 		book.fail(book.map + ".rough", "0~3이어야 한다")
+	if data.get("bank", 0.3) < 0.1 or data.get("bank", 0.3) > 0.6:
+		book.fail(book.map + ".bank", "0.1~0.6 m여야 한다")
 	var entry: String = data["default_entry"]
 	if not book.kinds.get(entry, "") in ["start", "portal", "prayer"]:
 		book.fail(book.map + ".default_entry", "start, 출입구, 기도굴 가운데 하나의 id여야 한다")
@@ -428,15 +416,15 @@ static func _check_wall(book: Book, row: Dictionary) -> void:
 	if not _table(book, id + ".line", row["line"], 4, 2) or not _spaced(book, id + ".line", row["line"], 1):
 		return
 	var line: Array = row["line"]
-	var before := Vector2.ZERO
 	for n: int in line.size():
-		var where: String = "%s.line[%d]" % [id, n]
 		var tall: float = line[n][3] - line[n][2]
 		if tall < 12.0 or tall > 120.0:
-			book.fail(where, "벽 높이가 %.1f m다. 12~120 m여야 한다" % tall)
-		if n + 1 == line.size():
-			break
-		var ab := Vector2(line[n + 1][0] - line[n][0], line[n + 1][1] - line[n][1])
+			book.fail("%s.line[%d]" % [id, n], "벽 높이가 %.1f m다. 12~120 m여야 한다" % tall)
+	var posts: Array = Wall.posts(line)  # 선분과 꺾임은 바위의 것이다. 발치만 적은 점은 선분을 나누지 않는다
+	var before := Vector2.ZERO
+	for n: int in posts.size() - 1:
+		var where: String = "%s.line[%d]" % [id, line.find(posts[n])]
+		var ab := Vector2(posts[n + 1][0] - posts[n][0], posts[n + 1][1] - posts[n][1])
 		if ab.length() < 8.0 - EPS:
 			book.fail(where, "다음 점까지 %.1f m다. 8 m 이상이어야 한다" % ab.length())
 		if n > 0 and absf(rad_to_deg(before.angle_to(ab))) > 40.1:
@@ -600,7 +588,7 @@ static func _check_wall_gaps(book: Book) -> void:
 			var line: Array = book.lines[a]
 			for n: int in ceili(_length(line) / 2.0) + 1:
 				var u: float = minf(n * 2.0, _length(line))
-				var s := _side(book.lines[b], Vector2(_wall_y(line, u, 0), _wall_y(line, u, 1)))
+				var s := _side(book.lines[b], _on_line(line, u))
 				if s[0] > 0.0 or s[1] > 0.0:
 					continue
 				var t := _side(line, Vector2(s[2], s[3]))
@@ -725,7 +713,7 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 					_check_tokens(book, id + ".lines", text)
 				else:
 					book.fail(id + ".lines", "빈 칸이 아닌 문자열만 적는다")
-		"fire", "kickrock", "dummy":
+		"fire", "kickrock", "splash", "dummy":
 			if KICKED.has(kind) and kind != book.stage["kicked"]:
 				book.fail(id + ".kind", "이 스테이지에서 차는 지물은 %s뿐이다" % book.stage["kicked"])
 			_check_refs(book, id + ".arena", [row["arena"]], ["arena"])
@@ -952,7 +940,7 @@ static func _cores(plot: Plot) -> PackedVector2Array:
 		var to: float = 10.5 if plot.top else 2.5
 		for n: int in floori((long - 1.0) / 2.0) + 1:
 			var u: float = 0.5 + n * 2.0
-			var at := Vector2(_wall_y(plot.line, u, 0), _wall_y(plot.line, u, 1))
+			var at := _on_line(plot.line, u)
 			var s := _side(plot.line, at)
 			for behind: float in [from, (from + to) * 0.5, to]:
 				out.append(at + Vector2(s[4], s[5]) * behind)
@@ -1258,7 +1246,7 @@ static func _stamp(field: Field, plot: Plot, flags: int) -> void:
 					field.mark(p, flags)
 	if not plot.line.is_empty():
 		for n: int in floori(_length(plot.line) / 0.75) + 1:
-			var at := Vector2(_wall_y(plot.line, n * 0.75, 0), _wall_y(plot.line, n * 0.75, 1))
+			var at := _on_line(plot.line, n * 0.75)
 			var s := _side(plot.line, at)
 			var behind: float = plot.near
 			while behind <= plot.far:
@@ -1282,7 +1270,7 @@ static func check_stage(maps: Array) -> PackedStringArray:
 	var books: Dictionary = {}
 	var stage: Dictionary = {}  # 처음 읽힌 맵의 스테이지. 다른 스테이지의 맵이 섞이면 그 맵이 오류다
 	for n: int in maps.size():
-		var book := _survey(maps[n]) if maps[n] is Dictionary else Book.new()
+		var book := _read(maps[n]) if maps[n] is Dictionary else Book.new()
 		if book.rows.is_empty():
 			out.append("stage.maps[%d]: check를 먼저 통과한 맵 데이터여야 한다" % n)
 			continue
@@ -1334,19 +1322,21 @@ static func check_stage(maps: Array) -> PackedStringArray:
 static func _figures(rows: Array, z: int) -> PackedStringArray:
 	var spots := PackedStringArray()
 	var turns := PackedStringArray()
+	var last := Vector2.ZERO
+	var before := Vector2.ZERO
 	for n: int in rows.size():
 		if not rows[n] is Array or (rows[n] as Array).size() <= z \
 				or not _typed(rows[n][0], "number") or not _typed(rows[n][z], "number"):
 			return PackedStringArray()  # 형식 오류는 check가 알린다
 		var p := Vector2(rows[n][0], rows[n][z])
 		spots.append("%.1f,%.1f" % [p.x, p.y])
-		if n == 0:
-			continue
-		var before := p - Vector2(rows[n - 1][0], rows[n - 1][z])
-		turns.append("%.1f" % before.length())
-		if n + 1 < rows.size():
-			var after := Vector2(rows[n + 1][0], rows[n + 1][z]) - p
-			turns.append("%.0f" % rad_to_deg(absf(before.angle_to(after))))
+		var ab := p - last
+		if n > 1:  # 앞 점의 꺾임. 다음 점을 검사하기 전에 읽지 않는다
+			turns.append("%.0f" % rad_to_deg(absf(before.angle_to(ab))))
+		if n > 0:
+			turns.append("%.1f" % ab.length())
+		last = p
+		before = ab
 	var out := PackedStringArray(["at " + " ".join(spots)])
 	if rows.size() > 3:
 		out.append("by " + " ".join(turns))
@@ -1484,6 +1474,11 @@ static func _length(line: Array) -> float:
 	for n: int in range(1, line.size()):
 		sum += Vector2(line[n][0], line[n][1]).distance_to(Vector2(line[n - 1][0], line[n - 1][1]))
 	return sum
+
+
+## 벽선을 따라 u만큼 간 자리의 (x, z).
+static func _on_line(line: Array, u: float) -> Vector2:
+	return Vector2(_wall_y(line, u, 0), _wall_y(line, u, 1))
 
 
 ## 벽선을 따라 u만큼 간 자리의 발치(column 2)나 꼭대기(column 3).

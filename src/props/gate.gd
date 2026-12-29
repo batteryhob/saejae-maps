@@ -5,7 +5,8 @@ extends "res://src/props/portal.gd"
 
 const Loot := preload("res://src/props/loot.gd")
 const TASKS := {"climb": "절벽을 끝까지 오르기", "fire": "모닥불을 차서 표적 멈추기",
-	"skirt": "성황신의 잃어버린 치마를 찾아 가져오기"}
+	"skirt": "성황신의 잃어버린 치마를 찾아 가져오기",
+	"trace_g": "물안개골 물가의 흔적", "trace_h": "층층폭포의 젖은 바위", "trace_i": "용추물목 급류의 흔적"}
 
 
 func state() -> String:
