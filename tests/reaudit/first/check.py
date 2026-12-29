@@ -208,6 +208,7 @@ def main():
     group.add_argument('--out', type=Path, help='Parent folder for five new isolated runs')
     group.add_argument('--runs', nargs=len(CASES), type=Path, help='Recordings in order ' + ', '.join(CASES))
     args = parser.parse_args()
+    sys.path.insert(0, str(DRIVER))  # review.py imports its sibling play.py. run_path does not add its folder
     qa = runpy.run_path(str(DRIVER / 'review.py'))
     cases = {}
     sources = set()

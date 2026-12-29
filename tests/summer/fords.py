@@ -16,6 +16,8 @@ from pathlib import Path
 
 
 HERE = Path(__file__).resolve().parent
+# What play.copy_project() and qa-ground/tool.py take from a project. A manifest may name no more.
+GAME = ("main.tscn", "project.godot", "maps", "src", "fonts", "art", "pieces")
 Frame = namedtuple(
     "Frame",
     "rid tick physics x y z grounded walking floor carrying step "
@@ -45,7 +47,22 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
+def in_game(src, key):
+    parts = key.split("/")
+    if parts[0] not in GAME or not {"", ".", ".."}.isdisjoint(parts):
+        return False
+    # A clean name can still leave through a link.
+    root = src.resolve()
+    real = (root / key).resolve()
+    return any(real.is_relative_to(root / item) for item in GAME)
+
+
 def check_source(src, hashes, meta, field, name, prefix="project/"):
+    # The keys come from outside and sample() copies by them. Vet them all before the first hash.
+    # Both recorders list project files as prefix + path, and their own scripts as bare names.
+    stray = [k for k in meta["sha256"]
+             if "/" in k and not (k.startswith(prefix) and in_game(src, k[len(prefix):]))]
+    require(not stray, f"{name} manifest names files outside the replayed project: {stray}")
     recorded = {k[len(prefix):]: v for k, v in meta["sha256"].items() if k.startswith(prefix)}
     required = [
         "src/geo/water.gd", "src/geo/ground.gd", "src/geo/wall.gd",
@@ -177,24 +194,33 @@ def collect_motor(src, motor, tmp):
 
 
 def sample(src, tmp, exe):
-    # No generated artifacts inside the actual project. Mount the geometry sources in a copy.
+    # No generated artifacts inside the actual project. Rebuild the replayed project in a copy
+    # from its whole recorded file list, art and pieces included. check_source() kept every key
+    # inside the project and matched every file.
     game = tmp / "sample-game"
-    game.mkdir()
-    for name in ("maps", "src", "fonts"):
-        shutil.copytree(src / name, game / name, ignore=shutil.ignore_patterns("*.uid", "*.import"))
-    for name in ("project.godot", "main.tscn"):
-        shutil.copyfile(src / name, game / name)
+    hashes = load(tmp / "inputs.json")["sha256"]
+    for key in hashes:
+        (game / key).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src / key, game / key)
     env = dict(os.environ, HOME=str(tmp), TMPDIR=str(tmp), XDG_CACHE_HOME=str(tmp / "cache"),
                XDG_DATA_HOME=str(tmp / "data"), XDG_CONFIG_HOME=str(tmp / "cfg"))
-    cmd = [
-        exe, "--headless", "--single-threaded-scene", "--path", str(game),
-        "--script", str(HERE / "fords.gd"), "--", str(tmp),
-    ]
-    run = subprocess.run(cmd, cwd=tmp, env=env, stdout=subprocess.PIPE,
-                         stderr=subprocess.STDOUT, text=True, timeout=600)
-    print(run.stdout, flush=True)
-    require(not run.returncode and "ERROR:" not in run.stdout, "Godot sampler failed")
-    for key, digest in load(tmp / "inputs.json")["sha256"].items():
+
+    def godot(name, *options, quiet=False):
+        run = subprocess.run([exe, "--headless", *options], cwd=tmp, env=env,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True, timeout=600)
+        ok = not run.returncode and "ERROR:" not in run.stdout
+        if not (ok and quiet):
+            print(run.stdout, flush=True)
+        require(ok, f"Godot {name} failed")
+
+    # Same condition and step as import_assets() in tests/spring/qa-travel/play.py.
+    if any(key.endswith(".import") for key in hashes):
+        print("Importing assets into the sampler copy", flush=True)
+        godot("import", "--path", str(game), "--import", quiet=True)
+    godot("sampler", "--single-threaded-scene", "--path", str(game),
+          "--script", str(HERE / "fords.gd"), "--", str(tmp))
+    for key, digest in hashes.items():
         require(sha(game / key) == digest, "sampler input changed: " + key)
 
 

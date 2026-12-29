@@ -1,0 +1,143 @@
+[
+  {
+    "run": "20261229T182116Z-s2-v0kx859f",
+    "stage": 2,
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "project_sha256": "fd7df7e4977c4dd1e9088c05df9873b70e0f2f68653802591494d9a850e5eb6c",
+    "plan_sha256": "2a6b8228165479f377e5009caee387d35ac4048388b6fe09ee9df63de085844f",
+    "pad": true,
+    "render": false,
+    "partial": false,
+    "phases": [
+      {
+        "mode": "map",
+        "commands": 58,
+        "ticks": 30196,
+        "climbs": [],
+        "unpaused_ticks": {
+          "f": 30191
+        },
+        "arrivals": [
+          [
+            "f",
+            "EF"
+          ]
+        ],
+        "portals": [],
+        "metres": 2972.9,
+        "floor_sequence": [
+          "f_f1",
+          "f_p1",
+          "f_f5",
+          "f_f22",
+          "f_f5",
+          "f_f6",
+          "f_f5",
+          "f_f6",
+          "f_f3",
+          "f_f4",
+          "f_p2",
+          "f_f12",
+          "f_f9",
+          "f_f12",
+          "f_p2",
+          "f_f11",
+          "f_f19",
+          "f_f11",
+          "f_f19",
+          "f_f1",
+          "f_p1",
+          "f_f5",
+          "f_f22",
+          "f_f5",
+          "f_f6",
+          "f_f5",
+          "f_f6",
+          "f_f3",
+          "f_f4",
+          "f_p2",
+          "f_f9",
+          "f_f24",
+          "f_p3"
+        ],
+        "wall_ticks": {},
+        "min_stamina": 100.0,
+        "held_ticks": {
+          "f_stone2": 17214
+        },
+        "carry_metres": 1711.07,
+        "waist_ticks": 0,
+        "run_carry_ticks": 16959,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [],
+        "tail_framed": {
+          "f": 0
+        },
+        "actions": [
+          [
+            "f_stone2",
+            "carried",
+            0
+          ],
+          [
+            "f_stone2",
+            "rest",
+            0
+          ],
+          [
+            "f_stone2",
+            "carried",
+            0
+          ],
+          [
+            "f_plinth",
+            "1",
+            1
+          ],
+          [
+            "f_prayer",
+            "on",
+            1
+          ]
+        ],
+        "marks": [
+          [
+            "stones",
+            "f_stone2"
+          ],
+          [
+            "stones",
+            "f_stone2"
+          ],
+          [
+            "stones",
+            "f_stone2"
+          ],
+          [
+            "stones",
+            "f_stone2"
+          ]
+        ],
+        "saves": [
+          "f_prayer"
+        ],
+        "resume_checks": 0,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [
+          {
+            "gate": "shut",
+            "marks": [],
+            "prompt": "성황신의 치마 챙기기",
+            "taken": false,
+            "visible": true
+          }
+        ],
+        "rock_suites": [],
+        "rock_cases": [],
+        "arenas": []
+      }
+    ]
+  }
+]

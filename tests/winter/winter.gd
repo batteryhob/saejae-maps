@@ -4,13 +4,18 @@ extends "pad_base.gd"
 ##   route  데이터에 적은 경로(id)나 적어 준 이음(via)을 걷고, 벽은 고른 갈래로 오르며, 돌과 기단은 직접 쓴다
 ##   way    벽 한 갈래를 턱마다 쉬며 오른다. 누른 입력을 공통 climb 명령으로 적어 두어 play.py에서 그대로 다시 쓸 수 있다.
 ##          턱마다 위를 보고 다음 턱이 바위에 가리지 않는지도 적는다. 입력만 옮길 때는 "peek": false로 끈다
+##          도중에 떨어지면 그 자리에서 실패한다. 떨어진 곳이 다음 턱이어도 오른 것으로 치지 않는다
 ##   stand  갈래만 따로 볼 때 발치에 세운다. 여기서만 몸을 옮기며 그 뒤는 모두 입력이다
 ##   plunge 벼랑 밖으로 걸어 나가 떨어지고, 안전한 자리로 돌아와 다시 걷는지 본다
+
+const DROP := 0.5  # 디딘 곳에서 이보다 떨어지면 추락이다. tests/reaudit/detours/metrics.py가 낙차로 세는 높이와 같다
 
 var schema: Script = load("res://src/schema.gd")
 var climbs := []
 var falls := 0
 var watching_fall := false
+var on_way := false  # way가 도는 동안에만 추락을 실패로 본다
+var perch := 0.0  # 발이나 손이 마지막으로 닿아 있던 높이
 
 
 func _dispatch(c: Dictionary) -> void:
@@ -140,6 +145,22 @@ func _state() -> String:
 	return actor.call("snapshot").state
 
 
+## way 도중 벽을 놓치면 곧바로, 디딘 곳에서 벗어나면 DROP 넘게 떨어졌을 때 실패한다.
+## 떨어진 몸이 마침 다음 턱에 내려서면 상태와 높이만으로는 오른 것과 가릴 수 없다. 턱에서 벽으로 옮겨 붙으며 잠깐 뜨는 것은 둔다.
+func _pulse(actions: Dictionary, allow_cross := false) -> void:
+	var prior: String = last_frame.get("state", "")
+	await super(actions, allow_cross)
+	if not on_way or not failure.is_empty():
+		return
+	var y: float = last_frame.pos[1]
+	if last_frame.state != "air":
+		perch = y
+	elif prior in ["climb", "mantle"]:
+		_fail("lost the wall during way at %s, stamina %.1f" % [last_frame.pos, last_frame.stamina])
+	elif perch - y > DROP:
+		_fail("fell %.2f m during way at %s" % [perch - y, last_frame.pos])
+
+
 ## 공통 climb의 한 단계와 같은 순서로 누른다. 누르고 나서 상태를 본다.
 func _press(log: Array, label: String, hold: Dictionary, ticks: int, until: String) -> int:
 	var count := 0
@@ -161,6 +182,8 @@ func _way(c: Dictionary) -> void:
 	var goals := _goals(wall, int(c.way))
 	var log := {"wall": c.wall, "way": c.way, "from": tick, "rests": [], "least": 100.0}
 	var steps: Array = []
+	perch = actor.global_position.y
+	on_way = true  # 아래의 이른 return은 모두 실패한 뒤라 되돌리지 않는다
 	# 첫 턱 바로 아래에 서서 벽을 마주 본다
 	var foot := _spot(wall.line, goals[0][0])
 	var spot: Vector2 = foot.at - foot.back * 2.8
@@ -208,6 +231,7 @@ func _way(c: Dictionary) -> void:
 		if c.get("peek", true):
 			row["next_seen"] = await _peek(wall, goals[n + 1])
 		log.rests.append(row)
+	on_way = false
 	_note("common", {"op": "climb", "wall": c.wall, "steps": steps})
 	log["ticks"] = tick - log.from
 	log["end"] = _xyz(actor.global_position)

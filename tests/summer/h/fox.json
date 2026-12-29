@@ -24,7 +24,13 @@
           "op": "floor",
           "id": "h_f3",
           "from": 0,
-          "to": 0.95
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "h_f25",
+          "from": 0,
+          "to": 0.85
         },
         {
           "op": "use",
@@ -34,8 +40,14 @@
         },
         {
           "op": "floor",
+          "id": "h_f25",
+          "from": 0.85,
+          "to": 0
+        },
+        {
+          "op": "floor",
           "id": "h_f3",
-          "from": 0.94,
+          "from": 1,
           "to": 0
         },
         {

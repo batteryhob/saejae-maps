@@ -138,6 +138,27 @@ def freeze(src, run, plan, pad=False):
     return fingerprint(run)
 
 
+def changed(run, hashes):
+    return [name for name,digest in hashes.items() if hashlib.sha256((run / name).read_bytes()).hexdigest() != digest]
+
+
+def import_assets(run, hashes, env, timeout):
+    """An .import sidecar points into .godot/imported, which copies never carry. Build it in this run's
+    project only, after the fingerprint, so project_sha256 still covers source files alone."""
+    project = run / 'project'
+    if not any(project.rglob('*.import')):
+        return
+    print('Importing assets into this copy', flush=True)
+    log = run / 'import.log'
+    with log.open('w') as stream:
+        proc = subprocess.run(['godot','--headless','--path',str(project),'--import'], env=env, cwd=run,
+                              stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
+    if proc.returncode or 'ERROR:' in log.read_text(errors='replace'):
+        raise SystemExit('Asset import failed. See ' + str(log))
+    if changed(run, hashes):
+        raise SystemExit('Asset import changed frozen files: ' + ', '.join(changed(run, hashes)))
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('plan', type=Path)
@@ -185,6 +206,7 @@ def main():
     auth = Path.home() / '.Xauthority'
     if args.render and auth.is_file():
         env.setdefault('XAUTHORITY', str(auth))
+    import_assets(run, hashes, env, args.timeout)
     reports = []
     for i, phase in enumerate(plan['runs']):
         folder = run / f'{i:03d}-{phase["start"]}'
@@ -214,7 +236,7 @@ def main():
             row['error']='save leaked outside selected stage'
         if any(home.rglob(f's{args.stage}.json.tmp')):
             row['error']='temporary save left behind'
-        if hashes != {name:hashlib.sha256((run / name).read_bytes()).hexdigest() for name in hashes}:
+        if changed(run, hashes):
             row['error']='frozen source changed during playback'
         if (folder / 'audit.json').is_file():
             row['audit']=json.loads((folder / 'audit.json').read_text())

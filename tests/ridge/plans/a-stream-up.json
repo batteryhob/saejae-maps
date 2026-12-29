@@ -21,6 +21,7 @@
 {"op":"hold","ticks":60,"hold":{"move_right":1,"run":1}},
 {"op":"hold","ticks":20,"sample":"a_spring_pushed","view":"a-up-spring-pushed"},
 {"op":"floor","id":"a_f29","from":0,"to":1,"views":[{"label":"a-up-flow","near":[-136.9,-177.9],"r":0.8}]},
+{"op":"path","points":[[-229.2,25.7,-56.5],[-228.7,25.62,-53.5]]},
 {"op":"hold","ticks":20,"sample":"a_lip_water","view":"a-up-lip-water"},
 {"op":"floor","id":"a_f29","from":1,"to":0.9},
 {"op":"floor","id":"a_f6","from":0.1489,"to":1},

@@ -1,0 +1,61 @@
+{
+  "complete": true,
+  "partial": false,
+  "expected": 2,
+  "passed": [
+    {
+      "plan": "cross-forward",
+      "run": "20261229T174259Z-s5-agm_8u33",
+      "project_sha256": "fd7df7e4977c4dd1e9088c05df9873b70e0f2f68653802591494d9a850e5eb6c",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-forward.review.json",
+      "frames": 63892,
+      "fields": [
+        "m",
+        "n",
+        "o"
+      ],
+      "gates": [
+        "open"
+      ],
+      "transitions": [
+        "m>MN>n",
+        "n>NO>o"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-round",
+      "run": "20261229T175127Z-s5-lxkmdvh0",
+      "project_sha256": "fd7df7e4977c4dd1e9088c05df9873b70e0f2f68653802591494d9a850e5eb6c",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-round.review.json",
+      "frames": 112674,
+      "fields": [
+        "m",
+        "n",
+        "o"
+      ],
+      "gates": [
+        "open"
+      ],
+      "transitions": [
+        "o>NO>n",
+        "n>MN>m",
+        "m>MN>n",
+        "n>NO>o"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    }
+  ],
+  "failed": [],
+  "headless": true,
+  "pad": true,
+  "tail": true
+}

@@ -1,0 +1,5 @@
+{"runs": [
+ {"name": "wall3", "start": "map", "map": "n", "entry": "MN", "steps": [{"op": "stand", "at": [-155.4, 205.5, -97.4], "yaw": 0.0}, {"op": "hold", "ticks": 90}, {"op": "go", "at": [-153, 201, -94], "r": 1.2, "dy": 2.5}]},
+ {"name": "p5e", "start": "map", "map": "n", "entry": "MN", "steps": [{"op": "stand", "at": [48.25, 226.0, -150.75], "yaw": 285.9}, {"op": "hold", "ticks": 20}, {"op": "hold", "ticks": 150, "hold": {"move_forward": 1.0}}, {"op": "hold", "ticks": 60}, {"op": "go", "at": [48.2, 226.0, -150.8], "r": 1.2, "dy": 2.5}]},
+ {"name": "p5sw", "start": "map", "map": "n", "entry": "MN", "steps": [{"op": "stand", "at": [-11.75, 225.78, -159.75], "yaw": 94.4}, {"op": "hold", "ticks": 20}, {"op": "hold", "ticks": 150, "hold": {"move_forward": 1.0}}, {"op": "hold", "ticks": 60}, {"op": "go", "at": [-11.8, 225.8, -159.8], "r": 1.2, "dy": 2.5}]}
+]}

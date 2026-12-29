@@ -7,7 +7,7 @@
 |바꿀 것|파일|역할|
 |---|---|---|
 |조각의 그림|`art/<map>/<id>.tscn`|조각의 자식 `Skin`이 된다. 보이기만 한다|
-|G·H·I의 물만 교체|`art/<map>/Water.tscn`|기본 지면의 자식으로 붙인다. 이름의 대소문자를 지킨다|
+|계획 수면만 교체|`art/<map>/Water.tscn`|`maps/<map>_water.gd`가 있는 맵에서만 읽어 기본 지면의 자식으로 붙인다. 이름의 대소문자를 지킨다|
 |지면 전체의 그림|`art/<map>/ground.tscn`|수면을 포함해 지면의 그림 전체를 책임진다. 별도 `Water.tscn`은 불러오지 않는다|
 |하늘, 빛, 먼 산|`art/<map>/Sky.tscn`|셋을 한꺼번에 바꾼다|
 |플레이어의 몸|`art/<map>/player.tscn`|부모의 `snapshot()`과 `carry_point()`를 읽어 자세를 스스로 그린다|
@@ -48,7 +48,9 @@
 
 알림에는 id, 이유, 경로가 나온다.
 
-`map_root.swap_path(folder, id)`가 그림과 충돌에 같은 소유 맵 규칙을 적용한다. G·H·I에서 `pieces/<map>/ground.tscn`으로 충돌 지면까지 교체하면 기본 지형 격자와 달라질 수 있어 물만 따로 붙이지 않는다. 이때는 수면까지 포함한 지면 그림을 함께 넣는다. [수면과 낙차 읽기](summer/technical/water.md)
+`map_root.swap_path(folder, id)`가 그림과 충돌에 같은 소유 맵 규칙을 적용한다. 물은 맵 이름이 아니라 계획 파일 `maps/<map>_water.gd`가 있는지로 가린다. 계획이 있으면 기본 지면에 `Water.tscn`을 붙이고, 그 장면이 없으면 회색 검수용 수면을 그린다. 계획이 없는 맵에 넣은 `Water.tscn`은 알리지 않고 지나친다. M의 언 물길처럼 계획이 없는 물은 지면 그림에 넣는다.
+
+계획이 있는 맵도 `pieces/<map>/ground.tscn`으로 충돌 지면까지 교체하면 기본 지형 격자와 달라질 수 있어 물만 따로 붙이지 않는다. 이때는 수면까지 포함한 지면 그림을 함께 넣는다. [수면과 낙차 읽기](summer/technical/water.md) · [열다섯 맵 교체 검사](preart/swap.md)
 
 지면 검사는 문에서 안쪽으로 6 m 들어간 실제 도착 위치를 쓴다. 교체를 거부하면 기본 충돌이 등록될 때까지 물리 두 틱을 더 기다린다. [출입구 왕복 검사](../tests/collision/README.md)에서 전환 횟수와 내려놓은 돌의 상태를 확인한다.
 

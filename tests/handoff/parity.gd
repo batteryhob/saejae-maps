@@ -1,5 +1,5 @@
 extends SceneTree
-## A~I 기본 표현 비교. map_entered에서 첫 이동 직전의 장면을 읽는다.
+## 기본 표현 비교. map_entered에서 첫 이동 직전의 장면을 읽는다. 출력 경로 뒤에 맵을 적으면 그 맵만 연다.
 ## 실화면 렌더러가 생성한 물도 포함한다. 인스턴스 번호와 자동 이름은 매번 달라지므로 제외한다.
 var streams := {}
 var counts := {}
@@ -19,7 +19,10 @@ func put(key: String, data: Variant):
 	streams[key].update(var_to_bytes(data))
 
 
-func paint(geom: Mesh):
+func paint(geom: Mesh, at: Node):
+	if geom == null:
+		errors.append("missing mesh %s" % at.get_path())
+		return
 	counts.meshes += 1
 	put("meshes", [geom.get_class(), geom.get_surface_count()])
 	for i in geom.get_surface_count():
@@ -33,6 +36,8 @@ func paint(geom: Mesh):
 		counts.vertices += arrays[Mesh.ARRAY_VERTEX].size()
 		if arrays[Mesh.ARRAY_INDEX] != null:
 			counts.indices += arrays[Mesh.ARRAY_INDEX].size()
+	if geom.get_faces().is_empty():  # 표면이 없거나 꼭짓점만 있으면 노드가 있어도 보이지 않는다
+		errors.append("missing faces %s" % at.get_path())
 
 
 func shape(s: Shape3D):
@@ -80,14 +85,14 @@ func walk(n: Node):
 					shape(n.shape_owner_get_shape(owner, idx))
 		if n is MeshInstance3D:
 			put("meshes", [counts.nodes3d, n.global_transform])
-			paint(n.mesh)
+			paint(n.mesh, n)
 		if n is MultiMeshInstance3D:
 			var multi = n.multimesh
 			put("meshes", [counts.nodes3d, n.global_transform, multi.instance_count, multi.visible_instance_count])
 			counts.multimesh_instances += multi.instance_count
 			for i in multi.instance_count:
 				put("meshes", multi.get_instance_transform(i))
-			paint(multi.mesh)
+			paint(multi.mesh, n)
 	for child in n.get_children():
 		walk(child)
 
@@ -122,8 +127,9 @@ func measure(world, journey):
 	for key in streams:
 		hashes[key] = streams[key].finish().hex_encode()
 	var water = world.get_node_or_null("Pieces/ground/Skin/Water")
-	if (world.data.map in ["g", "h", "i"]) != (water is MeshInstance3D):
-		errors.append("water mesh mismatch")
+	var planned := ResourceLoader.exists("res://maps/%s_water.gd" % world.data.map)  # blockout.gd와 같은 기준. 계획이 생긴 맵은 저절로 든다
+	if planned != (water is MeshInstance3D):
+		errors.append("water mesh mismatch " + world.data.map)
 	if counts.meshes == 0 or counts.faces == 0:
 		errors.append("empty world")
 	return {"counts": counts, "sha256": hashes, "entry": snapshot.entry, "water_mesh": water != null}
@@ -131,7 +137,7 @@ func measure(world, journey):
 
 func _run():
 	var args = OS.get_cmdline_user_args()
-	if args.size() != 1 or not args[0].is_absolute_path() or FileAccess.file_exists(args[0]):
+	if args.is_empty() or not args[0].is_absolute_path() or FileAccess.file_exists(args[0]):
 		push_error("Provide one new, absolute output path")
 		quit(1)
 		return
@@ -140,8 +146,12 @@ func _run():
 		quit(1)
 		return
 	var journey = root.get_node("Journey")
+	var keys := Array(args.slice(1))
+	if keys.is_empty():
+		for stage in journey.STAGES:
+			keys += journey.STAGES[stage]
 	var report = {}
-	for key in "abcdefghi":
+	for key in keys:
 		if change_scene_to_file("res://maps/%s.tscn" % key) != OK:
 			quit(2)
 			return

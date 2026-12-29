@@ -8,6 +8,17 @@ const FOX_PAIR := {"d": "midboss stone", "e": "npc stone", "f": "stone stone",
 	"j": "npc stone", "k": "midboss stone", "l": "stone stone",
 	"m": "npc stone", "n": "midboss stone", "o": "stone stone"}
 const SUBJECT := {"j_story": "사연", "l_help": "증표"}  # the word that names each S4 errand on screen
+const HELD_GAP := 0.001  # m. Read in one frame, a carried stone sits exactly on carry_point(). One frame late, it does not
+
+# Runs after every other _process and so sees each frame as it is drawn.
+class FrameEnd extends Node:
+	signal reached
+
+	func _init() -> void:
+		process_priority = 1 << 30
+
+	func _process(_delta: float) -> void:
+		reached.emit()
 
 var fox_before := {}
 var n_fox := 0
@@ -17,6 +28,7 @@ var carry_climb_ticks := 0
 var carry_waist_ticks := 0
 var carry_hand_ticks := 0
 var max_carry_speed := 0.0
+var held_gap := INF  # stone to carry_point() in the last drawn frame, INF without a stone
 var max_attachment_error := 0.0
 var n_held := 0
 var peak_height := -INF
@@ -29,6 +41,9 @@ func _boot() -> void:
 	if int(config.stage) != journey.get("stage"):
 		_fail("--stage not selected by Journey")
 		return
+	var frame_end := FrameEnd.new()
+	frame_end.reached.connect(_measure_held)
+	root.add_child(frame_end)
 	await super()
 	if failure:
 		return
@@ -60,6 +75,15 @@ func _check_save(disk: Dictionary, live: Dictionary, resumed: bool) -> void:
 	if disk.get("map", "") not in config.fields:
 		_fail("save belongs to a different stage")
 
+# The tick moves the actor and _process then moves the stone. _pulse can resume between the two, as headless runs do,
+# and would pair this tick's actor with the last tick's stone. So the pair is read here, whatever _next_boundary awaits.
+func _measure_held() -> void:
+	held_gap = INF
+	if is_instance_valid(actor) and actor.is_inside_tree() and not journey.get("traveling"):
+		var obj: Node3D = world.call("piece", journey.call("carried"))
+		if obj:
+			held_gap = obj.global_position.distance_to(actor.call("carry_point").origin)
+
 func _pulse(actions: Dictionary, allow_cross := false) -> void:
 	var old: String = journey.call("carried")
 	await super(actions, allow_cross)
@@ -83,12 +107,9 @@ func _pulse(actions: Dictionary, allow_cross := false) -> void:
 	if not obj or not obj.is_visible_in_tree() or obj.call("state") != "carried":
 		_fail("stone was not present while carrying")
 		return
-	var spot: Transform3D = actor.call("carry_point")
-	var gap := obj.global_position.distance_to(spot.origin)
-	max_attachment_error = maxf(max_attachment_error, gap)
-	# Actor and prop updates can be one physics tick apart.
-	if gap > 0.5:
-		_fail("stone detached from actor by %.3f m" % gap)
+	max_attachment_error = maxf(max_attachment_error, held_gap)
+	if held_gap > HELD_GAP:
+		_fail("stone detached from actor by %.3f m" % held_gap)
 	var belt := float(actor.get("_stow"))
 	if last_frame.state in ["climb", "mantle"]:
 		carry_climb_ticks += 1

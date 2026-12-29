@@ -1,0 +1,277 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "j",
+   "entry": "JK",
+   "no_collection": false,
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "j_door"
+    },
+    {
+     "op": "floor",
+     "id": "j_f4b",
+     "from": 0.822,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      20,
+      194.5,
+      -187
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_f4",
+     "from": 1,
+     "to": 0.471
+    },
+    {
+     "op": "floor",
+     "id": "j_west",
+     "from": 0.971,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      -66,
+      112.6,
+      14
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_f3",
+     "from": 1,
+     "to": 0.547
+    },
+    {
+     "op": "floor",
+     "id": "j_gap",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -19,
+      108.6,
+      70
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_stone",
+     "from": 0,
+     "to": 0.95
+    },
+    {
+     "op": "use",
+     "id": "j_stone1",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "stones": {
+       "j_stone1": "carried"
+      }
+     }
+    },
+    {
+     "op": "floor",
+     "id": "j_stone",
+     "from": 0.95,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "j_gap",
+     "from": 0.8,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "j_f3",
+     "from": 0.522,
+     "to": 0.028
+    },
+    {
+     "op": "floor",
+     "id": "j_trav",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "j_f2b",
+     "from": 0.18,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      90,
+      51.5,
+      117
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_smith",
+     "from": 0,
+     "to": 0.151
+    },
+    {
+     "op": "floor",
+     "id": "j_south",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      -38,
+      15,
+      240
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_f1b",
+     "from": 0,
+     "to": 0.544
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "ford2"
+    },
+    {
+     "op": "drop",
+     "want": {
+      "armed": true,
+      "carried": "",
+      "stones": {
+       "j_stone1": "ground"
+      }
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 60,
+     "sample": "ford2_stone"
+    },
+    {
+     "op": "use",
+     "id": "j_stone1",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "armed": false,
+      "carried": "j_stone1",
+      "stones": {
+       "j_stone1": "carried"
+      }
+     }
+    },
+    {
+     "op": "floor",
+     "id": "j_f1b",
+     "from": 0.56,
+     "to": 1
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "ford2_over"
+    },
+    {
+     "op": "floor",
+     "id": "j_f1b",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      -46,
+      15,
+      245
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "j_f1",
+     "from": 1,
+     "to": 0.64
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "ford1"
+    },
+    {
+     "op": "drop",
+     "want": {
+      "armed": true,
+      "carried": "",
+      "stones": {
+       "j_stone1": "ground"
+      }
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 60,
+     "sample": "ford1_stone"
+    },
+    {
+     "op": "use",
+     "id": "j_stone1",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "armed": false,
+      "carried": "j_stone1",
+      "stones": {
+       "j_stone1": "carried"
+      }
+     }
+    },
+    {
+     "op": "floor",
+     "id": "j_f1",
+     "from": 0.62,
+     "to": 0.06
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "want": {
+      "map": "j",
+      "state": "ground",
+      "carried": "j_stone1"
+     },
+     "sample": "j_home"
+    }
+   ]
+  }
+ ]
+}

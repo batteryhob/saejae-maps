@@ -1,0 +1,173 @@
+[
+  {
+    "run": "20261229T181918Z-s2-_thjw02i",
+    "stage": 2,
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "project_sha256": "fd7df7e4977c4dd1e9088c05df9873b70e0f2f68653802591494d9a850e5eb6c",
+    "plan_sha256": "f354997342fa85bb1f80a27131d8d8fdc2e1f80e2241d562793e39ff7a016b23",
+    "pad": true,
+    "render": false,
+    "partial": false,
+    "phases": [
+      {
+        "mode": "map",
+        "commands": 73,
+        "ticks": 27561,
+        "climbs": [
+          {
+            "wall": "f_w4",
+            "step": 59,
+            "climb_ticks": 2037,
+            "min_verified_contacts": 2,
+            "min_stamina": 61.53333333333526,
+            "first": [
+              -83.27863311767578,
+              110.33053588867188,
+              -276.7591247558594
+            ],
+            "last": [
+              -82.96712493896484,
+              160.45892333984375,
+              -278.04962158203125
+            ],
+            "topped_m": [
+              51.51615905761719
+            ],
+            "slipped": []
+          }
+        ],
+        "unpaused_ticks": {
+          "f": 27556
+        },
+        "arrivals": [
+          [
+            "f",
+            "EF"
+          ]
+        ],
+        "portals": [],
+        "metres": 2433.16,
+        "floor_sequence": [
+          "f_f1",
+          "f_p1",
+          "f_f5",
+          "f_f22",
+          "f_f5",
+          "f_f6",
+          "f_f5",
+          "f_f6",
+          "f_f3",
+          "f_f4",
+          "f_p2",
+          "f_f12",
+          "f_f9",
+          "f_f12",
+          "f_p2",
+          "f_f11",
+          "f_f17",
+          "f_p6",
+          "f_f18",
+          "f_p5",
+          "f_f14",
+          "f_p7",
+          "f_w4",
+          "f_p7",
+          "f_w4",
+          "f_p7",
+          "f_w4",
+          "f_p7",
+          "f_w4",
+          "f_f15",
+          "f_f4",
+          "f_p2",
+          "f_f9",
+          "f_f24",
+          "f_p3"
+        ],
+        "wall_ticks": {
+          "f_w4": 2037
+        },
+        "min_stamina": 57.7333333333351,
+        "held_ticks": {
+          "f_stone2": 14579
+        },
+        "carry_metres": 1171.33,
+        "waist_ticks": 2217,
+        "run_carry_ticks": 10724,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [],
+        "tail_framed": {
+          "f": 0
+        },
+        "actions": [
+          [
+            "f_stone2",
+            "carried",
+            0
+          ],
+          [
+            "f_stone2",
+            "rest",
+            0
+          ],
+          [
+            "f_stone2",
+            "carried",
+            0
+          ],
+          [
+            "f_plinth",
+            "1",
+            1
+          ],
+          [
+            "f_prayer",
+            "on",
+            1
+          ]
+        ],
+        "marks": [
+          [
+            "stones",
+            "f_stone2"
+          ],
+          [
+            "stones",
+            "f_stone2"
+          ],
+          [
+            "stones",
+            "f_stone2"
+          ],
+          [
+            "lesson",
+            "climb"
+          ],
+          [
+            "stones",
+            "f_stone2"
+          ]
+        ],
+        "saves": [
+          "f_prayer"
+        ],
+        "resume_checks": 0,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [
+          {
+            "gate": "shut",
+            "marks": [],
+            "prompt": "성황신의 치마 챙기기",
+            "taken": false,
+            "visible": true
+          }
+        ],
+        "rock_suites": [],
+        "rock_cases": [],
+        "arenas": []
+      }
+    ]
+  }
+]
