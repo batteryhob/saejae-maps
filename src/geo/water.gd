@@ -512,7 +512,7 @@ func _trace(id: String, floors: Dictionary) -> Array[PackedFloat32Array]:
 				if _ground.height(p.x, p.y) > _ground.height(from.x, from.y) + 0.1:  # 턱의 비탈이다
 					break
 				out.push_front(_moved(first, p, -from.distance_to(p)))
-	if _reaches[id]["down"] == "":
+	if _reaches[id]["down"] == "" and not id in _plan.get("sinks", []):  # 땅속으로 스미는 물은 적은 자리에서 그친다
 		var last := out[-1]
 		var from := Vector2(last[0], last[2])
 		var way := (from - Vector2(out[-2][0], out[-2][2])).normalized()
