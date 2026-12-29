@@ -11,6 +11,7 @@ extends RefCounted
 const WaterBlockout := preload("res://src/view/water_blockout.gd")
 const POSE_PATH := "res://src/player/pose.gd"
 const LAYER_WORLD := 1 << 0
+const WATER_MAPS := ["g", "h", "i", "j", "k", "l", "m", "n", "o"]  # 계획 수면을 회색 면으로 보이는 맵. 물 계획이 없으면 그리지 않는다
 
 # 면의 밝기(선형). 같은 빛에서 걷는 면, 잡히는 벽, 막힌 사면, 젖은 벽 순으로 밝다.
 const WALK := 0.5
@@ -575,9 +576,11 @@ class Target extends Proxy:
 
 ## 차는 돌의 대역. 차이면 조각이 남긴 path를 그대로 굴러가 그 끝에 잠깐 남고, 다시 찰 수 있을 때 제자리에 돌아와 있다.
 ## 판정은 찬 순간 조각이 이미 끝냈다. 양옆의 부스러기는 표적을 멈추는 폭이며, 막혀서 짧게 굴렀으면 거기까지만 보인다.
+## 눈덩이도 이 대역을 쓴다. 굴러간 만큼 커지는 것만 다르다.
 class Rock extends Proxy:
 	const RISE := 0.3  # 바닥에서 돌의 가운데까지
 	var rolling: Node3D  # 굴러가는 동안에만 보이는 돌
+	var swell := 0.0  # 1 m 굴러갈 때마다 커지는 비율
 	var _piece: Node3D
 
 	func _init(piece: Node3D) -> void:
@@ -601,8 +604,24 @@ class Rock extends Proxy:
 		var path: PackedVector3Array = _piece.path
 		var n := int(at)
 		var spot := path[n].lerp(path[mini(n + 1, path.size() - 1)], at - n)
-		rolling.position = to_local(spot) + Vector3.UP * RISE
-		rolling.rotation.x = -at * _piece.STEP / RISE
+		var grown: float = 1.0 + at * _piece.STEP * swell
+		rolling.scale = Vector3.ONE * grown
+		rolling.position = to_local(spot) + Vector3.UP * RISE * grown
+		rolling.rotation.x = -at * _piece.STEP / RISE / grown
+
+
+## 낙엽더미의 대역. 흩날린 잎은 찬 순간 조각이 정한 거리까지만 보인다. 막혀서 짧게 퍼졌으면 그 너머의 잎은 숨긴다.
+class Leaves extends Proxy:
+	var _piece: Node3D
+
+	func _init(piece: Node3D) -> void:
+		_piece = piece
+
+	func on_state(state: String) -> void:
+		super(state)
+		if state == "out":
+			for leaf: Node3D in embers.get_children():
+				leaf.visible = Vector2(leaf.position.x, leaf.position.z).length() <= _piece.run + 0.01
 
 
 ## map_root가 조각과 플레이어를 모두 세운 뒤 한 번 부른다. 이미 Skin이 있는 조각은 건드리지 않는다.
@@ -632,9 +651,10 @@ static func _skin(map: Node3D, piece: Node3D, tones: Dictionary) -> Node3D:
 		return _stand_in(piece, kind, tones)
 	if kind == "ground" and piece.scene_file_path.is_empty():  # 충돌을 교체한 지면은 높이 격자와 어긋날 수 있다
 		var skin := _terrain(piece, map.ground, tones["ground"])
-		if map.data["map"] in ["g", "h", "i"]:
+		if map.data["map"] in WATER_MAPS:
 			var water := _art(map, "Water")
-			if water == null and DisplayServer.get_name() != "headless":
+			var planned := ResourceLoader.exists("res://maps/%s_water.gd" % map.data["map"])
+			if water == null and planned and DisplayServer.get_name() != "headless":
 				water = WaterBlockout.new().build(map)
 			if water != null:
 				water.name = "Water"
@@ -796,8 +816,10 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 	match kind:
 		"dummy":
 			skin = Target.new(piece.map.player, tones["target"])
-		"kickrock":
+		"kickrock", "snow":
 			skin = Rock.new(piece)
+		"leaf":
+			skin = Leaves.new(piece)
 		_:
 			skin = Proxy.new()
 	var ink: Material = tones["ink"]
@@ -841,6 +863,10 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 			_stand_in_fire(skin, piece, tones)
 		"splash":
 			_stand_in_splash(skin, piece, tones)
+		"leaf":
+			_stand_in_leaf(skin, piece, tones)
+		"snow":
+			_stand_in_snow(skin, piece, tones)
 		"kickrock":
 			_stand_in_rock(skin, piece, tones)
 		"dummy":  # 서 있으면 멀쩡하고, 멈춘 동안 뒤로 젖혀지며 머리 위에 고리가 뜬다
@@ -885,6 +911,18 @@ static func _stand_in_item(skin: Proxy, item: String, ink: Material, chalk: Mate
 				scale_mark.rotation_degrees.x = 50.0
 				skin.put(scale_mark, Vector3(0, 0.25 + 0.3 * n, 0))
 			skin.put(_ring(0.36, ink), Vector3.UP * 0.11)
+		"story":  # 사연을 내려 적은 판. 본편의 인물이 들어올 자리라 사람을 세우지 않는다
+			for side: float in [-0.36, 0.36]:
+				skin.put(_post(0.05, 0.05, 1.5, ink), Vector3(side, 0.75, 0.0))
+			skin.put(_slab(Vector3(0.72, 0.9, 0.06), chalk), Vector3(0.0, 0.95, 0.0))
+			for line: float in [-0.2, 0.0, 0.2]:
+				skin.put(_slab(Vector3(0.06, 0.62, 0.1), ink), Vector3(line, 0.95, 0.0))
+		"help":  # 받침에 세운 둥근 증표
+			skin.put(_post(0.07, 0.05, 0.9, ink), Vector3(0.0, 0.45, 0.0))
+			var token := _ring(0.36, chalk)
+			token.rotation_degrees.x = 90.0
+			skin.put(token, Vector3(0.0, 1.22, 0.0))
+			skin.put(_ball(0.34, 0.34, chalk), Vector3(0.0, 1.22, 0.0))
 		"skirt":  # 횃대에 걸린 치마. 사람 키에 가까운 종 모양이라 발치에 놓인 먹을 것과 멀리서도 갈린다
 			skin.put(_post(0.04, 0.04, 1.5, ink), Vector3(0.0, 0.75, 0.0))
 			skin.put(_slab(Vector3(1.0, 0.06, 0.06), ink), Vector3(0.0, 1.46, 0.0))
@@ -987,6 +1025,52 @@ static func _stand_in_splash(skin: Proxy, piece: Node3D, tones: Dictionary) -> v
 			chip.position = Vector3(off, 0.0, -sqrt(reach * reach - off * off))
 			skin.embers.add_child(chip)
 	skin.put(skin.embers, Vector3.UP * 0.14)
+	skin.embers.hide()
+
+
+## 쌓인 낙엽. 봉긋한 더미와 잎은 찰 수 있을 때만 보이고, 납작한 자리는 남아 돌아올 곳을 알린다.
+## 흩날린 잎은 실제로 표적을 멈추는 부채꼴 안에만 놓는다.
+static func _stand_in_leaf(skin: Leaves, piece: Node3D, tones: Dictionary) -> void:
+	skin.put(_post(0.95, 0.8, 0.3, tones["ink"]), Vector3.DOWN * 0.1)
+	skin.put(_ball(1.5, 0.8, tones["ink"]), Vector3.UP * 0.05, ["set"])
+	for n: int in 11:
+		var turn := n * 137.5  # 황금각이라 잎이 줄을 서지 않는다
+		var out := 0.66 * sqrt(n / 11.0)
+		var leaf := _slab(Vector3(0.4, 0.03, 0.24), tones["chalk"])
+		leaf.rotation_degrees = Vector3(0.0, turn, -50.0 * out)  # 가장자리로 갈수록 더미를 따라 눕는다
+		skin.put(leaf, Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(turn)) * out + Vector3.UP * (0.47 - out * out * 0.5), ["set"])
+	skin.embers = Node3D.new()
+	for n: int in range(1, 6):
+		var along: float = piece.REACH * n / 5.0
+		for side: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			var chip := _slab(Vector3(0.34, 0.03, 0.2), tones["chalk"])
+			chip.rotation_degrees = Vector3(18.0, n * 47.0 + side * 80.0, 12.0)
+			chip.position = Vector3(side * piece.spread(along) * 0.9, 0.0, -along).limit_length(piece.REACH)
+			skin.embers.add_child(chip)
+	skin.put(skin.embers, Vector3.UP * 0.14)
+	skin.embers.hide()
+
+
+## 쌓인 눈. 봉긋한 더미는 찰 수 있을 때만 보이고, 차면 눈덩이가 굴러가며 커진다. 납작한 자리는 남아 돌아올 곳을 알린다.
+## 양옆에 떨어진 눈은 표적을 멈추는 폭의 양 끝이라 멀수록 벌어진다.
+static func _stand_in_snow(skin: Rock, piece: Node3D, tones: Dictionary) -> void:
+	skin.put(_post(0.95, 0.8, 0.3, tones["ink"]), Vector3.DOWN * 0.1)
+	skin.put(_ball(1.5, 1.1, tones["chalk"]), Vector3.UP * 0.08, ["set"])
+	skin.put(_ball(0.85, 0.7, tones["chalk"]), Vector3(0.18, 0.5, 0.1), ["set"])
+	skin.swell = 0.25  # 7 m를 가면 지름 0.6 m가 1.6 m 남짓이 된다
+	skin.rolling = Node3D.new()
+	skin.rolling.add_child(_ball(Rock.RISE * 2.0, Rock.RISE * 2.0, tones["chalk"]))
+	skin.rolling.add_child(_ring(Rock.RISE + 0.02, tones["ink"]))  # 구르는 것이 보이게 두른 띠
+	skin.put(skin.rolling, Vector3.UP * Rock.RISE)
+	skin.rolling.hide()
+	skin.embers = Node3D.new()
+	for n: int in range(1, 6):
+		var along: float = piece.REACH * n / 5.0
+		for side: float in [-1.0, 1.0]:
+			var chip := _ball(0.36, 0.22, tones["chalk"])
+			chip.position = Vector3(side * piece.spread(along), 0.0, -along)
+			skin.embers.add_child(chip)
+	skin.put(skin.embers, Vector3.UP * 0.06)
 	skin.embers.hide()
 
 

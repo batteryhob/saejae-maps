@@ -5,7 +5,8 @@ extends Node
 
 const UIFont := preload("res://src/ui_font.gd")
 const LAYER := 1000  # Veil은 시작할 때 화면을 가린다. 제목은 그 위에 놓는다
-const PLACES := {1: "감돌벼루 · 도래골 · 송곳니재", 2: "1관 · 성황신전 · 꽃밭서덜", 3: "2관 · 왕꾸구리전 · 급류"}  # 스테이지마다 지나는 곳
+const PLACES := {1: "감돌벼루 · 도래골 · 송곳니재", 2: "1관 · 성황신전 · 꽃밭서덜", 3: "2관 · 왕꾸구리전 · 급류",
+	4: "3관 · 강철이전 · 강철이등", 5: "산신들의 놀이터 · 학주전 · 새들도 못 넘는 하늘"}  # 스테이지마다 지나는 곳
 
 var _buttons: Array[Button] = []
 var _picked := 0
