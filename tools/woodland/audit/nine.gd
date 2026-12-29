@@ -46,6 +46,7 @@ const STONE := ["gravel", "shard", "slab", "talus", "bedrock"]
 const STEPS := 120
 const STALL := 600 # Seconds for one route, far beyond a software renderer.
 const SPARE := 1 << 18 # A render layer the game leaves empty.
+const REACH := 370.0 # Every tree this near the player is drawn, in metres.
 var title := "NINE"
 var usual := "abcdefghi"
 var scope := "abcdefghijklmno"
@@ -341,8 +342,9 @@ func check_season(layer: Node, id: String, season: String, counts: Dictionary) -
 	if id == "j":
 		check(counts.silver > 0, "j has no silver grass")
 
-# J~O. Average the pixels that one kind of paint puts on screen, under the light and
-# camera of the walk. Everything else leaves the frame, so no hill can hide a mistake.
+# J~O. Average the pixels that one kind of paint puts on screen from the current camera.
+# Everything else leaves the frame, so no hill can hide a mistake. The sun leaves with it
+# unless it is put on the spare layer too; without it only the shade of the paint is read.
 func tint(faces: Array) -> Color:
 	var camera := root.get_camera_3d()
 	var hud: CanvasLayer = current_scene.get_node("Hud")
@@ -376,28 +378,91 @@ func tint(faces: Array) -> Color:
 	sum /= maxi(count, 1)
 	return Color(sum.x, sum.y, sum.z, float(count) * 9. / (frame.get_width() * frame.get_height()))
 
-# Spring and summer crowns average red/green .55-.70 on these screens and their ground
-# .49-.63; the autumn ones 1.24-1.80 and .85-.97. Snow lifts the ground from blue
-# .54 at most to .83 at least. Each limit sits between the two sides.
+# What the walk itself shows, in the shade of the paint. Spring and summer crowns average
+# red/green .55-.70 on these screens and their ground .49-.63; the autumn ones 1.15-1.80
+# and .83-.97. Snow lifts the ground from blue .54 at most to .83 at least. Each limit
+# sits between the two sides. A walk without a crown in view leaves them to check_crowns.
 func check_colour(layer: Node, ground: Node, tag: String, season: String) -> void:
-	var broadleaf := []
+	var crowns := {} # Every kind of tree that turns with the year, and its batches.
 	for draw: MultiMeshInstance3D in layer.find_children("*", "MultiMeshInstance3D", true, false):
 		if not draw.is_visible_in_tree() or not draw.multimesh:
 			continue
 		for i in draw.multimesh.mesh.get_surface_count():
 			var paint := draw.multimesh.mesh.surface_get_material(i) as ShaderMaterial
 			if paint and paint.shader and paint.shader.code.contains("sansu_crown.gdshaderinc") and not paint.get_shader_parameter("species") in [0,3,6,7]:
-				broadleaf.append(draw)
+				crowns.get_or_add(str(draw.get_meta(&"catalog", "")).get_slice("_", 0), []).append(draw)
 				break
+	var broadleaf := []
+	for draws: Array in crowns.values():
+		broadleaf.append_array(draws)
 	var leaf := tint(broadleaf)
 	var land := tint(ground.get_children())
-	print(title, " ", tag, " colour leaf=", leaf, " land=", land)
+	print(title, " ", tag, " colour leaf=", leaf, " land=", land, " crowns in view=", percent(leaf.a))
 	if season == "autumn":
-		check(leaf.a > 0. and leaf.r > leaf.g and leaf.r > leaf.b, tag + " crowns have not turned")
+		check(leaf.a == 0. or (leaf.r > leaf.g and leaf.r > leaf.b), tag + " crowns have not turned")
 		check(land.r > land.g * .74, tag + " spring ground")
 	else:
 		check(leaf.g <= maxf(leaf.r, leaf.b), tag + " green leaves in the snow")
 		check(land.r > .4 and land.b > .68, tag + " bare ground")
+	check_crowns(layer, crowns, tag, season)
+
+func percent(share: float) -> String:
+	return "%.2f%%" % (share * 100.) if share > 0. else "none"
+
+# A walk may end before a cliff or an open slope with no broadleaf tree in view, and one
+# average can hide a kind that stayed green. So every kind is read once more on its own,
+# in full sun, by a spare camera 14 m from its tree nearest to the walk. The game keeps
+# its camera and clock. Read this way spring and summer crowns have red/green .50-.93 and
+# autumn ones 1.13-2.74; only blossom comes near them, with red/blue 1.1 against 1.9.
+func check_crowns(layer: Node, crowns: Dictionary, tag: String, season: String) -> void:
+	var here: Vector3 = current_scene.player.global_position
+	var nearest := {}
+	for cell: Dictionary in layer.tree_rows.values():
+		for key: String in cell:
+			var kind := key.get_slice("_", 0)
+			if kind in ["pine", "birch"]:
+				continue
+			for pose: Transform3D in cell[key]:
+				if not nearest.has(kind) or here.distance_to(pose.origin) < here.distance_to(nearest[kind].origin):
+					nearest[kind] = pose
+	var lens := root.get_camera_3d()
+	var eye := Camera3D.new()
+	eye.fov = lens.fov
+	eye.far = lens.far
+	root.add_child(eye)
+	eye.make_current()
+	var suns := current_scene.find_children("*", "DirectionalLight3D", true, false)
+	for sun: DirectionalLight3D in suns:
+		sun.layers |= SPARE
+	var kinds := 0
+	for kind: String in nearest:
+		var away := here.distance_to(nearest[kind].origin)
+		var line := "%s %s crown %s %d m away " % [title, tag, kind, roundi(away)]
+		if away > REACH:
+			print(line, "not read, too far to be drawn")
+			continue
+		kinds += 1
+		if not crowns.has(kind):
+			check(false, "%s %s is planted but not drawn" % [tag, kind])
+			continue
+		var heart: Vector3 = nearest[kind] * crowns[kind][0].multimesh.mesh.get_aabb().get_center()
+		var side := (here - heart) * Vector3(1, 0, 1)
+		eye.look_at_from_position(heart + side.normalized() * 14., heart)
+		eye.force_update_transform()
+		var leaf := tint(crowns[kind])
+		print(line, "sample=", percent(leaf.a), " colour=", Vector3(leaf.r, leaf.g, leaf.b).snappedf(.001), " red/green=", snappedf(leaf.r / maxf(leaf.g, .001), .01))
+		check(leaf.a > .005, "%s %s shows no crown" % [tag, kind])
+		if season == "autumn":
+			check(leaf.r > leaf.g * 1.03 and leaf.r > leaf.b * 1.4, "%s %s has not turned" % [tag, kind])
+		else:
+			check(leaf.g <= maxf(leaf.r, leaf.b), "%s %s is green in the snow" % [tag, kind])
+	if kinds == 0:
+		print(title, " ", tag, " crown none to read")
+		check(season == "winter", tag + " has no broadleaf tree to turn")
+	for sun: DirectionalLight3D in suns:
+		sun.layers &= ~SPARE
+	lens.make_current()
+	eye.free()
 
 # The first bridge starts hidden. Check its actual render material, not visibility.
 func check_bridge(piece: Node, link: Dictionary) -> void:

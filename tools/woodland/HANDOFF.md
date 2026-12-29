@@ -1,5 +1,7 @@
 # 새재 맵디자인팀 인계 · 1~5스테이지
 
+> **원본 인계서 · 324fe9e**  아래 절차는 통합 전 상태를 설명한다. 이 브랜치에는 J~O의 배치까지 들어 있다. 아래의 원본 이식 명령을 다시 실행하면 통합 변경이 사라진다. [현재 검수 결과와 재현 방법](../../docs/nature/README.md)을 사용한다.
+
 **최신 맵 작업 브랜치에 `art/af-nature`의 `art/`와 `tools/woodland/`를 통합해 주세요.** 이 두 경로에 자연물 전체와 생성·검수 도구가 들어 있습니다. 맵팀에서 관리하는 지형, 충돌, 진행·저장, 카메라와 HUD를 유지합니다. 과거 실험 보관소 `art-lab/`은 이식 대상에서 제외합니다.
 
 검수용으로는 `art/af-nature` 자체를 받아 Godot 4.7.2에서 루트의 `project.godot`을 열면 됩니다. A~I는 자연물 아트가 적용되어 있고 J~O는 회색 지형입니다. [검수 시점의 파일 목록](https://github.com/batteryhob/saejae-maps/tree/44bad59a200091e6d44b8c911f593bcee723a69a)은 맵 인계본 `fd28bc1`과 아트 `9eea234`를 합친 상태입니다.
@@ -88,4 +90,4 @@ godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/check_j_o
 godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/check_j_o.gd -- mno
 ```
 
-`nine.gd`는 A~I 전용입니다. J~O의 아트를 만들면 새 계절 기준과 내부 보행 경로를 추가하고 기본 지면을 기대하는 `check_j_o.gd`도 교체합니다. 기존 맵팀의 관문·왕복·시야·등반·발차기 검사도 통합 후 다시 실행합니다.
+**통합 후 갱신** · 현재 `nine.gd`는 A~O를 열며, `check_j_o.gd`는 J~O만 검사합니다. 위 헤드리스 명령은 색을 재지 않습니다. 실제 계절색과 걷기 화면은 [GL 실행법](../../docs/nature/artchecks.md)으로 확인합니다. [통합본 기록](../../docs/nature/README.md)에 관문, 왕복, 시야, 등반, 발차기 결과를 모았습니다.
