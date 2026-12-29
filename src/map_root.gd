@@ -29,6 +29,8 @@ const PROPS := {
 	"fire": preload("res://src/props/fire.gd"),
 	"kickrock": preload("res://src/props/kickrock.gd"),
 	"splash": preload("res://src/props/splash.gd"),
+	"leaf": preload("res://src/props/leaf.gd"),
+	"snow": preload("res://src/props/snow.gd"),
 	"dummy": preload("res://src/props/dummy.gd"),
 	"lever": preload("res://src/props/lever.gd"),
 	"hint": preload("res://src/props/hint.gd"),

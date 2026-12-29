@@ -30,10 +30,15 @@ func kick(_from: Vector3) -> bool:
 	return true
 
 
+## along만큼 나간 자리에서 표적이 맞는 반폭. 이 파일을 잇는 지물은 여기를 바꾼다. 표현도 이 값으로 폭을 보인다.
+func spread(_along: float) -> float:
+	return HALF_WIDTH
+
+
 ## to는 돌에서 표적까지. 높낮이는 보지 않는다. 오르내림과 막힘은 _roll()이 바닥을 따라 이미 살폈다.
 func _in_lane(to: Vector3, ahead: Vector3) -> bool:
 	var along := to.dot(ahead)
-	return along >= 0.0 and along <= run and absf(to.cross(ahead).y) <= HALF_WIDTH
+	return along >= 0.0 and along <= run and absf(to.cross(ahead).y) <= spread(along)
 
 
 ## 바닥을 따라 곧게 간 길. 벽, 벼랑, 설 수 없는 비탈 앞에서 멈춘다. 전투터의 clear 안에는 그런 것이 없으므로 그 안에서는 막히지 않는다.

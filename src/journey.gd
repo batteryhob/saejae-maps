@@ -13,7 +13,7 @@ signal travel_started(from_map: String, to_map: String, portal_id: String)
 signal map_entered(map_id: String, entry_id: String)
 
 const VERSION := 1
-const STAGES := {1: ["a", "b", "c"], 2: ["d", "e", "f"], 3: ["g", "h", "i"]}  # 스테이지마다 맵을 진행 순서로 적는다. 새로 시작하면 첫 맵이 열린다
+const STAGES := {1: ["a", "b", "c"], 2: ["d", "e", "f"], 3: ["g", "h", "i"], 4: ["j", "k", "l"], 5: ["m", "n", "o"]}  # 스테이지마다 맵을 진행 순서로 적는다. 새로 시작하면 첫 맵이 열린다
 const SAVE_PATH := "user://s%d.json"  # 번호는 스테이지다
 const TEMP_PATH := "user://s%d.json.tmp"
 const MAP_PATH := "res://maps/%s.tscn"
