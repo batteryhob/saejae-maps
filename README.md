@@ -1,10 +1,10 @@
 # 문경새재 · 1~5스테이지 탐험맵
 
-**4·5스테이지 J~O** · [통합 검수](docs/highpass/README.md) · [플레이 시점과 상공도](docs/highpass/screens.md) · [15개 맵 규모](docs/highpass/scale.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/fd28bc101a10386ab6571547baf3f86df8bedb7d)
+**자연물 통합본 A~O** · [Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/e84982aff20871b8aa1980e37a302df35fbd76a4) · [게임 화면과 검증](docs/nature/README.md) · [통합 직전 맵 검수](docs/preart/README.md) · [15개 맵 규모와 상공도](docs/preart/checks/space.png)
 
 Godot 4.7.2에서 ZIP을 풀고 `project.godot`을 열어 실행한다. 타이틀에서 좌우로 스테이지를 바꾸고 **새로 시작**을 고른다. 가을은 4스테이지 3관, 겨울은 5스테이지 산신들의 놀이터다. 기존 1~3스테이지도 함께 들어 있다.
 
-맵 디자인 검수용 회색 지형이다. 아트 브랜치와 분리해 관리한다. [가을 설계](docs/autumn/README.md) · [겨울 설계](docs/winter/README.md) · [기존 아홉 맵 점검](docs/highpass/baseline.md)
+1~3스테이지의 숲과 물길을 새 지형에 맞추고, 4스테이지 J~L의 노을과 5스테이지 M~O의 겨울을 더했다. 게임 파일 77개는 아트 착수 직전과 같다. [아트 파일 안내](art/WOODLAND.md) · [가을 설계](docs/autumn/README.md) · [겨울 설계](docs/winter/README.md) · [기존 지형 검수](docs/highpass/README.md)
 
 ## 1~3스테이지의 이전 검수 기록
 

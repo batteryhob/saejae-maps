@@ -1,0 +1,101 @@
+NINE a 감돌벼루 floor=120 distance=3.89 at=(-156.4708, 42.95187, -146.7074) instances={ "bark": 674, "crown": 481, "grass": 2362, "missing": 0, "summer": 0 }
+NINE b 도래골 floor=120 distance=3.65 at=(-120.5301, 36.15251, -238.8902) instances={ "bark": 712, "crown": 584, "grass": 3100, "missing": 0, "summer": 0 }
+NINE c 송곳니재 floor=120 distance=3.94 at=(-20.78906, 115.6271, -432.3265) instances={ "bark": 1400, "crown": 1089, "grass": 4975, "missing": 0, "summer": 0 }
+NINE abc failures=0
+NINE d 너럭여울 floor=120 distance=3.87 at=(2.528187, 45.95868, -93.86655) instances={ "bark": 2727, "crown": 2727, "grass": 4011, "missing": 0, "summer": 0 }
+NINE e 겹굽이벼랑 floor=120 distance=3.96 at=(-44.16733, 162.5008, -69.90027) instances={ "bark": 1003, "crown": 1003, "grass": 2617, "missing": 0, "summer": 0 }
+NINE f 감투바위재 floor=120 distance=3.96 at=(-94.76925, 120.9167, -353.7021) instances={ "bark": 803, "crown": 803, "grass": 2397, "missing": 0, "summer": 0 }
+NINE def failures=0
+NINE g 물안개골 floor=120 distance=3.95 at=(23.10417, 49.55307, -98.82494) instances={ "bark": 853, "crown": 853, "grass": 3013, "missing": 0, "summer": 853 }
+NINE g-forest 물안개골 floor=120 distance=3.96 at=(-38.62935, 10.50463, 230.0637) instances={ "bark": 589, "crown": 589, "grass": 3772, "missing": 0, "summer": 589 }
+NINE h 층층폭포 floor=120 distance=3.9 at=(-43.35051, 32.89705, 128.0892) instances={ "bark": 523, "crown": 523, "grass": 3338, "missing": 0, "summer": 523 }
+NINE h-forest 층층폭포 floor=120 distance=3.97 at=(-25.99956, 14.05887, 245.0) instances={ "bark": 410, "crown": 410, "grass": 3672, "missing": 0, "summer": 410 }
+NINE i 용추물목 floor=120 distance=3.97 at=(-59.06094, 157.9886, -76.69489) instances={ "bark": 831, "crown": 831, "grass": 4279, "missing": 0, "summer": 831 }
+NINE i-forest 용추물목 floor=120 distance=3.94 at=(-49.08587, 33.25005, 8.528585) instances={ "bark": 820, "crown": 820, "grass": 3897, "missing": 0, "summer": 820 }
+NINE ghi failures=0
+J~O j 억새너울 floor=120 distance=3.94 at=(-86.97247, 10.96865, 254.6001) instances={ "bark": 322, "crown": 322, "grass": 4842, "missing": 0, "summer": 0, "stone": 1707, "silver": 134, "snow": 0 }
+J~O j colour leaf=(0.529, 0.3803, 0.2416, 0.0941) land=(0.3593, 0.3981, 0.4696, 0.9513) crowns in view=9.41%
+J~O j crown maple 11 m away sample=10.40% colour=(0.639, 0.308, 0.241) red/green=2.08
+J~O j crown zelkova 17 m away sample=7.19% colour=(0.613, 0.456, 0.312) red/green=1.34
+J~O j crown gold 22 m away sample=3.10% colour=(0.794, 0.666, 0.226) red/green=1.19
+J~O j crown oak 61 m away sample=6.97% colour=(0.559, 0.423, 0.265) red/green=1.32
+J~O j crown hornbeam 16 m away sample=16.57% colour=(0.639, 0.493, 0.286) red/green=1.3
+J~O j crown willow 52 m away sample=6.62% colour=(0.758, 0.577, 0.308) red/green=1.31
+J~O j-high 억새너울 floor=120 distance=3.96 at=(-26.60363, 189.7055, -145.7381) instances={ "bark": 393, "crown": 393, "grass": 7831, "missing": 0, "summer": 0, "stone": 1707, "silver": 776, "snow": 0 }
+J~O j-high colour leaf=(0.4843, 0.3909, 0.3822, 0.0159) land=(0.3458, 0.3906, 0.4991, 0.9431) crowns in view=1.59%
+J~O j-high crown maple 25 m away sample=7.87% colour=(0.6, 0.26, 0.205) red/green=2.31
+J~O j-high crown zelkova 47 m away sample=5.55% colour=(0.62, 0.402, 0.257) red/green=1.54
+J~O j-high crown gold 13 m away sample=4.19% colour=(0.734, 0.597, 0.214) red/green=1.23
+J~O j-high crown oak 30 m away sample=2.11% colour=(0.665, 0.474, 0.284) red/green=1.4
+J~O j-high crown hornbeam 20 m away sample=2.75% colour=(0.487, 0.385, 0.244) red/green=1.27
+J~O j-high crown willow 393 m away not read, too far to be drawn
+J~O k 가랑잎골 floor=120 distance=3.92 at=(-51.63063, 32.2262, 98.39912) instances={ "bark": 285, "crown": 285, "grass": 5637, "missing": 0, "summer": 0, "stone": 701, "silver": 103, "snow": 0 }
+J~O k colour leaf=(0.3814, 0.3324, 0.3363, 0.0026) land=(0.3022, 0.3642, 0.4567, 1.0008) crowns in view=0.26%
+J~O k crown maple 93 m away sample=3.01% colour=(0.569, 0.263, 0.219) red/green=2.16
+J~O k crown hornbeam 35 m away sample=4.47% colour=(0.565, 0.422, 0.264) red/green=1.34
+J~O k crown oak 89 m away sample=12.57% colour=(0.629, 0.429, 0.25) red/green=1.47
+J~O k crown gold 113 m away sample=10.35% colour=(0.84, 0.69, 0.215) red/green=1.22
+J~O k crown zelkova 23 m away sample=6.24% colour=(0.515, 0.351, 0.269) red/green=1.47
+J~O k-high 가랑잎골 floor=120 distance=3.73 at=(-165.361, 182.4915, -203.7452) instances={ "bark": 190, "crown": 190, "grass": 5096, "missing": 0, "summer": 0, "stone": 701, "silver": 158, "snow": 0 }
+J~O k-high colour leaf=(0.0, 0.0, 0.0, 0.0) land=(0.323, 0.3821, 0.5017, 1.0008) crowns in view=none
+J~O k-high crown maple 35 m away sample=3.45% colour=(0.585, 0.214, 0.196) red/green=2.74
+J~O k-high crown hornbeam 44 m away sample=10.53% colour=(0.62, 0.459, 0.247) red/green=1.35
+J~O k-high crown oak 100 m away sample=3.36% colour=(0.713, 0.544, 0.305) red/green=1.31
+J~O k-high crown gold 43 m away sample=7.00% colour=(0.843, 0.713, 0.219) red/green=1.18
+J~O k-high crown zelkova 48 m away sample=6.54% colour=(0.592, 0.36, 0.229) red/green=1.64
+J~O l 노을고개 floor=120 distance=3.97 at=(6.001655, 112.569, 111.6031) instances={ "bark": 384, "crown": 384, "grass": 5376, "missing": 0, "summer": 0, "stone": 1070, "silver": 102, "snow": 0 }
+J~O l colour leaf=(0.644, 0.4419, 0.3333, 0.0066) land=(0.3809, 0.4087, 0.4689, 0.9987) crowns in view=0.66%
+J~O l crown gold 71 m away sample=4.46% colour=(0.838, 0.743, 0.225) red/green=1.13
+J~O l crown maple 81 m away sample=4.41% colour=(0.6, 0.318, 0.226) red/green=1.89
+J~O l crown oak 157 m away sample=8.66% colour=(0.673, 0.492, 0.302) red/green=1.37
+J~O l crown willow 277 m away sample=5.56% colour=(0.434, 0.33, 0.211) red/green=1.32
+J~O l crown hornbeam 151 m away sample=6.32% colour=(0.753, 0.568, 0.295) red/green=1.33
+J~O l crown zelkova 196 m away sample=5.10% colour=(0.528, 0.35, 0.247) red/green=1.51
+J~O l-high 노을고개 floor=120 distance=3.97 at=(-208.999, 262.095, -5.999993) instances={ "bark": 207, "crown": 207, "grass": 6786, "missing": 0, "summer": 0, "stone": 1070, "silver": 537, "snow": 0 }
+J~O l-high colour leaf=(0.0, 0.0, 0.0, 0.0) land=(0.3685, 0.3829, 0.4785, 0.9563) crowns in view=none
+J~O l-high crown gold 89 m away sample=2.28% colour=(0.824, 0.694, 0.212) red/green=1.19
+J~O l-high crown maple 64 m away sample=6.27% colour=(0.589, 0.275, 0.228) red/green=2.14
+J~O l-high crown oak 58 m away sample=1.24% colour=(0.551, 0.362, 0.222) red/green=1.52
+J~O l-high crown willow 189 m away sample=11.57% colour=(0.511, 0.373, 0.217) red/green=1.37
+J~O l-high crown hornbeam 108 m away sample=6.80% colour=(0.747, 0.57, 0.295) red/green=1.31
+J~O l-high crown zelkova 88 m away sample=5.02% colour=(0.485, 0.261, 0.213) red/green=1.86
+J~O jkl failures=0
+J~O m 공깃돌골 floor=120 distance=3.97 at=(-214.0009, 12.56765, 60.49997) instances={ "bark": 224, "crown": 179, "grass": 2226, "missing": 0, "summer": 0, "stone": 1324, "silver": 168, "snow": 2385 }
+J~O m colour leaf=(0.3324, 0.3758, 0.4346, 0.0027) land=(0.5484, 0.7151, 0.9015, 0.9874) crowns in view=0.27%
+J~O m crown zelkova 74 m away sample=1.98% colour=(0.32, 0.307, 0.323) red/green=1.04
+J~O m crown hornbeam 108 m away sample=2.09% colour=(0.316, 0.302, 0.303) red/green=1.05
+J~O m-high 공깃돌골 floor=120 distance=3.97 at=(143.9994, 152.1483, 8.999862) instances={ "bark": 310, "crown": 254, "grass": 1376, "missing": 0, "summer": 0, "stone": 1324, "silver": 110, "snow": 1605 }
+J~O m-high colour leaf=(0.2236, 0.2648, 0.33, 0.0032) land=(0.5155, 0.6965, 0.9006, 0.927) crowns in view=0.32%
+J~O m-high crown zelkova 140 m away sample=2.38% colour=(0.364, 0.346, 0.338) red/green=1.05
+J~O m-high crown hornbeam 51 m away sample=2.22% colour=(0.223, 0.216, 0.249) red/green=1.03
+J~O n 윷가락봉 floor=120 distance=3.97 at=(53.46391, 33.001, 224.0005) instances={ "bark": 228, "crown": 177, "grass": 1609, "missing": 0, "summer": 0, "stone": 978, "silver": 129, "snow": 1757 }
+J~O n colour leaf=(0.3578, 0.3993, 0.4512, 0.0006) land=(0.5573, 0.7275, 0.9145, 0.9779) crowns in view=0.06%
+J~O n crown zelkova 96 m away sample=3.03% colour=(0.301, 0.287, 0.304) red/green=1.05
+J~O n crown hornbeam 54 m away sample=3.43% colour=(0.301, 0.294, 0.306) red/green=1.02
+J~O n-high 윷가락봉 floor=120 distance=3.97 at=(18.00006, 226.001, -146.0) instances={ "bark": 254, "crown": 214, "grass": 1866, "missing": 0, "summer": 0, "stone": 978, "silver": 144, "snow": 2043 }
+J~O n-high colour leaf=(0.2273, 0.2752, 0.3418, 0.0019) land=(0.515, 0.6855, 0.8827, 0.8084) crowns in view=0.19%
+J~O n-high crown zelkova 63 m away sample=1.98% colour=(0.266, 0.248, 0.276) red/green=1.07
+J~O n-high crown hornbeam 42 m away sample=3.20% colour=(0.298, 0.286, 0.301) red/green=1.04
+J~O o 학둥지봉 floor=120 distance=3.89 at=(170.2114, 17.52043, 195.9878) instances={ "bark": 168, "crown": 136, "grass": 1859, "missing": 0, "summer": 0, "stone": 508, "silver": 127, "snow": 1984 }
+J~O o colour leaf=(0.2378, 0.2829, 0.3492, 0.0014) land=(0.4833, 0.6639, 0.8747, 0.9269) crowns in view=0.14%
+J~O o crown hornbeam 93 m away sample=2.17% colour=(0.265, 0.26, 0.282) red/green=1.02
+J~O o crown zelkova 131 m away sample=1.76% colour=(0.323, 0.309, 0.32) red/green=1.04
+J~O o-high 학둥지봉 floor=120 distance=3.97 at=(18.4814, 284.1143, -14.09754) instances={ "bark": 246, "crown": 184, "grass": 708, "missing": 0, "summer": 0, "stone": 508, "silver": 60, "snow": 881 }
+J~O o-high colour leaf=(0.0, 0.0, 0.0, 0.0) land=(0.4599, 0.6297, 0.8302, 0.8313) crowns in view=none
+J~O o-high crown hornbeam 70 m away sample=3.01% colour=(0.271, 0.262, 0.273) red/green=1.03
+J~O o-high crown zelkova 300 m away sample=1.69% colour=(0.237, 0.223, 0.26) red/green=1.06
+J~O mno failures=0
+NEAR INK e_w3 darkened=1552/22750
+NEAR INK e_rock8 darkened=491/18020
+SPACE trees=351 stones=1363 crossed=0 near=53 sight=0/34 ahead=0/19630 walk=0/56551 camera=53/84204 arena=0/2517 prop=0/631 kick=0/500 climb=0/2504 gap=0/917 ice=0/5054
+CHECKED m COUNT 351 1053 1324 39
+SPACE trees=467 stones=1736 crossed=0 near=29 sight=0/22 ahead=0/15516 walk=0/42664 camera=29/66096 arena=0/1268 prop=0/481 kick=0/400 climb=0/2448
+CHECKED j COUNT 467 1401 1707 29
+SPACE trees=317 stones=729 crossed=0 near=7 sight=0/50 ahead=0/14564 walk=0/59110 camera=7/65376 arena=0/1665 prop=0/587 kick=0/750 climb=0/2664
+CHECKED k COUNT 317 951 701 28
+SPACE trees=405 stones=1095 crossed=0 near=9 sight=0/30 ahead=0/17864 walk=0/63458 camera=9/74160 arena=0/1472 prop=0/456 kick=0/400 climb=0/3272 gap=0/4648
+CHECKED l COUNT 405 1215 1070 25
+SPACE trees=322 stones=1022 crossed=0 near=16 sight=0/22 ahead=0/18467 walk=0/71900 camera=16/83160 arena=0/3230 prop=0/687 kick=0/600 climb=0/3584 gap=0/558
+CHECKED n COUNT 322 966 978 44
+SPACE trees=247 stones=550 crossed=0 near=6 sight=0/76 ahead=0/20222 walk=0/69704 camera=6/86868 arena=0/3290 prop=0/656 kick=0/600 climb=0/3336 gap=0/2273
+CHECKED o COUNT 247 741 508 42

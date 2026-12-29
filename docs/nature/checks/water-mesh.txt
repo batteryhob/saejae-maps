@@ -1,0 +1,16 @@
+Godot 4.7.2 | afghij | GL Compatibility = headless | 6 maps | bad 0 per map | errors 0
+91b8b24004573783a549689312d9989d443ab7ac6e226bc243dae5df0c0246ca  riverart-check.gd
+  a_fall1 wall 'a_w1' crest 13/13  rows 106 hidden 0  cells 2288 pierced 0  lip 23.24 above foot, sheet foot to pool -0.05 m
+  f_fall1 wall '' crest 13/13  rows 35 hidden 0  cells 726 pierced 0  lip 8.12 above foot, sheet foot to pool -0.17 m
+  g_fall1 wall 'g_w1' crest 23/23  rows 367 hidden 0  cells 15330 pierced 0  lip 90.96 above foot, sheet foot to pool -0.05 m
+  g_fall2 wall 'g_w2' crest 22/22  rows 256 hidden 0  cells 10160 pierced 0  lip 63.09 above foot, sheet foot to pool -0.05 m
+  g_fall3 wall 'g_w3' crest 19/19  rows 200 hidden 0  cells 6732 pierced 0  lip 49.16 above foot, sheet foot to pool -0.05 m
+  g_fall4 wall '' crest 13/13  rows 16 hidden 0  cells 308 pierced 0  lip 2.73 above foot, sheet foot to pool -0.26 m
+  h_fall1 wall 'h_w2' crest 18/18  rows 353 hidden 0  cells 11232 pierced 0  lip 88.01 above foot, sheet foot to pool -0.05 m
+  h_fall2 wall 'h_w1' crest 18/18  rows 246 hidden 0  cells 7808 pierced 0  lip 61.14 above foot, sheet foot to pool -0.05 m
+  h_fall3 wall '' crest 13/13  rows 21 hidden 0  cells 418 pierced 0  lip 3.63 above foot, sheet foot to pool -0.19 m
+  i_fall1 wall 'i_w1' crest 15/15  rows 466 hidden 0  cells 12064 pierced 0  lip 116.29 above foot, sheet foot to pool -0.05 m
+  i_fall2 wall 'i_w2' crest 13/13  rows 293 hidden 0  cells 6402 pierced 0  lip 72.87 above foot, sheet foot to pool -0.05 m
+  i_fall3 wall 'i_w3' crest 13/13  rows 338 hidden 0  cells 7392 pierced 0  lip 84.30 above foot, sheet foot to pool -0.05 m
+  i_fall4 wall '' crest 13/13  rows 51 hidden 0  cells 1078 pierced 0  lip 11.94 above foot, sheet foot to pool -0.30 m
+  j_fall1 wall '' crest 13/13  rows 20 hidden 0  cells 396 pierced 0  lip 2.44 above foot, sheet foot to pool -0.16 m

@@ -1,0 +1,99 @@
+{
+  "k_l2": {
+    "7": {
+      "endpoints": [
+        [
+          86.4168472290039,
+          140.824951171875,
+          22.2191963195801
+        ],
+        [
+          19.4896583557129,
+          139.01579284668,
+          16.044900894165
+        ]
+      ],
+      "held": [
+        ""
+      ],
+      "ticks": 717,
+      "off_ground": 0
+    },
+    "11": {
+      "endpoints": [
+        [
+          18.6452522277832,
+          138.943801879883,
+          16.1933422088623
+        ],
+        [
+          85.5161285400391,
+          140.986602783203,
+          21.9575862884521
+        ]
+      ],
+      "held": [
+        "k_stone1"
+      ],
+      "ticks": 798,
+      "off_ground": 0
+    }
+  },
+  "wall_frames": {
+    "k_w2": {
+      "profile": "20261229T223032Z-s4-o_m7ml_7",
+      "phase": "000-map",
+      "frames_with_wall": 1969
+    },
+    "k_w5": {
+      "profile": "20261229T223032Z-s4-o_m7ml_7",
+      "phase": "000-map",
+      "frames_with_wall": 5614
+    },
+    "l_w7": {
+      "profile": "20261229T223616Z-s4-63fi_m42",
+      "phase": "000-map",
+      "frames_with_wall": 1284
+    },
+    "n_w2": {
+      "profile": "20261229T223520Z-s5-5lhyea10",
+      "phase": "000-map",
+      "frames_with_wall": 2469
+    },
+    "o_w1": {
+      "profile": "20261229T223521Z-s5-48rw6ps8",
+      "phase": "000-map",
+      "frames_with_wall": 7239
+    },
+    "o_w4": {
+      "profile": "20261229T223521Z-s5-48rw6ps8",
+      "phase": "001-map",
+      "frames_with_wall": 4338
+    },
+    "o_w5": {
+      "profile": "20261229T223521Z-s5-48rw6ps8",
+      "phase": "004-map",
+      "frames_with_wall": 1726
+    },
+    "l_w1": {
+      "profile": "20261229T213339Z-s4-k6_sbury",
+      "phase": "000-new",
+      "frames_with_wall": 2408
+    },
+    "l_w2": {
+      "profile": "20261229T213339Z-s4-k6_sbury",
+      "phase": "000-new",
+      "frames_with_wall": 2051
+    },
+    "n_w1": {
+      "profile": "20261229T213515Z-s5-dovwzamb",
+      "phase": "000-new",
+      "frames_with_wall": 4923
+    },
+    "n_w3": {
+      "profile": "20261229T213515Z-s5-dovwzamb",
+      "phase": "000-new",
+      "frames_with_wall": 3060
+    }
+  }
+}
