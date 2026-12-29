@@ -3,6 +3,8 @@ extends SceneTree
 ## godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/nine.gd -- abcdefghi
 ## For a PNG per route, use GL Compatibility with --disable-render-loop and add
 ## an absolute output directory after the map letters. Use a fresh game profile.
+## J~O run here as well; check_j_o.gd is their own entry to the same checks. With a
+## renderer they also measure the seasonal colours that reach the screen.
 
 # Interior walkers, not entrance shots. X, Z, yaw (north=0), pitch, camera yaw offset.
 const WALK := {
@@ -14,7 +16,13 @@ const WALK := {
 	"f": [-91.0, -355.0, 109, -10, -8],
 	"g": [22.0, -95.0, -16, 11, -14],
 	"h": [-43.0, 132.0, 5, 14, 10],
-	"i": [-63.0, -76.0, -80, -12, -65]
+	"i": [-63.0, -76.0, -80, -12, -65],
+	"j": [-83.0, 254.6, 90, -8, 8],
+	"k": [-50.0, 102.0, 24.4, -3, 10],
+	"l": [10.0, 111.6, 90, -3, 10],
+	"m": [-218.0, 60.5, -90, -6, 15],
+	"n": [50.0, 226.0, -60, -3, 0],
+	"o": [174.0, 197.0, 75, -2, 20],
 }
 # Second interior paths cover mixed forest and understory away from the falls.
 const FOREST := {
@@ -22,12 +30,70 @@ const FOREST := {
 	"h": [-22., 245., 90., -.49, 0],
 	"i": [-51., 12., -28.81, 4.49, 0],
 }
+# J~O climb several hundred metres. A second path checks the open upper half.
+const HIGH := {
+	"j": [-28., -142., -20.5, -3, 0],
+	"k": [-165., -200., 5, 6, 0],
+	"l": [-205., -6., 90, -2, 0],
+	"m": [140., 9., -90, -3, 0],
+	"n": [22., -146., 90, -3, 0],
+	"o": [22., -16., 118.4, -3, 0],
+}
+const PATHS := {"": WALK, "-forest": FOREST, "-high": HIGH}
+const SEASONS := {"thaw": "abc", "spring": "def", "summer": "ghi", "autumn": "jkl", "winter": "mno"}
+const RIVERS := "afghij" # Built by summer.gd. D keeps its own Yeoul.
+const STONE := ["gravel", "shard", "slab", "talus", "bedrock"]
 const STEPS := 120
+const STALL := 600 # Seconds for one route, far beyond a software renderer.
+const SPARE := 1 << 18 # A render layer the game leaves empty.
+var title := "NINE"
+var usual := "abcdefghi"
+var scope := "abcdefghijklmno"
 var failures := 0
 var completed := 0
+var deadline := 0
+var faults := Faults.new()
+
+# The game carries on without a broken script or shader, and past art that reports
+# it could not draw everything. All of these reach only the log.
+class Faults extends Logger:
+	var rows := PackedStringArray()
+	var gate := Mutex.new()
+
+	func _log_error(_from: String, file: String, line: int, code: String, why: String, _editor: bool, kind: int, trace: Array[ScriptBacktrace]) -> void:
+		if kind == ERROR_TYPE_WARNING:
+			return
+		if kind == ERROR_TYPE_ERROR:
+			if trace.is_empty() or trace[0].get_frame_count() == 0 or not trace[0].get_frame_file(0).begins_with("res://art/"):
+				return
+			file = trace[0].get_frame_file(0)
+			line = trace[0].get_frame_line(0)
+		gate.lock()
+		rows.append("%s:%d %s" % [file if file != "" else "shader", line, why if why != "" else code])
+		gate.unlock()
+
+	func take() -> PackedStringArray:
+		gate.lock()
+		var out := rows.duplicate()
+		rows.clear()
+		gate.unlock()
+		return out
 
 func _initialize() -> void:
+	OS.add_logger(faults)
 	run.call_deferred()
+
+# A map that never becomes playable must still end with a failing exit code.
+func _process(_delta: float) -> bool:
+	if deadline > 0 and Time.get_ticks_msec() > deadline:
+		deadline = 0
+		push_error("Route did not finish in %d s" % STALL)
+		done(1)
+	return false
+
+func done(code: int) -> void:
+	OS.remove_logger(faults)
+	quit(code)
 
 func check(ok: bool, tag: String) -> void:
 	if not ok:
@@ -36,32 +102,40 @@ func check(ok: bool, tag: String) -> void:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var letters := args[0] if not args.is_empty() else "abcdefghi"
+	var letters := args[0] if not args.is_empty() else usual
 	var output := args[1] if args.size() > 1 else ""
 	if letters.is_empty() or args.size() > 2 or Engine.physics_ticks_per_second != 60:
-		push_error("Expected map letters [a-i] and an optional capture folder at 60 ticks/s")
-		quit(2)
+		push_error("Expected map letters [%s] and an optional capture folder at 60 ticks/s" % scope)
+		done(2)
 		return
 	if output != "":
 		if DisplayServer.get_name() == "headless" or not output.is_absolute_path() or DirAccess.make_dir_recursive_absolute(output) != OK:
 			push_error("PNG export needs a renderer and an absolute output path")
-			quit(2)
+			done(2)
 			return
-	var expected_visits := letters.length()
+		if root.size.x * 9 != root.size.y * 16:
+			push_error("PNG export needs a 16:9 window, not %s" % root.size)
+			done(2)
+			return
+	var expected_visits := 0
 	for id in letters:
-		if FOREST.has(id):
-			expected_visits += 1
+		for kind in PATHS:
+			expected_visits += int(PATHS[kind].has(id))
 	for id in letters:
-		if not WALK.has(id) or change_scene_to_file("res://maps/%s.tscn" % id) != OK:
+		deadline = Time.get_ticks_msec() + STALL * 1000
+		if not id in scope or change_scene_to_file("res://maps/%s.tscn" % id) != OK:
 			check(false, "Cannot load map " + id)
 			break
 		await scene_changed
-		await visit(id, output, WALK[id], id)
-		if FOREST.has(id):
-			await visit(id, output, FOREST[id], id + "-forest")
+		for kind in PATHS:
+			if PATHS[kind].has(id):
+				deadline = Time.get_ticks_msec() + STALL * 1000
+				await visit(id, output, PATHS[kind][id], id + kind)
+				for row in faults.take():
+					check(false, id + kind + " error in " + row)
 	check(completed == expected_visits, "Incomplete route run")
-	print("NINE ", letters, " failures=", failures)
-	quit(0 if failures == 0 else 1)
+	print(title, " ", letters, " failures=", failures)
+	done(0 if failures == 0 else 1)
 
 func visit(id: String, output: String, route: Array, tag: String) -> void:
 	var stage = current_scene
@@ -75,7 +149,10 @@ func visit(id: String, output: String, route: Array, tag: String) -> void:
 	if not layer:
 		check(false, id + " missing ground art")
 		return
-	var season := "thaw" if id in "abc" else ("spring" if id in "def" else "summer")
+	var season := ""
+	for name in SEASONS:
+		if id in SEASONS[name]:
+			season = name
 	check(skin.get_meta("saejae_season", "") == season, id + " wrong season")
 	check(layer.active_style == "light" if id == "d" else layer.built, id + " incomplete dressing")
 	var at := Vector3(route[0], stage.ground.height(route[0], route[1]), route[1])
@@ -106,24 +183,31 @@ func visit(id: String, output: String, route: Array, tag: String) -> void:
 			check(surface.material_override == land and surface.has_node("Meok"), id + " missing ground ink")
 		for param in ["root_mask", "wash_field"]:
 			check(land.get_shader_parameter(param) != null, id + " missing " + param)
-	check_rock_ink(stage, id)
+	check_rock_ink(stage, layer, id)
 	var counts := plants(layer, player.global_position)
 	check(counts.bark > 0 and counts.crown > 0 and counts.grass > 0, id + " missing foliage")
 	check(counts.missing == 0, id + " uninked tree materials")
-	if id in "ghi":
+	if season == "summer":
 		check(counts.summer > 0 and not layer.has_node("CherryDrift"), id + " missing summer treatment")
 	for link in stage.data.links:
 		check_bridge(stage.piece(link.id), link)
 	check_water(id, layer)
-	print("NINE ", tag, " ", stage.data.title, " floor=", on_floor, " distance=", snappedf(walked,.01), " at=", player.global_position, " instances=", counts)
+	if season in ["autumn", "winter"]:
+		check_mount(stage, skin, layer, id)
+		check_season(layer, id, season, counts)
+	print(title, " ", tag, " ", stage.data.title, " floor=", on_floor, " distance=", snappedf(walked,.01), " at=", player.global_position, " instances=", counts)
 	if output != "":
 		RenderingServer.force_draw(false, 1.0 / 60.0)
 		var frame := root.get_texture().get_image()
 		check(frame and frame.get_size() == root.size and frame.save_png(output.path_join(tag + ".png")) == OK, id + " capture failed")
+	if season in ["autumn", "winter"] and DisplayServer.get_name() != "headless":
+		check_colour(layer, ground, tag, season)
 	completed += 1
 
 # Check the actual copies on scene geometry, not just the shader files.
-func check_rock_ink(stage: Node, id: String) -> void:
+func check_rock_ink(stage: Node, layer: Node, id: String) -> void:
+	# The ice of M~O and the dry fall of K are drawn whole by a brush of their own.
+	var own: Array = layer.faces if id in "jklmno" else []
 	var total := 0
 	for part in stage.get_node("Pieces").get_children():
 		if part.get_meta("kind", "") not in ["wall", "boulder"]:
@@ -132,7 +216,7 @@ func check_rock_ink(stage: Node, id: String) -> void:
 		if not skin:
 			continue
 		for surface: MeshInstance3D in skin.find_children("*", "MeshInstance3D", true, false):
-			if surface.name == &"Meok":
+			if surface.name == &"Meok" or surface.get_active_material(0) in own:
 				continue
 			var line := surface.get_node_or_null("Meok") as MeshInstance3D
 			var paint := line.material_override as ShaderMaterial if line else null
@@ -174,12 +258,146 @@ func plants(layer: Node, actor: Vector3) -> Dictionary:
 				continue
 			else:
 				continue
-			# Snowy needles and birch foliage use a single pass in the approved art.
-			if code.contains("SS_BACK"):
+			# Snowy needles and birch foliage use a single pass in the approved art of A~C.
+			# M~O redraw the needles from a copy with its own path and do ink them.
+			if code.contains("SS_BACK") and paint.shader.resource_path != "res://art/d/snow/leaves.gdshader":
 				var ink := paint.next_pass as ShaderMaterial
 				if not ink or not ink.shader or not ink.shader.code.contains("#define SS_BACK"):
 					counts.missing += amount
 	return counts
+
+# J~O had only the grey shell. Follow every piece back to the scene, the paint and the
+# tree that should have replaced it.
+func check_mount(stage: Node, skin: Node, layer: Node, id: String) -> void:
+	check(stage.data.map == id and root.get_node("Journey").stage == (4 if id in "jkl" else 5), id + " wrong stage")
+	check(skin.scene_file_path == "res://art/%s/ground.tscn" % id and layer.index == id, id + " ground art of another map")
+	var rock: Array = [layer.cliff] + layer.faces
+	for part in stage.get_node("Pieces").get_children():
+		if part.get_meta("kind", "") not in ["wall", "boulder", "cave"]:
+			continue
+		var faces := 0
+		for surface: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+			if surface.name == &"Meok":
+				continue
+			for i in surface.get_surface_override_material_count():
+				check(surface.get_active_material(i) in rock, id + " grey face on " + str(part.name))
+				faces += 1
+		check(faces > 0, id + " no skin on " + str(part.name))
+	var ridges := 0
+	for node in stage.get_node("Sky").get_children():
+		if node is MeshInstance3D:
+			check(node.material_override == layer.cliff and node.has_node("Meok"), id + " unpainted ridge " + str(node.name))
+			ridges += 1
+	check(ridges > 0, id + " no distant ridges")
+	# The grey pine is hidden, its collision is not. A real pine must stand there.
+	var roots: Array[Vector2] = []
+	for cell: Dictionary in layer.tree_rows.values():
+		for key: String in cell:
+			if key.begins_with("pine_"):
+				for pose: Transform3D in cell[key]:
+					roots.append(Vector2(pose.origin.x, pose.origin.z))
+	for row: Dictionary in stage.data.solids:
+		if row.kind != "pine":
+			continue
+		for spot: Array in row.at:
+			var foot := Vector2(spot[0], spot[2])
+			check(roots.any(func(p: Vector2) -> bool: return p.distance_to(foot) < .25), "%s no tree on the solid %s %s" % [id, row.id, foot])
+
+# J~O. Every paint that knows the seasons must be told this one and no other, and the
+# loose stones must carry the same ink as the trees.
+func check_season(layer: Node, id: String, season: String, counts: Dictionary) -> void:
+	var snow = layer.land.get_shader_parameter("thaw")
+	check(snow is float and (snow > .55 if season == "winter" else snow == 0.), id + " wrong snow cover")
+	counts.merge({"stone": 0, "silver": 0, "snow": 0})
+	var seen := {}
+	for draw: MultiMeshInstance3D in layer.find_children("*", "MultiMeshInstance3D", true, false):
+		if not draw.is_visible_in_tree() or not draw.multimesh:
+			continue
+		var role := str(draw.get_meta(&"catalog", "")).get_slice("_", 0)
+		var amount := draw.multimesh.instance_count
+		if role in STONE:
+			counts.stone += amount
+		elif role == "silver":
+			counts.silver += amount
+		for i in draw.multimesh.mesh.get_surface_count():
+			var paint := draw.multimesh.mesh.surface_get_material(i) as ShaderMaterial
+			check(paint != null and paint.shader != null, "%s bare %s" % [id, role])
+			if not paint or not paint.shader:
+				continue
+			if paint.shader.resource_path.contains("/art/d/snow/"):
+				counts.snow += amount
+			if seen.has(paint):
+				continue
+			seen[paint] = true
+			if role in STONE and paint.shader.code.contains("SS_BACK"):
+				var ink := paint.next_pass as ShaderMaterial
+				check(ink and ink.shader and ink.shader.code.contains("#define SS_BACK"), "%s uninked %s" % [id, role])
+			for uniform in paint.shader.get_shader_uniform_list():
+				if uniform.name in SEASONS:
+					check((paint.get_shader_parameter(uniform.name) == true) == (uniform.name == season),
+						"%s %s=%s on %s" % [id, uniform.name, paint.get_shader_parameter(uniform.name), role])
+	check(counts.stone > 0, id + " no loose stones")
+	check(counts.snow > 0 if season == "winter" else counts.snow == 0, id + " wrong snow brushes")
+	if id == "j":
+		check(counts.silver > 0, "j has no silver grass")
+
+# J~O. Average the pixels that one kind of paint puts on screen, under the light and
+# camera of the walk. Everything else leaves the frame, so no hill can hide a mistake.
+func tint(faces: Array) -> Color:
+	var camera := root.get_camera_3d()
+	var hud: CanvasLayer = current_scene.get_node("Hud")
+	var lens := camera.cull_mask
+	var air := camera.environment
+	var dark: Environment = root.find_world_3d().environment.duplicate()
+	dark.background_mode = Environment.BG_COLOR
+	dark.background_color = Color.BLACK
+	dark.fog_enabled = false
+	var layers := faces.map(func(face: VisualInstance3D) -> int: return face.layers)
+	for face: VisualInstance3D in faces:
+		face.layers = SPARE
+	camera.cull_mask = SPARE
+	camera.environment = dark
+	hud.hide()
+	RenderingServer.force_draw(false, 0.)
+	var frame := root.get_texture().get_image()
+	hud.show()
+	camera.environment = air
+	camera.cull_mask = lens
+	for i in faces.size():
+		faces[i].layers = layers[i]
+	var sum := Vector3.ZERO
+	var count := 0
+	for y in range(0, frame.get_height(), 3):
+		for x in range(0, frame.get_width(), 3):
+			var c := frame.get_pixel(x, y)
+			if c.r + c.g + c.b > .06:
+				sum += Vector3(c.r, c.g, c.b)
+				count += 1
+	sum /= maxi(count, 1)
+	return Color(sum.x, sum.y, sum.z, float(count) * 9. / (frame.get_width() * frame.get_height()))
+
+# Spring and summer crowns average red/green .55-.70 on these screens and their ground
+# .49-.63; the autumn ones 1.24-1.80 and .85-.97. Snow lifts the ground from blue
+# .54 at most to .83 at least. Each limit sits between the two sides.
+func check_colour(layer: Node, ground: Node, tag: String, season: String) -> void:
+	var broadleaf := []
+	for draw: MultiMeshInstance3D in layer.find_children("*", "MultiMeshInstance3D", true, false):
+		if not draw.is_visible_in_tree() or not draw.multimesh:
+			continue
+		for i in draw.multimesh.mesh.get_surface_count():
+			var paint := draw.multimesh.mesh.surface_get_material(i) as ShaderMaterial
+			if paint and paint.shader and paint.shader.code.contains("sansu_crown.gdshaderinc") and not paint.get_shader_parameter("species") in [0,3,6,7]:
+				broadleaf.append(draw)
+				break
+	var leaf := tint(broadleaf)
+	var land := tint(ground.get_children())
+	print(title, " ", tag, " colour leaf=", leaf, " land=", land)
+	if season == "autumn":
+		check(leaf.a > 0. and leaf.r > leaf.g and leaf.r > leaf.b, tag + " crowns have not turned")
+		check(land.r > land.g * .74, tag + " spring ground")
+	else:
+		check(leaf.g <= maxf(leaf.r, leaf.b), tag + " green leaves in the snow")
+		check(land.r > .4 and land.b > .68, tag + " bare ground")
 
 # The first bridge starts hidden. Check its actual render material, not visibility.
 func check_bridge(piece: Node, link: Dictionary) -> void:
@@ -199,48 +417,56 @@ func check_bridge(piece: Node, link: Dictionary) -> void:
 		check(mat.get_shader_parameter("paper") and mat.get_shader_parameter("vale") and draw.has_node("Meok"), link.id + " missing bridge wash or ink")
 
 func check_water(id: String, layer: Node) -> void:
-	if id in "bce":
-		return
-	var kind := "SummerWater" if id in "ghi" else ("Yeoul" if id == "d" else "MountainStream")
+	if id != "d" and not id in RIVERS:
+		return # B, C, E, K~O have no water plan. K falls dry and M walks on ice.
+	var kind := "Yeoul" if id == "d" else "SummerWater"
 	var water := layer.find_child(kind, true, false) as MeshInstance3D
 	if not water or not water.mesh or not water.is_visible_in_tree():
 		check(false, id + " missing " + kind)
 		return
-	check(water.mesh.get_surface_count() >= (3 if id in "af" else 4), id + " incomplete water surface")
-	for surface in water.mesh.get_surface_count():
+	var mesh := water.mesh as ArrayMesh
+	check(mesh.get_surface_count() >= 4, id + " incomplete water surface")
+	for surface in mesh.get_surface_count():
 		check(water.get_active_material(surface) is ShaderMaterial, id + " placeholder water")
-	if id in "ghi":
-		var mesh := water.mesh as ArrayMesh
-		for kind_name in ["channel", "fall"]:
-			var slot := mesh.surface_find_by_name(kind_name)
-			var mat := water.get_active_material(slot) as ShaderMaterial if slot >= 0 else null
-			check(mat and mat.shader and mat.shader.resource_path.ends_with("/summer_" + kind_name + ".gdshader"), id + " wrong " + kind_name + " material")
-		var plan: Dictionary = load("res://maps/%s_water.gd" % id).PLAN
-		for river in plan.rivers:
-			for reach in river.reaches:
-				check(reach in water.mesh.get_meta("reaches", []), id + " missing " + reach)
-		for fall in plan.falls:
-			check(fall.id in water.mesh.get_meta("falls", []), id + " missing " + fall.id)
-		# A complete waterfall needs every vertex on its crest to be shared
-		# by the upstream apron. Check actual positions on the rendered mesh.
-		var channel := mesh.surface_find_by_name("channel")
-		var sheet := mesh.surface_find_by_name("fall")
-		if channel < 0 or sheet < 0:
-			return
-		var river := mesh.surface_get_arrays(channel)
-		var rim := {}
-		for i in river[Mesh.ARRAY_VERTEX].size():
-			if river[Mesh.ARRAY_TEX_UV2][i].y < -2.99:
-				rim[river[Mesh.ARRAY_VERTEX][i]] = true
-		var joined := {}
-		for p: Vector3 in mesh.surface_get_arrays(sheet)[Mesh.ARRAY_VERTEX]:
-			if rim.has(p):
-				joined[p] = true
-		for drop: Dictionary in water.get("survey").falls():
-			if drop.wall.is_empty():
-				continue
-			var shared := 0
-			for p in joined:
-				if p.distance_to(drop.line[1].pos) < drop.width + 2.:
-					shared += 1
-			check(shared == maxi(12, ceili(drop.width * 2.5)) + 1, drop.id + " broken spillway edge")
+	if id == "d":
+		return
+	for kind_name in ["channel", "fall"]:
+		var slot := mesh.surface_find_by_name(kind_name)
+		var mat := water.get_active_material(slot) as ShaderMaterial if slot >= 0 else null
+		check(mat and mat.shader and mat.shader.resource_path.ends_with("/summer_" + kind_name + ".gdshader"), id + " wrong " + kind_name + " material")
+	var plan: Dictionary = load("res://maps/%s_water.gd" % id).PLAN
+	for river in plan.rivers:
+		for reach in river.reaches:
+			check(reach in mesh.get_meta("reaches", []), id + " missing " + reach)
+	for fall in plan.falls:
+		check(fall.id in mesh.get_meta("falls", []), id + " missing " + fall.id)
+	# A complete waterfall needs every vertex on its crest to be shared by the
+	# upstream apron, with or without a wall behind it, and has to end in its pool.
+	# Check actual positions on the rendered mesh.
+	var channel := mesh.surface_find_by_name("channel")
+	var sheet := mesh.surface_find_by_name("fall")
+	if channel < 0 or sheet < 0:
+		return
+	var river := mesh.surface_get_arrays(channel)
+	var curtain: PackedVector3Array = mesh.surface_get_arrays(sheet)[Mesh.ARRAY_VERTEX]
+	var rim := {}
+	for i in river[Mesh.ARRAY_VERTEX].size():
+		if river[Mesh.ARRAY_TEX_UV2][i].y < -2.99:
+			rim[river[Mesh.ARRAY_VERTEX][i]] = true
+	var joined := {}
+	for p in curtain:
+		if rim.has(p):
+			joined[p] = true
+	for drop: Dictionary in water.get("survey").falls():
+		# Bare ground has no edge to measure from. The water may turn over anywhere on it.
+		var lip: Array = drop.line if drop.wall.is_empty() else [drop.line[1]]
+		var shared := 0
+		for p: Vector3 in joined:
+			if lip.any(func(spot: Dictionary) -> bool: return p.distance_to(spot.pos) < drop.width + 2.):
+				shared += 1
+		check(shared == maxi(12, ceili(drop.width * 2.5)) + 1, drop.id + " broken spillway edge")
+		var low := INF
+		for p in curtain:
+			if Vector2(p.x - drop.foot.x, p.z - drop.foot.z).length() < drop.width + 2.:
+				low = minf(low, p.y)
+		check(low <= water.survey.sections(drop.to)[0].surface, drop.id + " hangs above its pool")

@@ -8,8 +8,9 @@ func fail(reason):
     push_error(reason)
     quit(7)
 
-# Land.bars already reserves the channel, shore, and sight lines. Also query
-# the artistic stream's own toe-test so level-free A/F water is represented.
+# Land.bars already reserves the channel, shore, and sight lines. A and F have
+# a water plan now, so it sees their real banks too. Only D's drawn stream has
+# its own toe-test to query.
 func visual_wet(stream, p:Vector3, radius:float)->bool:
     if stream._at_bank(p):return true
     var foot:=clampf(radius*.16,.18,.54)
@@ -40,9 +41,10 @@ func boot():
     var land=Land.of(stage)
     land._look()
     var stream
-    if m in ["a","f","d"]:
-        stream=stage.find_child("MountainStream" if m!="d" else "Yeoul",true,false)
+    if m=="d":
+        stream=stage.find_child("Yeoul",true,false)
         if not stream or not stream.has_method("_at_bank"):return fail("Missing water "+m)
+    elif m in ["a","f"] and land.water.rivers().is_empty():return fail("Missing water plan "+m)
     print("READY ",m," ",Time.get_ticks_msec()-start," water ",stream!=null)
     var inp=FileAccess.open(args[1],FileAccess.READ)
     var out=FileAccess.open(args[2],FileAccess.WRITE)

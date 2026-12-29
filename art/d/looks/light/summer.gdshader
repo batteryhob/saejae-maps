@@ -11,6 +11,7 @@ uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform float azimuth : hint_range(-3.142,3.142) = 0.0;
 uniform float elevation : hint_range(-.15,.2) = 0.0;
 uniform float frost : hint_range(0.,1.) = 0.0;
+uniform float still : hint_range(0.,1.) = 0.0; // 한겨울(M–O). 하늘의 푸른 기를 덜어 눈밭과 한 빛으로 묶는다
 
 float mark(vec2 at_){
     return clamp((texture(paper,at_).r-.57)*4.0,-1.,1.);
@@ -69,6 +70,10 @@ void sky(){
     vec3 thin = mix(vec3(.760,.905,.985),vec3(.755,.898,.986),frost);
     vec3 full = mix(vec3(.310,.630,.935),vec3(.300,.615,.930),frost);
     vec3 deep = mix(vec3(.175,.480,.860),vec3(.160,.455,.850),frost);
+    bare = mix(bare,vec3(.905,.940,.972),still);
+    thin = mix(thin,vec3(.790,.885,.955),still);
+    full = mix(full,vec3(.470,.680,.875),still);
+    deep = mix(deep,vec3(.290,.520,.780),still);
     // The paper may stir the wash but not stain it. A clear sky has no blotches.
     float wet = y+.010*bloom+.005*drag;
     vec3 col = mix(bare,thin,smoothstep(0.,.26,wet));

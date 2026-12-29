@@ -8,6 +8,7 @@ uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform bool snow;
 uniform bool muk = true;
 uniform float sumuk = 0.0;
+uniform float still = 0.0; // 한겨울(M–O). 눈 덮인 먼 산을 하늘빛에서 밝은 청회색으로 돌린다
 varying vec3 wp;
 varying vec3 wn;
 #include "res://art/shared/season/sansu.gdshaderinc"
@@ -54,6 +55,8 @@ void fragment(){
 	vec3 air=snow?vec3(.900,.958,.992):vec3(.880,.948,.984);
 	// Farther than any painted wall, so paler and bluer than all of them.
 	vec3 dye=mix(vec3(.490,.685,.860),vec3(.632,.815,.953),pow(tier,.8));
+	air=mix(air,vec3(.905,.940,.970),still);
+	dye=mix(dye,mix(vec3(.520,.655,.795),vec3(.680,.795,.900),pow(tier,.8)),still);
 	float lee=1.-smoothstep(-.20,.55,key+.16*wash);
 	float mark=smoothstep(.10,.55,-jun)*smoothstep(.34,.86,up);
 	vec3 tone=mix(dye,dye*vec3(.900,.940,.980),lee*close);
@@ -61,8 +64,8 @@ void fragment(){
 	if(snow){
 		// Close by, sunlit snow and an azure lee. Far off even the snow is a paler plane of
 		// the same blue.
-		vec3 cap=mix(vec3(.628,.806,.962),vec3(.968,.980,.982),smoothstep(-.30,.45,key+.20*wash));
-		tone=mix(cap,vec3(.662,.830,.960),smoothstep(.10,.75,tier));
+		vec3 cap=mix(mix(vec3(.628,.806,.962),vec3(.640,.765,.885),still),vec3(.968,.980,.982),smoothstep(-.30,.45,key+.20*wash));
+		tone=mix(cap,mix(vec3(.662,.830,.960),vec3(.715,.810,.900),still),smoothstep(.10,.75,tier));
 	}
 	tone=mix(tone,dye*vec3(.80,.885,.955),(.38+.15*sumuk)*mark*close);
 

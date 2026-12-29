@@ -8,8 +8,9 @@ extends RefCounted
 const FALLS := 4  # 한 맵의 낙차 수. 아래 둘은 fall_wash.gdshaderinc와 같다
 const KNOTS := 12  # 낙차 하나를 높이로 고르게 나눈 마디
 
-const BLEED := Vector2(1.25, 1.4)  # 물가에서 먹이 풀리는 거리 = x * sqrt(낙차) + y
+const BLEED := Vector2(1.7, 2.0)  # 물가에서 먹이 풀리는 거리 = x * sqrt(낙차) + y
 const ROUND := 1.5  # 벽의 잔 요철을 고르게 하려고 마디의 위아래로 함께 읽는 거리
+const BRINK := 0.12  # 벽 없는 낙차에서 머리와 발치의 평평한 물길을 빼는 몫
 
 
 static func apply_to(land: ShaderMaterial, stage) -> void:
@@ -100,27 +101,29 @@ static func _down_wall(fall: Dictionary, wall: RefCounted, row: Dictionary, from
 	fall["course"] = course
 
 
-## 벽 없이 바위틈을 미끄러지는 물. 지면의 내리막을 따라가며 높이마다 처음 닿는 자리를 적는다.
+## 벽 없이 바위틈을 미끄러지는 물. 지면이 꺾이기 시작하는 데와 끝나는 데를 찾아 그 사이를 곧게 잇는다.
+## 단마다 따라가면 마디 사이에서 자리가 튀어, 곁의 바위에 가로로 금이 간다.
 static func _over_ground(fall: Dictionary, ground: RefCounted, from: Array, to: Array, way: Vector2) -> void:
 	fall["out"] = way
 	fall["side"] = Vector2(way.y, -way.x)
 	var a := Vector2(from[0], from[2])
 	var b := Vector2(to[0], to[2])
 	var count := maxi(2, ceili(a.distance_to(b) / 0.25))
-	var reach := _reach(fall)
-	var course := PackedVector4Array()
-	var n := 0
-	for k: int in KNOTS:
-		var y: float = lerpf(fall["top"], fall["foot"], float(k) / (KNOTS - 1))
+	var ends: Array[Vector2] = []
+	for part: float in [BRINK, 1.0 - BRINK]:
+		var y: float = lerpf(fall["top"], fall["foot"], part)
 		var p := a
-		while n < count:
+		for n: int in count + 1:
 			p = a.lerp(b, float(n) / count)
 			if ground.height(p.x, p.y) <= y:
 				break
-			n += 1
-		if n == count:
-			p = b
-		var half := lerpf(fall["half"], (to[3] + to[4]) * 0.5, float(n) / count) + reach
+		ends.append(p)
+	var reach := _reach(fall)
+	var course := PackedVector4Array()
+	for k: int in KNOTS:
+		var t := float(k) / (KNOTS - 1)
+		var p := ends[0].lerp(ends[1], t)
+		var half := lerpf(fall["half"], (to[3] + to[4]) * 0.5, t) + reach
 		course.append(Vector4(p.x, p.y, half, half))
 	fall["course"] = course
 

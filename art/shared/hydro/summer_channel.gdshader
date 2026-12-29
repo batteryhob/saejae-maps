@@ -1,18 +1,24 @@
-// G–I. The surveyed depth stays still. Broken silver strokes travel along
-// the channel's curvilinear metre coordinate, even around the hairpin bends.
+// A와 F에서 J까지의 물길. 측량한 수면은 움직이지 않는다. 끊어진 은빛 붓질만 물길을 따라 미터로 잰 자리를 흐른다. 그래서 굽이를 돌아도
+// 넓은 소에 들어도 붓의 크기가 같다. 물가는 그물의 변이 아니라 수심이 다하는 데서 풀린다.
 shader_type spatial;
-render_mode cull_disabled, unshaded, fog_disabled;
+render_mode cull_disabled, unshaded, fog_disabled, depth_draw_always;
 
 uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
+#include "res://art/d/fall/sight.gdshaderinc"
 #include "res://art/shared/hydro/current.gdshaderinc"
 #include "res://art/shared/hydro/sansu_water.gdshaderinc"
-uniform vec4 pools[4];
-uniform vec4 lips[4];
-uniform vec4 approaches[4];
+uniform float cold = 0.; // 1이면 눈석임물
+uniform vec4 pools[4]; // 소의 가운데와 반지름
+uniform vec4 feet[4]; // 낙수가 닿는 줄의 가운데와 반폭
+uniform vec4 jets[4]; // 그 줄의 방향(x, z)과 흰 물이 퍼지는 거리
 varying vec3 world;
+varying vec4 note; // film.gd의 CUSTOM0
 
 void vertex() {
+    note = CUSTOM0;
     world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+    // 얕은 물은 멀리서 바닥과 깊이 값이 같아진다. 거리에 비례해 눈 쪽으로 당긴다. 화면의 자리는 그대로다.
+    VERTEX += (vec4((CAMERA_POSITION_WORLD - world) * .0008, 0.) * MODEL_MATRIX).xyz;
 }
 
 void fragment() {
@@ -24,64 +30,71 @@ void fragment() {
     float calm = 1. - smoothstep(.75, 2.2, reach);
     float tooth = fibre(world.xz * vec2(.19, .28));
     float bed = fibre(world.xz * vec2(.45, .68) + .014 * tooth);
-    vec2 course = vec2(UV.x * 1.6 + .14 * sin(UV.y * .83) + .07 * tooth, UV.y);
+    // 붓질은 물길을 따라 미터로 놓인다. 넓은 소에서는 물결도 커지므로 가로만 조금 넓힌다.
+    float across = UV.x / .96 * note.x;
+    vec2 course = vec2(across * .92 / pow(max(note.x / 1.7, 1.), .72) + .14 * sin(UV.y * .83) + .07 * tooth, UV.y);
     float drift = fibre(course * vec2(.19, .12) - vec2(.0, .043) * TIME);
     float wave = fibre(course * vec2(.42, .27) - vec2(.0, .269) * TIME + .014 * drift);
+    float grain = fibre(course * vec2(1.10, .46) - vec2(.0, .53) * TIME);
+    float lap = .50 * wave + .30 * tooth + .20 * bed;
 
-    // Dark blue-green pools, celadon over a gravel bar. Small changes in
-    // the bed never travel with the wave above them.
-    float tint = depth + .037 * tooth + .025 * bed + .014 * drift;
-    vec3 paint = mix(ss_water(tint, .0), ss_water(floor(tint * 9. + .5) / 9., .0), .35);
+    // 여울목과 자갈 위의 옥빛, 깊은 소의 청록. 바닥의 빛깔은 물결을 따라 움직이지 않는다.
+    float tint = max(depth, 0.) + .037 * tooth + .025 * bed + .014 * drift;
+    vec3 paint = mix(ss_water(tint, cold), ss_water(floor(tint * 9. + .5) / 9., cold), .35);
+    // 얕은 데서는 바닥의 자갈밭이 넓은 얼룩으로 비친다. 물결과 함께 움직이지 않는다.
     float shoal = detail * (1. - smoothstep(.075, .36, depth));
-    float gravel = fibre(world.xz * vec2(1.33, 1.63) + .035 * bed);
+    float gravel = fibre(world.xz * vec2(.71, .93) + .035 * bed);
     vec3 stone = mix(vec3(.26, .44, .45), vec3(.92, .91, .73),
-        smoothstep(-.19, .25, gravel + .43 * bed));
-    paint = mix(paint, stone, .38 * shoal);
-    paint = ss_gleam(paint, normalize(CAMERA_POSITION_WORLD - world).y);
+        smoothstep(-.24, .34, .62 * bed + .38 * gravel + .20 * tooth));
+    paint = mix(paint, stone, .30 * shoal);
+    vec3 eye = CAMERA_POSITION_WORLD - world;
+    paint = ss_gleam(paint, normalize(eye).y);
 
     vec3 hand = ss_galpil(course, TIME, d, rapid);
-    paint = ss_stream(paint, hand, rapid, .0, calm);
+    paint = ss_stream(paint, hand, rapid, cold, calm);
     float foam = (.10 + .5 * rapid) * smoothstep(.62, .96, hand.x);
     foam += .8 * ss_glitter(world.xz, TIME, d, .42) * (.30 + .70 * hand.z);
-    float edge = smoothstep(.77, .98, abs(UV.x) + .045 * wave);
-    foam += .5 * edge * smoothstep(-.2, .48, drift + .5 * tooth);
+    // 물살이 부서지는 데서만 흰 물이 덩어리로 일고 그 사이로 옥빛이 남는다.
+    float churn = fibre(course * vec2(.33, .17) - vec2(.0, .21) * TIME + .05 * drift);
+    foam = max(foam, note.y * (.45 + .55 * hand.z) * smoothstep(-.12, .40, .62 * churn + .38 * grain + .45 * note.y - .22));
+
+    // 물가까지 남은 거리 m. 붓이 스친 흰 테가 끊기며 따라가고 그 안쪽은 젖어 짙다.
+    float shore = note.x - abs(across);
+    float rim = smoothstep(.0, .05, shore + .05 * lap) * (1. - smoothstep(.08, .24, shore + .13 * lap));
+    foam += (.34 + .30 * rapid) * rim * smoothstep(-.20, .34, drift + .45 * tooth + .35 * grain);
     foam *= 1. - .82 * calm;
-    paint = mix(paint, SS_BRINK, .34 * edge * detail);
-    float shoal_grit = 0.;
-    float inlet = 0.;
+    paint = mix(paint, SS_BRINK, .22 * detail * smoothstep(.10, .20, shore + .10 * lap) * (1. - smoothstep(.24, .62, shore + .16 * lap)));
+
     for (int i = 0; i < 4; i++) {
-        // A centimetre-thick ford may fan out several metres in a single
-        // surveyed row. Feather that film along the current, independently
-        // of triangulation. Both the central stream and deep water stay wet.
-        vec3 delta = world - lips[i].xyz;
-        if(lips[i].w > .0 && abs(delta.y) < .38 && depth < .12) {
-            vec2 dir = approaches[i].xy;
-            float along = dot(delta.xz, dir);
-            float across = abs(dot(delta.xz, vec2(-dir.y,dir.x)));
-            float fan = smoothstep(-1.5, .61*approaches[i].z, along);
-            float width = mix(.235, .92, fan)*lips[i].w;
-            float trim = smoothstep(width-.33, width+.21, across+.24*tooth+.11*gravel);
-            float reach_mask = smoothstep(-3.,-1.6,along)*(1.-smoothstep(.44,.95,fan));
-            float film = reach_mask*(1.-smoothstep(.057,.12,depth));
-            shoal_grit = max(shoal_grit, film*trim);
-            inlet = max(inlet, film*(1.-trim));
-        }
+        if (feet[i].w <= .0) { continue; }
         receiving_pool(pools[i], world, TIME, tooth, wave, paint, foam);
+        // 낙수가 때리는 줄. 폭포의 폭만큼 하얗게 끓고 둘레로 갈수록 뜯어진다.
+        vec3 off = world - feet[i].xyz;
+        if (abs(off.y) < .8) {
+            vec2 along = jets[i].xy;
+            float side = max(abs(dot(off.xz, along)) - .86 * feet[i].w, .0);
+            float far = length(vec2(side, dot(off.xz, vec2(-along.y, along.x)))) / jets[i].z;
+            float boil = fibre(off.xz * .23 + vec2(.0, .11) * TIME) * .30 + .22 * fibre(off.xz * .61 - vec2(.09, .17) * TIME);
+            foam = max(foam, 1. - smoothstep(.46, .92, far + boil));
+        }
     }
     float splash = running * (1. - smoothstep(.27, 1.50, reach));
     float rings = sin(27. * length(world.xz - traveller.xz) - 10. * TIME + .6 * wave);
     paint = mix(paint, SS_BRINK, .60 * splash * smoothstep(.20, .95, -rings));
     foam = max(foam, smoothstep(.38, .96, rings + .30 * tooth) * splash);
     foot_wash(world, d, tooth, wave, drift, paint, foam);
-    // A broken wash of pebbles over the shallowest film; keep the channel
-    // geometry intact even where the surveyed banks flare out at a ford.
-    float bar = 1. - smoothstep(.004, .052, depth + .017 * bed + .009 * gravel);
-    if (shoal_grit > .54+.09*bed) { discard; }
-    bar = max(bar*(1.-inlet), smoothstep(.0,.54,shoal_grit));
-    paint = mix(paint, mix(vec3(.43,.48,.41), vec3(.84,.80,.62), .55+.38*gravel), .82*bar);
-    foam *= 1. - bar;
-    // Only the falling lip has negative speed. Do not whiten fast tributaries.
-    foam = mix(foam, .87, smoothstep(2.42, 3., -UV2.y));
+    // 입술로 가는 목만 유속이 음수다. 낙수의 흰빛으로 이어진다.
+    foam = mix(foam, .87, smoothstep(2.2, 3., -UV2.y));
     vec4 veil = ss_veil(world, d);
     ALBEDO = mix(mix(paint, SS_FOAM, clamp(foam, 0., 1.)), veil.rgb, veil.a);
+
+    // 물이 얇아지는 만큼 바닥이 비치고, 지류는 본류의 붓질에 풀린다.
+    float alpha = smoothstep(.0, .036, depth + .011 * lap);
+    alpha *= 1. - smoothstep(.30, .72, note.w + .26 * wave + .16 * tooth);
+    // 수면의 뒤는 그리지 않는다. 소에 선 사람을 올려다보면 카메라가 물에 잠기는데, 그때 뒷면은 사람과 폭포를 가리는 뚜껑이 된다.
+    // 물속에서 본 물빛은 summer_deep.gdshader가 맡는다.
+    vec3 rise = normalize(cross(dFdx(world), dFdy(world)));
+    if (dot(eye, rise) * sign(rise.y) < -.004 * d) { discard; }
+    if (alpha < .02) { discard; }
+    ALPHA = alpha;
 }

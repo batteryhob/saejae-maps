@@ -1,16 +1,28 @@
 extends Node3D
-## Terrain and foliage shared by A–C and E–I. D has its own field and waterfall.
+## Terrain and foliage shared by A–C and E–O. D has its own field and waterfall.
 const PAPER = preload("res://art/shared/hanji.png")
 const HILLS = preload("res://art/shared/season/hills.gdshader")
-const PHASE = {"a": .64, "b": .46, "c": .29, "e": 0., "f": 0., "g": 0., "h": 0., "i": 0.}
+# 남은 눈의 몫. 0이면 눈이 없는 철이고 .55를 넘으면 한겨울의 붓을 쓴다. 가을(J–L)도 0이라 AUTUMN으로 가른다.
+const PHASE = {"a": .64, "b": .46, "c": .29, "e": 0., "f": 0., "g": 0., "h": 0., "i": 0.,
+	"j": 0., "k": 0., "l": 0., "m": .80, "n": .84, "o": .88}
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
 const Vale = preload("res://art/shared/season/vale.gd")
 # 큰 형태를 두르는 먹선
 var ink = preload("res://art/shared/season/ink.gd").new()
 # How much of the valley is still snow. Turns sky and mist from paper to grey ink.
-const FROST = {"a": 1., "b": .85, "c": .22, "e": 0., "f": 0., "g": 0., "h": 0., "i": 0.}
+const FROST = {"a": 1., "b": .85, "c": .22, "e": 0., "f": 0., "g": 0., "h": 0., "i": 0.,
+	"j": 0., "k": 0., "l": 0., "m": 2., "n": 2., "o": 2.} # 1을 넘는 몫은 한겨울의 청회색 공기다(sansu.gdshaderinc)
+const AUTUMN = ["j","k","l"]
+const WINTER = ["m","n","o"] # 눈이 녹는 A–C와 달리 한겨울에 머무는 맵
+# 물은 계절과 따로 가른다. 물이 흐르는 맵, 그중 풀과 젖은 흙이 실제 물가를 따르는 맵.
+const RIVERS = ["a","f","g","h","i","j"]
+const BANKS = ["g","h","i","j"]
 const SummerFloor = preload("res://art/shared/season/summer_floor.gd")
+const Footing = preload("res://art/shared/season/footing.gd")
 var summer: SummerFloor
+var footing: Footing
+var dusk # 4스테이지의 해질녘. 다른 철에는 비어 있다
+var frost # 5스테이지의 한겨울. 다른 철에는 비어 있다
 const TILE = StreamGrid.SIZE
 const STONE = ["gravel","shard","slab","talus","bedrock"]
 var stage
@@ -40,6 +52,7 @@ var lower_counts := {}
 var vale := {}
 var land:ShaderMaterial
 var cliff:ShaderMaterial
+var faces:Array[ShaderMaterial]=[] # 벽에서 따로 칠하는 면. 걷는 이의 자리를 땅과 함께 받는다
 
 func _ready():
 	stage=get_parent()
@@ -52,6 +65,10 @@ func _ready():
 	index=stage.data.map
 	climate=PHASE[index]
 	if index in SummerFloor.GRASS:summer=SummerFloor.new()
+	if index in AUTUMN:dusk=load("res://art/shared/season/dusk/dusk.gd").new(index)
+	if index in WINTER:frost=load("res://art/shared/season/frost/frost.gd").new()
+	# A–F의 풀은 clearance.json이 자리마다 이미 비켜 두었다. 그 뒤의 맵은 돌을 세울 때 함께 비킨다.
+	if index>="g":footing=Footing.new()
 	clearance=preload("res://art/shared/clearance.gd").new(index)
 	ground=stage.ground
 	bounds=stage.data.bounds
@@ -69,17 +86,24 @@ func _ready():
 	companions.highland(plan.trees)
 	layout=preload("res://art/shared/grove_layout.gd").new(index,clearance)
 	var water
-	if summer:
-		water=preload("res://src/geo/water.gd").of(stage)
-		summer.reserve(self,water)
+	if index in RIVERS:water=preload("res://src/geo/water.gd").of(stage)
+	if footing:
+		footing.solids(stage.data.solids)
+		if index in BANKS:footing.banks(self,water)
+	elif water:
+		footing=Footing.new()
+		footing.drown(water)
 	_surfaces()
 	_woodland(plan.trees)
 	_outcrops(plan.stones)
 	preload("res://art/shared/season/landscape.gd").install(self, stage, plan.trees, climate)
-	if index in ["a","f"]:
-		preload("res://art/shared/hydro/af_water.gd").install(self, stage)
-	elif summer:
-		preload("res://art/shared/hydro/summer.gd").new().build(stage,self,water)
+	if water:preload("res://art/shared/hydro/summer.gd").new().build(stage,self,water)
+	if dusk:
+		dusk.ranges(self)
+		dusk.steep(self)
+		var litter=dusk.litter(tree_rows,bounds)
+		for skin in [land,cliff]+faces:skin.set_shader_parameter("litter",litter)
+	if frost:frost.ranges(self)
 	Vale.dress_tree(self,vale)
 	built=true
 	_process(0.)
@@ -131,9 +155,10 @@ func _reserve():
 			_stamp(rect.get_center(),rect.get_center(),.5*rect.size.length()+2.,false,false)
 		# Follow the same curved stream corridor as Land, including bends
 		# between the authored samples. Keep low cover out of the bed.
-		# The summer planner reserves the broad channel for trees, rocks and
-		# shrubs. Low grass in the running game follows the actual water cuts.
-		if row.kind=="stream" and (not summer or get_tree().has_method(&"plan_sites")):
+		# The planner reserves the broad channel for trees, rocks and shrubs.
+		# Low grass in the running game follows the actual water cuts there.
+		# M은 물이 아니라 걷는 언 개울이므로 넓은 바닥을 그대로 비운다.
+		if row.kind=="stream" and (not index in BANKS or get_tree().has_method(&"plan_sites")):
 			var trace = preload("res://src/geo/ground.gd").trace(row.pts,2.)
 			for j in range(1,trace.size()):
 				var a=trace[j-1]
@@ -149,7 +174,7 @@ func _reserve():
 			_stamp(Vector2(a[0],a[1]),Vector2(b[0],b[1]),8.,false,true)
 	var origins={}
 	for row in stage.data.props:
-		if row.kind in ["fire","kickrock","splash"]:origins[row.arena]=Vector2(row.pos.x,row.pos.z)
+		if row.kind in ["fire","kickrock","splash","leaf","snow"]:origins[row.arena]=Vector2(row.pos.x,row.pos.z)
 	for row in stage.data.props:
 		if row.kind=="dummy" and origins.has(row.arena):
 			_stamp(origins[row.arena],Vector2(row.pos.x,row.pos.z),3.,false,true)
@@ -165,11 +190,15 @@ func _surfaces():
 	vale=Vale.build(ground,bounds,FROST[index])
 	land=ShaderMaterial.new()
 	land.shader=HILLS
+	if dusk:
+		vale=dusk.shade(vale,ground)
+		land.shader=dusk.HILLS
+		land.set_shader_parameter("reeds",dusk.fields(ground,bounds,stage.data.floors))
 	land.set_shader_parameter("paper",PAPER)
 	land.set_shader_parameter("paths",ImageTexture.create_from_image(mask))
 	land.set_shader_parameter("bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
 	land.set_shader_parameter("thaw",climate)
-	land.set_shader_parameter("summer_banks",summer!=null)
+	land.set_shader_parameter("summer_banks",index in BANKS)
 	land.set_shader_parameter("aspect",-1. if index in ["e","g","h"] else (1. if index=="f" else 0.))
 	var roots_image: Image = load("res://art/%s/contact.res" % index)
 	land.set_shader_parameter("root_mask", ImageTexture.create_from_image(roots_image))
@@ -177,6 +206,8 @@ func _surfaces():
 	site_wash=ImageTexture.create_from_image(wash_image)
 	land.set_shader_parameter("wash_field",site_wash)
 	Vale.dress(land,vale)
+	preload("res://art/shared/season/fall_wash.gd").apply_to(land,stage)
+	if frost:frost.lay(land,mask,stage)
 	cliff=land.duplicate() as ShaderMaterial
 	cliff.set_shader_parameter("wall",true)
 	for part in stage.get_node("Pieces").get_children():
@@ -187,7 +218,9 @@ func _surfaces():
 			# Keep the original contact and use the exact solid positions below.
 			skin.visible=false
 			continue
+		var slick=_slick(part,skin)
 		for surface in skin.find_children("*","MeshInstance3D",true,false):
+			if surface in slick:continue
 			surface.material_override=land if kind=="ground" else cliff
 			ink.trace(surface,kind)
 	for link in stage.data.links:
@@ -200,7 +233,7 @@ func _surfaces():
 			# Only props and actors still take this fog. It fades them to paper.
 			var env=node.environment
 			env.fog_density=.0022
-			env.fog_light_color=Color("e9e4d6").lerp(Color("dcdfdd"),FROST[index])
+			env.fog_light_color=Color("e9e4d6").lerp(Color("dcdfdd"),minf(FROST[index],1.))
 			env.fog_sky_affect=0.
 			env.background_mode=Environment.BG_SKY
 			env.sky=Sky.new()
@@ -209,13 +242,33 @@ func _surfaces():
 			sky.shader=load("res://art/d/looks/light/summer.gdshader")
 			sky.set_shader_parameter("paper",PAPER)
 			sky.set_shader_parameter("elevation",-.052)
-			sky.set_shader_parameter("frost",FROST[index])
+			sky.set_shader_parameter("frost",minf(FROST[index],1.))
 			env.sky.sky_material=sky
 		if node is DirectionalLight3D and node.shadow_enabled:
 			node.directional_shadow_max_distance=44.
 			node.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 			# Without this the two cascades meet in a straight seam on the ground.
 			node.directional_shadow_blend_splits=true
+	if dusk:dusk.air(stage.get_node("Sky"))
+	if frost:frost.air(stage.get_node("Sky"))
+
+# 붙을 수 없는 면. 벽의 겉은 충돌 물체마다 그물 하나씩이고 순서도 같다(blockout.gd의 _shell).
+# K의 마른폭포와 겨울 맵의 빙벽만 가려 칠하고, 칠한 그물을 돌려준다. 다른 벽은 전과 같이 한 붓이다.
+func _slick(part:Node,skin:Node)->Array:
+	var id:String=part.get_meta("id","")
+	if part.get_meta("kind","")!="wall" or not (frost or (dusk and id==dusk.DRY_FALL)):return []
+	var bodies=part.find_children("*","CollisionShape3D",true,false)
+	var shells=skin.find_children("*","MeshInstance3D",true,false)
+	if bodies.size()!=shells.size():return []
+	var on=shells.filter(func(s):return bodies[shells.find(s)].get_parent().name==&"slick")
+	for shell in on:
+		if frost:
+			faces.append_array(frost.freeze(shell,stage.data.walls.filter(func(row):return row.id==id)[0],cliff))
+			continue
+		shell.material_override=cliff.duplicate()
+		shell.material_override.set_shader_parameter("dry_fall",true)
+		faces.append(shell.material_override)
+	return on
 
 # The lever owns visibility. Dress even a closed link under its existing Skin,
 # but leave a bespoke art/<map>/<id>.tscn in the artist's hands.
@@ -224,6 +277,7 @@ func _stone_link(link: Dictionary) -> void:
 	if not skin or not skin.scene_file_path.is_empty():return
 	var stone := ShaderMaterial.new()
 	stone.shader=preload("res://art/shared/season/stone_link.gdshader")
+	if dusk or frost:stone.shader=(dusk if dusk else frost).relight(stone.shader)
 	stone.set_shader_parameter("paper",PAPER)
 	stone.set_shader_parameter("span",Vector4(link.from.x,link.from.z,link.to.x,link.to.z))
 	stone.set_shader_parameter("width",link.w)
@@ -254,15 +308,18 @@ func _paint(original:ShaderMaterial):
 			mat.set_shader_parameter("site",site_wash)
 			mat.set_shader_parameter("site_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
 	# The green-season grass uses the same fern rib and tuft brush in summer.
-	mat.set_shader_parameter("spring",climate==0. and (not summer or name_only=="herbs.gdshader"))
+	mat.set_shader_parameter("spring",climate==0. and not index in AUTUMN and (not summer or name_only=="herbs.gdshader"))
 	if summer and name_only in ["leaves.gdshader","grove.gdshader"]:
 		mat.set_shader_parameter("summer",true)
 	mat.set_shader_parameter("winter",climate>0.)
-	mat.set_shader_parameter("autumn",false)
+	mat.set_shader_parameter("autumn",index in AUTUMN)
+	if dusk:dusk.dye(mat,original)
+	if frost:mat.shader=frost.relight(mat.shader)
 	Vale.dress(mat,vale)
 	paints[original]=mat
 	mat.next_pass=null
-	var line=ink.back(mat)
+	# A의 눈 소나무는 먹선 없이 그려 왔다. 한겨울 맵에서만 수관을 두른다.
+	var line=ink.back(mat) if frost or not mat.shader.resource_path.ends_with("/snow/leaves.gdshader") else null
 	if line:paints[line]=line
 	return mat
 
@@ -290,7 +347,7 @@ func _mesh(key:String):
 	for i in mesh.get_surface_count():
 		var ink=_paint(source.surface_get_material(i))
 		# Grass shares blade.tres with the flowers. Never tint their petals.
-		var tinted:bool=role=="grass" and (index in ["e","f"] or summer!=null)
+		var tinted:bool=role=="grass" and (index in ["e","f"] or summer!=null or dusk!=null)
 		if tinted or sown!=null:
 			ink=ink.duplicate()
 			if sown!=null:ink.set_shader_parameter("sward",1.)
@@ -298,10 +355,15 @@ func _mesh(key:String):
 				# E is the jade gorge, F the sunward meadow.
 				var tint:=Color(.865,.99,1.065) if index=="e" else Color(1.06,1.01,.925)
 				if summer:tint=SummerFloor.GRASS[index]
+				if dusk:tint=dusk.TURF[index]
 				ink.set_shader_parameter("tint",tint)
-				ink.set_shader_parameter("tuft",1.)
+				ink.set_shader_parameter("tuft",0. if dusk else 1.)
 			paints[key+str(i)]=ink
 		mesh.surface_set_material(i,ink)
+	if dusk and role in ["silver","azalea"]:
+		if not paints.has("plume"):paints["plume"]=dusk.plume(_paint(source.surface_get_material(0)))
+		if role=="silver":mesh.surface_set_material(0,paints["plume"])
+		else:mesh=dusk.shrub(mesh,paints["plume"])
 	meshes[key]=mesh
 	return mesh
 
@@ -546,7 +608,7 @@ func _shade_view(pools:Array):
 		mat.set_shader_parameter("paper",PAPER)
 		mat.set_shader_parameter("site",site_wash)
 		mat.set_shader_parameter("site_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
-		mat.set_shader_parameter("pigment",Vector3(.045,.215,.145) if index=="e" else Vector3(.062,.235,.105))
+		mat.set_shader_parameter("pigment",Vector3(.045,.215,.145) if index=="e" else (Vector3(.070,.160,.165) if dusk else Vector3(.062,.235,.105)))
 		paints["shade"]=mat
 		var sheet:=PlaneMesh.new()
 		sheet.size=Vector2(2.,2.)
@@ -585,7 +647,7 @@ func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={},
 			var t:Transform3D=list[i]
 			if stone:
 				t=clearance.fit(t,true)
-				if summer:summer.mark_stone(key,mm.mesh,t)
+				if index>="g":footing.mark_stone(key,mm.mesh,t)
 			mm.set_instance_transform(i,t)
 			mm.set_instance_color(i,Color.WHITE)
 			var seed_position:Vector3=layout.source(t.origin) if not low and not stone and key!="berry" else t.origin
@@ -754,7 +816,7 @@ func _meadow(id:Vector2i,middle:=false):
 	var detail_starts:={}
 	var rng=RandomNumberGenerator.new()
 	rng.seed=hash(Vector3i(id.x,id.y,stem_seed))
-	var samples:=568 if index in ["a","e","f"] or summer else 495
+	var samples:=495 if index in ["b","c"] else 568
 	var prefix:=StreamGrid.meadow_prefix(samples)
 	if not middle:
 		lower_counts[id]={}
@@ -778,7 +840,8 @@ func _meadow(id:Vector2i,middle:=false):
 			if f<.092 and sweep>.04:species="silver"
 			if climate<.36 and f<.055 and sweep>.91:species="azalea"
 		elif c.r<.25:
-			species=summer.herb(p,slope,f,sweep,_shelter(p,slope)) if summer else _spring_herb(p,slope,f,sweep)
+			if dusk:species=dusk.herb(p,ground.height(p.x,p.y),f,c.g>.5)
+			else:species=summer.herb(p,slope,f,sweep,_shelter(p,slope)) if summer else _spring_herb(p,slope,f,sweep)
 		var scale_amount=(.79+.16*sweep+.27*rng.randf())*(1.-c.r*.74)
 		if species=="grass" and climate==0.:scale_amount*=_stand(p)
 		if c.a>.38:
@@ -788,14 +851,14 @@ func _meadow(id:Vector2i,middle:=false):
 			species="grass"
 			scale_amount*=lerpf(1.,.19,smoothstep(.38,.84,c.a))
 		if species=="azalea":scale_amount*=.82 if index=="f" else .71
-		if summer and not summer.clear(p,species,scale_amount):continue
+		if footing and not footing.clear(p,species,scale_amount):continue
 		var variant=i%3
 		if species=="azalea" and index in ["c","f"] and variant==1:variant=(i%2)*2
 		# Change the mesh, never the seed stream or the position. Common
 		# grass and silver keep their exact fans on both sides of the seam.
 		var detail:=1 if middle else 0
 		if species=="grass":detail=0 if i>=prefix and i%7==0 else 1
-		if species=="silver":detail=0
+		if species=="silver":detail=1 if dusk else 0
 		var key="%s_%d_%d"%[species,detail,variant]
 		if i>=prefix and not detail_starts.has(key):
 			detail_starts[key]=tables[key].size() if tables.has(key) else 0
@@ -864,3 +927,4 @@ func _process(_delta):
 		mat.set_shader_parameter("actor_base", actor)
 	land.set_shader_parameter("walker",actor)
 	cliff.set_shader_parameter("walker",actor)
+	for face in faces:face.set_shader_parameter("walker",actor)

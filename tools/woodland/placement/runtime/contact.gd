@@ -16,23 +16,26 @@ static func _stamp(img: Image, center: Vector2, axis: Vector2, radius: Vector2,
 				img.set_pixel(x,y,Color(weight,0,0))
 
 # Keep the bake inputs next to the temporary contact image, never in the
-# overlay. The water plans for A/F are visual only. Reuse the actual first
-# surface and its two bank vertices at each section, including the drop lip.
+# overlay. A and F take both banks from the map's own water plan, the same
+# sections that art/shared/hydro draws. Steps stay under 25 cm along the reach.
 static func _samples(path: String, stage, poses: PackedFloat32Array) -> Error:
 	var bounds: Rect2 = stage.data.bounds
 	var terrain = stage.ground
 	var banks := PackedFloat32Array()
 	if stage.data.map in ["a","f"]:
-		var stream = stage.piece("ground").get_node_or_null("Skin/SeasonStudy/MountainStream")
-		if not stream or not stream.mesh:return ERR_INVALID_DATA
-		var arrays: Array = stream.mesh.surface_get_arrays(0)
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-		for i in points.size():
-			if absf(uv[i].x) < .999:continue
-			var point: Vector3 = stream.global_transform * points[i]
-			banks.append(point.x)
-			banks.append(point.z)
+		var water = preload("res://src/geo/water.gd").of(stage)
+		for river in water.rivers():
+			for reach in river.reaches:
+				var last := {}
+				for cut in water.sections(reach):
+					var steps := 1
+					if not last.is_empty():
+						steps = maxi(1,ceili(maxf(cut.left.distance_to(last.left),cut.right.distance_to(last.right))/.25))
+					for i in steps:
+						var l: Vector3 = cut.left.lerp(last.get("left",cut.left),float(i)/steps)
+						var r: Vector3 = cut.right.lerp(last.get("right",cut.right),float(i)/steps)
+						banks.append_array([l.x,l.z,r.x,r.z])
+					last = cut
 		if banks.size()<8 or banks.size()%4:return ERR_INVALID_DATA
 	var file := FileAccess.open(path,FileAccess.WRITE)
 	if not file:return FileAccess.get_open_error()

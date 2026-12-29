@@ -13,7 +13,7 @@
 // Built-ins are not visible in here, so they arrive as arguments. Names end in
 // an underscore to stay clear of the uniforms and varyings of the callers.
 
-uniform sampler2D vale : hint_default_black,filter_linear,repeat_disable; // R valley floor (m), G relief (m), B frost
+uniform sampler2D vale : hint_default_black,filter_linear,repeat_disable; // R valley floor (m), G relief (m), B frost, 1을 넘으면 한겨울(M–O)
 uniform vec4 vale_bounds = vec4(0.,0.,1.,1.);
 
 // Separate controls for colour strokes and silhouette ink. Only the near field
@@ -307,6 +307,7 @@ vec4 ss_veil(vec3 at_,float metres_){
     float stir_=clamp((textureLod(paper,at_.xz*.0027+vec2(.31,.17),5.).r-.57)*8.,-1.,1.);
     float h_=at_.y-g_.r+7.*stir_;
     float cold_=clamp(g_.b,0.,1.);
+    float still_=clamp(g_.b-1.,0.,1.);
     // It climbs to the waist of its own mountain, a tall one or a low one.
     float waist_=clamp(.56*g_.g,12.,64.);
     float low_=(.68*smoothstep(32.,128.,metres_)+.12*smoothstep(170.,420.,metres_))
@@ -315,8 +316,11 @@ vec4 ss_veil(vec3 at_,float metres_){
     air_*=1.-.16*smoothstep(24.,90.,h_);
     vec3 mist_=mix(vec3(.855,.940,.965),vec3(.900,.955,.985),cold_);
     vec3 far_=mix(vec3(.505,.755,.950),vec3(.590,.795,.965),cold_);
+    // 눈 덮인 산줄기 너머의 공기는 푸르지 않고 밝은 청회색이다.
+    mist_=mix(mist_,vec3(.930,.955,.985),still_);
+    far_=mix(far_,vec3(.640,.760,.890),still_);
     // The farther the clearer: past 260 m the blue thins towards that of the ranges behind.
-    far_=mix(far_,vec3(.610,.805,.958),smoothstep(260.,820.,metres_));
+    far_=mix(far_,mix(vec3(.610,.805,.958),vec3(.695,.800,.905),still_),smoothstep(260.,820.,metres_));
     float a_=1.-(1.-air_)*(1.-low_);
     return vec4((far_*air_*(1.-low_)+mist_*low_)/max(a_,.0001),a_);
 }

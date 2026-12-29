@@ -1,17 +1,32 @@
 extends RefCounted
-## G · H · I. The map supplies the actual bank pairs, velocity, wet faces
-## and impact points. Only the paint and the thin film over the rock live here.
+## A와 F에서 J까지의 물. 물길의 높이와 빠르기와 낙차는 water.gd에서, 바위와 땅은 실제 충돌면에서 읽는다. 여기서 만드는 것은 그 위에 얹는
+## 그림뿐이고 충돌, 판정, 카메라는 갖지 않는다. 물길은 course.gd, 낙수는 drop.gd가 놓는다.
+
 const Yeoul = preload("res://art/shared/hydro/d_water.gd")
+const Film = preload("res://art/shared/hydro/film.gd")
+const Course = preload("res://art/shared/hydro/course.gd")
+const Drop = preload("res://art/shared/hydro/drop.gd")
 const CHANNEL = preload("res://art/shared/hydro/summer_channel.gdshader")
 const CURTAIN = preload("res://art/shared/hydro/summer_fall.gdshader")
+const DEEP = preload("res://art/shared/hydro/summer_deep.gdshader")
 const SPRAY = preload("res://art/d/fall/spray.gdshader")
 const PAPER = preload("res://art/shared/hanji.png")
-const BANDS := 12
-const FACE_STEP := .25
-const POOLS := 4  # summer_channel.gdshader
+const POOLS := 4  # 한 맵의 낙차 수. summer_channel.gdshader의 배열과 같다
 
 class SummerChannel extends Yeoul.Channel:
 	var survey: RefCounted
+	var deep: ShaderMaterial  # 카메라가 물에 잠긴 동안만 수면의 재질 뒤에 잇는다
+
+	func _process(delta: float) -> void:
+		super(delta)
+		var lens := get_viewport().get_camera_3d()
+		if lens == null:
+			return
+		var at := lens.global_position
+		var cut: Dictionary = survey.at(at.x, at.z)
+		var sunk: bool = cut.get("wet", false) and cut.kind != "fall" and at.y < cut.surface and at.y > cut.surface - 3.
+		if sunk != (water.next_pass != null):
+			water.next_pass = deep if sunk else null
 
 	func _at_bank(point: Vector3) -> bool:
 		var cut: Dictionary = survey.at(point.x, point.z)
@@ -19,209 +34,108 @@ class SummerChannel extends Yeoul.Channel:
 
 
 func build(stage, parent: Node3D, water: RefCounted) -> void:
-	var model := SummerChannel.new()
-	model.name = "SummerWater"
-	model.survey = water
-	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	model.player = stage.player
-	var mesh := ArrayMesh.new()
-	var river := Yeoul.Surface.new()
-	var sheet := Yeoul.Surface.new()
+	var river := Film.new()
+	var sheet := Film.new()
 	var mist := Yeoul.Surface.new()
 	var pearls := Yeoul.Surface.new()
-	var reaches := PackedStringArray()
+	var course := Course.new()
+	course.lay(water, stage.ground, stage.data.bounds, river)
+	var drop := Drop.new()
+	drop.setup(stage, water, river, sheet)
 	var falls := PackedStringArray()
 	var pools := PackedVector4Array()
-	var ends := {}
-	var lips := PackedVector4Array()
-	var approaches := PackedVector4Array()
-	for branch: Dictionary in water.rivers():
-		var run := .0
-		for id: String in branch.reaches:
-			var rows: Array = water.sections(id)
-			_course(river, stage.ground, rows, run)
-			reaches.append(id)
-			run += rows[-1].run
-			ends[id] = run
+	var feet := PackedVector4Array()
+	var jets := PackedVector4Array()
 	for fall: Dictionary in water.falls():
-		var above: Dictionary = water.sections(fall.from)[-1]
+		var landing := drop.hang(fall, course.ends[fall.from], course.head(fall.to))
 		var below: Dictionary = water.sections(fall.to)[0]
 		var radius := minf(1.42 * fall.width, .57 * below.width)
-		var center: Vector3 = fall.foot + below.dir * (.26 * radius)
-		pools.append(Vector4(center.x, center.y, center.z, radius))
+		var center: Vector3 = landing.foot + below.dir * (.26 * radius)
 		falls.append(fall.id)
-		if fall.wall.is_empty():
-			_slide(river, stage.ground, fall, above, below)
-		else:
-			var wall: RefCounted = stage.walls[fall.wall]
-			var axis: Vector3 = above.axis
-			var approach: Vector3 = fall.line[1].pos - axis
-			approach.y = 0.
-			lips.append(Vector4(axis.x, above.surface, axis.z, .5 * fall.width))
-			approaches.append(Vector4(approach.normalized().x, approach.normalized().z, approach.length(), 0.))
-			var rim := sheet.points.size()
-			var bands := maxi(BANDS, ceili(fall.width * 2.5))
-			_fall(sheet, wall, fall, above, below, bands)
-			_apron(river, stage.ground, sheet.points.slice(rim, rim + bands + 1), fall, above, ends[fall.from])
-			var out := _outward(above, below)
-			Yeoul.impact(mist, pearls, fall.foot, Vector3.UP.cross(out), out, fall.width, hash(fall.id))
+		pools.append(Vector4(center.x, landing.foot.y, center.z, radius))
+		feet.append(Vector4(landing.foot.x, landing.foot.y, landing.foot.z, landing.half))
+		jets.append(Vector4(landing.side.x, landing.side.z, clampf(.45 + .05 * fall.drop, .5, 2.4), 0.))
+		_impact(mist, pearls, landing, fall.drop, hash(fall.id))
 	if pools.size() > POOLS:
 		push_error("More summer drops than receiving pool uniforms")
-	pools.resize(POOLS)
-	lips.resize(POOLS)
-	approaches.resize(POOLS)
-	mesh.set_meta("reaches", reaches)
+	for list: PackedVector4Array in [pools, feet, jets]:
+		list.resize(POOLS)
+	var mesh := ArrayMesh.new()
+	mesh.set_meta("reaches", course.names)
 	mesh.set_meta("falls", falls)
 	river.emit(mesh, "channel")
 	sheet.emit(mesh, "fall")
 	mist.emit(mesh, "spray")
 	pearls.emit(mesh, "pearls")
-	model.mesh = mesh
+	var model := SummerChannel.new()
+	model.name = "SummerWater"
+	model.survey = water
+	model.player = stage.player
+	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	model.extra_cull_margin = 12.0
+	model.mesh = mesh
+	# 눈이 남은 골의 물은 푸른 눈석임물이고 나머지는 옥빛이다.
+	var climate = parent.get("climate")
+	var cold := smoothstep(.2, .6, float(climate)) if climate != null else 0.
 	for i in mesh.get_surface_count():
 		var mat := ShaderMaterial.new()
 		match mesh.surface_get_name(i):
 			"channel":
 				mat.shader = CHANNEL
+				mat.render_priority = -1  # 물속에 비치는 먹선(-4)과 낙수의 발치 다음에 그린다
 				mat.set_shader_parameter("footprints", model.prints)
 				mat.set_shader_parameter("pools", pools)
-				mat.set_shader_parameter("lips", lips)
-				mat.set_shader_parameter("approaches", approaches)
+				mat.set_shader_parameter("feet", feet)
+				mat.set_shader_parameter("jets", jets)
+				mat.set_shader_parameter("cold", cold)
 				model.water = mat
+				for bed in [false, true]:
+					var inside := ShaderMaterial.new()
+					inside.shader = DEEP
+					inside.render_priority = 1  # 물 밖의 것이 다 그려진 다음 그 앞에 낀다
+					inside.set_shader_parameter("bed", bed)
+					inside.set_shader_parameter("cold", cold)
+					inside.set_shader_parameter("paper", PAPER)
+					inside.next_pass = model.deep
+					model.deep = inside
 			"fall":
 				mat.shader = CURTAIN
-				model.paints.append(mat)
+				mat.render_priority = -2
+				mat.set_shader_parameter("cold", cold)
 			"spray", "pearls":
 				mat.shader = SPRAY
 				mat.set_shader_parameter("kind", int(mesh.surface_get_name(i) == "pearls"))
-				model.paints.append(mat)
 		mat.set_shader_parameter("paper", PAPER)
+		model.paints.append(mat)
 		model.set_surface_override_material(i, mat)
 	parent.add_child(model)
 
 
-# Preserve the two triangles of Water._inside. A row of extra samples along
-# their common diagonal lets pigment follow the depth across wide pools without
-# flattening bends or changing the surface elevation.
-func _course(river, ground, rows: Array, start: float) -> void:
-	var prior: Dictionary = rows[0]
-	_row(river, ground, prior, prior, start)
-	for i in range(1, rows.size()):
-		var cut: Dictionary = rows[i]
-		_row(river, ground, prior, cut, start)
-		_row(river, ground, cut, cut, start)
-		var a: int = river.points.size() - 3 * (BANDS + 1)
-		for j in BANDS:
-			var x := a + j
-			var y := x + BANDS + 1
-			var z := y + BANDS + 1
-			if j > 0:
-				river.indices.append_array(PackedInt32Array([x, y, y + 1]))
-			river.indices.append_array(PackedInt32Array([x, y + 1, x + 1, y, z, z + 1]))
-			if j + 1 < BANDS:
-				river.indices.append_array(PackedInt32Array([y, z + 1, y + 1]))
-		prior = cut
-
-
-func _row(river, ground, a: Dictionary, b: Dictionary, start: float) -> void:
-	var left: Vector3 = a.left
-	var right: Vector3 = b.right
-	left.y = a.surface
-	right.y = b.surface
-	for j in BANDS + 1:
-		var t := float(j) / BANDS
-		var point := left.lerp(right, t)
-		var depth := maxf(0., point.y - ground.height(point.x, point.z))
-		var run := start + lerpf(a.run, b.run, t)
-		river.point(point, Vector2(t * 2. - 1., run), Vector2(depth, lerpf(a.speed, b.speed, t)))
-
-
-func _outward(above: Dictionary, below: Dictionary) -> Vector3:
-	var out: Vector3 = below.center - above.center
-	out.y = 0.
-	return out.normalized()
-
-
-# Short rocky chutes have no wall. Bind both ends exactly to the adjoining
-# bank pairs, then follow the surveyed bed points between them.
-func _slide(river, ground, fall: Dictionary, above: Dictionary, below: Dictionary) -> void:
-	var side := Vector3.UP.cross(_outward(above, below))
-	for n in fall.line.size():
-		var row: Dictionary = fall.line[n]
-		var t: float = row.run / fall.length
-		var width := lerpf(above.width, below.width, t)
-		for j in BANDS + 1:
-			var u := float(j) / BANDS
-			var point: Vector3 = row.pos + side * (.5 - u) * width
-			if n == 0 or n == fall.line.size() - 1:
-				var cut := above if n == 0 else below
-				point = cut.left.lerp(cut.right, u)
-				point.y = cut.surface
-			var depth := maxf(.0, point.y - ground.height(point.x, point.z))
-			river.point(point, Vector2(u * 2. - 1., row.run), Vector2(depth, 1.7 + .5 * sin(t * PI)))
-		if n > 0:
-			river.row(BANDS)
-
-
-# Carry the surveyed channel pigment over the cap up to the falling sheet.
-# Reuse both end rows. The lip sits on a rock shelf; sampling the heightfield
-# alone here would give a false depth equal to the full height of the cliff.
-func _apron(river, ground, crest: PackedVector3Array, fall: Dictionary, above: Dictionary, run: float) -> void:
-	var bands := crest.size() - 1
-	var reach: float = fall.line[1].run
-	var rows := maxi(2, ceili(reach / FACE_STEP))
-	for i in rows + 1:
-		var t := float(i) / rows
-		var distance := reach * t
-		# Negative velocity marks the channel-to-curtain span only.
-		var speed := -lerpf(above.speed, 3.0, smoothstep(.0, 1., t))
-		for j in bands + 1:
-			var u := float(j) / bands
-			var start: Vector3 = above.left.lerp(above.right, u)
-			start.y = above.surface
-			var end := crest[j]
-			var p := end if i == rows else start.lerp(end, t)
-			var side := absf(u * 2. - 1.)
-			# Let the shallow margins sink into the bank.
-			p.y += sin(PI * t) * (.035 - .17 * smoothstep(.64, 1., side))
-			var shallow := maxf(.0, start.y - ground.height(start.x, start.z))
-			var depth := lerpf(shallow, .20 - .16 * pow(side, 3.), smoothstep(.0, .45, t))
-			river.point(p, Vector2(u * 2. - 1., run + distance), Vector2(depth, speed))
-		if i > 0:
-			river.row(bands)
-
-
-# Each wall has its own bearing. Follow the actual rock profile in quarter
-# metre steps. The first row is shared with the apron; the final row
-# settles in the receiving pool with no visible gap behind the spray.
-func _fall(sheet, wall, fall: Dictionary, above: Dictionary, below: Dictionary, bands: int) -> void:
-	var out := _outward(above, below)
-	var y: float = fall.line[1].pos.y
-	var a: Vector3 = wall.point(fall.axis - .5, y)
-	var b: Vector3 = wall.point(fall.axis + .5, y)
-	var sign_u := 1. if (b - a).dot(above.right - above.left) > 0. else -1.
-	var flight := sqrt(2. * fall.drop / 9.81)
-	var half: float = .5 * fall.width
-	for n in range(1, fall.line.size()):
-		var prev: Vector3 = fall.line[n - 1].pos
-		var point: Vector3 = fall.line[n].pos
-		var wet: Array = fall.line[n].wet
-		var radius: float = .5 * fall.width
-		if wet.size() == 2:
-			radius = minf(radius, wet[0].distance_to(wet[1]) * .47)
-		var slices := maxi(1, ceili(absf(prev.y - point.y) / FACE_STEP)) if n > 1 else 1
-		for k in range(1, slices + 1):
-			var t := float(k) / slices
-			var h := lerpf(prev.y, point.y, t)
-			var span := lerpf(half, radius, t)
-			var phase := sqrt(clampf((above.surface - h) / fall.drop, 0., 1.))
-			var shift := out * .22
-			if n == fall.line.size() - 1:
-				shift += (point - wall.point(fall.axis, point.y)) * t
-			for j in bands + 1:
-				var u := float(j) * 2. / bands - 1.
-				var pos: Vector3 = wall.point(fall.axis + sign_u * u * span, h) + shift
-				sheet.point(pos, Vector2(u, phase), Vector2(span, flight))
-			if n > 1:
-				sheet.row(bands)
-		half = radius
+## 물이 닿는 줄을 따라 이는 물안개와 물방울. 낮은 낙차에서는 적고 낮게 인다. 그림은 art/d/fall/spray.gdshader의 것을 그대로 쓴다.
+func _impact(mist, pearls, landing: Dictionary, drop: float, salt: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = salt
+	var force := smoothstep(1.5, 22., drop)
+	var span: float = landing.half
+	for k in roundi(lerpf(12., 50., force)):
+		var shape := Vector2(rng.randf(), rng.randf_range(lerpf(.35, .65, force), lerpf(.95, 2.7, force)))
+		var p: Vector3 = landing.foot + landing.side * rng.randf_range(-1., 1.) * lerpf(1., 1.35, force) * span
+		# 물안개는 셰이더에서 늘 같은 높이만큼 오른다. 낮은 낙차에서는 그만큼 물 밑에서 일어나게 한다.
+		p += landing.out * rng.randf_range(.1, .5 + force) + Vector3.UP * (rng.randf_range(.05, .76) - 1.25 * (1. - force))
+		# spray.gdshader의 물안개는 D의 폭포에 맞춰 늘 +z로 밀리고 x = -25에서 멀어진다. 그 길의 가운데가 이 폭포의 발치에 오도록 물린다.
+		var slide := .5 * (1.68 + 1.7 * shape.x)
+		p += landing.out * slide - Vector3(signf(p.x + 25.) * (.41 + .76 * float(shape.y >= 2.1)), 0., slide)
+		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			mist.point(p, corner, shape)
+		mist.row(1)
+	for k in roundi(lerpf(70., 360., force)):
+		var p: Vector3 = landing.foot + landing.side * rng.randf_range(-1.1, 1.1) * span
+		p += landing.out * rng.randf_range(.1, .5 + 1.1 * force) + Vector3.UP * .04
+		# spray.gdshader는 이 값에서 튀는 시간과 빠르기를 뽑는다. 낮은 낙차에서는 짧게 튀는 것만 남긴다.
+		var phase := rng.randf()
+		while maxf(fposmod(17.62 * phase, 1.), fposmod(31.3 * phase, 1.)) > lerpf(.3, 1., force):
+			phase = rng.randf()
+		var shape := Vector2(phase, rng.randf_range(.018, lerpf(.055, .105, force)))
+		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			pearls.point(p, corner, shape)
+		pearls.row(1)
