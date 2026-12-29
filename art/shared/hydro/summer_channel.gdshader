@@ -8,6 +8,7 @@ uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
 #include "res://art/shared/hydro/current.gdshaderinc"
 #include "res://art/shared/hydro/sansu_water.gdshaderinc"
 uniform float cold = 0.; // 1이면 눈석임물
+uniform float rich = 1.; // 물감을 푸는 깊이의 배율. 얕은 개울뿐인 맵도 제 수심 안에서 짙은 빛까지 쓴다
 uniform vec4 pools[4]; // 소의 가운데와 반지름
 uniform vec4 feet[4]; // 낙수가 닿는 줄의 가운데와 반폭
 uniform vec4 jets[4]; // 그 줄의 방향(x, z)과 흰 물이 퍼지는 거리
@@ -39,14 +40,14 @@ void fragment() {
     float lap = .50 * wave + .30 * tooth + .20 * bed;
 
     // 여울목과 자갈 위의 옥빛, 깊은 소의 청록. 바닥의 빛깔은 물결을 따라 움직이지 않는다.
-    float tint = max(depth, 0.) + .037 * tooth + .025 * bed + .014 * drift;
+    float body = max(depth, 0.) * rich;
+    float tint = body + .037 * tooth + .025 * bed + .014 * drift;
     vec3 paint = mix(ss_water(tint, cold), ss_water(floor(tint * 9. + .5) / 9., cold), .35);
     // 얕은 데서는 바닥의 자갈밭이 넓은 얼룩으로 비친다. 물결과 함께 움직이지 않는다.
-    float shoal = detail * (1. - smoothstep(.075, .36, depth));
-    float gravel = fibre(world.xz * vec2(.71, .93) + .035 * bed);
+    float shoal = detail * (1. - smoothstep(.075, .36, body));
     vec3 stone = mix(vec3(.26, .44, .45), vec3(.92, .91, .73),
-        smoothstep(-.24, .34, .62 * bed + .38 * gravel + .20 * tooth));
-    paint = mix(paint, stone, .30 * shoal);
+        smoothstep(-.24, .34, .72 * bed + .28 * tooth));
+    paint = mix(paint, stone, .26 / (rich * rich) * shoal);
     vec3 eye = CAMERA_POSITION_WORLD - world;
     paint = ss_gleam(paint, normalize(eye).y);
 

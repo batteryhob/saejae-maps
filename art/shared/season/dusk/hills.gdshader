@@ -142,6 +142,9 @@ void fragment(){
     }
 
     float rock=(1.-soil)*(1.-path)*(1.-cap)*(1.-smoothstep(.62,.86,n.y));
+    float soot=0.;
+    float lime=0.;
+    float dried=0.;
     if(dry_fall){
         // 물이 끊긴 자리. 깎인 바위 위로 옛 물길이 검은 때와 흰 석회 줄로 남고, 가장자리 이끼는 갈색으로 말랐다.
         float side=smoothstep(.30,.70,n.x*n.x/max(n.x*n.x+n.z*n.z,.0001));
@@ -152,9 +155,12 @@ void fragment(){
         float hair=ss_mark(fw_nib(m+vec2(2.3,7.),vec2(3.2,31.)),fw_nib(mx,vec2(3.2,31.)),fw_nib(my,vec2(3.2,31.)),d,1.,1.);
         float tide=clamp((textureLod(paper,fw_nib(m,vec2(31.,120.)),4.).r-.57)*7.,-1.,1.);
         vec3 worn_rock=mix(lit,vec3(dot(lit,DUSK_LUM))*vec3(1.05,1.02,.97)+.03,.55);
-        worn_rock=mix(worn_rock,worn_rock*vec3(.400,.420,.480),.80*smoothstep(-.10,.62,-run+.45*tide));
-        worn_rock=mix(worn_rock,vec3(.905,.880,.820),.62*smoothstep(.34,.66,run+.25*hair-.30*tide));
-        worn_rock=mix(worn_rock,vec3(.420,.330,.190),.45*smoothstep(.30,.70,hair-.55*run));
+        soot=rock*smoothstep(-.10,.62,-run+.45*tide);
+        lime=rock*smoothstep(.34,.66,run+.25*hair-.30*tide);
+        dried=rock*smoothstep(.30,.70,hair-.55*run)*(1.-lime);
+        worn_rock=mix(worn_rock,worn_rock*vec3(.400,.420,.480),.80*soot);
+        worn_rock=mix(worn_rock,vec3(.905,.880,.820),.62*lime);
+        worn_rock=mix(worn_rock,vec3(.420,.330,.190),.45*dried);
         lit=mix(lit,worn_rock,rock);
         shade=mix(shade,ss_shade(lit,0.),rock);
     }
@@ -179,6 +185,11 @@ void fragment(){
     vec3 navy=dusk_cliff(grade,vec3(.070,.105,.225),vec3(.190,.255,.450),vec3(.370,.430,.610),vec3(.600,.610,.730));
     vec3 rose=dusk_cliff(grade,vec3(.220,.165,.265),vec3(.690,.465,.500),vec3(.875,.630,.565),vec3(.975,.790,.650));
     cool=mix(cool,mix(navy,rose,glow),bare);
+    if(dry_fall){
+        // 바위는 밝기만 보고 다시 칠했으므로, 물이 끊긴 자리의 때와 석회와 마른 이끼는 그 위에 제 빛깔로 얹는다.
+        gilt=mix(mix(mix(gilt,vec3(.345,.265,.285),.62*soot),vec3(.560,.410,.250),.42*dried),vec3(1.,.950,.860),.72*lime);
+        cool=mix(mix(mix(cool,vec3(.100,.118,.190),.62*soot),vec3(.330,.300,.335),.42*dried),vec3(.800,.815,.890),.72*lime);
+    }
     // 낮은 해는 저를 보는 면만 스친다. 볕의 가장자리는 붓이 멎은 자리다.
     float rake=smoothstep(.02,.20,dot(n,DUSK_SUN)+.09*press+.05*stroke)*dusk_open(p,d)
         *dusk_behind(p,d,lens,dot(n,eye))*(1.-.85*ink); // 물에 젖은 먹은 볕에서도 쪽빛이다

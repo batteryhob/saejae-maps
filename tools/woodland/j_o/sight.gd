@@ -150,7 +150,10 @@ func _walls():
 ## 빠져나오는 틈과 걷는 언 개울
 func _gaps(table, m: String):
 	for row in table.MAPS[m].gaps:
-		_disc("gap", Vector2(row[0], row[1]), row[2], 1., .25, 2.4)
+		var from := Vector2(row[0], row[1])
+		var to := Vector2(row[-3], row[-2])
+		for t in ceili(from.distance_to(to) / 2.) + 1:
+			_disc("gap", from.move_toward(to, 2. * t), row[-1], 1., .25, 2.4)
 	var fills: Array = table.FILLS.get(m, [])
 	for ridge in stage.data.ridges:
 		var number := str(ridge.id).trim_prefix(m + "_r_f")

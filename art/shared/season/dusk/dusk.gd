@@ -134,11 +134,18 @@ func dye(mat: ShaderMaterial, source: ShaderMaterial) -> void:
 
 
 ## 따로 만들어진 물의 재질. 수면이 없는 재질(물보라)은 그대로 둔다.
+## 카메라가 물에 잠길 때 뒤에 이어 붙는 물속의 재질(hydro/summer.gd의 deep)은 아직 그물에 걸려 있지 않아 따로 챙긴다.
 func steep(root: Node) -> void:
 	for view: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var mats: Array[Material] = []
 		for i in view.get_surface_override_material_count():
-			var mat := view.get_surface_override_material(i) as ShaderMaterial
-			if mat and mat.shader and mat.shader.code.contains(WATER):
+			mats.append(view.get_surface_override_material(i))
+		var inside := view.get("deep") as Material
+		while inside:
+			mats.append(inside)
+			inside = inside.next_pass
+		for mat in mats:
+			if mat is ShaderMaterial and mat.shader and mat.shader.code.contains(WATER):
 				mat.shader = relight(mat.shader)
 
 

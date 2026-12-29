@@ -77,6 +77,10 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 	# 눈이 남은 골의 물은 푸른 눈석임물이고 나머지는 옥빛이다.
 	var climate = parent.get("climate")
 	var cold := smoothstep(.2, .6, float(climate)) if climate != null else 0.
+	var deepest := 0.
+	for id: String in course.names:
+		for cut: Dictionary in water.sections(id):
+			deepest = maxf(deepest, cut.depth)
 	for i in mesh.get_surface_count():
 		var mat := ShaderMaterial.new()
 		match mesh.surface_get_name(i):
@@ -88,6 +92,7 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 				mat.set_shader_parameter("feet", feet)
 				mat.set_shader_parameter("jets", jets)
 				mat.set_shader_parameter("cold", cold)
+				mat.set_shader_parameter("rich", lerpf(1.95, 1., smoothstep(.3, .7, deepest)))
 				model.water = mat
 				for bed in [false, true]:
 					var inside := ShaderMaterial.new()

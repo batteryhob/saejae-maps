@@ -247,7 +247,7 @@ func _patches():
 			var r := Vector2(rng.randf_range(18., 30.), rng.randf_range(12., 21.))
 			if not box.has_point(c):
 				continue
-			var table: Dictionary = scene.cloth[_form(c)]
+			var table: Dictionary = scene["crown" if _h(c) > scene.get("high", INF) else "cloth"][_form(c)]
 			var wood := _draw(table)
 			# 이웃한 두 군락이 같은 숲이면 다시 고른다.
 			for _n in 3:
@@ -680,7 +680,7 @@ func plan_sites(layer):
 		land._add_sight(Vector3(row[0], _h(Vector2(row[0], row[1])), row[1]), goal)
 	guard = Siting.new(land)
 	for row in scene.gaps:
-		holds.append([Vector2(row[0], row[1]), Vector2(row[0], row[1]), row[2]])
+		holds.append([Vector2(row[0], row[1]), Vector2(row[-3], row[-2]), row[-1]])
 	for ridge in site.stage.data.ridges:
 		var number := str(ridge.id).trim_prefix(site.index + "_r_f")
 		if fills.is_empty() or not number.is_valid_int() or int(number) < fills[0] or int(number) > fills[1]:
