@@ -145,6 +145,8 @@ func _kind(code: String) -> String:
 		return "#define DUSK_FLAT\n"
 	if code.contains("crown.gdshaderinc"):
 		return "#define DUSK_LEAF\n"
+	if code.contains("uniform int pigment"):  # 건축 채색. 나무의 붓을 빌려 쓰지만 통째로 타지는 않았다
+		return "#define DUSK_HOUSE\n"
 	if code.contains("sansu_bark.gdshaderinc"):
 		return "#define DUSK_BARK\n"
 	return "#define DUSK_TURF\n" if code.contains("meadow.gdshaderinc") else ""

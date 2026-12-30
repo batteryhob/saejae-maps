@@ -186,6 +186,11 @@ vec3 dusk_soot(vec3 c_,vec3 at_,float high_){
     float b_=dusk_burnt(at_);
     return b_>.01?mix(c_,dusk_coal(dot(c_,DUSK_LUM)),.88*smoothstep(.10,.45,b_)*(1.-smoothstep(1.2,4.2,high_-1.4*b_))):c_;
 }
+// 지은 것. 불이 훑고 지나가 기둥 밑만 그을렸다. 서까래와 기와는 제 빛깔로 남는다.
+vec3 dusk_lick(vec3 c_,vec3 at_,float high_){
+    float b_=dusk_burnt(at_);
+    return b_>.01?mix(c_,dusk_coal(dot(c_,DUSK_LUM)),.74*smoothstep(.10,.45,b_)*(1.-smoothstep(.10,1.15,high_))):c_;
+}
 // 비탈에 앉은 돌. 재와 그을음이 석청의 푸른빛을 덮는다. 농묵이 지나는 자리의 돌은 그 획에 함께 잠긴다.
 vec3 dusk_grime(vec3 c_,vec3 at_){
     float b_=dusk_burnt(at_);

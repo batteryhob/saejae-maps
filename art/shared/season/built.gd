@@ -3,17 +3,19 @@ extends RefCounted
 ##
 ##     await Built.settle(stage, self)
 ##
-## 골안개의 지도(vale)는 어느 맵에서나 넣는다. 눈이 남은 맵에서는 기와와 돌에 잔설을 얹는다. 밤빛(firstlight)과
-## 비(monsoon)는 그 뒤에 제 사본으로 돌리므로 여기서 가르지 않는다. 재질만 바꾸며, 파일에서 온 재질은 부르는 쪽이
-## 먼저 복제해 두어야 한다. 다른 맵도 함께 쓰기 때문이다.
+## 골안개의 지도(vale)는 어느 맵에서나 넣는다. 눈이 남은 맵에서는 기와와 돌에 눈을 얹는다. 밤빛(firstlight)과
+## 비(monsoon)는 그 뒤에 맵 전체를 제 사본으로 돌린다. 해질녘(dusk)과 한겨울(frost)은 제가 심은 산수만 돌리므로
+## 지은 것은 여기서 같은 붓으로 돌린다. 재질만 바꾸며, 파일에서 온 재질은 부르는 쪽이 먼저 복제해 두어야 한다.
+## 다른 맵도 함께 쓰기 때문이다.
 
 const Vale = preload("res://art/shared/season/vale.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
+const WISH = preload("res://seonghwang/wish.gdshader")
 # 눈을 받는 채색과, 그 글에서 바꿔 넣을 자리. 글이 고쳐져 찾지 못하면 경고하고 눈 없이 둔다.
 const BRUSH := '#include "res://art/shared/season/sansu.gdshaderinc"'
 const FALL := {
 	"jeongja/pavilion.gdshader": {  # 기와(2)와 화강암(3)
-		"colour=ss_hold(max(colour,": """float cover=pigment==2||pigment==3?ss_cap(n.y,load,.7*splash+.3*hand,ss_frost(world_p)):0.;
+		"colour=ss_hold(max(colour,": """float cover=pigment==2||pigment==3?ss_cap(n.y,load,.7*splash+.3*hand,ss_left(world_p)):0.;
     colour=ss_capped(colour,cover,tilt,splash);
     colour=ss_hold(max(colour,""",
 		"ss_shade(colour,0.)": "ss_shade(colour,cover)",
@@ -36,9 +38,13 @@ static func settle(stage: Node, root: Node) -> void:
 			await stage.get_tree().process_frame
 			if not is_instance_valid(grove):
 				return
+		if not is_instance_valid(root):
+			return  # 다른 맵에서 온 돌은 맵이 다 서기 전에 제자리로 돌아가 사라지기도 한다
 		Vale.dress_tree(root, grove.vale)
 		if grove.climate > 0.0:
-			snow(root)
+			snow(root, grove.frost != null)
+		if grove.dusk or grove.frost:
+			turn(root, grove)
 		return
 	var field := skin.get_node_or_null(^"Dressing")  # D는 한 물리 틱 뒤에 골안개를 넘긴다
 	if not field:
@@ -51,21 +57,48 @@ static func settle(stage: Node, root: Node) -> void:
 			"bounds": field.shader_land.get_shader_parameter("vale_bounds")})
 
 
-## 기와와 돌에 잔설을 얹는다. 나무와 먹선은 그대로다. 메타 indoors를 붙인 그림은 지붕 밑에 있어 건너뛴다.
-static func snow(root: Node) -> void:
-	for part: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
-		if part.has_meta(&"indoors"):
+## 기와와 돌에 눈을 얹는다. 나무와 먹선은 그대로다. 메타 indoors를 붙인 그림은 지붕 밑에 있어 건너뛴다.
+## deep: 한겨울(M–O). 돌의 눈은 산의 바위처럼 frost.gd가 두껍게 얹으므로 켜 두기만 한다.
+static func snow(root: Node, deep := false) -> void:
+	for paint: ShaderMaterial in _coats(root, true):
+		if deep and paint.shader.resource_path.ends_with("art/d/stone/stone.gdshader"):
+			paint.set_shader_parameter("winter", true)
+		else:
+			_cap(paint)
+
+
+## 해질녘과 한겨울의 붓으로 돌린다. 탄 자리에서는 돌과 기둥 밑이 그을리고, 멀리서는 연기와 눈보라에 함께 묻힌다.
+## 소원성취돌은 갓 옮겨 온 것이라 그을리지 않는다. 처마 밑의 돌에는 눈이 솟지 않게 한겨울의 붓을 대지 않는다.
+static func turn(root: Node, grove: Node) -> void:
+	var season = grove.dusk if grove.dusk else grove.frost
+	for paint: ShaderMaterial in _coats(root, season == grove.frost):
+		var day := paint.shader
+		paint.shader = season.relight(day)
+		if paint.shader == day:
 			continue
-		_cap(part.material_override)
+		if grove.dusk and day != WISH:
+			season.brand(paint)
+		if paint.next_pass:
+			grove.ink.back(paint)
+
+
+# 건물의 채색. 먹선은 뺀다. outside면 지붕 밑의 것도 뺀다.
+static func _coats(root: Node, outside: bool) -> Array[ShaderMaterial]:
+	var coats: Array[ShaderMaterial] = []
+	for part: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
+		if part.name == &"Meok" or outside and part.has_meta(&"indoors"):
+			continue
+		var worn: Array[Material] = [part.material_override]
 		if part is MeshInstance3D:
 			for i: int in part.get_surface_override_material_count():
-				_cap(part.get_surface_override_material(i))
+				worn.append(part.get_surface_override_material(i))
+		for coat in worn:
+			if coat is ShaderMaterial and coat.shader and not coats.has(coat):
+				coats.append(coat)
+	return coats
 
 
-static func _cap(coat: Material) -> void:
-	var paint := coat as ShaderMaterial
-	if not paint or not paint.shader:
-		return
+static func _cap(paint: ShaderMaterial) -> void:
 	for path: String in FALL:
 		if not paint.shader.resource_path.ends_with(path) or _capped.values().has(paint.shader):
 			continue

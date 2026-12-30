@@ -40,6 +40,9 @@ func _init() -> void:
 const KINDS := [
 	["uniform sampler2D root_mask", "STILL_LAND"],
 	["meadow.gdshaderinc", "STILL_TURF"],
+	["uniform int pigment", "STILL_LINK"],  # 여기부터 셋은 지은 것이다. 지붕의 눈은 built.gd가 얹고 처마 밑과 굴 안에는 날리지 않는다
+	["uniform float lip;", "STILL_LINK"],
+	["float vein = ", "STILL_LINK"],
 	["sansu_bark.gdshaderinc", "STILL_BARK"],
 	["lid=mix(lid,shelf", "STILL_PINE"],
 	["varying vec3 local_point;", "STILL_STONE"],

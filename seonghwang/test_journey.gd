@@ -1,8 +1,8 @@
 extends SceneTree
-## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://seonghwang/test_journey.gd [-- 1 2 3]
+## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://seonghwang/test_journey.gd [-- 1 2 3 4 5]
 ## 각 스테이지에서 두 번은 돌을 든 채 다음 맵으로 간다. 기도·저장·불러오기는 실행하지 않는다.
 
-const STAGES := {"1": "abc", "2": "def", "3": "ghi"}
+const STAGES := {"1": "abc", "2": "def", "3": "ghi", "4": "jkl", "5": "mno"}
 const SHRINES := ^"Pieces/ground/Skin/Shrines"
 var journey: Node
 var failures := 0
@@ -26,7 +26,7 @@ func _run() -> void:
 		stages = PackedStringArray(STAGES.keys())
 	for number in stages:
 		if not STAGES.has(number) or stages.count(number) != 1:
-			push_error("스테이지 번호는 1, 2, 3 중에서 중복 없이 고릅니다.")
+			push_error("스테이지 번호는 1~5 중에서 중복 없이 고릅니다.")
 			quit(2)
 			return
 		var letters: String = STAGES[number]
@@ -85,6 +85,7 @@ func _visit(key: String, carried: String, last: bool) -> String:
 		_check(plinth != null, key + " 기단 누락")
 		return ""
 	_art(level, key)
+	await _season(level, key)
 	await _cave(level, key)
 	_stack_count(plinth)
 	if not carried.is_empty():
@@ -139,6 +140,31 @@ func _art(level: Node, key: String) -> void:
 			_check(lamp and _drawn(lamp.get_node_or_null(^"Stone")) and not lamp.has_node(^"Light")
 					and lamp.find_children("*", "Light3D", true, false).is_empty()
 					and signf(lamp.position.x) == (-1.0 if side == "Left" else 1.0), key + " 관문 석등 배치 또는 소등 오류 " + side)
+
+
+# 해질녘(J~L)과 한겨울(M~O)에는 지은 것도 둘레의 산수와 같은 붓으로 돌아야 한다. 놓치면 노을과 눈보라 속에서 한낮의 색으로 뜬다.
+func _season(level: Node, key: String) -> void:
+	if key < "j":
+		return
+	var brush := "/dusk/turned/" if key < "m" else "/frost/turned/"
+	for _i in 600:
+		if level.piece(key + "_cave").has_node(^"Skin/Fringe"):  # settle()이 끝난 뒤에 풀을 세운다
+			break
+		await process_frame
+	for root: Node in [level.piece(key + "_cave"), level.piece(key + "_plinth"), level.get_node(SHRINES)]:
+		var turned := 0
+		for part: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
+			if part.name == &"Meok" or key >= "m" and part.has_meta(&"indoors"):
+				continue
+			var coats: Array[Material] = [part.material_override]
+			if part is MeshInstance3D:
+				for i: int in part.get_surface_override_material_count():
+					coats.append(part.get_surface_override_material(i))
+			for coat in coats:
+				if coat is ShaderMaterial and "ss_direct" in coat.shader.code:
+					turned += 1
+					_check(brush in coat.shader.resource_path, "%s %s/%s 철이 다른 붓 %s" % [key, root.name, part.name, coat.shader.resource_path])
+		_check(turned > 0, "%s %s 채색 누락" % [key, root.name])
 
 
 # 사당의 +Z에서 접근한다. 잘못된 물건에 상호작용해 기도가 실행되지 않도록 초점을 먼저 확인한다.
@@ -263,6 +289,8 @@ func _cave(level: Node, key: String) -> void:
 	if not prayer:
 		_check(false, key + " 기도 자리 누락")
 		return
+	var seat := cave.to_local(prayer.global_position)
+	_check(absf(seat.x) < 0.5 and seat.z < 0.0, "%s 기도 자리가 굴 입구 앞에 있지 않음 %s" % [key, seat])
 	await _prayer(level, prayer, -cave.global_basis.z)
 	# 기존 기도 자리 1.02 × 1.24 m 전체에서 가장자리까지 바닥이 지면을 덮어야 한다.
 	for iz in 13:

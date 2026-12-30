@@ -3,7 +3,7 @@ extends SceneTree
 ## 사당에서 돌을 들고 굴까지 걸어가 기도한 뒤, 저장을 이어 한 자리에서 다시 걸어 나와 서낭돌에 쌓고 한 번 더 이어 한다.
 ## 저장 파일을 실제로 쓴다. 저장이 이미 있는 HOME에서는 시작하지 않는다.
 
-const STAGES := {"abc": 1, "def": 2, "ghi": 3}
+const STAGES := {"abc": 1, "def": 2, "ghi": 3, "jkl": 4, "mno": 5}
 const OUT := 7.0  # 굴 원점에서 걷기 시작하는 마당까지(m). 비탈이면 당긴다
 const DEEP := 0.75  # 굴 안에서 걸어 들어가 보는 깊이(m)
 
@@ -34,7 +34,7 @@ func _check(ok: bool, issue: String) -> void:
 func _run() -> void:
 	journey = root.get_node(^"Journey")
 	journey.saved.connect(func(id: String) -> void: wrote = id)
-	var wanted: String = "abcdefghi" if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
+	var wanted: String = "".join(STAGES.keys()) if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
 	for letters: String in STAGES:
 		var number: int = STAGES[letters]
 		if FileAccess.file_exists("user://s%d.json" % number):

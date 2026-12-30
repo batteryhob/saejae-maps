@@ -12,11 +12,14 @@ const LOW := {
 	"a": ["grass"], "b": ["grass"], "c": ["grass"],
 	"d": ["grass", "grass", "fern", "flower"], "e": ["grass", "fern", "fern", "flower"], "f": ["grass", "grass", "flower", "fern"],
 	"g": ["grass", "grass", "fern", "hosta"], "h": ["grass", "fern", "hosta", "rockfern"], "i": ["grass", "fern", "fern", "hosta"],
+	"j": ["grass", "grass", "grass", "flower"], "k": ["grass", "grass", "grass", "yellow"], "l": ["grass"],
+	"m": ["grass"], "n": ["grass"], "o": ["grass"],
 }
 const TALL := {
 	"a": ["silver"], "b": ["silver"], "c": ["silver", "azalea"],
 	"d": ["azalea", "fern"], "e": ["azalea", "fern"], "f": ["azalea", "yellow"],
 	"g": ["daylily", "fern"], "h": ["fern", "daylily"], "i": ["fern", "daylily"],
+	"j": ["silver"], "k": ["silver", "azalea"], "l": ["silver"], "m": ["silver"], "n": ["silver"], "o": ["silver"],
 }
 const REACH := 58.0  # 이보다 멀면 그리지 않는다. 풀은 그 전에 셰이더가 거둔다
 
@@ -51,6 +54,8 @@ static func sow(stage: Node, host: Node3D, rows: Array) -> void:
 	var skin := stage.get_node(^"Pieces/ground/Skin")
 	var grove := skin.get_node_or_null(^"SeasonStudy")
 	if grove:
+		if grove.dusk and grove.dusk.burn:
+			grove.dusk.burn.graze(tables)  # 탄 자리에는 둘레의 풀과 같은 몫만 남는다
 		grove._submit(bed, tables, true, {}, grove.climate == 0.0)
 	else:
 		bed.set_meta(&"lod", 0)
