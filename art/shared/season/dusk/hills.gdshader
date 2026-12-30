@@ -20,8 +20,10 @@ varying float press;
 varying vec4 figure;
 varying float figure_z;
 #include "res://art/shared/season/dusk/light.gdshaderinc"
+#include "res://art/shared/season/dusk/coals.gdshaderinc"
 #include "res://art/shared/season/sansu_land.gdshaderinc"
 #include "res://art/shared/season/fall_wash.gdshaderinc"
+#include "res://art/shared/season/dusk/cinnabar.gdshaderinc"
 
 float dab(vec2 at_){
     return clamp((texture(paper,at_).r-.57)*3.95,-1.,1.);
@@ -32,6 +34,19 @@ vec2 clod(vec2 at_){
     vec2 f_=at_-i_;
     f_=f_*f_*(3.-2.*f_);
     return 2.*mix(mix(ss_hash(i_),ss_hash(i_+vec2(1.,0.)),f_.x),mix(ss_hash(i_+vec2(0.,1.)),ss_hash(i_+vec2(1.,1.)),f_.x),f_.y)-1.;
+}
+// 재 위에 부서져 흩어진 숯. 한 칸에 많아야 한 낱이고 꼴과 크기가 저마다 다르다. x 숯의 몸, y 그 속(가운데가 1), z 주사위
+vec3 lump(vec2 at_,vec2 own_,float soft_){
+    vec2 i_=floor(at_)+own_;
+    vec2 h_=ss_hash(i_);
+    vec2 g_=ss_hash(i_+vec2(31.7,11.3));
+    vec2 o_=fract(at_)-.5-.34*(h_-.5);
+    float a_=6.2832*g_.x;
+    o_=mat2(vec2(cos(a_),sin(a_)),vec2(-sin(a_),cos(a_)))*o_*vec2(1.,1.6);
+    float w_=atan(o_.y,o_.x);
+    float s_=mix(.12,.34,h_.x*h_.y)*(1.+.17*sin(3.*w_+9.*h_.y)+.11*sin(5.*w_+23.*g_.y));
+    float r_=length(o_);
+    return vec3(1.-smoothstep(s_-soft_,s_+soft_,r_),clamp(1.-r_/s_,0.,1.),1.)*step(.36,g_.y)*vec3(1.,1.,fract(7.*h_.x+3.*g_.y));
 }
 
 void vertex(){
@@ -94,6 +109,9 @@ void fragment(){
     vec2 relic=dusk_scar(p); // x 탄 정도, y 오목한 정도
     float scar=relic.x;
     float singed=scar>.004?scar+(.24*stroke+.15*fibre+.13*wash)*smoothstep(0.,.25,scar):0.;
+    float side=smoothstep(.30,.70,n.x*n.x/max(n.x*n.x+n.z*n.z,.0001)); // 벽이 x쪽을 보는 정도
+    float sheer=1.-smoothstep(.74,.92,n.y);
+    if(brushed>.5 && scar>.004 && scar<.98)singed+=.34*sheer*fw_brush(p,px,py,side,vec2(5.2,34.),d)*smoothstep(0.,.25,scar); // 벼랑에서는 탄 끝이 내려그은 붓이다
     float gone=smoothstep(.34,.58,singed);
     float cast=survey.r*dry_ground*(1.-.41*path)*(1.-.85*gone);
     float root=max(contact,.45*survey.a)*dry_ground;
@@ -109,6 +127,7 @@ void fragment(){
     ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,cap)*soil:soil,path*mix(worn,1.,.35),wet,0.,aspect,
             mix(mix(.24,.66,stand),.86,.80*parch),cast,root,lit,shade,nib);
     press=nib*2.-1.;
+    float relief=dot(lit,DUSK_LUM); // 준법이 세운 농담. 다 탄 비탈에도 바위의 꼴로 비친다
 
     float turf=soil*(1.-.8*path*worn)*(wall?.62:1.);
     float ripe=max(smoothstep(.10,.62,.62*wash+.30*stroke+.22*mass),max(.75*stand,parch));
@@ -186,13 +205,48 @@ void fragment(){
         // 먼 비탈은 덩어리의 꼴만 남기고 농담을 줄인다
         remains=mix(remains,vec3(.440,.385,.375),.52*smoothstep(50.,190.,d));
     }
+    // 남김없이 탄 비탈(L). 재를 종이 삼아, 흙과 바위를 가리지 않고 능선에서 발치까지 한 폭으로 다시 칠한다. 큰 획의 자리와
+    // 마름은 구워 둔 먹(sumi)이 정하고, 털이 갈라지는 결과 종이의 이는 여기서 얹는다. 터와 지물 둘레에서는 붓을 들어 여백을 남긴다.
+    float inked=0.;
+    float stain=0.; // 끝에 보이는 농묵. 주홍은 이 안에만 앉는다
+    float carried=0.; // 그 획에 실린 주홍
+    if(brushed>.5 && gone>.004){
+        float hair=.55*stroke+.60*fibre;
+        float pull=stroke;
+        float thread=0.; // 옅은 먹의 잔 붓. 여백에도 바위의 결은 남는다
+        if(sheer>.01){
+            thread=sheer*fw_brush(p+vec3(5.3,2.1,8.7),px,py,side,vec2(.95,9.),d);
+            hair=mix(hair,fw_brush(p,px,py,side,vec2(2.1,17.),d),sheer);
+            pull=mix(pull,fw_brush(p+vec3(1.7,9.,4.1),px,py,side,vec2(5.2,34.),d),sheer);
+        }
+        float tooth=ss_mark(h*.63,hx*.63,hy*.63,d,1.,.8);
+        float open_=smoothstep(.20,.80,corridor.b);
+        vec2 blot=clod(mat2(vec2(.80,.60),vec2(-.60,.80))*(p.xz+vec2(1.9,3.1)*p.y)*.17+.12*vec2(stroke,wash));
+        float close_=1.-smoothstep(14.,46.,d);
+        vec3 load=texture(sumi,uv).rgb*(1.-smoothstep(0.,26.,length(max(abs(uv-.5)-.5,0.)*bounds.zw))); // 맵 밖의 등 너머에는 재만 남는다
+        float deep=smoothstep(.42,.56,load.r*(1.-.20*open_)+.19*hair+.09*pull+.05*tooth);
+        float thin=smoothstep(.27,.39,load.g+.13*hair+.07*pull+.04*tooth);
+        float half_=smoothstep(.62,.76,load.g*(1.-.30*open_)+.17*hair+.08*pull+.05*tooth);
+        vec3 page=mix(vec3(.585,.530,.510),vec3(.855,.795,.735),clamp(.50+.26*wash+.26*hair+.12*tooth+.70*(relief-.52)+.30*blot.x,0.,1.));
+        page*=mix(vec3(1.),vec3(.660,.640,.665),max(thin*.9,smoothstep(.16,.62,-thread-.25*wash)));
+        page=mix(page,mix(vec3(.225,.192,.206),vec3(.400,.352,.360),clamp(.5+.6*hair,0.,1.)),.86*half_);
+        if(sheer<.99 && close_>.01){ // 누운 재 위에는 튄 숯이 몇 줌씩 흩어진다
+            vec2 crumb=clod(h*1.05+.30*blot);
+            page=mix(page,vec3(.150,.124,.134),.86*close_*(1.-sheer)*smoothstep(.50,.62,crumb.x+.36*tooth+.22*fibre-.34*smoothstep(-.10,.50,blot.y)));
+        }
+        // 먹 속에도 마른 결이 비치고, 먹이 덜 실린 획은 한 단 옅다
+        remains=mix(page,mix(vec3(.064,.053,.060),vec3(.300,.258,.262),clamp(smoothstep(-.30,1.10,.70*hair+.46*pull+.20*wash)+.26*(1.-smoothstep(.60,.95,load.r)),0.,1.)),deep);
+        ash=gone*(1.-path*worn);
+        inked=ash*max(deep,.45*half_);
+        stain=ash*deep*(1.-open_);
+        carried=smoothstep(.05,.62,load.b);
+    }
     float rock=(1.-soil)*(1.-path)*(1.-cap)*(1.-smoothstep(.62,.86,n.y));
     float soot=0.;
     float lime=0.;
     float dried=0.;
     if(dry_fall){
         // 물이 끊긴 자리. 깎인 바위 위로 옛 물길이 검은 때와 흰 석회 줄로 남고, 가장자리 이끼는 갈색으로 말랐다.
-        float side=smoothstep(.30,.70,n.x*n.x/max(n.x*n.x+n.z*n.z,.0001));
         vec2 m=vec2(mix(p.x,p.z,step(.5,side)),p.y);
         vec2 mx=vec2(mix(px.x,px.z,step(.5,side)),px.y);
         vec2 my=vec2(mix(py.x,py.z,step(.5,side)),py.y);
@@ -213,7 +267,6 @@ void fragment(){
     float licked=0.;
     if(scar>.10 && rock>.01){
         // 벽이 꺾이는 데서 얼룩이 끊기지 않도록 x쪽과 z쪽에서 읽어 겹친다
-        float side=smoothstep(.30,.70,n.x*n.x/max(n.x*n.x+n.z*n.z,.0001));
         float run=fw_brush(p,px,py,side,vec2(7.,46.),d);
         vec2 tug=vec2(7.7,1.9)+.16*vec2(run,stroke);
         float smear=0.;
@@ -222,6 +275,17 @@ void fragment(){
         licked=rock*smoothstep(.10,.60,scar)*smoothstep(-.18,.42,.95*smear-.60*run+.30*mass);
         lit=mix(lit,lit*vec3(.500,.455,.470),.66*licked);
         shade=mix(shade,shade*vec3(.540,.510,.560),.66*licked);
+        if(brushed<.5){
+            // 비탈을 통째로 다시 칠하지 않은 K에서는 불길이 그을음 한가운데를 훑고 간 자리만 먹획으로 짙어진다. 아래 끝에서는 드문드문,
+            // 재 너머 L에 가까울수록 굵고 잦다. 거리에 따라 크기가 바뀌지 않는 붓이라 다가가도 같은 자리에 있다
+            float climb=smoothstep(blaze.x,blaze.y,p.y);
+            float herd=side*clod(p.zy*vec2(.052,.024)+vec2(2.9,6.3)).x+(1.-side)*clod(p.xy*vec2(.052,.024)+vec2(2.9,6.3)).x;
+            float blur=log2(1254.*max(length(px),length(py))); // 멀어지면 크기는 두고 흐리기만 한다
+            float lash=.85*herd+.86*fw_stain(p+vec3(3.1,0.,6.7),side,vec2(34.,130.),max(1.6,blur-5.1))+.30*fw_stain(p+vec3(8.3,2.,1.7),side,vec2(4.6,42.),max(1.6,blur-2.2));
+            float bar=mix(1.20,.70,climb);
+            stain=rock*smoothstep(.25,.75,scar)*smoothstep(bar,bar+.13,lash);
+            carried=mix(.30,.85,climb)*smoothstep(bar+.04,bar+.60,lash);
+        }
     }
     float ink=fw_soak(p,px,py,n,d,rock,lit,shade);
 
@@ -245,31 +309,72 @@ void fragment(){
     vec3 rose=dusk_cliff(grade,vec3(.220,.165,.265),vec3(.690,.465,.500),vec3(.875,.630,.565),vec3(.975,.790,.650));
     cool=mix(cool,mix(navy,rose,glow),bare);
     // 그을린 산의 바위는 볕에서도 그늘에서도 잿빛으로 가라앉는다. 흰 바위가 눈처럼 뜨지 않게 푸른 기를 던다.
-    // 산이 통째로 탄 L에서는 길섶과 먼 벽까지 모두 그렇고, K에서는 불이 지나간 데서만 그렇다.
-    float sooty=bare*max(smoothstep(.10,.60,scar),smoothstep(.55,1.,smoke));
+    // 연기가 짙은 L에서는 타지 않은 바위도 한 겹 가라앉는다.
+    float sooty=bare*max(smoothstep(.10,.60,scar),mix(1.,.55,brushed)*smoothstep(.55,1.,smoke));
     if(sooty>.01){
         gilt=mix(gilt,dot(gilt,DUSK_LUM)*vec3(1.080,.935,.835),.50*sooty);
         cool=mix(cool,dot(cool,DUSK_LUM)*vec3(.965,.900,1.030),.72*sooty);
         gilt=mix(gilt,gilt*vec3(.560,.500,.520),.52*licked*bare);
         cool=mix(cool,cool*vec3(.620,.580,.640),.52*licked*bare);
     }
+    if(brushed<.5 && stain>.01){
+        vec3 lashed=mix(vec3(.070,.058,.066),vec3(.265,.226,.234),smoothstep(-.35,.95,.7*stroke+.6*fibre))*moon;
+        gilt=mix(gilt,lashed,.92*stain);
+        cool=mix(cool,lashed*vec3(.760,.735,.830),.92*stain);
+    }
     if(ash>.01){
         remains*=moon*(1.-.42*root); // 산 나무와 돌의 발치에 앉는 그늘은 재 위에도 남는다
         gilt=mix(gilt,remains,ash);
-        cool=mix(cool,dusk_gloam(remains),ash);
+        cool=mix(cool,brushed>.5?remains*vec3(.660,.625,.690)+vec3(.008,.007,.014):dusk_gloam(remains),ash);
     }
     if(dry_fall){
         // 바위는 밝기만 보고 다시 칠했으므로, 물이 끊긴 자리의 때와 석회와 마른 이끼는 그 위에 제 빛깔로 얹는다.
         gilt=mix(mix(mix(gilt,vec3(.345,.265,.285),.62*soot),vec3(.560,.410,.250),.42*dried),vec3(1.,.950,.860),.72*lime);
         cool=mix(mix(mix(cool,vec3(.100,.118,.190),.62*soot),vec3(.330,.300,.335),.42*dried),vec3(.800,.815,.890),.72*lime);
     }
+    // 아직 꺼지지 않은 자리(coals.gd). 소복한 재에 부서진 숯이 흩어져 있고, 그 가운데 몇 낱만 속이 은근히 달아 있다.
+    float live=ash>.01?dusk_hearth(p)*smoothstep(.66,.80,n.y):0.; // 벼랑으로 흘러내리지 않는다
+    if(live>.004){
+        vec2 q=p.xz;
+        float bit=.70*(ss_mark(q*.92,px.xz*.92,py.xz*.92,d,1.,1.)
+            +ss_mark(vec2(q.y,-q.x)*.92,vec2(px.z,-px.x)*.92,vec2(py.z,-py.x)*.92,d,1.,1.));
+        vec2 bend=clod(q*.83+vec2(5.3,2.9));
+        float rim=live+smoothstep(0.,.25,live)*(.24*bend.x+.18*clod(q*2.3+vec2(1.7,6.1)).x+.12*bit);
+        float heap=ash*smoothstep(.17,.30,rim);
+        vec3 big=lump(q*1.75+.10*bend,vec2(3.,71.),.03+.0045*d);
+        vec3 small=lump(mat2(vec2(.80,-.60),vec2(.60,.80))*q*4.1+.12*bend,vec2(19.,5.),.05+.009*d);
+        small*=1.-smoothstep(11.,24.,d); // 잔 숯은 멀어지면 재에 섞인다
+        float thick=smoothstep(.20,.50,rim+.10*bend.y); // 가운데로 갈수록 숯이 배다
+        float black=max(big.x*step(1.-.95*thick,big.z+.35),small.x*step(1.-.80*thick,small.z+.25));
+        float breath=dusk_breath(p,2.*big.z-1.,TIME);
+        float awake=smoothstep(.30,.62,rim+.22*bend.y+.07*breath);
+        // 숯은 가운데부터 달고 겉은 검게 남는다. 크고 단 것은 몇 낱뿐이다
+        float hot=max(smoothstep(.10,.70,big.y+.22*bit)*step(.60,big.z),.86*smoothstep(.05,.60,small.y+.20*bit)*step(.66,small.z))*awake*black;
+        float glow=smoothstep(.10,.42,hot);
+        vec3 dust=mix(vec3(.480,.440,.432),vec3(.790,.745,.710),clamp(.5+.35*bend.y+.30*bit,0.,1.));
+        dust=mix(dust,vec3(.110,.088,.094),.90*max(black,.55*smoothstep(.40,.72,-bit-.25*bend.x)))*moon;
+        vec3 fire=cinna_hue(clamp(.20+.86*hot,0.,1.05)*(.84+.16*breath));
+        vec3 warm=vec3(.120,.030,0.)*awake*smoothstep(.35,.80,rim)*(.75+.25*breath);
+        gilt=mix(gilt,mix(dust+warm,fire,glow),heap);
+        cool=mix(cool,mix(dust*vec3(.660,.625,.690)+warm,fire,glow),heap);
+        inked*=1.-heap;
+        stain*=1.-heap;
+    }
     // 낮은 해는 저를 보는 면만 스친다. 볕의 가장자리는 붓이 멎은 자리다.
     float rake=smoothstep(.02,.20,dot(n,DUSK_SUN)+.09*press+.05*stroke)*dusk_open(p,d)
         *dusk_behind(p,d,lens,dot(n,eye))*(1.-.85*ink); // 물에 젖은 먹은 볕에서도 쪽빛이다
 
     vec4 veil=dusk_veil(p,d,lens);
+    veil.a*=1.-.52*inked; // 농묵은 먼 데서도 먹빛으로 남아 덩어리가 읽힌다
     gilt=mix(gilt,veil.rgb,veil.a);
     cool=mix(cool,veil.rgb,veil.a);
+    // 획에 실린 주홍(cinnabar.gdshaderinc). 보이는 농묵의 안에만 먹과 같은 면에 앉는다. 누운 바닥은 잔불의 자리다.
+    // 제 빛이 있어 볕과 그늘에서 같은 값이고, 먼 공기에는 먹보다 덜 묻힌다.
+    stain*=1.-smoothstep(.66,.84,n.y);
+    vec4 cinna=stain*carried>.004?dusk_cinnabar(p,px,py,n,carried,TIME)*stain:vec4(0.);
+    cinna.rgb=mix(cinna.rgb*moon,cinna.a*veil.rgb,.25*veil.a);
+    gilt=gilt*(1.-cinna.a)+cinna.rgb;
+    cool=cool*(1.-cinna.a)+cinna.rgb;
     ALBEDO=vec3(1.);
     EMISSION=cool;
     direct=dusk_add(mix(cool,gilt,rake),cool);

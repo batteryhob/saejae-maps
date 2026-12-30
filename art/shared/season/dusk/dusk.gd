@@ -28,10 +28,13 @@ const Burn := preload("res://art/shared/season/dusk/burn.gd")
 # 가뭄에 마른 정도. 성한 풀밭도 J는 아직 풀빛이 남고, L은 온통 밀짚빛이다
 const PARCH := {"j": 0.30, "k": 0.42, "l": 0.80}
 const SMOKE := {"j": 0.0, "k": 0.45, "l": 1.0} # 노을에 섞인 연기
+# 남김없이 탄 비탈에 그은 먹(R 농묵, G 옅은 먹, B 주홍). 맵의 자리에 그대로 겹친다. tools/woodland/scroll.py가 그린다
+const SUMI := {"l": "res://art/shared/season/dusk/ink_l.res"}
 
 var index: String
 var burn # 산불이 지나간 자리. 타지 않은 J에는 비어 있다
 var _reeds: ImageTexture
+var _sumi: ImageTexture
 var _frame := Vector4(0, 0, 1, 1)
 
 
@@ -114,6 +117,8 @@ func lay(host) -> void:
 	_reeds = fields(host.ground, b, host.stage.data.floors)
 	if index in Burn.BLAZE:
 		burn = Burn.new(index, host)
+	if index in SUMI:
+		_sumi = ImageTexture.create_from_image(load(SUMI[index]))
 	host.land.shader = HILLS
 	brand(host.land)
 
@@ -126,6 +131,11 @@ func brand(mat: ShaderMaterial) -> void:
 	if burn:
 		mat.set_shader_parameter("scorch", burn.texture)
 		mat.set_shader_parameter("blaze", burn.blaze)
+		if burn.coals:
+			mat.set_shader_parameter("coals", burn.coals.texture)
+	if _sumi:
+		mat.set_shader_parameter("sumi", _sumi)
+		mat.set_shader_parameter("brushed", 1.0)
 
 
 # ---- 물감 --------------------------------------------------------------------
@@ -187,13 +197,13 @@ func steep(root: Node) -> void:
 # ---- 떠도는 것 -----------------------------------------------------------------
 
 const DRIFT := preload("res://art/shared/season/dusk/drift.gdshader")
-# 눈 둘레에 떠도는 조각의 수. x 단풍잎, y 재, z 불티
-const AIR := {"j": Vector3i(110, 0, 0), "k": Vector3i(40, 110, 0), "l": Vector3i(0, 230, 26)}
+# 눈 둘레에 떠도는 조각의 수. x 단풍잎, y 재. 불티는 띄우지 않는다. 비탈의 먹획에 붙은 주홍이다(cinnabar.gdshaderinc)
+const AIR := {"j": Vector2i(110, 0), "k": Vector2i(40, 110), "l": Vector2i(0, 230)}
 
 ## 단풍잎과 재. 그물 하나를 셰이더가 눈 둘레에 흩는다. 부딪히지 않고 그림자도 없다.
 func stir(host: Node3D) -> void:
 	_scorch(host.companions)
-	# 다섯 갈래의 단풍잎. (각도, 길이)이고 잎자루 쪽은 짧다. 재와 불티는 셰이더가 둘레를 뭉개 조각으로 만든다
+	# 다섯 갈래의 단풍잎. (각도, 길이)이고 잎자루 쪽은 짧다. 재는 셰이더가 둘레를 뭉개 조각으로 만든다
 	var rim := PackedVector2Array()
 	for spot: Vector2 in [Vector2(0, 1.0), Vector2(24, 0.48), Vector2(50, 0.90), Vector2(76, 0.40), Vector2(104, 0.64), Vector2(150, 0.20),
 			Vector2(180, 0.42), Vector2(210, 0.20), Vector2(256, 0.64), Vector2(284, 0.40), Vector2(310, 0.90), Vector2(336, 0.48)]:
@@ -212,17 +222,17 @@ func stir(host: Node3D) -> void:
 	host.Vale.dress(mat, host.vale)
 	brand(mat)
 	st.set_material(mat)
-	var share: Vector3i = AIR[index]
+	var share: Vector2i = AIR[index]
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
 	many.mesh = st.commit()
-	many.instance_count = share.x + share.y + share.z
+	many.instance_count = share.x + share.y
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("saejae-air:" + index)
 	for i in many.instance_count:
 		many.set_instance_transform(i, Transform3D.IDENTITY)
-		var kind := 0 if i < share.x else (1 if i < share.x + share.y else 2)
+		var kind := 0 if i < share.x else 1
 		many.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), kind + 0.98 * rng.randf()))
 	var view := MultiMeshInstance3D.new()
 	view.name = "Drift"
