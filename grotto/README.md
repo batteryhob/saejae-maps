@@ -15,10 +15,16 @@
 - [성황당](../seonghwang/shrines.gd)은 20개 원위치에 남고, 운반 중에는 사당이 따라오지 않는다. 지면에서 선반으로 돌려보낼 때는 두 상태 모두 `rest`라 별도로 외형도 갱신한다.
 - 굴 안 뒷벽 밑에 [촛불 세 자루](candles.gd)를 켠다. 밤과 새벽인 A~C에만 등을 하나 달아 굴 안과 입구 앞을 비춘다. 이 맵들은 원래 기도 자리에 등이 있었다. 촛불에는 판정이 없다.
 - 굴, 사당, 서낭돌의 발치에는 [그 맵의 풀 몇 포기](../art/shared/season/fringe.gd)를 세운다. 문 앞, 돌을 쌓는 쪽, 입구는 비운다. 맵의 배치표에는 적지 않는다. 눈이 남은 A~C에서는 기와와 돌에 [그 골의 추위만큼 잔설](../art/shared/season/built.gd)을 얹는다.
-- 사당의 네 기둥은 덤벙주초로 받치고, 서낭돌은 허리 밑을 그 자리의 땅에 묻는다. 둘 다 그림이며 판정은 전과 같다.
+- 사당의 네 기둥은 덤벙주초로 받치고, 서낭돌은 아랫돌 밑면을 지형에 맞춰 2cm 이상 묻는다. 둘 다 그림이며 판정은 전과 같다.
 - [서낭돌](../seonghwang/plinth.gd)은 그 스테이지에서 쌓은 수를 0~4개로 보여준다. 사당과 [석등](../seokdeung/avenue.gd)은 별도 보행 충돌을 만들지 않는다. 석등 창 안쪽은 비워 두며 별도 발광체를 넣지 않는다. 관문을 여는 조건과 기도·저장 위치는 기존 맵을 따른다.
 
 기도굴은 음영을 계산한 뒤 입구 위에 앞뒤로 겹친 두 면을 걷어 낸다. [홍예다리와 공유하는 가공기](../tools/hongye/fit.py)가 임시 파일에서 모서리 연결, 법선, 좌표, 붓결과 화강암 안료를 검증한 뒤에만 파일을 교체한다.
+
+## 기도굴 앞 서낭돌
+
+A~O에서 [세 겹의 화강암](../seonghwang/cairn.glb)은 고정된 기단이다. [가공 도구](../tools/seonghwang/cairn.py)는 원본의 이음매를 유지하고 가운데 돌을 비껴 놓는다. 전체 폭은 1.48m, 깊이는 1.23m다. 윗돌 가운데는 높이 0.62m로 다듬는다. 플레이어가 가져오는 네 돌은 별도 노드인 `Stones/Wish1`부터 `Wish4`까지 쓰고 기존 순서와 회전을 유지한다.
+
+정자의 화강암 재질에서 `cairn`을 켜면 아랫돌 턱에 이끼가 들고, 윗돌에는 청회색 옆면과 옅은 석영 맥이 보인다. 흙자국과 잔돌은 굴의 판정과 관계없는 외형이다. 한겨울에는 잔돌이 눈 속에 묻혀 보이지 않는다. 접지나 높이를 바꿀 때는 `test_prayer.gd`로 밑면과 저장 복원을, `test_journey.gd`로 기단 채색·먹선과 첫 돌 접점, 맵 이동 뒤 누적 개수를 확인한다.
 
 ## 성황당 맞배지붕
 
@@ -45,6 +51,7 @@ F b11은 돌보다 약 44m 높은 카메라에서 사당 지붕이 보인다. �
 | --- | --- | ---: |
 | cave.glb | `07fc455a-0322-416f-87e2-0873c48d57a7` | 45,998 |
 | shrine.glb | `ed1551a8-9f15-4b1b-a906-cb04db096ef0` | 20,868 |
+| cairn.glb | `a270f412-f180-468b-b0f0-e6c9677055b9` | 16,000 |
 | lantern.glb | `874ba415-e570-475b-8eb6-e3bad5151eba` | 22,000 |
 
 Python에 numpy, scipy, fast-simplification 0.2.0이 필요하다. 각 도구는 가공 전에 원본 해시를 확인한다.
@@ -52,6 +59,7 @@ Python에 numpy, scipy, fast-simplification 0.2.0이 필요하다. 각 도구는
 ```sh
 python tools/grotto/build.py originals/cave.glb grotto/cave.glb
 python tools/seonghwang/build.py originals/shrine.glb seonghwang/shrine.glb
+python tools/seonghwang/cairn.py originals/cairn.glb seonghwang/cairn.glb
 python tools/seokdeung/build.py originals/lantern.glb seokdeung
 ```
 

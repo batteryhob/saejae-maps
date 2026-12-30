@@ -163,7 +163,7 @@ func _look(key: String) -> void:
 		if p.y < 0.0:
 			var at := base.to_global(p)
 			gap = maxf(gap, at.y - level.ground.height(at.x, at.z))
-	_check(gap < 0.0, "%s 서낭돌 밑면이 %.3f m 뜸" % [key, gap])
+	_check(is_finite(gap) and gap < 0.0, "%s 서낭돌 밑면 누락 또는 들뜸 %.3f m" % [key, gap])
 
 
 func _stand(at: Vector3, facing: Vector3) -> void:

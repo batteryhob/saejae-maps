@@ -10,6 +10,7 @@ uniform float edge_ink = 1.;
 uniform float relief = 0.;
 uniform float dry = 1.;
 uniform bool post = false;
+uniform bool cairn = false;
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_bark.gdshaderinc"
 varying vec3 world_p;
@@ -99,6 +100,22 @@ void fragment(){
         float v=.465+.172*tilt+.071*jun+.053*splash+.071*brush;
         vec3 stone=ss_rock(mix(v,ss_tone(v),.52));
         colour=mix(colour,stone*(.38+.69*load),.75);
+        if(cairn){
+            // Moss catches in the lower ledges. The top shares the quartz of a wish stone.
+            float cap=smoothstep(.415,.475,local_p.y);
+            float bed=(1.-cap)*smoothstep(-.30,.65,n.y+.28*brush);
+            float moss=bed*smoothstep(-.07,.33,.52*brush+.67*splash+.38*jun);
+            vec3 leaf=mix(vec3(.12,.25,.19),vec3(.47,.64,.31),smoothstep(.0,.83,tilt+.25*brush));
+            colour=mix(colour,leaf*load,.90*moss);
+            // Leave a bright landing for the first stone and a blue-grey lip beneath it.
+            float seat=cap*smoothstep(.35,.91,n.y+.15*hand)*smoothstep(.548,.612,local_p.y);
+            colour*=mix(vec3(1.),vec3(.76,.85,.93),cap-seat);
+            colour+=vec3(.109,.088,.051)*seat;
+            float vein=local_p.y+.108*local_p.x+.083*local_p.z+.017*splash+.006*hand;
+            float width=max(.002,fwidth(vein));
+            float mark=1.-smoothstep(.005,.013+width,abs(vein-.522));
+            colour=mix(colour,vec3(1.,.94,.73),.57*mark*cap*(1.-smoothstep(.021,.08,width)));
+        }
         strength*=.36;
     }else if(pigment==2){
         colour=mix(colour,ss_rock(.25+.094*tilt+.060*brush+.19*(load-.84)),.20);

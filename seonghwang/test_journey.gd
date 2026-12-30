@@ -166,8 +166,32 @@ func _custom(piece: Node3D) -> bool:
 func _art(level: Node, key: String) -> void:
 	for suffix in ["_cave", "_plinth"]:
 		_check(_custom(level.piece(key + suffix)), key + suffix + " 전용 외형 누락 또는 판정 추가")
+	var plinth: Node3D = level.piece(key + "_plinth")
+	_cairn(plinth)
+	_check(plinth.has_node(^"Skin/Gravel") == (key not in "mno"), key + " 철에 맞지 않는 서낭돌 잔돌")
 	if key in ["f", "i", "l"]:
 		_avenue(level, key)
+
+
+# 모든 골에 맨돌과 소원돌 네 칸이 따로 있어야 한다. 첫 돌은 윗돌에 살짝 물려 놓는다.
+func _cairn(plinth: Node3D) -> void:
+	var base := plinth.get_node_or_null(^"Skin/Seonang") as MeshInstance3D
+	var first := plinth.get_node_or_null(^"Skin/Stones/Wish1") as MeshInstance3D
+	if not base or not first:
+		_check(false, plinth.id + " 서낭돌 또는 첫 돌 누락")
+		return
+	var paint := base.get_active_material(0) as ShaderMaterial
+	_check(base.has_node(^"Meok") and paint and paint.get_shader_parameter("pigment") == 3
+			and paint.get_shader_parameter("cairn") == true, plinth.id + " 서낭돌 먹선 또는 화강암 누락")
+	var seat := TriangleMesh.new()
+	seat.create_from_faces(base.mesh.get_faces())
+	var hit := seat.intersect_ray(Vector3.UP, Vector3.DOWN)
+	if hit.is_empty():
+		_check(false, plinth.id + " 윗돌 중앙 누락")
+		return
+	var bottom := first.position.y + first.get_aabb().position.y * first.scale.y
+	var depth: float = hit.position.y - bottom
+	_check(depth > 0.0 and depth < 0.02, "%s 첫 돌 접점 %.3f m" % [plinth.id, depth])
 
 
 # 길이 꺾이는 I는 좌우 두 줄이 모두 관문 로컬 X의 양수 쪽으로 돌아간다.
