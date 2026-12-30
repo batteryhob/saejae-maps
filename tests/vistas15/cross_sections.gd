@@ -7,6 +7,7 @@ const AXES := {
 }
 const GAP := 0.05
 const RUN := 36
+const HEIGHTS := [0.2,0.65,1.1,1.55,1.8]
 
 
 func _initialize() -> void:
@@ -34,38 +35,116 @@ func run() -> void:
 		if boss.state() != "open":
 			quit(3)
 			return
-		var shell := shell_of(boss)
+		var parts := {}
+		var shell := shell_of(boss, parts)
 		var sampled := []
 		for step in range(2, RUN*2+1):
 			var distance := step * 0.5
 			var axis := cross_axis(key, distance)
-			var left := reach(stage, shell, axis[0], axis[1])
-			var right := reach(stage, shell, axis[0], -axis[1])
-			sampled.append({"distance": distance, "xz": axis[0], "axis": axis[1],
-				"terrain": snappedf(left[0] + right[0], 0.01), "open": snappedf(left[1] + right[1], 0.01),
-				"left": left, "right": right})
-		results[key] = {"mesh_triangles": shell.get_faces().size()/3 if shell else 0, "rows": sampled}
+			sampled.append(section(stage, shell, distance, axis[0], axis[1]))
+		var axial := []
+		for step in range(10,141):
+			axial.append(gate_section(stage, shell, boss, step / 10.0))
+		results[key] = {"mesh_triangles": shell.get_faces().size()/3 if shell else 0, "rows": sampled,
+			"axial": axial, "parts": parts, "gate": gate_details(stage, shell, boss)}
 		print("SECTION ",key," ",sampled.size()," ",results[key].mesh_triangles)
+		print("AXIAL ",key," ",axial.size()," ",parts.size())
 	var file := FileAccess.open(out,FileAccess.WRITE)
 	file.store_string(JSON.stringify(results, "  ", false, true) + "\n")
 	file.close()
 	quit()
 
 
-func shell_of(boss) -> TriangleMesh:
+func shell_of(boss, parts: Dictionary) -> TriangleMesh:
 	var skin = boss.get_node_or_null("Skin")
 	if not skin or not skin.has_node("Tower"):
 		return null
 	var faces := PackedVector3Array()
+	var resources := {}
 	for node in skin.find_children("*","MeshInstance3D",true,false):
 		if not node.is_visible_in_tree() or node.name == "Meok" or not node.mesh:
 			continue
-		faces.append_array(node.global_transform * node.mesh.get_faces())
+		var mesh_faces: PackedVector3Array = node.mesh.get_faces()
+		parts[str(skin.get_path_to(node))] = mesh_faces.size() / 3
+		resources[node.mesh] = true
+		faces.append_array(node.global_transform * mesh_faces)
+	for node in current_scene.find_children("*","MeshInstance3D",true,false):
+		if not skin.is_ancestor_of(node) and node.name != "Meok" and node.is_visible_in_tree() and resources.has(node.mesh):
+			push_error("Extra gate mesh outside Skin: " + str(node.get_path()))
 	var soup := TriangleMesh.new()
 	if not soup.create_from_faces(faces):
 		push_error("No gate mesh")
 		return null
 	return soup
+
+
+func section(stage, shell: TriangleMesh, distance: float, center: Vector2, axis: Vector2) -> Dictionary:
+	var left := reach(stage, shell, center, axis)
+	var right := reach(stage, shell, center, -axis)
+	return {"distance": distance, "xz": center, "axis": axis,
+		"terrain": snappedf(left[0] + right[0], 0.01), "open": snappedf(left[1] + right[1], 0.01),
+		"left": left, "right": right}
+
+
+# BOSS +Z points toward the approach. Only Tower and Doors inherit the model scale.
+# For these straight sections left means the named Left leaf/lantern (local -X).
+func gate_section(stage, shell: TriangleMesh, boss: Node3D, z: float) -> Dictionary:
+	var p := boss.global_position + boss.global_basis.z.normalized() * z
+	var side := -boss.global_basis.x.normalized()
+	return section(stage, shell, z, Vector2(p.x,p.z), Vector2(side.x,side.z))
+
+
+func gate_details(stage, shell: TriangleMesh, boss: Node3D) -> Dictionary:
+	var result := {"origin": boss.global_position, "yaw": boss.global_rotation_degrees.y}
+	if not shell:
+		return result
+	var skin := boss.get_node("Skin") as Node3D
+	var tower := skin.get_node("Tower") as Node3D
+	var doors := skin.get_node("Doors") as Node3D
+	if not doors.transform.is_equal_approx(tower.transform) or not skin.global_transform.is_equal_approx(boss.global_transform):
+		push_error("Door/tower alignment")
+	result["scale"] = tower.scale
+	result["doors"] = {}
+	result["lamps"] = {}
+	for side in ["Left","Right"]:
+		var leaf := doors.get_node(side) as MeshInstance3D
+		result.doors[side] = {"hinge": boss.to_local(leaf.global_position), "angle": snappedf(leaf.rotation_degrees.y, 0.01)}
+		var lamp := skin.get_node("Seokdeung/" + side) as Node3D
+		var local := boss.to_local(lamp.global_position)
+		var row := gate_section(stage, shell, boss, local.z)
+		var outward := boss.global_basis.x.normalized() * signf(local.x)
+		result.lamps[side] = {"local": local, "world": lamp.global_position, "row": row,
+			"edges": lamp_edges(stage, shell, lamp, outward, absf(local.x))}
+	return result
+
+
+# Intersect all stone edges with the gate section through the lamp centre.
+# For outside clearance, start beyond the entire silhouette, including its hood.
+func lamp_edges(stage, shell: TriangleMesh, lamp: Node3D, outward: Vector3, offset: float) -> Dictionary:
+	var stone := lamp.get_node("Stone") as MeshInstance3D
+	var along := outward.cross(Vector3.UP)
+	var faces := stone.global_transform * stone.mesh.get_faces()
+	var inner := INF
+	var outer := -INF
+	for i in faces.size():
+		var a := faces[i] - lamp.global_position
+		var b := faces[i - 2 if i % 3 == 2 else i + 1] - lamp.global_position
+		var az := a.dot(along)
+		var bz := b.dot(along)
+		if az * bz > 0.0:
+			continue
+		var p := a if az == bz else a.lerp(b, az / (az - bz))
+		var x := offset + p.dot(outward)
+		inner = minf(inner, x)
+		outer = maxf(outer, x)
+	if outer <= inner:
+		push_error("No lantern section " + str(lamp.get_path()))
+		return {}
+	var start := lamp.global_position + outward * (outer - offset + 0.001)
+	var beyond := [0.0,0.0]
+	if stage.ground.normal(start.x,start.z).y >= cos(stage.player.FLOOR_LIMIT):
+		beyond = reach(stage, shell, Vector2(start.x,start.z), Vector2(outward.x,outward.z))
+	return {"inner": snappedf(inner,0.01), "outer": snappedf(outer,0.01), "beyond": beyond}
 
 
 func cross_axis(key: String, run_m: float) -> Array:
@@ -88,7 +167,7 @@ func reach(stage, shell: TriangleMesh, center: Vector2, axis: Vector2) -> Array:
 		width = k * GAP
 	var clear := width
 	if shell:
-		for lift in [0.2,0.65,1.1,1.55,1.8]:
+		for lift in HEIGHTS:
 			var start := Vector3(center.x,stage.ground.height(center.x,center.y)+lift,center.y)
 			var hit := shell.intersect_ray(start,Vector3(axis.x,0,axis.y))
 			if not hit.is_empty():

@@ -36,7 +36,6 @@ import falls  # noqa: E402
 BOOK = shell.ROOT / 'docs/spur/return'
 TRIP = 'f>EF>e'
 REACH = {'f-dry-fall-ef': 0.7, 'f-saddle-fall': None}  # 원래 계획 → 추락 단계에서 바꿀 거리. None이면 원래 값을 쓴다
-GAME = ('main.tscn', 'project.godot', 'maps', 'src', 'fonts', 'art', 'pieces')  # play.copy_project가 옮기는 것
 EVERY = 30  # 길의 기록은 이만큼의 틱마다 한 줄이다
 
 
@@ -64,9 +63,9 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def made(name):
+def made(name, parts):
     """돌린 게임과 계획의 지문"""
-    files = sorted(p for part in GAME for p in [shell.ROOT / part, *(shell.ROOT / part).rglob('*')] if p.is_file() and '.godot' not in p.parts)
+    files = sorted(p for part in parts for p in [shell.ROOT / part, *(shell.ROOT / part).rglob('*')] if p.is_file() and '.godot' not in p.parts)
     game = hashlib.sha256(''.join(f'{p.relative_to(shell.ROOT)} {digest(p)}\n' for p in files).encode()).hexdigest()
     return dict(e=digest(shell.ROOT / 'maps/e_data.gd'), f=digest(shell.ROOT / 'maps/f_data.gd'), game=game, plan=digest(HERE / f'plans/{name}.json'))
 
@@ -81,10 +80,11 @@ def replay(names, out, shots, timeout):
 
     def every(display=None):
         codes = []
+        parts = watch.play.project_parts(shell.ROOT)
         for name in names:
-            before = made(name)
+            before = made(name, parts)
             codes.append(watch.run(f'spur/{name}', shell.ROOT, dict(see={}, survey=None), out, timeout, display))
-            if made(name) != before:
+            if made(name, parts) != before:
                 raise SystemExit(f'돌리는 동안 게임이나 계획이 바뀌었다: {name}')
             (out / f'spur-{name}/made.json').write_text(json.dumps(before, indent=1) + '\n')
         return max(codes)

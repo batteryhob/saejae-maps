@@ -54,6 +54,7 @@ def run(name, source, goals, out, timeout, display=None):
     folder = dest / '000-map'
     folder.mkdir(parents=True)
     play.copy_project(source, dest / 'project')
+    play.import_copy(dest / 'project', timeout)
     shutil.copyfile(TRAVEL / 'adapter.gd', dest / 'adapter.gd')
     shutil.copyfile(TRAVEL / 'rock_audit.gd', dest / 'rock_audit.gd')
     points = flat(goals['see'], goals['survey'], phase['map'])

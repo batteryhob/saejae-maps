@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from play import game_tools
 
 TESTS = Path(__file__).resolve().parent
 CASES = {
@@ -65,13 +66,9 @@ def main():
     folder = Path(tempfile.mkdtemp(prefix='saejae-network-'))
     print(folder, flush=True)
     project = folder / 'project'
-    project.mkdir()
-    for item in ['project.godot', 'maps', 'src', 'main.tscn', 'fonts', 'pieces', 'art']:
-        path = args.source / item
-        if path.is_file():
-            shutil.copyfile(path, project / item)
-        elif path.is_dir():
-            shutil.copytree(path, project / item)
+    copy_project, import_copy = game_tools()
+    copy_project(args.source, project)
+    import_copy(project)
     shutil.copyfile(TESTS / 'network.gd', folder / 'network.gd')
     return 0 if all([run(folder, mode, letter) for mode, letter in jobs]) else 1
 

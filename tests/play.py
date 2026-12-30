@@ -6,6 +6,7 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import tempfile
@@ -13,6 +14,15 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
 ADAPTER = ROOT / 'adapter.gd'
+TRAVEL = ROOT / 'spring/qa-travel/play.py'
+if not TRAVEL.is_file():
+    TRAVEL = ROOT / 'travel.py'  # frozen replay
+
+
+def game_tools():
+    """Use the pad driver's copy rules without importing the other play.py by module name."""
+    tools = runpy.run_path(str(TRAVEL))
+    return tools['copy_project'], tools['import_copy']
 
 
 def dump(path, obj):
@@ -51,13 +61,15 @@ def validate(plan):
 
 def freeze(src, run, plan, tail=False):
     dst = run / 'project'
-    dst.mkdir()
-    for item in ('main.tscn', 'project.godot', 'maps', 'src', 'fonts', 'docs', 'brief.md', 'art', 'pieces'):
+    copy_project, import_copy = game_tools()
+    copy_project(src, dst)
+    for item in ('docs', 'brief.md'):
         source = src / item
         if source.is_file():
             shutil.copyfile(source, dst / item)
         elif source.is_dir():
             shutil.copytree(source, dst / item, ignore=shutil.ignore_patterns('.git', '.godot', '*.tmp'))
+    shutil.copyfile(TRAVEL, run / 'travel.py')
     for filename in ('play.py', 'transit.gd'):
         shutil.copyfile(ROOT / filename, run / filename)
     if tail:
@@ -71,6 +83,7 @@ def freeze(src, run, plan, tail=False):
             source = src / Path(name).relative_to('project')
             if hashes[name] != hashlib.sha256(source.read_bytes()).hexdigest():
                 raise SystemExit('Sources changed during copying: ' + str(source))
+    import_copy(dst, hashes=hashes)
     return hashes
 
 

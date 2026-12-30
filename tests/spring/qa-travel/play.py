@@ -152,10 +152,10 @@ def changed(run, hashes):
     return [name for name,digest in hashes.items() if hashlib.sha256((run / name).read_bytes()).hexdigest() != digest]
 
 
-def import_assets(run, hashes, env, timeout):
+def import_assets(run, hashes, env, timeout, *, project=None):
     """An .import sidecar points into .godot/imported, which copies never carry. Build it in this run's
     project only, after the fingerprint, so project_sha256 still covers source files alone."""
-    project = run / 'project'
+    project = project or run / 'project'
     if not any(project.rglob('*.import')) and not any(project.rglob('*.glb')):
         return
     print('Importing assets into this copy', flush=True)
@@ -167,6 +167,17 @@ def import_assets(run, hashes, env, timeout):
         raise SystemExit('Asset import failed. See ' + str(log))
     if changed(run, hashes):
         raise SystemExit('Asset import changed frozen files: ' + ', '.join(changed(run, hashes)))
+
+
+def import_copy(project, timeout=1800, hashes=None):
+    """Prepare a fresh QA copy before a scene load, preserving its pre-import manifest."""
+    run = project.parent
+    if hashes is None:
+        hashes = {f'{project.name}/{key}': value for key, value in fingerprint(project).items()}
+    with tempfile.TemporaryDirectory(dir=run) as home:
+        env = dict(os.environ, HOME=home, XDG_DATA_HOME=home+'/data',
+                   XDG_CACHE_HOME=home+'/cache', XDG_CONFIG_HOME=home+'/config')
+        import_assets(run, hashes, env, timeout, project=project)
 
 
 def main():

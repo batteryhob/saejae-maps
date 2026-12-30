@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
@@ -16,7 +17,6 @@ import time
 from plans import TARGETS, assemble
 
 HERE=Path(__file__).resolve().parent
-RUNTIME=('project.godot','main.tscn','maps','src','fonts','pieces','art')
 SIZE=(1280,720)
 
 
@@ -37,14 +37,14 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def fingerprint(source):
-    files={}
-    for name in RUNTIME:
-        base=source/name
-        for p in ([base] if base.is_file() else sorted(base.rglob('*'))):
-            if p.is_file() and p.suffix not in ('.uid','.import','.pyc') and '__pycache__' not in p.parts:
-                files[p.relative_to(source).as_posix()]=sha(p)
-    return hashlib.sha256(json.dumps(files,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+def fingerprint(source, tests=None):
+    # Keep one inventory policy for the camera and space reports, including GLB imports.
+    helper=HERE.parent/'space/run.py'
+    if not helper.is_file():  # the detached diagnostic copy uses --tests
+        helper=(tests or source/'tests')/'reaudit/space/run.py'
+    space=runpy.run_path(str(helper))
+    fields=''.join(k for k in TARGETS if (source/'maps'/f'{k}.tscn').is_file())
+    return space['fingerprint'](space['sources'](source.resolve(), only=fields))
 
 
 def load_driver(tests):
@@ -95,8 +95,9 @@ def live(driver, src, tmp, dest, field, case, run, args, runtime):
     label=field+'-'+case
     root=tmp/label
     root.mkdir()
-    driver.freeze(src,root,plans,pad=True)
-    require(fingerprint(root/'project')==runtime,'Game changed while freezing')
+    hashes=driver.freeze(src,root,plans,pad=True)
+    require(fingerprint(root/'project',args.tests)==runtime,'Game changed while freezing')
+    driver.import_copy(root/'project',args.timeout,hashes)
     for f in ('live.gd','probe.gd'):
         shutil.copyfile(HERE/f,root/f)
     folder=root/'entry'
@@ -132,7 +133,7 @@ def live(driver, src, tmp, dest, field, case, run, args, runtime):
         for line in stream:
             frame_count+=1
     require(frame_count==result['ticks'],'Missing physics samples')
-    require(fingerprint(root/'project')==runtime,'Runtime changed during test')
+    require(fingerprint(root/'project',args.tests)==runtime,'Runtime changed during test')
     for raw in ('frames','events'):
         src_name=folder/(raw+'.jsonl')
         with src_name.open('rb') as raw_in, gzip.open(dest/(label+'-'+raw+'.jsonl.gz'),'wb',compresslevel=2) as raw_out:
@@ -167,6 +168,7 @@ def fixed(driver,src,tmp,dest,field,poses,args,runtime):
     root=tmp/(field+'-fixed')
     root.mkdir()
     driver.copy_project(src,root/'game')
+    driver.import_copy(root/'game',args.timeout)
     for f in ('fixed.gd','probe.gd'):
         shutil.copyfile(HERE/f,root/f)
     out=dest/'fixed'
@@ -176,7 +178,7 @@ def fixed(driver,src,tmp,dest,field,poses,args,runtime):
     config=root/'views.json'
     dump(config,dict(field=field,views=poses,targets=TARGETS[field],out=str(folder),ablate=args.crowns))
     engine(root/'game',root,folder,stage,field,driver.ENTRIES[field][0],'fixed.gd',out/(field+'.log'),args.timeout,dict(VISION_CONFIG=str(config)))
-    require(fingerprint(root/'game')==runtime,'Fixed probe runtime mismatch')
+    require(fingerprint(root/'game',args.tests)==runtime,'Fixed probe runtime mismatch')
     views=read(folder/'fixed.json')
     verify_images(views,folder,out)
     if len(views)>1:
@@ -219,7 +221,7 @@ def main():
     require(len(set(args.fields))==len(args.fields) and (not args.only or len(args.fields)==1),'Duplicate or ambiguous fields')
     require(not args.fixed_only or args.before, '--fixed-only needs --before')
     driver=load_driver(tests)
-    runtime=fingerprint(src)
+    runtime=fingerprint(src,tests)
     dest.mkdir(parents=True)
     before=read(args.before/'report.json') if args.before else None
     report=dict(runtime=runtime,godot=subprocess.check_output(['godot','--version'],text=True).strip(),
@@ -259,7 +261,7 @@ def main():
                     with driver.display_lock(True):
                         row['fixed']=fixed(driver,src,Path(name),dest,field,poses,args,runtime)
                 dump(dest/'report.json',report)
-    require(fingerprint(src)==runtime,'Source changed during batch')
+    require(fingerprint(src,tests)==runtime,'Source changed during batch')
     require(all(sha(HERE/f)==digest for f,digest in report['tools'].items()),'Tool changed during batch')
     if report['errors']:
         sys.exit('Incomplete test. Inspect report.json.')

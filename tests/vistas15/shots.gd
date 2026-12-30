@@ -1,6 +1,10 @@
 extends SceneTree
 ## Capture the actual gameplay camera. Arguments are a JSON shot list, an empty directory and map letters.
+## An optional last argument selects game (strict integration), review (9617af8 preview) or reference.
 ## Each row specifies a label, feet X/Z, view yaw and pitch, with optional unlock or return state.
+
+var mode := "game"
+var models: Dictionary
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -8,7 +12,9 @@ func _initialize() -> void:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 3:
+	if args.size() == 4:
+		mode = args[3]
+	if args.size() not in [3, 4] or mode not in ["reference", "review", "game"]:
 		quit(2)
 		return
 	var cases: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
@@ -23,10 +29,22 @@ func run() -> void:
 		var stage = current_scene
 		if not stage.snapshot().playable:
 			await stage.playable
+		if mode == "review":
+			# The source art branch used a separate preview for the pavilion.
+			# Add only its placement, preserving the game camera. Never do this in game mode.
+			var scene := load("res://jeongja/placement.tscn") as PackedScene
+			var site := scene.instantiate()
+			stage.add_child(site)
+			if not site.get("house"):
+				await site.installed
 		for n in 230:
 			await process_frame
+		if mode != "reference":
+			models = installed(stage, key)
 		var rows := []
 		for row in cases[key]:
+			if mode == "review" and row[0] != "pavilion":
+				continue
 			var result = await capture(stage, key, row, folder)
 			if not result.ok:
 				errors += 1
@@ -43,16 +61,16 @@ func capture(stage, key: String, row: Array, folder: String) -> Dictionary:
 	var feet := Vector3(row[1], stage.ground.height(row[1], row[2]), row[2])
 	var facing := deg_to_rad(float(row[3]))
 	var at := Transform3D(Basis(Vector3.UP, facing), feet)
-	var mode: String = row[5] if row.size() > 5 else ""
-	if mode == "return":
+	var action: String = row[5] if row.size() > 5 else ""
+	if action == "return":
 		at = stage._arrival("BOSS")
 	player.place(at)
 	player.camera.pitch = deg_to_rad(float(row[4]))
-	if mode == "unlock":
+	if action == "unlock":
 		var items: Array = ["f_skirt"] if key == "f" else ["g_trace", "h_trace", "i_trace"]
 		for item in items:
 			root.get_node("Journey").mark("taken", item)
-	for n in (170 if mode == "unlock" else 45):
+	for n in (170 if action == "unlock" else 45):
 		await process_frame
 	var cam: Camera3D = player.camera
 	var snapped: Vector3 = player.global_position
@@ -66,6 +84,9 @@ func capture(stage, key: String, row: Array, folder: String) -> Dictionary:
 		"feet": snapped.snappedf(0.01), "eye": cam.global_position.snappedf(0.01),
 		"yaw": snappedf(rad_to_deg(player.camera.yaw), 0.01),
 		"pitch": snappedf(rad_to_deg(player.camera.pitch), 0.01), "fov": cam.fov}
+	if mode != "reference":
+		result["assets"] = models
+		result["ok"] = ok and not models.values().has(false)
 	var gate = stage.get_node_or_null("Props/BOSS")
 	if gate:
 		result["gate"] = gate.state()
@@ -73,3 +94,32 @@ func capture(stage, key: String, row: Array, folder: String) -> Dictionary:
 		if leaf:
 			result["left"] = snappedf(leaf.rotation_degrees.y, 0.01)
 	return result
+
+# This confirms scene membership and visibility flags. Inspect the PNG for occlusion.
+func has_mesh(node: Node) -> bool:
+	if not node:
+		return false
+	if node is MeshInstance3D and node.mesh and node.is_visible_in_tree() and node.name != "Meok":
+		return true
+	for child in node.get_children():
+		if has_mesh(child):
+			return true
+	return false
+
+
+func installed(stage, key: String) -> Dictionary:
+	var pavilions := 0
+	for child in stage.get_children():
+		if child.scene_file_path in ["res://jeongja/jeongja.tscn", "res://jeongja/jeongja_d.tscn"] and has_mesh(child):
+			pavilions += 1
+	var seen := {"pavilion": pavilions == 1, "grotto": has_mesh(stage.piece(key + "_cave").get_node_or_null("Skin/Mountainside")),
+		"plinth": has_mesh(stage.piece(key + "_plinth").get_node_or_null("Skin/Seonang"))}
+	for row in stage.data.props:
+		if row.kind == "stone":
+			seen[row.id] = has_mesh(stage.get_node_or_null("Pieces/ground/Skin/Shrines/" + row.id))
+	if key in ["b", "f"]:
+		seen["bridge"] = has_mesh(stage.piece(key + "_l1").get_node_or_null("Skin/Masonry"))
+	if key in ["f", "i"]:
+		for part in ["Tower", "Doors/Left", "Doors/Right", "Seokdeung/Left", "Seokdeung/Right"]:
+			seen[part] = has_mesh(stage.get_node_or_null("Props/BOSS/Skin/" + part))
+	return seen
