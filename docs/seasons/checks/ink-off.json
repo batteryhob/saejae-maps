@@ -1,6 +1,6 @@
 {
   "stage": 4,
-  "map": "l",
+  "map": "kl",
   "before": "2323c0655b385bbac55644455ff71a5c6a756b0d",
   "after": "50a71d992a600a8899080bb48382289f6d752299",
   "render": "Godot 4.7.2 GL Compatibility",
@@ -8,7 +8,7 @@
     1600,
     900
   ],
-  "mode": "L terrain under identical camera poses, both ember branches disabled, vegetation hidden",
+  "mode": "K/L terrain under identical camera poses, both ember branches disabled, vegetation hidden",
   "shaders_and_ink_sha256": {
     "art/shared/season/dusk/ink_l.res": [
       "a11a2f3f3614feafd936d919e96a299b87b43d9f7ccd2b2b54de01e1c0b566fc",
@@ -134,6 +134,62 @@
       },
       "before_png_sha256": "b0bfda1024b0708c0be9c37003411060d570d53e3b0c9df33b7d5d03f24f5aa5",
       "after_png_sha256": "b0bfda1024b0708c0be9c37003411060d570d53e3b0c9df33b7d5d03f24f5aa5",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "k-b14",
+        "at": [
+          -8,
+          -226
+        ],
+        "yaw": 60,
+        "pitch": -4
+      },
+      "before_png_sha256": "96dcebb6c5e50375eccc4fd6841f756d347a46e545dd75ae1d05ec51ddd3a4f6",
+      "after_png_sha256": "96dcebb6c5e50375eccc4fd6841f756d347a46e545dd75ae1d05ec51ddd3a4f6",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "k-b20",
+        "at": [
+          150.5,
+          -49
+        ],
+        "yaw": 60,
+        "pitch": -6
+      },
+      "before_png_sha256": "ba39bf20d0c3ec63893b17464fd8fd8aba85ca6b0fad3c40dd4ad469fa4ef45f",
+      "after_png_sha256": "ba39bf20d0c3ec63893b17464fd8fd8aba85ca6b0fad3c40dd4ad469fa4ef45f",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "k-fr1",
+        "at": [
+          -100,
+          107
+        ],
+        "yaw": 10,
+        "pitch": -4
+      },
+      "before_png_sha256": "c48d02ffc711f2b923d230d5d3bf6438857110440913bea24baa16414e1f5993",
+      "after_png_sha256": "c48d02ffc711f2b923d230d5d3bf6438857110440913bea24baa16414e1f5993",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "k-kl",
+        "at": [
+          -120,
+          -274
+        ],
+        "yaw": 106,
+        "pitch": -5
+      },
+      "before_png_sha256": "6d4f6c8a794781a79b0c21ceb72e9e7233c65991b1e77d02381a35696a3f682c",
+      "after_png_sha256": "6d4f6c8a794781a79b0c21ceb72e9e7233c65991b1e77d02381a35696a3f682c",
       "changed_pixels": 0
     }
   ]
