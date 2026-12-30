@@ -32,10 +32,11 @@ LENGTH, TOP, DROP = 11.761374, 8.7, 6.85
 GRADE = DROP / LENGTH
 TIP, SIDE = 0.5, (0.72**2 - GRADE**2) ** 0.5  # fall per metre past the ends, and beside the low end
 WING = 9.60  # front of the landing. Its collision starts between s 9.46 and 9.76
-COPING = 0.11  # depth kept at full size, so F's kerb and paving stay flush with the slab
+COPING = 0.06  # depth kept at full size, so F's kerb and paving stay flush with the slab
 RING = 0.50  # thickest the ring gets, down the ledge side
 SCALE = 0.70  # F's stones on the landing, close to the size they come to on the span
 BREAK = 0.18  # how far back the landing's edge is worn
+TUCK, FLUSH = 0.14, 0.006  # how far the sills start under what they meet, and their height over the map's slab
 # Ground under the deck, measured in the map. Stones well inside it are dropped.
 GROUND = np.array(
     [[-1, 8.55], [0, 8.45], [0.5, 7.2], [1, 5.72], [1.5, 4.15], [2, 3.2], [2.5, 2.4], [3, 1.72], [3.5, 1.6], [12, 1.66], [13, 1.3]]
@@ -57,9 +58,9 @@ F_BACK = [
 # A's soffit, as station and depth below the deck. The path runs under s 5.4-6.1 and needs 3 m.
 # From s 7.9 the stone stays just inside the underside that hongye/shoulder.gd blocks.
 CREST, WEST, LOW, FALL = 6.2, 2.54, 0.505, 5.1
-turn = np.radians(np.linspace(90, 6, 15))
+HAUNCH = np.radians(np.linspace(90, 6, 15))
 A_SOFFIT = [(WEST - 0.02, LOW + FALL + 2.0)]
-A_SOFFIT += list(zip(CREST - (CREST - WEST) * np.sin(turn), LOW + FALL * (1 - np.cos(turn))))
+A_SOFFIT += list(zip(CREST - (CREST - WEST) * np.sin(HAUNCH), LOW + FALL * (1 - np.cos(HAUNCH))))
 A_SOFFIT += [(CREST, LOW), (7.0, 0.495), (7.9, 0.505), (8.49, 0.585), (9.0, 0.695), (9.28, 0.84), (9.42, 1.10), (9.48, 1.6), (9.50, 2.4), (9.51, 4.4)]
 # Which stone goes where: F's soffit stations and A's, matched along the two arcs.
 MATCH_F = [-6.15, -2.5, 0.25, 2.4, 4.0, 4.65]
@@ -142,57 +143,65 @@ class Arc:
         """Arc length and height off the line of every point."""
         _, i = cKDTree(self.line).query(p)
         away, out = p - self.line[i], self.out[i]
-        return self.run[i] + away @ [0, 0] + np.sum(away * np.c_[out[:, 1], -out[:, 0]], axis=1), np.sum(away * out, axis=1)
+        along = np.c_[out[:, 1], -out[:, 0]]
+        return self.run[i] + np.sum(away * along, axis=1), np.sum(away * out, axis=1)
 
 
-class Fitting:
-    """Carries F's elevation, (x, y) with the deck at 0, onto A's, (s, height)."""
+class Seat:
+    """Carries F's walls, (x, y, v) with the deck at y 0, onto A's (s, height, v)."""
 
     def __init__(self):
         self.f = Arc(F_SOFFIT)
         self.a = Arc([(s, deck(s) - d) for s, d in A_SOFFIT])
-        back = np.array(F_BACK)
-        # Thickness of the ring along its normals, on F and then on A, where the coping cuts it short.
         self.t = np.linspace(0, self.f.run[-1], 700)
-        p, out = self.f.at(self.t)
+        p, p_out = self.f.at(self.t)
+        q, q_out = self.a.at(self.along(self.t))
+
+        # How thick the ring is. On F, out to the joint behind it. On A, until the coping cuts it short.
         reach = np.linspace(0.0, 2.4, 481)
-        x, y = p[:, :1] + out[:, :1] * reach, p[:, 1:] + out[:, 1:] * reach
+        x, y = (p[:, i, None] + p_out[:, i, None] * reach for i in (0, 1))
+        back = np.array(F_BACK)
         past = (y > np.interp(x, *back.T)) | (x < back[0, 0]) | (x > back[-1, 0])
         self.thick_f = gaussian_filter(reach[np.argmax(past, axis=1)], 4)
-        q, out = self.a.at(self.along(self.t))
-        rise = out[:, 1] + GRADE * out[:, 0]
-        room = (deck(q[:, 0]) - COPING - 0.02 - q[:, 1]) / np.where(rise > 0.05, rise, np.inf)
-        room[rise <= 0.05] = np.inf
+        rise = q_out[:, 1] + GRADE * q_out[:, 0]
+        room = np.full(len(q), np.inf)
+        room[rise > 0.05] = ((deck(q[:, 0]) - COPING - 0.02 - q[:, 1])[rise > 0.05]) / rise[rise > 0.05]
         self.thick_a = np.minimum(RING - 0.10 * smooth(CREST, 9.0, q[:, 0]), room)
-        # Above the ring each column of F keeps its place over the ring's back.
-        f_back = p_ = p + self.f.at(self.t)[1] * self.thick_f[:, None]
-        a_back = q + out * self.thick_a[:, None]
-        keep = np.r_[True, np.diff(np.maximum.accumulate(p_[:, 0])) > 1e-6] & np.r_[True, np.diff(np.maximum.accumulate(a_back[:, 0])) > 1e-6]
-        x, s = f_back[keep, 0], a_back[keep, 0]
-        depth_f, depth_a = -f_back[keep, 1], deck(s) - a_back[keep, 1]
-        west, east = [-13.3, -12.5, -12.042, -9.4, -8.3], [12.042, 12.5, 13.3]
-        self.x = np.r_[west, x, east]
-        self.s = np.r_[[-0.75, -0.45, 0.0, 0.36, 1.16], s, [LENGTH, LENGTH + 0.45, LENGTH + 0.75]]
-        self.depth_f = np.r_[np.full(5, depth_f[0]), depth_f, np.full(3, depth_f[-1])]
-        self.depth_a = np.r_[np.full(5, depth_a[0]), depth_a, np.full(3, depth_a[-1])]
+
+        # The rubble. Each column of F stays over its own spot on the ring's back, down to the depth there.
+        f_back, a_back = p + p_out * self.thick_f[:, None], q + q_out * self.thick_a[:, None]
+        onward = lambda x: np.r_[True, np.diff(np.maximum.accumulate(x)) > 1e-6]
+        keep = onward(f_back[:, 0]) & onward(a_back[:, 0])
+        f_back, a_back = f_back[keep], a_back[keep]
+        beyond = lambda a: np.r_[np.full(5, a[0]), a, np.full(3, a[-1])]
+        self.x = np.r_[-13.3, -12.5, -12.042, -9.4, -8.3, f_back[:, 0], 12.042, 12.5, 13.3]
+        self.s = np.r_[-0.75, -0.45, 0.0, 0.36, 1.16, a_back[:, 0], LENGTH, LENGTH + 0.45, LENGTH + 0.75]
+        self.depth_f = beyond(-f_back[:, 1])
+        self.depth_a = beyond(deck(a_back[:, 0]) - a_back[:, 1])
 
     def along(self, t):
-        ends = [0.0, self.f.run[-1]], [0.0, self.a.run[-1]]
-        f = np.r_[ends[0][0], self.f.station(MATCH_F), ends[0][1]]
-        a = np.r_[ends[1][0], self.a.station(MATCH_A), ends[1][1]]
+        f = np.r_[0.0, self.f.station(MATCH_F), self.f.run[-1]]
+        a = np.r_[0.0, self.a.station(MATCH_A), self.a.run[-1]]
         return PchipInterpolator(f, a)(t)
 
-    def __call__(self, x, y):
+    def __call__(self, x, y, v):
         t, lift = self.f.locate(np.c_[x, y])
         t = np.clip(t, 0, self.f.run[-1])
         thick = np.interp(t, self.t, self.thick_f)
         p, out = self.a.at(self.along(t))
         ring = p + out * (lift * np.interp(t, self.t, self.thick_a) / thick)[:, None]
-        s = np.interp(x, self.x, self.s)
-        below, f, a = -y, np.interp(x, self.x, self.depth_f), np.interp(x, self.x, self.depth_a)
-        scaled = COPING + (below - COPING) * (a - COPING) / (f - COPING)
-        wall = np.c_[s, deck(s) - np.where(below < COPING, below, scaled)]
-        return np.where(((lift < thick) & (below > COPING))[:, None], ring, wall)
+        s, below = np.interp(x, self.x, self.s), -y
+        # F's coping stones hang 2 to 25 cm. Under a ring this thin they are dressed to an even lip.
+        lip = (abs(v) > 1.03) & (below > 0.02) & (below < 0.26)
+        below = np.where(lip, 0.03 + 0.15 * (below - 0.02), below)
+        room = np.interp(x, self.x, self.depth_a) - COPING
+        ratio = room / (np.interp(x, self.x, self.depth_f) - COPING)
+        rubble = np.c_[s, deck(s) - np.where(below < COPING, below, COPING + (below - COPING) * ratio)]
+        stone = (lift < thick) & (below > COPING)
+        # Rubble left with no room between ring and coping lies flush, or its relief folds into slivers.
+        flush = (1 - smooth(0.08, 0.35, np.minimum(room, ratio))) * (~stone & ~lip & (below > 0.02) & (abs(v) > 0.8))
+        v = v + (np.sign(v) * 0.95 - v) * flush
+        return np.c_[np.where(stone[:, None], ring, rubble), v]
 
 
 def span(p, c, f):
@@ -201,15 +210,19 @@ def span(p, c, f):
         p, c, f = cut(p, c, f, p[:, 0] - end)
     x, y, z = p.T
     y = y + np.maximum(abs(x) - 12.042, 0.0) * 0.60  # undo the ends fit.py tucked into F's banks
-    s, h = Fitting()(x, y).T
-    v = np.sign(z) * np.where(abs(z) < 1.5, abs(z) / 1.5, 1.0 + 0.42 * (abs(z) - 1.5))
-    # Both ends dive under the sills, and the coping beds down where the landing starts.
-    h -= (GRADE + 3.0) * np.maximum(-s, 0.0) + 3.0 * np.maximum(s - LENGTH, 0.0)
+    s, h, v = Seat()(x, y, np.sign(z) * np.where(abs(z) < 1.5, abs(z) / 1.5, 1.0 + 0.42 * (abs(z) - 1.5))).T
+    # The coping beds down where the landing starts. The last paving comes level with the sill, and both ends dive under.
     h -= SIDE * np.maximum(abs(v) - 1.0, 0.0) * smooth(9.4, 9.9, s)
-    q = np.c_[s, h, v]
-    # Leave out what lies deep in the ground or inside the landing.
-    hidden = (h < np.interp(s, *GROUND.T) - 0.45) | ((s > WING + 0.12) & (h < walk(s, v) - 0.16))
-    return q, c, f[~hidden[f].all(axis=1)]
+    h += (walk(s, v) + FLUSH - h) * smooth(LENGTH - 0.4, LENGTH, s) * (deck(s) - h < 0.12)
+    h -= (GRADE + 3.0) * np.maximum(-s, 0.0) + 3.0 * np.maximum(s - LENGTH, 0.0)
+    # Cut away what lies deep in the ground or inside the landing.
+    floor = np.interp(s, *GROUND.T) - 0.45
+    clear = h - np.where(s > WING + 0.12, np.maximum(floor, walk(s, v) - 0.32), floor)
+    q, c, f = cut(np.c_[s, h, v, clear], c, f, clear)
+    f = f[q[f, 3].mean(axis=1) > 0]
+    # What dives gets corners of its own, or its slope would darken the last paving.
+    f[abs(q[f, 0].mean(axis=1) - LENGTH / 2) > LENGTH / 2] += len(q)
+    return np.r_[q, q][:, :3], np.r_[c, c], f
 
 
 # --- the landing -------------------------------------------------------------
@@ -275,7 +288,7 @@ def bank(b, v):
 
 def fan(v):
     """Where the worn stones of the river end take over from the landing's rubble."""
-    return LENGTH - 0.10 - 0.55 * smooth(1.05, 2.3, abs(v))
+    return LENGTH - TUCK - 0.42 * smooth(1.05, 2.3, abs(v))
 
 
 def wing(wall, p, c, f, side):
@@ -306,9 +319,10 @@ def sill(wall, near, far, half, at):
     start = near if far < near else fan(v)
     s = start + (far - start) * t
     lift, paint = wall(at + v / SCALE, -3.6 - abs(s - near) / SCALE)
-    clear = smooth(0.0, 0.14, abs(s - start))  # the first edge lies under the deck
-    y = walk(s, v) + 0.006 - 0.06 * (1 - clear) - 0.4 * np.maximum(abs(u) - 0.95, 0.0) / 0.05
-    return drape(np.stack([s, y, v], axis=-1), np.clip(0.35 * lift, -0.030, 0.025) * clear, paint, 2400, np.array([0, 1.0, 0]))
+    out = abs(s - start)
+    y = walk(s, v) + FLUSH - 0.06 * (1 - smooth(0.0, TUCK, out)) - 0.4 * np.maximum(abs(u) - 0.95, 0.0) / 0.05
+    lift = np.clip(0.35 * lift, -0.030, 0.025) * smooth(TUCK, 0.5, out)  # comes out smooth, so the seam stays straight
+    return drape(np.stack([s, y, v], axis=-1), lift, paint, 2400, np.array([0, 1.0, 0]))
 
 
 # --- paint and write ---------------------------------------------------------
@@ -351,7 +365,7 @@ if __name__ == "__main__":
     wall = Wall(points, normals, paint)
     shells = [("span", span(points, paint, faces))]
     shells += [("wing", wing(wall, points, paint, faces, side)) for side in (1, -1)]
-    shells += [("sill", sill(wall, 0.12, -0.62, lambda s: 1.06 + np.maximum(-s, 0.0), -7.6))]
-    shells += [("sill", sill(wall, LENGTH - 0.10, LENGTH + 0.85, lambda s: np.full_like(s, 2.5), 6.9))]
+    shells += [("sill", sill(wall, TUCK, -0.62, lambda s: 1.06 + np.maximum(-s, 0.0), -7.6))]
+    shells += [("sill", sill(wall, LENGTH, LENGTH + 0.85, lambda s: np.full_like(s, 2.5), 6.9))]
     args.output.mkdir(parents=True, exist_ok=True)
     write(args.output, shells)
