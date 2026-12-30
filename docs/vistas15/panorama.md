@@ -56,7 +56,7 @@ mkdir "$out/plain"
 cp -R project.godot main.tscn src maps fonts "$out/plain/"
 export XDG_DATA_HOME="$out/data" XDG_CONFIG_HOME="$out/config" XDG_CACHE_HOME="$out/cache"
 qa="$PWD/tests/vistas15"
-maps=fg
+maps=fgjlm
 cp jeongja/sites.json "$out/sites.json"
 godot --headless --path "$out/plain" --fixed-fps 60 --script "$qa/panorama.gd" \
   -- "$out/sites.json" "$out/results" "$maps"
