@@ -83,3 +83,14 @@ done
 1. `full`에 나온 쌍을 맵별로 모아 `gl_sight.gd`에 `--full --only=쌍1,쌍2`를 전달한다. `landmarks.py`에 `--full FULL`을 추가한다.
 2. 건물이 바뀌면 자동으로 고르는 카메라 방향도 달라질 수 있다. `locked`에 나온 쌍만 `--full --only=쌍 --locked=이전기준.json`으로 다시 찍는다. `landmarks.py`에 `--locked LOCKED`를 추가한다.
 3. 세 폴더의 실행판 지문과 원래 시야 쌍의 일치 여부, 가시 비율과 판정 변화를 확인한다. 자동 시점과 고정 시점을 바꿔 보고하지 않는다.
+
+## 5. 벽을 벗어나 첫 길까지 달리기
+
+`tests/vistas15/landings.gd`는 등반을 마친 발 위치부터 다음 길의 첫 좌표까지를 검사한다. 산길 중심선만 보면 놓치는 두 구간이다. `tests/summer/route.py`의 기존 입력을 재생한 뒤 G의 16번과 H의 41번에서 올라선 자리를 기준으로 삼았다. 끝점은 맵에서 직접 읽는다. 등반 자체와 진행 조건은 긴 여정 재생에서 확인한다.
+
+```bash
+XDG_DATA_HOME="$out/landing" godot --headless --path "$out/game" --fixed-fps 60 \
+  --script "$PWD/tests/vistas15/landings.gd"
+```
+
+정자가 없는 계절판은 G 136틱, H 154틱에 도착했다. 정자를 처음 세웠을 때 직진 입력으로 벽에 부딪힌 틱은 G 19, H 184였다. 도착 반경은 15cm다. 두 구간 모두 접지를 유지하면서 벽 접촉 없이 도착해야 통과한다.
