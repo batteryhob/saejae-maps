@@ -4,11 +4,19 @@ import tempfile
 import unittest
 
 from shrub_assets import observed
-from sight_pairs import recheck, load
+from sight_pairs import recheck, load, regressed
 from view_pairs import check
 
 
 class SeasonalViews(unittest.TestCase):
+    def test_new_turn_even_if_total_is_constant(self):
+        same_total = dict(count={"clear": 1, "turn": 1},
+                          changes={"g_b1-g_f1": ["clear", "turn"], "n_a": ["turn", "clear"]})
+        self.assertTrue(regressed(same_total))
+        self.assertFalse(regressed(dict(same_total, changes={"n_a": ["turn", "clear"]})))
+        self.assertFalse(regressed(dict(same_total, changes={})))
+        self.assertTrue(regressed(dict(count={"blocked": 1}, changes={})))
+
     def test_partial_occlusion(self):
         for share, needed in ((0.51, True), (0.599, True), (0.6, False)):
             self.assertEqual(recheck({"window": "crop"},

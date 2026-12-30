@@ -42,6 +42,13 @@ def recheck(old, current):
     return old["window"] == "full" or current["verdict"] != "clear" or current["first"]["keep"] < 0.6
 
 
+def regressed(result):
+    """Flag blocked clues and any previously clear clue which now needs a turn."""
+    return bool(set(result["count"])-{"clear", "turn"}) or any(
+        before == "clear" and after != "clear" for before, after in result["changes"].values()
+    )
+
+
 def verify(base, crop_root, full_root, runtime, fields=MOTION):
     source = sources(runtime)
     for folder in (crop_root, full_root):
@@ -85,5 +92,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = verify(args.baseline, args.crop, args.full, args.runtime)
     print(json.dumps(result, indent=1, allow_nan=False))
-    if args.full and set(result["count"])-{"clear","turn"}:
+    if args.full and regressed(result):
         raise SystemExit(1)
