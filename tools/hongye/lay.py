@@ -114,12 +114,17 @@ def area(ring):
     return 0.5 * np.sum(x * np.roll(y, -1) - y * np.roll(x, -1)) if len(ring) > 2 else 0.0
 
 
+def edges(ring):
+    """Outward normals of a counterclockwise outline, and how far out each edge lies."""
+    along = np.roll(ring, -1, axis=0) - ring
+    long = np.linalg.norm(along, axis=1) > 1e-6
+    n = unit(np.c_[along[:, 1], -along[:, 0]])[long]
+    return n, np.sum(n * ring[long], axis=1)
+
+
 def inset(ring, gap):
-    for p, q in zip(ring, np.roll(ring, -1, axis=0)):
-        if np.linalg.norm(q - p) < 1e-6:
-            continue
-        n = unit(np.array([q[1] - p[1], p[0] - q[0]]))
-        ring = clip(ring, n, p @ n - gap)
+    for n, limit in zip(*edges(ring)):
+        ring = clip(ring, n, limit - gap)
         if len(ring) < 3:
             break
     return ring
@@ -156,9 +161,12 @@ def stone(ring, put, proud=0.0, bevel=0.034, sunk=0.055, top=False, lean=None, r
     edge = hew(ring)
     mid = edge.mean(axis=0)
     span = np.ptp(edge, axis=0).min()
-    bevel, rough = min(bevel, 0.22 * span), rough * min(1.0, span / 0.55)
-    face = unit(np.roll(edge, -1, axis=0) - np.roll(edge, 1, axis=0))
-    inner = edge + np.c_[-face[:, 1], face[:, 0]] * bevel
+    n, limit = edges(ring)
+    room = limit - n @ mid
+    bevel, rough = min(bevel, 0.22 * span, 0.5 * room.min()), rough * min(1.0, span / 0.55)
+    # Pull each point toward the middle until it is a bevel inside every edge. Sharp tips cannot fold.
+    reach = np.maximum((edge - mid) @ n.T, 1e-9)
+    inner = mid + (edge - mid) * np.minimum(((room - bevel) / reach).min(axis=1), 0.97)[:, None]
     core = mid + (inner - mid) * 0.52
     tilt = rng.uniform(-0.022, 0.022, 2)
 
@@ -186,12 +194,11 @@ def stone(ring, put, proud=0.0, bevel=0.034, sunk=0.055, top=False, lean=None, r
     kind.append(np.full(n, 3))
     faces, kind = np.vstack(faces), np.concatenate(kind)
     out = (put(mid[:1], mid[1:], np.ones(1)) - put(mid[:1], mid[1:], np.zeros(1)))[0]
-    turn = np.cross(points[faces[-1, 1]] - points[faces[-1, 0]], points[faces[-1, 2]] - points[faces[-1, 0]])
-    if turn @ out < 0:
-        faces = faces[:, ::-1]
+    face = np.cross(points[faces[:, 1]] - points[faces[:, 0]], points[faces[:, 2]] - points[faces[:, 0]])[kind >= 2].sum(axis=0)
+    if face @ out < 0:
+        faces, face = faces[:, ::-1], -face
     # The dressed face reads as one plane of ink. Only its broken edge rolls away.
     flat = np.concatenate([np.full(len(p), w) for (p, _, _), w in zip(rows, (0.0, 0.0, 0.5, 0.8, 0.8))])
-    face = np.cross(points[faces[:, 1]] - points[faces[:, 0]], points[faces[:, 2]] - points[faces[:, 0]])[kind >= 2].sum(axis=0)
     parts.append((points, faces, load * rng.uniform(0.84, 1.0), top & (kind >= 1), rng.uniform(0, 1, 2), flat[:, None] * unit(face)))
 
 
@@ -232,10 +239,11 @@ def buried(ring):
 
 
 def outside_ring(ring):
-    """Cut a course stone back to the ring, and tuck its edge behind the proud ring stones."""
-    outer = on_arch(RUN, -RING)
-    q = np.argmin(np.linalg.norm(outer - ring.mean(axis=0), axis=1))
-    return clip(ring, INTO[q], outer[q] @ INTO[q] + 0.10)
+    """Cut a course stone back to the ring, and tuck its edge behind the proud ring stones.
+
+    The ring bulges outward, so every tangent clears it. Take the one that spares the most stone.
+    """
+    return max((clip(ring, n, p @ n + 0.10) for n, p in zip(INTO[::8], on_arch(RUN[::8], -RING))), key=area)
 
 
 def ashlar(a, b, low, high, size):
@@ -274,7 +282,7 @@ def lay_side(sign):
             if b - a < 0.05:
                 continue
             for ring in ashlar(a, b, low, high, rng.uniform(0.78, 1.05)):
-                ring = clip(ring, slope, TOP - COPING)
+                ring = clip(clip(ring, slope, TOP - COPING), np.array([-TIP, 1.0]), TOP - COPING)
                 if len(ring) < 3 or buried(ring):
                     continue
                 if (high > LINE[0, 1]) if a < 0 else (high > SPRING):
@@ -284,9 +292,9 @@ def lay_side(sign):
     # Ring stones run through to the soffit, a little proud of the courses.
     for a, b in zip(VOUSSOIRS[:-1], VOUSSOIRS[1:]):
         t = np.linspace(a, b, 3)
-        # Where the wall above would thin to a sliver, the ring stones fill it up to the coping.
-        room = TOP - COPING - on_arch(t, -RING) @ slope
-        ring = np.vstack([on_arch(t, 0.0), on_arch(t, -RING - np.where(room < 0.26, 0.4, 0.0))[::-1]])
+        # Where the wall above would thin to a sliver, the whole stone fills it up to the coping.
+        room = TOP - COPING - (on_arch(t, -RING) @ slope)[1]
+        ring = np.vstack([on_arch(t, 0.0), on_arch(t, -RING - (0.4 if room < 0.26 else 0.0))[::-1]])
         ring = clip(ring if area(ring) > 0 else ring[::-1], slope, TOP - COPING + 0.02)
         stone(ring, put, proud=0.028 + rng.uniform(-0.006, 0.008), bevel=0.028)
     # Mortar: above the arch, then the solid ends.
@@ -294,7 +302,7 @@ def lay_side(sign):
     grid = [[(s, y, sign * 0.955), (s, deck(s) - 0.10, sign * 0.955)] for s, y in cut]
     ends = []
     for s in np.linspace(-0.3, cut[0, 0], 9):
-        ends.append([(s, min(np.interp(s, *GROUND.T) - 0.5, deck(s) - 0.2), sign * 0.955), (s, deck(s) - 0.10, sign * 0.955)])
+        ends.append([(s, np.interp(s, *GROUND.T) - 0.5, sign * 0.955), (s, min(walk(s), deck(s)) - 0.10, sign * 0.955)])
     bed(np.array(ends + grid).reshape(-1, 3), 2, (0, 0, sign))
     tail = [[(s, 1.1, sign * 0.955), (s, deck(s) - 0.10, sign * 0.955)] for s in np.linspace(cut[-1, 0], WING + 0.2, 4)]
     bed(np.array(tail).reshape(-1, 3), 2, (0, 0, sign))
@@ -398,6 +406,15 @@ def lay_coping(sign):
         parts.append((points, faces, np.concatenate(loads) * tone, (column >= 1) & (column <= 3), rng.uniform(0, 1, 2), np.zeros_like(points)))
 
 
+def cell(at, seeds, ring):
+    """The part of ring that lies nearer to at than to any other seed."""
+    for other in seeds:
+        n = other - at
+        if n.any() and len(ring) > 2:
+            ring = clip(ring, n, (other + at) @ n * 0.5)
+    return ring
+
+
 def lay_wing(sign):
     """The landing's own slope, paved with field stones, and the low wall that holds it."""
     line = np.array([[WING - 0.05, 1.0], [WING - 0.05, 4.84], [LENGTH + 0.06, 1.86], [LENGTH + 0.62, 1.0]])
@@ -405,15 +422,12 @@ def lay_wing(sign):
     for i, s in enumerate(np.arange(WING + 0.14, LENGTH + 0.9, 0.58)):
         for v in np.arange(1.2, 5.0, 0.74):
             seeds.append([s, v + 0.37 * (i % 2)] + rng.uniform(-0.19, 0.19, 2))
-    seeds = np.array(seeds)
-    for k, at in enumerate(seeds):
-        ring = line if area(line) > 0 else line[::-1]
-        for other in seeds[np.linalg.norm(seeds - at, axis=1) < 2.2]:
-            if np.any(other != at) and len(ring) > 2:
-                n = other - at
-                ring = clip(ring, n, (other + at) @ n * 0.5)
-        if len(ring) < 3 or area(ring) < 0.02:
-            continue
+    seeds, slim = np.array(seeds), [True]
+    while any(slim):  # a sliver gives its ground to the stones around it
+        rings = [cell(at, seeds, line if area(line) > 0 else line[::-1]) for at in seeds]
+        slim = [len(ring) < 3 or 2 * area(ring) / np.linalg.norm(np.roll(ring, -1, axis=0) - ring, axis=1).sum() < 0.10 for ring in rings]
+        seeds = seeds[~np.array(slim)]
+    for ring in rings:
         lip = ring[:, 0].min() < WING
         stone(ring, lambda a, b, h: on_walk(a, sign * b, h), proud=rng.uniform(-0.010, 0.012), bevel=0.030, sunk=0.15 if lip else 0.06, top=True, lean=lambda p: np.zeros(len(p)), rough=0.012)
     grid = []
