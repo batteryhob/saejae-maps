@@ -79,16 +79,46 @@ python3 "$scripts/view_pairs.py" "$out/fixed" --before "$out/before" --after "$o
 python3 "$scripts/shrub_assets.py" --logs "$out/screens/after" > "$out/shrubs.json"
 ```
 
-## 단서 가림
+## 계절 효과 연속 촬영
 
-[가림 시험](../nature/glsight.md)에서 각 맵의 저비용 검사 결과를 `$out/gl/<맵>` 아래에, 표준 출력과 오류는 `$out/gl/<맵>.log`에 모은다. `glfull`에도 같은 구조를 쓴다. 아래 예시는 재검 목록까지 자동으로 만든다.
+[카메라와 프레임 기록](checks/season-clips.json)에서 각 구간의 실제 위치와 방향, 촬영 장수를 확인한다. 입력으로 지정한 발 위치와 지형에 접지한 최종 위치는 다를 수 있다. 앞 절에서 가져온 통합본으로 게임 시간과 셰이더 시간을 같은 간격으로 진행한다. 60틱 중 네 틱마다 한 장씩 저장하므로 15fps로 재생한다. 이 값은 녹화 속도다. GPU 성능은 별도로 측정해야 한다.
 
 ```bash
+python3 - "$out/air.json" <<'PYTHON'
+import json, sys
+from pathlib import Path
+book = {}
+for row in json.loads(Path("docs/seasons/checks/season-clips.json").read_text())["shots"]:
+    book.setdefault(row["map"], []).append(row["view"])
+Path(sys.argv[1]).write_text(json.dumps(book))
+PYTHON
+for tag in petals rain mist maple embers snow; do
+  d="$out/air/$tag"
+  mkdir -p "$d"
+  python3 "$scripts/seasonal_play.py" "$d" --stamp "$out/after"
+  "${gl[@]}" --path "$out/after" --resolution 960x540 --script res://tools/woodland/audit/season_clips.gd -- \
+    "$out/air.json" "$d" "$tag" > "$d/record.log" 2>&1
+  grep '^SHOT ' "$d/record.log"
+done
+```
+
+[계절 효과 영상](gallery/moving-seasons.mp4)에서 꽃잎, 비, 폭포 아래의 물안개, 단풍잎, 검은 붓획에 납작하게 붙은 주홍 불티, 눈발 순으로 살핀다. 명암이 다른 배경에서 효과가 실제로 구별되는지, 길이나 단서가 묻히지 않는지도 이동 화면과 대조한다.
+
+## 단서 가림
+
+[가림 시험](../nature/glsight.md)에서 각 맵의 저비용 검사 결과를 `$out/gl/<맵>` 아래에, 표준 출력과 오류는 `$out/gl/<맵>.log`에 모은다. `glfull`에도 같은 구조를 쓴다. [2323c06](https://github.com/batteryhob/saejae-maps/tree/2323c0655b385bbac55644455ff71a5c6a756b0d)에서 15개 맵을 검사했다. 최초 결과에 수변 보완판과 장마판의 같은 관찰 쌍을 덮어써 직전 349쌍을 복원했다. 최초와 직전 두 판에서 다시 볼 대상을 합치고 F의 관문 두 곳은 반드시 전체 화면으로 재검했다.
+
+최종 배포판은 가을에만 쓰이는 셰이더 변경분을 [실행본 대조표](checks/coal-retake.json)로 확인했다. 아래 명령은 현재 판 전체를 [직전 15맵 기록](checks/gl-weather.json)과 비교한다. J·K·L만 다시 검사할 때는 `fields=jkl`로 실행한다. 당시 측정에는 그 세 맵의 보행 6구간, 고정 구도, 이동, 단풍·불씨 영상 및 4스테이지 패드 4개 경로를 다시 포함했다. 나머지 맵은 앞선 검사 결과를 유지했다.
+
+```bash
+fields=abcdefghijklmno
+baseline=docs/seasons/checks/gl-weather.json
 for pass in gl glfull; do
   d="$out/$pass"
   mkdir -p "$d"
   python3 "$scripts/seasonal_play.py" "$d" --stamp "$out/after"
-  for m in {a..o}; do
+  for ((i=0;i<${#fields};i++)); do
+    m=${fields:$i:1}
     opts=()
     if [[ $pass == glfull ]]; then
       pairs=$(python3 -c 'import json,sys; print(",".join(json.load(open(sys.argv[1]))[sys.argv[2]]))' "$out/again.json" "$m")
@@ -98,14 +128,28 @@ for pass in gl glfull; do
     "${gl[@]}" --path "$out/after" --resolution 640x360 --script res://tools/woodland/audit/gl_sight.gd -- \
       "$m" "$d/$m" "${opts[@]}" > "$d/$m.log" 2>&1 || test $? = 1
   done
-  if [[ $pass == gl ]]; then
-    python3 "$scripts/sight_pairs.py" "$d" --runtime "$out/after" > "$out/again.json"
-  fi
+  PYTHONPATH="$scripts" python3 - "$out" "$baseline" "$fields" "$pass" <<'PYTHON'
+import json, sys
+from pathlib import Path
+from sight_pairs import verify, regressed
+root, prior = map(Path, sys.argv[1:3])
+fields, step = sys.argv[3:]
+full = root / 'glfull' if step == 'glfull' else None
+result = verify(prior, root / 'gl', full, root / 'after', fields)
+if full is None:
+    if 'f' in fields:
+        result['f'] = sorted(set(result['f']) | {'f_b10-BOSS', 'f_b14-BOSS'})
+    dst = 'again.json'
+else:
+    dst = 'gl-sight.json'
+(root / dst).write_text(json.dumps(result, indent=2, allow_nan=False))
+if full and regressed(result):
+    raise SystemExit(1)
+PYTHON
 done
-python3 "$scripts/sight_pairs.py" "$out/gl" --runtime "$out/after" --full "$out/glfull" > "$out/gl-sight.json"
 ```
 
-이전 판에서 정면으로 보인 단서가 고개를 돌려야만 보이거나 어느 쪽에서도 보이지 않으면 최종 명령이 실패한다. 가려졌던 곳은 재검 목록에 수동으로도 추가해 전체 화면으로 본다. 화면 증거는 실제 렌더링을 확인하기 위한 것이다. 지문은 원본 데이터와 스크립트를 묶으며 자동 생성되는 UID·import 파일은 제외한다. 배포 ZIP은 이 파일까지 포함해 별도로 대조한다. 수치 검사로 원화와의 유사도나 플레이어의 첫인상을 승인하지 않는다.
+전체를 다시 찍는 경우에는 `sight_pairs.py`의 `--baseline docs/seasons/checks/gl-weather.json`도 같은 기준이다. 이전 판에서 정면으로 보인 단서가 고개를 돌려야만 보이거나 어느 쪽에서도 보이지 않으면 최종 명령이 실패한다. 가려졌던 곳은 재검 목록에 수동으로도 추가해 전체 화면으로 본다. 지문은 원본 데이터와 스크립트를 묶으며 자동 생성되는 UID·import 파일은 제외한다. 배포 ZIP은 이 파일까지 포함해 별도로 대조한다. 수치 검사로 원화와의 유사도나 플레이어의 첫인상을 승인하지 않는다.
 
 ## 식재 간격, 화재, 이전 판과 비교
 
