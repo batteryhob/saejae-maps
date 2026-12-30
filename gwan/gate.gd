@@ -4,6 +4,7 @@ const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Mount = preload("res://jeongja/jeongja_fit.gd")
 const Footprint = preload("res://art/shared/footprint.gd")
+const Built = preload("res://art/shared/season/built.gd")
 const MODEL = preload("res://gwan/gwan.glb")
 const STONE := [&"Wall", &"Arch", &"Vault", &"Parapet"]
 const FIT = preload("res://gwan/wall.gd").FIT
@@ -39,6 +40,9 @@ func _ready() -> void:
 			ink.trace(part, "boulder")
 	Pigments.paint(tower)
 	_mount_doors(tower, ink)
+	var prop := get_parent()
+	if "map" in prop and prop.map:  # 문루, 문짝, 석등을 그 맵의 철에 함께 들인다
+		Built.settle(prop.map, self)
 
 
 # 회전·배율을 적용한 석축 안과 홍예 통로에는 나무가 자라지 않게 한다.

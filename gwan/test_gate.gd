@@ -3,10 +3,11 @@ extends SceneTree
 ## 게임 맵을 연다. Journey.mark로 플레이 중 기록만 바꾸고 저장과 불러오기는 실행하지 않는다.
 
 const CASES := {
-	"f": {"yaw": 80.0, "w": 12.0, "items": ["f_skirt"]},
-	"i": {"yaw": -90.0, "w": 12.0, "items": ["g_trace", "h_trace", "i_trace"]},
-	"l": {"yaw": 90.0, "w": 13.0, "items": ["l_help", "j_story"]},
+	"f": {"yaw": 80.0, "w": 12.0, "items": ["f_skirt"], "road": "f_f10"},
+	"i": {"yaw": -90.0, "w": 12.0, "items": ["g_trace", "h_trace", "i_trace"], "road": "i_f7"},
+	"l": {"yaw": 90.0, "w": 13.0, "items": ["l_help", "j_story"], "road": "l_gate"},
 }
+const Review = preload("res://gwan/review/camera.gd")
 
 var _reached := 0
 
@@ -21,6 +22,10 @@ func _run() -> void:
 	var cases := OS.get_cmdline_user_args()
 	if cases.is_empty():
 		cases = PackedStringArray(CASES.keys())
+	if Review.MAPS != CASES.keys():
+		push_error("[gwan] FAIL 검수 장면 목록이 관문과 다름")
+		quit(1)
+		return
 	for key: String in cases:
 		if not CASES.has(key) or change_scene_to_file("res://maps/%s.tscn" % key) != OK:
 			push_error("맵을 열 수 없습니다. " + key)
@@ -30,10 +35,12 @@ func _run() -> void:
 		await Signal(current_scene, &"playable")
 		await process_frame
 		var issue := _check(key, current_scene, journey)
-		if issue.is_empty() and key != "l":  # 광선은 물리가 한 번 돈 뒤에 닿는다. 채색은 비가 재질을 바꾸기 전에 본다
+		if issue.is_empty():  # 광선은 물리가 한 번 돈 뒤에 닿는다. 채색은 비가 재질을 바꾸기 전에 본다
 			await physics_frame
 			await physics_frame
 			issue = _check_yard(key, current_scene)
+		if issue.is_empty():
+			issue = _check_lamps(key, current_scene)
 		# 직전 기록으로 예약된 지도 갱신을 장면 교체 전에 마친다.
 		await process_frame
 		await process_frame
@@ -67,33 +74,28 @@ func _check(key: String, level: Node, journey: Node) -> String:
 	for portal: Area3D in level.props_of("portal"):
 		if portal.has_node(^"Gwan") or not portal.get_node(^"Skin").visible:
 			return "이웃 맵 출입구 변경"
-	if key == "l":
-		if level.swap_path("art", "BOSS") != "" or model.has_node("Tower") or model.has_node("Doors"):
-			return "보류 중인 조령관이 배치됨"
-		return _check_unlock(boss, model, journey, spec.items)
 	if not model.has_node("Tower") or model.key != key:
 		return "관문 종류 오류"
 	var tower := model.get_node("Tower") as Node3D
 	var fit: Vector3 = model.FIT[key]
 	if not tower.scale.is_equal_approx(Vector3.ONE * (fit.x / 18.0)) or not tower.position.is_equal_approx(Vector3(0, fit.y, fit.z)):
 		return "관문 비례 또는 높이 오류"
-	var check := _check_art(tower)
+	var look := _look(level)
+	var check := _check_art(tower, look)
 	if not check.is_empty():
 		return check
+	for stone: MeshInstance3D in model.get_node(^"Seokdeung").find_children("Stone", "MeshInstance3D", true, false):
+		if (stone.get_surface_override_material(0) as ShaderMaterial).shader != look:
+			return "석등의 붓이 문루와 다름 " + str(stone.get_parent().name)
 	if not model.reserves_tree_root(tower.to_global(Vector3(9, 2, 0))) or model.reserves_tree_root(tower.to_global(Vector3(0, 0, 16))):
 		return "석축 식생 범위 오류"
-	if key in ["f","i"]:
-		var grove: Node = level.piece("ground").get_node("Skin/SeasonStudy")
-		if not grove.built or grove.tree_rows.is_empty():
-			return "식생 미배치"
-		var roots := 0
-		for cell: Dictionary in grove.tree_rows.values():
-			for trees: Array in cell.values():
-				for pose: Transform3D in trees:
-					if model.reserves_tree_root(pose.origin):
-						return "관문 내부 나무 " + str(pose.origin)
-					roots += 1
-		print("[gwan] ", key, " trees outside footing ", roots)
+	var roots := _trees(level)
+	if roots.is_empty():
+		return "식생 미배치"
+	for root: Vector3 in roots:
+		if model.reserves_tree_root(root):
+			return "관문 내부 나무 " + str(root)
+	print("[gwan] ", key, " trees outside footing ", roots.size())
 	if not model.has_node("Doors/Left") or not model.has_node("Doors/Right"):
 		return "문짝 누락"
 	var left := model.get_node("Doors/Left") as MeshInstance3D
@@ -102,16 +104,15 @@ func _check(key: String, level: Node, journey: Node) -> String:
 	if not pair.transform.is_equal_approx(tower.transform) or pair.get_child_count() != 2:
 		return "겹친 문짝 또는 관문과 다른 배율"
 	for leaf: MeshInstance3D in [left, right]:
-		var expected_foot := 4.68 if key == "l" else 0.24
 		var hinge := Vector3(-5.76 if leaf == left else 5.76, 0, 6.85)
-		if absf(leaf.get_aabb().position.y - expected_foot) > 0.01 or not leaf.position.is_equal_approx(hinge):
+		if absf(leaf.get_aabb().position.y - 0.24) > 0.01 or not leaf.position.is_equal_approx(hinge):
 			return "문짝 높이 또는 회전축 오류"
 		if not leaf.is_visible_in_tree() or not leaf.has_node("Meok") or not is_zero_approx(leaf.rotation.y):
 			return "닫힌 문 또는 먹선 누락"
 		var pigments := []
 		for idx in leaf.mesh.get_surface_count():
 			var layer := leaf.get_surface_override_material(idx) as ShaderMaterial
-			if not layer or layer.shader != Paint.LOOK or layer.get_shader_parameter("bristle") != Paint.BRISTLE:
+			if not layer or layer.shader != look or layer.get_shader_parameter("bristle") != Paint.BRISTLE:
 				return "문짝 정자 채색 누락"
 			pigments.append(layer.get_shader_parameter("pigment"))
 		if not pigments.has(0) or not pigments.has(2):
@@ -168,7 +169,16 @@ func _check_unlock(boss: Area3D, model: Node3D, journey: Node, items: Array) -> 
 	return ""
 
 
-# 석축은 홍예만 열어 두고 몸을 막는다. 마당은 석축만큼 넓고, 문짝과 석등은 땅과 벽에서 떨어져 있어야 한다.
+func _trees(level: Node) -> PackedVector3Array:
+	var roots := PackedVector3Array()
+	for cell: Dictionary in level.piece("ground").get_node("Skin/SeasonStudy").tree_rows.values():
+		for trees: Array in cell.values():
+			for pose: Transform3D in trees:
+				roots.append(pose.origin)
+	return roots
+
+
+# 석축은 홍예만 열어 두고 몸을 막는다. 마당은 석축만큼 넓고, 석축과 문짝은 땅에 맞아야 한다.
 const Stonework = preload("res://gwan/wall.gd")
 
 
@@ -201,7 +211,7 @@ func _check_yard(key: String, level: Node3D) -> String:
 			if block.call(x, from) != "":
 				return "홍예가 막힘 x %.2f, %s" % [x, block.call(x, from)]
 		for side: float in [-1.0, 1.0]:  # 날개 끝은 흙에 묻혀 있어 땅에 먼저 막혀도 된다
-			if block.call(side * (jamb + 0.4), from) != key + "_gate" or block.call(side * (half - 0.6), from) == "":
+			if block.call(side * (jamb + 0.4), from) != Stonework.ROW[key] or block.call(side * (half - 0.6), from) == "":
 				return "석축을 뚫고 지나감 (%s쪽)" % ("왼" if side < 0 else "오른")
 	if boss.row.w * 0.5 < jamb - level.player.RADIUS:
 		return "판정을 비켜 홍예를 지나감"
@@ -221,17 +231,96 @@ func _check_yard(key: String, level: Node3D) -> String:
 			var foot := tower.to_global(Vector3(5.76 - along * cos(turn), 0.24, 6.85 - along * sin(turn)))
 			if absf(ground.height(foot.x, foot.z) - foot.y) > 0.2:
 				return "문짝과 바닥 어긋남 %.2f m" % (ground.height(foot.x, foot.z) - foot.y)
-	for side: float in [-1.0, 1.0]:
-		var lamp := boss.to_local((boss.get_node("Skin/Seokdeung/" + ("Left" if side < 0 else "Right")) as Node3D).global_position)
-		if side * lamp.x < jamb + 1.0 or lamp.z < face + 2.0 or reach.call(lamp.x + side, lamp.z, side) < 3.0:
-			return "석등 둘레가 좁음 " + str(lamp)
 	print("[gwan] %s yard %.1f m wide, stonework %.1f m, arch %.1f m" % [key, narrow, half * 2.0, jamb * 2.0])
+	return ""
+
+
+# 석등은 길 양옆에 세 쌍씩 마주 보고 서고 불을 켜지 않는다. 길, 싸움터, 다른 물건, 나무를 침범하지 않고 발밑이 뜨지 않아야 한다.
+func _check_lamps(key: String, level: Node3D) -> String:
+	var boss := level.get_node(^"Props/BOSS") as Area3D
+	var tower := boss.get_node(^"Skin/Tower") as Node3D
+	var ground: RefCounted = level.ground
+	var lamps := boss.get_node(^"Skin/Seokdeung").get_children()
+	if lamps.size() != 6:
+		return "석등 %d기" % lamps.size()
+	var flat := func(p: Vector3) -> Vector2: return Vector2(p.x, p.z)
+	var road := PackedVector2Array()
+	for row: Dictionary in level.data.floors:
+		if row.id == CASES[key].road:
+			for p: PackedFloat32Array in ground.trace(row.pts, 0.5):
+				road.append(Vector2(p[0], p[2]))
+	if road.size() < 2:
+		return "산길 중심선 없음 " + CASES[key].road
+	var trees := _trees(level)
+	var previous_station := INF  # 길 자료의 순서는 입구에서 관문 쪽이다
+	var narrow := INF
+	for n in lamps.size():
+		var lamp := lamps[n] as Node3D
+		var stone := lamp.get_node_or_null(^"Stone") as MeshInstance3D
+		var at := lamp.global_position
+		var who := "석등 %s %s " % [lamp.name, boss.to_local(at).snappedf(0.1)]
+		if not stone or not stone.is_visible_in_tree() or not stone.has_node(^"Meok"):
+			return who + "외형 누락"
+		if not lamp.find_children("*", "Light3D", true, false).is_empty() or not lamp.find_children("*", "CollisionObject3D", true, false).is_empty():
+			return who + "불빛이나 판정 추가"
+		var foot := stone.get_aabb()
+		for i in 16:
+			var rim := at + Vector3(foot.end.x, 0, 0).rotated(Vector3.UP, TAU * i / 16.0)
+			var lift: float = ground.height(rim.x, rim.z) - at.y
+			if lift < foot.position.y or lift > 0.25:
+				return who + "발밑이 뜨거나 묻힘 %.2f m" % lift
+		var gap := INF
+		for p in road:
+			gap = minf(gap, p.distance_to(flat.call(at)))
+		if gap < 4.5 or gap > (10.5 if key == "l" else 8.0) and n > 1:  # L의 마당은 문에서 멀어지며 넓어진다
+			return who + "길에서 %.1f m" % gap
+		narrow = minf(narrow, gap)
+		for arena: Dictionary in level.data.arenas:
+			if flat.call(at).distance_to(flat.call(arena.center)) < arena.clear:
+				return who + "싸움터 안"
+		for prop: Dictionary in level.data.props:
+			if prop.id != "BOSS" and prop.pos is Vector3 and flat.call(at).distance_to(flat.call(prop.pos)) < 6.0:
+				return who + "가까운 물건 " + prop.id
+		for root in trees:
+			if flat.call(at).distance_to(flat.call(root)) < 2.0:
+				return who + "나무와 겹침"
+		for other in n:
+			if at.distance_to(lamps[other].global_position) < 3.0:
+				return who + "사이가 좁음"
+		if n % 2 == 1:  # 마주 선 둘은 길의 양쪽에 있다
+			var left := boss.to_local(lamps[n - 1].global_position)
+			var right := boss.to_local(at)
+			if left.x >= right.x or Vector2(left.x - right.x, left.z - right.z).length() < 9.0:
+				return who + "마주 선 사이가 좁음"
+			# Check the actual curved trail, not the extended BOSS axis.
+			var a: Vector2 = flat.call(lamps[n - 1].global_position)
+			var b: Vector2 = flat.call(at)
+			var station := -1.0
+			for i in range(1, road.size()):
+				var crossing = Geometry2D.segment_intersects_segment(a, b, road[i - 1], road[i])
+				if crossing != null:
+					station = float(i - 1) + road[i - 1].distance_to(crossing) / road[i - 1].distance_to(road[i])
+					var tangent := (road[i] - road[i - 1]).normalized()
+					var skew := absf(rad_to_deg(asin(clampf(tangent.dot(a.direction_to(b)), -1, 1))))
+					print("[gwan] %s %s left=%.2f right=%.2f skew=%.1f" %
+							[key, lamp.name, a.distance_to(crossing), b.distance_to(crossing), skew])
+					break
+			if station < 0.0 or station >= previous_station:
+				return who + "굽은 길을 사이에 두지 않았거나 순서가 뒤바뀜"
+			previous_station = station
+	for lamp: Node3D in [lamps[0], lamps[1]]:  # 첫 쌍은 홍예를 가리지 않게 문설주 옆에 선다
+		var at := boss.to_local(lamp.global_position)
+		var wall := (tower.get_node(^"Wall") as MeshInstance3D).get_aabb()
+		if absf(at.x) < Stonework.RADIUS * tower.scale.x + 1.0 or at.z < wall.end.z * tower.scale.x + 2.0:
+			return "첫 석등이 문에 붙음 " + str(at)
+	print("[gwan] %s lanterns %d, nearest to road centre %.1f m" % [key, lamps.size(), narrow])
 	return ""
 
 
 # 정자와 공통인 부재는 같은 셰이더, 먹선, 결 방향을 사용해야 한다.
 const Paint = preload("res://jeongja/paint.gd")
 const Jeongja = preload("res://jeongja/jeongja_fit.gd")
+const Built = preload("res://art/shared/season/built.gd")
 const PARTS := {
 	"Granite": ["Arch", "Wall", "Vault", "Parapet", "Piers"],
 	"Pine": ["Frame", "Rails", "Brackets", "Posts", "Soffits", "Rafters", "Ceiling", "HipWood", "Gables"],
@@ -241,7 +330,21 @@ const PARTS := {
 }
 
 
-func _check_art(tower: Node3D) -> String:
+# 이 맵에서 지은 것이 쓰는 붓. 해질녘에는 정자나 성황당처럼 관문도 붓을 바꾼다.
+func _look(level: Node) -> Shader:
+	var probe := Node3D.new()
+	var part := MeshInstance3D.new()
+	var coat := ShaderMaterial.new()
+	coat.shader = Paint.LOOK
+	part.mesh = BoxMesh.new()
+	part.material_override = coat
+	probe.add_child(part)
+	Built.settle(level, probe)
+	probe.free()
+	return coat.shader
+
+
+func _check_art(tower: Node3D, look: Shader) -> String:
 	var triangles := 0
 	var parts := {}
 	var groups := 0
@@ -261,7 +364,7 @@ func _check_art(tower: Node3D) -> String:
 		for idx in part.mesh.get_surface_count():
 			var base := part.mesh.surface_get_material(idx) as BaseMaterial3D
 			var mat := part.get_surface_override_material(idx) as ShaderMaterial
-			if not mat or mat.shader != Paint.LOOK or not base or not base.albedo_texture:
+			if not mat or mat.shader != look or not base or not base.albedo_texture:
 				return "정자 공통 채색 누락 " + str(part.name)
 			var pigment := Paint.PALETTE.find(base.resource_name)
 			if pigment < 0 or mat.get_shader_parameter("pigment") != pigment or mat.get_shader_parameter("grain") != base.albedo_texture:

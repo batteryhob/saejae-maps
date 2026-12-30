@@ -152,7 +152,7 @@ func installed(stage, key: String) -> Dictionary:
 		if mode == "game":
 			seen["gate"] = skin != null and skin.scene_file_path == "res://art/%s/BOSS.tscn" % key
 			seen["lantern_count"] = lamps
-			seen["lanterns"] = lamps > 2
+			seen["lanterns"] = lamps == 6
 		elif lamps != 2:
 			seen["lanterns"] = false
 	return seen

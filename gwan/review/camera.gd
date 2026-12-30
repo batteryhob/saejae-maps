@@ -1,6 +1,6 @@
 extends Camera3D
-## 관문 검수 전용. 좌우 또는 1~2로 맵을, 위아래로 시점을 바꾼다. 스페이스는 문, D는 문 앞 시점이다.
-const MAPS := ["f", "i"]
+## 관문 검수 전용. 좌우 또는 1~3으로 맵을, 위아래로 시점을 바꾼다. 스페이스는 문, D는 문 앞 시점이다.
+const MAPS := ["f", "i", "l"]
 const VIEWS := "res://gwan/review/views.json"
 
 var _map_index := 0
@@ -35,9 +35,8 @@ func _ready() -> void:
 		return
 	_shots = views[key]
 	var tower: Node3D = level.get_node("Props/BOSS/Skin/Tower")
-	var high := key == "l"
-	var eye := tower.to_global(Vector3(2.2, 6.7, 18.5) if high else Vector3(3.2, 2.45, 22.4))
-	var look := tower.to_global(Vector3(0, 7.45 if high else 5.0, 6.6))
+	var eye := tower.to_global(Vector3(3.2, 2.45, 22.4))
+	var look := tower.to_global(Vector3(0, 5.0, 6.6))
 	_shots.append({"eye": [eye.x, eye.y, eye.z], "look": [look.x, look.y, look.z], "fov": 43.0})
 	near = 0.12
 	far = 2400.0
@@ -69,6 +68,7 @@ func _input(event: InputEvent) -> void:
 		KEY_RIGHT: _switch(_map_index + 1)
 		KEY_1, KEY_KP_1: _switch(0)
 		KEY_2, KEY_KP_2: _switch(1)
+		KEY_3, KEY_KP_3: _switch(2)
 		KEY_SPACE: get_node("../Props/BOSS/Skin").toggle_preview()
 		KEY_D: _choose(-1)
 		KEY_UP: _choose(_shot_index - 1)

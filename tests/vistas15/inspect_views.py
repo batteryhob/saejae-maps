@@ -177,7 +177,7 @@ def gate_summary(group, ref):
     check(min(scale) > 0 and max(scale) - min(scale) < .00001, f"Tower scale {ref}")
     meshes = {path.removesuffix("/Stone") for path in group["parts"] if path.endswith("/Stone")}
     original = ref.startswith("original/")
-    check(len(meshes) == 2 if original else len(meshes) > 2, f"Lantern mesh count {ref}: {len(meshes)}")
+    check(len(meshes) == 2 if original else len(meshes) == 6, f"Lantern mesh count {ref}: {len(meshes)}")
     # Historical 9617af8 logs use short names. Current evidence uses the full parent path.
     lamps = gate["lamps"]
     check(meshes == lamps.keys() or (original and meshes == {"Seokdeung/" + k for k in lamps}),

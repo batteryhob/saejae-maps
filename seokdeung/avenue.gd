@@ -7,23 +7,22 @@ const Footprint = preload("res://art/shared/footprint.gd")
 const SCULPT = preload("res://seokdeung/lantern.glb")
 const FOOT := 0.95  # 기단 둘레에서 풀을 걷는 반지름(m)
 # 관문 좌표(x 오른쪽, z 다가오는 쪽, m). 한 줄이 마주 선 한 쌍 [왼쪽, 오른쪽]이고 문에서 가까운 쌍부터 적는다.
+# 첫 쌍은 홍예 옆에 서고, 나머지는 길을 직각으로 사이에 둔다. I의 길은 오른쪽으로 굽고 L은 싸움터를 비켜 벌어진다.
 const ROWS := {
 	"f": [
-		[Vector2(-6.5, 10.6), Vector2(6.2, 10.6)],
-		[Vector2(-6.5, 16.8), Vector2(5.8, 16.8)],
-		[Vector2(-6.5, 23.0), Vector2(5.6, 23.0)],
-		[Vector2(-6.6, 29.2), Vector2(5.4, 29.2)],
+		[Vector2(-5.9, 10.6), Vector2(5.9, 10.6)],
+		[Vector2(-6.4, 19.4), Vector2(4.7, 19.6)],
+		[Vector2(-6.7, 28.4), Vector2(4.5, 28.6)],
 	],
 	"i": [
-		[Vector2(-7.2, 12.0), Vector2(8.6, 12.0)],
-		[Vector2(-3.5, 19.0), Vector2(9.5, 15.0)],
-		[Vector2(3.0, 25.5), Vector2(14.5, 19.5)],
-		[Vector2(11.0, 31.5), Vector2(21.0, 24.0)],
+		[Vector2(-7.2, 11.6), Vector2(7.6, 11.6)],
+		[Vector2(2.9, 23.7), Vector2(10.5, 16.1)],
+		[Vector2(13.5, 31.4), Vector2(19.0, 22.9)],
 	],
 	"l": [
-		[Vector2(-7.9, 12.0), Vector2(7.9, 12.0)],
-		[Vector2(-7.9, 15.8), Vector2(7.9, 15.8)],
-		[Vector2(-7.9, 19.5), Vector2(7.9, 19.5)],
+		[Vector2(-7.9, 11.9), Vector2(7.9, 11.9)],
+		[Vector2(-10.3, 15.8), Vector2(7.4, 17.0)],
+		[Vector2(-11.7, 20.2), Vector2(8.1, 21.6)],
 	],
 }
 
