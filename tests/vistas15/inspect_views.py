@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 FOV = 65.0  # src/player/camera.gd
 OPEN = 88.0  # gwan/gate.gd, left leaf only
 BANDS = ((1, 6), (6, 12), (12, 26), (26, 36))
+FIELDS = "abcdefghijklmno"
 
 
 def check(condition, message):
@@ -77,7 +78,7 @@ def frames(folder, plan, gate_maps, has_models):
         file = folder / (key + ".json")
         rows = read(file)
         check(len(rows) == len(cases) == len(logs[key]), f"Camera count {file}")
-        state = "shut"
+        state = "open" if key == "o" else "shut"
         for case, row, log in zip(cases, rows, logs[key]):
             name, x, z, yaw, pitch, *mode = case
             tag = f"{key}-{name}"
@@ -101,7 +102,7 @@ def frames(folder, plan, gate_maps, has_models):
                 state = "open"
             if key in gate_maps or "gate" in row:
                 check(row["gate"] == state, f"Gate state {image}")
-            if has_models and key in gate_maps:
+            if has_models and (key in gate_maps or row.get("assets", {}).get("gate")):
                 check(row.get("left") == (OPEN if state == "open" else 0), f"Left door {image}")
             else:
                 check("left" not in row, f"Unexpected leaf {image}")
@@ -173,11 +174,12 @@ def gate_summary(group, ref):
         return {}
     scale = vector(gate["scale"], 3)
     check(min(scale) > 0 and max(scale) - min(scale) < .00001, f"Tower scale {ref}")
-    result = {"scale": scale[0], "doors": gate["doors"], "lamps": {}}
+    lamps = sum(path.endswith("/Stone") for path in group["parts"])
+    check(lamps == 2 if ref.startswith("original/") else lamps > 2, f"Lantern mesh count {ref}: {lamps}")
+    result = {"scale": scale[0], "doors": gate["doors"], "lamps": {}, "lantern_count": lamps}
     coords = []
     for side, sign in (("Left", -1), ("Right", 1)):
-        check(f"Doors/{side}" in group["parts"] and f"Seokdeung/{side}/Stone" in group["parts"],
-              f"Missing door or lantern {ref}/{side}")
+        check(f"Doors/{side}" in group["parts"], f"Missing door {ref}/{side}")
         door = gate["doors"][side]
         hx, _, hz = vector(door["hinge"], 3)
         check(door["angle"] == -sign * OPEN and math.dist((hx, hz), (sign*5.76*scale[0], 6.85*scale[0])) < .001,
@@ -214,7 +216,10 @@ def widths(qa, name, maps):
     out = {}
     for key in maps:
         groups = {k: data[key] for k, data in builds.items()}
-        check(groups[name]["parts"] == groups["original"]["parts"], f"Missing or extra gate geometry {key}")
+        # Compare the same tower and doors. Lantern groups can grow or change names.
+        fixed = {build: {p: n for p, n in groups[build]["parts"].items() if not p.endswith("/Stone")}
+                 for build in (name, "original")}
+        check(fixed[name] == fixed["original"], f"Missing or extra gate geometry {key}")
         for mode in ("rows", "axial"):
             stations = [[(r["distance"], vector(r["xz"], 2), vector(r["axis"], 2))
                          for r in g[mode]] for g in groups.values()]
@@ -233,7 +238,38 @@ def widths(qa, name, maps):
     return out
 
 
-def inspect(qa, name):
+def pavilion_sites(files, sites):
+    """A retained survey coordinate by itself never installs a building."""
+    active = set()
+    for key in FIELDS:
+        body = f"pieces/{key}/annex.tscn" in files
+        art = f"art/{key}/annex.tscn" in files
+        check(body == art, f"Incomplete annex pair: {key}")
+        if body:
+            check(key in sites, f"Missing pavilion site: {key}")
+            active.add(key)
+    return active
+
+
+def pavilions(logs, active):
+    """Check all playable maps independently of the nine historical preview cameras."""
+    fields = {}
+    for path in logs:
+        rows = log_rows(path, "[jeongja] ")
+        check(rows, f"No placement results in {path}")
+        for row in rows:
+            match = re.fullmatch(r"([a-o]) installed=(true|false) failures=0", row)
+            check(match, f"Failed pavilion placement in {path}: {row}")
+            key = match[1]
+            check(key not in fields, f"Repeated pavilion check {key}")
+            fields[key] = match[2] == "true"
+            check(fields[key] == (key in active), f"Pavilion and scenes disagree: {key}")
+    check(sorted(fields) == list(FIELDS), f"Missing pavilion checks: {sorted(set(FIELDS) - fields.keys())}")
+    return {"fields": fields, "count": len(active),
+            "log_sha256": [sha256(path.read_bytes()).hexdigest() for path in logs]}
+
+
+def inspect(qa, name, pavilion_logs=()):
     check(name not in ("baseline", "original", "pretest"), "Candidate must have its own capture directory")
     gates = read(HERE / "gates.json")
     result = {"candidate": name, "base_fov_deg": FOV, "widths": widths(qa, name, gates),
@@ -246,13 +282,23 @@ def inspect(qa, name):
     files = inventory()
     check_tree(qa / name, files)
     result["inventory_sha256"] = fingerprint(files)
+    active = pavilion_sites(files, read(qa / name / "jeongja/sites.json"))
+    if pavilion_logs:
+        result["pavilions"] = pavilions(pavilion_logs, active)
     groups = {"gates": ["original", "pretest"], "sites": ["baseline", "original"], "lower": ["baseline"]}
     for group, refs in groups.items():
         plan = gates if group == "gates" else read(HERE / f"{group}.json")
         size, after = frames(qa / "shots" / f"{name}-{group}", plan, gates, True)
         for tag, row in after.items():
             assets = row.get("assets", {})
-            check(assets.get("pavilion") and all(assets.values()), f"Missing actual model in {tag}")
+            key = tag.split("-", 1)[0]
+            expected = "pavilion" if key in active else "pavilion_absent"
+            check(assets.get(expected) and not ("pavilion" in assets and "pavilion_absent" in assets),
+                  f"Unexpected pavilion state in {tag}")
+            check(assets.get("grotto") and assets.get("plinth") and assets.get(f"{key}_stone1")
+                  and all(assets.values()), f"Missing actual model in {tag}")
+            if key in "fil":
+                check(assets.get("gate") and assets.get("lantern_count", 0) > 2, f"Missing gate or lanterns in {tag}")
         comparisons = {}
         hashes = {}
         for ref in refs:
@@ -265,7 +311,10 @@ def inspect(qa, name):
             old_size, review = frames(qa / "shots/original-review", subset, gates, True)
             check(size == old_size and len(review) == 9, "Incomplete original pavilion preview")
             for tag, row in review.items():
-                check(row["assets"].get("pavilion") and row["assets"] == after[tag]["assets"], tag)
+                previous = row["assets"]
+                check(previous.get("pavilion") and all(previous.values()), f"Invalid original preview: {tag}")
+                retained = {k for k in previous if k != "pavilion" and not k.startswith("Seokdeung/")}
+                check(retained <= after[tag]["assets"].keys(), f"Missing original structures: {tag}")
             comparisons["original-review"] = compare(review, {tag: after[tag] for tag in review})
             hashes["original-review"] = {tag: row["sha256"] for tag, row in review.items()}
         result[group] = dict(size=size, count=len(after), comparisons=comparisons,
@@ -277,8 +326,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("qa", type=Path)
     parser.add_argument("candidate")
+    parser.add_argument("--pavilion-log", type=Path, action="append",
+                        help="Also verify jeongja/test_placement.gd on A–O. Repeat for separate map groups.")
     args = parser.parse_args()
     try:
-        print(json.dumps(inspect(args.qa, args.candidate), ensure_ascii=False, indent=2, allow_nan=False))
+        report = inspect(args.qa, args.candidate, args.pavilion_log)
+        print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
     except (OSError, KeyError, ValueError, TypeError) as error:
         parser.exit(1, f"Invalid vista evidence: {error}\n")

@@ -58,6 +58,8 @@ done
 
 `review`는 원본의 별도 정자 배치만 일반 카메라 앞에 설치한다. `original`의 일반 플레이에는 정자가 없다. `pretest`는 계절과 원본 관문을 합친 직후여서 길목 차이를 비교하기 쉽다. 인계판은 항상 `game`을 쓴다. 화면 안에서 모델이 가려졌는지는 PNG로 직접 본다.
 
+`tests/vistas15/sites.json`의 정자 기준 시점은 A~I, `gates.json`의 관문 기준 시점은 F·I로 고정한다. J~O와 L 관문의 추가 촬영은 별도 목록과 새 출력 폴더를 사용한다. `game`은 촬영하는 모든 맵에서 기도굴·성황당·서낭돌의 실제 메시를 검사한다. 조망을 살려 정자를 설치한 맵은 외형 한 채와 그 맵의 `annex` 충돌 조각이 서로 연결되어야 한다. 미설치 맵은 양쪽 다 없어야 한다. F·I·L에서는 해당 맵의 `art/<맵>/BOSS.tscn`, 문루와 양쪽 문, 석등 메시 3기 이상을 확인한다. 석등의 상세 배치는 `gwan/test_gate.gd`에서 검사한다.
+
 ## 3. 이동과 저장
 
 검수 스크립트는 개발 사본에서 실행한다. 아래 예시는 개발 저장소의 현재 커밋에서 필요한 폴더를 따로 꺼낸다.
@@ -70,9 +72,20 @@ godot --headless --path "$out/dev" --import
 for check in gwan/test_gate hongye/test_bridges jeongja/test_placement \
              seonghwang/test_journey grotto/test_prayer; do
   XDG_DATA_HOME="$out/${check##*/}" godot --headless --path "$out/dev" --fixed-fps 60 \
-    --script "res://$check.gd"
+    --script "res://$check.gd" > "$out/${check##*/}.log" 2>&1
+  cat "$out/${check##*/}.log"
+  if grep -q 'ERROR:' "$out/${check##*/}.log"; then exit 1; fi
 done
 ```
+
+정자 설치 여부는 A~O 전맵에서 검사한다. 설치한 곳은 주춧돌 접지, 길목 여유, 계단 왕복, 난간과 게임 카메라를 확인한다. 2절의 기준 자료를 준비한 뒤 같은 판의 검사 로그를 함께 대조한다.
+
+```bash
+python3 -B "$qa/inspect_views.py" "$out" game \
+  --pavilion-log "$out/test_placement.log" > "$out/views.json"
+```
+
+맵을 나눠 실행한 경우 각 로그마다 `--pavilion-log`를 하나씩 붙인다. 15개 맵이 한 번씩 나와야 하며 `installed=true|false`가 실행본의 설치 상태와 일치하고 `failures=0`이어야 한다. 설치 맵은 `art/<맵>/annex.tscn`, `pieces/<맵>/annex.tscn` 두 파일과 `jeongja/sites.json`의 해당 키가 모두 필요하다. 후보 좌표만 남은 맵은 미설치로 본다. 옵션을 생략하면 15개 맵의 실행 로그 대조만 생략한다.
 
 장거리 입력 재생은 임포트 전 게임 사본에 `tests`와 `tools`를 복사한 뒤 `tests/spring/qa-travel/play.py`의 `--pad --tail` 옵션을 쓴다. 저장과 복귀를 포함한 각 계획을 새 프로필에서 시작한다. 결과 폴더는 프로젝트 밖에 둔다.
 
