@@ -1,0 +1,109 @@
+{
+  "complete": true,
+  "partial": false,
+  "expected": 4,
+  "passed": [
+    {
+      "plan": "cross-forward",
+      "run": "20261230T030121Z-s4-i8r_a2f0",
+      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-forward.review.json",
+      "frames": 67882,
+      "fields": [
+        "j",
+        "k",
+        "l"
+      ],
+      "gates": [
+        "open"
+      ],
+      "transitions": [
+        "j>JK>k",
+        "k>KL>l"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-without-j_story",
+      "run": "20261230T031608Z-s4-o1chaosb",
+      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-without-j_story.review.json",
+      "frames": 67875,
+      "fields": [
+        "j",
+        "k",
+        "l"
+      ],
+      "gates": [
+        "shut"
+      ],
+      "transitions": [
+        "j>JK>k",
+        "k>KL>l"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-without-l_help",
+      "run": "20261230T032954Z-s4-42tpign9",
+      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-without-l_help.review.json",
+      "frames": 67875,
+      "fields": [
+        "j",
+        "k",
+        "l"
+      ],
+      "gates": [
+        "shut"
+      ],
+      "transitions": [
+        "j>JK>k",
+        "k>KL>l"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-round",
+      "run": "20261230T034637Z-s4-npt9vk4q",
+      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-round.review.json",
+      "frames": 118967,
+      "fields": [
+        "j",
+        "k",
+        "l"
+      ],
+      "gates": [
+        "open"
+      ],
+      "transitions": [
+        "l>KL>k",
+        "k>JK>j",
+        "j>JK>k",
+        "k>KL>l"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    }
+  ],
+  "failed": [],
+  "headless": true,
+  "pad": true,
+  "tail": true
+}

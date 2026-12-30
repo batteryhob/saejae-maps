@@ -1,0 +1,1258 @@
+{
+  "story": {
+    "run": "20261230T030122Z-s3-pyphsusf",
+    "stage": 3,
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+    "plan_sha256": "104a9ac3968042ca692643040d46f92cc6e600c7f935b0fda896e73fa40c4fe5",
+    "pad": true,
+    "render": false,
+    "partial": false,
+    "phases": [
+      {
+        "mode": "new",
+        "commands": 78,
+        "ticks": 51659,
+        "climbs": [
+          {
+            "wall": "g_w1",
+            "step": 14,
+            "climb_ticks": 3642,
+            "min_verified_contacts": 2,
+            "min_stamina": 42.13333333333429,
+            "first": [
+              57.01093673706055,
+              50.00100326538086,
+              -119.73533630371094
+            ],
+            "last": [
+              47.0233154296875,
+              140.20492553710938,
+              -121.10753631591797
+            ],
+            "topped_m": [
+              91.56148147583008
+            ],
+            "slipped": []
+          },
+          {
+            "wall": "h_w1",
+            "step": 32,
+            "climb_ticks": 2502,
+            "min_verified_contacts": 2,
+            "min_stamina": 47.13333333333454,
+            "first": [
+              -10.765417098999023,
+              34.00100326538086,
+              107.28479766845703
+            ],
+            "last": [
+              -8.516672134399414,
+              94.0858154296875,
+              107.0930404663086
+            ],
+            "topped_m": [
+              61.470699310302734
+            ],
+            "slipped": []
+          },
+          {
+            "wall": "h_w2",
+            "step": 39,
+            "climb_ticks": 3719,
+            "min_verified_contacts": 2,
+            "min_stamina": 44.00000000000105,
+            "first": [
+              78.64362335205078,
+              121.00098419189453,
+              -119.00103759765625
+            ],
+            "last": [
+              84.9504165649414,
+              208.08267211914062,
+              -117.79100799560547
+            ],
+            "topped_m": [
+              88.46465301513672
+            ],
+            "slipped": []
+          },
+          {
+            "wall": "i_w1",
+            "step": 63,
+            "climb_ticks": 5043,
+            "min_verified_contacts": 2,
+            "min_stamina": 43.20000000000101,
+            "first": [
+              -43.999717712402344,
+              40.00018310546875,
+              -58.036659240722656
+            ],
+            "last": [
+              -41.26558303833008,
+              155.9621124267578,
+              -57.85646438598633
+            ],
+            "topped_m": [
+              117.34239196777344
+            ],
+            "slipped": []
+          }
+        ],
+        "unpaused_ticks": {
+          "g": 14685,
+          "h": 17480,
+          "i": 19407
+        },
+        "arrivals": [
+          [
+            "g",
+            "start"
+          ],
+          [
+            "h",
+            "GH"
+          ],
+          [
+            "i",
+            "HI"
+          ]
+        ],
+        "portals": [
+          "g>GH>h",
+          "h>HI>i"
+        ],
+        "metres": 3488.47,
+        "floor_sequence": [
+          "g_f1",
+          "g_p1",
+          "g_f1",
+          "g_p1",
+          "g_f2",
+          "g_smith",
+          "g_f2",
+          "g_smith",
+          "g_f2",
+          "g_p2",
+          "g_lip",
+          "g_w1",
+          "g_lip",
+          "g_w1",
+          "g_f5",
+          "g_f7",
+          "g_refuge",
+          "g_gate",
+          "h_f1",
+          "h_f3",
+          "h_f1",
+          "h_p1",
+          "h_f2",
+          "h_w1",
+          "h_f2",
+          "h_w1",
+          "h_f2",
+          "h_w1",
+          "h_f2",
+          "h_w1",
+          "h_f10",
+          "h_p3",
+          "h_f11",
+          "h_w2",
+          "h_f21",
+          "h_p5",
+          "h_f23",
+          "h_p6",
+          "h_f24",
+          "i_f1",
+          "i_f13",
+          "i_f1",
+          "i_f13",
+          "i_f1",
+          "i_p1",
+          "i_f1",
+          "i_p1",
+          "i_f2",
+          "i_p2",
+          "i_f3",
+          "i_s2",
+          "i_f3",
+          "i_f22",
+          "i_f3",
+          "i_w1",
+          "i_f3",
+          "i_w1",
+          "i_f3",
+          "i_w1",
+          "i_f4",
+          "i_f5",
+          "i_p3",
+          "i_f6",
+          "i_p4",
+          "i_f7"
+        ],
+        "wall_ticks": {
+          "g_w1": 3642,
+          "h_w1": 2502,
+          "h_w2": 3719,
+          "i_w1": 5043
+        },
+        "min_stamina": 38.3333333333341,
+        "held_ticks": {},
+        "carry_metres": 0.0,
+        "waist_ticks": 0,
+        "run_carry_ticks": 0,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [],
+        "tail_framed": {
+          "g": 0,
+          "h": 0,
+          "i": 0
+        },
+        "actions": [
+          [
+            "g_trace",
+            "taken",
+            0
+          ],
+          [
+            "h_trace",
+            "taken",
+            0
+          ],
+          [
+            "i_trace",
+            "taken",
+            0
+          ]
+        ],
+        "marks": [
+          [
+            "taken",
+            "g_trace"
+          ],
+          [
+            "lesson",
+            "climb"
+          ],
+          [
+            "taken",
+            "h_trace"
+          ],
+          [
+            "taken",
+            "i_trace"
+          ]
+        ],
+        "saves": [],
+        "resume_checks": 0,
+        "gate": [
+          "open"
+        ],
+        "boss_events": 1,
+        "gate_feedback": [],
+        "quest": [
+          {
+            "boss": 0,
+            "id": "g_trace",
+            "notices": [
+              "자갈밭에 물고기가 지나간 자국이 있다.  왕꾸구리 흔적 1/3"
+            ]
+          },
+          {
+            "boss": 0,
+            "id": "h_trace",
+            "notices": [
+              "바위틈에 커다란 비늘이 끼어 있다.  왕꾸구리 흔적 2/3"
+            ]
+          },
+          {
+            "boss": 0,
+            "id": "i_trace",
+            "notices": [
+              "거센 물살을 거슬러 오른 흔적이 2관 쪽으로 이어진다.  왕꾸구리 흔적 3/3  2관으로 가자."
+            ]
+          }
+        ],
+        "rock_suites": [],
+        "rock_cases": [],
+        "arenas": []
+      }
+    ]
+  },
+  "return": {
+    "run": "20261230T031401Z-s3-yb60wrg3",
+    "stage": 3,
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+    "plan_sha256": "a8c1ba2dd4abcb46e4a06d7bee1c13555e091d87c6ee8522bb80cd72334aba0f",
+    "pad": true,
+    "render": false,
+    "partial": false,
+    "phases": [
+      {
+        "mode": "map",
+        "commands": 62,
+        "ticks": 47203,
+        "climbs": [],
+        "unpaused_ticks": {
+          "i": 17404,
+          "h": 28284,
+          "g": 1402
+        },
+        "arrivals": [
+          [
+            "i",
+            "i_prayer"
+          ],
+          [
+            "h",
+            "HI"
+          ],
+          [
+            "g",
+            "GH"
+          ],
+          [
+            "h",
+            "GH"
+          ],
+          [
+            "i",
+            "HI"
+          ]
+        ],
+        "portals": [
+          "i>HI>h",
+          "h>GH>g",
+          "g>GH>h",
+          "h>HI>i"
+        ],
+        "metres": 4671.61,
+        "floor_sequence": [
+          "i_p4",
+          "i_f6",
+          "i_p3",
+          "i_f5",
+          "i_f4",
+          "i_f8",
+          "i_f9",
+          "i_f12",
+          "i_f10",
+          "i_p2",
+          "i_f2",
+          "i_p1",
+          "i_f1",
+          "i_p1",
+          "i_f1",
+          "i_f13",
+          "i_f1",
+          "i_f13",
+          "i_f1",
+          "h_f24",
+          "h_p6",
+          "h_f23",
+          "h_p5",
+          "h_f21",
+          "h_f20",
+          "h_p3",
+          "h_f10",
+          "h_f9",
+          "h_p2",
+          "h_f8",
+          "h_p1",
+          "h_f1",
+          "h_f3",
+          "h_f1",
+          "g_gate",
+          "g_refuge",
+          "g_gate",
+          "h_f1",
+          "h_f3",
+          "h_f1",
+          "h_p1",
+          "h_f8",
+          "h_p2",
+          "h_f9",
+          "h_f10",
+          "h_p3",
+          "h_f20",
+          "h_f21",
+          "h_p5",
+          "h_f23",
+          "h_p6",
+          "h_f24",
+          "i_f1"
+        ],
+        "wall_ticks": {},
+        "min_stamina": 100.0,
+        "held_ticks": {},
+        "carry_metres": 0.0,
+        "waist_ticks": 0,
+        "run_carry_ticks": 0,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [],
+        "tail_framed": {
+          "g": 0,
+          "h": 0,
+          "i": 0
+        },
+        "actions": [
+          [
+            "h_trace",
+            "taken",
+            0
+          ]
+        ],
+        "marks": [
+          [
+            "taken",
+            "h_trace"
+          ]
+        ],
+        "saves": [],
+        "resume_checks": 0,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [
+          {
+            "boss": 0,
+            "id": "h_trace",
+            "notices": [
+              "바위틈에 커다란 비늘이 끼어 있다.  왕꾸구리 흔적 1/3"
+            ]
+          }
+        ],
+        "rock_suites": [],
+        "rock_cases": [],
+        "arenas": []
+      }
+    ]
+  },
+  "cross": {
+    "run": "20261230T032552Z-s3-pitqkdm_",
+    "stage": 3,
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+    "plan_sha256": "3263ce86e3d7852ce56a5ceb1b9e2d628463772ff2a63987744aa71d899aeda4",
+    "pad": true,
+    "render": false,
+    "partial": false,
+    "phases": [
+      {
+        "mode": "new",
+        "commands": 24,
+        "ticks": 12568,
+        "climbs": [],
+        "unpaused_ticks": {
+          "g": 12535
+        },
+        "arrivals": [
+          [
+            "g",
+            "start"
+          ]
+        ],
+        "portals": [],
+        "metres": 1236.03,
+        "floor_sequence": [
+          "g_f1",
+          "g_fox",
+          "g_p4",
+          "g_fox",
+          "g_p4",
+          "g_return",
+          "g_stone",
+          "g_return",
+          "g_stone",
+          "g_return",
+          "g_p3",
+          "g_f7",
+          "g_refuge"
+        ],
+        "wall_ticks": {},
+        "min_stamina": 100.0,
+        "held_ticks": {
+          "g_stone1": 5910
+        },
+        "carry_metres": 587.03,
+        "waist_ticks": 0,
+        "run_carry_ticks": 5864,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [
+          [
+            "g_fox1",
+            [
+              "g_artisan",
+              "g_stone1"
+            ],
+            100
+          ]
+        ],
+        "tail_framed": {
+          "g": 57
+        },
+        "actions": [
+          [
+            "g_fox1",
+            "found",
+            0
+          ],
+          [
+            "g_stone1",
+            "carried",
+            0
+          ],
+          [
+            "g_prayer",
+            "on",
+            0
+          ]
+        ],
+        "marks": [
+          [
+            "found",
+            "g_fox1"
+          ],
+          [
+            "stones",
+            "g_stone1"
+          ]
+        ],
+        "saves": [
+          "g_prayer"
+        ],
+        "resume_checks": 0,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [],
+        "rock_suites": [],
+        "rock_cases": [],
+        "arenas": []
+      },
+      {
+        "mode": "resume",
+        "commands": 18,
+        "ticks": 2199,
+        "climbs": [],
+        "unpaused_ticks": {
+          "g": 1546,
+          "h": 566
+        },
+        "arrivals": [
+          [
+            "g",
+            "g_prayer"
+          ],
+          [
+            "h",
+            "GH"
+          ],
+          [
+            "g",
+            "GH"
+          ]
+        ],
+        "portals": [
+          "g>GH>h",
+          "h>GH>g"
+        ],
+        "metres": 186.92,
+        "floor_sequence": [
+          "g_refuge",
+          "g_gate",
+          "h_f1",
+          "g_gate",
+          "g_refuge"
+        ],
+        "wall_ticks": {},
+        "min_stamina": 100.0,
+        "held_ticks": {
+          "g_stone1": 988
+        },
+        "carry_metres": 89.97,
+        "waist_ticks": 0,
+        "run_carry_ticks": 890,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [],
+        "tail_framed": {
+          "h": 0
+        },
+        "actions": [
+          [
+            "g_stone1",
+            "rest",
+            0
+          ],
+          [
+            "g_prayer",
+            "on",
+            0
+          ]
+        ],
+        "marks": [
+          [
+            "stones",
+            "g_stone1"
+          ]
+        ],
+        "saves": [
+          "g_prayer"
+        ],
+        "resume_checks": 1,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [],
+        "rock_suites": [],
+        "rock_cases": [],
+        "arenas": []
+      },
+      {
+        "mode": "resume",
+        "commands": 19,
+        "ticks": 2231,
+        "climbs": [],
+        "unpaused_ticks": {
+          "g": 1596,
+          "h": 548
+        },
+        "arrivals": [
+          [
+            "g",
+            "g_prayer"
+          ],
+          [
+            "h",
+            "GH"
+          ],
+          [
+            "g",
+            "GH"
+          ]
+        ],
+        "portals": [
+          "g>GH>h",
+          "h>GH>g"
+        ],
+        "metres": 191.21,
+        "floor_sequence": [
+          "g_refuge",
+          "g_gate",
+          "h_f1",
+          "g_gate",
+          "g_refuge"
+        ],
+        "wall_ticks": {},
+        "min_stamina": 100.0,
+        "held_ticks": {
+          "g_stone1": 1067
+        },
+        "carry_metres": 95.93,
+        "waist_ticks": 0,
+        "run_carry_ticks": 944,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [],
+        "tail_framed": {
+          "h": 0
+        },
+        "actions": [
+          [
+            "g_stone1",
+            "carried",
+            0
+          ],
+          [
+            "g_plinth",
+            "1",
+            1
+          ],
+          [
+            "g_prayer",
+            "on",
+            1
+          ]
+        ],
+        "marks": [
+          [
+            "stones",
+            "g_stone1"
+          ],
+          [
+            "stones",
+            "g_stone1"
+          ]
+        ],
+        "saves": [
+          "g_prayer"
+        ],
+        "resume_checks": 1,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [],
+        "rock_suites": [],
+        "rock_cases": [],
+        "arenas": []
+      }
+    ]
+  },
+  "all": {
+    "run": "20261230T033223Z-s3-733g2pcm",
+    "stage": 3,
+    "engine": "4.7.2.stable.official.ed1daf0bf",
+    "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+    "plan_sha256": "9e4de25a4259a3fa4bc29ca7cd425bcb77b822d16d63cadb01789a12eb025b5f",
+    "pad": true,
+    "render": false,
+    "partial": false,
+    "phases": [
+      {
+        "mode": "new",
+        "commands": 106,
+        "ticks": 68674,
+        "climbs": [
+          {
+            "wall": "g_w2",
+            "step": 26,
+            "climb_ticks": 2435,
+            "min_verified_contacts": 2,
+            "min_stamina": 51.53333333333476,
+            "first": [
+              -141.9995574951172,
+              36.000999450683594,
+              88.57099914550781
+            ],
+            "last": [
+              -141.65875244140625,
+              98.21402740478516,
+              89.05361938476562
+            ],
+            "topped_m": [
+              63.69207000732422
+            ],
+            "slipped": []
+          },
+          {
+            "wall": "h_w2",
+            "step": 70,
+            "climb_ticks": 3718,
+            "min_verified_contacts": 2,
+            "min_stamina": 44.06666666666772,
+            "first": [
+              78.66858673095703,
+              121.0001220703125,
+              -119.00719451904297
+            ],
+            "last": [
+              84.95050811767578,
+              208.07559204101562,
+              -117.79061126708984
+            ],
+            "topped_m": [
+              88.46533203125
+            ],
+            "slipped": []
+          },
+          {
+            "wall": "i_w3",
+            "step": 95,
+            "climb_ticks": 3538,
+            "min_verified_contacts": 2,
+            "min_stamina": 45.40000000000112,
+            "first": [
+              -181.04544067382812,
+              79.00100708007812,
+              -69.59434509277344
+            ],
+            "last": [
+              -190.61427307128906,
+              163.01658630371094,
+              -73.7339859008789
+            ],
+            "topped_m": [
+              85.39634704589844
+            ],
+            "slipped": []
+          }
+        ],
+        "unpaused_ticks": {
+          "g": 20991,
+          "h": 31173,
+          "i": 16423
+        },
+        "arrivals": [
+          [
+            "g",
+            "start"
+          ],
+          [
+            "h",
+            "GH"
+          ],
+          [
+            "i",
+            "HI"
+          ]
+        ],
+        "portals": [
+          "g>GH>h",
+          "h>HI>i"
+        ],
+        "metres": 5720.72,
+        "floor_sequence": [
+          "g_f1",
+          "g_fox",
+          "g_p4",
+          "g_fox",
+          "g_p4",
+          "g_return",
+          "g_stone",
+          "g_return",
+          "g_stone",
+          "g_return",
+          "g_p4",
+          "g_wfoot",
+          "g_w2",
+          "g_stone",
+          "g_return",
+          "g_p3",
+          "g_f7",
+          "g_refuge",
+          "g_gate",
+          "h_f1",
+          "h_f3",
+          "h_f5",
+          "h_f3",
+          "h_f5",
+          "h_f3",
+          "h_f5",
+          "h_f25",
+          "h_f3",
+          "h_f5",
+          "h_f3",
+          "h_f4",
+          "h_f3",
+          "h_f1",
+          "h_f3",
+          "h_f1",
+          "h_p1",
+          "h_f8",
+          "h_p2",
+          "h_f9",
+          "h_f10",
+          "h_f14",
+          "h_f13",
+          "h_p4",
+          "h_f18",
+          "h_f17",
+          "h_f19",
+          "h_f17",
+          "h_f19",
+          "h_f17",
+          "h_f18",
+          "h_p4",
+          "h_f13",
+          "h_f15",
+          "h_p3",
+          "h_f11",
+          "h_w2",
+          "h_f21",
+          "h_p5",
+          "h_f23",
+          "h_p6",
+          "h_f24",
+          "i_f1",
+          "i_f13",
+          "i_f14",
+          "i_f17",
+          "i_f22",
+          "i_f17",
+          "i_f18",
+          "i_f16",
+          "i_f18",
+          "i_w3",
+          "i_f19",
+          "i_f4",
+          "i_f5",
+          "i_p3",
+          "i_f6",
+          "i_p4"
+        ],
+        "wall_ticks": {
+          "g_w2": 2435,
+          "h_w2": 3718,
+          "i_w3": 3538
+        },
+        "min_stamina": 40.2666666666675,
+        "held_ticks": {
+          "g_stone1": 13565,
+          "h_stone1": 14911,
+          "i_stone1": 12604
+        },
+        "carry_metres": 3024.64,
+        "waist_ticks": 10331,
+        "run_carry_ticks": 26787,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [
+          [
+            "g_fox1",
+            [
+              "g_artisan",
+              "g_stone1"
+            ],
+            100
+          ],
+          [
+            "h_fox1",
+            [
+              "h_midboss",
+              "h_stone1"
+            ],
+            188
+          ],
+          [
+            "i_fox1",
+            [
+              "i_stone1",
+              "i_stone2"
+            ],
+            108
+          ]
+        ],
+        "tail_framed": {
+          "g": 57,
+          "h": 238,
+          "i": 257
+        },
+        "actions": [
+          [
+            "g_fox1",
+            "found",
+            0
+          ],
+          [
+            "g_stone1",
+            "carried",
+            0
+          ],
+          [
+            "g_plinth",
+            "1",
+            1
+          ],
+          [
+            "g_prayer",
+            "on",
+            1
+          ],
+          [
+            "h_fox1",
+            "found",
+            1
+          ],
+          [
+            "h_stone1",
+            "carried",
+            1
+          ],
+          [
+            "h_plinth",
+            "2",
+            2
+          ],
+          [
+            "h_prayer",
+            "on",
+            2
+          ],
+          [
+            "i_fox1",
+            "found",
+            2
+          ],
+          [
+            "i_stone1",
+            "carried",
+            2
+          ],
+          [
+            "i_plinth",
+            "3",
+            3
+          ],
+          [
+            "i_prayer",
+            "on",
+            3
+          ]
+        ],
+        "marks": [
+          [
+            "found",
+            "g_fox1"
+          ],
+          [
+            "stones",
+            "g_stone1"
+          ],
+          [
+            "lesson",
+            "climb"
+          ],
+          [
+            "stones",
+            "g_stone1"
+          ],
+          [
+            "found",
+            "h_fox1"
+          ],
+          [
+            "stones",
+            "h_stone1"
+          ],
+          [
+            "stones",
+            "h_stone1"
+          ],
+          [
+            "found",
+            "i_fox1"
+          ],
+          [
+            "stones",
+            "i_stone1"
+          ],
+          [
+            "stones",
+            "i_stone1"
+          ]
+        ],
+        "saves": [
+          "g_prayer",
+          "h_prayer",
+          "i_prayer"
+        ],
+        "resume_checks": 0,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [],
+        "rock_suites": [],
+        "rock_cases": [],
+        "arenas": []
+      },
+      {
+        "mode": "resume",
+        "commands": 13,
+        "ticks": 8774,
+        "climbs": [],
+        "unpaused_ticks": {
+          "i": 8741
+        },
+        "arrivals": [
+          [
+            "i",
+            "i_prayer"
+          ]
+        ],
+        "portals": [],
+        "metres": 857.11,
+        "floor_sequence": [
+          "i_p4",
+          "i_f6",
+          "i_p3",
+          "i_f21",
+          "i_p3",
+          "i_f6",
+          "i_p4"
+        ],
+        "wall_ticks": {},
+        "min_stamina": 100.0,
+        "held_ticks": {
+          "i_stone2": 4270
+        },
+        "carry_metres": 421.9,
+        "waist_ticks": 0,
+        "run_carry_ticks": 4141,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [],
+        "tail_framed": {},
+        "actions": [
+          [
+            "i_stone2",
+            "carried",
+            3
+          ],
+          [
+            "i_plinth",
+            "4",
+            4
+          ],
+          [
+            "i_prayer",
+            "on",
+            4
+          ]
+        ],
+        "marks": [
+          [
+            "stones",
+            "i_stone2"
+          ],
+          [
+            "stones",
+            "i_stone2"
+          ]
+        ],
+        "saves": [
+          "i_prayer"
+        ],
+        "resume_checks": 1,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [],
+        "rock_suites": [],
+        "rock_cases": [],
+        "arenas": []
+      },
+      {
+        "mode": "resume",
+        "commands": 64,
+        "ticks": 47057,
+        "climbs": [],
+        "unpaused_ticks": {
+          "i": 17158,
+          "h": 28332,
+          "g": 1426
+        },
+        "arrivals": [
+          [
+            "i",
+            "i_prayer"
+          ],
+          [
+            "h",
+            "HI"
+          ],
+          [
+            "g",
+            "GH"
+          ],
+          [
+            "h",
+            "GH"
+          ],
+          [
+            "i",
+            "HI"
+          ]
+        ],
+        "portals": [
+          "i>HI>h",
+          "h>GH>g",
+          "g>GH>h",
+          "h>HI>i"
+        ],
+        "metres": 4646.21,
+        "floor_sequence": [
+          "i_p4",
+          "i_f6",
+          "i_p3",
+          "i_f5",
+          "i_f4",
+          "i_f8",
+          "i_f9",
+          "i_f12",
+          "i_f10",
+          "i_p2",
+          "i_f2",
+          "i_p1",
+          "i_f1",
+          "i_p1",
+          "i_f1",
+          "i_f13",
+          "i_f1",
+          "i_f13",
+          "i_f1",
+          "h_f24",
+          "h_p6",
+          "h_f23",
+          "h_p5",
+          "h_f21",
+          "h_f20",
+          "h_p3",
+          "h_f10",
+          "h_f9",
+          "h_p2",
+          "h_f8",
+          "h_p1",
+          "h_f1",
+          "h_f3",
+          "h_f1",
+          "g_gate",
+          "g_refuge",
+          "g_gate",
+          "h_f1",
+          "h_f3",
+          "h_f1",
+          "h_p1",
+          "h_f8",
+          "h_p2",
+          "h_f9",
+          "h_f10",
+          "h_p3",
+          "h_f20",
+          "h_f21",
+          "h_p5",
+          "h_f23",
+          "h_p6",
+          "h_f24",
+          "i_f1"
+        ],
+        "wall_ticks": {},
+        "min_stamina": 100.0,
+        "held_ticks": {},
+        "carry_metres": 0.0,
+        "waist_ticks": 0,
+        "run_carry_ticks": 0,
+        "max_attachment_gap": 0.0,
+        "fox_audit": [],
+        "tail_framed": {},
+        "actions": [
+          [
+            "h_trace",
+            "taken",
+            4
+          ]
+        ],
+        "marks": [
+          [
+            "taken",
+            "h_trace"
+          ]
+        ],
+        "saves": [],
+        "resume_checks": 1,
+        "gate": [],
+        "boss_events": 0,
+        "gate_feedback": [],
+        "quest": [
+          {
+            "boss": 0,
+            "id": "h_trace",
+            "notices": [
+              "바위틈에 커다란 비늘이 끼어 있다.  왕꾸구리 흔적 1/3"
+            ]
+          }
+        ],
+        "rock_suites": [],
+        "rock_cases": [],
+        "arenas": []
+      }
+    ]
+  }
+}

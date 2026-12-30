@@ -1,0 +1,455 @@
+{
+  "runtime_sha256": {
+    "before": "cf2b4ce1f74b0c45c00258761ee979e274588afaabee73e0618cbc1ce225bf08",
+    "after": "be07acde8bed3b5726b84444531eefff2f728b1881c81a5a05470c0400378c54"
+  },
+  "walks": {
+    "a": {
+      "ticks": 120,
+      "distance": 3.89,
+      "foot": [
+        -156.4708,
+        42.95187,
+        -146.7074
+      ],
+      "capture": "6897a65cd0f1ced96eeb053993aa3979891e3a30418cb59abe372059b3afc878",
+      "same_image": false
+    },
+    "b": {
+      "ticks": 120,
+      "distance": 3.65,
+      "foot": [
+        -120.5301,
+        36.15251,
+        -238.8902
+      ],
+      "capture": "6e7bd5a86a223e1e882698d69dddfe09587393840afee6dd863276db97719c61",
+      "same_image": false
+    },
+    "c": {
+      "ticks": 120,
+      "distance": 3.94,
+      "foot": [
+        -20.78906,
+        115.6271,
+        -432.3265
+      ],
+      "capture": "58b8d180826d4918cddeadc6222ef6bfc0c58640ae2321e01b38ae4cf4d40a65",
+      "same_image": false
+    },
+    "d": {
+      "ticks": 120,
+      "distance": 3.87,
+      "foot": [
+        2.528187,
+        45.95868,
+        -93.86655
+      ],
+      "capture": "c0a8c53d2decf6287d5780764c00a7b0fd0ee6ff30e2bf57c1b5065f56e3e549",
+      "same_image": false
+    },
+    "e": {
+      "ticks": 120,
+      "distance": 3.96,
+      "foot": [
+        -44.16733,
+        162.5008,
+        -69.90027
+      ],
+      "capture": "ff753d4edb2732c7671f76d450587b468560712ea8bf4e94fc963acdff1c4718",
+      "same_image": false
+    },
+    "f": {
+      "ticks": 120,
+      "distance": 3.96,
+      "foot": [
+        -94.76925,
+        120.9167,
+        -353.7021
+      ],
+      "capture": "b0c069ea029f17008ff6d20ea006573d70dc7c203082160d0cb06600bcdcb99e",
+      "same_image": false
+    },
+    "g": {
+      "ticks": 120,
+      "distance": 3.95,
+      "foot": [
+        23.10417,
+        49.55307,
+        -98.82494
+      ],
+      "capture": "1ebfbccb00f30307b7b89e94a6f99e73904414b084505282e284eabb626009a8",
+      "same_image": false
+    },
+    "g-forest": {
+      "ticks": 120,
+      "distance": 3.96,
+      "foot": [
+        -38.62935,
+        10.50463,
+        230.0637
+      ],
+      "capture": "c9b85bdb7b0a9f34385b856188091c3965a2c2ab20e62ff4b311b3cb8ed5601d",
+      "same_image": false
+    },
+    "h": {
+      "ticks": 120,
+      "distance": 3.9,
+      "foot": [
+        -43.35051,
+        32.89705,
+        128.0892
+      ],
+      "capture": "429f2cd8dedaa30d7a1243dd2c3a30ff034597d28c662d08832f782e05386bb0",
+      "same_image": false
+    },
+    "h-forest": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        -25.99956,
+        14.05887,
+        245.0
+      ],
+      "capture": "58601b18201645672f03d30682313c479202704462f9e7abe41b8bd2a00fac98",
+      "same_image": false
+    },
+    "i": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        -59.06094,
+        157.9886,
+        -76.69489
+      ],
+      "capture": "e0580ea9e5e14ed558e5282d463136aa949396f48a24d1e765ac473361be48ab",
+      "same_image": false
+    },
+    "i-forest": {
+      "ticks": 120,
+      "distance": 3.94,
+      "foot": [
+        -49.08587,
+        33.25005,
+        8.528585
+      ],
+      "capture": "736ac7836234fe6e247c1c91c5cf82036fdaffdfe0d3c75eb247cfd686f2ab6f",
+      "same_image": false
+    },
+    "j": {
+      "ticks": 120,
+      "distance": 3.94,
+      "foot": [
+        -86.97247,
+        10.96865,
+        254.6001
+      ],
+      "capture": "6d90666738bfa0787a9354d86641117a6371491fb1c741d6606ce9e6d4e402ea",
+      "same_image": false
+    },
+    "j-high": {
+      "ticks": 120,
+      "distance": 3.96,
+      "foot": [
+        -26.60363,
+        189.7055,
+        -145.7381
+      ],
+      "capture": "fb929ef8a9cfe5d84f6f77ae9e42a380005b9c0b138cb8922823c31127d9f3f3",
+      "same_image": false
+    },
+    "k": {
+      "ticks": 120,
+      "distance": 3.92,
+      "foot": [
+        -51.63063,
+        32.2262,
+        98.39912
+      ],
+      "capture": "e2ea607d5454bef3f1ed95d834a5427c81ffc961186a740f4d6f9d5f9b2be2f0",
+      "same_image": false
+    },
+    "k-high": {
+      "ticks": 120,
+      "distance": 3.73,
+      "foot": [
+        -165.361,
+        182.4915,
+        -203.7452
+      ],
+      "capture": "cab6aade30f35abea7b04e2c5a9f15b0600293685feb099cb99324419ba4af87",
+      "same_image": false
+    },
+    "l": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        6.001655,
+        112.569,
+        111.6031
+      ],
+      "capture": "f595295778f3c13565673e422cfff544ef0c6a74ad97caa75c6f8dbab8f9acfa",
+      "same_image": false
+    },
+    "l-high": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        -208.999,
+        262.095,
+        -5.999993
+      ],
+      "capture": "c0e7b949d4375c1181c5d5e139755bd7c046c0d5039b9c1b6d727d6e4d5f0e84",
+      "same_image": false
+    },
+    "m": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        -214.0009,
+        12.56765,
+        60.49997
+      ],
+      "capture": "9dbbcbbebff97936f0bc6f11a067b4f76b23b08d92c477b0c405e67fa4789a8c",
+      "same_image": false
+    },
+    "m-high": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        143.9994,
+        152.1483,
+        8.999862
+      ],
+      "capture": "57a4844ae85bd8b48748894cd8186d0e4b3552f7285a0e02c393834ef25fabba",
+      "same_image": false
+    },
+    "n": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        53.46391,
+        33.001,
+        224.0005
+      ],
+      "capture": "50a41fafa9be9885d9eb862d144f5ec1a5fadb6a3451973017d497c6f0560b8f",
+      "same_image": false
+    },
+    "n-high": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        18.00006,
+        226.001,
+        -146.0
+      ],
+      "capture": "383c6b92697877de63275b6de64c0dc02ef15850f82eebcb0378d931c856f62a",
+      "same_image": false
+    },
+    "o": {
+      "ticks": 120,
+      "distance": 3.89,
+      "foot": [
+        170.2114,
+        17.52043,
+        195.9878
+      ],
+      "capture": "59e036bdf1f5449e8fb98f8e764250767c42d6461c390626cb026226ff125d9b",
+      "same_image": false
+    },
+    "o-high": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        18.4814,
+        284.1143,
+        -14.09754
+      ],
+      "capture": "72a4a382ace9a0ea897df97bc6369aa59106e04a53e23de3fabe83cce166b481",
+      "same_image": false
+    }
+  },
+  "motion": {
+    "a": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "b": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "c": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "d": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "e": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "f": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "g": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "h": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "i": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "j": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "k": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "l": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "m": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "n": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    },
+    "o": {
+      "samples": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "recorded": 15,
+      "same_images": []
+    }
+  },
+  "weather_and_style": "requires visual inspection"
+}
