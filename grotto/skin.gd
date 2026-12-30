@@ -6,6 +6,7 @@ const Pigments = preload("res://jeongja/paint.gd")
 const Built = preload("res://art/shared/season/built.gd")
 const Candles = preload("res://grotto/candles.gd")
 const Fringe = preload("res://art/shared/season/fringe.gd")
+const Footprint = preload("res://art/shared/footprint.gd")
 const FLOOR = preload("res://grotto/floor.gdshader")
 
 
@@ -150,28 +151,13 @@ func reserves_tree_root(world: Vector3) -> bool:
 	return false
 
 
-# 활착 위치를 모두 정한 뒤 돌바닥 쪽으로 기운 풀까지 덜어낸다.
-# 경사면 위의 풀은 남긴다. 근경과 중경이 공유하는 앞부분의 개수도 함께 줄인다.
+# 활착 위치를 모두 정한 뒤 돌바닥 쪽으로 기운 풀까지 덜어낸다. 경사면 위의 풀은 남긴다.
 func clear_floor_plants(tables: Dictionary, starts: Dictionary, removed: Dictionary,
 		tile := Rect2()) -> void:
-	if tile.has_area() and not tile.grow(floor_lip + 2.0).has_point(Vector2(global_position.x, global_position.z)):
+	if not Footprint.near(tile, global_position, floor_lip + 2.0):
 		return
 	var local := global_transform.affine_inverse()
-	for key: String in tables.keys():
-		var kind := key.get_slice("_", 0)
-		if kind not in ["grass", "silver", "reed", "fern", "clubmat", "rockfern", "azalea",
-				"rhodo", "hosta", "daylily", "flower", "yellow", "berry"]:
-			continue
-		var poses: Array = tables[key]
-		for i in range(poses.size() - 1, -1, -1):
-			var pose: Transform3D = poses[i]
-			var p := local * pose.origin
-			if absf(p.y) > 0.9 or absf(p.x) > 2.36 or p.z < -floor_lip - 0.45 or p.z > 2.08:
-				continue
-			poses.remove_at(i)
-			if i < starts.get(key, 0):
-				starts[key] -= 1
-			removed[kind] = removed.get(kind, 0) + 1
-		if poses.is_empty():
-			tables.erase(key)
-			starts.erase(key)
+	var on_floor := func(root: Vector3) -> bool:
+		var p := local * root
+		return absf(p.y) <= 0.9 and absf(p.x) <= 2.36 and p.z >= -floor_lip - 0.45 and p.z <= 2.08
+	Footprint.thin(tables, starts, removed, on_floor, Footprint.FLOOR_PLANTS)

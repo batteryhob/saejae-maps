@@ -3,6 +3,7 @@ extends Node3D
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Mount = preload("res://jeongja/jeongja_fit.gd")
+const Footprint = preload("res://art/shared/footprint.gd")
 const MODEL = preload("res://gwan/gwan.glb")
 const STONE := [&"Wall", &"Arch", &"Vault", &"Parapet"]
 const FIT := {
@@ -52,26 +53,8 @@ func reserves_tree_root(world: Vector3) -> bool:
 
 # 같은 자리의 풀과 꽃도 걷는다. 문짝이 도는 통로에서 포기가 문을 뚫고 나오지 않는다.
 func clear_floor_plants(tables: Dictionary, starts: Dictionary, removed: Dictionary, tile := Rect2()) -> void:
-	if tile.has_area() and not tile.grow(18.0).has_point(Vector2(global_position.x, global_position.z)):
-		return
-	thin(tables, starts, removed, reserves_tree_root)
-
-
-## takes(뿌리)가 참인 포기를 지운다. starts는 근경에만 서는 뒷부분의 첫 번호라 앞에서 지운 만큼 당긴다.
-static func thin(tables: Dictionary, starts: Dictionary, removed: Dictionary, takes: Callable) -> void:
-	for key: String in tables.keys():
-		var poses: Array = tables[key]
-		var kind := key.get_slice("_", 0)
-		for i in range(poses.size() - 1, -1, -1):
-			if not takes.call(poses[i].origin):
-				continue
-			poses.remove_at(i)
-			if i < starts.get(key, 0):
-				starts[key] -= 1
-			removed[kind] = removed.get(kind, 0) + 1
-		if poses.is_empty():
-			tables.erase(key)
-			starts.erase(key)
+	if Footprint.near(tile, global_position, 18.0):
+		Footprint.thin(tables, starts, removed, reserves_tree_root)
 
 
 func _mount_doors(tower: Node3D, ink: Ink) -> void:
