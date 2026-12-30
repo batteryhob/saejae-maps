@@ -28,6 +28,13 @@ float tongue(vec2 p, float t, float root, float tall, float radius, float offset
 	return (wide - abs(p.x - path)) / radius - 4. * abs(u - h);
 }
 
+// 비스듬한 한지의 결을 불길 방향으로 세운다. 밑에서부터 밝은 안료가 올라오고
+// 얇은 갈필이 조금 늦게 따라온다. 먼 불꽃에서는 작은 획부터 명암에 합친다.
+float flame_brush(vec2 flow) {
+	vec2 nib = vec2(.891*flow.y + .454*flow.x, .891*flow.x - .454*flow.y);
+	return clamp((texture(paper,nib,.85).r - .57) * 4.2, -1., 1.);
+}
+
 void fragment() {
 	vec2 p = point;
 	float t = TIME + phase;
@@ -45,6 +52,14 @@ void fragment() {
 	field = max(field, tongue(p + vec2(0., .030), t, -.27, .411, .069, 1.1));
 	float belly = 1. - length((p - vec2(0.,.157)) / vec2(.282,.258));
 	field = max(field, belly);
+	// 실루엣을 바꾸지 않고 속불의 경계에서만 붓끝을 갈라 준다.
+	float distance_m = length(VERTEX);
+	vec2 flow = vec2(p.x - .043*y*sin(8.*y - 4.1*t), y);
+	float wet = flame_brush((flow - vec2(0., .34*t)) * vec2(.68,.32));
+	float dry = flame_brush((flow - vec2(.17, .255*t)) * vec2(1.84,.62));
+	wet *= 1. - smoothstep(5.,17.,distance_m);
+	dry *= 1. - smoothstep(3.,9.,distance_m);
+	float load = .73*wet + .27*dry;
 	float tooth = .116 * wash;
 	float aa = max(.018, .75 * fwidth(field));
 	// 밑동은 적갈색 먹으로 잡고 솟는 쪽은 한지 결에 따라 선을 끊는다.
@@ -52,8 +67,9 @@ void fragment() {
 	float rim = root * clamp(.82 + .77*wash,.36,1.);
 	float flame = smoothstep(-aa, .055+aa, field + tooth + .046*rim);
 	float body = smoothstep(.027,.255,field + tooth - .077*y);
-	float pale = smoothstep(.195,.48,field + .134 - y * .84 + tooth);
-	float white = smoothstep(.43,.64,field - .044 - y * .84 + tooth);
+	float pigment = field - .84*y + tooth;
+	float pale = smoothstep(.195,.48,pigment + .134 + .30*load);
+	float white = smoothstep(.43,.64,pigment - .044 + .20*wet - .08*dry);
 	vec3 fire = mix(vec3(1.,.249,.063), FLAME_GOLD, body);
 	fire = mix(fire, vec3(1.,.833,.321), pale);
 	fire = mix(fire, min(FLAME_GOLD + FLAME_HEART, vec3(1.)), white);
@@ -61,10 +77,16 @@ void fragment() {
 	float low = 1. - smoothstep(.07,.37,p.y + .12*wash + .072*body);
 	vec3 ember = mix(vec3(.79,.127,.061),vec3(1.,.51,.112),pale);
 	fire = mix(fire,ember,low * .88 * (1. - .82*white));
+	// 금빛이 꺾이는 면에 주사를 한 번 얹고, 갈필의 밝은 결만 빛으로 남긴다.
+	float body_wash = body * (1. - .86*white);
+	float shadow = smoothstep(.07,.65,-load) * body_wash;
+	float gold = smoothstep(.16,.76,dry + .32*wet) * body_wash;
+	fire = mix(fire,fire * vec3(.91,.53,.42),.72*shadow);
+	fire = mix(fire,vec3(1.,.945,.61),.65*gold);
 	float ink = 1. - smoothstep(.021-aa, .069+aa, field + tooth);
 	fire = mix(fire,vec3(.36,.077,.068),rim * ink);
 	float heat = max(0., 1. - length((point-vec2(0.,.245)) / vec2(.81,.8)));
 	float halo = pow(heat,2.4) * (.79 + .075 * fire_gust(t,.4));
 	ALBEDO = mix(FLAME_HALO, fire, flame);
-	ALPHA = max(flame, halo) * (1.-smoothstep(80.,128.,length(VERTEX)));
+	ALPHA = max(flame, halo) * (1.-smoothstep(80.,128.,distance_m));
 }
