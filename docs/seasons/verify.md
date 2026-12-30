@@ -104,6 +104,27 @@ done
 
 [계절 효과 영상](gallery/moving-seasons.mp4)에서 꽃잎, 비, 폭포 아래의 물안개, 단풍잎, 검은 붓획에 납작하게 붙은 주홍 불티, 눈발 순으로 살핀다. 명암이 다른 배경에서 효과가 실제로 구별되는지, 길이나 단서가 묻히지 않는지도 이동 화면과 대조한다.
 
+### 잔불의 시간 변화
+
+[불씨 6초](gallery/embers.mp4)는 같은 자리를 90프레임 촬영한다. [계절 효과 영상](gallery/moving-seasons.mp4)에는 앞 36프레임만 넣었다. 다음 명령은 위에서 만든 촬영 목록에서 L 한 곳의 길이만 바꾼다.
+
+```bash
+python3 - "$out/air.json" "$out/long.json" <<'PYTHON'
+import json, sys
+from pathlib import Path
+shots = json.loads(Path(sys.argv[1]).read_text())
+for v in shots['l']:
+    if v['name'] == 'embers':
+        v['frames'] = 90
+Path(sys.argv[2]).write_text(json.dumps(shots))
+PYTHON
+mkdir -p "$out/long"
+"${gl[@]}" --path "$out/after" --resolution 960x540 --script res://tools/woodland/audit/season_clips.gd -- \
+  "$out/long.json" "$out/long" embers > "$out/long.log" 2>&1
+```
+
+[밝기 비교](checks/coal-light.json)에서 대상은 960×540 화면의 우측 비탈이다. 왼쪽 위가 원점이며 X는 690 이상 960 미만, Y는 139 이상 300 미만이다. [조정 직전](checks/slope-plate.json)과 이후의 첫 36프레임을 사용한다. 8비트 RGB에서 R이 105보다 크고 R−B와 1.3×(R−G)가 모두 48을 넘은 적이 있는 화소를 각 영상에서 선택한다. 이 화소들에서 밝기 0.2126R + 0.7152G + 0.0722B를 계산하고 15프레임 간격의 차이에 절댓값을 취해 평균을 냈다. 두 판에서 선택된 화소 수가 다르므로 미술 판정에는 같은 시점의 영상을 같이 본다. [붓획 비교](checks/ink-off.json)는 불씨의 시간 변화 조정 전에 양쪽 모두 식생과 발광을 끈 별도 실험이다.
+
 ## 단서 가림
 
 [가림 시험](../nature/glsight.md)에서 각 맵의 저비용 검사 결과를 `$out/gl/<맵>` 아래에, 표준 출력과 오류는 `$out/gl/<맵>.log`에 모은다. `glfull`에도 같은 구조를 쓴다. [2323c06](https://github.com/batteryhob/saejae-maps/tree/2323c0655b385bbac55644455ff71a5c6a756b0d)에서 15개 맵을 검사했다. 최초 결과에 수변 보완판과 장마판의 같은 관찰 쌍을 덮어써 직전 349쌍을 복원했다. 최초와 직전 두 판에서 다시 볼 대상을 합치고 F의 관문 두 곳은 반드시 전체 화면으로 재검했다.
