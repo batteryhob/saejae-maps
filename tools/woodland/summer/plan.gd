@@ -12,7 +12,6 @@ var rng := RandomNumberGenerator.new()
 var roots := {}
 var debris := {}
 var trees := []
-var young := []
 var herbs := []
 var stones := []
 var samples := []
@@ -34,7 +33,7 @@ func _run():
     await scene_changed
     if not current_scene.snapshot().playable:await current_scene.playable
     await physics_frame
-    if not site or not done or trees.is_empty() or young.is_empty() or herbs.is_empty() or stones.is_empty():
+    if not site or not done or trees.is_empty() or herbs.is_empty() or stones.is_empty():
         push_error("No complete summer plan")
         quit(4)
         return
@@ -46,7 +45,7 @@ func _run():
         quit(5)
         return
     var stats=guard.stats()
-    stats.selected={"trees":trees.size(),"young":young.size(),"herbs":herbs.size(),"outcrops":stones.size()}
+    stats.selected={"trees":trees.size(),"herbs":herbs.size(),"outcrops":stones.size()}
     for key in ["siting","edge","banks"]:
         var fp:=FileAccess.open(folder.path_join(key+".json"),FileAccess.WRITE)
         if not fp:
@@ -55,7 +54,8 @@ func _run():
         var item
         match key:
             "siting":item={"map":site.index,"version":2,"stats":stats,"trees":trees,"stones":stones}
-            "edge":item={"young":young,"herbs":herbs}
+            # stand.gd reads the key. No grown tree is scaled down to fill it: shrubs have models of their own.
+            "edge":item={"young":[],"herbs":herbs}
             "banks":item=_banks()
         fp.store_string(JSON.stringify(item,"",true,true)+"\n")
         fp.close()
@@ -84,14 +84,11 @@ func survey_instance(key:String,mesh:Mesh,pose:Transform3D,data:Color,stone:bool
     if not assets.has(mesh):assets[mesh]=assets.size()
     samples.append([key,assets[mesh],pose,data,stone,crest,locked])
 
-func _add(key:String,p:Vector2,s:float,angle:float,sapling:bool):
+func _add(key:String,p:Vector2,s:float,angle:float):
     var cell:=Vector2i((p/CELL).floor())
     if not roots.has(cell):roots[cell]=[]
     roots[cell].append([p,key,s])
-    if sapling:
-        young.append([key.get_slice("_",0),p.x,p.y,s,angle,int(key.get_slice("_",2))])
-    else:
-        trees.append([key,p.x,p.y,s,angle])
+    trees.append([key,p.x,p.y,s,angle])
 
 func _family(key:String)->Vector2:
     if not sizes.has(key):
@@ -130,9 +127,8 @@ func _stand(p:Vector2,here:Dictionary,slope:float,patch:float):
         if dist<2.8:return
         if dist<9.:used[other[1]]=true
         near=minf(near,dist)
-    var sapling:=near<6.4 and rng.randf()<.195
     var space:=lerpf(5.8,3.8,smoothstep(-1.,1.4,patch))
-    if near<space and not sapling:return
+    if near<space:return
     var first:=_species(p,here,slope)
     for k in [first,"hornbeam","pine"]:
         var v:=rng.randi_range(0,2)
@@ -140,7 +136,7 @@ func _stand(p:Vector2,here:Dictionary,slope:float,patch:float):
             var key:="%s_0_%d"%[k,(v+j)%3]
             if used.has(key):continue
             var dims:=_family(key)
-            var scale:=rng.randf_range(.43,.58) if sapling else rng.randf_range(.71,1.08)
+            var scale:=rng.randf_range(.71,1.08)
             if k!=first:scale*=.81
             scale=minf(scale,5.92/dims.x)
             var size:=dims*scale
@@ -149,7 +145,7 @@ func _stand(p:Vector2,here:Dictionary,slope:float,patch:float):
             var reasons=land.bars(p.x,p.y,"tree",size)
             if reasons.is_empty():
                 guard.accepted.tree+=1
-                _add(key,p,scale,rng.randf()*TAU,sapling)
+                _add(key,p,scale,rng.randf()*TAU)
                 return
             for why in reasons:guard.rejected[why]=guard.rejected.get(why,0)+1
             if reasons.has("water") or reasons.has("path") or reasons.has("wall"):return
@@ -218,7 +214,7 @@ func plan_sites(layer):
     for row in site.stage.data.solids:
         if row.kind!="pine":continue
         for at in row.at:
-            _add("pine_0_%d"%rng.randi_range(0,2),Vector2(at[0],at[2]),row.size.y/8.5,deg_to_rad(at[3]),false)
+            _add("pine_0_%d"%rng.randi_range(0,2),Vector2(at[0],at[2]),row.size.y/8.5,deg_to_rad(at[3]))
     var cells:=[]
     var stone_sites:=[]
     var box:Rect2=site.bounds.grow(-1.6)
@@ -245,7 +241,7 @@ func plan_sites(layer):
         if here.edge<1.6 or here.area & (Land.KEEP|Land.CLIFF|Land.BRINK|Land.WATER):continue
         var slope:float=site._slope(p).length()
         if slope<.70:_stand(p,here,slope,patch)
-    print("STANDS ",trees.size()," ",young.size())
+    print("STANDS ",trees.size())
     for p:Vector2 in stone_sites:
         var here:Dictionary=land.at(p.x,p.y)
         if here.edge<.85 or here.area & (Land.KEEP|Land.CLIFF|Land.BRINK|Land.WATER):continue
@@ -254,8 +250,6 @@ func plan_sites(layer):
     print("STONES ",stones.size())
     for i in range(0,cells.size(),12):_edge(cells[i])
     site.layout=FIT.new(site.index,site.clearance)
-    var all:=trees.duplicate()
-    for row in young:all.append(["%s_0_%d"%[row[0],row[5]],row[1],row[2],row[3],row[4]])
-    site._woodland(all)
+    site._woodland(trees)
     site._outcrops(stones)
     done=true

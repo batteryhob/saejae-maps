@@ -1,6 +1,6 @@
 # 성목 배치와 보행 검수
 
-> [15맵 통합과 전체 파일 대조](../../docs/nature/README.md)에서 시작한다. 이 문서의 6맵 촬영용 도구 중 이식표·음영·채색 18개는 통합본 기준으로 맞췄다. 옛 촬영본을 비교할 때는 `--reference tools/woodland/audit/assets-324fe9e.json`을 지정한다.
+> [계절별 15맵과 현재 검수](../../docs/seasons/README.md)에서 시작한다. 이 문서의 6맵 이식표·음영·채색 18개는 계절 연출이 들어간 판 기준이다. [최초 통합본](../../docs/nature/README.md)을 대조할 때는 `--reference tools/woodland/audit/assets-d6de672.json`을 쓴다. 옛 촬영본을 비교할 때는 `--reference tools/woodland/audit/assets-324fe9e.json`을 지정한다.
 
 저장소 최상위에서 실행한다. 아래 검사는 Godot 4.7.2, Python 3.10 이상, Git을 사용한다. 결과물을 다시 만들 때는 프로젝트 밖의 새 폴더를 지정한다.
 
@@ -23,7 +23,9 @@ godot --headless --path ../saejae-review --fixed-fps 60 --script "$PWD/tools/woo
 
 [성목 배치 재생성과 간섭 검사](placement/README.md) · [보행 영상 재촬영](capture/README.md) · [촬영 위치와 조작](review/사용법.md)
 
-## 이번 배치의 기준
+## 최초 여섯 맵 배치의 기록
+
+아래 수치와 화면은 계절별 재식재 전 기록이다. [현재 식재 결과](../../docs/seasons/README.md)에서는 산불이 지나간 뒤의 생목과 별도 관목까지 구별한다.
 
 큰 나무부터 군락의 중심을 정하고, 각 중심 주변에 방향과 폭이 다른 타원형 범위를 설정했다. 기존 수종과 수형을 유지하면서 등간격인 줄기의 일부를 옮기고 그 사이를 비웠다. 옮긴 나무의 지형·수변·시야·돌 간섭과 이웃 간격을 확인했다. 4번 맵은 첫 배치에서 군락에 속하는 나무가 줄어 좁은 계곡에서 후보를 한 번 더 골랐다.
 

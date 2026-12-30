@@ -1,7 +1,10 @@
-"""J–O의 나무·돌·덤불·낮은 포기와 접지 음영, 노출 자료를 원본 밖의 사본에서 다시 만든다.
+"""J–O에 들어 있는 나무와 돌이 부딪히거나 비운 자리를 넘지 않는지 검사한다. 원본은 읽기만 하고 사본은 --out에 만든다.
 
-구성은 scenes.gd, 배치는 plan.gd, 부딪힘은 placement/solver/solve.cpp, 시선과 걷는 자리는 sight.cpp가 맡는다.
+  python3 -B tools/woodland/j_o/build.py --out <저장소 밖 폴더> --check j k l m n o
+
+숲을 다시 만들어 원본에 넣는 일은 dense.py만 한다. 옮기는 법과 재검사는 같은 폴더의 README.md에 있다.
 """
+# 부딪힘은 placement/solver/solve.cpp, 시선과 걷는 자리는 sight.cpp가 잰다. 맞춤과 굽기 함수는 dense.py가 불러 쓴다.
 import argparse
 import filecmp
 import json
@@ -23,8 +26,19 @@ sys.path[:0] = [str(HERE.parent / "summer"), str(RUNTIME)]
 from fit import fit, root, write  # noqa: E402  여름과 같은 규칙으로 뺀다
 from wash import _water, raster  # noqa: E402
 
-SEASON = dict(j="autumn", k="autumn", l="autumn", m="winter", n="winter", o="winter")
-PRODUCTS = ("ground.tscn", "siting.json", "clearance.json", "contact.res", "wash.res")
+MAPS = "jklmno"
+MOVED = """이 도구는 검사만 한다. 아무것도 바꾸지 않고 멈췄다.
+옛 숲을 만들어 넣던 기능은 지웠다. 지면 장면까지 덮어써서 지금의 계절과 새 숲을 잃게 했다.
+  들어 있는 숲을 검사   python3 -B tools/woodland/j_o/build.py --out <저장소 밖 폴더> --check j k l m n o
+  숲을 다시 만들기      python3 -B tools/woodland/j_o/dense.py --out <저장소 밖 폴더> k
+  옮기는 법과 재검사    tools/woodland/j_o/README.md"""
+
+
+class Removed(argparse.Action):
+    """없앤 선택지를 쓰면 다른 인자를 살피기 전에 멈춘다."""
+
+    def __call__(self, parser, *_):
+        parser.error(MOVED)
 
 
 def godot(folder, script=None, *args, limit=1200):
@@ -115,8 +129,7 @@ def bend(folder, m, report):
     """맵이 정한 소나무가 solve.cpp로 풀리지 않거나 너비가 8할에 못 미치면 lean.cpp가 찾은 자세로 바꾼다. 그래도 없으면 fit()이 멈춘다."""
     work = folder / m
     rows = json.loads((work / "siting.json").read_text())
-    young = json.loads((work / "edge.json").read_text())["young"]
-    pinned = {root(r) for r in rows["trees"][:len(rows["trees"]) + len(young) - rows["stats"]["kept"]["tree"]]}
+    pinned = {root(r) for r in rows["trees"][:len(rows["trees"]) - rows["stats"]["kept"]["tree"]]}
     lines, bent = [], False
     for line in report.read_text().splitlines():
         kind, x, z, *rest = line.split()
@@ -154,7 +167,7 @@ def settled(folder, m, label="final"):
         raise RuntimeError(f"{m}: inspect unresolved collisions in {report}")
     _, trunks, lods, rocks, fixed = lines[0].split()
     counts = json.loads((folder / "game" / "art" / m / "siting.json").read_text())["stats"]["selected"]
-    if (int(lods) != 3 * int(trunks) or int(trunks) != counts["trees"] + counts["young"]
+    if (int(lods) != 3 * int(trunks) or int(trunks) != counts["trees"]
             or int(rocks) != counts["outcrops"] or int(fixed) <= 0):
         raise RuntimeError(f"{m}: unexpected submission counts in {report}: {lines[0]} against {counts}")
     return lines[0]
@@ -195,104 +208,43 @@ def prune(work, crossed):
     lost = named.keys() - {root(r) for r in rows["trees"]}
     if lost:
         print("LOST", [named[at] for at in lost], flush=True)
-    edge = json.loads((work / "edge.json").read_text())
     fits = json.loads((work / "clearance.json").read_text())
     rows["trees"] = [r for r in rows["trees"] if root(r) not in spots["TREE"]]
-    edge["young"] = [r for r in edge["young"] if root(r) not in spots["TREE"]]
     rows["stones"] = [r for r in rows["stones"] if r[0] == "berry" or root(r) not in spots["STONE"]]
     fits["trees"] = [r for r in fits["trees"] if root([None, *r[:2]]) not in spots["TREE"]]
     fits["stones"] = [r for r in fits["stones"] if root([None, *r[:2]]) not in spots["STONE"]]
     counts = rows["stats"]["selected"]
-    counts.update(trees=len(rows["trees"]), young=len(edge["young"]))
+    counts.update(trees=len(rows["trees"]))
     gone = rows["stats"]["fit"].setdefault("crossed", dict(trees=0, stones=0))
     gone["trees"] += len(spots["TREE"])
     gone["stones"] += len(spots["STONE"])
     write(work, "siting.json", rows)
-    write(work, "edge.json", edge)
     write(work, "clearance.json", fits)
 
 
-def stage(folder, m):
-    """빈 표로 시작한다. 앞서 만든 결과를 다음 후보에 되먹이지 않는다."""
-    art = folder / "game" / "art"
-    (art / m).mkdir(exist_ok=True)
-    scene = (PROJECT / "art" / "g" / "ground.tscn").read_text()
-    (art / m / "ground.tscn").write_text(scene.replace('"summer"', f'"{SEASON[m]}"'))
-    (art / "shared" / "groves" / f"{m}.json").write_text("[]\n")
-    (art / m / "clearance.json").write_text('{"stones":[],"trees":[]}\n')
-
-
-def build(folder, m):
-    art = folder / "game" / "art"
-    work = folder / m
-    work.mkdir(exist_ok=True)
-    stage(folder, m)
-    godot(folder, HERE / "plan.gd", m, work)
-
-    def place():
-        shutil.copyfile(work / "siting.json", art / m / "siting.json")
-        for kind in ("edge", "groves"):
-            shutil.copyfile(work / f"{kind}.json", art / "shared" / kind / f"{m}.json")
-
-    place()
-    light_field(folder, m, work)
-    fit(work, bend(folder, m, survey(folder, m, "candidates")))
-    prune(work, crossings(folder, m, "candidates"))
-    # 부딪힘을 피해 기울인 나무가 새로 넘을 수 있다. 넘는 것이 없을 때까지 빼고 다시 잰다.
-    for _ in range(4):
-        counts = tally(work)
-        place()
-        shutil.copyfile(work / "clearance.json", art / m / "clearance.json")
-        line = settled(folder, m)
-        crossed = crossings(folder, m, "final")
-        if not crossed:
-            break
-        prune(work, crossed)
-    else:
-        raise RuntimeError(f"{m}: protected space is still crossed, see {work / 'final-sight.txt'}")
-    light_field(folder, m, work)
-    print("BUILT", m, line, counts, flush=True)
-
-
-def publish(folder, m):
-    """검사를 통과한 결과만 원본에 넣는다."""
-    art = folder / "game" / "art"
-    for name in PRODUCTS:
-        goal = PROJECT / "art" / m / name
-        goal.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(art / m / name, goal)
-    for kind in ("edge", "groves"):
-        shutil.copyfile(art / "shared" / kind / f"{m}.json", PROJECT / "art" / "shared" / kind / f"{m}.json")
-    print("PUBLISHED", m, flush=True)
-
-
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+                                     usage="%(prog)s --out OUT --check {j,k,l,m,n,o} ...")
     parser.add_argument("--out", type=Path, required=True, help="원본 밖의 작업 폴더. 다시 쓰면 바뀐 파일만 옮긴다")
-    parser.add_argument("--check", action="store_true", help="배치를 새로 만들지 않고 원본에 든 결과를 그대로 검사한다")
-    parser.add_argument("--publish", action="store_true", help="검사를 통과한 맵의 결과를 원본에 넣는다")
-    parser.add_argument("maps", choices=list(SEASON), nargs="+")
+    parser.add_argument("--check", action="store_true", help="원본에 든 결과를 그대로 검사한다")
+    parser.add_argument("--publish", nargs=0, action=Removed, help="없앤 기능. 쓰면 아무것도 바꾸지 않고 멈춘다. dense.py를 쓴다")
+    parser.add_argument("maps", choices=list(MAPS), nargs="+")
     args = parser.parse_args()
+    if not args.check:
+        parser.error(MOVED)
     folder = args.out.resolve()
     if folder.is_relative_to(PROJECT):
         parser.error("--out must be outside the project")
-    if args.check and args.publish:
-        parser.error("--check only reads the project")
     (folder / "game").mkdir(parents=True, exist_ok=True)
     refresh(folder)
     tools(folder)
     for m in dict.fromkeys(args.maps):
-        if args.check:
-            (folder / m).mkdir(exist_ok=True)
-            line = settled(folder, m, "shared")
-            crossed = crossings(folder, m, "shared")
-            if crossed:
-                raise RuntimeError(f"{m}: {crossed}")
-            print("CHECKED", m, line, flush=True)
-            continue
-        build(folder, m)
-        if args.publish:
-            publish(folder, m)
+        (folder / m).mkdir(exist_ok=True)
+        line = settled(folder, m, "shared")
+        crossed = crossings(folder, m, "shared")
+        if crossed:
+            raise RuntimeError(f"{m}: {crossed}")
+        print("CHECKED", m, line, flush=True)
 
 
 if __name__ == "__main__":

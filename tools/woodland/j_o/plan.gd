@@ -27,7 +27,6 @@ var roots := {}
 var debris := {}
 var afoot := {}  # 8 m 칸 → 가장 가까운 길까지의 거리. 80 m까지만 적는다
 var trees := []
-var young := []
 var herbs := []
 var stones := []
 var shrubs := []
@@ -60,7 +59,7 @@ func _run():
 	if not current_scene.snapshot().playable:
 		await current_scene.playable
 	await physics_frame
-	if not site or not done or trees.is_empty() or young.is_empty() or herbs.is_empty() or stones.is_empty():
+	if not site or not done or trees.is_empty() or herbs.is_empty() or stones.is_empty():
 		push_error("No complete plan for " + arg[0])
 		quit(4)
 		return
@@ -73,12 +72,13 @@ func _run():
 		quit(5)
 		return
 	var stats = guard.stats()
-	stats.selected = {"trees": trees.size(), "young": young.size(), "herbs": herbs.size(), "outcrops": stones.size() - shrubs.size()}
+	stats.selected = {"trees": trees.size(), "herbs": herbs.size(), "outcrops": stones.size() - shrubs.size()}
 	if not shrubs.is_empty():
 		stats.selected.shrubs = shrubs.size()
 	var out := {
 		"siting": {"map": site.index, "version": 2, "stats": stats, "trees": trees, "stones": stones},
-		"edge": {"young": young, "herbs": herbs},
+		# stand.gd가 이 열쇠를 읽는다. 성목을 줄여 채우지 않는다. 관목은 제 모델로 따로 심는다.
+		"edge": {"young": [], "herbs": herbs},
 		"groves": perches,
 		"banks": _banks(),
 		"groups": {"named": named, "patches": patches.map(func(t): return [t.id, t.wood, t.c.x, t.c.y, t.r.x, t.r.y, t.turn, t.n]),
@@ -260,12 +260,11 @@ func _patches():
 
 # 나무 ----------------------------------------------------------------------
 
-func _add(key: String, p: Vector2, s: float, angle: float, space: float, sapling: bool):
+## clearing이면 자리만 맡아 뒤에 올 나무, 돌, 풀을 막는다. 거기에는 아무것도 세우지 않는다.
+func _add(key: String, p: Vector2, s: float, angle: float, space: float, clearing: bool):
 	var cell := Vector2i((p / CELL).floor())
 	roots.get_or_add(cell, []).append([p, key, s, space])
-	if sapling:
-		young.append([key.get_slice("_", 0), p.x, p.y, s, angle, int(key.get_slice("_", 2))])
-	else:
+	if not clearing:
 		trees.append([key, p.x, p.y, s, angle])
 
 
@@ -397,8 +396,9 @@ func _stand(p: Vector2, wood: Dictionary, space: float) -> bool:
 			near = dist
 			kin = other[1].get_slice("_", 0)
 		crowded = crowded or dist < .5 * (space + other[3])
-	var sapling: bool = near < 6.6 and rng.randf() < wood.young
-	if crowded and not sapling:
+	# 성목 곁에 비워 두는 작은 자리. 추첨 순서를 바꾸면 나머지 숲과 돌까지 달라진다.
+	var clearing: bool = near < 6.6 and rng.randf() < wood.clearing
+	if crowded and not clearing:
 		return false
 	var kind := kin if near < 11. and wood.mix.has(kin) and rng.randf() < .42 else _draw(wood.mix)
 	for k: String in [kind, _draw(wood.mix)]:
@@ -407,15 +407,17 @@ func _stand(p: Vector2, wood: Dictionary, space: float) -> bool:
 			var key := "%s_0_%d" % [k, (first + j) % 3]
 			if used.has(key):
 				continue
-			var amount := rng.randf_range(.42, .58) if sapling else lerpf(wood.size[0], wood.size[1], pow(rng.randf(), .85))
-			var s := _fit(key, p, amount, [1.] if sapling else [1., .84, 1.18, .72])
+			var amount := rng.randf_range(.42, .58) if clearing else lerpf(wood.size[0], wood.size[1], pow(rng.randf(), .85))
+			var s := _fit(key, p, amount, [1.] if clearing else [1., .84, 1.18, .72])
 			if s > 0.:
 				var turn := _turn(key, p, s)
 				if turn == INF:
 					guard.accepted.tree -= 1
 					guard.rejected["bough"] = guard.rejected.get("bough", 0) + 1
 					break
-				_add(key, p, s, turn, 5.6 if sapling else space, sapling)
+				if clearing:
+					guard.accepted.tree -= 1
+				_add(key, p, s, turn, 5.6 if clearing else space, clearing)
 				return true
 			break
 	return false
@@ -736,7 +738,7 @@ func plan_sites(layer):
 			list[j] = p
 	print("PROPOSALS ", site.index, " ", cells.size(), " ", sites.size(), " patches=", patches.size(), " holds=", holds.size())
 	_grow(cells)
-	print("STANDS ", trees.size(), " ", young.size())
+	print("STANDS ", trees.size())
 	_rocks(sites.slice(0, sites.size() / 2))
 	print("STONES ", stones.size())
 	_underfoot(cells)
@@ -746,9 +748,6 @@ func plan_sites(layer):
 	site.layout = FIT.new(site.index, site.clearance)
 	for row in perches:
 		site.layout.moves[Vector2(row[0], row[1])] = Vector3(row[2], row[3], row[4])
-	var all := trees.duplicate()
-	for row in young:
-		all.append(["%s_0_%d" % [row[0], row[5]], row[1], row[2], row[3], row[4]])
-	site._woodland(all)
+	site._woodland(trees)
 	site._outcrops(stones)
 	done = true

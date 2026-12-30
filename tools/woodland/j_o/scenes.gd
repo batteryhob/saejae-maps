@@ -2,26 +2,26 @@ extends RefCounted
 ## J–O의 구성표. 어디에 무엇을 모으고 어디를 비우는지만 적는다. 실제로 놓을 수 있는지는 plan.gd가 Land로 정한다.
 ## 좌표는 m, 동쪽 +x, 남쪽 +z. turn은 긴 쪽이 동쪽에서 남쪽으로 돈 각도(도)다.
 
-# 숲의 짜임. mix는 수종의 비율, gap은 밑동 사이의 [좁은 곳, 넓은 곳], size는 크기, fill은 후보를 받는 몫, young은 어린나무의 몫이다.
+# 숲의 짜임. mix는 수종의 비율, gap은 밑동 사이의 [좁은 곳, 넓은 곳], size는 크기, fill은 후보를 받는 몫, clearing은 성목 곁의 작은 자리를 비워 두는 몫이다.
 const WOODS := {
 	# 가을
-	"maple": {"mix": {"maple": 7, "hornbeam": 2, "gold": 1}, "gap": [4.6, 7.6], "size": [.66, 1.06], "fill": .92, "young": .20},
-	"ember": {"mix": {"oak": 5, "maple": 4, "pine": 1}, "gap": [5.0, 8.2], "size": [.66, 1.06], "fill": .82, "young": .16},
-	"oak": {"mix": {"oak": 7, "gold": 1, "pine": 2}, "gap": [5.2, 8.8], "size": [.70, 1.08], "fill": .80, "young": .14},
-	"gilt": {"mix": {"gold": 7, "maple": 1, "hornbeam": 1}, "gap": [4.8, 7.4], "size": [.70, 1.06], "fill": .92, "young": .16},
-	"pine": {"mix": {"pine": 9, "oak": 1}, "gap": [4.2, 7.0], "size": [.56, 1.08], "fill": .90, "young": .22},
-	"crag": {"mix": {"pine": 1}, "gap": [8.0, 15.0], "size": [.74, 1.10], "fill": .55, "young": .10},
-	"ravine": {"mix": {"hornbeam": 6, "maple": 3, "zelkova": 1}, "gap": [5.0, 8.4], "size": [.68, 1.06], "fill": .84, "young": .14},
-	"broad": {"mix": {"zelkova": 5, "hornbeam": 2, "maple": 1}, "gap": [7.2, 11.5], "size": [.74, .90], "fill": .80, "young": .10},
-	"bank": {"mix": {"willow": 6, "maple": 3}, "gap": [5.6, 9.0], "size": [.72, 1.02], "fill": .92, "young": .12},
+	"maple": {"mix": {"maple": 7, "hornbeam": 2, "gold": 1}, "gap": [4.6, 7.6], "size": [.66, 1.06], "fill": .92, "clearing": .20},
+	"ember": {"mix": {"oak": 5, "maple": 4, "pine": 1}, "gap": [5.0, 8.2], "size": [.66, 1.06], "fill": .82, "clearing": .16},
+	"oak": {"mix": {"oak": 7, "gold": 1, "pine": 2}, "gap": [5.2, 8.8], "size": [.70, 1.08], "fill": .80, "clearing": .14},
+	"gilt": {"mix": {"gold": 7, "maple": 1, "hornbeam": 1}, "gap": [4.8, 7.4], "size": [.70, 1.06], "fill": .92, "clearing": .16},
+	"pine": {"mix": {"pine": 9, "oak": 1}, "gap": [4.2, 7.0], "size": [.56, 1.08], "fill": .90, "clearing": .22},
+	"crag": {"mix": {"pine": 1}, "gap": [8.0, 15.0], "size": [.74, 1.10], "fill": .55, "clearing": .10},
+	"ravine": {"mix": {"hornbeam": 6, "maple": 3, "zelkova": 1}, "gap": [5.0, 8.4], "size": [.68, 1.06], "fill": .84, "clearing": .14},
+	"broad": {"mix": {"zelkova": 5, "hornbeam": 2, "maple": 1}, "gap": [7.2, 11.5], "size": [.74, .90], "fill": .80, "clearing": .10},
+	"bank": {"mix": {"willow": 6, "maple": 3}, "gap": [5.6, 9.0], "size": [.72, 1.02], "fill": .92, "clearing": .12},
 	# 겨울
-	"snowpine": {"mix": {"pine": 1}, "gap": [3.9, 6.4], "size": [.50, 1.08], "fill": .94, "young": .28},
-	"oldpine": {"mix": {"pine": 1}, "gap": [7.6, 13.0], "size": [.84, 1.10], "fill": .66, "young": .24},
-	"birch": {"mix": {"birch": 11, "pine": 1}, "gap": [3.1, 5.4], "size": [.62, 1.14], "fill": .94, "young": .22},
-	"fringe": {"mix": {"pine": 5, "birch": 4, "hornbeam": 1}, "gap": [4.4, 7.8], "size": [.58, 1.08], "fill": .84, "young": .20},
-	"bare": {"mix": {"hornbeam": 7, "zelkova": 2, "birch": 1}, "gap": [5.0, 8.8], "size": [.60, .98], "fill": .80, "young": .10},
-	"dwarf": {"mix": {"pine": 1}, "gap": [3.1, 5.8], "size": [.42, .66], "fill": .80, "young": 0.},  # 능선의 바람에 눌린 소나무
-	"open": {"mix": {"pine": 1}, "gap": [22.0, 30.0], "size": [.70, 1.0], "fill": .03, "young": 0.},
+	"snowpine": {"mix": {"pine": 1}, "gap": [3.9, 6.4], "size": [.50, 1.08], "fill": .94, "clearing": .28},
+	"oldpine": {"mix": {"pine": 1}, "gap": [7.6, 13.0], "size": [.84, 1.10], "fill": .66, "clearing": .24},
+	"birch": {"mix": {"birch": 11, "pine": 1}, "gap": [3.1, 5.4], "size": [.62, 1.14], "fill": .94, "clearing": .22},
+	"fringe": {"mix": {"pine": 5, "birch": 4, "hornbeam": 1}, "gap": [4.4, 7.8], "size": [.58, 1.08], "fill": .84, "clearing": .20},
+	"bare": {"mix": {"hornbeam": 7, "zelkova": 2, "birch": 1}, "gap": [5.0, 8.8], "size": [.60, .98], "fill": .80, "clearing": .10},
+	"dwarf": {"mix": {"pine": 1}, "gap": [3.1, 5.8], "size": [.42, .66], "fill": .80, "clearing": 0.},  # 능선의 바람에 눌린 소나무
+	"open": {"mix": {"pine": 1}, "gap": [22.0, 30.0], "size": [.70, 1.0], "fill": .03, "clearing": 0.},
 }
 
 const MAPS := {

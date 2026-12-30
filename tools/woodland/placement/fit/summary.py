@@ -19,7 +19,8 @@ for m in sys.argv[1:] or 'abcdef':
     checksum=digest(runtime/(m+'.bin'))
     assert checksum==(dest/(m+'.sha256')).read_text().strip(),m
     logs=(runtime/(m+'.log')).read_text()
-    young=int(re.search(r'UNDERSTORY [a-f] (\d+) young trees',logs)[1])
+    young=len(json.loads((base.parent/'game/art/shared/edge'/(m+'.json')).read_text())['young'])
+    assert young==0,(m,'trees scaled down in edge.young')
     applied=int(re.search(r'RELOCATED (\d+) verified at all three LODs',logs)[1])
     na,nb,miss=map(int,re.search(r'ADULT_CONTACT [a-f] (\d+)/(\d+) remaining=(\d+)',logs).groups())
     src=list(csv.DictReader((base/(m+'.csv')).open()))

@@ -80,7 +80,7 @@ def build(folder, m):
         raise RuntimeError(f"{m}: inspect unresolved collisions in {report}")
     _, roots, lods, stones, fixed = lines[0].split()
     counts = json.loads((work / "siting.json").read_text())["stats"]["selected"]
-    if (int(lods) != 3 * int(roots) or int(roots) != counts["trees"] + counts["young"]
+    if (int(lods) != 3 * int(roots) or int(roots) != counts["trees"]
             or int(stones) != counts["outcrops"] or int(fixed) <= 0):
         raise RuntimeError(f"{m}: unexpected submission counts in {report}")
     light_field(folder, m, work)

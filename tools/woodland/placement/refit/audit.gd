@@ -67,8 +67,6 @@ func plan_sites(site):
 	var guard = Siting.new(land)
 	var ground = site.ground
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/%s/siting.json" % site.index))
-	var adults: int = plan.trees.size()
-	preload("res://art/shared/edge/stand.gd").new(site.index).highland(plan.trees)
 	site.layout = preload("res://art/shared/grove_layout.gd").new(site.index, site.clearance)
 	var pinned := []
 	for row in site.stage.data.solids:
@@ -92,7 +90,7 @@ func plan_sites(site):
 		var size := Vector2(family[key].x * wide, family[key].y * pose.basis.y.y)
 		var fixed := false
 		for q: Vector2 in pinned:fixed = fixed or q.distance_to(p) < .05
-		trees.append({"key": key, "row": n if n < adults else n - adults, "young": n >= adults, "fixed": fixed,
+		trees.append({"key": key, "row": n, "fixed": fixed,
 			"src": [row[1], row[2]], "scale": row[3], "angle": row[4], "x": at.x, "y": pose.origin.y, "z": at.y, "r": size.x, "h": size.y,
 			"full": [family[key].x * float(row[3]), family[key].y * float(row[3])], "ground": ground.height(at.x, at.y),
 			"moved": site.layout.moves.has(p), "why": Array(land.bars(at.x, at.y, "tree", size))})

@@ -106,3 +106,17 @@ python3 "$scripts/sight_pairs.py" "$out/gl" --runtime "$out/after" --full "$out/
 ```
 
 화면 증거는 실제 렌더링을 확인하기 위한 것이다. 지문은 원본 데이터와 스크립트를 묶으며 자동 생성되는 UID·import 파일은 제외한다. 배포 ZIP은 이 파일까지 포함해 별도로 대조한다. 수치 검사로 원화와의 유사도나 플레이어의 첫인상을 승인하지 않는다.
+
+## 식재 간격, 화재, 이전 판과 비교
+
+현재 저장소에서 위의 `out`을 그대로 쓴다. 전체 조사 결과에는 배치표에 있으나 제자리에 보이지 않는 행도 남긴다. C·K·L의 이동과 솎기는 [별도 대조](../nature/omit.md)에서 원인을 확인한다.
+
+```bash
+python3 -B tools/woodland/placement/compare_art.py "$out/after"
+python3 -B tools/woodland/placement/compare_art.py --reference tools/woodland/audit/assets-d6de672.json "$out/before"
+python3 -B "$scripts/shrub_assets.py" --logs "$out/screens/after"
+godot --headless --path "$out/after" --fixed-fps 60 --script res://tools/woodland/shrubs/plant.gd -- abcdefghijklmno --check
+python3 -B tools/woodland/audit/charcheck.py --out "$out/char" --game "$out/after"
+```
+
+[패드 경로 20개](../nature/verify.md#20개-진행-시험)는 가져오기 전 게임 사본에서 실행한다. Godot 초기 가져오기가 만든 파일이 입력 해시에 섞이지 않아야 한다. 1스테이지는 같은 다섯 계획을 순서대로 `play.py --stage 1 --pad --tail`에 지정한 뒤 `tests/reaudit/first/check.py --runs`로 다섯 실행 폴더를 한꺼번에 읽을 수도 있다. 가상 패드 재생은 이동·저장·복귀의 회귀 검증이다. 실제 화면의 시야와 식생 평가는 위 GL 검사로 구별한다.

@@ -10,6 +10,8 @@ import subprocess as sp
 import sys
 import time
 
+from young import drop_young
+
 TOOLS = Path(__file__).resolve().parent
 MAPS = 'abcdef'
 PLANS = Path('game/art/shared/groves')
@@ -56,6 +58,7 @@ def prepare(source):
     PLANS.mkdir(parents=True, exist_ok=True)
     for m in MAPS:
         (PLANS/f'{m}.json').write_text('[]\n')
+        print(f'  [{m}] Scaled-down trees left out of edge.young:', drop_young(Path('game'), m), flush=True)
     godot(None, log=Path('import.log'))
     dimensions = godot('dimensions.gd', log=Path('dims.log'))
     if 'pine0 [' not in dimensions:

@@ -15,8 +15,7 @@ def write(folder, name, data):
     (folder / name).write_text(json.dumps(data, separators=(",", ":"), sort_keys=True) + "\n")
 
 
-def check_spacing(adults, young):
-    stems = adults + [[f"{k}_0_{int(v)}", x, z] for k, x, z, _, _, v in young]
+def check_spacing(stems):
     near = cKDTree([row[1:3] for row in stems])
     for a, b in near.query_pairs(9.0):
         distance = math.dist(stems[a][1:3], stems[b][1:3])
@@ -30,7 +29,9 @@ def fit(folder, report):
     omit = set()
     rows = json.loads((folder / "siting.json").read_text())
     edge = json.loads((folder / "edge.json").read_text())
-    remaining = set(map(root, rows["trees"] + edge["young"]))
+    if edge["young"]:
+        raise ValueError("edge.young holds trees scaled down from grown ones. Shrubs come from art/shared/shrubs")
+    remaining = set(map(root, rows["trees"]))
     count, *rest = Path(report).read_text().splitlines()
     if not count.startswith("COUNT ") or int(count.split()[1]) != len(remaining):
         raise ValueError(f"{count}: solver and placement table disagree")
@@ -53,14 +54,13 @@ def fit(folder, report):
             stones[point] = [*xy, 0]
         else:
             raise ValueError(line)
-    pinned = len(rows["trees"]) + len(edge["young"]) - int(rows["stats"]["kept"]["tree"])
+    pinned = len(rows["trees"]) - int(rows["stats"]["kept"]["tree"])
     if pinned < 0 or any(root(r) in omit for r in rows["trees"][:pinned]):
         raise ValueError("A fixed pine requires individual inspection")
     rows["trees"] = [r for r in rows["trees"] if root(r) not in omit]
-    edge["young"] = [r for r in edge["young"] if root(r) not in omit]
-    check_spacing(rows["trees"], edge["young"])
+    check_spacing(rows["trees"])
     totals = rows["stats"]["selected"]
-    totals.update(trees=len(rows["trees"]), young=len(edge["young"]), outcrops=len(rows["stones"]) - len(stones))
+    totals.update(trees=len(rows["trees"]), outcrops=len(rows["stones"]) - len(stones))
     rows["stats"]["fit"] = dict(omitted=len(omit), fitted=len(trees), removed_stones=len(stones))
     write(folder, "siting.json", rows)
     write(folder, "edge.json", edge)

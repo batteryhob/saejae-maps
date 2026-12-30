@@ -7,7 +7,7 @@
 python3 tools/woodland/placement/refit/refit.py --before <art/af-nature 324fe9e> --game . --out ../refit --compare
 ```
 
-두 프로젝트는 읽기만 하고 `--out` 안의 사본에서 일한다. 장부는 늘 `--before`에서 시작하므로 이미 맞춘 프로젝트에서 다시 돌려도 결과가 같다. `--compare`는 결과가 `--game`에 든 자료와 바이트까지 같은지 본다. 맵 하나만 볼 때는 끝에 `g`처럼 글자를 적는다. 필요한 것은 [전체 생성](../README.md)과 같다.
+두 프로젝트는 읽기만 하고 `--out` 안의 사본에서 일한다. 장부는 늘 `--before`에서 시작하므로 이미 맞춘 프로젝트에서 다시 돌려도 결과가 같다. `--compare`는 결과가 `--game`에 든 자료와 바이트까지 같은지 본다. `--before`에 `young`(성목을 줄여 세운 나무)이 남아 있으면 되살리지 않고 비운다. 그 나무를 옮기거나 기울이던 행도 함께 지운다. 맵 하나만 볼 때는 끝에 `g`처럼 글자를 적는다. 필요한 것은 [전체 생성](../README.md)과 같다.
 
 ## 순서
 
@@ -32,7 +32,7 @@ python3 tools/woodland/placement/refit/refit.py --before <art/af-nature 324fe9e>
 
 ## 결과
 
-`<out>/<맵>/report.json`에 옮긴 나무(전후 위치, 거리, 까닭), 방향을 고친 나무, 뺀 돌과 포기, 풀의 수가 있다. 화면을 덮는 몫만 따로 잴 때는 [`cover.py`](cover.py)를 쓴다.
+`<out>/<맵>/report.json`에 비운 `young`의 수, 옮긴 나무(전후 위치, 거리, 까닭), 방향을 고친 나무, 뺀 돌과 포기, 풀의 수가 있다. 화면을 덮는 몫만 따로 잴 때는 [`cover.py`](cover.py)를 쓴다.
 
 ```sh
 python3 tools/woodland/placement/refit/cover.py <survey.bin> <views.json>

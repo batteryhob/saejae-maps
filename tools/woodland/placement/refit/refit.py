@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""맵이 바뀐 뒤 영향을 받은 배치만 다시 맞춘다. 나머지 행은 바이트까지 그대로 둔다.
+"""맵이 바뀐 뒤 영향을 받은 배치만 다시 맞춘다. 나머지 행은 바이트까지 그대로 두고, 옛 원본의 young은 비운다.
 
   python3 tools/woodland/placement/refit/refit.py --before <아트 원본> --game . --out <새 폴더> [맵...]
 
@@ -20,10 +20,11 @@ from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
 PLACEMENT = HERE.parent
-sys.path[:0] = [str(HERE), str(PLACEMENT / "runtime")]
+sys.path[:0] = [str(HERE), str(PLACEMENT), str(PLACEMENT / "runtime")]
 from bins import Survey, shape
 import watch
 from wash import _water, raster
+from young import drop_young
 
 WATER, CLIFF, BRINK, KEEP = 1, 32, 64, 128  # land.gd의 표시
 GRASS = "abcf"  # 풀을 clearance.json으로 비킨 맵. G부터는 실행 중에 비킨다
@@ -58,9 +59,13 @@ class Work:
             for name in ("project.godot", "main.tscn"):
                 shutil.copyfile(source / name, folder / name)
         # 장부는 늘 원본에서 시작한다. 이미 맞춘 프로젝트에서 다시 돌려도 같은 결과가 나온다.
+        # 옛 원본의 young은 되살리지 않는다. 두 사본에서 함께 비워야 전후의 나무가 짝이 맞는다.
+        self.young = {}
         for m in maps:
             for path in [*ledgers(m).values(), f"art/{m}/contact.res", f"art/{m}/wash.res"]:
                 shutil.copyfile(before / path, self.new / path)
+            for folder in (self.old, self.new):
+                self.young[m] = drop_young(folder, m)
         self.godot(self.old, None)
         self.godot(self.new, None)
 
@@ -114,7 +119,7 @@ class Map:
         self.named = keep["sight"].get(m, [])  # 검수에서 가려진 것으로 나온 시선
         self.text = {k: (work.new / p).read_text() for k, p in ledgers(m).items()}
         self.data = {k: json.loads(t) for k, t in self.text.items()}
-        self.report = {"map": m, "moved": [], "refitted": [], "removed_trees": [], "removed_stones": [], "herbs": [], "raised": 0}
+        self.report = {"map": m, "young_dropped": work.young[m], "moved": [], "refitted": [], "removed_trees": [], "removed_stones": [], "herbs": [], "raised": 0}
         audits = []
         for label, folder in (("before", work.old), ("after", work.new)):
             path = self.at / f"{label}.json"
@@ -132,7 +137,8 @@ class Map:
         stats, fit = self.data["siting"]["stats"], self.data["clearance"]
         if "fit" in stats:  # G–I의 수량 기록
             none = sum(r[2] == 0 for r in fit["stones"])
-            stats["selected"].update(trees=len(self.data["siting"]["trees"]), young=len(self.data["edge"]["young"]),
+            stats["selected"].pop("young", None)
+            stats["selected"].update(trees=len(self.data["siting"]["trees"]),
                                      herbs=len(self.data["edge"]["herbs"]), outcrops=len(self.data["siting"]["stones"]) - none)
             stats["fit"].update(fitted=len(fit["trees"]), removed_stones=none)
         for key, path in ledgers(self.m).items():
@@ -251,7 +257,7 @@ class Map:
                     continue
                 was = [tree["x"], tree["z"]]
                 self.place(tree, pick)
-                self.report["moved"].append({"key": tree["key"], "young": tree["young"], "from": np.round(was, 2).tolist(),
+                self.report["moved"].append({"key": tree["key"], "from": np.round(was, 2).tolist(),
                                              "to": np.round(pick[:2], 2).tolist(), "distance": round(math.dist(was, pick[:2]), 2), "why": why})
             left = again
         for tree, why in left:
@@ -343,7 +349,7 @@ class Map:
 
     def drop(self, tree, why):
         """둘 자리가 없는 장식 나무는 뺀다."""
-        rows = self.data["edge"]["young"] if tree["young"] else self.data["siting"]["trees"]
+        rows = self.data["siting"]["trees"]
         key = tuple(map(f32, tree["src"]))
         rows[:] = [r for r in rows if tuple(map(f32, r[1:3])) != key]
         self.data["groves"][:] = [r for r in self.data["groves"] if math.hypot(r[2] - tree["x"], r[4] - tree["z"]) >= .002]
@@ -549,7 +555,7 @@ def main():
         trees.unlink()
         job.light()
         (job.at / "report.json").write_text(json.dumps(job.report, ensure_ascii=False, indent=1) + "\n")
-        print(m, job.report["count"], "옮김", len(job.report["moved"]), "뺀 나무", len(job.report["removed_trees"]),
+        print(m, job.report["count"], "비운 축소 성목", job.report["young_dropped"], "옮김", len(job.report["moved"]), "뺀 나무", len(job.report["removed_trees"]),
               "기울임", len(job.report["refitted"]), "뺀 돌", len(job.report["removed_stones"]), "뺀 포기", len(job.report["herbs"]),
               "다시 앉힘", job.report["raised"], "풀", job.report.get("grass", {}), flush=True)
         for path in [*ledgers(m).values(), f"art/{m}/contact.res", f"art/{m}/wash.res"]:

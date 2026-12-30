@@ -69,7 +69,12 @@ python3 -B "$tool" verify "$record"
 python3 -B .agents/skills/saejae-level-review/scripts/test_stage.py
 python3 -B .agents/skills/saejae-level-review/scripts/test_fixture.py
 python3 -B .agents/skills/saejae-level-review/scripts/test_runtime_zip.py
+python3 -B .agents/skills/saejae-level-review/scripts/test_vegetation.py
+python3 -B .agents/skills/saejae-level-review/scripts/test_seasonal_play.py
+python3 -B .agents/skills/saejae-level-review/scripts/test_seasonal_views.py
 ```
+
+마지막 세 명령은 축소목 재사용, 잘못된 식생 장부, 다른 소스 버전의 캡처 혼용, 가려진 단서의 재검사 누락을 포함한 환경 아트 검수 도구의 회귀를 확인한다. [계절별 실제 화면 대조](../../../docs/seasons/verify.md)도 별도로 실행한다.
 
 세 번째 명령은 실제 파일 누락·변조, 외부 경로, 캐시·자료 혼입, 이전 지문과 글꼴 라이선스 누락을 검사한다.
 
