@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """External fox / fog / map QA. Python 3.9+ and Godot 4.7.2, Linux."""
 import argparse
+from contextlib import redirect_stdout
 import hashlib
 import json
 import math
 import os
 from pathlib import Path
-import shutil
+import runpy
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
@@ -89,14 +91,12 @@ def run(game, script, args, folder, env, atlas=False):
 def execute(src, dest, route, atlas=False):
     """One temporary project and profile per route. Reuse the profile for Continue."""
     game = dest / 'project'
-    game.mkdir(parents=True)
+    dest.mkdir(parents=True, exist_ok=True)
     expect((src / 'project.godot').is_file(), 'Expected a Godot source directory')
-    for name in ('main.tscn', 'project.godot', 'maps', 'src', 'fonts', 'art', 'pieces'):
-        item = src / name
-        if item.is_file():
-            shutil.copyfile(item, game / name)
-        elif item.is_dir():
-            shutil.copytree(item, game / name, ignore=shutil.ignore_patterns('.git', '.godot', '*.tmp'))
+    travel = runpy.run_path(str(ROOT.parent / 'spring/qa-travel/play.py'))
+    travel['copy_project'](src, game)
+    with redirect_stdout(sys.stderr):  # stdout stays one JSON report per map.
+        travel['import_copy'](game)
     for name in ('transit', 'adapter', 'observe'):
         origin = ROOT / 'observe.gd.in' if name == 'observe' else ROOT.parent / (name + '.gd')
         text = origin.read_text()

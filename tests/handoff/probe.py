@@ -5,12 +5,11 @@ import hashlib
 import json
 import os
 import re
-import shutil
+import runpy
 import subprocess
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-ITEMS = ("project.godot", "main.tscn", "src", "maps", "fonts", "pieces")
 RECORDER = """extends Node3D
 var observed := ""
 func on_state(state: String):
@@ -46,14 +45,17 @@ shape = SubResource("StrayBox")
 
 def fixtures(game, field, plain):
     art = game / "art"
-    art.mkdir()
-    (art / "record.gd").write_text(RECORDER, encoding="utf-8")
-    (art / field).mkdir()
+    (art / field).mkdir(parents=True, exist_ok=True)
+    paths = {art / "record.gd": RECORDER}
     for name in plain["selected"]:
         if not re.fullmatch(r"[a-zA-Z0-9_]+", name):
             raise ValueError(f"Unexpected id {name!r}")
         scene = SHELL + (STRAY if name == plain["fire"] else "")
-        (art / field / (name + ".tscn")).write_text(scene, encoding="utf-8")
+        paths[art / field / (name + ".tscn")] = scene
+    for path, content in paths.items():
+        with path.open("x", encoding="utf-8") as file:
+            file.write(content)
+    return paths
 
 
 def sha(path):
@@ -91,9 +93,10 @@ def verify(game, out, field, part):
     record = {"map_sha256": sha(game / "maps" / (field + "_data.gd"))}
     if part in ("all", "swap"):
         plain = run(game, out, field, "plain")
-        fixtures(game, field, plain)
+        installed = fixtures(game, field, plain)
         swapped = run(game, out, field, "swap")
-        shutil.rmtree(game / "art")
+        for path in installed:
+            path.unlink()
         restored = run(game, out, field, "restored")
         if not plain == swapped == restored:
             raise RuntimeError(f"State, collision or input trace mismatch on {field}. See {out}")
@@ -127,16 +130,17 @@ def main():
               "fields": {}}
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         game = Path(tmp) / "game"
-        game.mkdir()
-        for name in ITEMS:
-            src = source / name
-            if src.is_file():
-                shutil.copyfile(src, game / name)
-            elif src.is_dir():
-                shutil.copytree(src, game / name)
+        travel = runpy.run_path(str(HERE.parent / "spring/qa-travel/play.py"))
+        travel["copy_project"](source, game)
+        # Hide only swap_path("art", id) scenes. Collision pieces use shared
+        # assets too, including the rock meshes used to form cave banks.
+        for key in available:
+            for scene in (game / "art" / key).glob("*.tscn"):
+                scene.unlink()
         files = {f.relative_to(game).as_posix(): sha(f) for f in sorted(game.rglob("*"))
                  if f.is_file() and f.suffix not in {".import", ".uid"}}
         report["source_sha256"] = files
+        travel["import_copy"](game)
         for field in fields:
             report["fields"][field] = verify(game, out, field, args.part)
             for path, digest in files.items():
