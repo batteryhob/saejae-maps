@@ -10,9 +10,9 @@
 |표현|메시, 재질, 빛, 포즈, 글자|조각마다 하나인 자식 `Skin`, 맵의 `Sky`와 `Hud`, 오토로드 `Veil`|
 
 - 표현은 앞의 두 층을 읽기만 하고, 앞의 두 층은 표현을 참조하지 않는다. `Skin`, `Sky`, `Hud`를 모두 지워도 같은 입력은 같은 결과를 낸다. `map_root.gd`가 맨 끝에 `blockout.gd`와 `hud.gd`를 경로로 부르며, 파일이 없거나 깨졌으면 경고만 내고 맵을 연다. 일시정지, `map`과 `menu` 입력, 마우스 가두기는 `Hud`가 맡으므로 HUD를 바꾸면 셋을 넘겨받는다. 마우스를 가두지 않으면 마우스로 시점이 돌지 않는다.
-- 기본 상태는 무채색 블록아웃이다. 지형의 `Skin`은 충돌 면에서 뽑은 메시이고, 놓인 물건은 종류와 상태만 알리는 대역이다. 걷는 면, 막힌 사면, 잡히는 벽, 젖은 벽을 명도로만 구분한다. 질감, 색, 장식은 넣지 않는다.
-- 아트는 `res://art/<map>/<id>.tscn`으로 넣는다. 파일이 있는 id만 `Skin`이 바뀌고 나머지는 그레이박스로 남는다. 하늘, 빛, 먼 산은 `Sky.tscn`, 몸은 `player.tscn`이다. 조작, 충돌, id는 그림 장면에 넣지 않는다. 딸려 온 충돌은 끄고 카메라는 지운다. 장면 루트에 `on_state(state: String)`가 있으면 놓인 물건의 상태를 받는다. 다리의 그림은 조각의 `visible`을 따라간다.
-- 충돌까지 바꿀 때는 `res://pieces/<map>/<id>.tscn`을 넣는다. 지면의 id는 `ground`다. `map_root.gd`가 빌더 대신 그 장면을 쓴다. id, 레이어, meta는 그대로 둔다. 충돌은 지형이면 `StaticBody3D`, 물건이면 루트의 `Area3D`로만 만들고 그림을 섞지 않는다. 규칙에 어긋난 장면은 오류를 내고 버린 뒤 기본 조각을 세운다. `height()`, `floor_at()`, `stand()`, 지도, `check_built`는 교체한 뒤에도 데이터로 계산하므로 면을 옮기면 데이터도 고친다. 조건과 확인 순서는 [replacement.md](replacement.md)에 있다. `art/`와 `pieces/`는 지금 만들지 않는다.
+- [건축 통합판](vistas15/README.md)은 A~O의 지형·수계와 계절별 환경 아트에 구조물을 얹는다. 아래는 1스테이지 중심의 데이터 예시다. 현재 설치 기준은 각 맵의 장면과 건물별 설치표를 확인한다.
+- 그림은 `res://art/<map>/<id>.tscn`에 둔다. 조작, 충돌, id는 그림 장면에 넣지 않는다. 장면 루트에 `on_state(state: String)`가 있으면 놓인 물건의 상태를 받는다.
+- 충돌은 `res://pieces/<map>/<id>.tscn`에 둔다. 기본 지형 계산과 접점이 맞아야 한다. 필수 파일 누락과 잘못된 교체 장면은 오류로 처리한다. [교체 방법](replacement.md)을 따른다.
 
 ## 2. 파일마다 작성자는 하나다
 |담당|파일|결정권|완료 증거|
@@ -21,7 +21,7 @@
 |GROUND|`src/geo/ground.gd`, `src/schema.gd`, [terrain.md](terrain.md)|지면 높이와 충돌, 데이터 검사|`height()`와 아래로 쏜 레이의 차이 5 cm 이하|
 |ROCK|`src/geo/wall.gd`, `src/geo/solids.gd`, [rock.md](rock.md)|벽, 지물, 다리의 충돌|벽면과 접합부에 레이가 빠지는 틈 없음. 모든 돌출부에 캡슐이 선다|
 |PLAYER|`src/player/player.gd`, `camera.gd`, `pose.gd`, [peek-check.md](peek-check.md), [climb-camera.md](climb-camera.md)|이동, 등반, 카메라, 손발|벽에서 정지, 상하좌우, 사선, 이탈, 정상 진입, 하강을 입력만으로 수행|
-|JOURNEY|`project.godot`, `main.tscn`, `src/main.gd`, `src/journey.gd`, `src/map_root.gd`, `src/props/*.gd`, [save-compat.md](save-compat.md)|입력 맵, 레이어 이름, 전환, 저장, 상호작용, 안개 계산, 통합 부팅|A, B, C를 왕복하고 저장을 복원한 뒤 상태가 같음|
+|JOURNEY|`project.godot`, `main.tscn`, `src/main.gd`, `src/journey.gd`, `src/map_root.gd`, `src/props/*.gd`, [save.md](save.md)|입력 맵, 레이어 이름, 전환, 저장, 상호작용, 안개 계산, 통합 부팅|A, B, C를 왕복하고 저장을 복원한 뒤 상태가 같음|
 |VIEW|`src/view/blockout.gd`, `hud.gd`, `atlas.gd`, `veil.gd`, [replacement.md](replacement.md), [horizon.md](horizon.md)|그레이박스, HUD, 지도 그리기, 마우스 모드, 일시정지|표현을 지운 실행과 플레이 결과가 같음|
 
 완료 증거는 요구이며, 지금 어디까지 확인했는지는 각 문서에 적는다. `qa/**`와 `README.md`는 Codex가 쓴다(`qa/`는 아직 없다). 남의 파일은 고치지 않고 필요한 변경을 보고에 적는다. 코드를 고치면 `Saejae/`를 저장소 밖의 임시 작업 폴더에 복사하고, 4절의 시험 맵 `x`를 `maps/x.tscn`과 `maps/x_data.gd`로 넣어 확인한다.
@@ -32,7 +32,7 @@
 - 임포트가 필요한 파일은 `.godot/`가 없으면 `load()`에 실패한다. 제목·전환·HUD는 `src/ui_font.gd`에서 한글 글꼴 하나를 공유한다. 임포트된 리소스가 있으면 먼저 읽고, 임포트 전에는 `FontFile.load_dynamic_font("res://fonts/NanumGothic-Bold.ttf")`로 원본을 연다. 텍스처와 모델 파일은 쓰지 않는다.
 - 오토로드는 `Journey`(`src/journey.gd`)와 `Veil`(`src/view/veil.gd`)이다. 코드에서는 `get_node(^"/root/Journey")`로 찾는다. 전역 이름으로 쓰면 `-s` 검사 스크립트가 그 파일을 preload할 때 컴파일에 실패할 수 있다.
 - 입력은 `_physics_process`에서 `Input` 조회로 읽는다. 검사에 쓰는 `Input.action_press()`는 `_input()`을 부르지 않는다. 마우스 이동과, HUD가 버튼 이름을 고르려고 보는 기기 종류만 이벤트로 받는다.
-- 장면 파일은 `main.tscn`과 맵 세 개뿐이다. 맵 장면에는 `script = map_root.gd`, `data_script = <map>_data.gd`인 Node3D 루트 하나만 둔다. 데이터는 `data_script.get_script_constant_map()["DATA"]`로 읽는다. 저장 검증과 지도는 장면을 열지 않고 `maps/<map>_data.gd`를 이름으로 찾으므로 두 파일의 이름을 지킨다.
+- 시작 장면은 `main.tscn`이고, 맵은 다섯 스테이지에 세 개씩 있다. 맵 장면에는 `script = map_root.gd`, `data_script = <map>_data.gd`인 Node3D 루트 하나만 둔다. 데이터는 `data_script.get_script_constant_map()["DATA"]`로 읽는다. 저장 검증과 지도는 장면을 열지 않고 `maps/<map>_data.gd`를 이름으로 찾으므로 두 파일의 이름을 지킨다.
 - `godot --path Saejae`는 이어하기와 새로 시작이 있는 제목 화면을 연다. `godot --path Saejae res://maps/b.tscn`은 맵만 연다. 이때는 저장을 읽지 않고 빈 진행으로 시작하며, 출입구로 다른 맵에도 간다. 뒤에 `-- --entry=BC`를 붙이면 그 자리에서 시작한다. `--entry`는 처음 뜬 맵이 한 번 쓰고, 그 맵에 없는 id면 경고한 뒤 다음 후보를 쓴다. 다 열리면 `[map b] 지면 N ms, 전체 N ms, 시작 BC`를 찍는다.
 
 ## 4. 맵 데이터
@@ -67,7 +67,7 @@ const DATA := {
 		"ways": [["x_w1_p1", Vector2(20, 34.5), "x_w1_p2", "rim"], ["x_w1_p1", "x_w1_p3", "rim"], ["x_w1_p4"]]}],
 	"solids": [  # at: [x, 바닥 y, z, yaw], size: 폭, 높이, 깊이. kind는 boulder, pine, house, cave. 굴과 집은 floor 위에 놓고 yaw는 입구 방향이다
 		{"id": "x_rock1", "kind": "boulder", "size": Vector3(4, 3, 3.5), "at": [[13, 14.0, -57, 20]]}, {"id": "x_cave", "kind": "cave", "size": Vector3(5, 4, 5), "at": [[-16.5, 14.8, -76, -90]]}],
-	"links": [{"id": "x_l1", "from": Vector3(-27, 17, -13), "to": Vector3(-9.5, 8.1, -9), "w": 1.6, "open": false}],  # 걷는 다리. from과 to는 윗면 양 끝의 중심, 32° 이하. false면 레버로 열 때까지 map_root가 충돌과 표시를 끈다
+	"links": [{"id": "x_l1", "from": Vector3(-27, 17, -13), "to": Vector3(-9.5, 8.1, -9), "w": 1.6}],  # 걷는 다리. from과 to는 윗면 양 끝의 중심, 32° 이하. 처음부터 양방향 통행
 	"arenas": [{"id": "x_a1", "why": "X-3", "floor": "x_p1", "center": Vector3(1, 14.8, -70), "clear": 14.0, "exits": ["x_f1", "x_w1"]}],  # 반경 clear 안에는 불, 표적, 안내(hint)만 둔다
 	"props": [  # 공통: id, kind, pos, yaw(생략하면 0)
 		{"id": "start", "kind": "start", "pos": Vector3(9, 4.5, 28), "yaw": 25}, {"id": "AB", "kind": "portal", "pos": Vector3(-42, 76, -143), "yaw": 35, "to": "b", "w": 6.0},
@@ -75,7 +75,7 @@ const DATA := {
 		{"id": "x_stone1", "kind": "stone", "pos": Vector3(-60, 45, -61)}, {"id": "x_loot1", "kind": "loot", "pos": "x_w1_p3", "item": "sansam"}, {"id": "x_fire1", "kind": "fire", "pos": Vector3(1, 14.8, -70), "arena": "x_a1"},
 		{"id": "x_dummy1", "kind": "dummy", "pos": Vector3(-1, 15.1, -76), "arena": "x_a1"}, {"id": "x_dummy2", "kind": "dummy", "pos": Vector3(4, 15.1, -75.5), "arena": "x_a1"},
 		{"id": "x_artisan", "kind": "npc", "pos": Vector3(-16, 14.8, -65), "role": "artisan", "lines": ["장비를 지어 주는 곳이오."]},
-		{"id": "x_fox1", "kind": "fox", "pos": Vector3(-20, 8.2, -24), "reveals": ["x_stone1", "x_artisan"]}, {"id": "x_lever1", "kind": "lever", "pos": Vector3(-28, 17.9, -15), "link": "x_l1"}, {"id": "x_hint1", "kind": "hint", "pos": Vector3(0, 15.7, -89), "r": 5.0, "text": "{look_up}로 벽 위를 살피고 솟은 바위를 골라 오르세요."}],
+		{"id": "x_fox1", "kind": "fox", "pos": Vector3(-20, 8.2, -24), "reveals": ["x_stone1", "x_artisan"]}, {"id": "x_hint1", "kind": "hint", "pos": Vector3(0, 15.7, -89), "r": 5.0, "text": "{look_up}로 벽 위를 살피고 솟은 바위를 골라 오르세요."}],
 	"routes": [{"id": "x_main", "kind": "main", "via": ["start", "x_f1", "x_p1", "x_w1", "x_f2", "x_f4", "AB"]}, {"id": "x_return", "kind": "return", "via": ["AB", "x_f4", "x_f2", "x_l1", "x_f1", "start"]},
 		{"id": "x_carry1", "kind": "carry", "via": ["x_stone1", "x_f2", "x_l1", "x_f1", "x_p1", "x_plinth"]}, {"id": "x_carry2", "kind": "carry", "via": ["x_stone1", "x_f2", "x_w1", "x_p1", "x_plinth"]},  # carry2는 같은 돌을 지닌 채 벽을 내려오는 다른 길
 		{"id": "x_side1", "kind": "side", "via": ["x_f1", "x_f3", "x_fox1"]}],
@@ -108,7 +108,7 @@ const DATA := {
 |`stone`, `loot`|loot는 `item: "gotgam"`, `"herb"`, `"sansam"` 중 하나|돌은 한 번에 하나만 든다. loot는 주웠다는 기록만 남긴다. 돌출부 id는 loot의 `pos`에만 쓴다|돌은 `rest`, `carried`, `stacked`. loot는 `there`, `taken`|
 |`fox`, `npc`|fox는 `reveals`, npc는 `role`과 `lines: [String]`|맵마다 여우 하나가 서로 다른 두 id를 알려 준다. A는 돌과 장인(`artisan`), B는 돌 두 개, C는 돌과 필드 중간보스 자리(`midboss`)다. 안개는 그대로다. 중간보스 자리는 장비 재료를 얻을 곳을 안내하는 표식이다|`hidden`, `found`. npc는 `new`, `met`|
 |`fire`, `dummy`|`arena`|불을 차면 플레이어 반대쪽으로 불씨가 7 m, 좌우 35° 튄다. 그 안에 있는 같은 `arena`의 표적이 3 s 멈춘다. 불은 8 s 뒤 다시 붙고, 그동안은 차지지 않는다 `[가설]`. 표적은 적이 아닌 중립 기둥이며 칼을 맞아도 변하지 않는다|`lit`, `out`. 표적은 `idle`, `stunned`|
-|`lever`, `hint`|lever는 `link`, hint는 `r`, `text`|레버는 link를 영구히 연다. hint는 처음 들어설 때 한 번 뜬다. `{kick}` 같은 토큰은 HUD가 버튼 이름으로 바꾼다. 없는 입력 이름은 오류다. 한 줄에 넘치는 글은 문장마다 줄을 바꾸므로 문장 하나는 한 줄(1280×720에서 720 px)을 넘지 않게 쓴다|`shut`, `open`. hint는 `new`, `seen`|
+|`hint`|`r`, `text`|안내는 처음 들어설 때 한 번 뜬다. `{kick}` 같은 토큰은 HUD가 버튼 이름으로 바꾼다. 없는 입력 이름은 오류다. 한 줄에 넘치는 글은 문장마다 줄을 바꾸므로 문장 하나는 한 줄(1280×720에서 720 px)을 넘지 않게 쓴다|`new`, `seen`|
 
 ### 검사가 막는 것
 - `pos.y`와 바닥의 차이가 1 m를 넘으면 오류다. 1 m 이내면 실행할 때 바닥에 붙인다. 모르는 키, 중복 id, 없는 참조도 오류다. 구조로 표현할 수 없는 배치는 새 키를 만들지 말고 보고한다.
@@ -175,23 +175,23 @@ static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress
 ```
 - `map_root.gd`는 구조 검사, 지면 계산, 높이 검사, 조각, prop, 물리 프레임 2회, prop을 바닥에 붙이기, 플레이어 배치, 물리 프레임 1회, `dress`, `Hud`, `playable`, `map_entered` 순서로 연다. 맵만 열어도 그동안 `traveling`이 true이고 플레이어는 입력을 무시한다. `Veil`은 시작할 때와 `travel_started`에 화면을 가리고, `map_entered` 뒤 0.6 s에 걸쳐 연다. 입력은 `map_entered`부터 받는다.
 - `anchor()`는 prop의 지금 자리, 벽의 꼭대기 중앙, cone과 fan의 설 자리, floor의 가운데 점, arena의 `center`, 지물의 첫 `at`, 다리의 가운데를 준다. 능선, 경로, `rib`, `groove`, 없는 id는 오류다.
-- `pins()`는 `{"id", "kind", "pos"}` 목록이다. 벽(발치 중앙), 출입구, 관문, 기도굴, 기단, 장인(`npc`), 중간보스 자리(`midboss`), 레버는 안개가 걷히면 뜬다. 돌은 여우가 알려 주거나 한 번 내려놓으면 뜬다. 필드 아이템은 안개가 걷혀도 표시하지 않는다. 여우가 알려 준 id는 안개 위에도 뜬다. 작은 지도에서는 화면 범위 안의 표시만 보인다. 챙긴 loot와 들거나 쌓은 돌은 빠진다. HUD는 돌출부 위치를 표시하지 않는다.
+- `pins()`는 `{"id", "kind", "pos"}` 목록이다. 벽(발치 중앙), 출입구, 관문, 기도굴, 기단, 장인(`npc`), 중간보스 자리(`midboss`)는 안개가 걷히면 뜬다. 돌은 여우가 알려 주거나 한 번 내려놓으면 뜬다. 필드 아이템은 안개가 걷혀도 표시하지 않는다. 여우가 알려 준 id는 안개 위에도 뜬다. 작은 지도에서는 화면 범위 안의 표시만 보인다. 챙긴 loot와 들거나 쌓은 돌은 빠진다. HUD는 돌출부 위치를 표시하지 않는다.
 - HUD의 높이는 출발점(`start`)을 0으로 놓은 상대 높이다. `출발점 기준 +139 m`처럼 적으며 해발 고도가 아니다. 서로를 가리키는 같은 id의 출입구를 한자리로 보고 맵마다 따로인 y를 잇는다. 맵을 열 때 `maps/<map>_data.gd`의 `pos.y`로 셈하고 저장하지 않으므로, 출입구나 `start`의 y를 고치면 표시도 따라 바뀐다. 데이터와 `snapshot()`의 y는 그 맵만의 값 그대로다. 이웃 데이터가 없어 `start`까지 이어지지 않으면 `이 맵 기준`으로 그 y를 보인다.
-- `changed`의 `key`는 `lesson`, `taken`, `found`, `met`, `opened`, `hinted`, `stones`, `fog`다. `id`는 `lesson`이면 `climb`이나 `fire`, `opened`면 다리, `fog`면 맵의 이름이고 나머지는 그 prop이다.
+- `changed`의 `key`는 `lesson`, `taken`, `found`, `met`, `hinted`, `stones`, `fog`다. `id`는 `lesson`이면 `climb`이나 `fire`, `fog`면 맵의 이름이고 나머지는 그 prop이다.
 - 충돌 레이어는 1 `world`, 2 `climb`, 3 `player`, 4 `trigger`다. 지면과 지물은 1, 잡히는 벽은 1과 2, 플레이어는 3, prop은 4에 둔다. 소나무 수관은 비운다. 출입구, 관문, hint의 판정은 바닥 아래 2 m부터 위 6 m까지이고, `map_root`가 몸 가운데 한 점으로 물어 `presence()`로 알린다.
 
 ## 6. 진행 상태는 Journey만 바꾼다
 ```json
-{"v": 1, "map": "b", "prayer": "b_prayer", "marks": {"lesson": ["climb", "fire"], "taken": [], "found": ["a_fox1"], "met": [], "opened": [], "hinted": []},
+{"v": 1, "map": "b", "prayer": "b_prayer", "marks": {"lesson": ["climb", "fire"], "taken": [], "found": ["a_fox1"], "met": [], "hinted": []},
  "stones": {"a_stone1": {"at": "plinth"}, "b_stone1": {"at": "ground", "map": "b", "pos": [12.0, 48.5, -90.0]}}, "fog": {"a": [12, 13], "b": [], "c": []}}
 ```
 - 같은 요청을 두 번 받아도 결과가 같다. `lesson`의 `climb`은 벽을 10 m 이상 올라 꼭대기에 서면, `fire`는 불씨로 표적을 멈추면 기록한다. 10 m는 그 벽에서 가장 낮았던 발 높이부터 재고, 돌출부에서 쉬어도 이어진다. 안개 칸은 `bounds` 모서리부터 10 m씩이고 번호는 `ix + iz * 256`이다. 0.25 s마다 반경 30 m를 밝힌다.
 - 돌의 `at`은 `carried`, `ground`, `plinth`다. 기록에 없는 돌은 데이터의 `pos`에 있다. `carried`는 스테이지 전체에서 하나 이하이며 저장과 이어하기에서도 그 상태를 유지한다. `plinth`는 되돌리지 않는다. 쌓은 개수는 기록에서 세며 따로 저장하지 않는다.
 - 돌을 지닌 채 벽을 오르내리고 출입구를 지날 수 있다. 떨어져 `safe`로 돌아와도 돌은 `carried` 그대로다. 맵은 돌의 출신이 아니라 이 기록을 보고 돌을 만든다. 놓을 때는 앞 0.9 m, 발밑, 뒤와 좌우 0.45 m 순으로 발보다 1.2 m 넘게 낮지 않은 바닥을 찾는다. 벽이 가로막으면 그 앞을 살핀다. 모두 실패하면 마지막 안전 지점의 바닥을 쓴다.
-- 디스크에는 기도할 때만 쓴다. `user://s1.json.tmp`에 쓴 뒤 `user://s1.json`으로 이름을 바꾼다. 임시 파일만 남았으면 그것을 읽는다. 손에 든 돌은 저장본에도 `carried`로 적는다. 쓰지 못하면 이전 저장을 지키고 `notice`로 알린다. 맵만 열었을 때도 기도하면 이 파일을 덮어쓴다.
-- 이어하기는 저장한 맵의 기도굴에서 시작한다. `v`, `map`과 `prayer`, 여섯 `marks`, 돌의 id와 자리, 안개 번호 중 하나라도 맞지 않으면 저장 전체를 없는 것으로 다룬다. 그 파일은 지우지 않지만 다음 기도가 덮어쓴다. `marks`와 `fog`의 모르는 id는 버리지 않는다. 기도굴이나 돌의 id를 바꾸면 이전 저장이 열리지 않는다. 판정표는 [save-compat.md](save-compat.md)에 있다.
+- 기도할 때 현재 스테이지 번호 N에 해당하는 `user://sN.json.tmp`에 쓴 뒤 `user://sN.json`으로 이름을 바꾼다. 확정 파일만 읽는다. 운반 중인 돌은 `carried`로 기록한다.
+- 이어하기는 저장한 맵의 기도굴에서 시작한다. 다섯 진행 목록과 돌의 ID, 위치, 안개 번호 등을 검증한다. 맞지 않는 파일을 섞어 읽지 않는다. [저장 검증](save.md)을 따른다.
 - 저장하지 않는 것은 기도굴 밖의 위치, 기력, 칼, 불과 표적의 남은 시간, `safe`다. `resume()`과 새로 시작은 상태를 통째로 바꾸며 `changed`를 내지 않으므로, 듣는 쪽은 `map_entered`에서 다시 읽는다.
-- 전환 중에 온 전환 요청은 무시한다. 대상 장면을 먼저 열어 보고, 실패하면 지금 맵에 남아 `notice`로 알린다. 그다음 `travel_started`, 0.35 s 대기, 장면 교체, 도착, `map_entered` 순서다. 도착한 출입구는 플레이어가 판정 밖으로 나간 뒤에 켜진다. 시작 지점은 `--entry`, 출입구, 저장한 기도굴, `default_entry` 순서로 고른다.
+- 전환 중에 온 전환 요청은 무시한다. 대상 장면을 먼저 확인한다. 필수 맵을 열지 못하면 원인을 남기고 중단한다. 그다음 `travel_started`, 0.35 s 대기, 장면 교체, 도착, `map_entered` 순서다. 도착한 출입구는 플레이어가 판정 밖으로 나간 뒤에 켜진다. 시작 지점은 `--entry`, 출입구, 저장한 기도굴, `default_entry` 순서로 고른다.
 
 ## 7. 조작과 움직임
 |동작|패드 번호|키보드와 마우스|
@@ -212,7 +212,7 @@ static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress
 - 소원성취돌은 한 손에 드는 작은 돌이다. 땅과 공중에서는 손에 들고, 벽에 붙은 동안(`climb`, `mantle`)에는 허리에 찼다가 벽을 벗어나면 다시 손에 든다. 속도, 점프, 회피, 부착, 기력은 맨손과 같다. 손과 허리는 `carry_point()`가 주는 자리만 다르고 `Journey`의 기록은 모두 `carried`다. 돌은 `attack`으로 칼을 뽑거나 `interact`로 내려놓거나 쌓을 때만 몸을 떠난다. 두 입력 모두 벽에서는 시작되지 않으므로 오르는 도중에 잃지 않는다.
 
 ## 8. 검수 연결점과 미확인 사항
-- `Journey`, 맵 루트, 플레이어에 읽기 전용 `snapshot() -> Dictionary`를 둔다. Journey는 6절의 형식에 `carried`, `stacked`, `traveling`을 더한다. 맵은 `map`, `entry`, `playable`, `pieces: {id: {kind, state, pos}}`, `pins`를 준다. `state`는 prop과 다리에만 있고 나머지는 빈 문자열이다.
+- `Journey`, 맵 루트, 플레이어에 읽기 전용 `snapshot() -> Dictionary`를 둔다. Journey는 6절의 형식에 `carried`, `stacked`, `traveling`을 더한다. 맵은 `map`, `entry`, `playable`, `pieces: {id: {kind, state, pos}}`, `pins`를 준다. `state`는 prop에만 있고 나머지는 빈 문자열이다.
 - 플레이어는 `state`, `pos`, `vel`, `yaw`, `cam_yaw`, `cam_pitch`, `stamina`, `slope`, `wall`, `normal`, `contacts: [{limb, pos, normal, held}]`, `carrying`, `armed`, `focus`, `safe`를 준다. `state`는 `ground`, `air`, `climb`, `mantle`, `dodge`, `kick`, `swing`, `locked` 중 하나다. `locked`는 `traveling` 동안이다. 공중에서는 `normal`이 0이고, 벽 밖에서는 `contacts` 넷의 `held`가 모두 false다.
 - 검사는 `Input`과 `--entry`로만 진행한다. `--entry`는 `start`, 출입구, 관문, 기도굴만 받는다. 순간이동, 무적, 속도 변경, 상태 쓰기용 검사 함수는 만들지 않는다.
 - 본편은 `boss_reached`, `changed`, `snapshot()`에 연결한다. 보스전에서 돌아올 때는 `Journey.travel("c", "BOSS")`로 관문 6 m 안쪽에 세울 수 있다. 코드에서 읽은 경로이며 실행 기록은 없다.
@@ -220,8 +220,8 @@ static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress
   - **형식.** `Player.new()`로 만드는 `CharacterBody3D`이고 스크립트는 GDScript다. 장면(`PackedScene`)이면 `_place_player()`의 그 줄도 고친다. 맵은 `setup()`, `place()`, `carry_point()`, `global_position`, `topped`를 쓰고, HUD는 `snapshot()`, `topped`, `slipped`와 그 스크립트에 직접 적은 상수 `STAMINA`를 읽는다. 상수가 없으면 100으로 본다. `snapshot()`은 위의 키를 모두 준다. 그룹 `player`와 레이어 3에 두고, 카메라도 스스로 켠다.
   - **방향.** 루트의 원점은 발바닥이고 -Z가 몸의 앞이다. `place()`가 받는 자리와 `carry_point()`가 주는 자리도 -Z가 앞이다. yaw 0은 북쪽(-z)이고 양수는 서쪽으로 돈다. 모델의 앞이 +Z면 루트가 아니라 모델만 돌린다. 루트가 뒤집히면 돌이 등 뒤에 놓이고 지도의 화살표도 반대로 선다.
   - **입력.** `traveling` 동안 입력을 무시하고, `Journey.carried()`로 든 돌을 확인하고, `prop.gd` 머리말의 순서로 입력을 보낸다. `interact`는 발에서 0.5 m 안의 들 수 있는 돌이 가까운 순서보다 먼저다. 이 예외를 빠뜨리면 기도 자리에 겹쳐 놓인 돌을 그 위에서 들 수 없고 기도만 되풀이한다.
-- 1스테이지에만 맞는 값은 `schema.gd`의 `DOORS`, `PER_MAP`, `NEIGHBORS`, `ENTRY`, `TAUGHT`와 돌 4개, `journey.gd`의 `FIRST_MAP`, `SAVE_PATH`, `TEMP_PATH`, `STAGE_STONES`와 `_blank()`의 맵 이름, `main.gd`의 제목, `hud.gd`와 `atlas.gd`의 산군전 문구다. 다른 스테이지로 늘릴 때 함께 바꾼다.
-- 본편의 저장 형식과 아이템 id, 적의 크기와 공격 거리, 이 규격의 등반감은 확인하지 못했다. 이 문서는 2026-12-26의 코드를 읽고 맞춘 것이며 실행 결과가 아니다. 그날 [rock.md](rock.md), [peek-check.md](peek-check.md), [climb-camera.md](climb-camera.md), [save-compat.md](save-compat.md), [replacement.md](replacement.md)는 고친 코드를 아직 실행하지 않았다고 적고 있다. HUD의 상대 높이(5절)와 안내의 줄바꿈(4절)도 실행 전이다. 돌을 지닌 달리기와 등반(7절), 벽을 지나는 `carry`(4절)는 같은 날 바뀐 요구이며 실행해 확인한 기록이 아직 없다. 인수할 때 이 문서들의 확인 목록부터 돌린다.
+- 스테이지 구성은 `journey.gd`의 `STAGES`에 있다. 스테이지별 세 맵, 돌 네 개와 짝을 이루는 출입구를 함께 검사한다.
+- 이 문서는 입력과 파일 구조를 안내한다. 검수 결과와 미확인 사항은 [최신 건축 통합 기록](vistas15/README.md)에서 확인한다.
 
 ## 9. 지난 결정
 아래의 지난 결정은 효력이 없다. 이전 설계 기록과 검수 수치를 읽을 때만 참고한다. 바꾼 지시의 원문은 [brief.md](../brief.md#이전-지시-2026-12-26)에 있다.

@@ -18,7 +18,8 @@ const SAVE_PATH := "user://s%d.json"  # 번호는 스테이지다
 const TEMP_PATH := "user://s%d.json.tmp"
 const MAP_PATH := "res://maps/%s.tscn"
 const DATA_PATH := "res://maps/%s_data.gd"  # 그 장면의 data_script. 계약서 3절의 이름 규칙이다
-const MARKS: Array[String] = ["lesson", "taken", "found", "met", "hinted"]
+const MARKS := {"lesson": "", "taken": "loot", "found": "fox", "met": "npc", "hinted": "hint"}  # 기록의 이름 → 그 id로 맵에 놓인 prop의 kind. lesson만 물건이 아니라 LESSONS를 적는다
+const LESSONS: Array[String] = ["climb", "fire"]
 const VEIL_SECONDS := 0.35  # Veil이 화면을 다 가릴 때까지 기다리는 시간
 const FOG_STRIDE := 256  # 안개 칸 번호는 ix + iz * 256
 const STAGE_STONES := 4  # 기획서의 스테이지 최대치. 맵 데이터에 돌이 더 있어도 저장은 이보다 많이 받지 않는다
@@ -36,17 +37,19 @@ var _portal := ""  # 방금 지난 출입구. 다음에 뜨는 맵이 한 번 �
 
 
 ## 맵 장면을 바로 열면 이 빈 상태로 시작한다. 디스크의 저장은 resume()만 읽으므로 검사가 남의 저장에 좌우되지 않는다.
-## --stage는 제목 화면이 처음 보일 스테이지다. 없으면 1이다.
+## --stage는 제목 화면이 처음 보일 스테이지다. 적지 않으면 1이고, 잘못 적으면 까닭을 알리고 게임을 끝낸다.
 func _init() -> void:
 	var number := 1
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--entry="):
 			_asked = arg.trim_prefix("--entry=")
-		elif arg.begins_with("--stage="):
-			number = arg.trim_prefix("--stage=").to_int()
-	if not STAGES.has(number):
-		push_warning("journey: --stage는 %s 가운데 하나다. 1스테이지로 연다" % [STAGES.keys()])
-		number = 1
+		elif arg.get_slice("=", 0) == "--stage":
+			var asked := arg.trim_prefix("--stage").trim_prefix("=")
+			number = asked.to_int() if asked.is_valid_int() else 0  # to_int()만 쓰면 "2x"도 2가 된다
+			if not STAGES.has(number):
+				push_error("journey: %s: --stage=에는 %s 가운데 하나를 적는다" % [arg, STAGES.keys()])
+				(Engine.get_main_loop() as SceneTree).quit(2)  # 아직 트리 밖이라 get_tree()가 없다
+				return
 	_adopt(_blank(number))
 
 
@@ -299,7 +302,7 @@ static func _read_save(number: int) -> Dictionary:
 		return {}
 	var state := _unpack(FileAccess.get_file_as_string(path), number)
 	if state.is_empty():
-		push_warning("journey: 저장이 깨졌거나, 버전이 다르거나, 다른 스테이지의 것이거나, 기도굴이나 돌이 맵 데이터와 맞지 않아 없는 것으로 다룬다: %s" % path)
+		push_warning("journey: 저장이 깨졌거나, 버전이 다르거나, 다른 스테이지의 것이거나, 맵이나 id가 지금 맵 데이터와 맞지 않아 없는 것으로 다룬다: %s" % path)
 	return state
 
 
@@ -346,9 +349,8 @@ static func _pack_stone(record: Dictionary) -> Dictionary:
 
 # 저장 파일은 밖에서 온 값이다. 아래에서 모두 확인해 안쪽 형식으로 바꾼다.
 # 하나라도 어긋나면 빈 Dictionary를 주고, 그 뒤의 코드는 형식을 다시 의심하지 않는다.
-# 기도굴과 돌의 id는 맵 데이터에 있어야 한다. 어긋난 것만 빼고 받으면 다음 기도가 그만큼 잃은 채로 덮어쓴다.
-# marks와 fog의 모르는 id는 묻는 곳이 없어 진행을 바꾸지 않는다. 버리지 않고 그대로 다시 저장한다.
-# 다른 스테이지의 맵과 id는 모르는 것이 아니라 섞인 것이다. 어디에 있든 저장 전체를 받지 않는다.
+# 맵, 기도굴, 돌, marks의 id는 모두 지금 맵 데이터에 있어야 한다. 없앤 id와 다른 스테이지의 id도 어긋난 것이다.
+# 어긋난 것만 빼고 받으면 다음 기도가 그만큼 잃은 채로 덮어쓴다. 어디에 있든 저장 전체를 받지 않는다.
 
 ## number는 스테이지다. 빼면 1스테이지의 저장으로 읽는다.
 static func _unpack(text: String, number := 1) -> Dictionary:
@@ -368,18 +370,20 @@ static func _unpack(text: String, number := 1) -> Dictionary:
 		return {}
 	if raw["stones"].size() > STAGE_STONES:
 		return {}
+	if not raw["fog"].has_all(STAGES[number]):  # 가 보지 않은 맵도 빈 칸으로 적는다
+		return {}
 	if not _is_placed(raw["map"], raw["prayer"], "prayer", number):
 		return {}
 
 	var state := _blank(number)
 	state["map"] = raw["map"]
 	state["prayer"] = raw["prayer"]
-	for key in MARKS:
+	for key: String in MARKS:
 		var ids: Variant = raw["marks"].get(key)
 		if not (ids is Array):
 			return {}
 		for id: Variant in ids:
-			if not (id is String) or _is_foreign(id, number):
+			if not (id is String) or not _is_markable(key, id, number):
 				return {}
 			state["marks"][key][id] = true
 	var held := 0
@@ -393,7 +397,7 @@ static func _unpack(text: String, number := 1) -> Dictionary:
 		return {}
 	for map_id: String in raw["fog"]:
 		var cells: Variant = raw["fog"][map_id]
-		if not (cells is Array) or _is_foreign(map_id, number):
+		if not (cells is Array) or _map_data(map_id, number).is_empty():
 			return {}
 		var known := {}
 		for cell: Variant in cells:
@@ -423,6 +427,11 @@ static func _unpack_stone(raw: Variant, number: int) -> Dictionary:
 	return {"at": "ground", "map": raw["map"], "pos": spot}
 
 
+## 지금 게임이 그 기록에 적는 id인가. 출신 맵은 id 앞글자다.
+static func _is_markable(key: String, id: String, number: int) -> bool:
+	return id in LESSONS if key == "lesson" else _is_placed(id.get_slice("_", 0), id, MARKS[key], number)
+
+
 ## 그 맵의 데이터에 그 종류로 놓인 id인가
 static func _is_placed(map_id: String, id: String, kind: String, number: int) -> bool:
 	for row: Dictionary in _map_data(map_id, number).get("props", []):
@@ -445,9 +454,9 @@ static func _map_data(map_id: Variant, number: int) -> Dictionary:
 	return data if data.get("map") == map_id else {}  # map_root는 돌을 데이터의 맵 이름으로 찾는다
 
 
-## 다른 스테이지의 맵이거나 그런 맵의 id인가. id는 맵 이름으로 시작한다. "climb"처럼 맵이 없는 id는 어느 스테이지나 쓴다.
-static func _is_foreign(id: String, number: int) -> bool:
-	return stage_of(id.get_slice("_", 0)) not in [0, number]
+## 다른 스테이지의 맵인가. 목록에 없는 시험 맵은 어느 스테이지나 쓴다.
+static func _is_foreign(map_id: String, number: int) -> bool:
+	return stage_of(map_id) not in [0, number]
 
 
 ## JSON의 정수는 float으로 들어온다. 칸 번호와 버전에 쓴다.

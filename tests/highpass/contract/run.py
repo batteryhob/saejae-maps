@@ -37,6 +37,8 @@ PROBES = [
     ("travel5", "travel.gd", ["--stage=5", "--case=new"], []),
     ("resume5", "travel.gd", ["--stage=5", "--case=resume"], []),
 ]
+# 잘못 적은 --stage. 다른 스테이지로 열지 않고 까닭을 알리며 종료값 2로 끝나야 한다
+MISTAKES = ("--stage", "--stage=", "--stage=0", "--stage=6", "--stage=-1", "--stage=2x", "--stage=1.5", "--stage=two")
 
 
 def copy(source, game):
@@ -50,11 +52,31 @@ def copy(source, game):
             shutil.copytree(path, game / part, ignore=skip)
 
 
-def probe(game, home, drift, name, script, args, wanted):
+def profile(home):
     env = {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY")}
     env.update(HOME=str(home), TMPDIR=str(home), XDG_DATA_HOME=f"{home}/data", XDG_CONFIG_HOME=f"{home}/config",
                XDG_CACHE_HOME=f"{home}/cache", XDG_STATE_HOME=f"{home}/state", GODOT_SILENCE_ROOT_WARNING="1",
                HIGHPASS_PROFILE=f"{home}/data/godot/app_userdata/문경새재")
+    return env
+
+
+def refuse(game, home):
+    home.mkdir()
+    flaws = []
+    for arg in MISTAKES:
+        done = subprocess.run(["godot", "--headless", "--path", str(game), "--", arg], env=profile(home), cwd=home,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)
+        errors = re.findall(r"^(?:SCRIPT |USER )?ERROR: (.*)$", done.stdout, re.M)
+        if done.returncode != 2 or len(errors) != 1 or not errors[0].startswith(f"journey: {arg}: "):
+            flaws.append(f"{arg}: 종료값 {done.returncode}, 오류 {errors}")
+    print(f"{'실패' if flaws else '통과'}  mistake  {len(MISTAKES):>5}건")
+    for line in flaws:
+        print("      " + line)
+    return not flaws
+
+
+def probe(game, home, drift, name, script, args, wanted):
+    env = profile(home)
     began = time.monotonic()
     log = home.parent / f"{name}.log"
     with log.open("w") as stream:  # 오래 걸리는 검사를 도는 동안에도 읽을 수 있다
@@ -92,7 +114,7 @@ def main():
     ap.add_argument("--source", type=Path, default=HERE.parents[2], help="project.godot가 있는 폴더")
     ap.add_argument("--work", type=Path, help="사본, 캐시, 로그를 둘 폴더. 저장소 밖이어야 한다. 없으면 시스템 임시 폴더이고 끝나면 지운다")
     ap.add_argument("--live", type=int, nargs="*", choices=(4, 5), default=[], help="임시 맵 대신 진짜 맵을 쓸 스테이지")
-    ap.add_argument("--only", nargs="*", help="돌릴 검사. absent bare %s" % " ".join(p[0] for p in PROBES))
+    ap.add_argument("--only", nargs="*", help="돌릴 검사. absent bare mistake %s" % " ".join(p[0] for p in PROBES))
     a = ap.parse_args()
     source = a.source.resolve()
     if a.work is not None:
@@ -131,6 +153,8 @@ def main():
     for stage in fixture.STAGES:
         if stage not in a.live:
             fixture.build(game / "maps", stage)
+    if wanted("mistake"):
+        good = refuse(game, root / "mistake") and good
     for row in PROBES if a.live else [BARE, *PROBES]:
         if wanted(row[0]):
             good = run(row) and good

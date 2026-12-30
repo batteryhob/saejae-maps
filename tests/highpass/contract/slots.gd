@@ -3,6 +3,7 @@ extends "probe.gd"
 
 const STAGES := {1: "abc", 2: "def", 3: "ghi", 4: "jkl", 5: "mno"}
 const ERRANDS := {4: ["j_story", "l_help"], 5: []}
+const KINDS := {"taken": "loot", "found": "fox", "met": "npc", "hinted": "hint"}  # 기록 → 그 id로 놓인 물건
 
 var saved := {}  # 스테이지 → 저장한 글
 
@@ -92,7 +93,12 @@ func _damage(stage: int) -> void:
 			for map in maps:
 				for row: Dictionary in props_in(data_of(map), "stone"):
 					raw["stones"][row["id"]] = {"at": "plinth" if raw["stones"].size() < 3 else "carried"},
-		"모르는 배움": func(raw: Dictionary) -> void: raw["marks"]["lesson"].append("someday"),
+		"지금 맵의 모든 배움과 활동": func(raw: Dictionary) -> void:
+			raw["marks"]["lesson"] = ["climb", "fire"]
+			for key: String in KINDS:
+				raw["marks"][key] = []
+				for map in maps:
+					raw["marks"][key].append_array(props_in(data_of(map), KINDS[key]).map(func(row: Dictionary) -> String: return row["id"])),
 	}
 	for title: String in fine:
 		_write(_path(stage), _changed(good, fine[title]))
@@ -112,10 +118,16 @@ func _damage(stage: int) -> void:
 		"다른 스테이지의 부탁": func(raw: Dictionary) -> void: raw["marks"]["taken"].append(other + "_story"),
 		"앞 스테이지의 흔적": func(raw: Dictionary) -> void: raw["marks"]["taken"].append("g_trace"),
 		"다른 스테이지의 안개": func(raw: Dictionary) -> void: raw["fog"][other] = [1],
+		"없는 맵의 안개": func(raw: Dictionary) -> void: raw["fog"]["zz"] = [1],
+		"빠진 맵의 안개": func(raw: Dictionary) -> void: raw["fog"].erase(maps[2]),
+		"없는 배움": func(raw: Dictionary) -> void: raw["marks"]["lesson"].append("someday"),
+		"다른 기록의 id": func(raw: Dictionary) -> void: raw["marks"]["met"].append(_first(maps[0], "fox")),
 		"빠진 기록": func(raw: Dictionary) -> void: raw["marks"].erase("taken"),
 		"모르는 기록": func(raw: Dictionary) -> void: raw["marks"]["extra"] = [],
 		"다른 버전": func(raw: Dictionary) -> void: raw["v"] = 2,
 	}
+	for key: String in KINDS:
+		bad["없앤 id가 남은 " + key] = func(raw: Dictionary) -> void: raw["marks"][key].append(maps[0] + "_removed")
 	for title: String in bad:
 		_write(_path(stage), _changed(good, bad[title]))
 		expect(not journey.has_save(), "%d %s: 거부한다" % [stage, title])
