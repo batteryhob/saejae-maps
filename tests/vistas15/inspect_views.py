@@ -18,6 +18,7 @@ FOV = 65.0  # src/player/camera.gd
 OPEN = 88.0  # gwan/gate.gd, left leaf only
 BANDS = ((1, 6), (6, 12), (12, 26), (26, 36))
 FIELDS = "abcdefghijklmno"
+GATES = "fil"
 
 
 def check(condition, message):
@@ -174,31 +175,40 @@ def gate_summary(group, ref):
         return {}
     scale = vector(gate["scale"], 3)
     check(min(scale) > 0 and max(scale) - min(scale) < .00001, f"Tower scale {ref}")
-    lamps = sum(path.endswith("/Stone") for path in group["parts"])
-    check(lamps == 2 if ref.startswith("original/") else lamps > 2, f"Lantern mesh count {ref}: {lamps}")
-    result = {"scale": scale[0], "doors": gate["doors"], "lamps": {}, "lantern_count": lamps}
-    coords = []
+    meshes = {path.removesuffix("/Stone") for path in group["parts"] if path.endswith("/Stone")}
+    original = ref.startswith("original/")
+    check(len(meshes) == 2 if original else len(meshes) > 2, f"Lantern mesh count {ref}: {len(meshes)}")
+    # Historical 9617af8 logs use short names. Current evidence uses the full parent path.
+    lamps = gate["lamps"]
+    check(meshes == lamps.keys() or (original and meshes == {"Seokdeung/" + k for k in lamps}),
+          f"Lantern sections do not match meshes {ref}")
+    result = {"scale": scale[0], "doors": gate["doors"], "lamps": {}, "lantern_count": len(meshes)}
+    hinge_z = gate.get("tower_z", 0) + 6.85 * scale[0]
     for side, sign in (("Left", -1), ("Right", 1)):
         check(f"Doors/{side}" in group["parts"], f"Missing door {ref}/{side}")
         door = gate["doors"][side]
         hx, _, hz = vector(door["hinge"], 3)
-        check(door["angle"] == -sign * OPEN and math.dist((hx, hz), (sign*5.76*scale[0], 6.85*scale[0])) < .001,
+        check(door["angle"] == -sign * OPEN and math.dist((hx, hz), (sign*5.76*scale[0], hinge_z)) < .001,
               f"Door geometry {ref}/{side}")
-        lamp = gate["lamps"][side]
+    for path, lamp in lamps.items():
         x, _, z = vector(lamp["local"], 3)
         row, edges = lamp["row"], lamp["edges"]
-        check(abs(row["distance"] - z) < .001 and 0 < edges["inner"] < sign*x < edges["outer"]
-              and 0 <= edges["beyond"][1] <= edges["beyond"][0] <= 20, f"Lantern geometry {ref}/{side}")
-        coords.append((sign*x, z))
-        result["lamps"][side] = {
+        # A lamp on a bend can cross the extended gate axis. Its row is still a gate section.
+        check(abs(row["distance"] - z) < .001 and edges["inner"] < abs(x) < edges["outer"]
+              and 0 <= edges["beyond"][1] <= edges["beyond"][0] <= 20, f"Lantern geometry {ref}/{path}")
+        result["lamps"][path] = {
             "local_xz": (round(x, 4), round(z, 4)), "world": lamp["world"],
             "center_left_m": round(row["left"][1], 2), "center_right_m": round(row["right"][1], 2),
             "inner_edge_m": round(edges["inner"], 2), "outer_edge_m": round(edges["outer"], 2),
             "outside_m": round(edges["beyond"][1], 2)}
-    if math.dist(*coords) < .001:
-        result["center_open_m"] = round(sum(gate["lamps"][s]["row"][s.lower()][1]
-                                            for s in ("Left", "Right")), 2)
-        result["center_silhouette_m"] = round(sum(lamp["inner_edge_m"] for lamp in result["lamps"].values()), 2)
+    # Retain the single-pair summary only at a shared, symmetric station.
+    left = min(result["lamps"].values(), key=lambda lamp: (lamp["local_xz"][1], lamp["local_xz"][0]))
+    right = min(result["lamps"].values(), key=lambda lamp: (lamp["local_xz"][1], -lamp["local_xz"][0]))
+    lx, lz = left["local_xz"]
+    rx, rz = right["local_xz"]
+    if lx < 0 < rx and math.dist((-lx, lz), (rx, rz)) < .001:
+        result["center_open_m"] = round(left["center_left_m"] + right["center_right_m"], 2)
+        result["center_silhouette_m"] = round(left["inner_edge_m"] + right["inner_edge_m"], 2)
     return result
 
 
@@ -212,14 +222,17 @@ def stats(rows):
 
 
 def widths(qa, name, maps):
-    builds = {n: sections(qa, n, maps) for n in ("baseline", "original", name)}
+    builds = {n: sections(qa, n, maps) for n in ("baseline", "original")}
+    builds[name] = sections(qa, name, dict.fromkeys(GATES))
     out = {}
-    for key in maps:
-        groups = {k: data[key] for k, data in builds.items()}
+    for key in GATES:
+        # No L gate in the historical captures. Report actual widths without fabricating a baseline.
+        groups = {k: data[key] for k, data in builds.items() if key in data}
         # Compare the same tower and doors. Lantern groups can grow or change names.
-        fixed = {build: {p: n for p, n in groups[build]["parts"].items() if not p.endswith("/Stone")}
-                 for build in (name, "original")}
-        check(fixed[name] == fixed["original"], f"Missing or extra gate geometry {key}")
+        if key in maps:
+            fixed = {build: {p: n for p, n in groups[build]["parts"].items() if not p.endswith("/Stone")}
+                     for build in (name, "original")}
+            check(fixed[name] == fixed["original"], f"Missing or extra gate geometry {key}")
         for mode in ("rows", "axial"):
             stations = [[(r["distance"], vector(r["xz"], 2), vector(r["axis"], 2))
                          for r in g[mode]] for g in groups.values()]
@@ -285,10 +298,13 @@ def inspect(qa, name, pavilion_logs=()):
     active = pavilion_sites(files, read(qa / name / "jeongja/sites.json"))
     if pavilion_logs:
         result["pavilions"] = pavilions(pavilion_logs, active)
-    groups = {"gates": ["original", "pretest"], "sites": ["baseline", "original"], "lower": ["baseline"]}
+    groups = {"gates": ["original", "pretest"], "sites": ["baseline", "original"], "lower": ["baseline"],
+              "approaches": []}
     for group, refs in groups.items():
         plan = gates if group == "gates" else read(HERE / f"{group}.json")
-        size, after = frames(qa / "shots" / f"{name}-{group}", plan, gates, True)
+        if group == "approaches":
+            check(set(plan) == set(GATES) and all(len(rows) == 2 for rows in plan.values()), "Gate approach list")
+        size, after = frames(qa / "shots" / f"{name}-{group}", plan, GATES, True)
         for tag, row in after.items():
             assets = row.get("assets", {})
             key = tag.split("-", 1)[0]
@@ -297,8 +313,10 @@ def inspect(qa, name, pavilion_logs=()):
                   f"Unexpected pavilion state in {tag}")
             check(assets.get("grotto") and assets.get("plinth") and assets.get(f"{key}_stone1")
                   and all(assets.values()), f"Missing actual model in {tag}")
-            if key in "fil":
-                check(assets.get("gate") and assets.get("lantern_count", 0) > 2, f"Missing gate or lanterns in {tag}")
+            if key in GATES:
+                gate = result["widths"][key]["axial"]["builds"][name]
+                check(assets.get("gate") and assets.get("lantern_count") == gate["lantern_count"]
+                      and gate["lamps"].keys() <= assets.keys(), f"Gate or lanterns differ in {tag}")
         comparisons = {}
         hashes = {}
         for ref in refs:

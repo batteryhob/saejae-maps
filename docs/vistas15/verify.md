@@ -30,9 +30,10 @@ cp "$qa/cross_sections.gd" "$out/game/vista_width.gd"
 godot --headless --path "$out/game" --fixed-fps 60 --script res://vista_width.gd \
   -- "$out/width-game.json" > "$out/width-game.log" 2>&1
 export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1
-for set in gates sites lower; do
+for set in gates sites lower approaches; do
   case "$set" in
     gates) fields=fi; size=1024x576 ;;
+    approaches) fields=fil; size=1024x576 ;;
     sites) fields=abcdefghi; size=960x540 ;;
     lower) fields=bf; size=960x540 ;;
   esac
@@ -107,3 +108,22 @@ XDG_DATA_HOME="$out/landing" godot --headless --path "$out/game" --fixed-fps 60 
 ```
 
 정자가 없는 계절판은 G 136틱, H 154틱에 도착했다. 정자를 처음 세웠을 때 직진 입력으로 벽에 부딪힌 틱은 G 19, H 184였다. 도착 반경은 15cm다. 두 구간 모두 접지를 유지하면서 벽 접촉 없이 도착해야 통과한다.
+
+## 5. 정자 왕복과 건물 가림
+
+[후보지 지형 측정](panorama.md)은 건물이 없을 때 계곡을 볼 수 있는 방향을 고르는 과정이다. 그 뒤 아래 검사를 실제 일반 맵에 적용한다. 게임 사본을 만들고 임포트한 다음 개발 저장소에서 실행한다.
+
+```bash
+python3 -B "$qa/architecture.py" --negative
+walk="$out/walk"
+mkdir "$walk"
+cp "$out/game/jeongja/sites.json" "$walk/"
+XDG_DATA_HOME="$walk/data" godot --headless --path "$out/game" --fixed-fps 60 \
+  --script "$PWD/$qa/deck_walk.gd" -- "$PWD/$qa/headings.json" "$walk" abcdefghijklmno \
+  "$PWD/docs/seasons/checks" > "$walk/engine.log" 2>&1
+python3 -B "$qa/check_walk.py" "$walk"
+```
+
+- 산길이나 턱에 한 번만 세운 뒤 이동 입력으로 계단 앞, 마루, 계단 앞, 출발점까지 걷는다. 마루에 선 높이, 착지, 벽 접촉, 도달 횟수를 본다. 일반 플레이 카메라의 수평각은 `headings.json`에 기록한다. 그래픽 모드에서는 접근·마루에 더해 난간 방향으로 1.39m 걸어가 한 장 더 찍고 돌아오므로 이동 틱 수가 다르다.
+- 설치되지 않은 정자는 왕복 대상에서 빼되 나머지 건물과 시야는 같은 방식으로 검사한다. `buildings_sight.gd`는 계절판의 최초·최적 시점과 목표 349쌍을 읽고 목표 중심과 주변 8방향을 잇는 선분과 건물 삼각형을 대조한다. 화면 가시율을 재는 검사가 아니다. 목표 본체와 그 주변 구조물, 다른 건물이 가로지른 경우를 분리해 실제 화면 재검 대상을 고른다.
+- 맵을 나눠 실행할 때는 빈 폴더마다 위 명령을 실행하고 `check_walk.py`에 여러 폴더를 넘긴다. 같은 맵이 두 번 있거나 하나라도 빠지면 결과를 내지 않는다. 일부 통과 기록으로 전체를 승인하지 않는다.

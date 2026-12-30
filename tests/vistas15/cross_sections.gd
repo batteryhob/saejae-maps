@@ -1,10 +1,13 @@
 extends SceneTree
-## Compare the original F and I final bends with later builds at identical world sections.
+## Compare F and I at identical world sections. L follows the last bend from l_p4 to BOSS.
+## Arguments: destination JSON and optional fi (historical) or fil (integrated).
 ## Terrain and fitted architecture are measured separately. This does not create collision.
 const AXES := {
 	"f": [Vector2(-240,-362),Vector2(-226,-358.8),Vector2(-214,-356.3),Vector2(-202,-354)],
-	"i": [Vector2(190,-297),Vector2(181,-297),Vector2(165,-284),Vector2(158,-268)]
+	"i": [Vector2(190,-297),Vector2(181,-297),Vector2(165,-284),Vector2(158,-268)],
+	"l": [Vector2(-328,-40),Vector2(-318,-39),Vector2(-304,-38),Vector2(-290,-38)]
 }
+const ITEMS := {"f": ["f_skirt"], "i": ["g_trace", "h_trace", "i_trace"], "l": ["l_help", "j_story"]}
 const GAP := 0.05
 const RUN := 36
 const HEIGHTS := [0.2,0.65,1.1,1.55,1.8]
@@ -15,9 +18,16 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	var out := OS.get_cmdline_user_args()[0]
+	var args := OS.get_cmdline_user_args()
+	if args.size() not in [1, 2] or (args.size() == 2 and args[1] not in ["fi", "fil"]):
+		quit(2)
+		return
+	var out := args[0]
+	var fields := "fil" if ResourceLoader.exists("res://art/l/BOSS.tscn") else "fi"
+	if args.size() == 2:
+		fields = args[1]
 	var results := {}
-	for key in AXES:
+	for key in fields:
 		if change_scene_to_file("res://maps/%s.tscn" % key) != OK:
 			quit(2)
 			return
@@ -26,9 +36,8 @@ func run() -> void:
 		if not stage.snapshot().playable:
 			await stage.playable
 		var boss = stage.get_node("Props/BOSS")
-		var items: Array = ["f_skirt"] if key == "f" else ["g_trace","h_trace","i_trace"]
 		stage.player.place(stage._arrival("BOSS"))
-		for item in items:
+		for item in ITEMS[key]:
 			root.get_node("Journey").mark("taken", item)
 		for n in 180:
 			await process_frame
@@ -37,6 +46,10 @@ func run() -> void:
 			return
 		var parts := {}
 		var shell := shell_of(boss, parts)
+		if fields == "fil" and not shell:
+			push_error("Missing gate mesh: " + key)
+			quit(4)
+			return
 		var sampled := []
 		for step in range(2, RUN*2+1):
 			var distance := step * 0.5
@@ -47,6 +60,10 @@ func run() -> void:
 			axial.append(gate_section(stage, shell, boss, step / 10.0))
 		results[key] = {"mesh_triangles": shell.get_faces().size()/3 if shell else 0, "rows": sampled,
 			"axial": axial, "parts": parts, "gate": gate_details(stage, shell, boss)}
+		if fields == "fil" and results[key].gate.lamps.size() <= 2:
+			push_error("Too few stone lanterns: " + key)
+			quit(4)
+			return
 		print("SECTION ",key," ",sampled.size()," ",results[key].mesh_triangles)
 		print("AXIAL ",key," ",axial.size()," ",parts.size())
 	var file := FileAccess.open(out,FileAccess.WRITE)
@@ -87,7 +104,7 @@ func section(stage, shell: TriangleMesh, distance: float, center: Vector2, axis:
 
 
 # BOSS +Z points toward the approach. Only Tower and Doors inherit the model scale.
-# For these straight sections left means the named Left leaf/lantern (local -X).
+# For these straight sections left is the Left leaf (local -X), even on a bend.
 func gate_section(stage, shell: TriangleMesh, boss: Node3D, z: float) -> Dictionary:
 	var p := boss.global_position + boss.global_basis.z.normalized() * z
 	var side := -boss.global_basis.x.normalized()
@@ -104,16 +121,21 @@ func gate_details(stage, shell: TriangleMesh, boss: Node3D) -> Dictionary:
 	if not doors.transform.is_equal_approx(tower.transform) or not skin.global_transform.is_equal_approx(boss.global_transform):
 		push_error("Door/tower alignment")
 	result["scale"] = tower.scale
+	result["tower_z"] = tower.position.z
 	result["doors"] = {}
 	result["lamps"] = {}
 	for side in ["Left","Right"]:
 		var leaf := doors.get_node(side) as MeshInstance3D
 		result.doors[side] = {"hinge": boss.to_local(leaf.global_position), "angle": snappedf(leaf.rotation_degrees.y, 0.01)}
-		var lamp := skin.get_node("Seokdeung/" + side) as Node3D
+	# All visible stone meshes count, regardless of instance names or number of rows.
+	for stone: MeshInstance3D in skin.find_children("Stone", "MeshInstance3D", true, false):
+		if not stone.is_visible_in_tree() or not stone.mesh or stone.mesh.get_surface_count() == 0:
+			continue
+		var lamp := stone.get_parent() as Node3D
 		var local := boss.to_local(lamp.global_position)
 		var row := gate_section(stage, shell, boss, local.z)
-		var outward := boss.global_basis.x.normalized() * signf(local.x)
-		result.lamps[side] = {"local": local, "world": lamp.global_position, "row": row,
+		var outward := boss.global_basis.x.normalized() * (-1.0 if local.x < 0 else 1.0)
+		result.lamps[str(skin.get_path_to(lamp))] = {"local": local, "world": lamp.global_position, "row": row,
 			"edges": lamp_edges(stage, shell, lamp, outward, absf(local.x))}
 	return result
 
