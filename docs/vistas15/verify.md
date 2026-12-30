@@ -1,0 +1,85 @@
+# 건축 통합판 검수 방법
+
+개발 저장소 루트에서 Bash, Python 3, Pillow, Godot 4.7.2를 쓴다. 게임만 담은 ZIP은 테스트와 검수용 장면을 포함하지 않는다. 다음 명령은 테스트마다 새 폴더를 만든다.
+
+## 1. 게임 사본과 임포트
+
+`inventory.py`는 Git에 기록된 게임 파일을 읽는다. 게임 쪽 변경을 먼저 커밋한다. 임포트 과정에서 GLB의 안료가 JPG로 풀려 나오므로 임포트 전 목록을 보존한다.
+
+```bash
+set -euo pipefail
+out=$(mktemp -d)
+export XDG_DATA_HOME="$out/data" XDG_CONFIG_HOME="$out/config" XDG_CACHE_HOME="$out/cache"
+export PYTHONDONTWRITEBYTECODE=1
+qa=tests/vistas15
+python3 -B "$qa/inventory.py" --copy "$out/game" > "$out/files.json"
+godot --headless --path "$out/game" --import
+python3 -B "$qa/inventory.py" --check-tree "$out/game" > "$out/after.json"
+cmp "$out/files.json" "$out/after.json"
+```
+
+다운로드한 ZIP은 개발 저장소에서 `python3 -B tests/vistas15/inventory.py --zip /path/to/game.zip`으로 검사한다. 최상단 폴더 한 겹을 제외하고 각 경로와 원본 SHA-256을 대조한다.
+
+## 2. 실제 카메라와 관문 폭
+
+일반 플레이 장면에서 동작한다. 검수 전용 카메라로 바꾸거나 HUD를 숨기지 않는다. Linux 가상 화면은 아래와 같이 GL Compatibility를 쓴다. Godot의 종료 코드와 로그에서 스크립트·셰이더 오류를 함께 확인한다.
+
+```bash
+cp "$qa/shots.gd" "$out/game/vista_check.gd"
+cp "$qa/cross_sections.gd" "$out/game/vista_width.gd"
+godot --headless --path "$out/game" --fixed-fps 60 --script res://vista_width.gd \
+  -- "$out/width-game.json" > "$out/width-game.log" 2>&1
+export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1
+for set in gates sites lower; do
+  case "$set" in
+    gates) fields=fi; size=1024x576 ;;
+    sites) fields=abcdefghi; size=960x540 ;;
+    lower) fields=bf; size=960x540 ;;
+  esac
+  dir="$out/shots/game-$set"
+  mkdir -p "$dir"
+  XDG_DATA_HOME="$dir/data" xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp' \
+    godot -w --path "$out/game" --rendering-method gl_compatibility --audio-driver Dummy \
+    --disable-render-loop --fixed-fps 60 --resolution "$size" --script res://vista_check.gd \
+    -- "$PWD/$qa/$set.json" "$dir" "$fields" game > "$dir/engine.log" 2>&1
+done
+```
+
+각 행은 장면 이름, 발밑 X·Z, 카메라 수평·수직 각도 순서다. `unlock`은 필요한 사건을 기록해 문이 열리는 장면을 찍는다. `return`은 복귀 위치를 쓴다. 이 화면으로 퀘스트 완료나 보행을 판정하지 않는다.
+
+`inspect_views.py "$out" game`으로 전체 대조를 재현하려면 같은 폴더에 아래 기준판의 결과도 준비한다. 각 판에서 위와 같은 검사 스크립트와 좌표를 쓰고 빈 사용자 폴더에서 시작한다. 기준판은 개발 저장소와 분리해 임포트한다. `game` 자리에 표의 이름을 넣어 파일명과 출력 경로를 구분한다.
+
+|이름|커밋|촬영 목록|마지막 인수|단면|
+|---|---|---|---|---|
+|baseline|43fa847|sites, lower|reference|측정|
+|original|9617af8|gates, sites|reference|측정|
+|original-review|9617af8|sites의 pavilion 행만|review|생략|
+|pretest|260d71c|gates|reference|생략|
+
+`review`는 원본의 별도 정자 배치만 일반 카메라 앞에 설치한다. `original`의 일반 플레이에는 정자가 없다. `pretest`는 계절과 원본 관문을 합친 직후여서 길목 차이를 비교하기 쉽다. 인계판은 항상 `game`을 쓴다. 화면 안에서 모델이 가려졌는지는 PNG로 직접 본다.
+
+## 3. 이동과 저장
+
+검수 스크립트는 개발 사본에서 실행한다. 아래 예시는 개발 저장소의 현재 커밋에서 필요한 폴더를 따로 꺼낸다.
+
+```bash
+mkdir "$out/dev"
+git archive HEAD project.godot main.tscn src maps fonts art pieces grotto gwan hongye \
+  jeongja seokdeung seonghwang tests tools | tar -xf - -C "$out/dev"
+godot --headless --path "$out/dev" --import
+for check in gwan/test_gate hongye/test_bridges jeongja/test_placement \
+             seonghwang/test_journey grotto/test_prayer; do
+  XDG_DATA_HOME="$out/${check##*/}" godot --headless --path "$out/dev" --fixed-fps 60 \
+    --script "res://$check.gd"
+done
+```
+
+장거리 입력 재생은 임포트 전 게임 사본에 `tests`와 `tools`를 복사한 뒤 `tests/spring/qa-travel/play.py`의 `--pad --tail` 옵션을 쓴다. 저장과 복귀를 포함한 각 계획을 새 프로필에서 시작한다. 결과 폴더는 프로젝트 밖에 둔다.
+
+## 4. 랜드마크가 가려지는지 확인하기
+
+[계절 시야 검사](../seasons/verify.md)의 `gl_sight.gd`와 `seasonal_play.py --stamp`를 쓴다. 이때 검사 대상은 이번 게임 사본이다. `tests/vistas15/landmarks.py CROP --runtime GAME`은 각 맵의 재검 목록을 출력한다. 이전 기준은 J~L의 `gl-coal.json`과 나머지 맵의 `gl-weather.json`이다.
+
+1. `full`에 나온 쌍을 맵별로 모아 `gl_sight.gd`에 `--full --only=쌍1,쌍2`를 전달한다. `landmarks.py`에 `--full FULL`을 추가한다.
+2. 건물이 바뀌면 자동으로 고르는 카메라 방향도 달라질 수 있다. `locked`에 나온 쌍만 `--full --only=쌍 --locked=이전기준.json`으로 다시 찍는다. `landmarks.py`에 `--locked LOCKED`를 추가한다.
+3. 세 폴더의 실행판 지문과 원래 시야 쌍의 일치 여부, 가시 비율과 판정 변화를 확인한다. 자동 시점과 고정 시점을 바꿔 보고하지 않는다.

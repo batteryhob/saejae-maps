@@ -2,6 +2,8 @@
 
 전체 개발 저장소에서 Bash, Godot 4.7.2, Xvfb, Python 3, Pillow, NumPy, SciPy를 사용한다. 게임만 담은 ZIP에는 검수 도구가 없다. 아래 경로는 모두 임시 폴더다. 설치된 `godot`의 버전을 먼저 확인한다.
 
+이 문서는 건물을 합치기 전의 계절 검수를 재현한다. 건물을 포함한 개발판은 [건축 검수 절차](../vistas15/verify.md)를 따른다.
+
 ## 비교용 사본
 
 ```bash
@@ -12,7 +14,7 @@ scripts="$PWD/.agents/skills/saejae-level-review/scripts"
 cases="$PWD/docs/seasons/cases"
 export XDG_DATA_HOME="$out/data" XDG_CONFIG_HOME="$out/config" XDG_CACHE_HOME="$out/cache"
 for v in before after; do
-  rev=HEAD
+  rev=43fa847
   if [[ $v == before ]]; then rev=d6de672; fi
   mkdir "$out/$v"
   git archive "$rev" art src maps fonts main.tscn project.godot tools tests | tar -xf - -C "$out/$v"
