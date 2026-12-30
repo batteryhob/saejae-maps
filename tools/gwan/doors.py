@@ -1,4 +1,4 @@
-"""Fit the unpainted Higgsfield doors to the two elevations of the existing passage.
+"""Fit the unpainted Higgsfield doors to the existing passage.
 
 Measurements in the local frame (-Z,Y,X) of 3dc0665c-1261-4617-8ff0-4e34d2582906.
 The source is a single fused mesh with feet. Retopologise the panels on separate
@@ -105,14 +105,13 @@ def pull(node, x, y, r, hanger):
     tube(node, BRASS, [vec(x-.17*r, y+r, .25), vec(x+.17*r, y+r, .25)], .146*r, .76)
 
 
-def leaf(node, high):
-    floor = 4.68 if high else .24
+def leaf(node):
+    floor = .24
     edge = 5.92
-    # The lower band clears the highest sampled point of the sloping road.
-    low, middle, high_bar = (5.96, 6.37, 7.97) if high else (1.84, 3.08, 5.78)
-    r = RING_R * (9.18 if high else 14.13)
+    low, middle, high_bar = 1.84, 3.08, 5.78
+    r = RING_R * 14.13
     x = RING_X * edge / HALF
-    y = (7.07 if high else 4.32)
+    y = 4.32
     cuts = np.linspace(.019, edge, 9)
     for a, b in zip(cuts, cuts[1:]):
         plank(node, a, b, floor)
@@ -132,16 +131,15 @@ def leaf(node, high):
         face(node, IRON, [s, t, t+.085*Z, s+.085*Z], .35)
         face(node, IRON, [q, p, p+.085*Z, q+.085*Z], .65)
     for angle in NAILS:
-        # Keep the terminal pair on the stile at L's higher ground line.
-        a = .05 + (angle-NAILS[0])/(NAILS[-1]-NAILS[0]) * (1.20 if high else 1.26)
+        a = .05 + (angle-NAILS[0])/(NAILS[-1]-NAILS[0]) * 1.26
         p = arc_point(a, .26)
         boss(node, p[0], p[1], .084, .118)
     for h in [low, middle, high_bar]:
-        height = (.32 if h != middle else .15) * (.75 if high else 1.)
+        height = .32 if h != middle else .15
         width = min(edge, RADIUS*sqrt(1 - max(0, (h+.18-SPRING)/RISE)**2) - .08)
         start = .47 if h == middle else .024
         beam(node, IRON, [(width+start)*.5, h, .055], [width-start, height, .111], .41)
-        # Terminate the back brace inside the hinge, including on the high pair.
+        # Terminate the back brace inside the hinge.
         end = min(width, PIN)
         beam(node, WOOD, [(end+.036)*.5, h, -.257], [end-.036, .28, .095], .65)
         if h == middle:
@@ -152,7 +150,7 @@ def leaf(node, high):
                 boss(node, u, h, .107, height*.35)
     pull(node, x, y, r, high_bar)
     # Hinge origin, outer jamb beyond the back of the swinging leaf.
-    for h in [low, high_bar if not high else 6.74]:
+    for h in [low, high_bar]:
         tube(node, IRON, [vec(PIN, h-.28, .008), vec(PIN, h+.28, .008)], .144, .56, up=X)
 
 
@@ -176,9 +174,9 @@ def check_clearance():
 def build(out):
     groups.clear()
     out.mkdir(exist_ok=True, parents=True)
-    for name in ["Right", "Left", "HighRight", "HighLeft"]:
+    for name in ["Right", "Left"]:
         # Geometry has paired handedness, while UV origins are per board.
-        leaf(name, name.startswith("High"))
+        leaf(name)
         for (part, mat), blocks in groups.items():
             if name != part:
                 continue
