@@ -1,0 +1,80 @@
+{
+  "description": "Decoded files at native resolution. Same 270 x 161 wall region as coal-light.json at translated coordinates x,y in each output. Count distinct 8-bit RGB-derived luma samples on warm pixels across frames. Error is absolute RGB channel difference from the matching uncompressed game frame, averaged over this rectangle. Videos are silent.",
+  "files": [
+    {
+      "file": "embers.mp4",
+      "sha256": "e500cdbaa8a641fd2a4fbec4de773cabb50236637c2507b8c2030634ed16b973",
+      "stream": {
+        "codec_name": "h264",
+        "width": 960,
+        "height": 540,
+        "duration": "6.000000",
+        "nb_frames": "90"
+      },
+      "wall": [
+        {
+          "source": "new",
+          "x": 690,
+          "y": 139,
+          "unique_frames": 90,
+          "mean_delta_1s": 15.98,
+          "mean_rgb_error": 2.94,
+          "max_frame_mean_rgb_error": 3.27
+        }
+      ]
+    },
+    {
+      "file": "ember-detail.gif",
+      "sha256": "a9e235859ccda73cd8d42bed00365d7d49a340b2e1bc515b4bf80ec6ceb3adf6",
+      "stream": {
+        "codec_name": "gif",
+        "width": 436,
+        "height": 276,
+        "duration": "6.000000",
+        "nb_frames": "90"
+      },
+      "wall": [
+        {
+          "source": "new",
+          "x": 166,
+          "y": 5,
+          "unique_frames": 90,
+          "mean_delta_1s": 15.46,
+          "mean_rgb_error": 2.45,
+          "max_frame_mean_rgb_error": 2.49
+        }
+      ]
+    },
+    {
+      "file": "light-before-after.mp4",
+      "sha256": "8d5bb59e16cff94151ff677c655959da5bb803749fe8ba6aa48ee0880ad5326f",
+      "stream": {
+        "codec_name": "h264",
+        "width": 436,
+        "height": 552,
+        "duration": "2.400000",
+        "nb_frames": "36"
+      },
+      "wall": [
+        {
+          "source": "previous",
+          "x": 166,
+          "y": 5,
+          "unique_frames": 36,
+          "mean_delta_1s": 5.8,
+          "mean_rgb_error": 2.84,
+          "max_frame_mean_rgb_error": 2.95
+        },
+        {
+          "source": "new",
+          "x": 166,
+          "y": 281,
+          "unique_frames": 36,
+          "mean_delta_1s": 15.06,
+          "mean_rgb_error": 2.95,
+          "max_frame_mean_rgb_error": 3.08
+        }
+      ]
+    }
+  ]
+}

@@ -14,18 +14,18 @@
   "after": {
     "shot": "SHOT embers feet=(-70.0, 110.5, -151.0) eye=(-64.59, 111.81, -150.05) yaw=80.0 pitch=2.0 floor=true",
     "stats": {
-      "hot_pixels": 3493.5,
-      "warm_pixels": 10617.5,
-      "chunks": 115.0,
-      "tall_thin_components": 0.5,
+      "hot_pixels": 3728.5,
+      "warm_pixels": 11684.5,
+      "chunks": 110.5,
+      "tall_thin_components": 1.0,
       "max_vertical_span": 6.0,
-      "horizontal_over_vertical_energy1": 0.803,
-      "horizontal_over_vertical_energy3": 0.84
+      "horizontal_over_vertical_energy1": 0.824,
+      "horizontal_over_vertical_energy3": 0.826
     }
   },
   "description": "Diagnostic for the shaded wall at the bend in L. Per-frame medians over two 36-frame, 15 fps sequences before encoding. A thin component may be a sliver of a broken coal. This is not a map-wide line count.",
   "before_commit": "2323c0655b385bbac55644455ff71a5c6a756b0d",
-  "after_commit": "50a71d992a600a8899080bb48382289f6d752299",
+  "after_commit": "578ab35d2a487a10c67bf28c66f16350a98dcc15",
   "frame": [
     960,
     540
