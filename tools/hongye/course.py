@@ -2,9 +2,9 @@
 
 The sculpt carries a second moulding under the coping that A and F do not have, and its arch
 stones step in and out near the crown. Only points move, along the width and a little within
-the face. The triangles, the coping, the deck, the soffit and the round of the arch stay as
-fit.py made them. Run it on any export of `fit.py b`, whether or not the kerb has been dressed.
-The output is marked, so it cannot be set back twice.
+the face. The triangles, the coping, the kerb, the deck, the soffit and the round of the arch stay
+as fit.py made them. Run it on any export of `fit.py b`, whether or not the kerb has been dressed.
+It refuses F, and its own output, which is marked so that it cannot be set back twice.
 
     python3 -B tools/hongye/course.py hongye/b.glb hongye/b.glb
 """
@@ -21,28 +21,39 @@ from scipy.sparse import coo_matrix
 import fit
 
 FITTED, SET_BACK = "Saejae / fitted stone span", "Saejae / fitted stone span, plain wall"
-TOP = -0.10  # everything from here up belongs to fit.py
+TOP = -0.03  # the coping, which bfit() ends at -0.028. Everything from here up belongs to fit.py
 JOINT = 0.12  # relief kept between neighbouring stones under the coping
 STEP = 0.35  # share of each step between the arch stones that is taken out
 
 
-def set_back(v, f, fixed):
+def keep(v, paved):
+    """Mark the points that stay as fit.py made them: the deck, the coping and the dressed kerb."""
+    x, y, z = v.T
+    h = y + fit.recess("b", x)
+    end, start, _ = fit.TOES["b"]
+    kept = (x < end + fit.RUNOUT + 1e-6) & (z < fit.ROUND - start + 1e-6) & (h > -fit.KERB)
+    kept |= h >= TOP
+    kept[paved] = True
+    return kept
+
+
+def set_back(v, f, kept):
     """Return the points with both side faces laid on one quiet, slightly battered wall."""
     x, y, z = v.T
     out = abs(z)
-    h = y + 0.64 * np.maximum(abs(x) - 7.022, 0.0)  # bfit() bends every course down past the ends
+    h = y + fit.recess("b", x)  # bfit() bends every course down past the ends
     ring = np.hypot(x - 0.05, y + 5.96) - 4.36  # height above the round of the soffit
 
     # F stands on one plane under its coping. B gets the same, from its frieze to its spandrels.
-    wall = PchipInterpolator([-1.3, -0.86, -0.45, TOP], [1.585, 1.578, 1.605, 1.655])(
-        np.clip(h, -1.3, TOP)
+    wall = PchipInterpolator([-1.3, -0.86, -0.45, -0.10], [1.585, 1.578, 1.605, 1.655])(
+        np.clip(h, -1.3, -0.10)
     )
     wall += 0.075 * (z < 0) * fit.smooth(-0.62, -0.095, h)  # the drip edge process() adds here
     wall += 0.12 * fit.smooth(5.5, 6.2, abs(x))  # the rubble piers stand out from the span
     # How far each course stood out from that wall: frieze, string course, brackets.
     proud = np.interp(
         h,
-        [-0.93, -0.86, -0.68, -0.645, -0.43, -0.39, TOP],
+        [-0.93, -0.86, -0.68, -0.645, -0.43, -0.39, -0.10],
         [-0.013, 0.062, 0.058, 0.178, 0.168, 0.0, 0.02],
     )
     # Keep a trace of the upright joints, and none along the edges of the string course.
@@ -53,8 +64,7 @@ def set_back(v, f, fixed):
     eased = out + STEP * crown * (wall + 0.10 * fit.smooth(1.04, 0.0, ring) - out)
 
     belt = fit.smooth(-0.94, -0.87, h) * fit.smooth(TOP, TOP - 0.015, h)
-    reach = fit.smooth(-0.32, -0.20, out - wall) * (h < TOP)  # the niches, but not the end faces
-    reach[fixed] = 0.0
+    reach = fit.smooth(-0.32, -0.20, out - wall) * ~kept  # the niches, but not the end faces
     new = v.copy()
     new[:, 2] += np.sign(z) * reach * (eased + belt * (laid - eased) - out)
 
@@ -90,18 +100,22 @@ def process(source, target):
         raise ValueError(f"{source}: expected a fresh export of fit.py b")
     arch, deck = (doc["meshes"][node["mesh"]]["primitives"][0] for node in doc["nodes"])
     rows = [{k: access(i) for k, i in part["attributes"].items()} for part in (arch, deck)]
+    # F carries the same label, but its deck alone is longer than the whole of B.
+    end = max(abs(r["POSITION"][:, 0]).max() for r in rows)
+    if not fit.ENDS["b"][0] < end < fit.ENDS["f"][0]:
+        raise ValueError(f"{source}: not bridge B, it reaches {end:.1f} m from its middle")
     count = len(rows[0]["POSITION"])
     # The parts meet at equal positions. Weld them so that the shading runs across the seam.
     v, own = np.unique(np.vstack([r["POSITION"] for r in rows]), axis=0, return_inverse=True)
     paved = own[access(deck["indices"]).ravel().astype(int) + count]
     f = np.r_[own[access(arch["indices"]).ravel()], paved].reshape(-1, 3)
-    new = set_back(v.astype(float), f, paved).astype("<f4")
+    kept = keep(v.astype(float), paved)
+    new = set_back(v.astype(float), f, kept).astype("<f4")
 
     moved = np.any(new != v, axis=1)
     fresh = np.zeros(len(v), bool)
     fresh[f[moved[f].any(axis=1)]] = True  # the neighbours' shading changes too
-    fresh[paved] = False
-    fresh &= v[:, 1] < TOP
+    fresh &= ~kept
     for name, value in paint(new.astype(float), f).items():
         rows[0][name][fresh[own[:count]]] = value[own[:count][fresh[own[:count]]]]
     points = rows[0]["POSITION"]

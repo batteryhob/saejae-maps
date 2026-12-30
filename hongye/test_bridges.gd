@@ -1,5 +1,6 @@
 extends SceneTree
 ## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://hongye/test_bridges.gd
+## -- abf --fine 으로 검사하면 자락은 5cm, B·F 갓돌 가장자리는 1cm 간격으로 잰다.
 ## 열다섯 맵의 links를 모두 본다. 끝에 -- bf를 붙이면 그 맵만 돈다.
 ## 실제 맵과 플레이어를 쓴다. 다리는 모두 처음부터 열려 있고, 위와 밑을 이동 입력만으로 양쪽에서 지난다. 저장은 하지 않는다.
 
@@ -66,6 +67,8 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 	if mesh:
 		_deck(piece, link, mesh)
 		_landing(stage, piece, link, mesh)
+		if link.id in SEATED and "--fine" in OS.get_cmdline_user_args():
+			_kerbs(stage, piece, link, mesh)
 		for id: String in HONGYE[link.id]:
 			_under(stage, link, mesh, id)
 			await _pass(stage, link, mesh, id)
@@ -258,6 +261,46 @@ func _landing(stage: Node, piece: Node3D, link: Dictionary, mesh: TriangleMesh) 
 	print("[hongye] ", link.id, " landing samples=", seen, " step=", 1.0 / scale, " holes=", holes, " excess=", excess, " max_error=", snappedf(peak, 0.001), " at ", worst)
 	_check(seen > 0 and holes == 0, "%s 자락 표본 %d곳 중 돌 누락 %d곳" % [link.id, seen, holes])
 	_check(peak <= TOLERANCE * 1.5, "%s 자락과 그림의 차이 %.3fm %s" % [link.id, peak, worst])
+
+
+# 5cm 격자 사이에 남을 수 있는 가는 턱을 찾는다. 각 접속부를 따라 양쪽 가장자리의 26cm 폭을 잰다.
+# 땅에 거의 덮인 발판도 실제로 밟을 수 있으면 포함한다.
+func _kerbs(stage: Node, piece: Node3D, link: Dictionary, mesh: TriangleMesh) -> void:
+	var body := piece.get_node(^"solid")
+	var steep: float = cos(stage.player.floor_max_angle)
+	var span: Vector3 = link.to - link.from
+	var side := span.cross(Vector3.UP).normalized()
+	var along := span / Vector2(span.x, span.z).length()
+	var peak := 0.0
+	var seen := 0
+	var holes := 0
+	var excess := 0
+	var worst := Vector3.ZERO
+	for end: Vector3 in [link.from, link.to]:
+		for i in range(-240, 241):
+			var axis := end + along * (i * 0.01)
+			for signum: float in [-1.0, 1.0]:
+				for j in 27:
+					var probe: Vector3 = axis + side * signum * (link.w * 0.5 + j * 0.01)
+					var hit := _ray(probe + Vector3.UP, probe + Vector3.DOWN * 2.0)
+					if hit.is_empty() or hit.collider != body or hit.normal.y < steep:
+						continue
+					var foot: Vector3 = hit.position
+					if foot.y <= stage.ground.height(foot.x, foot.z):
+						continue
+					seen += 1
+					var art := mesh.intersect_segment(foot + Vector3.UP * 0.5, foot + Vector3.DOWN * 0.5)
+					if art.is_empty():
+						holes += 1
+						continue
+					var off := absf(art.position.y - foot.y)
+					if off > TOLERANCE * 1.5:
+						excess += 1
+					if off > peak:
+						peak = off
+						worst = foot
+	print("[hongye] ", link.id, " kerb samples=", seen, " step=0.01 holes=", holes, " excess=", excess, " max_error=", snappedf(peak, 0.001), " at ", worst)
+	_check(seen > 0 and holes == 0 and excess == 0, link.id + " 갓돌 가장자리의 뜸·묻힘")
 
 
 # 실제 아랫길과 다리 중심선의 교점을 구해 건천·물길을 가로막는 면을 확인한다.

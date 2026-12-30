@@ -29,10 +29,10 @@ SOURCES = {
 # Half the deck's length, and the fall per metre of the tapered ends past it.
 ENDS = {"f": (12.042, 0.60), "b": (7.022, 0.64)}
 
-# On the -Z side of the low end people step onto the kerb from the map's toe, which falls 0.5 per metre
-# from the deck's edge at 1.70 (src/geo/solids.gd _toe()). How far along the deck that toe reaches, and
-# the width from which the kerb falls with it. That leaves the lip 7 cm over the foot.
-TOES = {"f": (-10.04, 1.73), "b": (-6.72, 1.75)}
+# Beside the low end people step onto the kerb from the map's toe, which falls 0.5 per metre from the
+# deck's edge at 1.70 (src/geo/solids.gd _toe()). How far along the deck that toe reaches, the width from
+# which the kerb falls with it, and the sides in Z where it does. That leaves the lip 7 cm over the foot.
+TOES = {"f": (-10.04, 1.73, (-1, 1)), "b": (-6.72, 1.75, (-1,))}
 TOE_GRADE = 0.5
 ROUND = 0.025  # half the width of the rounded arris
 RUNOUT = 0.45  # length over which the dressing dies out along the kerb
@@ -285,16 +285,18 @@ def crease(f, columns, axis, at, near):
 
 def dress_kerb(k, f, paved, data, n, uv, c):
     """Bring the kerb's outer lip down beside the exposed toe. Paint and UV stay as they were on the stone."""
-    end, start = TOES[k]
+    end, start, sides = TOES[k]
+
+    def beyond(z):
+        return np.max([side * z for side in sides], axis=0) - start
 
     def near(p):
         x, y, z = p.T
-        return (x < end + RUNOUT + 1e-6) & (y + recess(k, x) > -KERB) & (z < ROUND - start + 1e-6)
+        return (x < end + RUNOUT + 1e-6) & (y + recess(k, x) > -KERB) & (beyond(z) > -ROUND - 1e-6)
 
     columns = [data, n, uv, c]
     for axis, at in (
-        (2, ROUND - start),
-        (2, -ROUND - start),
+        *((2, side * (start + r)) for side in sides for r in (-ROUND, ROUND)),
         (0, end),
         (0, end + RUNOUT / 2),
         (0, end + RUNOUT),
@@ -303,7 +305,7 @@ def dress_kerb(k, f, paved, data, n, uv, c):
         paved = paved[parent]
     data, n, uv, c = columns
     x, y, z = data.T
-    out = -z - start
+    out = beyond(z)
     drop = TOE_GRADE * np.where(out < ROUND, np.maximum(out + ROUND, 0.0) ** 2 / (4 * ROUND), out)
     drop *= (1.0 - smooth(end, end + RUNOUT, x)) * smooth(-KERB, 0.0, y + recess(k, x))
     moved = drop > 0.0
