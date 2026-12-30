@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded,blend_add,cull_disabled,depth_draw_never,shadows_disabled,fog_disabled;
+#include "res://art/shared/flame.gdshaderinc"
 varying float own;
 varying vec2 point;
 
@@ -14,17 +15,17 @@ void vertex() {
 }
 
 void fragment() {
-	float gust = .6 * sin(TIME * 2.1 + own) + .4 * sin(TIME * 5.7 + 2.3 * own);
+	float gust = fire_gust(TIME, own);
 	vec2 p = point;
 	float tip = .103 + .007 * gust;
 	float rise = clamp(p.y / tip, 0., 1.);
 	p.x += .014 * gust * rise * rise;
-	float width = .023 * sin(3.14159 * pow(rise, .62)) * (1. - .25 * rise);
+	float width = .023 * fire_width(rise);
 	float aa = max(.001, .58 * fwidth(p.x));
 	float flame = (1. - smoothstep(.62 * width - aa, width + aa, abs(p.x))) * smoothstep(0., aa, width);
 	float heart = flame * (1. - smoothstep(.14, .72, rise)) * (1. - smoothstep(.0, .018, abs(p.x)));
 	float r = length(p - vec2(0., .042));
 	float halo = pow(max(1. - r / .31, 0.), 3.) * (.42 + .032 * gust);
-	ALBEDO = vec3(1., .57, .13) * flame + vec3(.42, .65, .71) * heart + vec3(1., .44, .10) * halo;
+	ALBEDO = FLAME_GOLD * flame + FLAME_HEART * heart + FLAME_HALO * halo;
 	ALPHA = 1.;
 }

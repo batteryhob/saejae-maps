@@ -1,0 +1,61 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+#include "res://art/shared/flame.gdshaderinc"
+
+varying vec2 point;
+varying float phase;
+uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
+
+void vertex() {
+	vec3 at = MODEL_MATRIX[3].xyz;
+	phase = fract(dot(at.xz,vec2(.127,.219))) * 6.283;
+	vec3 sight = normalize(CAMERA_POSITION_WORLD - at);
+	vec3 right = normalize(vec3(sight.z, 0., -sight.x) + vec3(.00001, 0., 0.));
+	vec3 up = mix(vec3(0., 1., 0.), normalize(cross(sight, right)), .45);
+	point = VERTEX.xy + vec2(0., .39);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + right * point.x + up * point.y, 1.);
+}
+
+// 불꽃마다 밑동은 고정하고 올라가는 파동이 끝을 끌어당긴다.
+// 돌아오는 한 주기마다 한쪽이 먼저 가늘어져 주 불길에서 갈라진다.
+float tongue(vec2 p, float t, float root, float tall, float radius, float offset) {
+	float wind = fire_gust(t * .93, offset);
+	float h = p.y / (tall * (1. + .18 * wind));
+	float u = clamp(h, 0., 1.);
+	float curl = sin(9. * u - 5.5 * t + offset);
+	float path = root * (1. - .32 * u) + u * (.115 * wind + .073 * curl);
+	float wide = radius * fire_width(u) * (1. + .28 * sin(13.*u - 7.*t + offset));
+	return (wide - abs(p.x - path)) / radius - 4. * abs(u - h);
+}
+
+void fragment() {
+	vec2 p = point;
+	float t = TIME + phase;
+	float y = max(p.y, 0.);
+	float drift = sin(2.2 * t - y*5.) + .47 * sin(5.36*t - y*9.);
+	p.x -= .09 * y * drift;
+	// 한지 결은 불길과 함께 위로 움직인다. 실루엣을 잘게 쪼개지 않는다.
+	float wash = texture(paper, vec2(p.x*1.35,p.y*.75 - .53*t)).r - .57;
+	p.x += (.013 + .031*y) * wash;
+	p.y += .035 * sin(p.x*23. + 2.8*t) + .024*wash;
+	float field = tongue(p, t, -.016, .845, .18, .64);
+	field = max(field, tongue(p + vec2(0., .035), t, -.194, .63, .099, 2.7));
+	field = max(field, tongue(p + vec2(0., .048), t, .177, .58, .119, 4.2));
+	field = max(field, tongue(p + vec2(0., .033), t, .282, .42, .073, 5.6));
+	field = max(field, tongue(p + vec2(0., .030), t, -.27, .411, .069, 1.1));
+	float belly = 1. - length((p - vec2(0.,.157)) / vec2(.282,.258));
+	field = max(field, belly);
+	float tooth = .116 * wash;
+	float aa = max(.018, .75 * fwidth(field));
+	float flame = smoothstep(-aa, .055+aa, field + tooth);
+	float body = smoothstep(.027,.255,field + tooth - .077*y);
+	float pale = smoothstep(.195,.48,field + .134 - y * .84 + tooth);
+	float white = smoothstep(.43,.64,field - .044 - y * .84 + tooth);
+	vec3 fire = mix(vec3(1.,.249,.063), FLAME_GOLD, body);
+	fire = mix(fire, vec3(1.,.833,.321), pale);
+	fire = mix(fire, min(FLAME_GOLD + FLAME_HEART, vec3(1.)), white);
+	float heat = max(0., 1. - length((point-vec2(0.,.245)) / vec2(.81,.8)));
+	float halo = pow(heat,2.4) * (.79 + .075 * fire_gust(t,.4));
+	ALBEDO = mix(FLAME_HALO, fire, flame);
+	ALPHA = max(flame, halo) * (1.-smoothstep(80.,128.,length(VERTEX)));
+}
