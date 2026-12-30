@@ -5,8 +5,8 @@
   "passed": [
     {
       "plan": "cross-forward",
-      "run": "20261230T035750Z-s5-kpxmkjs1",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T072346Z-s5-idc35_n8",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-forward.review.json",
       "frames": 63892,
@@ -29,8 +29,8 @@
     },
     {
       "plan": "cross-round",
-      "run": "20261230T040322Z-s5-lcpxru_n",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T074116Z-s5-i6j8d_ao",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-round.review.json",
       "frames": 112674,

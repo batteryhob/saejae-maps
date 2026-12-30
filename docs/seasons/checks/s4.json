@@ -5,8 +5,8 @@
   "passed": [
     {
       "plan": "cross-forward",
-      "run": "20261230T030121Z-s4-i8r_a2f0",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T072344Z-s4-l42levrg",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-forward.review.json",
       "frames": 67882,
@@ -29,8 +29,8 @@
     },
     {
       "plan": "cross-without-j_story",
-      "run": "20261230T031608Z-s4-o1chaosb",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T074231Z-s4-ppyurvgu",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-without-j_story.review.json",
       "frames": 67875,
@@ -53,8 +53,8 @@
     },
     {
       "plan": "cross-without-l_help",
-      "run": "20261230T032954Z-s4-42tpign9",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T080415Z-s4-_o3c5vj2",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-without-l_help.review.json",
       "frames": 67875,
@@ -77,8 +77,8 @@
     },
     {
       "plan": "cross-round",
-      "run": "20261230T034637Z-s4-npt9vk4q",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T082403Z-s4-s03s2qvs",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-round.review.json",
       "frames": 118967,

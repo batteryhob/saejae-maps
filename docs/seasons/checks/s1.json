@@ -2,7 +2,7 @@
   "stage": 1,
   "physics_hz": 60,
   "engine": "4.7.2.stable.official.ed1daf0bf",
-  "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+  "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
   "cases": {
     "gate-left": {
       "plan": "tests/plans/gate-left.json",

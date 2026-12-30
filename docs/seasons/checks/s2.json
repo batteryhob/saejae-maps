@@ -5,8 +5,8 @@
   "passed": [
     {
       "plan": "cross-gate-main",
-      "run": "20261230T030122Z-s2-g0g80jr7",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T072342Z-s2-yk9mqgx9",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-gate-main.review.json",
       "frames": 47602,
@@ -30,8 +30,8 @@
     },
     {
       "plan": "cross-gate-walk",
-      "run": "20261230T031206Z-s2-xuewq0ax",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T073850Z-s2-spfhx7gb",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-gate-walk.review.json",
       "frames": 37631,
@@ -55,8 +55,8 @@
     },
     {
       "plan": "cross-reverse",
-      "run": "20261230T032117Z-s2-9yjm1m7h",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T075228Z-s2-dt5lsmg6",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-reverse.review.json",
       "frames": 43419,
@@ -79,8 +79,8 @@
     },
     {
       "plan": "cross-stack-0",
-      "run": "20261230T033131Z-s2-x3ik6utd",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T080715Z-s2-fh0inatx",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-stack-0.review.json",
       "frames": 53381,
@@ -105,8 +105,8 @@
     },
     {
       "plan": "cross-stack-3",
-      "run": "20261230T034509Z-s2-qoyswnek",
-      "project_sha256": "ec5f77d46255758b5a1138f19650afabc2bda87a9ca2b25abcf21612a35d511e",
+      "run": "20261230T082230Z-s2-8atgwkyf",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
       "engine": "4.7.2.stable.official.ed1daf0bf",
       "review": "cross-stack-3.review.json",
       "frames": 60688,
