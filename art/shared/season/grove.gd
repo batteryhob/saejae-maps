@@ -640,11 +640,16 @@ func _reserve_cell(p:Vector2):
 # Resolve the placement plan once. Only the middle component of a tree key
 # is a LOD. Species, base shape, world transform and colour seed stay fixed.
 func _woodland(rows:Array):
+	# A gate may reserve its own footprint. Resolve the final relocated root
+	# once, before near, middle and distant batches are built.
+	var gate = stage.get_node_or_null(^"Props/BOSS/Skin")
+	var reserve: bool = is_instance_valid(gate) and gate.has_method(&"reserves_tree_root")
 	for row in rows:
 		var p = Vector2(row[1],row[2])
 		var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
 		var basis:=Basis(Vector3.UP,row[4]).scaled(Vector3.ONE*row[3])
 		var tree:Transform3D=layout.pose(Transform3D(basis,Vector3(p.x,h,p.y)))
+		if reserve and gate.reserves_tree_root(tree.origin):continue
 		var dest:=Vector2(tree.origin.x,tree.origin.z)
 		var id:=Vector2i((dest/TILE).floor())
 		if not tree_rows.has(id):tree_rows[id]={}

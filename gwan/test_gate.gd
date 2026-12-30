@@ -1,0 +1,156 @@
+extends SceneTree
+## godot --headless --path . --script res://gwan/test_gate.gd [-- f]
+## 게임 맵을 연다. Journey.mark로 플레이 중 기록만 바꾸고 저장과 불러오기는 실행하지 않는다.
+
+const CASES := {
+	"f": {"yaw": 80.0, "w": 12.0, "items": ["f_skirt"]},
+	"i": {"yaw": -90.0, "w": 12.0, "items": ["g_trace", "h_trace", "i_trace"]},
+	"l": {"yaw": 90.0, "w": 13.0, "items": ["l_help", "j_story"]},
+}
+
+var _reached := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var journey := root.get_node(^"Journey")
+	journey.connect(&"boss_reached", func() -> void: _reached += 1)
+	var cases := OS.get_cmdline_user_args()
+	if cases.is_empty():
+		cases = PackedStringArray(CASES.keys())
+	for key: String in cases:
+		if not CASES.has(key) or change_scene_to_file("res://maps/%s.tscn" % key) != OK:
+			push_error("맵을 열 수 없습니다. " + key)
+			quit(2)
+			return
+		await scene_changed
+		await Signal(current_scene, &"playable")
+		await process_frame
+		var issue := _check(key, current_scene, journey)
+		# 직전 기록으로 예약된 지도 갱신을 장면 교체 전에 마친다.
+		await process_frame
+		await process_frame
+		if not issue.is_empty():
+			push_error("[gwan] FAIL " + key + " " + issue)
+			quit(1)
+			return
+		print("[gwan] PASS %s, BOSS %s, shut -> open, boss_reached x1" %
+				[key, current_scene.get_node(^"Props/BOSS").global_position])
+	quit(0)
+
+
+func _check(key: String, level: Node, journey: Node) -> String:
+	var boss := level.get_node_or_null(^"Props/BOSS") as Area3D
+	var model := level.get_node_or_null(^"Props/BOSS/Skin") as Node3D
+	if boss == null or model == null or not model.is_visible_in_tree():
+		return "외형 교체 실패"
+	var spec: Dictionary = CASES[key]
+	if not model.has_node("Tower") or model.key != key or boss.row.w != spec.w:
+		return "관문 종류 또는 통행 폭 오류"
+	var expected := Basis(Vector3.UP, deg_to_rad(spec.yaw))
+	if not model.global_transform.is_equal_approx(Transform3D(expected, boss.global_position)):
+		return "문의 위치 또는 진입 방향 오류"
+	var tower := model.get_node("Tower") as Node3D
+	var fit: Vector3 = model.FIT[key]
+	if not tower.scale.is_equal_approx(Vector3.ONE * (fit.x / 18.0)) or not tower.position.is_equal_approx(Vector3(0, fit.y, fit.z)):
+		return "관문 비례 또는 높이 오류"
+	var check := _check_art(tower)
+	if not check.is_empty():
+		return check
+	if not model.reserves_tree_root(tower.to_global(Vector3(9, 2, 0))) or model.reserves_tree_root(tower.to_global(Vector3(0, 0, 16))):
+		return "석축 식생 범위 오류"
+	if key in ["f","i"]:
+		var grove: Node = level.piece("ground").get_node("Skin/SeasonStudy")
+		if not grove.built or grove.tree_rows.is_empty():
+			return "식생 미배치"
+		var roots := 0
+		for cell: Dictionary in grove.tree_rows.values():
+			for trees: Array in cell.values():
+				for pose: Transform3D in trees:
+					if model.reserves_tree_root(pose.origin):
+						return "관문 내부 나무 " + str(pose.origin)
+					roots += 1
+		print("[gwan] ", key, " trees outside footing ", roots)
+	if not model.find_children("*", "CollisionObject3D", true, false).is_empty():
+		return "관문에 불필요한 판정 추가"
+	var zone := boss.get_node_or_null(^"Shape") as CollisionShape3D
+	if zone == null or zone.disabled or boss.collision_layer != 8 or not zone.shape is BoxShape3D:
+		return "원본 진입 판정 누락"
+	if zone.shape.size != Vector3(spec.w, 8, 4) or zone.position != Vector3(0, 2, 0):
+		return "원본 진입 판정 변경"
+	for portal: Area3D in level.props_of("portal"):
+		if portal.has_node(^"Gwan") or not portal.get_node(^"Skin").visible:
+			return "이웃 맵 출입구 변경"
+	_reached = 0
+	for item: String in spec.items:
+		if boss.state() != "shut":
+			return "조건이 부족한데 진입이 허용됨"
+		boss.presence(false)
+		boss.presence(true)
+		if _reached != 0:
+			return "조건이 부족한데 보스 진입"
+		journey.mark("taken", item)
+	if boss.state() != "open":
+		return "조건 완료 후 진입 판정 또는 대역 숨김 오류"
+	boss.presence(false)
+	boss.presence(true)
+	boss.presence(true)
+	if _reached != 1:
+		return "보스 진입 신호 수 오류"
+	return ""
+
+# 정자와 공통인 부재는 같은 셰이더, 먹선, 결 방향을 사용해야 한다.
+const Paint = preload("res://jeongja/paint.gd")
+const Jeongja = preload("res://jeongja/jeongja_fit.gd")
+const PARTS := {
+	"Granite": ["Arch", "Wall", "Vault", "Parapet", "Piers"],
+	"Pine": ["Frame", "Rails", "Brackets", "Posts", "Soffits", "Rafters", "Ceiling", "HipWood", "Gables"],
+	"Giwa": ["Giwa", "Pantiles", "Maksae", "TileLaps", "Ridges", "Fascia", "HipEnds", "RidgeEnds"],
+	"Maru": ["Maru", "RafterEnds", "GableEnds", "Ceiling", "Frame", "Brackets", "Eaves", "Gables"],
+	"Celadon": ["Brackets", "Frame", "Eaves", "Gables"],
+}
+
+
+func _check_art(tower: Node3D) -> String:
+	var triangles := 0
+	var parts := {}
+	var groups := 0
+	for part: MeshInstance3D in tower.find_children("*", "MeshInstance3D", true, false):
+		if part.name == &"Meok":
+			continue
+		if not part.is_visible_in_tree() or not part.mesh:
+			return "보이지 않는 부재 " + str(part.name)
+		if part.name in Jeongja.OUTLINED or part.name in [&"Wall", &"Vault", &"Arch", &"Parapet"]:
+			var line := part.get_node_or_null("Meok") as MeshInstance3D
+			if not line or not line.is_visible_in_tree() or line.mesh == null or line.material_override == null:
+				return "먹선 누락 " + str(part.name)
+		if part.name == &"Posts":
+			var ends := part.get_aabb()
+			if absf(ends.position.y-.275) > .001 or absf(ends.end.y-2.94) > .001:
+				return "기둥 위아래 명암 위치 오류"
+		for idx in part.mesh.get_surface_count():
+			var base := part.mesh.surface_get_material(idx) as BaseMaterial3D
+			var mat := part.get_surface_override_material(idx) as ShaderMaterial
+			if not mat or mat.shader != Paint.LOOK or not base or not base.albedo_texture:
+				return "정자 공통 채색 누락 " + str(part.name)
+			var pigment := Paint.PALETTE.find(base.resource_name)
+			if pigment < 0 or mat.get_shader_parameter("pigment") != pigment or mat.get_shader_parameter("grain") != base.albedo_texture:
+				return "안료 또는 붓결 오류 " + str(part.name)
+			if mat.get_shader_parameter("post") != (part.name == &"Posts") or mat.get_shader_parameter("bristle") != Paint.BRISTLE:
+				return "붓칠 속성 오류 " + str(part.name)
+			var size: int = part.mesh.surface_get_array_index_len(idx)
+			if size <= 0 or size % 3 != 0:
+				return "비어 있는 부재 " + str(part.name)
+			triangles += int(size / 3)
+			parts[str(part.name) + "/" + base.resource_name] = true
+			groups += 1
+	for pigment: String in PARTS:
+		for part: String in PARTS[pigment]:
+			if not parts.has(part + "/" + pigment):
+				return "부재/재질 누락 " + part + "/" + pigment
+	if triangles != 84324 or groups != 34:
+		return "관문 메시 변경 %s / %s" % [triangles, groups]
+	return ""
