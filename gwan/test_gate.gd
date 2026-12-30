@@ -48,11 +48,27 @@ func _check(key: String, level: Node, journey: Node) -> String:
 	if boss == null or model == null or not model.is_visible_in_tree():
 		return "외형 교체 실패"
 	var spec: Dictionary = CASES[key]
-	if not model.has_node("Tower") or model.key != key or boss.row.w != spec.w:
-		return "관문 종류 또는 통행 폭 오류"
+	if boss.row.w != spec.w:
+		return "관문 통행 폭 오류"
 	var expected := Basis(Vector3.UP, deg_to_rad(spec.yaw))
 	if not model.global_transform.is_equal_approx(Transform3D(expected, boss.global_position)):
 		return "문의 위치 또는 진입 방향 오류"
+	if not model.find_children("*", "CollisionObject3D", true, false).is_empty():
+		return "관문에 불필요한 판정 추가"
+	var zone := boss.get_node_or_null(^"Shape") as CollisionShape3D
+	if zone == null or zone.disabled or boss.collision_layer != 8 or not zone.shape is BoxShape3D:
+		return "원본 진입 판정 누락"
+	if zone.shape.size != Vector3(spec.w, 8, 4) or zone.position != Vector3(0, 2, 0):
+		return "원본 진입 판정 변경"
+	for portal: Area3D in level.props_of("portal"):
+		if portal.has_node(^"Gwan") or not portal.get_node(^"Skin").visible:
+			return "이웃 맵 출입구 변경"
+	if key == "l":
+		if level.swap_path("art", "BOSS") != "" or model.has_node("Tower") or model.has_node("Doors"):
+			return "보류 중인 조령관이 배치됨"
+		return _check_unlock(boss, model, journey, spec.items)
+	if not model.has_node("Tower") or model.key != key:
+		return "관문 종류 오류"
 	var tower := model.get_node("Tower") as Node3D
 	var fit: Vector3 = model.FIT[key]
 	if not tower.scale.is_equal_approx(Vector3.ONE * (fit.x / 18.0)) or not tower.position.is_equal_approx(Vector3(0, fit.y, fit.z)):
@@ -74,16 +90,6 @@ func _check(key: String, level: Node, journey: Node) -> String:
 						return "관문 내부 나무 " + str(pose.origin)
 					roots += 1
 		print("[gwan] ", key, " trees outside footing ", roots)
-	if not model.find_children("*", "CollisionObject3D", true, false).is_empty():
-		return "관문에 불필요한 판정 추가"
-	var zone := boss.get_node_or_null(^"Shape") as CollisionShape3D
-	if zone == null or zone.disabled or boss.collision_layer != 8 or not zone.shape is BoxShape3D:
-		return "원본 진입 판정 누락"
-	if zone.shape.size != Vector3(spec.w, 8, 4) or zone.position != Vector3(0, 2, 0):
-		return "원본 진입 판정 변경"
-	for portal: Area3D in level.props_of("portal"):
-		if portal.has_node(^"Gwan") or not portal.get_node(^"Skin").visible:
-			return "이웃 맵 출입구 변경"
 	if not model.has_node("Doors/Left") or not model.has_node("Doors/Right"):
 		return "문짝 누락"
 	var left := model.get_node("Doors/Left") as MeshInstance3D
@@ -108,22 +114,9 @@ func _check(key: String, level: Node, journey: Node) -> String:
 			return "문짝의 목재 또는 철물 누락"
 	var before: Vector3 = level.player.global_position
 	level.player.global_position = model.to_global(Vector3(0, 0, 65))
-	_reached = 0
-	for item: String in spec.items:
-		if boss.state() != "shut":
-			return "조건이 부족한데 진입이 허용됨"
-		boss.presence(false)
-		boss.presence(true)
-		if _reached != 0 or model.is_processing():
-			return "조건이 부족한데 보스 진입"
-		journey.mark("taken", item)
-	if boss.state() != "open":
-		return "조건 완료 후 진입 판정 또는 대역 숨김 오류"
-	boss.presence(false)
-	boss.presence(true)
-	boss.presence(true)
-	if _reached != 1:
-		return "보스 진입 신호 수 오류"
+	var issue := _check_unlock(boss, model, journey, spec.items)
+	if not issue.is_empty():
+		return issue
 	if not model.is_processing():
 		return "문 열림 신호 누락"
 	model._process(3.0)
@@ -149,6 +142,27 @@ func _check(key: String, level: Node, journey: Node) -> String:
 		return "관문 복귀 시 문이 닫힘"
 	level.player.global_position = before
 	return ""
+
+
+func _check_unlock(boss: Area3D, model: Node3D, journey: Node, items: Array) -> String:
+	_reached = 0
+	for item: String in items:
+		if boss.state() != "shut":
+			return "조건이 부족한데 진입이 허용됨"
+		boss.presence(false)
+		boss.presence(true)
+		if _reached != 0 or model.is_processing():
+			return "조건이 부족한데 보스 진입"
+		journey.mark("taken", item)
+	if boss.state() != "open":
+		return "조건 완료 후 진입 판정 또는 대역 숨김 오류"
+	boss.presence(false)
+	boss.presence(true)
+	boss.presence(true)
+	if _reached != 1:
+		return "보스 진입 신호 수 오류"
+	return ""
+
 
 # 정자와 공통인 부재는 같은 셰이더, 먹선, 결 방향을 사용해야 한다.
 const Paint = preload("res://jeongja/paint.gd")

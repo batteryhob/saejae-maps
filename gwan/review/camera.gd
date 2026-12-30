@@ -1,6 +1,6 @@
 extends Camera3D
-## 관문 검수 전용. 좌우 또는 1~3으로 맵을, 위아래로 시점을 바꾼다. 스페이스는 문, D는 문 앞 시점이다.
-const MAPS := ["f", "i", "l"]
+## 관문 검수 전용. 좌우 또는 1~2로 맵을, 위아래로 시점을 바꾼다. 스페이스는 문, D는 문 앞 시점이다.
+const MAPS := ["f", "i"]
 const VIEWS := "res://gwan/review/views.json"
 
 var _map_index := 0
@@ -11,6 +11,10 @@ var _active := false
 
 func _ready() -> void:
 	var level = get_parent()
+	var data: Dictionary = level.data_script.get_script_constant_map()["DATA"]
+	if data["map"] not in MAPS:
+		queue_free()
+		return
 	await level.playable
 	# 원본 맵의 --entry=BOSS 도착 위치를 그대로 쓴다. 숲의 상세도와 수면은 플레이어를 기준으로 한다.
 	level.set_physics_process(false)
@@ -65,7 +69,6 @@ func _input(event: InputEvent) -> void:
 		KEY_RIGHT: _switch(_map_index + 1)
 		KEY_1, KEY_KP_1: _switch(0)
 		KEY_2, KEY_KP_2: _switch(1)
-		KEY_3, KEY_KP_3: _switch(2)
 		KEY_SPACE: get_node("../Props/BOSS/Skin").toggle_preview()
 		KEY_D: _choose(-1)
 		KEY_UP: _choose(_shot_index - 1)

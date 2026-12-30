@@ -1,6 +1,6 @@
 extends Camera3D
 ## F6 on a scene in jeongja/maps. Left/right switch maps, I toggles ink and B toggles paint.
-const MAPS := "abcdefghijklmno"
+const MAPS := preload("res://jeongja/placement.gd").ACTIVE_MAPS
 const UIFont := preload("res://src/ui_font.gd")
 @onready var placement = $"../PavilionSite"
 var active := false
@@ -11,6 +11,10 @@ var brush := true
 func _ready() -> void:
 	var level = get_parent()
 	var data: Dictionary = level.data_script.get_script_constant_map()["DATA"]
+	# 보류한 장면을 직접 열어도 설치 신호를 기다리거나 플레이어를 숨기지 않는다.
+	if data["map"] not in MAPS:
+		queue_free()
+		return
 	var cover := _cover(data)
 	await level.playable
 	# Hidden HUDs still poll Esc and M, which can pause the entire scene.

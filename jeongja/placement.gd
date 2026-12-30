@@ -3,6 +3,8 @@ extends Node
 ## Only the inspection scenes wait extra frames for the full terrain dressing.
 signal installed
 
+# 4~5스테이지 좌표는 보존하되, 검수 장면과 일반 맵 모두 이 목록만 설치한다.
+const ACTIVE_MAPS := "abcdefghi"
 const SITES := "res://jeongja/sites.json"
 @export_range(0, 240) var warmup_frames := 0
 
@@ -19,6 +21,8 @@ func _ready() -> void:
 	if not level.has_node("Pieces") or not level.has_node("Props") or not level.call("snapshot").get("playable", false):
 		await Signal(level, "playable")
 	key = level.get("data")["map"]
+	if key not in ACTIVE_MAPS:
+		return
 	var sites = JSON.parse_string(FileAccess.get_file_as_string(SITES))
 	if not sites is Dictionary or not sites.get(key) is Dictionary:
 		push_error("Missing pavilion site for map %s in %s" % [key, SITES])
