@@ -8,6 +8,7 @@ extends SceneTree
 ## 카메라는 src/player/camera.gd가 정한다. 그 화면에서 표식 둘레만 잘라 그리므로 표식은 화면 어디에나 있고 한 장이 수십 ms다.
 ##
 ##   … --script tools/woodland/audit/gl_sight.gd -- <맵 글자> <결과 폴더> [--only=a_b26-a_fire3,…] [--full] [--sight=<qa/confirmed>]
+##   --full --only=… --locked=<이전 결과 JSON> 은 이전 첫 각도로 한 번만 잰다. 회전·이동 대체 없음.
 ##
 ## 판정의 뜻, 한계와 재검 방법은 docs/nature/glsight.md에 있다.
 
@@ -65,6 +66,8 @@ void fragment() {
 """
 
 var only := PackedStringArray()
+var locked := {}
+var lock_sha := ""
 var frame := Vector2i(CROP, CROP)
 var out := ""
 var map: Node3D
@@ -86,17 +89,26 @@ func _initialize() -> void:
 func _run() -> void:
 	var words := PackedStringArray()
 	var record := ""
+	var baseline := ""
 	for word in OS.get_cmdline_user_args():
 		if word.begins_with("--only="):
 			only = word.trim_prefix("--only=").split(",", false)
 		elif word.begins_with("--sight="):
 			record = word.trim_prefix("--sight=")
+		elif word.begins_with("--locked="):
+			baseline = word.trim_prefix("--locked=")
+			if not FileAccess.file_exists(baseline):
+				_fail("이전 시점 파일이 없다")
+				return
 		elif word == "--full":
 			frame = Vector2i(SCREEN)
 		else:
 			words.append(word)
 	if DisplayServer.get_name() == "headless" or words.size() != 2 or not words[1].is_absolute_path():
 		_fail("화면이 필요하다. 인자는 맵 글자 하나와 결과를 둘 절대 경로다")
+		return
+	if baseline != "" and not _load_angles(baseline, words[0]):
+		_fail("--locked에는 --full, --only와 각 단서의 첫 시점이 든 이전 결과가 필요하다")
 		return
 	out = words[1]
 	DirAccess.make_dir_recursive_absolute(out)
@@ -117,6 +129,25 @@ func _run() -> void:
 func _fail(text: String) -> void:
 	push_error("gl_sight: " + text)
 	quit(2)
+
+
+func _load_angles(path: String, id: String) -> bool:
+	if frame != Vector2i(SCREEN) or only.is_empty():
+		return false
+	var report: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not report is Dictionary or not report.get("targets") is Array:
+		return false
+	for item: Variant in report.targets:
+		if not item is Dictionary or item.get("map") != id or item.get("pair") not in only:
+			continue
+		if locked.has(item.pair) or not item.get("first") is Dictionary:
+			return false
+		for angle in ["yaw_deg", "pitch_deg"]:
+			if typeof(item.first.get(angle)) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(item.first[angle]):
+				return false
+		locked[item.pair] = item.first
+	lock_sha = FileAccess.get_sha256(path)
+	return locked.size() == only.size() and not lock_sha.is_empty()
 
 
 func _lap(name: String) -> void:
@@ -511,7 +542,7 @@ func _audit(id: String) -> int:
 			var clue := _clue(target)
 			var row := _search(beat, clue)
 			rows.append(row)
-			if row.verdict in ["thin", "lost"]:
+			if locked.is_empty() and row.verdict in ["thin", "lost"]:
 				later.append([row, clue])
 		for pair: Array in later:
 			await _aside(pair[0], pair[1], foot)
@@ -524,6 +555,8 @@ func _audit(id: String) -> int:
 func _search(beat: Dictionary, clue: Dictionary) -> Dictionary:
 	var row := {"pair": "%s-%s" % [beat.id, clue.target], "kind": clue.kind, "verdict": "terrain"}
 	var foot := player.global_position
+	if not locked.is_empty():
+		return _locked_view(row, clue, foot)
 	var poses := _picks(foot, 0.0, clue.q)
 	var first := {}
 	var best := {"keep": -1.0}
@@ -551,6 +584,23 @@ func _search(beat: Dictionary, clue: Dictionary) -> Dictionary:
 		row["best"] = _tell(best, foot)
 		row["by"] = _blame(first, clue)
 		row["shot"] = _shoot(row.pair, first, clue)
+	return row
+
+
+## 현재 접지점과 실제 카메라 팔을 유지하고 이전 방위와 높낮이만 재현한다.
+func _locked_view(row: Dictionary, clue: Dictionary, foot: Vector3) -> Dictionary:
+	var old: Dictionary = locked[row.pair]
+	var pose := _pose(foot + Vector3.UP * EYE, deg_to_rad(old.yaw_deg), deg_to_rad(old.pitch_deg), clue.q)
+	row["locked_sha256"] = lock_sha
+	if not pose.open:
+		return row
+	var got := _look(pose, clue)
+	row["first"] = _tell(got, foot)
+	row.verdict = got.why if got.why != "" else "clear" if got.keep >= SEEN else "thin" if got.keep >= LOST else "lost"
+	if row.verdict != "clear":
+		row["best"] = row.first
+		row["by"] = []
+		row["shot"] = _shoot(row.pair, got, clue)
 	return row
 
 
@@ -712,6 +762,8 @@ func _report(id: String, rows: Array[Dictionary], stands: Dictionary) -> int:
 	_save(id + "-views.json", JSON.stringify(views, "  ", false) + "\n")
 	print("맵 %s 단서 %d개: " % [id, rows.size()], ", ".join(count.keys().map(func(key: String) -> String: return "%s %d" % [WORDS[key], count[key]])),
 		" | 첫 시점이 제 몸에 가려 시점을 옮겨 잰 쌍 ", rows.filter(func(row: Dictionary) -> bool: return row.has("behind_body")).size(), " | 초 ", JSON.stringify(clock))
+	if not locked.is_empty():
+		return rows.size() - count.get("clear", 0)
 	return count.get("lost", 0)
 
 
