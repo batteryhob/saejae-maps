@@ -6,6 +6,7 @@ render_mode specular_disabled, ambient_light_disabled, fog_disabled;
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform vec4 span; // start.xz, end.xz
 uniform float width;
+uniform bool slab_joints = true;
 #include "res://art/shared/season/sansu_land.gdshaderinc"
 
 varying vec3 world_p;
@@ -50,7 +51,7 @@ void fragment(){
     // Feet leave a bare central way even in the coldest valley.
     float snow=top*cold*smoothstep(.77,1.18,.56*cold+.6*rim+.45*foot+.48*wash+.22*mark);
     vec3 lit=mix(granite,ss_snowfield(v),snow);
-    lit=ss_hold(lit,.72*join*(1.-snow)*(1.-foot));
+    if(slab_joints) lit=ss_hold(lit,.72*join*(1.-snow)*(1.-foot));
     vec3 shade=ss_shade(lit,snow);
     vec4 veil=ss_veil(world_p,d);
     lit=mix(lit,veil.rgb,veil.a);

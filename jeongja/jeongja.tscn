@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="pavilion.gd" id="1_frame"]
+[ext_resource type="PackedScene" path="jeongja.glb" id="2_model"]
+
+[node name="Jeongja" type="Node3D"]
+script = ExtResource("1_frame")
+
+[node name="Structure" parent="." instance=ExtResource("2_model")]
