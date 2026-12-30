@@ -3,6 +3,8 @@ extends Node3D
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const SCULPT = preload("res://seokdeung/lantern.glb")
+const Gate = preload("res://gwan/gate.gd")
+const FOOT := 0.95  # 기단 둘레에서 풀을 걷는 반지름(m)
 
 # 관문 가운데에서 좌우로 띄울 거리와, 길 쪽으로 물릴 거리(m).
 @export var offset: Vector2
@@ -23,3 +25,12 @@ func _ready() -> void:
 		ink.trace(lantern.get_node(^"Stone"), "boulder")
 		Pigments.paint(lantern)
 		add_child(lantern)
+
+
+# 꽃과 풀이 기단과 불집을 뚫지 않게 발치만 비운다.
+func clear_floor_plants(tables: Dictionary, starts: Dictionary, removed: Dictionary, tile := Rect2()) -> void:
+	var feet: Array[Vector3] = [$Left.global_position, $Right.global_position]
+	if tile.has_area() and not feet.any(func(at: Vector3) -> bool: return tile.grow(FOOT).has_point(Vector2(at.x, at.z))):
+		return
+	Gate.thin(tables, starts, removed, func(root: Vector3) -> bool:
+		return feet.any(func(at: Vector3) -> bool: return Vector2(root.x - at.x, root.z - at.z).length() < FOOT))

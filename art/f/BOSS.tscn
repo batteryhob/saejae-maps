@@ -9,4 +9,4 @@ key = "f"
 
 [node name="Seokdeung" type="Node3D" parent="."]
 script = ExtResource("2_lamps")
-offset = Vector2(4.95, 10.4)
+offset = Vector2(6.5, 9.6)

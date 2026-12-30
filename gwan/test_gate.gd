@@ -30,6 +30,10 @@ func _run() -> void:
 		await Signal(current_scene, &"playable")
 		await process_frame
 		var issue := _check(key, current_scene, journey)
+		if issue.is_empty() and key != "l":  # 광선은 물리가 한 번 돈 뒤에 닿는다. 채색은 비가 재질을 바꾸기 전에 본다
+			await physics_frame
+			await physics_frame
+			issue = _check_yard(key, current_scene)
 		# 직전 기록으로 예약된 지도 갱신을 장면 교체 전에 마친다.
 		await process_frame
 		await process_frame
@@ -161,6 +165,67 @@ func _check_unlock(boss: Area3D, model: Node3D, journey: Node, items: Array) -> 
 	boss.presence(true)
 	if _reached != 1:
 		return "보스 진입 신호 수 오류"
+	return ""
+
+
+# 석축은 홍예만 열어 두고 몸을 막는다. 마당은 석축만큼 넓고, 문짝과 석등은 땅과 벽에서 떨어져 있어야 한다.
+const Stonework = preload("res://gwan/wall.gd")
+
+
+func _check_yard(key: String, level: Node3D) -> String:
+	var boss := level.get_node(^"Props/BOSS") as Area3D
+	var tower := boss.get_node(^"Skin/Tower") as Node3D
+	var ground: RefCounted = level.ground
+	var size := tower.scale.x
+	var wall := (tower.get_node("Wall") as MeshInstance3D).get_aabb()
+	var half := wall.end.x * size
+	var face := wall.end.z * size
+	var jamb := Stonework.RADIUS * size
+	var lift := func(x: float, z: float) -> float:  # 관문 좌표의 지면 높이
+		var p := boss.to_global(Vector3(x, 0, z))
+		return ground.height(p.x, p.z)
+	var reach := func(x: float, z: float, side: float) -> float:  # x에서 끊기지 않고 걸을 수 있는 거리
+		var far := 0.0
+		while far < 40.0:
+			var p := boss.to_global(Vector3(x + side * far, 0, z))
+			if ground.normal(p.x, p.z).y < cos(level.player.FLOOR_LIMIT):
+				break
+			far += 0.25
+		return far
+	var block := func(x: float, from: float) -> String:
+		var line := PhysicsRayQueryParameters3D.create(boss.to_global(Vector3(x, 1.2, from)), boss.to_global(Vector3(x, 1.2, -from)), 1)
+		var hit := level.get_world_3d().direct_space_state.intersect_ray(line)
+		return "" if hit.is_empty() else str(hit.collider.get_meta("id", hit.collider.name))
+	for from: float in [face + 2.0, -face - 2.0]:
+		for x: float in [0.0, jamb - 0.4, 0.4 - jamb]:
+			if block.call(x, from) != "":
+				return "홍예가 막힘 x %.2f, %s" % [x, block.call(x, from)]
+		for side: float in [-1.0, 1.0]:  # 날개 끝은 흙에 묻혀 있어 땅에 먼저 막혀도 된다
+			if block.call(side * (jamb + 0.4), from) != key + "_gate" or block.call(side * (half - 0.6), from) == "":
+				return "석축을 뚫고 지나감 (%s쪽)" % ("왼" if side < 0 else "오른")
+	if boss.row.w * 0.5 < jamb - level.player.RADIUS:
+		return "판정을 비켜 홍예를 지나감"
+	var narrow := INF
+	var z := face + 1.0
+	while z <= 20.0:
+		narrow = minf(narrow, reach.call(0.0, z, 1.0) + reach.call(0.0, z, -1.0))
+		z += 0.5
+	if narrow < half * 1.85:
+		return "문 앞마당이 석축보다 좁음 %.1f m" % narrow
+	for i in 13:  # 석축 밑면과 문짝이 땅에서 뜨거나 깊이 박히지 않는다
+		for edge: float in [face, -face]:
+			if lift.call(lerpf(-half, half, i / 12.0), edge) < tower.global_position.y:
+				return "석축이 땅에서 뜸"
+		var turn := deg_to_rad(88.0 * i / 12.0)
+		for along: float in [1.0, 3.0, 5.7]:
+			var foot := tower.to_global(Vector3(5.76 - along * cos(turn), 0.24, 6.85 - along * sin(turn)))
+			if absf(ground.height(foot.x, foot.z) - foot.y) > 0.2:
+				return "문짝과 바닥 어긋남 %.2f m" % (ground.height(foot.x, foot.z) - foot.y)
+	for side: float in [-1.0, 1.0]:
+		var lamp := boss.to_local((boss.get_node("Skin/Seokdeung/" + ("Left" if side < 0 else "Right")) as Node3D).global_position)
+		if side * lamp.x < jamb + 1.0 or lamp.z < face + 2.0 or reach.call(lamp.x + side, lamp.z, side) < 3.0:
+			return "석등 둘레가 좁음 " + str(lamp)
+	print("[gwan] %s yard %.1f m wide, stonework %.1f m, arch %.1f m" % [key, narrow, half * 2.0, jamb * 2.0])
 	return ""
 
 
