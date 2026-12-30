@@ -49,7 +49,6 @@ func record(d):
 	d.mode = mode
 	d.field = field
 	d.carried = stone
-	d.opened = OS.get_environment("CLOSED") != "yes"
 	d.lost = lost
 	if not d.ok:
 		failed = true
@@ -287,9 +286,6 @@ func go():
 			quit(2)
 			return
 		journey.lift(stone)
-	if OS.get_environment("CLOSED") != "yes":
-		for link in w.data.links:
-			journey.mark("opened",link.id)
 	await tick()
 	match mode:
 		"joins":

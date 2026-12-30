@@ -94,7 +94,7 @@ def analyse(qa, root, name, plan):
             ticks[key] = tick
     require(final and final['facts']['boss'] == 1 and not final['facts']['save']
             and not final['stones'] and final['marks']['taken'] == ['f_skirt']
-            and all(not final['marks'][k] for k in ('found','met','opened')), 'Wrong final progress')
+            and all(not final['marks'][k] for k in ('found','met')), 'Wrong final progress')
     keys = ['entered_d','trigger_DE','entered_e','crossed_DE','trigger_EF','entered_f','crossed_EF']
     if not direct:
         keys.append('shut_checked')

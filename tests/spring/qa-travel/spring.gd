@@ -140,8 +140,8 @@ func _skirt_state(taken: bool) -> void:
 		_fail("missing F quest pickup or gate")
 		return
 	var marks: Array = journey.call("snapshot").marks.taken
-	if "d_skirt" in marks or "e_skirt" in marks or ("f_skirt" in marks) != taken:
-		_fail("expected only the F skirt as quest progress")
+	if ("f_skirt" in marks) != taken:
+		_fail("quest progress does not match the skirt")
 		return
 	if obj.call("state") != ("taken" if taken else "there") or obj.is_visible_in_tree() == taken:
 		_fail("skirt visibility does not match progress")

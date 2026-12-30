@@ -156,7 +156,7 @@ func _prayed(prayer: String) -> void:
 func _changed(key: String, id: String) -> void:
 	if key != "fog":
 		_note("changed", [key, id])
-	if config.get("quest_only", false) and (key in ["stones","found","met","opened"] or (key == "taken" and id not in _quest_items())):
+	if config.get("quest_only", false) and (key in ["stones","found","met"] or (key == "taken" and id not in _quest_items())):
 		_fail("unexpected optional collection")
 	if config.get("no_collection", false) and key in ["stones", "taken"]:
 		_fail("collection on a no-collection route")
@@ -291,7 +291,7 @@ func _arrive(map_id: String, entry: String, old_count: int) -> void:
 		return
 	var current: Dictionary = arrival.journey
 	if config.get("quest_only", false):
-		if not current.stones.is_empty() or not current.marks.found.is_empty() or not current.marks.met.is_empty() or not current.marks.opened.is_empty():
+		if not current.stones.is_empty() or not current.marks.found.is_empty() or not current.marks.met.is_empty():
 			_fail("optional progress present on quest-only arrival")
 		for item in current.marks.taken:
 			if item not in _quest_items():
@@ -470,9 +470,6 @@ func _bridge(c: Dictionary) -> void:
 	var link := _row("links", c.id)
 	if link.is_empty():
 		return
-	if world.call("snapshot").pieces[c.id].state != "open":
-		_fail("bridge is shut")
-		return
 	var ends := [link.from, link.to]
 	if c.get("reverse", false):
 		ends.reverse()
@@ -598,10 +595,6 @@ func _object(c: Dictionary) -> void:
 				for pin in fox.reveals:
 					if pin not in _pin_ids() and after.stones.get(pin, {}).get("at", "") not in ["carried", "plinth"] and after.stones.get(pin, {}).get("map", scene_id) == scene_id:
 						_fail("fox did not reveal " + str(pin))
-		"lever":
-			var lever := _row("props", id)
-			if not lever.is_empty() and (before.state != "shut" or now != "open" or lever.link not in after.marks.opened):
-				_fail("lever did not open bridge")
 		"loot", "npc":
 			if before.state == now or now not in ["taken", "met"]:
 				_fail("loot or NPC not activated")

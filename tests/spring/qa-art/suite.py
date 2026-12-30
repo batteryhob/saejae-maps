@@ -6,6 +6,7 @@ import datetime
 import hashlib
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
@@ -14,11 +15,13 @@ import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from fixtures import cases, fixtures, malformed_visual, verify_collision  # noqa: E402
+from fixtures import (  # noqa: E402
+    cases, fixtures, malformed_visual, overlay, rejection_errors, verify_collision,
+)
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[2] if len(HERE.parents) > 2 else Path.cwd()
-ITEMS = ("project.godot", "main.tscn", "src", "maps", "fonts")
+TRAVEL = HERE.parent / "qa-travel/play.py"
 SCRIPTS = (
     "field.gd",
     "meta.gd",
@@ -43,19 +46,33 @@ def load(path):
 
 
 def snapshot(src, dst):
-    dst.mkdir()
-    for item in ITEMS:
-        path = src / item
-        if path.is_file():
-            shutil.copyfile(path, dst / item)
-        else:
-            shutil.copytree(path, dst / item, ignore=shutil.ignore_patterns("*.uid", "*.import"))
-    return {str(p.relative_to(dst)): digest(p) for p in sorted(dst.rglob("*")) if p.is_file()}
+    travel = runpy.run_path(str(TRAVEL))
+    travel["copy_project"](src, dst)
+    return travel["fingerprint"](dst)
+
+
+def controls(game, field, out, meta):
+    """Keep the original walkable surfaces beneath replacement collision probes."""
+    scenes, plan = cases(meta, "controls")
+    folder = game / "pieces" / field
+    files = {}
+    supports = []
+    for name, scene in scenes.items():
+        if name != plan["cases"].get("trigger"):
+            shell = out / ("base-" + name + ".scn")
+            files[folder / shell.name] = shell.read_bytes()
+            supports.append(name)
+            original = f'[ext_resource type="PackedScene" path="res://pieces/{field}/{shell.name}" id="base"]'
+            scene = scene.replace("[gd_scene format=3]", "[gd_scene format=3]\n" + original)
+            scene += '\n[node name="Support" parent="." instance=ExtResource("base")]\n'
+        files[folder / (name + ".tscn")] = scene
+    files.update(fixtures(game, field, {"selected": supports}))
+    return files, plan
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=PROJECT, help="Integrated S1+S2 runtime")
+    parser.add_argument("--source", type=Path, default=PROJECT, help="Full runtime including art and collision scenes")
     parser.add_argument(
         "--out",
         type=Path,
@@ -77,8 +94,9 @@ def main():
     for suffix in (".tscn", "_data.gd"):
         if not (src / "maps" / (field + suffix)).is_file():
             parser.error("Missing " + field + suffix)
-    if any((src / k).is_dir() and any((src / k).rglob("*.tscn")) for k in ("pieces", "art")):
-        parser.error("Baseline must be a graybox copy with no art or piece overrides")
+    for folder in ("art", "pieces"):
+        if not (src / folder / field).is_dir():
+            parser.error(f"Missing {folder}/{field}. Use the full game project.")
     exe = shutil.which(args.godot)
     if not exe:
         parser.error("Godot executable missing")
@@ -90,6 +108,16 @@ def main():
     print("Output", out, flush=True)
     game = out / "game"
     base = snapshot(src, game)
+    with tempfile.TemporaryDirectory(prefix="import-", dir=out) as home:
+        env = dict(os.environ, HOME=home, XDG_DATA_HOME=home + "/data",
+                   XDG_CACHE_HOME=home + "/cache", XDG_CONFIG_HOME=home + "/config")
+        log = out / "import.log"
+        with log.open("wb") as stream:
+            imported = subprocess.run([exe, "--headless", "--path", str(game), "--import"],
+                                      cwd=game, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                                      timeout=max(1800, args.timeout))
+        if imported.returncode or "ERROR:" in log.read_text(errors="replace"):
+            raise SystemExit(f"Cannot import game copy, see {log}")
     for name in SCRIPTS:
         shutil.copyfile(HERE / name, out / name)
     report = dict(
@@ -104,10 +132,11 @@ def main():
         runs={},
         ok=False,
     )
+    report["qa_hashes"]["qa-travel/play.py"] = digest(TRAVEL)
     summary = out / "summary.json"
     store(summary, report)
 
-    def run(mode, plan=None, badart=None, tag=None):
+    def run(mode, plan=None, rejected=None, tag=None):
         tag = tag or mode
         output = out / (tag + ".json")
         script = {"meta": "meta.gd", "canopy": "canopy.gd"}.get(mode, "field.gd")
@@ -138,9 +167,11 @@ def main():
                 INSPECTOR=str(out / "collision.gd"),
                 GODOT_SILENCE_ROOT_WARNING="1",
             )
+            if mode == "controls":
+                env["TEST_IDS"] = ",".join(plan["cases"].values())
             if mode == "plain":
                 env["SUPPORT"] = ",".join(
-                    v for k, v in cases(meta, "controls")[1]["cases"].items() if k != "trigger"
+                    v for k, v in cases(control_meta, "controls")[1]["cases"].items() if k != "trigger"
                 )
             for key in (
                 "HOME",
@@ -180,6 +211,16 @@ def main():
         report["runs"][tag] = entry
         issues = entry["issues"]
         errors = [s for s in text.splitlines() if "ERROR:" in s]
+        if rejected:
+            issues.extend(rejection_errors(field, result, text, rejected))
+            if output.exists():
+                issues.append("invalid scenes produced a playable map")
+            entry["rejected"] = [str(path.relative_to(game)) for path in rejected]
+            entry["fixtures"] = plan
+            entry["ok"] = not issues
+            store(summary, report)
+            print(field, tag, "ok" if not issues else "REVIEW", issues[:4], flush=True)
+            return
         if result != 0:
             issues.append(f"exit {result}")
         marker = {"meta": "META_OK " + field, "canopy": "CANOPY " + field + " "}.get(
@@ -257,26 +298,12 @@ def main():
                     trace_ticks=data["ticks"],
                     visual_count=len(data["selected"]),
                 )
-                if mode == "swap":
-                    expected = "res://art/" + field + "/" + data["feature"] + ".tscn"
-                    for label in ("카메라", "충돌"):
-                        if not any(
-                            label in s and expected in s
-                            for s in text.splitlines()
-                            if s.startswith("WARNING:")
-                        ):
-                            issues.append("missing isolation warning " + label)
-        if mode in ("controls", "invalid") and data.get("collision"):
+        issues.extend(errors)
+        if mode == "controls":
             entry["fixtures"] = plan
-            if "link_open" in plan:
-                entry["link_cycles"] = data["collision"].get("link_cycles")
-            entry["bad_art"] = badart
-            issues.extend(
-                verify_collision(mode, field, plan, data.pop("collision"), errors, badart)
-            )
-        else:
-            issues.extend(errors)
-            if mode in ("controls", "invalid"):
+            if data.get("collision"):
+                issues.extend(verify_collision(field, plan, data.pop("collision")))
+            else:
                 issues.append("missing collision report")
         entry["ok"] = not issues
         store(summary, report)
@@ -289,64 +316,37 @@ def main():
     if not report["runs"]["meta"]["ok"]:
         return 1
     if args.part in ("swap", "all"):
+        # _made.shells only contains generated pieces. Existing authored collisions
+        # stay in place, including every cave and the F gate.
+        folder = game / "pieces" / field
+        generated = [s for s in meta["solids"] if not (folder / (s["id"] + ".tscn")).exists()]
+        control_meta = {**meta, "solids": generated}
         traces = {"plain": run("plain")}
-        if not traces["plain"]:
+        if not report["runs"]["plain"]["ok"]:
             return 1
-        fixtures(game, field, traces["plain"])
-        try:
+        with overlay(fixtures(game, field, traces["plain"])):
             traces["swap"] = run("swap")
-        finally:
-            (game / "art").rename(out / "swap-fixtures")
-        for mode in ("controls", "invalid"):
-            scenes, plan = cases(meta, mode)
-            folder = game / "pieces" / field
-            folder.mkdir(parents=True)
-            for name, scene in scenes.items():
-                if mode == "controls" and name != plan["cases"].get("trigger"):
-                    shell = out / ("base-" + name + ".scn")
-                    support = folder / shell.name
-                    shell.rename(support)
-                    original = f'[ext_resource type="PackedScene" path="res://pieces/{field}/{shell.name}" id="base"]'
-                    scene = scene.replace("[gd_scene format=3]", "[gd_scene format=3]\n" + original)
-                    scene += '\n[node name="Support" parent="." instance=ExtResource("base")]\n'
-                (folder / (name + ".tscn")).write_text(scene)
-            badart = malformed_visual(game, field, traces["plain"]) if mode == "invalid" else {}
-            try:
-                result = run(mode, plan, badart)
-                if mode == "invalid":
-                    traces[mode] = result
-            finally:
-                (game / "pieces").rename(out / (mode + "-pieces"))
-                if (game / "art").is_dir():
-                    (game / "art").rename(out / (mode + "-art"))
-        # Small maps may have fewer walls than fixture types. Reuse real ids
-        # only in separate processes. Stop if no remaining role exists here.
-        skipped = plan["untested"]
-        remaining = set(skipped)
+        files, plan = controls(game, field, out, control_meta)
+        with overlay(files):
+            run("controls", plan)
+        invalid_art = malformed_visual(game, field, traces["plain"])
+        with overlay(invalid_art):
+            run("invalid", rejected=invalid_art, tag="invalid-art")
+
+        # Each batch gets distinct ids. Continue in a fresh process for roles
+        # that could not be allocated until a previous batch released its ids.
+        remaining = None
         batch = 0
-        while remaining:
-            scenes, extra = cases(meta, "invalid", requested=remaining)
+        while remaining is None or remaining:
+            scenes, plan = cases(meta, "invalid", requested=remaining)
             if not scenes:
                 break
             batch += 1
-            tag = f"invalid-extra-{batch}"
-            folder = game / "pieces" / field
-            folder.mkdir(parents=True)
-            for name, scene in scenes.items():
-                (folder / (name + ".tscn")).write_text(scene)
-            try:
-                traces[tag] = run("invalid", extra, {}, tag)
-            finally:
-                (game / "pieces").rename(out / (tag + "-pieces"))
-            remaining.difference_update(extra["cases"])
-        runs = report["runs"]
-        covered = {
-            name
-            for tag, r in runs.items()
-            if tag.startswith("invalid") and r["ok"]
-            for name in r.get("fixtures", {}).get("cases", {})
-        }
-        report["untested_invalid"] = sorted(set(skipped) - covered)
+            invalid = {folder / (name + ".tscn"): scene for name, scene in scenes.items()}
+            with overlay(invalid):
+                run("invalid", plan, invalid, tag="invalid-pieces-" + str(batch))
+            remaining = set(plan["untested"])
+        report["untested_invalid"] = sorted(remaining or [])
         traces["restored"] = run("restored")
         report["differing_fields"] = {
             name: sorted(
@@ -355,9 +355,7 @@ def main():
             for name, row in traces.items()
             if row != traces["plain"]
         }
-        report["restored_sources"] = not any(
-            (game / k).exists() for k in ("pieces", "art")
-        ) and all(digest(game / k) == v for k, v in base.items())
+        report["restored_sources"] = all(digest(game / k) == v for k, v in base.items())
         store(summary, report)
     if args.part in ("space", "all"):
         run("space")

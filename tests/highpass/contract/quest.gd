@@ -73,6 +73,8 @@ func _test() -> void:
 		expect(notes[0].ends_with(["왕꾸구리 흔적 1/3", "왕꾸구리 흔적 2/3", "왕꾸구리 흔적 3/3  2관으로 가자."][n]), "흔적 문구: %s" % [notes])
 	_fresh("f", "EF")
 	var skirt := _put(Loot, {"id": "f_skirt", "kind": "loot", "item": "skirt"})
+	journey.mark("taken", "d_skirt")
+	expect(skirt.state() == "there", "엉뚱한 id의 기록은 치마로 읽지 않는다")
 	notes.clear()
 	skirt.interact()
 	expect(notes == (["성황신의 잃어버린 치마를 챙겼다. 성황신전 입구로 가져가자."] as Array[String]), "치마 문구: %s" % [notes])

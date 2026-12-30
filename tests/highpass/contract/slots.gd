@@ -68,10 +68,11 @@ func _save(stage: int, map: String) -> void:
 			expect(not journey.has_save(), "%d스테이지 저장을 %d스테이지로 읽지 않는다" % [other, stage])
 			_write(_path(stage), text)
 	saved[stage] = text
-	# 이름을 바꾸다 꺼진 자리. 다 쓴 임시 파일로 이어 한다
+	# 이름을 바꾸지 못한 임시 파일은 다 쓴 것이라도 저장이 아니다
 	DirAccess.rename_absolute(_path(stage), _path(stage) + ".tmp")
-	expect(journey.has_save(), map + " 임시 파일로 되살린다")
+	expect(not journey.has_save(), map + " 임시 파일만 있으면 읽지 않는다")
 	DirAccess.rename_absolute(_path(stage) + ".tmp", _path(stage))
+	expect(journey.has_save(), map + " 정식 파일은 읽는다")
 
 
 ## 하나씩 망가뜨린 저장. 원본은 받고 망가진 것은 모두 없는 것으로 다룬다.
@@ -112,6 +113,7 @@ func _damage(stage: int) -> void:
 		"앞 스테이지의 흔적": func(raw: Dictionary) -> void: raw["marks"]["taken"].append("g_trace"),
 		"다른 스테이지의 안개": func(raw: Dictionary) -> void: raw["fog"][other] = [1],
 		"빠진 기록": func(raw: Dictionary) -> void: raw["marks"].erase("taken"),
+		"모르는 기록": func(raw: Dictionary) -> void: raw["marks"]["extra"] = [],
 		"다른 버전": func(raw: Dictionary) -> void: raw["v"] = 2,
 	}
 	for title: String in bad:

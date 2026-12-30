@@ -34,8 +34,8 @@ def inspect(path, run, name):
         require(checks, 'No recorded progress')
         final = checks[-1]
         marks, facts = final['marks'], final['facts']
-        require(sorted(marks['found'])==expected_foxes and not marks['opened'] and not marks['met'],
-                'Unexpected fox, lever or NPC progress')
+        require(sorted(marks['found'])==expected_foxes and not marks['met'],
+                'Unexpected fox or NPC progress')
         require(marks['taken']==([] if name=='reverse' else ['f_skirt']), 'Wrong optional or quest loot')
         require({k:v['at'] for k,v in final['stones'].items()}==expected_stones and
                 facts['stacked']==len(expected_stones) and not facts['carried'], 'Final stone state differs')

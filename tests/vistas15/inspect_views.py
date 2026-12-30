@@ -299,9 +299,11 @@ def inspect(qa, name, pavilion_logs=()):
     if pavilion_logs:
         result["pavilions"] = pavilions(pavilion_logs, active)
     groups = {"gates": ["original", "pretest"], "sites": ["baseline", "original"], "lower": ["baseline"],
-              "approaches": []}
+              "approaches": [], "crossing": []}
     for group, refs in groups.items():
         plan = gates if group == "gates" else read(HERE / f"{group}.json")
+        if group == "crossing":
+            check(set(plan) == {"a"} and len(plan["a"]) == 4, "Bridge camera list")
         if group == "approaches":
             check(set(plan) == set(GATES) and all(len(rows) == 2 for rows in plan.values()), "Gate approach list")
         size, after = frames(qa / "shots" / f"{name}-{group}", plan, GATES, True)
@@ -313,6 +315,8 @@ def inspect(qa, name, pavilion_logs=()):
                   f"Unexpected pavilion state in {tag}")
             check(assets.get("grotto") and assets.get("plinth") and assets.get(f"{key}_stone1")
                   and all(assets.values()), f"Missing actual model in {tag}")
+            if group == "crossing":
+                check(assets.get("bridge"), f"No arch in {tag}")
             if key in GATES:
                 gate = result["widths"][key]["axial"]["builds"][name]
                 check(assets.get("gate") and assets.get("lantern_count") == gate["lantern_count"]

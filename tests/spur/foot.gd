@@ -40,8 +40,6 @@ func go():
 				stone = p.id
 				break
 		journey.lift(stone)
-	for link in w.data.links:
-		journey.mark("opened", link.id)
 	await tick()
 	for run: Dictionary in job.runs:
 		await sweep(run, job.trials)

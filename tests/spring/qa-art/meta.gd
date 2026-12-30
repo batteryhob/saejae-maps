@@ -14,7 +14,7 @@ func run():
     var graph = {"field":field,"solids":[],"props":[],"walls":[],"links":[],"arenas":[],"beats":[]}
     for key in ["solids","props","links","walls","arenas","beats"]:
         for row in data[key]:
-            graph[key].append({"id":row.id,"open":row.get("open",true),"kind":row.get("kind",key),"wet":not row.get("slick",[]).is_empty()})
+            graph[key].append({"id":row.id,"kind":row.get("kind",key),"wet":not row.get("slick",[]).is_empty()})
     var f=FileAccess.open(OS.get_environment("REPORT"),FileAccess.WRITE)
     f.store_line(JSON.stringify(graph))
     f.close()

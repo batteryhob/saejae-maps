@@ -1,11 +1,8 @@
 extends RefCounted
 # Extracted from S1 tests/collision/probe.gd.in. Only the scene ids and distant QA coordinates change.
-static func inspect(current_scene: Node3D, field: String) -> Dictionary:
+static func inspect(current_scene: Node3D, ids: PackedStringArray) -> Dictionary:
 	var scenes := {}
-	for path in DirAccess.get_files_at("res://pieces/" + field + ""):
-		if not path.ends_with(".tscn"):
-			continue
-		var id := path.get_basename()
+	for id in ids:
 		var piece: Node3D = current_scene.call("piece", id)
 		if piece == null:
 			push_error("Piece missing " + id)

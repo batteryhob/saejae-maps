@@ -1,5 +1,5 @@
 extends SceneTree
-## 기본 표현 비교. map_entered에서 첫 이동 직전의 장면을 읽는다. 출력 경로 뒤에 맵을 적으면 그 맵만 연다.
+## 통합 장면 비교. map_entered에서 첫 이동 직전의 장면을 읽는다. 출력 경로 뒤에 맵을 적으면 그 맵만 연다.
 ## 실화면 렌더러가 생성한 물도 포함한다. 인스턴스 번호와 자동 이름은 매번 달라지므로 제외한다.
 var streams := {}
 var counts := {}
@@ -126,8 +126,9 @@ func measure(world, journey):
 	var hashes = {}
 	for key in streams:
 		hashes[key] = streams[key].finish().hex_encode()
-	var water = world.get_node_or_null("Pieces/ground/Skin/Water")
-	var planned := ResourceLoader.exists("res://maps/%s_water.gd" % world.data.map)  # blockout.gd와 같은 기준. 계획이 생긴 맵은 저절로 든다
+	var ground = world.get_node("Pieces/ground/Skin")
+	var water = ground.find_child("Yeoul" if world.data.map == "d" else "SummerWater", true, false)
+	var planned := ResourceLoader.exists("res://maps/%s_water.gd" % world.data.map)
 	if planned != (water is MeshInstance3D):
 		errors.append("water mesh mismatch " + world.data.map)
 	if counts.meshes == 0 or counts.faces == 0:

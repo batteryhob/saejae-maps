@@ -164,7 +164,7 @@ def summarize(qa, name, folder):
         overlap = check_overlap(folder / 'project', contacts) if contacts else None
     elif name == 'round-trip':
         require([s['map'] for s in legs] == list('abcba') and not phase['boss_events']
-                and not phase['held_ticks'] and ['a_lever1', 'open', 0] in phase['actions']
+                and not phase['held_ticks']
                 and any(cmd['op'] == 'bridge' and cmd['id'] == 'a_l1' for cmd in steps)
                 and legs[-1]['floors'][-1] == 'a_p1', 'Return route failed')
     elif name == 'stones-loop':

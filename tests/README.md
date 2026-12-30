@@ -13,7 +13,10 @@ python3 tests/play.py tests/plans/b-return.json
 python3 tests/play.py tests/plans/stones-waterfall.json
 python3 tests/play.py tests/plans/carry-climb.json
 python3 tests/play.py tests/plans/west-fork.json
+python3 tests/play.py tests/plans/bridge-save.json
 ```
+
+`bridge-save.json`은 새 게임에서 곧장 `a_l1`을 올라 기도굴까지 등반 없이 걷고 저장한다. 새 프로세스에서 이어 한 뒤 같은 다리를 내려와 출발점으로 돌아간다.
 
 `portals20.json`은 한 프로세스에서 A→B→C→B→A 순서로 다섯 차례 오간다. 첫 출발과 마지막 귀환 외에는 A의 출입구 근처에서 돌아선다. 이 검사는 전환 순서와 복귀를 판정한다. [메모리 비교](../docs/validation.md#맵을-반복해서-열-때-쓰는-메모리)를 재현하려면 실행 중인 Godot 프로세스의 Linux `/proc/<PID>/status`에서 `VmRSS`, `VmHWM`, `RssAnon`을 1초마다 읽고 각 `[load a]` 직후의 첫 표본을 기록한다.
 
@@ -37,7 +40,7 @@ python3 tests/skin_check.py
 python3 tests/skin_check.py --adversarial
 ```
 
-- [충돌 검사](collision/README.md)는 정상 장면 여섯 개를 받아들이는지, 잘못 만든 열다섯 개를 정확한 이유와 함께 버리는지 확인한다. 일부러 낸 오류는 시험 중의 예상 출력이다.
+- [충돌 검사](collision/README.md)는 정상 장면 여섯 개를 받아들이는지, 잘못 만든 열네 개를 정확한 이유와 함께 버리는지 확인한다. 일부러 낸 오류는 시험 중의 예상 출력이다.
 - `skin_check.py`는 임시 사본에서 A→B→C→B→A를 두 번 실행한다. 두 번째 실행에만 각 맵 첫 모닥불의 그림을 스크립트 없는 빈 장면으로 바꾼다. 다섯 번 모두 실제로 교체된 경로를 읽었는지, 두 실행의 틱별 기록과 최종 결과가 바이트 단위로 일치하는지 검사한다. 원래 작업 트리의 `art/`는 양쪽 모두 제외한다.
 - 선택 검사 `--adversarial`은 빈 장면에 규격 밖의 카메라와 거대 충돌 상자를 넣는다. 경고와 바이트 일치를 모두 요구한다. 잘못된 장면을 넣었을 때 위치가 1 mm 남짓 달라진 이력이 있다. 이때는 실패로 끝나며 임시 경로의 `comparison.json`으로 차이를 추적한다. 이 입력은 인계용 장면으로 쓰면 안 된다.
 
@@ -124,7 +127,7 @@ done
 
 ```sh
 python3 tests/network.py
-python3 tests/network.py --field a opened descent
+python3 tests/network.py --field a floor joins
 python3 tests/network.py --field b joins walls
 python3 tests/network.py --field c floor tops
 godot --headless --path . --script tests/carry_save.gd
@@ -132,14 +135,13 @@ godot --headless --path . --script tests/carry_save.gd
 
 전체 실행은 첫 줄의 임시 폴더에 로그와 JSONL을 남긴다. 예시는 그중 일부만 재실행하는 명령이다. 실패가 하나라도 있거나 엔진 오류가 나오면 종료 코드가 0이 아니다. 검사별로 저장 폴더가 다르다.
 
-이 검사는 갈림에서 어느 구간이 막혔는지 좁혀 가는 용도다. 시작할 때만 캐릭터와 돌을 놓고 자동 출입구를 끈다. 이동 중에는 60 Hz로 실제 조작을 입력한다. 다리 통행은 열림 상태를 미리 설정한다. 새 게임부터 레버 조작, 출입구 통과, 저장과 이어하기까지 확인할 때는 위의 `play.py`를 쓴다.
+이 검사는 갈림에서 어느 구간이 막혔는지 좁혀 가는 용도다. 시작할 때만 캐릭터와 돌을 놓고 자동 출입구를 끈다. 이동 중에는 60 Hz로 실제 조작을 입력한다. 새 게임부터 출입구 통과, 저장과 이어하기까지 확인할 때는 위의 `play.py`를 쓴다.
 
 - `floor`는 길의 중심선을 약 1 m 간격으로 따라 양방향으로 달린다. 다리는 16등분한다. 수평 52 cm 이내, 높이 차 2 m 미만의 경유점을 160틱 안에 통과해야 한다. 마당은 가운데 동서·남북 단면을 건넌다. 도래골 `b_p20`의 남북축은 굴 옆벽과 겹친다. 원래 선에 `b_cave` 충돌이 존재해야 하며 2.5 m 서쪽의 열린 선을 양방향으로 통과해야 한다. 배경 봉우리인 `c_fang_w`, `c_fang_e`는 제외한다. 마당벽 위 `c_f6`은 중심선에 더해 양쪽 0.75 m와 1.4 m 줄도 오른다.
-- `joins`는 경로의 연속하는 두 지상 구간에서 가장 가까운 두 점 사이를 왕복한다. 수직 거리까지 합해 49 cm 이내면 중심선 검사 범위가 겹쳐 `overlap`으로만 기록한다. 동굴은 입구로 들어가고 다리는 끝으로 접근한다. 기도굴과 보상 등도 가까운 길에서 접근한다. 벽에 붙은 보상과 벽으로 연결된 두 길의 연속 등반은 여기서 판정하지 않는다.
-- `opened`는 돌다리를 연 뒤 아래 물길을 다시 왕복한다. `descent`는 닫힌 다리 옆의 복귀턱에서 물길로 내려오는 단방향 검사다.
+- `joins`는 경로의 연속하는 두 지상 구간에서 가장 가까운 두 점 사이를 왕복한다. 수직 거리까지 합해 49 cm 이내면 중심선 검사 범위가 겹쳐 `overlap`으로만 기록한다. 동굴은 입구로 들어가고 다리는 끝으로 접근한다. 기도굴과 보상 등도 가까운 길에서 접근한다. 감돌벼루의 복귀턱에서 다리 옆 물길로 가는 자리는 내려서기만 한다. 벽에 붙은 보상과 벽으로 연결된 두 길의 연속 등반은 여기서 판정하지 않는다.
 - `walls`는 설계한 각 등반 경로의 첫 돌출부 아래부터 붙기를 시도한다. 젖은 부분에 막히면 옆의 마른 면을 찾는다. 기록의 `requested`는 시작 기준점이고 `u`는 실제 진입 위치다. 3 m 이상 오른 뒤 세 손발 이상 접촉, 허리와 손 사이의 돌 위치 변화, 놓은 뒤 소지를 확인한다. 첫 돌출부가 같으면 진입 구간은 겹친다.
 - `tops`는 15개 벽에서 방향 전환과 쉬기를 포함해 정상에 서는 입력이다. 나머지 5개 벽은 `high-left`, `stones-loop`, `carry-climb`의 연속 입력으로 검사한다. 한 벽에서 모든 돌출부의 조합을 완주했다는 뜻은 아니다.
-- `carry_save.gd`는 디스크를 건드리지 않고 이전 바닥 기록, 운반과 적층 기록, 잘못된 돌 ID, 두 개 동시 운반 등을 검사한다.
+- `carry_save.gd`는 디스크를 건드리지 않고 바닥·운반·적층 기록, 잘못된 돌 ID, 두 개 동시 운반, `marks`의 빠진 칸과 더 있는 칸을 검사한다.
 
 ## 아트 착수 전 검사
 

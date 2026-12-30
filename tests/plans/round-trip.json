@@ -325,10 +325,6 @@
           "to": 1
         },
         {
-          "op": "use",
-          "id": "a_lever1"
-        },
-        {
           "op": "bridge",
           "id": "a_l1"
         },

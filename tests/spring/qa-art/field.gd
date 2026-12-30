@@ -117,14 +117,11 @@ func contract():
     out.selected = selected
     for id in selected:
         var skin = world.get_node("Sky") if id == "Sky" else world.piece(id).get_node("Skin")
-        var expected = "res://art/%s/%s.tscn" % [field, id] if mode == "swap" else ""
+        var expected = "res://art/%s/%s.tscn" % [field, id] if mode == "swap" else world.swap_path("art", id)
         expect(skin.scene_file_path == expected, "visual path " + id)
         if mode == "swap":
             expect(skin.has_node("UnitMesh"), "missing visual " + id)
             expect(skin.find_children("*", "Camera3D", true, false).is_empty(), "stray camera " + id)
-    if mode == "swap":
-        var body = world.piece(reps[feature]).get_node("Skin/StrayBody")
-        expect(body.collision_mask == 0 and body.collision_layer == 0, "stray body")
     out.feature = reps[feature]
     var census = []
     for node in get_nodes_in_group("piece"):
@@ -428,32 +425,6 @@ func swap_cases():
     out.ticks=checks
 
 
-
-func inspect_link_cycle():
-    # Keep these extra physics frames out of the replay checksum.
-    var cycles={}
-    for row in world.data.links:
-        if not out.collision.scenes.has(row.id):
-            continue
-        var piece=world.piece(row.id)
-        var at=row.from.lerp(row.to,0.5)
-        var entries=[]
-        for phase in ["initial","disabled","enabled","restored"]:
-            if phase=="restored":
-                world._show_link(row.id)
-            elif phase!="initial":
-                piece.visible=phase=="enabled"
-                piece.process_mode=Node.PROCESS_MODE_INHERIT if piece.visible else Node.PROCESS_MODE_DISABLED
-            for tick_index in 4:
-                await process_frame
-            var ray=world._ray(at+Vector3.UP,at-Vector3.UP)
-            var deck=not ray.is_empty() and (piece==ray.collider or piece.is_ancestor_of(ray.collider))
-            var expected=row.get("open",true) if phase in ["initial","restored"] else phase=="enabled"
-            expect(deck==expected and piece.is_visible_in_tree()==expected, "link state "+row.id+"/"+phase)
-            entries.append({"phase":phase,"visible":piece.is_visible_in_tree(),"deck":deck,"mode":piece.process_mode})
-        cycles[row.id]=entries
-    out.collision.link_cycles=cycles
-
 func run():
     journey = root.get_node("Journey")
     if change_scene_to_file("res://maps/" + field + ".tscn") != OK:
@@ -476,14 +447,12 @@ func run():
             if packed!=null:
                 var dest=OS.get_environment("QA_OUT").path_join("base-"+key+".scn")
                 expect(ResourceSaver.save(packed,dest,ResourceSaver.FLAG_COMPRESS)==OK, "save original shell "+key)
-    if mode in ["controls","invalid"]:
-        out.collision=load(OS.get_environment("INSPECTOR")).inspect(world,field)
+    if mode=="controls":
+        out.collision=load(OS.get_environment("INSPECTOR")).inspect(world,OS.get_environment("TEST_IDS").split(",",false))
     if mode=="space":
         await space_cases()
     elif mode!="controls":
         await swap_cases()
-    if mode in ["controls","invalid"]:
-        await inspect_link_cycle()
     var file=FileAccess.open(OS.get_environment("REPORT"),FileAccess.WRITE)
     file.store_line(JSON.stringify(out))
     file.close()

@@ -41,11 +41,19 @@ def audit(root, files):
     sites = json.loads((root / "jeongja/sites.json").read_text())
     for pattern in ("art/?/annex.tscn", "pieces/?/annex.tscn"):
         require(fields(pattern) == set(sites), f"Sites and {pattern} disagree")
+    require(set(sites) == set("bdefghijklm"), f"Unexpected pavilion locations: {sorted(sites)}")
     for key in sites:
         path = f"pieces/{key}/annex.tscn"
         require(f'key = "{key}"' in (root / path).read_text(), f"Wrong site: {path}")
     gates = fields("art/?/BOSS.tscn")
     require(gates == set("fil"), f"Gate skins: {sorted(gates)}")
+    arches = {key for key in FIELDS if f"art/{key}/{key}_l1.tscn" in files}
+    require(arches == set("abf"), f"Arch bridges: {sorted(arches)}")
+    gate_walls = {"f": "f_gate", "i": "i_gate", "l": "l_gwan"}
+    for key, name in gate_walls.items():
+        for group in ("art", "pieces"):
+            path = f"{group}/{key}/{name}.tscn"
+            require(path in files, f"Missing gate wall: {path}")
     counts = {}
     for key in FIELDS:
         folder = f"art/{key}/"
@@ -61,13 +69,13 @@ def audit(root, files):
         counts[key] = len(ids)
     for i in range(0, len(FIELDS), 3):
         require(sum(counts[k] for k in FIELDS[i:i+3]) == 4, f"Wrong stone count in stage {1+i//3}")
-    return {"gates": sorted(gates), "pavilions": sorted(sites), "stones": counts,
+    return {"gates": sorted(gates), "arches": sorted(arches), "pavilions": sorted(sites), "stones": counts,
             "building_files": graph(root, files)}
 
 
 def negative_cases(files, sites):
-    for missing in ("art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
-                    "pieces/" + next(iter(sites)) + "/annex.tscn", "jeongja/paint.gd"):
+    for missing in ("art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
+                    f"pieces/{sites[0]}/annex.tscn", f"art/{sites[0]}/annex.tscn", "jeongja/paint.gd"):
         try:
             audit(ROOT, set(files) - {missing})
         except ValueError as exc:

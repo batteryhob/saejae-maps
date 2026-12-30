@@ -190,7 +190,7 @@ def relief(info, heights, state, path, scale=2.0, crop=None, labels=True, tint=T
     marks = dict(stone=('◆', (180, 60, 0)), loot=('●', (150, 0, 120)), fox=('▲', (190, 90, 0)), npc=('■', (0, 60, 160)),
                  prayer=('✚', (0, 0, 0)), plinth=('□', (0, 0, 0)), portal=('▶', (0, 0, 0)), gate=('▣', (0, 0, 0)),
                  start=('▶', (0, 0, 0)), kickrock=('·', (120, 0, 0)), fire=('·', (120, 0, 0)), dummy=('·', (90, 0, 0)),
-                 lever=('L', (60, 40, 0)), hint=('?', (80, 80, 80)))
+                 hint=('?', (80, 80, 80)))
     for key, p in info['props'].items():
         if p['kind'] in skip:
             continue
@@ -201,7 +201,7 @@ def relief(info, heights, state, path, scale=2.0, crop=None, labels=True, tint=T
         sign, color = marks.get(p['kind'], ('?', (0, 0, 0)))
         c = at(x, z)
         d.text((c[0], c[1]), sign, fill=color, font=face(max(15, round(scale * 5)), True), anchor='mm')
-        if labels and p['kind'] in ('stone', 'loot', 'fox', 'npc', 'prayer', 'plinth', 'portal', 'gate', 'start', 'lever'):
+        if labels and p['kind'] in ('stone', 'loot', 'fox', 'npc', 'prayer', 'plinth', 'portal', 'gate', 'start'):
             d.text((c[0] + 7, c[1] - 8), key if '_' not in key else key[2:], fill=color, font=face(12, True))
     im.save(path)
     return im

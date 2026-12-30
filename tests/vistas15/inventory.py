@@ -16,9 +16,11 @@ from seasonal_play import sources
 
 
 def player_file(path):
+    if path.suffix == ".md":
+        return False
     if path.parts[0] not in BUILDINGS:
         return True
-    if path.name.startswith((".", "test_")) or path.suffix == ".md":
+    if path.name.startswith((".", "test_")):
         return False
     if path.parts[:2] in {("gwan", "held"), ("gwan", "review"), ("jeongja", "maps")}:
         return False

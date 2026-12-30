@@ -1,5 +1,6 @@
 """S1 tests/handoff and tests/collision fixture families, bound to actual map ids."""
 
+from contextlib import contextmanager
 import re
 
 RECORDER = """extends Node3D
@@ -35,16 +36,48 @@ shape = SubResource("StrayBox")
 """
 
 
+@contextmanager
+def overlay(files):
+    """Replace only the selected files in a private game copy. Restore even on failure."""
+    original = {}
+    try:
+        for path, content in files.items():
+            original[path] = path.read_bytes() if path.exists() else None
+            path.write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
+        yield
+    finally:
+        for path, data in original.items():
+            if data is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_bytes(data)
+
+
 def fixtures(game, field, plain):
     art = game / "art"
-    art.mkdir()
-    (art / "record.gd").write_text(RECORDER, encoding="utf-8")
-    (art / field).mkdir()
+    files = {art / "record.gd": RECORDER}
     for name in plain["selected"]:
         if not re.fullmatch(r"[a-zA-Z0-9_]+", name):
             raise ValueError(f"Unexpected id {name!r}")
-        scene = SHELL + (STRAY if name == plain["feature"] else "")
-        (art / field / (name + ".tscn")).write_text(scene, encoding="utf-8")
+        files[art / field / (name + ".tscn")] = SHELL
+    return files
+
+
+def rejection_errors(field, code, text, files):
+    """Every malformed scene must be rejected before the map goes live."""
+    issues = []
+    if code != 2 or "HANDOFF " in text or f"[map {field}] " in text:
+        issues.append(f"expected exit 2 before play, got {code}")
+    errors = [line for line in text.splitlines() if "ERROR:" in line]
+    for path in files:
+        marker = f"ERROR: map {field}: {path.stem} 교체 장면을 쓸 수 없다."
+        resource = f"res://{path.parent.parent.name}/{field}/{path.name}"
+        match = [line for line in errors if line.startswith(marker) and resource in line]
+        if len(match) != 1:
+            issues.append("expected one rejection for " + resource)
+        else:
+            errors.remove(match[0])
+    return issues + errors
 
 
 def node(name, kind, parent=".", attrs=""):
@@ -105,16 +138,11 @@ def cases(meta, mode, requested=None):
     if good:
         add("plain", normal, scene(body(700, 1)), [(700, "solid", [1])])
         add("wall", wet + walls, scene(grip), [(705, "grip", [1, 2]), (710, "slick", [1])])
-        add("link", links, scene(body(715, 1)))
+        add("link", links, scene(body(715, 1)), [(715, "solid", [1])])
         add("crown", trees, scene(body(720, 1) + body(725, 0, "Crown")), [(720, "solid", [1])])
         add("trigger", props, scene(shape(), "Area3D"))
-        add(
-            "disabled-shape",
-            normal + solids,
-            scene(body(730, 1) + body(735, 1, "Unused", disabled=True)),
-            [(730, "solid", [1])],
-        )
     else:
+        add("disabled-shape", normal + solids, scene(body(730, 1) + body(735, 1, "Unused", disabled=True)))
         add("wrong-ground-root", ["ground"], scene(shape(), "StaticBody3D"))
         add("missing-wet-layer", wet, scene(body(755, 3)))
         add("bad-crown", trees, scene(body(720, 1) + body(725, 2, "Crown")))
@@ -123,7 +151,6 @@ def cases(meta, mode, requested=None):
         add("unexpected-grip", normal + solids, scene(body(730, 3)))
         add("no-grip", walls, scene(body(750, 1)))
         add("no-world", walls, scene(body(760, 2)))
-        add("link-not-removed", links, scene(body(715, 1, attrs="disable_mode = 2")))
         add(
             "extra-area", solids + walls, scene(body(775, 1) + body(780, 8, "Extra", kind="Area3D"))
         )
@@ -156,75 +183,34 @@ def cases(meta, mode, requested=None):
                 + body(800, 1, "Actor", kind="CharacterBody3D")
             ),
         )
-    plan = {"cases": slots, "untested": omitted, "targets": targets}
-    for key in ("link", "link-not-removed"):
-        if key in slots:
-            opened = next(row["open"] for row in meta["links"] if row["id"] == slots[key])
-            plan["link_open"] = opened
-            if good and opened:
-                targets[12015] = (slots[key] + "/solid", [1])
-    return out, plan
+    return out, {"cases": slots, "untested": omitted, "targets": targets}
 
 
 def malformed_visual(game, field, plain):
     path = game / "art" / field
-    path.mkdir(parents=True)
     ids = [k for k in plain["selected"] if k not in {"ground", "player", "Sky", "BOSS", "start"}]
-    bad = dict(zip(ids, ("Node", "Camera3D", "CollisionShape3D", "CollisionPolygon3D")))
-    for name, kind in bad.items():
-        (path / (name + ".tscn")).write_text("[gd_scene format=3]\n\n" + node("Broken", kind, None))
-    return bad
+    broken = ["[gd_scene format=3]\n" + node("Broken", kind, None)
+              for kind in ("Node", "Camera3D", "CollisionShape3D", "CollisionPolygon3D")]
+    # Use two separate nested scenes so a camera cannot mask the collision error.
+    broken += ["[gd_scene format=3]\n" + node("Art", "Node3D", None) + node("Stray", kind)
+               for kind in ("Camera3D", "StaticBody3D")]
+    if len(ids) < len(broken):
+        raise ValueError("Too few visuals for rejection checks")
+    return {path / (name + ".tscn"): scene for name, scene in zip(ids, broken)}
 
 
-def verify_collision(mode, field, plan, got, errors, badart):
+def verify_collision(field, plan, got):
     issues = []
-    valid = mode == "controls"
     ids = set(plan["cases"].values())
     if set(got["scenes"]) != ids:
-        issues.append("wrong tested piece ids")
-    remaining = list(errors)
+        return ["wrong tested piece ids"]
     for k in ids:
         path = f"res://pieces/{field}/{k}.tscn"
-        scene = got["scenes"].get(k, {})
-        if scene.get("path") != (path if valid else ""):
+        scene = got["scenes"][k]
+        if scene.get("path") != path:
             issues.append("unexpected scene " + k)
         if not scene.get("shapes") or not scene.get("bodies"):
             issues.append("unusable shape " + k)
-        if not valid:
-            matches = [
-                m for m in remaining if m.startswith(f"ERROR: map {field}: {k} ") and path in m
-            ]
-            if len(matches) == 1:
-                remaining.remove(matches[0])
-            else:
-                issues.append("no unique rejection " + k)
-    for k in badart:
-        path = f"res://art/{field}/{k}.tscn"
-        matches = [m for m in remaining if m.startswith(f"ERROR: blockout: {k} ") and path in m]
-        if len(matches) == 1:
-            remaining.remove(matches[0])
-        else:
-            issues.append("no unique bad visual rejection " + k)
-    issues.extend(remaining)
-    for item in ("link", "link-not-removed"):
-        if item in plan["cases"]:
-            scene = got["scenes"][plan["cases"][item]]
-            opened = plan["link_open"]
-            if (
-                scene["visible"] != opened
-                or scene["mode"] != (0 if opened else 4)
-                or any(b[2] for b in scene["bodies"])
-            ):
-                issues.append("incorrect bridge state or removal mode")
-            cycle = got.get("link_cycles", {}).get(plan["cases"][item], [])
-            expected_states = [opened, False, True, opened]
-            if (
-                [step["phase"] for step in cycle] != ["initial", "disabled", "enabled", "restored"]
-                or [step["visible"] for step in cycle] != expected_states
-                or [step["deck"] for step in cycle] != expected_states
-                or [step["mode"] for step in cycle] != [0 if s else 4 for s in expected_states]
-            ):
-                issues.append("incorrect bridge collision cycle")
     if "trigger" in plan["cases"]:
         scene = got["scenes"][plan["cases"]["trigger"]]
         if scene["bodies"] != [["Area3D", 8, 0]]:

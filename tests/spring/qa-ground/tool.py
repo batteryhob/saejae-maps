@@ -63,7 +63,6 @@ def run():
         action="store_true",
         help="Keep a local map stone, verify hand/belt for wall bouts",
     )
-    p.add_argument("--closed", action="store_true", help="Do not pre-open links")
     p.add_argument(
         "--offsets",
         default="0",
@@ -145,7 +144,6 @@ def run():
             ALL_WAYS="yes" if a.all_ways else "no",
             EXTRA_JOINS=a.extra_joins,
             CARRY="yes" if a.carry else "no",
-            CLOSED="yes" if a.closed else "no",
             DEBUGTOP="yes" if a.debugtop else "no",
             OFFSETS=a.offsets,
             REPORT=str(report),

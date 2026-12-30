@@ -36,7 +36,7 @@ def main():
                 out = profile / 'rows.jsonl'
                 env = dict(os.environ, HOME=str(profile), FIELD=key, MODE=mode, ONLY=segment,
                            XDG_CONFIG_HOME=str(profile/'config'), XDG_CACHE_HOME=str(profile/'cache'),
-                           XDG_DATA_HOME=str(profile/'data'), CARRY='yes', CLOSED='', REPORT=str(out))
+                           XDG_DATA_HOME=str(profile/'data'), CARRY='yes', REPORT=str(out))
                 proc = subprocess.run(['godot','--headless','--fixed-fps','60','--path',str(game),
                                        '--script',str(script)], env=env, capture_output=True,
                                       text=True, timeout=300, check=True)

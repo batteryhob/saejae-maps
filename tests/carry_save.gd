@@ -4,9 +4,8 @@ extends SceneTree
 
 func _initialize():
 	var journey = load("res://src/journey.gd")
-	var save = {"v": 1, "map": "b", "prayer": "b_prayer", "fog": {}, "marks": {}, "stones": {}}
-	for key in journey.MARKS:
-		save.marks[key] = []
+	var save = {"v": 1, "map": "b", "prayer": "b_prayer", "fog": {}, "stones": {},
+		"marks": {"lesson": [], "taken": [], "found": [], "met": [], "hinted": []}}
 	var tests = [
 		[{}, true],
 		[{"a_stone1": {"at": "ground", "map": "b", "pos": [4.0, 36.5, -246.0]}}, true],
@@ -27,5 +26,19 @@ func _initialize():
 				if decoded.stones[id].at != save.stones[id].at:
 					quit(1)
 					return
-	print("stone decode PASS ", tests.size())
+	save.stones = {}
+	for key in save.marks:
+		var cut = save.duplicate(true)
+		cut.marks.erase(key)
+		if not journey._unpack(JSON.stringify(cut)).is_empty():
+			push_error("accepted a save without marks." + key)
+			quit(1)
+			return
+	var wide = save.duplicate(true)
+	wide.marks["extra"] = []
+	if not journey._unpack(JSON.stringify(wide)).is_empty():
+		push_error("accepted a save with an extra marks key")
+		quit(1)
+		return
+	print("stone decode PASS ", tests.size(), ", missing marks refused ", save.marks.size(), ", extra marks key refused")
 	quit()

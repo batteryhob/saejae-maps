@@ -175,7 +175,7 @@ def review(run):
         require(counts['saved']==counts['save_check']==len(result['saves']),'save check count mismatch')
         require(counts['resume_check']==int(phase['start']=='resume'),'resume check mismatch')
         if phase.get('quest_only'):
-            require(not any(k in ('stones','met','opened','found') or k=='taken' and
+            require(not any(k in ('stones','met','found') or k=='taken' and
                     v not in QUEST[stage] for k,v in marks),'optional interaction on quest-only path')
         ticks=0
         physics=None

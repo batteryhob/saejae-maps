@@ -84,10 +84,15 @@ func _test():
 		corrupt.stones = {first_prop(other, "stone"): {"at": "carried"}}
 		_write(path, JSON.stringify(corrupt))
 		expect(not j.has_save(), key + " rejects foreign stone")
+		corrupt = data.duplicate(true)
+		corrupt.marks.extra = []
+		_write(path, JSON.stringify(corrupt))
+		expect(not j.has_save(), key + " rejects extra marks key")
 		_write(path, text)
 		DirAccess.rename_absolute(path, path + ".tmp")
-		expect(j.has_save(), key + " fallback")
+		expect(not j.has_save(), key + " ignores uncommitted temp")
 		DirAccess.rename_absolute(path + ".tmp", path)
+		expect(j.has_save(), key + " reads committed save")
 	print("STAGE_SLOTS ", checks, " failures=", failures)
 	quit(int(failures > 0))
 

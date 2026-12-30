@@ -65,7 +65,7 @@ def main():
                 r = json.loads(line)
                 key = r["id"]
                 direction = str(r.get("direction", ""))
-                states.add((r["opened"], r["carried"]))
+                states.add(r["carried"])
                 got[mode].add((key, direction))
                 if mode == "floors" and r.get("centerline"):
                     centerline = r["centerline"]
@@ -102,7 +102,7 @@ def main():
     if not data or not data.get("ok"):
         parser.error("Include successful check mode for the snapshot")
     if len(states) > 1:
-        parser.error("Carry/open-link profiles differ. Audit each separately.")
+        parser.error("Carry profiles differ. Audit each separately.")
     floors = {x["id"]: x["kind"] for x in data["segments"]}
     floors.update({key: "link" for key in data["links"]})
     for key in ("terrain", "cap"):

@@ -431,9 +431,6 @@ func _bridge(c: Dictionary) -> void:
 	var link := _row("links", c.id)
 	if link.is_empty():
 		return
-	if world.call("snapshot").pieces[c.id].state != "open":
-		_fail("bridge is shut")
-		return
 	var ends := [link.from, link.to]
 	if c.get("reverse", false):
 		ends.reverse()
@@ -551,10 +548,6 @@ func _object(c: Dictionary) -> void:
 				for pin in fox.reveals:
 					if pin not in _pin_ids():
 						_fail("fox did not reveal " + str(pin))
-		"lever":
-			var lever := _row("props", id)
-			if not lever.is_empty() and (before.state != "shut" or now != "open" or lever.link not in after.marks.opened):
-				_fail("lever did not open bridge")
 		"loot", "npc":
 			if before.state == now or now not in ["taken", "met"]:
 				_fail("loot or NPC not activated")

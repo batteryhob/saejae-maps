@@ -104,14 +104,11 @@ func contract():
     out.selected = selected
     for id in selected:
         var skin = world.get_node("Sky") if id == "Sky" else world.piece(id).get_node("Skin")
-        var expected = "res://art/%s/%s.tscn" % [field, id] if mode == "swap" else ""
+        var expected = "res://art/%s/%s.tscn" % [field, id] if mode == "swap" else world.swap_path("art", id)
         expect(skin.scene_file_path == expected, "visual path " + id)
         if mode == "swap":
             expect(skin.has_node("UnitMesh"), "missing visual " + id)
             expect(skin.find_children("*", "Camera3D", true, false).is_empty(), "stray camera " + id)
-    if mode == "swap":
-        var body = world.piece(reps.fire).get_node("Skin/StrayBody")
-        expect(body.collision_mask == 0 and body.collision_layer == 0, "stray body")
     out.fire = reps.fire
     var census = []
     for node in get_nodes_in_group("piece"):
