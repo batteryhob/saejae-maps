@@ -147,6 +147,13 @@ func _ready():
 	settle_mist()
 	print("D FIELD ", season," startup_ms=",Time.get_ticks_msec()-t, " tiles=", cells.size())
 
+# _ready attaches these across two awaits. If the stage is freed in between,
+# the ones still waiting have no parent to free them.
+func _notification(what:int):
+	if what!=NOTIFICATION_PREDELETE:return
+	for node:Node3D in [valley,highland,water_fx,scenery]:
+		if not node.get_parent():node.free()
+
 # One map of valley floors for every material that fades with distance. Streamed
 # tiles reuse these same resources, so later tiles need no second pass.
 func settle_mist():

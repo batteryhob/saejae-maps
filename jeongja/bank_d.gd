@@ -5,10 +5,12 @@ func _ready() -> void:
     var house := get_parent() as Node3D
     var level := house.get_parent()
     if not level.has_signal("playable"): return
+    var tree := get_tree()
     if not level.has_node("Pieces") or not level.call("snapshot").get("playable",false):
         await Signal(level, "playable")
-    await get_tree().physics_frame
-    await get_tree().physics_frame
+    await tree.physics_frame
+    await tree.physics_frame
+    if not is_inside_tree(): return  # The map was left while waiting.
     if house.global_position.distance_to(Vector3(-17.64199,122.25,-157.059)) > .05: return
     var rng := RandomNumberGenerator.new()
     rng.seed = 30612

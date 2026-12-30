@@ -397,7 +397,7 @@ static func _unpack(text: String, number := 1) -> Dictionary:
 		return {}
 	for map_id: String in raw["fog"]:
 		var cells: Variant = raw["fog"][map_id]
-		if not (cells is Array) or _map_data(map_id, number).is_empty():
+		if not (cells is Array) or (map_id not in STAGES[number] and _map_data(map_id, number).is_empty()):
 			return {}
 		var known := {}
 		for cell: Variant in cells:

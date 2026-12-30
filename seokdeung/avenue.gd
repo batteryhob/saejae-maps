@@ -26,26 +26,31 @@ const ROWS := {
 	],
 }
 
+var _ink := Ink.new()
+
 
 func _ready() -> void:
-	var ink := Ink.new()
 	var gate := get_parent()
 	var stage := gate.get_parent()
+	var ground: RefCounted = stage.map.ground if stage and "map" in stage and stage.map else null
 	var rows: Array = ROWS[gate.key]
 	for pair in rows.size():
 		for side in 2:
-			var lantern := SCULPT.instantiate() as Node3D
-			lantern.name = ("Left" if side == 0 else "Right") + str(pair + 1)
-			var at: Vector2 = rows[pair][side]
-			var foot := Vector3(at.x, 0.0, at.y)
-			# 기단만 땅속까지 내렸다. 저마다 발밑 높이를 따르되 석등은 수직으로 세운다.
-			if stage and "map" in stage and stage.map:
-				var p := to_global(foot)
-				foot.y = stage.map.ground.height(p.x, p.z) - global_position.y
-			lantern.position = foot
-			ink.trace(lantern.get_node(^"Stone"), "boulder")
-			Pigments.paint(lantern)
-			add_child(lantern)
+			_stand(("Left" if side == 0 else "Right") + str(pair + 1), rows[pair][side], ground)
+
+
+# 기단만 땅속까지 내렸다. 저마다 발밑 높이를 따르되 석등은 수직으로 세운다. turn은 창이 도는 각(라디안)이다.
+func _stand(title: String, at: Vector2, ground: RefCounted, turn := 0.0) -> void:
+	var foot := Vector3(at.x, 0.0, at.y)
+	if ground:
+		var p := to_global(foot)
+		foot.y = ground.height(p.x, p.z) - global_position.y
+	var lantern := SCULPT.instantiate() as Node3D
+	lantern.name = title
+	lantern.transform = Transform3D(Basis(Vector3.UP, turn), foot)
+	_ink.trace(lantern.get_node(^"Stone"), "boulder")
+	Pigments.paint(lantern)
+	add_child(lantern)
 
 
 # 꽃과 풀이 기단과 불집을 뚫지 않게 발치만 비운다.
