@@ -2,6 +2,8 @@
 
 ## 환경 아트의 기준 · A~O
 
+[최근 게임 화면과 배포 자료](docs/seasons/README.md) · [맵별 식생 비교](docs/seasons/vegetation.md)
+
 사용자가 정한 진행 순서다. 과거 계절 실험과 다를 때 이 표와 [식생 검수 절차](.agents/skills/saejae-level-review/references/vegetation.md)를 우선한다. 플레이어가 구간을 지나며 느끼는 차이를 게임 카메라로 비교한다.
 
 |스테이지|진행과 빛|식생과 지형|

@@ -1,10 +1,10 @@
 # 문경새재 · 1~5스테이지 탐험맵
 
-**자연물 통합본 A~O** · [Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/e84982aff20871b8aa1980e37a302df35fbd76a4) · [게임 화면과 검증](docs/nature/README.md) · [통합 직전 맵 검수](docs/preart/README.md) · [15개 맵 규모와 상공도](docs/preart/checks/space.png)
+**15개 탐험맵 · 계절과 식생** · [Godot 4.7.2 프로젝트 ZIP · 92.1 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/7af0d789d88adc62a778d4207629857f8216c39e) · [게임 화면과 검증](docs/seasons/README.md) · [식생 전수 조사](docs/seasons/vegetation.md) · [15개 맵 규모와 상공도](docs/preart/checks/space.png)
 
 Godot 4.7.2에서 ZIP을 풀고 `project.godot`을 열어 실행한다. 타이틀에서 좌우로 스테이지를 바꾸고 **새로 시작**을 고른다. 가을은 4스테이지 3관, 겨울은 5스테이지 산신들의 놀이터다. 기존 1~3스테이지도 함께 들어 있다.
 
-1~3스테이지의 숲과 물길을 새 지형에 맞추고, 4스테이지 J~L의 노을과 5스테이지 M~O의 겨울을 더했다. 게임 파일 77개는 아트 착수 직전과 같다. [아트 파일 안내](art/WOODLAND.md) · [가을 설계](docs/autumn/README.md) · [겨울 설계](docs/winter/README.md) · [기존 지형 검수](docs/highpass/README.md)
+달밤에서 새벽, 꽃잎 흩날리는 봄, 여름 장마, 노을과 산불 흔적, 깊어지는 눈을 구현했다. 관목은 뿌리에서 여러 줄기가 뻗는 전용 모델로 관리한다. 게임 파일 77개는 아트 착수 직전과 같다. [아트 파일 안내](art/WOODLAND.md) · [가을 설계](docs/autumn/README.md) · [겨울 설계](docs/winter/README.md) · [기존 지형 검수](docs/highpass/README.md)
 
 ## 1~3스테이지의 이전 검수 기록
 

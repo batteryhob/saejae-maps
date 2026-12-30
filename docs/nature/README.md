@@ -1,5 +1,7 @@
 # 문경새재 15개 탐험맵 · 자연물 통합본
 
+> 이 문서는 최초 통합 기록이다. [계절과 식생을 적용한 최신 배포본과 게임 화면](../seasons/README.md)을 참조한다.
+
 [Godot 프로젝트 ZIP · 73.8 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/e84982aff20871b8aa1980e37a302df35fbd76a4) · [통합 전 맵 검수와 상공도](../preart/README.md) · [ZIP 파일별 SHA-256](checks/package.json)
 
 Godot 4.7.2에서 ZIP의 압축을 풀고 `project.godot`을 연다. 타이틀에서 좌우로 스테이지를 고른 뒤 **새로 시작**을 선택한다. ZIP은 실행에 필요한 Godot 프로젝트다. 검수 도구와 문서는 이 저장소에 있다. 캐릭터와 기물은 기존 맵 검수용 모델이다.
