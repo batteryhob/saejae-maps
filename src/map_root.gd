@@ -6,6 +6,7 @@ extends Node3D
 ##
 ## 아트 교체는 표현 담당이 art/<map>/<id>.tscn으로 하고, 충돌 교체는 여기서 pieces/<map>/<id>.tscn으로 한다.
 ## 두 경우 모두 id, 진행 상태, 연결은 데이터와 Journey에 남아 있어 바뀌지 않는다. docs/replacement.md
+## 데이터에 없는 건물을 덧지을 자리는 id가 annex인 조각 하나다. pieces/<map>/annex.tscn이 없는 맵에는 서지 않는다.
 ##
 ## 데이터만으로 정해지는 지면, 벽, 충돌은 맵을 떠나도 남겨 두고 다시 열 때 쓴다. docs/load.md
 
@@ -271,7 +272,7 @@ func snapshot() -> Dictionary:
 		pieces[id] = {
 			"kind": kind,
 			"state": ("open" if node.visible else "shut") if kind == "link" else "",
-			"pos": node.global_position if kind == "ground" else anchor(id),
+			"pos": anchor(id) if _rows.has(id) else node.global_position,  # 지면과 annex는 데이터에 행이 없다
 		}
 	for prop: Area3D in _folder("Props").get_children():
 		pieces[prop.id] = {"kind": prop.get_meta("kind"), "state": prop.state(), "pos": prop.global_position}
@@ -441,12 +442,15 @@ func _build_pieces() -> void:
 	for row: Dictionary in data["links"]:
 		_raise(row["id"], "link", func(node: Node3D) -> void: Solids.build(row, node))
 		_show_link(row["id"])
+	_raise("annex", "annex")
 	_journey.changed.connect(_on_journey_changed)
 
 
-## 조각 하나를 세운다. 쓸 수 있는 교체 장면이 있으면 빌더를 부르지 않는다.
-func _raise(id: String, kind: String, build: Callable) -> void:
+## 조각 하나를 세운다. 쓸 수 있는 교체 장면이 있으면 빌더를 부르지 않는다. 빌더가 없는 조각은 장면이 있을 때만 선다.
+func _raise(id: String, kind: String, build := Callable()) -> void:
 	var node := _replacement(id, kind)
+	if node == null and build.is_null():
+		return
 	if node == null:
 		node = _unfold(id, build)
 	_tag(node, id, kind)

@@ -1,8 +1,9 @@
 extends Camera3D
 ## F6 on a scene in jeongja/maps. Left/right switch maps, I toggles ink and B toggles paint.
-const MAPS := preload("res://jeongja/placement.gd").ACTIVE_MAPS
+const MAPS := "abcdefghi"  # 정자가 선 맵. J~O는 보류했다
 const UIFont := preload("res://src/ui_font.gd")
-@onready var placement = $"../PavilionSite"
+var key: String
+var house: Node3D
 var active := false
 var ink := true
 var brush := true
@@ -11,8 +12,9 @@ var brush := true
 func _ready() -> void:
 	var level = get_parent()
 	var data: Dictionary = level.data_script.get_script_constant_map()["DATA"]
-	# 보류한 장면을 직접 열어도 설치 신호를 기다리거나 플레이어를 숨기지 않는다.
-	if data["map"] not in MAPS:
+	key = data["map"]
+	# 보류한 장면을 직접 열어도 정자를 찾거나 플레이어를 숨기지 않는다.
+	if key not in MAPS:
 		queue_free()
 		return
 	var cover := _cover(data)
@@ -31,10 +33,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var opening := get_tree().create_timer(0.65)
-	if not placement.house:
-		await placement.installed
-	var site: Dictionary = placement.site
-	var house: Node3D = placement.house
+	var annex: Node3D = level.piece("annex")
+	var site: Dictionary = annex.site
+	house = annex.get_node(^"Skin").house
 
 	# Anchor player-dependent dressing just beyond the bottom step.
 	var point := house.transform * Vector3(0, 0, 3.8)
@@ -106,7 +107,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _switch_map(delta: int) -> void:
-	var index := posmod(MAPS.find(placement.key) + delta, MAPS.length())
+	var index := posmod(MAPS.find(key) + delta, MAPS.length())
 	var target := "res://jeongja/maps/%s.tscn" % MAPS[index]
 	if get_tree().change_scene_to_file(target) != OK:
 		active = true
@@ -114,7 +115,6 @@ func _switch_map(delta: int) -> void:
 
 
 func _update_paint() -> void:
-	var house = placement.house
 	var structure: Node3D = house.get_node("Structure")
 	if not structure.has_meta("fitted"):
 		return

@@ -2,10 +2,7 @@
 
 [ext_resource type="Script" path="res://src/map_root.gd" id="1"]
 [ext_resource type="Script" path="res://maps/b_data.gd" id="2"]
-[ext_resource type="PackedScene" path="res://jeongja/placement.tscn" id="3_place"]
 
 [node name="MapB" type="Node3D"]
 script = ExtResource("1")
 data_script = ExtResource("2")
-
-[node name="PavilionSite" parent="." instance=ExtResource("3_place")]

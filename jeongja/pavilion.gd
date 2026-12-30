@@ -1,9 +1,7 @@
 extends Node3D
-## 정자 한 채. 맵 뿌리의 자식으로 두고 fit_ledge를 켜면 발밑의 지형에 주춧돌과 계단을 맞춘다. 건물은 늘 수직으로 선다.
+## 정자 한 채의 그림. 맵 뿌리의 자식으로 두고 fit_ledge를 켜면 발밑의 지형에 주춧돌과 계단을 맞춘다. 건물은 늘 수직으로 선다.
 const Mount = preload("jeongja_fit.gd")
 const Pigments = preload("paint.gd")
-const Body = preload("body.gd")
-const Clearing = preload("clearing.gd")
 const Eaves = preload("eaves.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
 const Built = preload("res://art/shared/season/built.gd")
@@ -19,25 +17,21 @@ const SKIRT := {  # 풀이 붙는 띠. 정자 좌표의 (x, z, 폭, 깊이)와 �
 @export var fit_ledge := false
 @export_flags_3d_physics var cap_layer := 1
 @onready var model: Node3D = $Structure
-var _body: StaticBody3D
+var body: StaticBody3D  # 이 정자의 충돌. 발밑의 지형을 잴 때 뺀다
 
 
 func _ready() -> void:
 	var level := get_parent()
 	var mapped := fit_ledge and level.has_signal("playable") and level.has_method("snapshot")
-	if mapped:
-		_body = Body.new()
-		_body.stand(self)
-		if not level.call("snapshot").get("playable", false):
-			await Signal(level, "playable")
-	# 여기서 프레임을 넘기지 않는다. 숲이 풀을 심기 전에 자리를 비우고, 밤빛과 장마가 물들이기 전에 다 칠해야 한다.
+	if mapped and not level.call("snapshot").get("playable", false):
+		await Signal(level, "playable")
+	# 여기서 프레임을 넘기지 않는다. 밤빛과 장마가 물들이기 전에 다 칠해야 한다.
 	Mount.apply(model, _cap if fit_ledge and _on_ledge() else _flat, Ink.new() if use_ink else null)
 	if cel_shading:
 		Pigments.paint(model, use_ink, brush_strength)
 	var land := level.get_node_or_null(^"Pieces/ground/Skin") if mapped else null
 	if land == null:
 		return
-	land.add_child(Clearing.new(self))
 	if land.has_node(^"Monsoon"):
 		land.add_child(Eaves.new(self))
 	await Built.settle(level, self)
@@ -77,7 +71,7 @@ func _flat(_x: float, _z: float) -> float:
 func _cap(x: float, z: float) -> float:
 	var at := Vector3(x, model.global_position.y, z)
 	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 2.5, at + Vector3.DOWN * 2.8, cap_layer)
-	if _body:
-		ray.exclude = [_body.get_rid()]
+	if body:
+		ray.exclude = [body.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	return hit.position.y if hit else INF

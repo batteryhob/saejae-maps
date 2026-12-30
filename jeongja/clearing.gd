@@ -1,5 +1,5 @@
 extends Node
-## 정자가 앉은 자리의 낮은 풀을 비운다. 땅의 그림(Skin) 바로 밑에 두면 풀을 심는 쪽이 찾아 묻는다(art/shared/footprint.gd).
+## 정자가 앉은 자리의 낮은 풀을 비운다. 조각의 그림(Skin) 바로 밑에 두면 풀을 심는 쪽이 찾아 묻는다(art/shared/footprint.gd).
 ## 난수를 다 쓴 뒤에 거르므로 다른 풀은 자리, 크기, 종류가 그대로다. 나무와 돌은 건드리지 않는다.
 
 const Footprint = preload("res://art/shared/footprint.gd")

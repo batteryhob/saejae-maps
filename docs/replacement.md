@@ -12,6 +12,7 @@
 |하늘, 빛, 먼 산|`art/<map>/Sky.tscn`|셋을 한꺼번에 바꾼다|
 |플레이어의 몸|`art/<map>/player.tscn`|부모의 `snapshot()`과 `carry_point()`를 읽어 자세를 스스로 그린다|
 |충돌과 판정|`pieces/<map>/<id>.tscn`|몸이 딛고, 잡고, 들어서는 면이다|
+|데이터에 없는 건물을 덧짓기|`pieces/<map>/annex.tscn`, 그림은 `art/<map>/annex.tscn`|장면이 있는 맵에만 `annex` 조각이 하나 선다. 기본 조각이 없으므로 규칙에 어긋나면 오류를 내고 아무것도 세우지 않는다. 지도와 저장에는 들지 않는다|
 
 - id는 `maps/<map>_data.gd`의 것이고 지면만 `ground`다. `a_`로 시작하면 `a` 폴더에 넣는다. 다른 맵으로 들고 간 돌도 제 폴더에서 찾는다. `start`, `AB`, `BC`, `BOSS`는 그 id가 있는 맵의 폴더에 넣고, 두 맵에 있으면 따로 넣는다. **이름이 틀린 파일은 알리지 않고 지나친다.**
 - 지면, 벽, 지물, 다리는 맵 좌표로 만들고 루트를 원점에 둔다. 놓인 물건은 원점이 바닥이고 앞이 -Z다. 물건의 자리와 방향은 코드가 정한다.
@@ -24,7 +25,7 @@
 |---|---|---|
 |`ground`|`Node3D`. 물체는 그 아래에 둔다|`world`만 켠 `StaticBody3D`|
 |`wall`|`Node3D`나 `StaticBody3D`|`world`와 `climb`을 함께 켠 `StaticBody3D`. 데이터에 `slick`이 있으면 `world`만 켠 것도 있어야 한다|
-|`boulder`, `pine`, `house`, `cave`, `link`|`Node3D`나 `StaticBody3D`|`world`만 켠 `StaticBody3D`. 소나무의 수관은 레이어를 비우고, 다리는 `disable_mode`를 기본값 `Remove`로 둔다|
+|`boulder`, `pine`, `house`, `cave`, `link`, `annex`|`Node3D`나 `StaticBody3D`|`world`만 켠 `StaticBody3D`. 소나무의 수관은 레이어를 비우고, 다리는 `disable_mode`를 기본값 `Remove`로 둔다|
 |놓인 물건 전부|`Area3D`|루트 바로 아래의 모양. 없으면 기본 판정이 선다. `start`는 원래 판정이 없다|
 
 - **충돌을 만드는 노드는 표에 적은 것만 넣는다.** 지형은 `StaticBody3D`, 물건은 루트의 `Area3D`뿐이다. `CharacterBody3D`, `RigidBody3D`, `AnimatableBody3D`, 덧붙인 `Area3D`처럼 다른 것이 하나라도 있으면 장면을 쓰지 않는다. `CSGShape3D`와 `GridMap`은 `StaticBody3D`로 구워 넣는다. 충돌을 끈 `CSGShape3D`는 남겨도 된다.

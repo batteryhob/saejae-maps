@@ -1,25 +1,40 @@
 extends StaticBody3D
-## 정자의 충돌. 마루와 계단을 딛고 기둥과 난간에 막히며, 지붕은 카메라가 뚫지 않게 막는다. 잡고 오를 수는 없다.
+## 정자의 충돌. pieces/<맵>/annex.tscn의 뿌리다. 모델과 채색 없이 이 파일과 sites.json만으로 선다.
+## 마루와 계단을 딛고 기둥과 난간에 막히며, 지붕은 카메라가 뚫지 않게 막는다. 잡고 오를 수는 없다.
 ## 치수는 jeongja.glb를 잰 값(m)이다. 물리 물체에는 배율을 걸 수 없어 정자의 배율을 치수에 곱한다.
 
+const SITES := "res://jeongja/sites.json"
 const FLOOR := 0.76
 const BURY := 0.6  # 고르지 않은 땅에서 마루 밑과 계단 끝이 뜨지 않게 묻는 깊이
 const STAIR := Vector3(0.84, 1.86, 0.67)  # 반폭, 마루 끝의 z, 디딤코를 이은 기울기(34도). 바닥 한계 40도 안이다
 const POSTS := [Vector2(-2.05, -1.75), Vector2(-2.05, 0.0), Vector2(-2.05, 1.75), Vector2(2.05, -1.75), Vector2(2.05, 0.0), Vector2(2.05, 1.75)]
 
+# sites.json에서 찾을 맵. map_root가 트리에 붙이기 전에 충돌을 검사하므로 값을 받는 자리에서 세운다.
+@export var key := "":
+	set(value):
+		key = value
+		_stand()
+
+var site: Dictionary
+var size := 1.0  # 정자의 배율
+
 
 func _init() -> void:
-	name = "Body"
-	top_level = true
 	collision_layer = 1
 	collision_mask = 0
 
 
-## 정자와 같은 자리에 선다. 정자가 트리에 들어간 뒤에 부른다.
-func stand(house: Node3D) -> void:
-	var k := house.global_basis.get_scale().y
-	house.add_child(self)
-	global_transform = Transform3D(house.global_basis.orthonormalized(), house.global_position)
+func _stand() -> void:
+	var sites = JSON.parse_string(FileAccess.get_file_as_string(SITES))
+	if sites is Dictionary and sites.get(key) is Dictionary:
+		site = sites[key]
+	var pose = site.get("pose")
+	if not pose is Array or pose.size() != 5 or pose[4] <= 0.0:
+		push_error("jeongja: %s의 자리가 없거나 잘못됐다: %s" % [key, SITES])
+		return
+	transform = Transform3D(Basis(Vector3.UP, deg_to_rad(pose[3])), Vector3(pose[0], pose[1], pose[2]))
+	size = pose[4]
+	var k := size
 	_box(Vector3(-2.11, -BURY, -1.86) * k, Vector3(2.11, FLOOR, 1.86) * k)
 	for side: float in [-1.0, 1.0]:
 		_box(Vector3(2.05 * side - 0.05, FLOOR, -1.75) * k, Vector3(2.05 * side + 0.05, 1.19, 1.75) * k)
