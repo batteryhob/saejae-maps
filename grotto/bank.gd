@@ -33,6 +33,9 @@ const PROFILE := [
 	Vector2(.68, .87), Vector2(.78, .81), Vector2(.86, .67), Vector2(.89, .54),
 	Vector2(.94, .37), Vector2(.97, .11), Vector2(1., -.34)
 ]
+# 굴을 나와 서낭돌로 걷는 줄이 시작하는 자리(z)와, 그 줄에서 앞줄 바위까지 비우는 폭. 몸의 반지름은 .35다.
+const DOOR := -3.6
+const LANE := .6
 
 var bank_mesh: ArrayMesh
 var place: Transform3D
@@ -59,13 +62,17 @@ func _ready() -> void:
 		return
 	var key: String = stage.data.map
 	var id: String = get_meta(&"id")
-	bank_mesh = _bank(SITES[key], RIDGES[key], hash(id), stage.ground)
+	var plinth := Vector3.ZERO
+	for prop: Dictionary in stage.data.props:
+		if prop.kind == "plinth":
+			plinth = place.affine_inverse() * stage.where(prop)
+	bank_mesh = _bank(SITES[key], RIDGES[key], hash(id), stage.ground, plinth)
 	Solids._attach(self, "Bank", 1, id, "cave", place * bank_mesh.get_faces())
 
 
 # 첫 단면은 원본 아치 두께 안에서 시작한다. 중간은 양쪽 어깨가 따로 솟고,
 # 마지막은 측정한 산비탈 밑까지 내려간다. 바닥과 천장은 막지 않는다.
-func _bank(site: Vector4, ridge: Vector2, seed_value: int, ground: RefCounted) -> ArrayMesh:
+func _bank(site: Vector4, ridge: Vector2, seed_value: int, ground: RefCounted, plinth: Vector3) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var count := PROFILE.size() - 1
@@ -156,6 +163,11 @@ func _bank(site: Vector4, ridge: Vector2, seed_value: int, ground: RefCounted) -
 			if j == 1:
 				size = Vector3(tip * .73, .78, 1.43)
 				spot = Vector3(1.80 + .365 * tip, -.52, -2.64)
+				# 서낭돌이 굴 옆에 붙은 B에서는 이 낮은 돌이 걷는 줄을 문다. 문설주 쪽으로 물린다.
+				if plinth.x * side > 0.0:
+					var way := (plinth.z - DOOR) / absf(plinth.x)
+					var lane := DOOR + maxf(way * (spot.x - .5 * size.x), way * (spot.x + .5 * size.x))
+					spot.z = maxf(spot.z, lane + LANE + .5 * size.z)
 			elif j == 2:
 				size = Vector3(radius - 1.92, 2.95 + side * ridge.y, 4.35)
 				spot = Vector3(1.92 + .5 * size.x, -.73, .55)

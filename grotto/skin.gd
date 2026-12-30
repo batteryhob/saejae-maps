@@ -3,7 +3,9 @@ extends Node3D
 
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
-const Vale = preload("res://art/shared/season/vale.gd")
+const Built = preload("res://art/shared/season/built.gd")
+const Candles = preload("res://grotto/candles.gd")
+const Fringe = preload("res://art/shared/season/fringe.gd")
 const FLOOR = preload("res://grotto/floor.gdshader")
 
 
@@ -44,19 +46,56 @@ func _ready() -> void:
 	_floor(stage)
 	if not stage:
 		return
-	if not stage.snapshot().playable:
-		await stage.playable
-	var valley := stage.get_node_or_null(^"Pieces/ground/Skin/SeasonStudy")
-	if valley:
-		Vale.dress_tree(self, valley.vale)
-		return
-	# D는 뒤이어 한 물리 틱 뒤에 계절 지도를 넘긴다.
-	var spring := stage.get_node_or_null(^"Pieces/ground/Skin/Dressing")
-	if spring:
-		await get_tree().physics_frame
-		var land: ShaderMaterial = spring.shader_land
-		Vale.dress_tree(self, {"map": land.get_shader_parameter("vale"),
-				"bounds": land.get_shader_parameter("vale_bounds")})
+	var at := global_position
+	var back := to_global(Vector3(0.0, 0.0, Candles.DEEP))
+	add_child(Candles.light(Vector4(at.x, at.y, at.z, global_rotation.y),
+			stage.ground.height(back.x, back.z) - at.y, stage.has_node(^"Pieces/ground/Skin/FirstLight")))
+	await Built.settle(stage, self)
+	if _bank:
+		Fringe.sow(stage, self, _tufts(stage))
+
+
+# 암반이 땅에 묻히는 선을 따라 붙는 풀과 입구 위 턱에 뿌리내린 몇 포기. 입구와 돌바닥은 비운다.
+func _tufts(stage: Node) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s:grotto" % stage.data.map)
+	var rows := []
+	for side: float in [-1.0, 1.0]:
+		for i in 28:
+			var turn := side * lerpf(0.66, 2.0, (i + rng.randf()) / 28.0)  # 입구 앞이 0, 옆이 1.57
+			var way := Vector3(sin(turn), 0.0, -cos(turn))
+			var out := _foot(stage, way)
+			if out < 0.0:
+				continue
+			var spot := way * (out + rng.randf_range(0.02, 0.5))
+			if absf(spot.x) < 2.3 and spot.z < 0.0:
+				continue
+			var at := to_global(spot)
+			var foot = Fringe.root(stage, at.x, at.z)
+			var tall := absf(turn) > 0.95 and rng.randf() < 0.34
+			if foot != null and stage.has_floor(Vector3(at.x, foot.y + 0.05, at.z)):
+				rows.append([Fringe.pick(stage, rng, tall), foot, rng.randf_range(0.58, 0.96), rng.randf() * TAU])
+	for i in 22:
+		var top := _triangles.intersect_ray(Vector3(rng.randf_range(-2.7, 2.7), 14.0, rng.randf_range(-1.6, 2.6)), Vector3.DOWN)
+		if top.is_empty() or absf(top.normal.y) < 0.74:
+			continue
+		rows.append([Fringe.pick(stage, rng, i % 4 == 0), to_global(top.position) + Vector3.DOWN * 0.06,
+				rng.randf_range(0.55, 0.9), rng.randf() * TAU])
+	return rows
+
+
+# 그 방향에서 바위가 땅 밑으로 들어가는 거리(m). 바깥에서 굴 쪽으로 다가가며 찾는다.
+func _foot(stage: Node, way: Vector3) -> float:
+	var r := 9.0
+	while r > 2.0:
+		var p := way * r
+		var hit := _triangles.intersect_ray(Vector3(p.x, 14.0, p.z), Vector3.DOWN)
+		if not hit.is_empty():
+			var at := to_global(p)
+			if to_global(hit.position).y > stage.ground.height(at.x, at.z) + 0.06:
+				return r + 0.1
+		r -= 0.1
+	return -1.0
 
 
 # 입구 폭 바깥쪽에도 여유를 둔다. 지면과 겹친 가장자리는 기존 흙과 눈이 드러난다.

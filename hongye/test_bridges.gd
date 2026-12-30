@@ -95,10 +95,15 @@ func _lever(stage: Node, piece: Node3D, skin: Node3D, link: Dictionary) -> void:
 			and hit.get("collider") == piece.get_node(^"solid"), "A 레버 후 표시 또는 충돌 누락")
 	var draw := skin.get_child(0) as MeshInstance3D
 	var paint := draw.material_override as ShaderMaterial if draw else null
-	_check(draw and draw.has_node("Meok") and paint and paint.shader == preload("res://art/shared/season/stone_link.gdshader"),
+	_check(draw and draw.has_node("Meok") and paint and _painted(paint, preload("res://art/shared/season/stone_link.gdshader")),
 			"A 기존 돌다리 채색 또는 먹선 변경")
 	_check(paint and paint.get_shader_parameter("slab_joints") != false, "A 기본 판석 줄눈 변경")
 	print("[hongye] a_l1 lever=", lever.state(), " visible=", skin.is_visible_in_tree(), " collider=", hit.get("collider"))
+
+
+# 새벽(A–C)과 장마(G–I)는 셰이더를 제 빛으로 돌린 사본으로 갈아 끼운다. 사본의 경로는 원본의 경로로 끝난다(season/turn.gd).
+func _painted(coat: ShaderMaterial, source: Shader) -> bool:
+	return coat.shader == source or coat.shader.resource_path.ends_with(source.resource_path.trim_prefix("res://"))
 
 
 func _look(skin: Node3D) -> void:
@@ -115,10 +120,10 @@ func _look(skin: Node3D) -> void:
 			continue
 		_check(shader.get_shader_parameter("vale") is Texture2D, part + " 골짜기 계절 정보 누락")
 		if part == "Deck":
-			_check(shader.shader == preload("res://art/shared/season/stone_link.gdshader"), "판석 재질 누락")
+			_check(_painted(shader, preload("res://art/shared/season/stone_link.gdshader")), "판석 재질 누락")
 			_check(shader.get_shader_parameter("slab_joints") == false, "홍예교 상판 줄눈이 켜짐")
 		else:
-			_check(shader.shader == preload("res://jeongja/pavilion.gdshader")
+			_check(_painted(shader, preload("res://jeongja/pavilion.gdshader"))
 					and shader.get_shader_parameter("pigment") == 3, "홍예 화강암 채색 누락")
 
 

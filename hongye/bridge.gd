@@ -3,7 +3,7 @@ extends Node3D
 
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
-const Vale = preload("res://art/shared/season/vale.gd")
+const Built = preload("res://art/shared/season/built.gd")
 const PAVING = preload("res://art/shared/season/stone_link.gdshader")
 
 @export var length_m: float
@@ -23,11 +23,7 @@ func _ready() -> void:
 		if link.id == piece.get_meta(&"id"):
 			_fit(link)
 			break
-	if not stage.snapshot().playable:
-		await stage.playable
-	var valley := stage.get_node_or_null(^"Pieces/ground/Skin/SeasonStudy")
-	if valley:
-		Vale.dress_tree(self, valley.vale)
+	Built.settle(stage, self)
 
 
 func _fit(link: Dictionary) -> void:

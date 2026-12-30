@@ -42,6 +42,7 @@ var _held := -1
 var _air: Environment
 var _beam: DirectionalLight3D
 var _lamps: Array[OmniLight3D] = []
+var _den := Vector4(0.0, -9999.0, 0.0, 0.0)  # 촛불이 든 굴의 자리(m)와 방위(라디안)
 var _fires := PackedVector4Array()
 
 
@@ -100,19 +101,21 @@ func _kindle() -> void:
 	for lamp: OmniLight3D in _grove.stage.find_children("*", "OmniLight3D", true, false):
 		lamp.light_color = FLAME
 		lamp.light_cull_mask = WARMED
+		_den = lamp.get_meta(&"den", _den)
 		_lamps.append(lamp)
 	if _lamps.size() > FIRES:
 		push_error("firstlight: 등이 %d개라 앞의 %d개만 땅에 비춘다" % [_lamps.size(), FIRES])
 	_fires = _burning()
 
 
-## 불의 자리와 켜진 상태. 모닥불은 차면 꺼졌다가 되살아난다.
+## 불의 자리와 켜진 상태. 모닥불은 차면 꺼졌다가 되살아난다. 굴 속의 촛불은 2로 적어 셰이더가 입구만큼만 새게 한다.
 func _burning() -> PackedVector4Array:
 	var fires := PackedVector4Array()
 	fires.resize(FIRES)
 	for i: int in mini(_lamps.size(), FIRES):
 		var at := _lamps[i].global_position
-		fires[i] = Vector4(at.x, at.y, at.z, float(_lamps[i].is_visible_in_tree()))
+		var lit := 2.0 if _lamps[i].has_meta(&"den") else 1.0
+		fires[i] = Vector4(at.x, at.y, at.z, lit if _lamps[i].is_visible_in_tree() else 0.0)
 	return fires
 
 
@@ -190,6 +193,7 @@ func _take(mat: Variant) -> void:
 	mat.set_shader_parameter("fl_hour", hour)
 	mat.set_shader_parameter("fl_key", _key)
 	mat.set_shader_parameter("fl_fires", _fires)
+	mat.set_shader_parameter("fl_den", _den)
 	mat.set_shader_parameter("vale", _vale.map)
 	mat.set_shader_parameter("vale_bounds", _vale.bounds)
 	if _place.has("key"):

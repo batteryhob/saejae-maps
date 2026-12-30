@@ -64,6 +64,9 @@ vec3 mon_share(vec3 c_){
     float green_=smoothstep(-.015,.045,c_.g-max(c_.r,c_.b));
 #if defined(MON_WOOD)
     return vec3(0.,1.,0.);
+#elif defined(MON_HOUSE)
+    // 소나무와 마루널은 줄기처럼, 기와와 화강암은 바위처럼 젖는다. 뇌록은 꽃처럼 제 빛깔을 지킨다. pigment는 건축 채색의 것이다.
+    return pigment<2?vec3(0.,1.,0.):pigment==4?vec3(0.,0.,1.):vec3(0.);
 #elif defined(MON_LAND) || defined(MON_STONE)
     return vec3(green_,smoothstep(.050,.095,c_.r-c_.g)*smoothstep(.15,.23,c_.r-c_.b)*(1.-green_),0.);
 #else
@@ -88,8 +91,12 @@ vec3 mon_paint(vec3 c_,vec3 share_){
 #else
     vec3 grass_=c_*mix(vec3(.62,.70,.76),vec3(.555,.655,.79),lime_)*mix(1.,.84,gloom_);
 #endif
-#if defined(MON_WOOD)
+#if defined(MON_WOOD) || defined(MON_HOUSE)
     earth_=c_*mix(vec3(.80,.755,.74),vec3(.68,.630,.61),gloom_);
+#endif
+#if defined(MON_HOUSE)
+    // 다듬은 소나무는 줄기보다 붉다. 볕이 없으면 붉은 기를 반쯤 걷어 젖은 갈색으로 앉힌다.
+    earth_=mix(dot(earth_,MON_LUM)*vec3(1.28,.96,.78),earth_,.50)*mix(.94,.83,gloom_);
 #endif
     vec3 bloom_=c_*mix(vec3(.92,.89,.92),vec3(.84,.80,.84),gloom_);
     return stone_*(1.-share_.x-share_.y-share_.z)+grass_*share_.x+earth_*share_.y+bloom_*share_.z;
@@ -206,6 +213,11 @@ vec3 mon_ray(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec3 lens_){
     // 줄기를 타고 내리는 가는 물길
     float vein_=.26*weather.z*smoothstep(.62,.78,mon_noise(vec2((at_.x-.6*at_.z)*7.,at_.y*1.1)));
     lit_=mix(lit_,vec3(.450,.495,.520),vein_);
+#elif defined(MON_HOUSE)
+    // 지붕과 돌턱의 등에 하늘이 비친다. 처마 밑의 나무에는 물이 흐르지 않는다.
+    float roof_=.46*weather.z*float(pigment==2||pigment==3)*smoothstep(.45,.88,nrm_.y)*smoothstep(.36,.62,mon_noise(at_.xz*4.1+at_.y));
+    lit_=mix(lit_,mon_low(),roof_);
+    dark_=mix(dark_,mon_low()*vec3(.80,.86,.91),roof_);
 #elif defined(MON_STONE)
     float top_=.42*weather.z*smoothstep(.45,.88,nrm_.y)*(1.-green_)*smoothstep(.38,.60,mon_noise(at_.xz*5.3+at_.y));
     lit_=mix(lit_,mon_low(),top_);

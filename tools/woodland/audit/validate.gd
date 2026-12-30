@@ -117,8 +117,8 @@ func run():
             if rendered!=expected_counts:return fail("missing or double rendered "+key+" "+str(cell))
             if levels.size()>1:mix_count+=1
             check_stands+=at
-        for n in moved.values():
-            if n!=1:return fail("unused or repeated new tree "+key)
+        for dest:Vector3 in moved:
+            if moved[dest]!=(0 if grove.footprint.takes(dest) else 1):return fail("missing, repeated or obstructed tree "+key+" "+str(dest))
         print("LOD ",key," trees=",check_stands," tiles=",tiles," mixed=",mix_count," before=",baseline," after=",full_detail)
         Input.action_press("move_forward",.81)
         for _k in 18:

@@ -19,8 +19,10 @@ const RIVERS = ["a","f","g","h","i","j"]
 const BANKS = ["g","h","i","j"]
 const SummerFloor = preload("res://art/shared/season/summer_floor.gd")
 const Footing = preload("res://art/shared/season/footing.gd")
+const Footprint = preload("res://art/shared/footprint.gd")
 var summer: SummerFloor
 var footing: Footing
+var footprint: Footprint # 관문과 기도굴처럼 지은 것이 스스로 지키는 자리
 var dusk # 4스테이지의 해질녘. 다른 철에는 비어 있다
 var frost # 5스테이지의 한겨울. 다른 철에는 비어 있다
 const TILE = StreamGrid.SIZE
@@ -74,6 +76,7 @@ func _ready():
 	bounds=stage.data.bounds
 	global_transform=Transform3D.IDENTITY
 	stem_seed=hash("saejae-slope:"+index)
+	footprint=Footprint.new(stage)
 	_reserve()
 	if get_tree().has_method(&"plan_sites"):
 		get_tree().plan_sites(self)
@@ -93,9 +96,9 @@ func _ready():
 		footing=Footing.new()
 		footing.drown(water)
 	_surfaces()
-	_woodland(plan.trees)
+	var planted:=_woodland(plan.trees)
 	_outcrops(plan.stones)
-	preload("res://art/shared/season/landscape.gd").install(self, stage, plan.trees, climate)
+	preload("res://art/shared/season/landscape.gd").install(self, stage, planted, climate)
 	if water:preload("res://art/shared/hydro/summer.gd").new().build(stage,self,water)
 	if dusk:
 		dusk.ranges(self)
@@ -218,8 +221,14 @@ func _surfaces():
 			# Keep the original contact and use the exact solid positions below.
 			skin.visible=false
 			continue
+		# 기도굴은 제 채색과 먹선을 쓰고 산으로 잇는 암반만 벼랑의 붓을 받는다.
+		if skin.has_method(&"dress_bank"):
+			skin.dress_bank(cliff)
+			continue
 		var slick=_slick(part,skin)
-		for surface in skin.find_children("*","MeshInstance3D",true,false):
+		# 땅의 그림에 딸린 성황당 같은 것에는 땅 물감을 덮지 않는다.
+		var shell=skin.get_node("Surface") if kind=="ground" and skin.has_node("Surface") else skin
+		for surface in shell.find_children("*","MeshInstance3D",true,false):
 			if surface in slick:continue
 			surface.material_override=land if kind=="ground" else cliff
 			ink.trace(surface,kind)
@@ -701,12 +710,16 @@ func _reserve_cell(p:Vector2):
 
 # Resolve the placement plan once. Only the middle component of a tree key
 # is a LOD. Species, base shape, world transform and colour seed stay fixed.
-func _woodland(rows:Array):
+# 지은 것의 발자리에 드는 나무는 세우지 않는다. 실제로 선 줄만 돌려준다.
+func _woodland(rows:Array)->Array:
+	var planted:=[]
 	for row in rows:
 		var p = Vector2(row[1],row[2])
 		var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
 		var basis:=Basis(Vector3.UP,row[4]).scaled(Vector3.ONE*row[3])
 		var tree:Transform3D=layout.pose(Transform3D(basis,Vector3(p.x,h,p.y)))
+		if footprint.takes(tree.origin):continue
+		planted.append(row)
 		if dusk and dusk.burn and not get_tree().has_method(&"survey_instance") and dusk.burn.take(row[0],tree):continue
 		var dest:=Vector2(tree.origin.x,tree.origin.z)
 		var id:=Vector2i((dest/TILE).floor())
@@ -724,7 +737,7 @@ func _woodland(rows:Array):
 			for id in tree_rows:_tree_models(tables,id,lod)
 			_submit(batch,tables,false)
 		batch.free()
-		return
+		return planted
 	var blocks:={}
 	for id in tree_rows:
 		var block:=StreamGrid.tree_block(id)
@@ -738,6 +751,7 @@ func _woodland(rows:Array):
 	if dusk and dusk.burn:
 		dusk.burn.plant()
 		counts.merge(dusk.burn.counts)
+	return planted
 
 func _tree_models(tables:Dictionary,id:Vector2i,lod:int):
 	for key:String in tree_rows[id]:
@@ -751,6 +765,7 @@ func _outcrops(rows:Array):
 		var key:String=row[0]
 		var p=Vector2(row[1],row[2])
 		if key!="berry" and not clearance.keep(p):continue
+		if footprint.takes(Vector3(p.x,ground.height(p.x,p.y),p.y)):continue
 		var size:float=row[3]
 		var block=Vector2i((p/38.).floor())
 		if not groups.has(block):groups[block]={}
@@ -770,6 +785,7 @@ func _outcrops(rows:Array):
 		# streamed meadow. Do not change the random draws or stone transforms.
 		if tables.has("berry"):
 			var removed = clearance.meadow(tables,{})
+			footprint.clear(tables,{},removed)
 			counts.berry -= removed.get("berry",0)
 			if get_tree().has_method(&"survey_meadow") and tables.has("berry"):
 				get_tree().survey_meadow({"berry":tables.berry},Transform3D.IDENTITY,true)
@@ -883,6 +899,7 @@ func _meadow(id:Vector2i,middle:=false):
 			lower_counts[id][species]=lower_counts[id].get(species,0)+1
 			counts[species]=counts.get(species,0)+1
 	var removed = clearance.meadow(tables,detail_starts)
+	footprint.clear(tables,detail_starts,removed,Rect2(Vector2(id)*TILE,Vector2.ONE*TILE))
 	if not middle:
 		for kind in removed:
 			lower_counts[id][kind]-=removed[kind]
