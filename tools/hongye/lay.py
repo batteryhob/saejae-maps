@@ -36,6 +36,7 @@ COPING = 0.06  # depth kept at full size, so F's kerb and paving stay flush with
 RING = 0.50  # thickest the ring gets, down the ledge side
 SCALE = 0.70  # F's stones on the landing, close to the size they come to on the span
 BREAK = 0.18  # how far back the landing's edge is worn
+SLIDE, LOW_ENDS = 0.14, (2.6, 3.4)  # how far the front's low ends slide down the slope, and the offsets that takes hold over
 TUCK, FLUSH = 0.14, 0.006  # how far the sills start under what they meet, and their height over the map's slab
 # Ground under the deck, measured in the map. Stones well inside it are dropped.
 GROUND = np.array(
@@ -283,7 +284,10 @@ def bank(b, v):
     k = np.clip((b / BREAK + 1) / 2, 0, 1)
     s = np.where(k < 1, WING + k**2 * BREAK * ahead, s)
     y = np.where((k > 0) & (k < 1), edge - (1 - k) ** 2 * BREAK - k**2 * BREAK * ahead * GRADE, y)
-    return np.stack([s, y, v], axis=-1)
+    # Beside the deck the map stops a body well short of WING. Where the front is under knee height only the edge
+    # of the map's slope does, at s 9.76, so the stones there stand back to it or they reach into the walker's legs.
+    back = SLIDE * smooth(*LOW_ENDS, np.abs(v)) * (1 - smooth(0.0, 0.6, b))
+    return np.stack([s + back, y - GRADE * back, v], axis=-1)
 
 
 def fan(v):
