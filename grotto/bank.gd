@@ -40,7 +40,7 @@ var place: Transform3D
 @export var map_source: GDScript:
 	set(value):
 		map_source = value
-		if not value or bank_mesh:
+		if not value or has_node(^"solid"):
 			return
 		var data: Dictionary = value.get_script_constant_map()["DATA"]
 		for row: Dictionary in data.solids:
@@ -49,31 +49,42 @@ var place: Transform3D
 			Solids.build(row, self)
 			var at: Array = row.at[0]
 			place = Transform3D(Basis(Vector3.UP, deg_to_rad(at[3])), Vector3(at[0], at[1], at[2]))
-			bank_mesh = _bank(SITES[data.map], RIDGES[data.map], hash(row.id))
-			Solids._attach(self, "Bank", 1, row.id, "cave", place * bank_mesh.get_faces())
 			return
+
+
+# 조각을 맵에 붙인 뒤 실제 비탈을 읽는다. 원래 굴 자체와 입구 판정은 공통이다.
+func _ready() -> void:
+	var stage := get_parent().get_parent() if get_parent() else null
+	if not stage or not stage.is_in_group(&"map"):
+		return
+	var key: String = stage.data.map
+	var id: String = get_meta(&"id")
+	bank_mesh = _bank(SITES[key], RIDGES[key], hash(id), stage.ground)
+	Solids._attach(self, "Bank", 1, id, "cave", place * bank_mesh.get_faces())
 
 
 # 첫 단면은 원본 아치 두께 안에서 시작한다. 중간은 양쪽 어깨가 따로 솟고,
 # 마지막은 측정한 산비탈 밑까지 내려간다. 바닥과 천장은 막지 않는다.
-static func _bank(site: Vector4, ridge: Vector2, seed_value: int) -> ArrayMesh:
+func _bank(site: Vector4, ridge: Vector2, seed_value: int, ground: RefCounted) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var count := PROFILE.size() - 1
 	var width := count * 2 + 1
 	var points := PackedVector3Array()
+	var blend := PackedFloat32Array()
+	var slopes := PackedVector3Array()
 	var cuts := PackedFloat32Array()
 	for col in width:
 		cuts.append(rng.randf_range(-.37, .37))
 	var bands := [
 		Vector3(-1.84, 3.27, 0.0), Vector3(-1.62, 3.96, .25),
 		Vector3(-.84, 4.45, .57), Vector3(.38, 4.88, .78),
-		Vector3(1.61, 5.27, .93), Vector3(2.76, 5.55, 1.0),
+		Vector3(1.61, 5.48, .93), Vector3(2.76, 6.05, 1.0),
 	]
 	var steps := ceili((site.y - 2.76) / 1.45)
 	for j in range(1, steps + 1):
 		var t := float(j) / steps
-		var h := lerpf(6.35, ridge.x, t) + .36 * sin(t * TAU)
+		var h := lerpf(6.05, ridge.x, t) + .36 * sin(t * TAU)
 		bands.append(Vector3(lerpf(2.76, site.y, t), h, 1.))
 	bands.append(Vector3(site.y + 1.3, ridge.x * .58, 1.))
 	bands.append(Vector3(site.y + 2.8, -2., 1.))
@@ -97,11 +108,28 @@ static func _bank(site: Vector4, ridge: Vector2, seed_value: int) -> ArrayMesh:
 				z += (.47 * sin(x * 1.6) + ledge) * band.z
 			if col == 0 or col == width - 1 or row == bands.size() - 1:
 				y = -2.35
-			points.append(Vector3(drift + x, y, z))
+			# 뒤쪽은 산 쪽으로 넓어지고 양끝이 바위 밑으로 잦아든다.
+			# 앞쪽 어깨에는 틈새가 생기지 않도록 입구 단면을 유지한다.
+			var flare := smoothstep(1.65, site.y, z)
+			# 산이 높은 쪽으로만 넓혀 반대편에 난 소나무 뿌리를 피한다.
+			x *= 1.0 + flare * (.16 + .17 * p.x) * maxf(0., side * signf(ridge.y))
+			x += drift
+			var sample := place * Vector3(x, y, z)
+			var terrain_y: float = ground.height(sample.x, sample.z) - place.origin.y
+			var gap := y - terrain_y
+			var join := flare * smoothstep(.3, .92, flare) * (1.0 - smoothstep(.25, 4.1, gap))
+			if gap > 0.0:
+				y = lerpf(y, terrain_y - .12, join)
+			blend.append(maxf(join, flare * (1.0 - smoothstep(.12, 2.85, absf(gap)))))
+			slopes.append(place.basis.inverse() * ground.normal(sample.x, sample.z))
+			points.append(Vector3(x, y, z))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_color(Color.WHITE)
-	for v in points:
+	for i in points.size():
+		var v := points[i]
+		var shadow := smoothstep(-.8, 1.12, v.y) * (1.0 - smoothstep(1.15, 3.9, v.y))
+		var ink := 1.0 - .28 * shadow - .08 * (1.0 - blend[i])
+		st.set_color(Color(ink, ink, ink))
 		st.add_vertex(v)
 	for row in bands.size() - 1:
 		for col in width - 1:
@@ -109,7 +137,13 @@ static func _bank(site: Vector4, ridge: Vector2, seed_value: int) -> ArrayMesh:
 			for i in [a, a + 1, a + width, a + 1, a + width + 1, a + width]:
 				st.add_index(i)
 	st.generate_normals()
-	var mesh := st.commit()
+	var skin := st.commit_to_arrays()
+	var hill_normals: PackedVector3Array = skin[Mesh.ARRAY_NORMAL]
+	for i in hill_normals.size():
+		hill_normals[i] = hill_normals[i].lerp(slopes[i], blend[i] * .92).normalized()
+	skin[Mesh.ARRAY_NORMAL] = hill_normals
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, skin)
 	# 기슭에는 맵에 쓰인 너덜바위와 판암을 묻는다. 안쪽 끝도 통로 밖에 둔다.
 	for side: int in [-1, 1]:
 		var radius := site.z if side < 0 else site.w
@@ -117,22 +151,35 @@ static func _bank(site: Vector4, ridge: Vector2, seed_value: int) -> ArrayMesh:
 		for j in 3:
 			var source: Mesh = TALUS[rng.randi_range(0, TALUS.size() - 1)]
 			var bounds := source.get_aabb()
-			var size := Vector3(tip, rng.randf_range(1.85, 3.12), 3.2)
+			var size := Vector3(tip, rng.randf_range(1.55, 2.43), 3.2)
 			var spot := Vector3(1.82 + .5 * tip, -.99, -1.23)
 			if j == 1:
-				size = Vector3(tip * .65, .95, 1.22)
-				spot = Vector3(1.72 + .325 * tip, -.52, -2.64)
+				size = Vector3(tip * .73, .78, 1.43)
+				spot = Vector3(1.80 + .365 * tip, -.52, -2.64)
 			elif j == 2:
-				size = Vector3(radius - 1.92, 3.46, 3.9)
+				size = Vector3(radius - 1.92, 2.95 + side * ridge.y, 4.35)
 				spot = Vector3(1.92 + .5 * size.x, -.73, .55)
 			spot.x *= side
 			var arrays := source.surface_get_arrays(0)
 			var pos: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var colours := PackedColorArray()
 			for i in pos.size():
 				var v := (pos[i] - bounds.position) / bounds.size - Vector3(.5, 0, .5)
 				pos[i] = spot + v * size
-				normals[i] = (normals[i] * bounds.size / size).normalized()
+				# 방향이 같은 직립 기둥처럼 보이지 않도록 낮고 넓게 비스듬히 묻는다.
+				# 굴에 닿는 안쪽 면은 고정하고 바깥 면만 기울인다.
+				var taper := .38 + .07 * j
+				var breadth := 1.04 - taper * v.y
+				var arm := (v.x + .5 * side) * size.x
+				pos[i].x += arm * (breadth - 1.0)
+				var n := normals[i] * bounds.size / size
+				n.x /= breadth
+				n.y += n.x * taper * arm / size.y
+				normals[i] = n.normalized()
+				var ink := lerpf(.48, .92, smoothstep(-.22, 1.18, pos[i].y))
+				colours.append(Color(ink, ink, ink))
+			arrays[Mesh.ARRAY_COLOR] = colours
 			arrays[Mesh.ARRAY_VERTEX] = pos
 			arrays[Mesh.ARRAY_NORMAL] = normals
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

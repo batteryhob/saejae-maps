@@ -85,7 +85,7 @@ func _visit(key: String, carried: String, last: bool) -> String:
 		_check(plinth != null, key + " 기단 누락")
 		return ""
 	_art(level, key)
-	_cave(level, key)
+	await _cave(level, key)
 	_stack_count(plinth)
 	if not carried.is_empty():
 		var guest: Node3D = level.piece(carried)
@@ -131,13 +131,14 @@ func _custom(piece: Node3D) -> bool:
 
 
 func _art(level: Node, key: String) -> void:
-	for suffix in ["_cave", "_prayer", "_plinth"]:
+	for suffix in ["_cave", "_plinth"]:
 		_check(_custom(level.piece(key + suffix)), key + suffix + " 전용 외형 누락 또는 판정 추가")
 	if key in ["f", "i"]:
 		for side in ["Left", "Right"]:
 			var lamp := level.get_node_or_null("Props/BOSS/Skin/Seokdeung/" + side) as Node3D
-			_check(lamp and _drawn(lamp.get_node_or_null(^"Stone")) and _drawn(lamp.get_node_or_null(^"Light"))
-					and signf(lamp.position.x) == (-1.0 if side == "Left" else 1.0), key + " 관문 석등 누락 또는 좌우 오류 " + side)
+			_check(lamp and _drawn(lamp.get_node_or_null(^"Stone")) and not lamp.has_node(^"Light")
+					and lamp.find_children("*", "Light3D", true, false).is_empty()
+					and signf(lamp.position.x) == (-1.0 if side == "Left" else 1.0), key + " 관문 석등 배치 또는 소등 오류 " + side)
 
 
 # 사당의 +Z에서 접근한다. 잘못된 물건에 상호작용해 기도가 실행되지 않도록 초점을 먼저 확인한다.
@@ -221,10 +222,30 @@ func _stack_count(plinth: Node3D) -> void:
 				"%s 기단 %d개일 때 %d층 표시 오류" % [plinth.id, count, i + 1])
 
 
+# 기도 자리는 별도 물체를 그리지 않는다. 저장 입력 없이 접근할 때의 안내만 확인한다.
+func _prayer(level: Node, prayer: Node3D, outward: Vector3) -> void:
+	var skin := prayer.get_node_or_null(^"Skin") as Node3D
+	_check(skin and not _drawn(prayer) and skin.find_children("*", "CollisionObject3D", true, false).is_empty(),
+			prayer.id + " 기도 자리에 별도 외형 또는 판정 존재")
+	var player: CharacterBody3D = level.player
+	var entry := player.global_transform
+	var approach := prayer.global_position + outward * 1.2
+	approach.y = level.ground.height(approach.x, approach.z)
+	player.place(Transform3D(Basis.looking_at(-outward), approach))
+	await _settle()
+	_check(player.snapshot().focus == prayer.id and prayer.prompt() == "기도하기",
+			prayer.id + " 입구 쪽에서 기도 안내 누락")
+	player.place(entry)
+	await _settle()
+
+
 # 앞마당에서 굴 안으로 이어지는 복도와 실제 산비탈 접점을 검사한다.
 func _cave(level: Node, key: String) -> void:
 	var piece: Node3D = level.piece(key + "_cave")
 	var cave := piece.get_node(^"Skin") as Node3D
+	var granite := cave.get_node_or_null(^"Granite") as Node3D
+	_check(granite and granite.scene_file_path == "res://grotto/cave.glb"
+			and granite.transform == Transform3D.IDENTITY, key + " 공통 기도굴 원형 불일치")
 	var bank := cave.get_node_or_null(^"Mountainside") as MeshInstance3D
 	var floor_node := cave.get_node_or_null(^"StoneFloor") as MeshInstance3D
 	var body := piece.get_node_or_null(^"Bank") as StaticBody3D
@@ -239,13 +260,19 @@ func _cave(level: Node, key: String) -> void:
 	var floor_min := INF
 	var clearance := true
 	var prayer: Node3D = level.piece(key + "_prayer")
-	var mat: MeshInstance3D = prayer.get_node("Skin/Straw")
-	for point: Vector3 in mat.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-		var m := cave.to_local(mat.to_global(point))
-		var below := bed.intersect_ray(m + Vector3.UP, Vector3.DOWN)
-		if below.is_empty() or m.y <= below.position.y:
-			_check(false, key + " 돗자리의 돌바닥 누락 또는 겹침")
-			break
+	if not prayer:
+		_check(false, key + " 기도 자리 누락")
+		return
+	await _prayer(level, prayer, -cave.global_basis.z)
+	# 기존 기도 자리 1.02 × 1.24 m 전체에서 가장자리까지 바닥이 지면을 덮어야 한다.
+	for iz in 13:
+		for ix in 11:
+			var p := prayer.to_global(Vector3((ix - 5) * .102, 0, (iz - 6) * (1.24 / 12.0)))
+			var hit := bed.intersect_ray(floor_node.to_local(p) + Vector3.UP, Vector3.DOWN)
+			if hit.is_empty():
+				_check(false, key + " 기도 자리 돌바닥 누락")
+				return
+			floor_min = minf(floor_min, floor_node.to_global(hit.position).y - level.ground.height(p.x, p.z))
 	var rear := .85
 	var front := -maxf(2.35, -cave.to_local(prayer.global_position).z + .66)
 	var steps := ceili((rear - front) / .2)
@@ -272,6 +299,13 @@ func _cave(level: Node, key: String) -> void:
 	cave.clear_floor_plants(plants, starts, removed)
 	_check(plants == {"silver_0_1": [outside]} and starts == {"silver_0_1": 1}
 			and removed == {"silver": 2, "fern": 1}, key + " 돌바닥 식생 필터 오류")
+	# 바깥쪽 너덜의 윗부분이 굴 안으로 파고들면 측벽을 뚫고 밝은 면이 보인다.
+	for surface in range(1, bank.mesh.get_surface_count()):
+		var rocks: PackedVector3Array = bank.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for v in rocks:
+			if absf(v.x) < 1.79:
+				_check(false, key + " 너덜이 기도굴 측벽 안으로 침범")
+				break
 	var bank_rows: PackedVector3Array = bank.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var joined := false
 	for v in bank_rows:

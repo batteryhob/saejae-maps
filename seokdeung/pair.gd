@@ -3,7 +3,6 @@ extends Node3D
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const SCULPT = preload("res://seokdeung/lantern.glb")
-const LAMP = preload("res://seokdeung/window.gdshader")
 
 # 관문 가운데에서 좌우로 띄울 거리와, 길 쪽으로 물릴 거리(m).
 @export var offset: Vector2
@@ -11,7 +10,6 @@ const LAMP = preload("res://seokdeung/window.gdshader")
 
 func _ready() -> void:
 	var ink := Ink.new()
-	var chamber := _chamber()
 	var gate := get_parent().get_parent()
 	for side in [-1, 1]:
 		var lantern := SCULPT.instantiate() as Node3D
@@ -24,23 +22,4 @@ func _ready() -> void:
 		lantern.position = foot
 		ink.trace(lantern.get_node(^"Stone"), "boulder")
 		Pigments.paint(lantern)
-		var wick := MeshInstance3D.new()
-		wick.name = "Light"
-		wick.mesh = chamber
-		wick.position.y = 1.77
-		wick.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		lantern.add_child(wick)
 		add_child(lantern)
-
-
-# 화사석 안쪽에만 빛을 둔다. 여섯 창과 돌기둥 사이로 보이고 주변의 햇빛을 바꾸지 않는다.
-func _chamber() -> CylinderMesh:
-	var chamber := CylinderMesh.new()
-	chamber.radial_segments = 12
-	chamber.top_radius = 0.073
-	chamber.bottom_radius = 0.073
-	chamber.height = 0.28
-	var mat := ShaderMaterial.new()
-	mat.shader = LAMP
-	chamber.material = mat
-	return chamber
