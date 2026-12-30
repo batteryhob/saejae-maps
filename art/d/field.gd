@@ -37,6 +37,7 @@ var scenery := Node3D.new()
 var valley := Node3D.new()
 var ledger:Dictionary
 var companions
+var cave:Node
 var clearance=preload("res://art/shared/clearance.gd").new("d")
 # Keep the ecological seed separate. A sampled oak's original variant also
 # decides whether it becomes a maple. Resolve that before applying shape.
@@ -128,6 +129,8 @@ func _ready():
 		push_error("D layout needs the D spring ground host")
 		return
 	if not level.snapshot().playable: await level.playable
+	cave=level.get_node_or_null(^"Pieces/d_cave/Skin")
+	if cave and not cave.has_method(&"reserves_tree_root"):cave=null
 	ground=level.ground
 	drift.shader=load("res://art/d/drift.gdshader")
 	player=level.player
@@ -146,7 +149,8 @@ func _ready():
 	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level)
 	plant_ledge()
 	if season=="spring" and eco_layer:cliff_meadow=preload("res://art/d/fall/foot.gd").new().build(self)
-	if OS.get_environment("D_SHELTER")!="off":shelter=preload("res://art/d/trail/grotto.gd").new().build(self)
+	if OS.get_environment("D_SHELTER")!="off" and level.swap_path("art","d_cave").is_empty():
+		shelter=preload("res://art/d/trail/grotto.gd").new().build(self)
 	if OS.get_environment("D_RANGES")!="off":preload("res://art/d/view/ridges.gd").new().build(scenery,season)
 	apply_style(OS.get_environment("D_STYLE"))
 	settle_mist()
@@ -199,7 +203,12 @@ func paint():
 		if kind not in ["ground","wall","boulder","cave"]:continue
 		var skin=piece.get_node_or_null("Skin")
 		if not skin:continue
-		for surface in skin.find_children("*","MeshInstance3D",true,false):
+		# 기도굴은 자체 채색과 먹선을 쓴다. 지면의 장식물에는 땅 재질을 덮지 않는다.
+		if kind=="cave" and skin.has_method(&"dress_bank"):
+			skin.dress_bank(shader_rock)
+			continue
+		var shell=skin.get_node("Surface") if kind=="ground" and skin.has_node("Surface") else skin
+		for surface in shell.find_children("*","MeshInstance3D",true,false):
 			surface.material_override=shader_land if kind=="ground" else shader_rock
 			line.trace(surface,kind)
 			applied[kind]=applied.get(kind,0)+1
@@ -377,8 +386,10 @@ func plant_rows(tables,id,lod,far=false,surface_only=false):
 		var model:="%s_%d_%d"%[k,lod,variant]
 		var basis:=Basis(Vector3.UP,angle).scaled(Vector3.ONE*width)
 		var raw:=Transform3D(basis,Vector3(x,h-.078-minf(.55,dy*.54),z))
+		var tree:Transform3D=layout.pose(raw)
+		if cave and cave.reserves_tree_root(tree.origin):continue
 		if not tables.has(model):tables[model]=[]
-		tables[model].append(layout.pose(raw))
+		tables[model].append(tree)
 
 func tile(id:Vector2i,origin:Vector2,lod:int,surface_only:=false):
 	var batch=Node3D.new()
@@ -489,6 +500,8 @@ func tile(id:Vector2i,origin:Vector2,lod:int,surface_only:=false):
 				var depth=.04 if k=="rhodo" else (.016 if k in LOW else .028+m*.19)
 				put(tables,k,detail,var_id,p,h-depth,s,rot)
 	if season=="spring" and eco_layer:clearance.meadow(tables,detail_starts)
+	if cave and cave.has_method(&"clear_floor_plants"):
+		cave.clear_floor_plants(tables,detail_starts,{},Rect2(origin,Vector2.ONE*TILE))
 	if survey:
 		get_tree().survey_meadow(tables)
 	else:

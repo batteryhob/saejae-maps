@@ -25,10 +25,10 @@ SOURCES = {
 }
 
 
-def read(k, source):
+def read_sculpt(source: Path, expected_sha: str):
     b = source.read_bytes()
-    if hashlib.sha256(b).hexdigest() != SOURCES[k]:
-        raise ValueError(f"{source}: expected the original {k.upper()} Higgsfield mesh")
+    if hashlib.sha256(b).hexdigest() != expected_sha:
+        raise ValueError(f"{source}: unexpected Higgsfield mesh for this fit")
     n = struct.unpack_from("<I", b, 12)[0]
     g = json.loads(b[20 : 20 + n])
     data = b[28 + n :]
@@ -49,8 +49,6 @@ def read(k, source):
     f = access(part["indices"]).reshape((-1, 3))
     # Weld the source UV seams before decimating.
     v, inv = np.unique(v, axis=0, return_inverse=True)
-    if k == "f":
-        v = v[:, [2, 1, 0]] * [1, 1, -1]
     return v, inv[f]
 
 
@@ -185,7 +183,9 @@ def bfit(v):
 
 
 def process(k, source, output):
-    v, f = read(k, source)
+    v, f = read_sculpt(source, SOURCES[k])
+    if k == "f":
+        v = v[:, [2, 1, 0]] * [1, 1, -1]
     data = ffit(v) if k == "f" else bfit(v)
     # Allow a small drip edge past the width of the stone walk.
     z = data[:, 2]

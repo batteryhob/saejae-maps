@@ -22,6 +22,7 @@ var climate:float
 var index:String
 var built := false
 var clearance
+var cave:Node3D
 var root_fitter = preload("res://art/shared/root_fit.gd").new()
 var counts := {}
 var meshes := {}
@@ -73,9 +74,9 @@ func _ready():
 		water=preload("res://src/geo/water.gd").of(stage)
 		summer.reserve(self,water)
 	_surfaces()
-	_woodland(plan.trees)
+	var planted := _woodland(plan.trees)
 	_outcrops(plan.stones)
-	preload("res://art/shared/season/landscape.gd").install(self, stage, plan.trees, climate)
+	preload("res://art/shared/season/landscape.gd").install(self, stage, planted, climate)
 	if index in ["a","f"]:
 		preload("res://art/shared/hydro/af_water.gd").install(self, stage)
 	elif summer:
@@ -187,7 +188,12 @@ func _surfaces():
 			# Keep the original contact and use the exact solid positions below.
 			skin.visible=false
 			continue
-		for surface in skin.find_children("*","MeshInstance3D",true,false):
+		# 기도굴은 자체 채색과 먹선을 쓴다. 지면의 장식물에는 땅 재질을 덮지 않는다.
+		if kind=="cave" and skin.has_method(&"dress_bank"):
+			skin.dress_bank(cliff)
+			continue
+		var shell=skin.get_node("Surface") if kind=="ground" and skin.has_node("Surface") else skin
+		for surface in shell.find_children("*","MeshInstance3D",true,false):
 			surface.material_override=land if kind=="ground" else cliff
 			ink.trace(surface,kind)
 	for link in stage.data.links:
@@ -639,17 +645,22 @@ func _reserve_cell(p:Vector2):
 
 # Resolve the placement plan once. Only the middle component of a tree key
 # is a LOD. Species, base shape, world transform and colour seed stay fixed.
-func _woodland(rows:Array):
-	# A gate may reserve its own footprint. Resolve the final relocated root
-	# once, before near, middle and distant batches are built.
+func _woodland(rows:Array) -> Array:
+	# Check the final root once for all three detail levels, including saplings.
+	# The petal pass must only receive trees that were actually planted.
+	var planted := []
 	var gate = stage.get_node_or_null(^"Props/BOSS/Skin")
 	var reserve: bool = is_instance_valid(gate) and gate.has_method(&"reserves_tree_root")
+	cave = stage.get_node_or_null("Pieces/%s_cave/Skin" % index)
+	var rock: bool = is_instance_valid(cave) and cave.has_method(&"reserves_tree_root")
 	for row in rows:
 		var p = Vector2(row[1],row[2])
 		var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
 		var basis:=Basis(Vector3.UP,row[4]).scaled(Vector3.ONE*row[3])
 		var tree:Transform3D=layout.pose(Transform3D(basis,Vector3(p.x,h,p.y)))
 		if reserve and gate.reserves_tree_root(tree.origin):continue
+		if rock and cave.reserves_tree_root(tree.origin):continue
+		planted.append(row)
 		var dest:=Vector2(tree.origin.x,tree.origin.z)
 		var id:=Vector2i((dest/TILE).floor())
 		if not tree_rows.has(id):tree_rows[id]={}
@@ -666,7 +677,7 @@ func _woodland(rows:Array):
 			for id in tree_rows:_tree_models(tables,id,lod)
 			_submit(batch,tables,false)
 		batch.free()
-		return
+		return planted
 	var blocks:={}
 	for id in tree_rows:
 		var block:=StreamGrid.tree_block(id)
@@ -677,6 +688,7 @@ func _woodland(rows:Array):
 		tree_blocks[block]=batch
 		add_child(batch)
 		_submit(batch,blocks[block],false)
+	return planted
 
 func _tree_models(tables:Dictionary,id:Vector2i,lod:int):
 	for key:String in tree_rows[id]:
@@ -709,6 +721,8 @@ func _outcrops(rows:Array):
 		# streamed meadow. Do not change the random draws or stone transforms.
 		if tables.has("berry"):
 			var removed = clearance.meadow(tables,{})
+			if cave and cave.has_method(&"clear_floor_plants"):
+				cave.clear_floor_plants(tables,{},removed)
 			counts.berry -= removed.get("berry",0)
 			if get_tree().has_method(&"survey_meadow") and tables.has("berry"):
 				get_tree().survey_meadow({"berry":tables.berry},Transform3D.IDENTITY,true)
@@ -817,6 +831,8 @@ func _meadow(id:Vector2i,middle:=false):
 			lower_counts[id][species]=lower_counts[id].get(species,0)+1
 			counts[species]=counts.get(species,0)+1
 	var removed = clearance.meadow(tables,detail_starts)
+	if cave and cave.has_method(&"clear_floor_plants"):
+		cave.clear_floor_plants(tables,detail_starts,removed,Rect2(Vector2(id)*TILE,Vector2.ONE*TILE))
 	if not middle:
 		for kind in removed:
 			lower_counts[id][kind]-=removed[kind]

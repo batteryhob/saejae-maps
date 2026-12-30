@@ -1,0 +1,285 @@
+extends SceneTree
+## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://seonghwang/test_journey.gd [-- 1 2 3]
+## 각 스테이지에서 두 번은 돌을 든 채 다음 맵으로 간다. 기도·저장·불러오기는 실행하지 않는다.
+
+const STAGES := {"1": "abc", "2": "def", "3": "ghi"}
+const SHRINES := ^"Pieces/ground/Skin/Shrines"
+var journey: Node
+var failures := 0
+var count := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, issue: String) -> void:
+	if not ok:
+		failures += 1
+		push_error("[seonghwang] " + issue)
+
+
+func _run() -> void:
+	journey = root.get_node(^"Journey")
+	var stages := OS.get_cmdline_user_args()
+	if stages.is_empty():
+		stages = PackedStringArray(STAGES.keys())
+	for number in stages:
+		if not STAGES.has(number) or stages.count(number) != 1:
+			push_error("스테이지 번호는 1, 2, 3 중에서 중복 없이 고릅니다.")
+			quit(2)
+			return
+		var letters: String = STAGES[number]
+		count = 0
+		var carried := ""
+		for i in letters.length():
+			var key := letters[i]
+			if i == 0:
+				if change_scene_to_file("res://maps/%s.tscn" % key) != OK:
+					push_error("맵 열기 실패 " + key)
+					quit(2)
+					return
+			else:
+				journey.travel(key, (letters[i - 1] + key).to_upper())
+				if not journey.traveling:
+					push_error("맵 이동 실패 " + key)
+					quit(2)
+					return
+			await scene_changed
+			await Signal(current_scene, &"playable")
+			await _settle()
+			var last := i == letters.length() - 1
+			carried = await _visit(key, carried, last)
+			_check(last == carried.is_empty(), key + " 다음 맵으로 가져갈 돌 확인")
+		_check(count == 4 and journey.stacked() == 4 and journey.carried() == "", number + " 스테이지 4개 완성 실패")
+	print("[seonghwang] stages=", stages, " failures=", failures)
+	quit(0 if failures == 0 else 1)
+
+
+func _settle() -> void:
+	for _i in 4:
+		await physics_frame
+
+
+# physics_frame 안에서 누르면 같은 입력이 이번 틱의 down과 다음 틱의
+# just_pressed로 두 번 잡힌다. 일반 입력처럼 두 물리 틱 사이에 보낸다.
+func _use() -> void:
+	await process_frame
+	Input.action_press("interact")
+	await process_frame
+	Input.action_release("interact")
+	await _settle()
+
+
+func _visit(key: String, carried: String, last: bool) -> String:
+	var level := current_scene
+	var shrines := level.get_node_or_null(SHRINES)
+	var plinth: Node3D = level.piece(key + "_plinth")
+	var homes: Array[String] = []
+	for row: Dictionary in level.data.props:
+		if row.kind == "stone":
+			homes.append(row.id)
+	_check(level.data.map == key and journey.carried() == carried, key + " 진입 상태 불일치")
+	_check(shrines != null and shrines.get_child_count() == homes.size(), key + " 원위치 사당 수 불일치")
+	if not shrines or not plinth:
+		_check(plinth != null, key + " 기단 누락")
+		return ""
+	_art(level, key)
+	_cave(level, key)
+	_stack_count(plinth)
+	if not carried.is_empty():
+		var guest: Node3D = level.piece(carried)
+		_check(not shrines.has_node(carried), carried + " 다른 맵에 사당 복제")
+		if guest:
+			_held(guest)
+			await _stack(guest, plinth)
+		else:
+			_check(false, carried + " 맵 이동 후 돌 누락")
+	for id in homes:
+		var shrine := shrines.get_node_or_null(id) as Node3D
+		var stone: Node3D = level.piece(id)
+		if not shrine or not stone or not stone.has_node("Skin"):
+			_check(false, id + " 사당 또는 돌 누락")
+			continue
+		var fixed := shrine.global_transform
+		_check(_drawn(shrine) and _custom(stone), id + " 사당 또는 돌 외형 누락")
+		await _home(level, stone, shrine)
+		if last or id != homes.back():
+			await _stack(stone, plinth)
+		_check(shrine.global_transform.is_equal_approx(fixed) and _drawn(shrine), id + " 빈 사당 이동 또는 소실")
+	print("[seonghwang] ", key, " homes=", homes, " incoming=", carried, " stacked=", count, " outgoing=", journey.carried())
+	return journey.carried()
+
+
+func _drawn(node: Node3D) -> bool:
+	if not node or not node.is_visible_in_tree():
+		return false
+	if node is MeshInstance3D and node.mesh:
+		return true
+	for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		if part.mesh and part.name != &"Meok" and part.is_visible_in_tree():
+			return true
+	return false
+
+
+func _custom(piece: Node3D) -> bool:
+	var skin := piece.get_node_or_null(^"Skin") as Node3D if piece else null
+	if not _drawn(skin):
+		return false
+	var path := "res://art/%s/%s.tscn" % [str(piece.name).left(1), piece.name]
+	return skin.scene_file_path == path and skin.find_children("*", "CollisionObject3D", true, false).is_empty()
+
+
+func _art(level: Node, key: String) -> void:
+	for suffix in ["_cave", "_prayer", "_plinth"]:
+		_check(_custom(level.piece(key + suffix)), key + suffix + " 전용 외형 누락 또는 판정 추가")
+	if key in ["f", "i"]:
+		for side in ["Left", "Right"]:
+			var lamp := level.get_node_or_null("Props/BOSS/Skin/Seokdeung/" + side) as Node3D
+			_check(lamp and _drawn(lamp.get_node_or_null(^"Stone")) and _drawn(lamp.get_node_or_null(^"Light"))
+					and signf(lamp.position.x) == (-1.0 if side == "Left" else 1.0), key + " 관문 석등 누락 또는 좌우 오류 " + side)
+
+
+# 사당의 +Z에서 접근한다. 잘못된 물건에 상호작용해 기도가 실행되지 않도록 초점을 먼저 확인한다.
+func _home(level: Node, stone: Node3D, shrine: Node3D) -> void:
+	var home := stone.global_position
+	var skin := stone.get_node(^"Skin") as Node3D
+	var player: CharacterBody3D = level.player
+	var entry := player.global_transform
+	var facing := shrine.global_basis.z.slide(Vector3.UP).normalized()
+	var approach := home + facing * 1.2
+	approach.y = level.ground.height(approach.x, approach.z)
+	_check(stone.state() == "rest" and skin.position.y > 0.6 and _drawn(skin)
+			and (shrine.global_position - home).slide(Vector3.UP).length() < 1.0, stone.id + " 선반 위 소원돌 누락")
+	player.place(Transform3D(Basis.looking_at(-facing), approach))
+	await _settle()
+	if player.snapshot().focus == stone.id:
+		await _use()
+	else:
+		_check(false, stone.id + " 입구에서 돌 들기 불가")
+		stone.interact()  # 실패를 기록한 뒤에도 반환과 다음 맵 기단은 따로 검사한다.
+	player.place(entry)
+	await _settle()
+	_held(stone)
+	_check(_drawn(shrine) and home.distance_to(skin.global_position) > 2.0, stone.id + " 선반이 비지 않음")
+	level.drop_carried()
+	await _settle()
+	var record: Dictionary = journey.stone(stone.id)
+	_check(record.get("at") == "ground" and record.get("map") == level.data.map
+			and stone.global_position.is_equal_approx(record.pos) and stone.state() == "rest"
+			and skin.position.y < 0.25 and _drawn(skin), stone.id + " 바닥에 내려놓기 실패")
+	# 바닥과 선반 모두 rest다. 상태 이름만 볼 경우 실제 위치와 그림이 갱신되지 않는 회귀를 잡는다.
+	journey.send_home(stone.id)
+	await _settle()
+	_check(journey.stone(stone.id).is_empty() and stone.global_position.is_equal_approx(home)
+			and skin.position.y > 0.6 and _drawn(skin), stone.id + " 선반 복귀 실패")
+	stone.interact()
+	await _settle()
+	_held(stone)
+
+
+func _held(stone: Node3D) -> void:
+	var skin := stone.get_node_or_null(^"Skin") as Node3D
+	var hand: Transform3D = current_scene.player.carry_point()
+	_check(journey.carried() == stone.id and stone.state() == "carried" and stone.collision_layer == 0
+			and stone.global_position.distance_to(hand.origin) < 0.05 and _custom(stone)
+			and skin.position.y < 0.25, stone.id + " 손에 든 돌 표시 또는 판정 오류")
+
+
+func _stack(stone: Node3D, plinth: Node3D) -> void:
+	_check(not plinth.prompt().is_empty(), stone.id + " 돌 쌓기 안내 누락")
+	var player: CharacterBody3D = current_scene.player
+	var entry := player.global_transform
+	var mouth := current_scene.piece(current_scene.data.map + "_cave").get_node(^"Skin") as Node3D
+	var outward := -mouth.global_basis.z
+	var foot := plinth.global_position + outward * 1.2
+	foot.y = current_scene.ground.height(foot.x, foot.z)
+	player.place(Transform3D(Basis.looking_at(-outward), foot))
+	await _settle()
+	if player.snapshot().focus == plinth.id:
+		await _use()
+	else:
+		_check(false, plinth.id + " 서낭돌에서 돌 쌓기 불가")
+		plinth.interact()
+	player.place(entry)
+	count += 1
+	await _settle()
+	_check(stone.state() == "stacked" and not stone.is_visible_in_tree() and stone.collision_layer == 0
+			and journey.carried() == "", stone.id + " 쌓은 돌이 손이나 원위치에 남음")
+	_stack_count(plinth)
+
+
+func _stack_count(plinth: Node3D) -> void:
+	var stones := plinth.get_node_or_null(^"Skin/Stones")
+	_check(journey.stacked() == count and plinth.state() == str(count), plinth.id + " 누적 수 불일치")
+	if not stones or stones.get_child_count() != 4:
+		_check(false, plinth.id + " 기단 4칸 누락")
+		return
+	for i in 4:
+		var layer := stones.get_child(i) as Node3D
+		_check(layer and layer.visible == (i < count) and _drawn(layer) == (i < count),
+				"%s 기단 %d개일 때 %d층 표시 오류" % [plinth.id, count, i + 1])
+
+
+# 앞마당에서 굴 안으로 이어지는 복도와 실제 산비탈 접점을 검사한다.
+func _cave(level: Node, key: String) -> void:
+	var piece: Node3D = level.piece(key + "_cave")
+	var cave := piece.get_node(^"Skin") as Node3D
+	var bank := cave.get_node_or_null(^"Mountainside") as MeshInstance3D
+	var floor_node := cave.get_node_or_null(^"StoneFloor") as MeshInstance3D
+	var body := piece.get_node_or_null(^"Bank") as StaticBody3D
+	if not bank or not floor_node or not body:
+		_check(false, key + " 암반 외형·충돌 또는 돌바닥 누락")
+		return
+	var shape := (body.get_child(0) as CollisionShape3D).shape as ConcavePolygonShape3D
+	_check(shape and shape.get_faces() == bank.global_transform * bank.mesh.get_faces(),
+			key + " 암반과 충돌 불일치")
+	var bed := TriangleMesh.new()
+	bed.create_from_faces(floor_node.mesh.get_faces())
+	var floor_min := INF
+	var clearance := true
+	var prayer: Node3D = level.piece(key + "_prayer")
+	var mat: MeshInstance3D = prayer.get_node("Skin/Straw")
+	for point: Vector3 in mat.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var m := cave.to_local(mat.to_global(point))
+		var below := bed.intersect_ray(m + Vector3.UP, Vector3.DOWN)
+		if below.is_empty() or m.y <= below.position.y:
+			_check(false, key + " 돗자리의 돌바닥 누락 또는 겹침")
+			break
+	var rear := .85
+	var front := -maxf(2.35, -cave.to_local(prayer.global_position).z + .66)
+	var steps := ceili((rear - front) / .2)
+	for iz in steps + 1:
+		for ix in 11:
+			var local := Vector3((ix - 5) * 0.18, 0, lerpf(front, rear, float(iz) / steps))
+			var p := cave.to_global(local)
+			var y: float = level.ground.height(p.x, p.z)
+			var feet := Vector3(p.x, y + 0.10, p.z)
+			if not level._ray(feet, feet + Vector3.UP * 1.87).is_empty():
+				clearance = false
+			var contact := bed.intersect_ray(local + Vector3.UP * 2.0, Vector3.DOWN)
+			if contact.is_empty():
+				_check(false, key + " 굴 바닥의 틈")
+				return
+			floor_min = minf(floor_min, floor_node.to_global(contact.position).y - y)
+	_check(clearance and floor_min > 0.0, key + " 내부 통로 막힘 또는 풀바닥 노출")
+	# A의 돌바닥을 뚫던 억새. 늘어난 앞마당, 위쪽 비탈, 근·중경 공통 수를 함께 확인한다.
+	var interior := cave.global_transform.translated_local(Vector3(-.72, 0, -.81))
+	var outside := cave.global_transform.translated_local(Vector3(0, 3.8, 0))
+	var plants := {"silver_0_1": [interior, outside, prayer.global_transform], "fern_1_0": [interior]}
+	var starts := {"silver_0_1": 2, "fern_1_0": 1}
+	var removed := {}
+	cave.clear_floor_plants(plants, starts, removed)
+	_check(plants == {"silver_0_1": [outside]} and starts == {"silver_0_1": 1}
+			and removed == {"silver": 2, "fern": 1}, key + " 돌바닥 식생 필터 오류")
+	var bank_rows: PackedVector3Array = bank.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var joined := false
+	for v in bank_rows:
+		if v.z < 3.0 or v.y < 2.0:
+			continue
+		var point := bank.to_global(v)
+		if level.ground.height(point.x, point.z) > point.y + 0.16:
+			joined = true
+			break
+	_check(joined, key + " 뒷산과 분리된 굴")
+	print("[grotto] ", key, " joined=", joined, " clear=", clearance, " floor_min_mm=", floor_min * 1000.0)
