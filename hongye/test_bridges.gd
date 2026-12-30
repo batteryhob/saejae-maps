@@ -90,13 +90,14 @@ func _lamps(stage: Node, skin: Node3D, link: Dictionary) -> void:
 		var who: String = link.id + " " + str(at.snappedf(0.01))
 		var end_index := int(spot.distance_to(start) > spot.distance_to(finish))
 		ends[end_index] += 1
-		_check(lamp.scene_file_path == "res://seokdeung/lantern.glb" and stone.is_visible_in_tree() and stone.has_node("Meok"), who + " 석등 원본·먹선")
-		_check(lamp.global_basis.y.is_equal_approx(Vector3.UP) and lamp.global_basis.is_conformal(), who + " 석등 기울기·배율")
+		_check(lamp.scene_file_path == "res://seokdeung/lantern.glb" and stone.is_visible_in_tree() and stone.find_children("Meok", "", true, false).size() == 1, who + " 석등 원본·먹선")
+		_check(lamp.global_basis.y.is_equal_approx(Vector3.UP) and lamp.global_basis.is_conformal() and is_equal_approx(lamp.global_basis.determinant(), 1.0), who + " 석등 기울기·배율")
 		_check(lamp.find_children("*", "CollisionObject3D", true, false).is_empty() and lamp.find_children("*", "Light3D", true, false).is_empty(), who + " 석등에 빛·충돌 추가")
 		var mat := stone.get_surface_override_material(0) as ShaderMaterial
 		_check(mat and mat.get_shader_parameter("pigment") == 3 and mat.get_shader_parameter("vale") is Texture2D, who + " 석등 화강암·골안개")
 		if mat:
 			_check(mat.shader.code.contains("snowcap.gdshaderinc") == (link.id != "f_l1"), who + " 석등 잔설")
+		_check(absf(at.y - stage.ground.height(at.x, at.z)) < 0.005, who + " 석등 중심 접지")
 		var foot := stone.get_aabb()
 		var lo := INF
 		var hi := -INF
