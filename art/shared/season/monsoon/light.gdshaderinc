@@ -2,9 +2,11 @@
 // 셰이더가 sansu.gdshaderinc를 부르는 자리에 대신 놓고, 그 다음 줄에서 swap.gdshaderinc를 부른다(turn.gd).
 //
 // 지키는 것
-//   구름이 해를 가려도 낮이다. 볕의 누른 기를 걷고 그늘을 하늘빛으로 띄울 뿐, 여름 풀빛은 어두워지지 않는다.
+//   장마는 어둡다. 흐린 날부터 볕이 없고 비가 굵을수록 가라앉는다. 그래도 낮이라 길과 풀과 벽은 늘 갈려 읽힌다.
+//   화면에 먹물 한 장을 씌우지 않는다. 물감마다 따로 누른다. 미색 바위는 가운데 밝기의 청회색으로, 쪽빛 먹은 남청으로, 형광 연두는
+//   그늘진 풀빛으로, 솔은 깊은 청록으로 간다. 흙은 갈회색, 줄기는 따뜻한 갈색을 지키고 꽃은 거의 그대로 둔다.
 //   나무와 바위가 드리운 먹그늘은 옅어지되 사라지지 않는다. 볕과 그늘의 차이를 폭우에서도 남긴다.
-//   젖은 것은 검어지지 않고 제 빛깔이 짙어진다. 찬빛은 고인 물, 바위 등, 벽을 타는 빗물에만 짧게 놓는다.
+//   찬빛은 고인 물, 바위 등, 벽을 타는 빗물에만 짧게 놓는다.
 //   가장 밝은 것은 언제나 폭포다.
 #ifndef SS_MONSOON
 #define SS_MONSOON
@@ -57,22 +59,55 @@ vec4 mon_veil(vec3 at_,float metres_){
     return vec4((c_*a_*(1.-cap_)+mon_low()*cap_)/max(b_,.0001),b_);
 }
 
-// 구름이 볕을 거르고 그늘을 띄운다. 볕 들던 미색 바위만 은백색으로 식고 쪽빛 먹은 그대로 남는다. 흙길은 황토를 지키며,
-// 풀은 노랑만 덜어 푸르러진다.
-// green_, clay_: 풀과 흙의 몫. 나머지는 돌이다. 땅과 풀잎이 같은 값을 써서 서로 이어진다.
-void mon_cloud(inout vec3 lit_,inout vec3 dark_,float green_,float clay_){
-    float y_=dot(lit_,MON_LUM);
-    vec3 stone_=mix(lit_,y_*vec3(.955,1.,1.055),.55*smoothstep(-.04,.12,lit_.r-lit_.b))*vec3(.922,.955,.992);
-    vec3 earth_=lit_*vec3(.905,.925,.950);
-    vec3 grass_=lit_*vec3(.835,.945,.990);
-    lit_=mix(lit_,mix(mix(stone_,earth_,clay_),grass_,green_),weather.x);
-    vec3 fill_=lit_*mix(vec3(.690,.795,.900),vec3(.700,.810,.860),green_);
-    dark_=mix(dark_,fill_,weather.x*mix(.60,.80,smoothstep(.10,.80,weather.y)));
+// 물감마다의 몫. x 잎과 풀, y 흙과 나무, z 꽃. 나머지는 돌이다. 땅과 풀잎이 같은 값을 써서 서로 이어진다.
+vec3 mon_share(vec3 c_){
+    float green_=smoothstep(-.015,.045,c_.g-max(c_.r,c_.b));
+#if defined(MON_WOOD)
+    return vec3(0.,1.,0.);
+#elif defined(MON_LAND) || defined(MON_STONE)
+    return vec3(green_,smoothstep(.050,.095,c_.r-c_.g)*smoothstep(.15,.23,c_.r-c_.b)*(1.-green_),0.);
+#else
+    // 풀포기와 나무갓에는 돌이 없다. 솔의 쪽빛 그늘도 잎이고, 붉거나 희거나 누르거나 보라인 것은 꽃과 열매다.
+    float leaf_=max(green_,smoothstep(.02,.09,c_.g-c_.r));
+    float twig_=(1.-leaf_)*(1.-smoothstep(.36,.62,max(c_.r,c_.b)));
+    return vec3(leaf_,twig_,1.-leaf_-twig_);
+#endif
 }
-// 물기. 풀은 짙고 맑은 녹색, 흙길은 따뜻한 갈색, 바위는 은회색으로 젖는다.
-vec3 mon_soak(float green_,float clay_){
-    vec3 c_=mix(vec3(.845,.898,.955),vec3(.825,.775,.745),clay_);
-    return mix(vec3(1.),mix(c_,vec3(.880,.965,.910),green_),weather.z);
+// 구름 밑의 제 색. 볕 들던 미색 바위는 청회색으로 앉고 이미 쪽빛인 먹은 제 빛깔을 지킨 채 더 깊어진다.
+// 노랑이 많은 풀빛일수록 노랑을 많이 던다. 빛깔을 다 빼지 않는다.
+vec3 mon_paint(vec3 c_,vec3 share_){
+    float gloom_=weather.w;
+    float y_=dot(c_,MON_LUM);
+    float ink_=smoothstep(.03,.17,c_.b-c_.r);
+    vec3 stone_=mix(y_*vec3(.820,1.,1.195),c_,mix(.10,.60,ink_))*mix(.67,.555,gloom_)*mix(1.,.80,ink_)
+        +vec3(.004,.018,.040)*ink_;
+    vec3 earth_=mix(y_*vec3(1.085,.970,.850),c_,.50)*mix(.72,.65,gloom_);
+    float lime_=smoothstep(.12,.42,c_.g-c_.b);
+#if defined(MON_LEAF)
+    vec3 grass_=c_*mix(vec3(.58,.68,.73),vec3(.50,.60,.78),lime_)*mix(1.,.82,gloom_);
+#else
+    vec3 grass_=c_*mix(vec3(.62,.70,.76),vec3(.555,.655,.79),lime_)*mix(1.,.84,gloom_);
+#endif
+#if defined(MON_WOOD)
+    earth_=c_*mix(vec3(.80,.755,.74),vec3(.68,.630,.61),gloom_);
+#endif
+    vec3 bloom_=c_*mix(vec3(.92,.89,.92),vec3(.84,.80,.84),gloom_);
+    return stone_*(1.-share_.x-share_.y-share_.z)+grass_*share_.x+earth_*share_.y+bloom_*share_.z;
+}
+// 구름이 볕을 거르고 그늘을 메운다. 그늘은 제 색에서 한 겹만 식는다.
+void mon_cloud(inout vec3 lit_,inout vec3 dark_,vec3 share_){
+    vec3 own_=mon_paint(lit_,share_);
+    vec3 cool_=vec3(.790,.840,.900)*(1.-share_.x-share_.y-share_.z)+vec3(.710,.805,.830)*share_.x
+        +vec3(.760,.785,.850)*share_.y+vec3(.830,.790,.880)*share_.z;
+    float kept_=dot(own_,MON_LUM)/max(dot(lit_,MON_LUM),.02);
+    dark_=mix(dark_,mix(dark_*kept_,own_*cool_,mix(.86,.93,smoothstep(.10,.80,weather.y))),weather.x);
+    lit_=mix(lit_,own_,weather.x);
+}
+// 물기. 풀은 맑은 녹색, 흙길은 갈색, 바위는 은회색으로 한 겹 짙어진다.
+vec3 mon_soak(vec3 share_){
+    vec3 c_=vec3(.885,.918,.955)*(1.-share_.x-share_.y-share_.z)+vec3(.900,.965,.925)*share_.x
+        +vec3(.865,.832,.815)*share_.y+vec3(.970,.965,.975)*share_.z;
+    return mix(vec3(1.),c_,weather.z);
 }
 
 #if defined(MON_LAND)
@@ -98,8 +133,9 @@ void mon_ground(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec3 eye_,fl
             vec3 run_=at_+vec3(0.,3.4*TIME,0.);
             float film_=ss_jun(run_*k_+vec3(2.9,17.3,8.1),px_*k_,py_*k_,nrm_,metres_,1.3);
             float slip_=.46*pour_*steep_*gather_*smoothstep(.40,.70,film_)*(1.-smoothstep(60.,120.,metres_));
-            lit_=mix(lit_,vec3(.850,.905,.930),slip_);
-            dark_=mix(dark_,vec3(.660,.745,.800),slip_);
+            vec3 silver_=mix(mon_low(),vec3(.800,.860,.890),.40);
+            lit_=mix(lit_,silver_,slip_);
+            dark_=mix(dark_,silver_*vec3(.80,.85,.89),slip_);
         }
     }
     // 누운 바위와 물가의 돌. 등에만 하늘이 얇게 비친다.
@@ -133,7 +169,7 @@ void mon_ground(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec3 eye_,fl
             if(near_*weather.y>.004){
                 float drop_=mix(.22,1.,weather.y);
                 float ring_=max(mon_ring(at_.xz,.34,5.,foot_,drop_),mon_ring(at_.xz+vec2(.17,.29),.25,13.,foot_,drop_));
-                lit_=mix(lit_,vec3(.965,.985,.990),.72*ring_*pool_*near_);
+                lit_=mix(lit_,vec3(.810,.865,.888),.72*ring_*pool_*near_);
             }
         }
     }
@@ -147,46 +183,52 @@ void mon_ground(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec3 eye_,fl
 vec3 mon_ray(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec3 lens_){
     float metres_=length(at_-lens_);
     vec3 eye_=(lens_-at_)/max(metres_,.01);
-#if defined(MON_WOOD)
-    float green_=0.;
-    float clay_=.75;
+    vec4 air_=mon_veil(at_,metres_);
+    vec3 share_=mon_share(lit_);
+#if defined(MON_LAND)
+    float ink_=(1.-share_.x-share_.y)*smoothstep(.07,.20,lit_.b-lit_.r)*(1.-smoothstep(.42,.70,dot(lit_,MON_LUM)));
 #else
-    float green_=smoothstep(-.015,.045,lit_.g-max(lit_.r,lit_.b));
-    float clay_=smoothstep(.050,.095,lit_.r-lit_.g)*smoothstep(.15,.23,lit_.r-lit_.b)*(1.-green_);
+    float ink_=0.;
 #endif
-    vec3 soak_=mon_soak(green_,clay_);
-    mon_cloud(lit_,dark_,green_,clay_);
+    float green_=share_.x;
+    float clay_=share_.y;
+    vec3 soak_=mon_soak(share_);
+    mon_cloud(lit_,dark_,share_);
     lit_*=soak_;
     dark_*=mix(vec3(1.),soak_,.75);
 #if defined(MON_LAND)
     mon_ground(lit_,dark_,at_,nrm_,eye_,metres_,green_,clay_);
 #elif defined(MON_TURF)
     // 잎끝마다 물방울이 하늘을 문다.
-    float bead_=.13*weather.z*green_*smoothstep(.46,.70,dot(lit_,MON_LUM));
-    lit_=mix(lit_,vec3(.800,.930,.850),bead_);
+    float bead_=.16*weather.z*green_*smoothstep(.34,.52,dot(lit_,MON_LUM));
+    lit_=mix(lit_,vec3(.610,.745,.690),bead_);
 #elif defined(MON_WOOD)
     // 줄기를 타고 내리는 가는 물길
     float vein_=.26*weather.z*smoothstep(.62,.78,mon_noise(vec2((at_.x-.6*at_.z)*7.,at_.y*1.1)));
-    lit_=mix(lit_,vec3(.640,.690,.715),vein_);
+    lit_=mix(lit_,vec3(.450,.495,.520),vein_);
 #elif defined(MON_STONE)
     float top_=.42*weather.z*smoothstep(.45,.88,nrm_.y)*(1.-green_)*smoothstep(.38,.60,mon_noise(at_.xz*5.3+at_.y));
     lit_=mix(lit_,mon_low(),top_);
     dark_=mix(dark_,mon_low()*vec3(.80,.86,.91),top_);
 #endif
-    vec4 air_=mon_veil(at_,metres_);
+    // 쪽빛 먹은 빗속에서도 남는다. 폭포 뒤의 젖은 바위가 뿌옇게 뜨면 흰 물줄기가 기댈 데가 없다.
+    air_.a*=1.-.62*ink_*(1.-smoothstep(120.,300.,metres_));
     lit_=mix(lit_,air_.rgb,air_.a);
     dark_=mix(dark_,air_.rgb,air_.a);
     return ss_direct(lit_,dark_)*mix(vec3(1.),MON_GLOW/SS_GLOW,weather.x);
 }
 
 // 빛을 받지 않는 것 --------------------------------------------------------------
-// 흐르는 물. 쪽빛이 한 겹 가라앉고 흰 물살은 희게 남는다. 빗방울은 가까운 수면에서 동그라미, 먼 수면에서 잔 점이다.
+// 하늘이 어두운 만큼 옥빛도 깊은 청록으로 가라앉는다. 카메라가 소에 잠겼을 때의 물빛도 이 색이다.
+vec3 mon_jade(vec3 c_){
+    vec3 deep_=mix(dot(c_,MON_LUM)*vec3(.780,1.015,1.095),c_,.44)*mix(.74,.57,weather.w);
+    return mix(c_,deep_,weather.x);
+}
+// 흐르는 물. 흰 물살만 밝게 남는다. 빗방울은 가까운 수면에서 동그라미, 먼 수면에서 잔 점이다.
 vec3 mon_river(vec3 c_,vec3 at_,vec3 lens_){
     float metres_=length(at_-lens_);
-    float y_=dot(c_,MON_LUM);
-    float foam_=smoothstep(.76,.95,min(c_.r,c_.g));
-    vec3 grey_=mix(vec3(y_)*vec3(.80,1.01,1.05),c_,.62)*vec3(.92,.955,.955);
-    vec3 own_=mix(c_,mix(grey_,c_,foam_),weather.x);
+    float foam_=smoothstep(.78,.96,min(c_.r,c_.g));
+    vec3 own_=mix(mon_jade(c_),c_*mix(1.,mix(.93,.86,weather.w),weather.x),foam_);
     float foot_=.5*(length(dFdx(at_).xz)+length(dFdy(at_).xz));
     float rain_=weather.y;
     if(rain_>.02 && metres_<46.){
@@ -194,28 +236,28 @@ vec3 mon_river(vec3 c_,vec3 at_,vec3 lens_){
         float ring_=mon_ring(at_.xz,.46,0.,foot_,some_);
         ring_=max(ring_,mon_ring(at_.xz+vec2(.31,.17),.33,9.,foot_,some_));
         ring_=max(ring_,mon_ring(at_.xz+vec2(.12,.43),.62,21.,foot_,some_));
-        own_=mix(own_,vec3(.950,.985,.990),.80*ring_*(1.-smoothstep(18.,46.,metres_)));
+        own_=mix(own_,vec3(.800,.868,.890),.80*ring_*(1.-smoothstep(18.,46.,metres_)));
     }
     // 굵은 비에 두들겨 맞은 수면은 거울이 아니라 젖빛이다.
     own_=mix(own_,mon_mist(),.22*smoothstep(.35,1.,rain_)*smoothstep(6.,50.,metres_));
     vec4 air_=mon_veil(at_,metres_);
     return mix(own_,air_.rgb,air_.a);
 }
-// 떨어지는 물. 하늘이 흐려도 흰빛은 그대로다. 가닥 사이의 푸른 골만 은회색으로 옮긴다.
+// 떨어지는 물. 하늘이 어두워도 흰빛은 살아 있다. 가닥 사이의 푸른 골만 청회색으로 눌러 흰 줄기가 도드라진다.
 vec3 mon_fall(vec3 c_,vec3 at_,vec3 lens_){
     float metres_=length(at_-lens_);
     float y_=dot(c_,MON_LUM);
-    vec3 silver_=mix(vec3(.500,.640,.740),vec3(.982,.994,.994),smoothstep(.52,.90,y_));
-    vec3 own_=mix(c_,silver_,.62*weather.x);
+    vec3 silver_=mix(vec3(.395,.520,.615),vec3(.968,.986,.992),smoothstep(.50,.90,y_));
+    vec3 own_=mix(c_,silver_,.82*weather.x);
     // 물이 불면 골이 메워진다
-    own_=mix(own_,vec3(.975,.990,.992),.14*smoothstep(.30,1.,weather.y));
+    own_=mix(own_,vec3(.965,.984,.990),.14*smoothstep(.30,1.,weather.y));
     vec4 air_=mon_veil(at_,metres_);
-    return mix(own_,air_.rgb,.42*air_.a);
+    return mix(own_,air_.rgb,.34*air_.a);
 }
 // 경계 밖의 먼 산. 푸른 기를 걷고, 비가 굵으면 뒤의 산부터 하늘에 녹는다. tier_: 앞줄 0, 끝줄 1.
 vec3 mon_range(vec3 c_,float tier_){
     float y_=dot(c_,MON_LUM);
-    vec3 own_=mix(c_,vec3(y_)*vec3(.925,1.,1.055),.74*weather.x);
+    vec3 own_=mix(c_,mix(c_,y_*vec3(.925,1.,1.065),.74)*mix(.79,.62,weather.w),weather.x);
     float lost_=mix(.10,.34,tier_)*weather.x+mix(.34,.52,tier_)*smoothstep(.10,1.,weather.y);
     return mix(own_,mon_low(),clamp(lost_,0.,.94));
 }

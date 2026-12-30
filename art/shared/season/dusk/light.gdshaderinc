@@ -10,6 +10,7 @@
 #define SS_DUSK
 #include "res://art/shared/season/sansu.gdshaderinc"
 
+uniform float brushed = 0.; // 한쪽 비탈이 남김없이 타서 먹(sumi)으로 다시 칠한 맵이면 1. L뿐이다
 uniform float smoke = 0.; // 산불의 연기가 노을에 섞인 정도. J는 0, K에서 옅게, L에서 짙다. 하늘과 먼 산도 같은 값을 받는다
 // 방위 254도, 고도 30도. dusk.gd의 SUN과 같은 값이다. 늦가을 새재의 해는 256~245도로 진다(docs/autumn/j.md).
 const vec3 DUSK_SUN = vec3(-.8325,.5000,.2387);
@@ -43,7 +44,8 @@ vec3 dusk_cool(vec3 c_,float keep_){
     vec3 own_=c_*mix(vec3(.94,.92,.95),vec3(.80,.76,.96),pale_)*(1.+.14*clay_);
     // 솔잎의 밑색은 쪽빛이다. 그대로 식히면 남색으로 죽으므로 파랑을 던다.
     own_.b*=1.-.28*keep_*smoothstep(-.02,.09,c_.b-c_.g);
-    return mix(own_,l_*vec3(.56,.70,1.10)+vec3(.016,.022,.052),mix(mix(.16,.44,pale_),.62,clay_));
+    // 연기가 하늘을 덮은 L에서는 그늘에 내려앉는 빛도 덜 푸르다. 마른 풀이 서리 맞은 듯 뜨지 않게 한다.
+    return mix(own_,l_*mix(vec3(.56,.70,1.10),vec3(.67,.705,.970),brushed)+vec3(.016,.022,.052),mix(mix(.16,.44,pale_),.62,clay_));
 }
 // 암벽의 네 단계. tone_은 게임의 준법이 정한 밝기다.
 vec3 dusk_cliff(float tone_,vec3 a_,vec3 b_,vec3 c_,vec3 d_){
@@ -122,6 +124,8 @@ uniform sampler2D reeds : hint_default_black,filter_linear,repeat_disable;  // R
 uniform vec4 land_frame = vec4(0.,0.,1.,1.); // 맵의 자리와 크기. x, z, 너비, 깊이
 uniform vec4 blaze = vec4(0.,1.,-9.,-9.);    // burn.gd의 BLAZE
 uniform float parch = 0.;                    // 가뭄에 마른 정도. 성한 풀도 이만큼은 밀짚빛이다
+// 남김없이 탄 비탈에 그은 먹. R 농묵, G 옅은 먹, B 그 획에 실린 주홍. 획의 꼴과 마름까지 땅의 낙수선을 따라 미리 그려 두었다(tools/woodland/scroll.py)
+uniform sampler2D sumi : hint_default_black,filter_linear_mipmap,repeat_disable;
 
 // 맵 밖의 산에도 같은 불이 이어진다. burn.gd의 heat()와 같은 식이다.
 float dusk_blaze(vec3 at_){
@@ -129,12 +133,12 @@ float dusk_blaze(vec3 at_){
         +.55*sin(.093*at_.x+.071*at_.z)+.35*sin(.19*at_.z-.15*at_.x+.9))/2.7;
     return smoothstep(-.16,.16,mix(blaze.z,blaze.w,smoothstep(blaze.x,blaze.y,at_.y))-tongue_);
 }
-// x 탄 정도, y 오목한 정도(평지는 .5). 맵 밖은 꼴을 모르므로 평지로 본다.
+// x 탄 정도, y 오목한 정도(평지는 .5). 맵 밖은 꼴을 모르므로 평지로 본다. 구역째 탄 L은 맵의 끝에서 멎은 값을 그대로 잇는다.
 vec2 dusk_scar(vec3 at_){
     if(blaze.w<-8.)return vec2(0.,.5);
     vec2 uv_=(at_.xz-land_frame.xy)/land_frame.zw;
     vec2 off_=abs(uv_-.5);
-    return max(off_.x,off_.y)<.5?textureLod(scorch,uv_,0.).rg:vec2(dusk_blaze(at_),.5);
+    return blaze.x>blaze.y || max(off_.x,off_.y)<.5?textureLod(scorch,uv_,0.).rg:vec2(dusk_blaze(at_),.5);
 }
 float dusk_burnt(vec3 at_){
     return dusk_scar(at_).x;
@@ -182,10 +186,13 @@ vec3 dusk_soot(vec3 c_,vec3 at_,float high_){
     float b_=dusk_burnt(at_);
     return b_>.01?mix(c_,dusk_coal(dot(c_,DUSK_LUM)),.88*smoothstep(.10,.45,b_)*(1.-smoothstep(1.2,4.2,high_-1.4*b_))):c_;
 }
-// 비탈에 앉은 돌. 재와 그을음이 석청의 푸른빛을 덮는다. 산이 통째로 탄 L에서는 길섶의 돌도 재를 뒤집어썼다.
+// 비탈에 앉은 돌. 재와 그을음이 석청의 푸른빛을 덮는다. 농묵이 지나는 자리의 돌은 그 획에 함께 잠긴다.
 vec3 dusk_grime(vec3 c_,vec3 at_){
-    float b_=max(dusk_burnt(at_),.62*smoothstep(.55,1.,smoke));
-    return b_>.01?mix(c_,mix(vec3(.180,.150,.158),vec3(.770,.705,.655),smoothstep(.08,.82,dot(c_,DUSK_LUM))),.88*smoothstep(.06,.50,b_)):c_;
+    float b_=dusk_burnt(at_);
+    if(b_<=.01)return c_;
+    vec3 m_=mix(vec3(.180,.150,.158),vec3(.770,.705,.655),smoothstep(.08,.82,dot(c_,DUSK_LUM)));
+    if(brushed>.5)m_*=1.-.70*smoothstep(.40,.62,textureLod(sumi,(at_.xz-land_frame.xy)/land_frame.zw,0.).r);
+    return mix(c_,m_,mix(.88,1.,brushed)*smoothstep(.06,.50,b_));
 }
 // 산 나무의 잎. 불을 쬔 아래쪽부터 갈색으로 마른다.
 vec3 dusk_singe(vec3 c_,vec3 at_,float high_){
@@ -194,6 +201,10 @@ vec3 dusk_singe(vec3 c_,vec3 at_,float high_){
         .84*smoothstep(.10,.55,b_)*(1.-.80*smoothstep(3.6,7.6,high_-1.2*b_))):c_;
 }
 
+// 다 탄 비탈에 선 것은 그늘에서 쪽빛을 띠지 않는다. 돌과 탄 가지가 먹과 재의 빛깔 안에 머문다.
+vec3 dusk_ashen(vec3 c_,vec3 at_){
+    return brushed>.5?mix(c_,dot(c_,DUSK_LUM)*vec3(1.060,.985,1.030),.85*smoothstep(.05,.45,dusk_burnt(at_))):c_;
+}
 // 그늘진 수관도 해 쪽 층의 윗가장자리는 넘어온 볕을 조금 머금는다.
 vec3 dusk_shadow(vec3 dark_,float keep_,float face_,float edge_,float toward_,float metres_){
     float caught_=edge_*smoothstep(-.25,.25,face_)*(.30+.50*toward_)*(1.-smoothstep(46.,96.,metres_));
@@ -202,12 +213,12 @@ vec3 dusk_shadow(vec3 dark_,float keep_,float face_,float edge_,float toward_,fl
 vec3 dusk_base(vec3 dark_,float keep_,float face_,float edge_,vec3 at_,vec3 lens_){
     float metres_=length(at_-lens_);
     vec4 air_=dusk_veil(at_,metres_,lens_);
-    return mix(dusk_shadow(dark_,keep_,face_,edge_,dusk_toward(at_-lens_),metres_),air_.rgb,air_.a);
+    return mix(dusk_ashen(dusk_shadow(dark_,keep_,face_,edge_,dusk_toward(at_-lens_),metres_),at_),air_.rgb,air_.a);
 }
 vec3 dusk_ray(vec3 lit_,vec3 dark_,float keep_,float face_,float edge_,vec3 at_,vec3 lens_){
     float metres_=length(at_-lens_);
     float toward_=dusk_toward(at_-lens_);
-    vec3 cool_=dusk_shadow(dark_,keep_,face_,edge_,toward_,metres_);
+    vec3 cool_=dusk_ashen(dusk_shadow(dark_,keep_,face_,edge_,toward_,metres_),at_);
     vec3 warm_=mix(cool_,dusk_gild(lit_,toward_),smoothstep(-.12,.36,face_));
     warm_=mix(warm_,max(warm_,vec3(1.,.820,.500)),dusk_rim(face_,edge_,toward_,metres_));
     warm_=mix(cool_,warm_,dusk_open(at_,metres_));

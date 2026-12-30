@@ -28,10 +28,13 @@ const Burn := preload("res://art/shared/season/dusk/burn.gd")
 # 가뭄에 마른 정도. 성한 풀밭도 J는 아직 풀빛이 남고, L은 온통 밀짚빛이다
 const PARCH := {"j": 0.30, "k": 0.42, "l": 0.80}
 const SMOKE := {"j": 0.0, "k": 0.45, "l": 1.0} # 노을에 섞인 연기
+# 남김없이 탄 비탈에 그은 먹(R 농묵, G 옅은 먹, B 주홍). 맵의 자리에 그대로 겹친다. tools/woodland/scroll.py가 그린다
+const SUMI := {"l": "res://art/shared/season/dusk/ink_l.res"}
 
 var index: String
 var burn # 산불이 지나간 자리. 타지 않은 J에는 비어 있다
 var _reeds: ImageTexture
+var _sumi: ImageTexture
 var _frame := Vector4(0, 0, 1, 1)
 
 
@@ -114,6 +117,8 @@ func lay(host) -> void:
 	_reeds = fields(host.ground, b, host.stage.data.floors)
 	if index in Burn.BLAZE:
 		burn = Burn.new(index, host)
+	if index in SUMI:
+		_sumi = ImageTexture.create_from_image(load(SUMI[index]))
 	host.land.shader = HILLS
 	brand(host.land)
 
@@ -126,6 +131,11 @@ func brand(mat: ShaderMaterial) -> void:
 	if burn:
 		mat.set_shader_parameter("scorch", burn.texture)
 		mat.set_shader_parameter("blaze", burn.blaze)
+		if burn.coals:
+			mat.set_shader_parameter("coals", burn.coals.texture)
+	if _sumi:
+		mat.set_shader_parameter("sumi", _sumi)
+		mat.set_shader_parameter("brushed", 1.0)
 
 
 # ---- 물감 --------------------------------------------------------------------
@@ -187,13 +197,15 @@ func steep(root: Node) -> void:
 # ---- 떠도는 것 -----------------------------------------------------------------
 
 const DRIFT := preload("res://art/shared/season/dusk/drift.gdshader")
-# 눈 둘레에 떠도는 조각의 수. x 단풍잎, y 재, z 불티
-const AIR := {"j": Vector3i(110, 0, 0), "k": Vector3i(40, 110, 0), "l": Vector3i(0, 230, 26)}
+# 눈 둘레에 떠도는 조각의 수. x 단풍잎, y 재. 불티는 띄우지 않는다. 비탈의 먹획에 붙은 주홍이다(cinnabar.gdshaderinc)
+# 잎의 수는 상자에 든 전부다. 무리 짓고 솎이고 땅과 벼랑에 가려, J의 보통 시점에는 서른에서 마흔 장이 보인다. K에서는 불이 지나간 비탈로 오를수록 준다
+const AIR := {"j": Vector2i(1000, 0), "k": Vector2i(420, 110), "l": Vector2i(0, 230)}
+const ROOF := 4.2 # 기도굴 안으로는 잎이 들지 않는다(m). frost/flurry.gd와 같은 식이다
 
 ## 단풍잎과 재. 그물 하나를 셰이더가 눈 둘레에 흩는다. 부딪히지 않고 그림자도 없다.
 func stir(host: Node3D) -> void:
 	_scorch(host.companions)
-	# 다섯 갈래의 단풍잎. (각도, 길이)이고 잎자루 쪽은 짧다. 재와 불티는 셰이더가 둘레를 뭉개 조각으로 만든다
+	# 다섯 갈래의 단풍잎. (각도, 길이)이고 잎자루 쪽은 짧다. 재는 셰이더가 둘레를 뭉개 조각으로 만든다
 	var rim := PackedVector2Array()
 	for spot: Vector2 in [Vector2(0, 1.0), Vector2(24, 0.48), Vector2(50, 0.90), Vector2(76, 0.40), Vector2(104, 0.64), Vector2(150, 0.20),
 			Vector2(180, 0.42), Vector2(210, 0.20), Vector2(256, 0.64), Vector2(284, 0.40), Vector2(310, 0.90), Vector2(336, 0.48)]:
@@ -209,20 +221,21 @@ func stir(host: Node3D) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = DRIFT
 	mat.set_shader_parameter("paper", host.PAPER)
+	mat.set_shader_parameter("roofs", _roofs(host.stage))
 	host.Vale.dress(mat, host.vale)
 	brand(mat)
 	st.set_material(mat)
-	var share: Vector3i = AIR[index]
+	var share: Vector2i = AIR[index]
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
 	many.mesh = st.commit()
-	many.instance_count = share.x + share.y + share.z
+	many.instance_count = share.x + share.y
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("saejae-air:" + index)
 	for i in many.instance_count:
 		many.set_instance_transform(i, Transform3D.IDENTITY)
-		var kind := 0 if i < share.x else (1 if i < share.x + share.y else 2)
+		var kind := 0 if i < share.x else 1
 		many.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), kind + 0.98 * rng.randf()))
 	var view := MultiMeshInstance3D.new()
 	view.name = "Drift"
@@ -230,6 +243,16 @@ func stir(host: Node3D) -> void:
 	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	view.custom_aabb = AABB(Vector3.ONE * -4000.0, Vector3.ONE * 8000.0) # 셰이더가 눈 곁으로 옮기므로 늘 그린다
 	host.add_child(view)
+
+
+func _roofs(stage: Node) -> PackedVector4Array:
+	var roofs := PackedVector4Array()
+	for part: Node3D in stage.get_node(^"Pieces").get_children():
+		if part.get_meta("kind", "") == "cave":
+			var heart: Vector3 = stage.anchor(part.get_meta("id"))
+			roofs.append(Vector4(heart.x, heart.y + 1.6, heart.z, ROOF))
+	roofs.resize(4)
+	return roofs
 
 
 ## 관목은 땅보다 먼저 서므로 연기와 불의 지도를 나중에 건다. 재 속에서 붉은 움이 돋은 탄 떨기(tan)는 다시 그을리지 않는다.

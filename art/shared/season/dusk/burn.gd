@@ -1,6 +1,7 @@
 extends RefCounted
 ## 산불이 지나간 자리. J는 타지 않았다. K는 재 너머 L에서 넘어온 불이 위에서부터 혀처럼 내려오다 골 중턱에서 멎었고,
-## 그 아래 두 군데는 바람에 날린 불티가 먼저 떨어져 작게 탔다. L은 산이 통째로 타고 군데군데 마른 풀밭만 남았다.
+## 그 아래 두 군데는 바람에 날린 불티가 먼저 떨어져 작게 탔다. L은 어귀에서 응달길 오른쪽을 따라 바깥 사면 하나가
+## 발치부터 능선까지 한 덩어리로 싹 탔고(ZONE), 길 건너 안쪽 산과 양달 쪽에는 가을이 그대로 남았다.
 ## 땅의 물감, 풀, 나무가 모두 이 한 장을 읽으므로 셋이 어긋나지 않는다.
 ## 길은 불을 끊는다. 길섶 몇 걸음에는 마른 풀이 남아, 잿빛 비탈에서도 갈 길과 퇴로가 금빛 띠로 이어진다.
 ## 지형, 충돌, 심은 자리의 표는 읽기만 한다. 탄 나무는 줄이거나 옮기지 않고 제 자리에 제 크기의 줄기와 가지로 선다.
@@ -8,33 +9,40 @@ extends RefCounted
 const Grid := preload("res://art/shared/stream_grid.gd")
 const Thicket := preload("res://art/shared/shrubs/thicket.gd")
 const SNAG := preload("res://art/shared/season/dusk/snag.gdshader")
+const Coals := preload("res://art/shared/season/dusk/coals.gd")
 # 불의 큰 꼴. 높이 x 아래에서는 z까지, y 위에서는 w까지 탄다. 맵 밖은 light.gdshaderinc의 dusk_blaze()가 같은 식으로 잇는다.
-const BLAZE := {"k": Vector4(24.0, 230.0, -0.80, 0.62), "l": Vector4(10.0, 60.0, 0.40, 0.40)}
+# x가 y보다 크면 불의 꼴을 ZONE이 정한다. 그때 맵 밖은 맵의 끝을 그대로 잇는다.
+const BLAZE := {"k": Vector4(24.0, 230.0, -0.80, 0.62), "l": Vector4(1.0, 0.0, 0.0, 0.0)}
+# 남김없이 탄 구역의 테두리 [x, z]. L의 어귀를 태우고 l_f1의 동쪽, 결투터 l_p1의 북쪽, l_dark의 북쪽을 지나 서쪽 끝까지 간다.
+# 나머지 두 변은 능선 너머 맵의 끝이다. 땅의 먹(ink_l.res)도 같은 테두리 안에 그었다(tools/woodland/scroll.py).
+const ZONE := {"l": [[340, 160], [312, 150], [302, 140], [293, 133], [282, 126], [271, 119], [259, 112], [254, 102], [258, 92], [270, 86], [279, 80],
+	[290, 58], [281, 34], [263, 16], [258, -8], [269, -30], [275, -54], [278, -78], [268, -100], [258, -120], [242, -130], [228, -132], [221, -139], [211, -147], [190, -151], [174, -144], [160, -143], [146, -140],
+	[128, -132], [104, -148], [80, -160], [54, -158], [30, -146], [6, -142], [-18, -152], [-44, -158], [-70, -151], [-94, -140], [-118, -134], [-140, -128],
+	[-156, -116], [-166, -99], [-170, -88], [-190, -92], [-214, -78], [-244, -84], [-284, -90], [-320, -84], [-370, -84], [-370, -266], [340, -266]]}
 # 불티가 먼저 떨어져 탄 자리. [x, z, 반지름(m)]. K의 서쪽 오름길에서 첫 조짐이 되고, 그 위 선반에서 한 번 더 크게 보인다
 const SPARKS := {"k": [Vector3(-103, 192, 17), Vector3(-101, 88, 27), Vector3(-137, 137, 13)]}
 const EDGE := 0.16 # 불길이 잦아드는 폭. light.gdshaderinc와 같은 값이다
 const VERGE := Vector2(1.8, 4.4) # 길 가운데에서 이만큼(m)까지는 타지 않고, 그 밖에서 다 탄다
-const LEFT := {"k": 0.20, "l": 0.13} # 탄 자리에 그루터기로 남는 풀의 몫
+const LEFT := {"k": 0.20, "l": 0.05} # 탄 자리에 그루터기로 남는 풀의 몫
 # 탄 나무의 갈래. 앞의 몫은 가지째 서 있고, 다음은 허리가 부러졌고, 나머지는 밑동과 쓰러진 통나무다.
 const STAND := {"k": Vector2(0.62, 0.84), "l": Vector2(0.50, 0.78)}
-const DEAD := {"k": 1.0, "l": 0.36} # 탄 자리에 심은 나무 가운데 죽은 몫
-# L의 어귀. 재를 넘자마자 불탄 산이 보이도록 여기 모인 나무는 봐주지 않는다
-const FIRST := Rect2(228, 60, 72, 110)
-const REEDS := {"k": 0.50, "l": 0.36} # 탄 자리에 보충해 심은 억새 가운데 살아남은 몫
-const LITTER := {"k": 0.20, "l": 0.26} # 나무가 없던 탄 비탈 한 칸에 옛 그루터기나 통나무가 남은 몫
+const REEDS := {"k": 0.50, "l": 0.0} # 탄 자리에 보충해 심은 억새 가운데 살아남은 몫
+const LITTER := {"k": 0.20, "l": 0.16} # 나무가 없던 탄 비탈 한 칸에 옛 그루터기나 통나무가 남은 몫
 const PLOT := 9.0
 # 산이 타기 전의 숲. 재만 남은 비탈 한 칸(GROVE m)에 제 크기로 선 채 탄 나무가 남은 몫과, 그 나무의 갈래.
 # 고르게 흩지 않는다. 몇 그루씩 모여 검은 뼈대로 서고, 무리 사이는 재만 남은 빈 비탈이다.
 const GROVE := 10.5
-const GHOSTS := {"k": 0.26, "l": 0.34}
+const GHOSTS := {"k": 0.26, "l": 0.90}
 const KINDS := ["oak", "pine", "oak", "hornbeam", "maple", "pine", "zelkova"]
 const BLOCK := 38.0 # 잔해를 묶는 칸. grove의 돌과 같다
 const SLIM := ["hornbeam", "zelkova", "willow"] # 뿌리 맞춤을 weathered.gdshader에서 받는 나무
 const FIRM := {"snag": 1.2, "rest": 0.9} # 새로 놓는 고사목과 잔해가 설 수 있는 가장 가파른 땅(m/m)
+const CLING := 1.5 # 남김없이 탄 구역은 발치부터 벼랑처럼 선다. 거기서는 이만큼 가파른 데까지 고사목이 매달려 선다
 const TRIES := 24 # 첫 자리가 벼랑, 돌, 관목에 걸리면 조금씩 넓혀 가며 찾아보는 횟수. 끝내 없으면 놓지 않는다
 
 var map: String
 var blaze: Vector4
+var zone := PackedVector2Array() # 남김없이 탄 구역. L에만 있다
 var frame: Rect2
 var size: Vector2i
 var bytes: PackedByteArray # 탄 정도. 2 m 칸
@@ -42,6 +50,7 @@ var texture: ImageTexture
 var snags := {} # 칸 → {나무 열쇠: [자세]}. grove의 tree_rows와 같은 꼴이지만 잎이 없다
 var broken := {} # 묶음 칸 → {잔해 열쇠: [자세]}
 var counts := {"snag": 0, "broken": 0, "stump": 0, "log": 0}
+var coals # 아직 꺼지지 않은 잔불. coals.gd의 HEAT에 적힌 맵에만 있다
 
 var _host
 var _fixed: Array[Vector2] = []
@@ -60,46 +69,38 @@ var _meshes := {}
 func _init(index: String, host) -> void:
 	map = index
 	blaze = BLAZE[index]
+	for p: Array in ZONE.get(index, []):
+		zone.append(Vector2(p[0], p[1]))
 	_host = host
 	frame = host.bounds
-	_measure(host.stage.data.floors, host.ground, _spared())
+	_measure(host.stage.data.floors, host.ground)
 	for row: Dictionary in host.stage.data.solids:
 		if row.kind == "pine":
 			for spot: Array in row.at:
 				_fixed.append(Vector2(spot[0], spot[2]))
 	_survey()
+	if map in Coals.HEAT:
+		coals = Coals.new(map, frame)
 
 
 # ---- 불의 지도 ------------------------------------------------------------------
 
-## 불길의 세기 0..1. 비탈을 타고 오르내린 혀 모양의 얼룩이다.
+## 불길의 세기 0..1. K에서는 비탈을 타고 오르내린 혀 모양의 얼룩이고, L에서는 구역 안이 남김없이 1이다.
 func heat(p: Vector2, y: float) -> float:
+	if not zone.is_empty(): # 길을 따르지 않는 데서도 자로 그은 금이 되지 않게 테두리를 흔든다
+		var sway := Vector2(sin(0.21 * p.y + 0.6) + 0.7 * sin(0.47 * p.y + 0.13 * p.x + 2.2), sin(0.19 * p.x + 1.4) + 0.7 * sin(0.43 * p.x - 0.11 * p.y + 0.4))
+		var share := 0.0
+		for z in range(-1, 2):
+			for x in range(-1, 2):
+				share += float(Geometry2D.is_point_in_polygon(p + 1.9 * sway + 3.4 * Vector2(x, z), zone)) / 9.0
+		return share
 	var tongue := (sin(0.043 * p.x + 0.021 * p.y + 0.6) + 0.80 * sin(0.037 * p.y - 0.029 * p.x + 2.1)
 		+ 0.55 * sin(0.093 * p.x + 0.071 * p.y) + 0.35 * sin(0.19 * p.y - 0.15 * p.x + 0.9)) / 2.7
 	return smoothstep(-EDGE, EDGE, lerpf(blaze.z, blaze.w, smoothstep(blaze.x, blaze.y, y)) - tongue)
 
 
-## L의 배치표에는 불을 넘긴 산 나무만 적혀 있다. 셋 넘게 모여 선 자리는 불이 비껴간 곳이다. 그 발치는 태우지 않는다.
-func _spared() -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	if map != "l":
-		return out
-	var plan = JSON.parse_string(FileAccess.get_file_as_string("res://art/%s/siting.json" % map))
-	if not plan is Dictionary:
-		return out
-	var feet: Array[Vector2] = []
-	for row: Array in plan.trees:
-		feet.append(Vector2(row[1], row[2]))
-	for p: Vector2 in feet:
-		if FIRST.has_point(p):
-			continue
-		if feet.filter(func(q: Vector2) -> bool: return p.distance_squared_to(q) < 169.0).size() > 2:
-			out.append(p)
-	return out
-
-
 ## 큰 꼴은 4 m로 재어 2 m로 펴고, 길섶만 2 m로 끊는다. 재가 모이는 오목한 데도 같은 높이에서 함께 잰다.
-func _measure(floors: Array, ground, spared: Array[Vector2]) -> void:
+func _measure(floors: Array, ground) -> void:
 	var half := Vector2i((frame.size / 4.0).ceil())
 	size = half * 2
 	var step := frame.size / Vector2(size)
@@ -118,12 +119,6 @@ func _measure(floors: Array, ground, spared: Array[Vector2]) -> void:
 				if off < 1.5:
 					off += 0.16 * sin(0.31 * p.x + 0.11 * p.y) + 0.12 * sin(0.37 * p.y - 0.23 * p.x)
 					hot[z * half.x + x] = maxf(hot[z * half.x + x], 1.0 - smoothstep(0.78, 1.10, off))
-	var wide := step * 2.0
-	for foot: Vector2 in spared:
-		var c := (foot - frame.position) / wide
-		for z in range(maxi(0, floori(c.y - 3.0)), mini(half.y, ceili(c.y + 3.0))):
-			for x in range(maxi(0, floori(c.x - 3.0)), mini(half.x, ceili(c.x + 3.0))):
-				hot[z * half.x + x] *= smoothstep(4.5, 11.0, foot.distance_to(frame.position + (Vector2(x, z) + Vector2(0.5, 0.5)) * wide))
 	var coarse := PackedByteArray()
 	coarse.resize(half.x * half.y * 2)
 	for z in half.y:
@@ -221,13 +216,10 @@ func graze(tables: Dictionary, report: Dictionary = {}, live: Dictionary = {}) -
 
 # ---- 나무 -----------------------------------------------------------------------
 
-## 이 나무가 탔으면 맡고 true를 돌려준다. 충돌이 있는 소나무는 산 나무로 남고 셰이더가 그을린 자국만 입힌다.
-## L의 표에는 불을 넘긴 나무만 있으므로, 재 한가운데 홀로 선 나무 몇 그루만 뒤늦게 말라 죽은 것으로 본다.
+## 이 나무가 탔으면 맡고 true를 돌려준다. 충돌이 있는 소나무는 산 나무로 남고 셰이더가 그을린 자국만 입힌다. L의 구역 안에는 그런 나무가 없다.
 func take(key: String, tree: Transform3D) -> bool:
 	var foot := Vector2(tree.origin.x, tree.origin.z)
 	if at(foot) < 0.42 + 0.30 * _luck(foot, 1):
-		return false
-	if _luck(foot, 6) > (0.7 if map == "l" and FIRST.has_point(foot) else DEAD[map]):
 		return false
 	if _fixed.any(func(spot: Vector2) -> bool: return spot.distance_squared_to(foot) < 0.1):
 		return false
@@ -451,12 +443,12 @@ func _haunt() -> void:
 				continue
 			for n in TRIES:
 				var p := root + GROVE * 0.40 * (1.0 + n / 12.0) * _toss(root, 22, n)
-				if not _open(p, 8.0, 0.66, 6.5) or n == 0 and _host._slope(p).length() > (1.65 if spark else 1.30):
+				if not _open(p, 8.0, 0.66, 6.5) or n == 0 and _host._slope(p).length() > (1.65 if spark or zone else 1.30):
 					if n == 0:
 						break
 					continue
 				var tall := lerpf(0.84, 1.08, _luck(root, 24))
-				if not _firm(p, FIRM.snag) or not _clear(p, p, 0.6 * tall) or _walled(p):
+				if not _firm(p, CLING if zone else FIRM.snag) or not _clear(p, p, 0.6 * tall) or _walled(p):
 					continue
 				var key := "%s_0_%d" % [KINDS[int(KINDS.size() * _luck(root, 26 + 40 * n))], int(3.0 * _luck(root, 27 + 40 * n))]
 				var foot := Vector3(p.x, _host.ground.height(p.x, p.y) - 0.10 - minf(0.72, _host._slope(p).length() * 0.53), p.y)
@@ -559,6 +551,8 @@ func plant() -> void:
 			view.visibility_range_end = 170.0
 			view.visibility_range_end_margin = 8.0
 			_host.add_child(view)
+	if coals:
+		coals.kindle(self, _host)
 
 
 func follow(point: Vector2, center: Vector2i) -> void:

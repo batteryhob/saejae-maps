@@ -8,10 +8,13 @@ const PAINT := preload("res://art/shared/season/firstlight/flying_petals.gdshade
 const PAPER := preload("res://art/shared/hanji.png")
 const ROOM := Vector3(44.0, 15.0, 44.0)  # 꽃잎이 도는 상자(m). 카메라가 가운데다
 const COUNT := 6000  # 땅과 벼랑이 화면을 거의 막는 골이라 트인 공기에는 이 가운데 수십 장만 보인다
+const BESIDE := Vector3(20.0, 9.0, 20.0)  # 걷는 이의 곁을 지나는 꽃잎의 상자(m)
+const NEAR := 1400  # 그 상자의 꽃잎. 모양과 뒤집힘이 보이는 거리라 날린다는 느낌은 이 수가 정한다
 const CELL := 4.0  # bloom 한 칸(m)
 const SPREAD := 11.0  # 한 그루의 꽃잎이 퍼지는 폭(m)
 const LEE := Vector2(0.904, 0.427) * 6.0  # 바람에 밀린 만큼(m)
-const EVERYWHERE := 0.5  # 벚나무가 멀어도 날리는 몫
+const EVERYWHERE := 0.62  # 벚나무가 멀어도 날리는 몫
+const ROOF := 4.2  # 기도굴 안으로는 날아들지 않는다(m)
 
 # 사람과 지물에 닿는 볕과 그늘의 빛깔. 칠한 산수는 제 셰이더가 빛깔을 정하므로 반응하지 않는다.
 const SUN := Color(1.000, 0.931, 0.779)
@@ -37,16 +40,29 @@ func _process(_delta: float) -> void:
 	paint.shader = PAINT
 	paint.set_shader_parameter("paper", PAPER)
 	paint.set_shader_parameter("room", ROOM)
+	paint.set_shader_parameter("beside", BESIDE)
+	paint.set_shader_parameter("near_count", NEAR)
 	_bloom(paint)
-	material_override = paint
-	multimesh = _flight()
-	_warm()
-
-
-func _warm() -> void:
 	var stage := get_parent()
 	while not stage.is_in_group(&"map"):
 		stage = stage.get_parent()
+	paint.set_shader_parameter("roofs", _roofs(stage))
+	material_override = paint
+	multimesh = _flight()
+	_warm(stage)
+
+
+func _roofs(stage: Node) -> PackedVector4Array:
+	var roofs := PackedVector4Array()
+	for part: Node3D in stage.get_node(^"Pieces").get_children():
+		if part.get_meta("kind", "") == "cave":
+			var heart: Vector3 = stage.anchor(part.get_meta("id"))
+			roofs.append(Vector4(heart.x, heart.y + 1.6, heart.z, ROOF))
+	roofs.resize(4)
+	return roofs
+
+
+func _warm(stage: Node) -> void:
 	for node: Node in stage.get_node(^"Sky").get_children():
 		if node is WorldEnvironment:
 			node.environment.ambient_light_color = SHADE
@@ -69,10 +85,11 @@ func _flight() -> MultiMesh:
 	flight.transform_format = MultiMesh.TRANSFORM_3D
 	flight.use_custom_data = true
 	flight.mesh = Landscape.petal()
-	flight.instance_count = COUNT
-	for i in COUNT:
-		var turn := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.045, 0.078))
-		flight.set_instance_transform(i, Transform3D(turn, Vector3(rng.randf(), rng.randf(), rng.randf()) * ROOM))
+	flight.instance_count = NEAR + COUNT
+	for i in flight.instance_count:
+		var turn := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.048, 0.084))
+		var spot := Vector3(rng.randf(), rng.randf(), rng.randf()) * (BESIDE if i < NEAR else ROOM)
+		flight.set_instance_transform(i, Transform3D(turn, spot))
 		flight.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
 	return flight
 

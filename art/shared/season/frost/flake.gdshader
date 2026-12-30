@@ -1,5 +1,6 @@
 // 눈송이 하나가 호분 한 점이다. 바람이 약하면 둥글고, 몰아치면 바람 쪽으로 길게 끌린 붓이 된다.
-// 흰 눈밭과 밝은 구름 앞에서는 흰 점이 보이지 않으므로 다섯에 둘은 청회색으로 찍는다.
+// 흰 눈밭과 밝은 구름 앞에서는 흰 점이 보이지 않는다. 잔 송이는 다섯에 둘을 청회색으로 찍고, 모양이 보이는 송이는
+// 밑에 청회색 그늘을 둔다.
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
 
@@ -14,6 +15,8 @@ uniform vec3 traveller = vec3(0.,-999.,0.);
 uniform vec4 roofs[4];                        // 기도굴의 가운데와 반지름
 varying float tone;
 varying flat vec2 own;
+varying flat vec2 under;                      // 붓 자국에서 땅 쪽
+varying flat float body;                      // 모양이 보일 만큼 큰 몫
 
 void vertex(){
     vec3 seed=MODEL_MATRIX[3].xyz;
@@ -30,14 +33,17 @@ void vertex(){
     vec3 look=root-eye;
     float far_=length(look);
     float px=2.*far_/(abs(PROJECTION_MATRIX[1][1])*VIEWPORT_SIZE.y);
-    float size=mix(.026,.078,dice.y*dice.y*dice.y)*mix(1.25,1.,gale)*(1.+grain); // 바람 없는 눈은 송이가 굵다
+    float calm=1.-clamp(gale,0.,1.);
+    float size=mix(.028,.084,pow(dice.y,mix(2.,1.5,calm)))*mix(1.,1.45,calm)*(1.+grain); // 바람 없는 눈은 송이가 굵다
     // 단계가 오르면 떠 있는 송이가 늘어난다. 아직 뜨지 않은 송이는 점으로 접어 그리지 않는다
-    tone=smoothstep(0.,.10,.12+pow(gale,1.4)-dice.z);
+    tone=smoothstep(0.,.10,.23+.93*pow(gale,1.25)-dice.z);
     float wide=max(size,1.55*px)*step(.001,tone);
-    float len=max(wide,min(length(v)*.034,.46));
+    float len=max(wide,min(length(v)*.040,.56));
     vec3 way=normalize(v);
     vec3 side=normalize(cross(way,look)+vec3(.00001,0.,0.));
     VERTEX=root+way*len*(UV.x-.5)+side*wide*(UV.y-.5)-seed;
+    under=-vec2(way.y,side.y);
+    body=smoothstep(3.2,6.5,wide/px);
     wide=max(wide,.001);
     // 짙은 점은 잔 송이만 맡는다. 가까운 큰 송이가 짙으면 빗방울로 보인다
     own=vec2(dice.w*step(wide,4.2*px),len/wide);
@@ -61,7 +67,8 @@ void fragment(){
     r+=.20*(textureLod(paper,q*.013+own.x*vec2(.71,.37),1.).r-.57)*3.;
     float a=1.-smoothstep(mix(.60,.05,grain),1.,r);
     // 흰 점은 어두운 벼랑과 나무 앞에서, 청회색 점은 눈밭과 구름 앞에서 읽힌다
-    ALBEDO=mix(vec3(.990,.993,.996),vec3(.570,.675,.790),step(.60,own.x)*.84);
+    float shade=max(step(.60,own.x)*.84,.80*body*smoothstep(-.15,.85,dot(q,under)));
+    ALBEDO=mix(vec3(.990,.993,.996),vec3(.570,.675,.790),shade);
     ALPHA=tone*a*mix(.94,.78,drawn);
     if(ALPHA<.02)discard;
 }

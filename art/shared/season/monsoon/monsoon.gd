@@ -13,7 +13,7 @@ const PAPER := preload("res://art/shared/hanji.png")
 # 맵의 가장 낮은 문에서 가장 높은 문까지를 0..1로 보고, 그 자리의 구름, 비, 젖은 정도를 적는다.
 # G의 끝은 H의 처음과, H의 끝은 I의 처음과 같은 값이어야 한다.
 const DAYS := {
-	"g": [Vector4(0.0, 0.78, 0.0, 0.0), Vector4(0.45, 0.90, 0.0, 0.0), Vector4(0.86, 1.0, 0.0, 0.05), Vector4(1.0, 1.0, 0.16, 0.25)],
+	"g": [Vector4(0.0, 0.90, 0.0, 0.0), Vector4(0.45, 0.95, 0.0, 0.0), Vector4(0.86, 1.0, 0.0, 0.05), Vector4(1.0, 1.0, 0.16, 0.25)],
 	"h": [Vector4(0.0, 1.0, 0.16, 0.25), Vector4(0.07, 1.0, 0.30, 0.5), Vector4(1.0, 1.0, 0.48, 0.85)],
 	"i": [Vector4(0.0, 1.0, 0.48, 0.85), Vector4(0.07, 1.0, 0.78, 1.0), Vector4(0.3, 1.0, 1.0, 1.0), Vector4(1.0, 1.0, 1.0, 1.0)],
 }
@@ -75,6 +75,11 @@ func at_height(y: float) -> Vector3:
 	return Vector3.ZERO
 
 
+## 하늘과 산이 가라앉은 정도. G 들머리가 0에 가깝고 폭우가 1이다. 구름이 다 덮이며 조금, 빗발이 굵어지며 마저 어두워진다.
+static func gloom(day: Vector3) -> float:
+	return 0.2 * smoothstep(0.85, 1.0, day.x) + 0.8 * (1.0 - pow(1.0 - clampf(day.y, 0.0, 1.0), 1.7))
+
+
 func _begin() -> void:
 	global_transform = Transform3D.IDENTITY
 	stage = study.stage
@@ -87,6 +92,10 @@ func _begin() -> void:
 			high = maxf(high, row.pos.y)
 	_overcast()
 	_pour()
+	var sunk: ShaderMaterial = _river.deep  # 카메라가 물에 잠긴 동안만 수면 뒤에 서므로 아래에서 만나지 못한다
+	while sunk:
+		_soak(sunk)
+		sunk = sunk.next_pass
 	_met = stage.find_children("*", "GeometryInstance3D", true, false)
 	get_tree().node_added.connect(_meet)
 
@@ -142,7 +151,7 @@ func _soak(material: Material) -> void:
 
 func _show() -> void:
 	_shown = now
-	var value := Vector4(now.x, now.y, now.z, 0.0)
+	var value := Vector4(now.x, now.y, now.z, gloom(now))
 	for paint: ShaderMaterial in _soaked:
 		paint.set_shader_parameter(&"weather", value)
 	_dim()
@@ -166,14 +175,15 @@ func _overcast() -> void:
 			_suns.append([node, node.light_energy])
 
 
-## 사람과 지물에 닿는 빛. 그려진 산수는 제 셰이더가 볕과 그늘을 칠한다.
+## 사람과 지물에 닿는 빛. 그려진 산수는 제 셰이더가 볕과 그늘을 칠하므로 여기서는 그만큼 함께 가라앉힌다.
 func _dim() -> void:
+	var deep := gloom(now)
 	for row: Array in _suns:
-		row[0].light_energy = row[1] * lerpf(1.0, lerpf(0.66, 0.50, now.y), now.x)
-		row[0].light_color = Color.WHITE.lerp(Color(0.93, 0.97, 1.0), now.x)
-	_air.ambient_light_energy = lerpf(_clear.ambient, 0.80, now.x)
+		row[0].light_energy = row[1] * lerpf(1.0, lerpf(0.50, 0.30, deep), now.x)
+		row[0].light_color = Color.WHITE.lerp(Color(0.92, 0.965, 1.0), now.x)
+	_air.ambient_light_energy = lerpf(_clear.ambient, lerpf(0.47, 0.34, deep), now.x)
 	_air.ambient_light_color = _clear.tint.lerp(Color(0.90, 0.95, 1.0), now.x)
-	_air.fog_light_color = _clear.fog.lerp(Color(0.86, 0.90, 0.915), now.x).lerp(Color(0.75, 0.80, 0.83), now.y)
+	_air.fog_light_color = _clear.fog.lerp(Color(0.65, 0.71, 0.74).lerp(Color(0.48, 0.54, 0.58), deep), now.x)
 	_air.fog_density = lerpf(_clear.thick, 0.0042, now.y)
 
 

@@ -6,6 +6,7 @@ const LINES := {  # 빛을 받지 않는 재질은 다 칠한 색을 fragment()�
 	"ss_galpil": "ALBEDO=mon_river(ALBEDO,(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,INV_VIEW_MATRIX[3].xyz);",
 	"ss_current": "ALBEDO=mon_fall(ALBEDO,(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,INV_VIEW_MATRIX[3].xyz);",
 	"tier=": "ALBEDO=mon_range(ALBEDO,UV.x);",
+	"uniform bool bed": "ALBEDO=mon_jade(ALBEDO);",
 }
 
 
@@ -20,7 +21,7 @@ func _kind(code: String) -> String:
 		return "#define MON_TURF\n"
 	if code.contains("sansu_bark.gdshaderinc"):
 		return "#define MON_WOOD\n"
-	return "" if code.contains("crown.gdshaderinc") else "#define MON_STONE\n"
+	return "#define MON_LEAF\n" if code.contains("crown.gdshaderinc") else "#define MON_STONE\n"
 
 
 func _finish(code: String) -> String:

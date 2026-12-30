@@ -13,6 +13,7 @@ uniform float waist=.78;      // 뿌리 맞춤을 받지 않는 굵은 몸통. �
 uniform bool snapped=false;   // 부러진 줄기와 통나무. COLOR.a가 1인 데가 속살이다
 #include "res://art/d/forest/silhouette.gdshaderinc"
 #include "res://art/shared/season/dusk/light.gdshaderinc"
+#include "res://art/shared/season/dusk/coals.gdshaderinc"
 #include "res://art/shared/season/sansu_bark.gdshaderinc"
 varying float press;
 void vertex(){
@@ -85,6 +86,17 @@ void fragment(){
     ALBEDO=vec3(1.);
     EMISSION=dusk_base(shade,0.,face,edge,world_p,lens);
     direct=dusk_ray(wood,shade,0.,face,edge,world_p,lens);
+    // 밑동의 껍질이 갈라진 틈에만 불이 남았다. 줄기를 타고 오르지 않는다(coals.gd).
+    float live=local_p.y<2.2?dusk_hearth(world_p):0.;
+    if(live>.01){
+        float knot=clamp((textureLod(paper,UV*vec2(.31,.17)+vec2(.021,.017)*world_p.xz,3.).r-.57)*7.,-1.,1.);
+        float bit=.62*vein+.62*dab(UV*vec2(3.,1.1)+vec2(.61,.07));
+        float hot=dusk_live(live*(1.-smoothstep(.10,1.30,local_p.y-.45*knot)),knot,bit,dusk_breath(world_p,knot,TIME));
+        vec4 air=dusk_veil(world_p,d,lens);
+        float take=smoothstep(.08,.26,hot);
+        EMISSION=mix(EMISSION,mix(dusk_fire(hot),air.rgb,air.a),take);
+        direct*=1.-take;
+    }
 #ifdef SS_BACK
     }
 #endif

@@ -1,6 +1,6 @@
 extends Node3D
 ## 5스테이지(M–O)에 날리는 눈. 적설과 같은 단계(frost.gd의 level) 하나를 따라 오를수록, 맵을 넘을수록 세진다.
-## M은 드문드문 내려앉는 눈, N은 비껴 날리는 눈, O는 옆으로 쓸고 가는 눈보라와 땅을 기는 눈가루다. 눈구름도 함께 닫힌다.
+## M은 비껴 내려앉는 함박눈, N은 바람에 쓸려 날리는 눈, O는 옆으로 쓸고 가는 눈보라와 땅을 기는 눈가루다. 눈구름도 함께 닫힌다.
 ## 눈송이는 세계에 붙어 있고 카메라 둘레의 상자 안에서만 되풀이해 그린다. 지형, 판정, 카메라, HUD는 읽기만 한다.
 
 const Frost := preload("res://art/shared/season/frost/frost.gd")
@@ -10,8 +10,8 @@ const VEIL := preload("res://art/shared/season/frost/veil.gdshader")
 const PLUME := preload("res://art/shared/season/frost/plume.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
 # 단계 1에서 떠 있는 수. 낮은 단계에서는 셰이더가 덜 그리므로 관문 앞뒤가 이어진다
-const FLAKES := 5600
-const BLOTS := 190  # 렌즈 가까이 스치는 굵고 묽은 송이
+const FLAKES := 8000
+const BLOTS := 260  # 렌즈 가까이 스치는 굵고 묽은 송이
 const SKIFFS := 280  # 땅을 기는 눈가루. M의 젖은 눈은 마루에서야 조금 날린다
 const VEILS := 49  # 벼랑 사이를 지나는 눈발의 장막. 상자 위아래 면 앞에서 스러지는 몫(15%)까지 센 수
 const PLUMES := 140  # 마루에서 바람 쪽으로 뜯겨 나가는 눈
