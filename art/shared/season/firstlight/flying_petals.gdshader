@@ -54,9 +54,8 @@ void vertex(){
     for(int i=0;i<4;i++){
         if(roofs[i].w>0.)show*=smoothstep(roofs[i].w-.8,roofs[i].w+.4,distance(at,roofs[i].xyz));
     }
-    // 멀어도 티끌로 부서지지 않게 화면 높이의 0.9% 길이는 지킨다. 원화의 꽃잎이 1% 안팎이다.
+    // 멀수록 제 크기대로 작아진다. 화면에서의 최소 크기는 없다. 모양이 읽히는 몫은 좁은 상자의 꽃잎이 맡는다.
     float size=length(MODEL_MATRIX[0].xyz);
-    show*=max(1.,.0090*d/(PROJECTION_MATRIX[1][1]*size));
 
     vec3 leaf=VERTEX-MODEL_MATRIX[3].xyz;
     vec2 spot=vec2(dot(leaf,MODEL_MATRIX[0].xyz),dot(leaf,MODEL_MATRIX[2].xyz))/(size*size); // 꽃받침에서 끝으로, 옆으로
