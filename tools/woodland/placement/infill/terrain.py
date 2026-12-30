@@ -70,7 +70,7 @@ class Land:
         return smooth(.685, .765, up + .089 * mass + .067 * stroke)
 
     def _walls(self):
-        """벽선까지의 거리와, 벽 앞(발치)인가. land.gd의 _by_wall과 같은 방향이다."""
+        """벽선까지의 거리와, 벽선의 뒤쪽인가. land.gd의 _flood가 바위 속으로 치는 쪽이다. front라는 이름과 반대지만 심은 결과가 이 값에 맞춰져 있어 그대로 둔다."""
         best = np.full(self.y.shape, 99., np.float32)
         front = np.zeros(self.y.shape, bool)
         for row in self.info["walls"]:

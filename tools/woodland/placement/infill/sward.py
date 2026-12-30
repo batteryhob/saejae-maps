@@ -68,7 +68,7 @@ class Sward:
         self.rows = []
         bits = land.bits
         self.open = ((bits & LOW) > 0) & ((bits & (PATH | WATER | BRINK | KEEP)) == 0) & ~land.busy & (land.route <= SIGHT)
-        # 벽 발치는 붙고 떨어지는 자리다. 벽에서 2.2 m, 벽으로 드는 길에서 3 m는 그대로 비운다. 벽 머리는 5 m까지 비운다.
+        # 붙고 떨어지는 발치 5 m, 벽 머리 2.2 m, 벽으로 드는 길에서 3 m는 그대로 비운다. land.front는 이름과 달리 벽선의 뒤쪽이다.
         by = land.wall < 12
         self.open &= ~by | np.where(land.front, (land.wall >= 2.2) & (land.edge >= 3.), (land.wall >= 5.) & (land.edge >= 3.))
         # 길에서 보이지 않는 뒷면은 심지 않는다. 가까운 비탈은 다 덮고 멀수록 성기게 한다.
@@ -79,7 +79,7 @@ class Sward:
         self.near[j, i] = np.where(hits > 0, 1. - .80 * smooth(7., SIGHT, land.route[j, i]), 0.)
         self.near = ndi.maximum_filter(self.near, 3) * self.open
         self.open &= self.near > 0
-        self.band = by & land.front & (land.shut > .5)  # 실행 중의 풀이 비우는 벽 발치
+        self.band = by & land.front & (land.shut > .5)  # 실행 중의 풀이 비우는 벽 머리 쪽 띠. 뜻은 발치였으나 land.front의 방향이 반대다
 
     def cell(self, field, x, z):
         j, i = self.land.cell(x, z)
