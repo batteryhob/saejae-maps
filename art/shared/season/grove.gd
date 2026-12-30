@@ -83,7 +83,6 @@ func _ready():
 		push_error("Missing or stale habitat rows " + index)
 		return
 	companions=preload("res://art/shared/edge/stand.gd").new(index)
-	companions.highland(plan.trees)
 	layout=preload("res://art/shared/grove_layout.gd").new(index,clearance)
 	var water
 	if index in RIVERS:water=preload("res://src/geo/water.gd").of(stage)
@@ -104,6 +103,8 @@ func _ready():
 		var litter=dusk.litter(tree_rows,bounds)
 		for skin in [land,cliff]+faces:skin.set_shader_parameter("litter",litter)
 	if frost:frost.ranges(self)
+	companions.shrubs(self,self,ground)
+	if dusk:dusk.stir(self)
 	Vale.dress_tree(self,vale)
 	built=true
 	_process(0.)
@@ -192,8 +193,7 @@ func _surfaces():
 	land.shader=HILLS
 	if dusk:
 		vale=dusk.shade(vale,ground)
-		land.shader=dusk.HILLS
-		land.set_shader_parameter("reeds",dusk.fields(ground,bounds,stage.data.floors))
+		dusk.lay(self)
 	land.set_shader_parameter("paper",PAPER)
 	land.set_shader_parameter("paths",ImageTexture.create_from_image(mask))
 	land.set_shader_parameter("bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
@@ -707,6 +707,7 @@ func _woodland(rows:Array):
 		var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
 		var basis:=Basis(Vector3.UP,row[4]).scaled(Vector3.ONE*row[3])
 		var tree:Transform3D=layout.pose(Transform3D(basis,Vector3(p.x,h,p.y)))
+		if dusk and dusk.burn and not get_tree().has_method(&"survey_instance") and dusk.burn.take(row[0],tree):continue
 		var dest:=Vector2(tree.origin.x,tree.origin.z)
 		var id:=Vector2i((dest/TILE).floor())
 		if not tree_rows.has(id):tree_rows[id]={}
@@ -734,6 +735,9 @@ func _woodland(rows:Array):
 		tree_blocks[block]=batch
 		add_child(batch)
 		_submit(batch,blocks[block],false)
+	if dusk and dusk.burn:
+		dusk.burn.plant()
+		counts.merge(dusk.burn.counts)
 
 func _tree_models(tables:Dictionary,id:Vector2i,lod:int):
 	for key:String in tree_rows[id]:
@@ -823,6 +827,7 @@ func _meadow(id:Vector2i,middle:=false):
 		companions.plant(id,tables,counts,lower_counts[id])
 	else:
 		companions.plant(id,tables)
+	if dusk and dusk.burn:dusk.burn.graze(tables,{} if middle else counts,{} if middle else lower_counts[id])
 	for i in (prefix if middle else samples):
 		var p=(Vector2(id)+Vector2(rng.randf(),rng.randf()))*TILE
 		if not bounds.grow(-.6).has_point(p):continue
@@ -851,6 +856,9 @@ func _meadow(id:Vector2i,middle:=false):
 			species="grass"
 			scale_amount*=lerpf(1.,.19,smoothstep(.38,.84,c.a))
 		if species=="azalea":scale_amount*=.82 if index=="f" else .71
+		if dusk and dusk.burn:
+			scale_amount*=dusk.burn.crop(p,f)
+			if scale_amount<=0.:continue
 		if footing and not footing.clear(p,species,scale_amount):continue
 		var variant=i%3
 		if species=="azalea" and index in ["c","f"] and variant==1:variant=(i%2)*2
@@ -889,6 +897,7 @@ func _stream_tiles(point: Vector2):
 	var center := StreamGrid.center(point, last)
 	if not tree_blocks.is_empty():
 		forest.stream_trees(point,center,tree_rows,self,_submit.bind(false))
+	if dusk and dusk.burn:dusk.burn.follow(point,center)
 	if center == last:
 		return
 	last = center

@@ -165,7 +165,7 @@ func paths():
 	# Every look shares the handoff survey. The archived ledger used a different river.
 	ledger=JSON.parse_string(FileAccess.get_file_as_string("res://art/d/site/ledger.json"))
 	companions=preload("res://art/shared/edge/stand.gd").new("d")
-	companions.bank(ledger)
+	companions.shrubs(self,scenery,ground)
 	ledger=layout.bank(ledger,STONES)
 	mask=load("res://art/d/site/site.res")
 	habitat=load("res://art/d/site/habitat.res")
@@ -616,7 +616,6 @@ func scatter(batch,origin,rng,crest=0.):
 		var radius=rng.randf_range(.046,.074) if autumn else rng.randf_range(.021,.052)
 		var dy=rng.randf_range(.4,6.1) if air else .018
 		var pos=Vector3(x,(crest if crest else ground.height(x,z))+dy,z)
-		count+=1
 		var angle=rng.randf_range(0,TAU)
 		var u=Vector3(cos(angle),0,sin(angle))
 		var v=Vector3(-sin(angle),0,cos(angle))
@@ -631,6 +630,10 @@ func scatter(batch,origin,rng,crest=0.):
 		st.set_uv(Vector2(rng.randf_range(0.,TAU),rng.randf_range(.12,1.) if air else 0.))
 		st.set_uv2(Vector2(dy,0.))
 		st.set_normal((Vector3.UP+.28*u).normalized())
+		# Blossom in the air belongs to one system for D, E and F (firstlight/blossom.gd).
+		# Its draws stay, since the ledge plants after them share this generator.
+		if air and season=="spring":continue
+		count+=1
 		var prev=pos
 		var n=28 if autumn else 9
 		for j in (n+1):

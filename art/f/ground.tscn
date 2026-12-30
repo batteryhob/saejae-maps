@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://art/shared/ground.gd" id="1_base"]
 [ext_resource type="Script" path="res://art/shared/season/grove.gd" id="3_season"]
+[ext_resource type="Script" path="res://art/shared/season/firstlight/blossom.gd" id="4_blossom"]
 
 [node name="GroundArt" type="Node3D"]
 script = ExtResource("1_base")
@@ -9,3 +10,7 @@ metadata/saejae_season = "spring"
 
 [node name="SeasonStudy" type="Node3D" parent="."]
 script = ExtResource("3_season")
+
+[node name="Blossom" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("4_blossom")
+grove = NodePath("../SeasonStudy")

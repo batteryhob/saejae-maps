@@ -1,0 +1,274 @@
+{
+ "a": {
+  "kinds": {
+   "cheoljjuk": 10.0,
+   "guksu": 14.0,
+   "hoeyang": 19.0,
+   "hwasal": 15.0,
+   "jjille": 5.0,
+   "saenggang": 10.0,
+   "ssari": 9.0
+  },
+  "old": 26.0,
+  "refused": {},
+  "shrubs": 82.0,
+  "stands": 26.0
+ },
+ "b": {
+  "kinds": {
+   "cheoljjuk": 7.0,
+   "guksu": 14.0,
+   "hoeyang": 5.0,
+   "hwasal": 5.0,
+   "jjille": 3.0,
+   "saenggang": 11.0,
+   "ssari": 8.0
+  },
+  "old": 17.0,
+  "refused": {},
+  "shrubs": 53.0,
+  "stands": 17.0
+ },
+ "c": {
+  "kinds": {
+   "cheoljjuk": 33,
+   "guksu": 27,
+   "hoeyang": 41,
+   "hwasal": 34,
+   "jjille": 17,
+   "saenggang": 37,
+   "ssari": 21
+  },
+  "old": 68,
+  "refused": {
+   "brink": 2,
+   "path": 6
+  },
+  "shrubs": 210,
+  "stands": 68
+ },
+ "d": {
+  "kinds": {
+   "beodeul": 6.0,
+   "cheoljjuk": 66.0,
+   "guksu": 52.0,
+   "hoeyang": 15.0,
+   "hwasal": 10.0,
+   "jjille": 3.0,
+   "saenggang": 12.0,
+   "ssari": 7.0
+  },
+  "old": 65.0,
+  "refused": {
+   "path": 1.0,
+   "shrub": 1.0
+  },
+  "shrubs": 171.0,
+  "stands": 55.0,
+  "waterfall": {
+   "pool": 22.0,
+   "wall": 29.0
+  }
+ },
+ "e": {
+  "kinds": {
+   "cheoljjuk": 49.0,
+   "guksu": 55.0,
+   "hoeyang": 32.0,
+   "hwasal": 8.0,
+   "jjille": 19.0,
+   "saenggang": 33.0,
+   "ssari": 10.0
+  },
+  "old": 71.0,
+  "refused": {
+   "brink": 2.0,
+   "shrub": 2.0
+  },
+  "shrubs": 206.0,
+  "skipped": 1.0,
+  "stands": 70.0
+ },
+ "f": {
+  "kinds": {
+   "cheoljjuk": 75.0,
+   "guksu": 69.0,
+   "hoeyang": 40.0,
+   "hwasal": 39.0,
+   "jjille": 25.0,
+   "saenggang": 38.0,
+   "ssari": 26.0
+  },
+  "old": 106.0,
+  "refused": {
+   "path": 1.0,
+   "shrub": 2.0
+  },
+  "shrubs": 312.0,
+  "stands": 106.0
+ },
+ "g": {
+  "kinds": {
+   "beodeul": 8.0,
+   "cheoljjuk": 24.0,
+   "guksu": 72.0,
+   "hoeyang": 78.0,
+   "hwasal": 34.0,
+   "jjille": 21.0,
+   "saenggang": 25.0,
+   "ssari": 92.0
+  },
+  "old": 117.0,
+  "refused": {
+   "ahead": 1.0,
+   "camera": 1.0,
+   "shrub": 1.0
+  },
+  "shrubs": 354.0,
+  "stands": 117.0
+ },
+ "h": {
+  "kinds": {
+   "beodeul": 7.0,
+   "cheoljjuk": 23.0,
+   "guksu": 57.0,
+   "hoeyang": 31.0,
+   "hwasal": 15.0,
+   "jjille": 18.0,
+   "saenggang": 21.0,
+   "ssari": 45.0
+  },
+  "old": 77.0,
+  "refused": {
+   "brink": 1.0,
+   "camera": 1.0,
+   "path": 3.0,
+   "slope": 1.0
+  },
+  "shrubs": 217.0,
+  "stands": 77.0
+ },
+ "i": {
+  "kinds": {
+   "beodeul": 12.0,
+   "cheoljjuk": 48.0,
+   "guksu": 86.0,
+   "hoeyang": 31.0,
+   "hwasal": 40.0,
+   "jjille": 19.0,
+   "saenggang": 11.0,
+   "ssari": 68.0
+  },
+  "old": 102.0,
+  "refused": {
+   "brink": 5.0,
+   "camera": 1.0,
+   "path": 4.0
+  },
+  "shrubs": 315.0,
+  "stands": 102.0
+ },
+ "j": {
+  "kinds": {
+   "beodeul": 7.0,
+   "cheoljjuk": 73.0,
+   "guksu": 70.0,
+   "hoeyang": 32.0,
+   "hwasal": 78.0,
+   "jjille": 25.0,
+   "saenggang": 49.0,
+   "ssari": 36.0
+  },
+  "old": 119.0,
+  "refused": {
+   "brink": 3.0
+  },
+  "shrubs": 370.0,
+  "stands": 119.0
+ },
+ "k": {
+  "kinds": {
+   "cheoljjuk": 41.0,
+   "guksu": 14.0,
+   "hoeyang": 19.0,
+   "hwasal": 40.0,
+   "jjille": 15.0,
+   "saenggang": 18.0,
+   "ssari": 31.0
+  },
+  "old": 88.0,
+  "refused": {},
+  "shrubs": 178.0,
+  "stands": 88.0
+ },
+ "l": {
+  "kinds": {
+   "cheoljjuk": 35.0,
+   "guksu": 19.0,
+   "hoeyang": 14.0,
+   "hwasal": 40.0,
+   "jjille": 17.0,
+   "saenggang": 19.0,
+   "ssari": 40.0
+  },
+  "old": 119.0,
+  "refused": {},
+  "shrubs": 184.0,
+  "stands": 119.0
+ },
+ "m": {
+  "kinds": {
+   "beodeul": 2.0,
+   "cheoljjuk": 18.0,
+   "guksu": 15.0,
+   "hoeyang": 33.0,
+   "hwasal": 14.0,
+   "jjille": 15.0,
+   "saenggang": 23.0,
+   "ssari": 9.0
+  },
+  "old": 44.0,
+  "refused": {
+   "brink": 1.0,
+   "path": 1.0,
+   "shrub": 1.0
+  },
+  "shrubs": 129.0,
+  "stands": 44.0
+ },
+ "n": {
+  "kinds": {
+   "cheoljjuk": 17.0,
+   "guksu": 21.0,
+   "hoeyang": 47.0,
+   "hwasal": 22.0,
+   "jjille": 9.0,
+   "saenggang": 13.0,
+   "ssari": 24.0
+  },
+  "old": 52.0,
+  "refused": {
+   "brink": 3.0,
+   "slope": 1.0
+  },
+  "shrubs": 153.0,
+  "stands": 52.0
+ },
+ "o": {
+  "kinds": {
+   "cheoljjuk": 5.0,
+   "guksu": 9.0,
+   "hoeyang": 15.0,
+   "hwasal": 3.0,
+   "jjille": 5.0,
+   "saenggang": 3.0,
+   "ssari": 18.0
+  },
+  "old": 21.0,
+  "refused": {
+   "path": 1.0
+  },
+  "shrubs": 58.0,
+  "stands": 21.0
+ }
+}

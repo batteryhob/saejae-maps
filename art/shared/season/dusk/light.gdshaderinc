@@ -10,6 +10,7 @@
 #define SS_DUSK
 #include "res://art/shared/season/sansu.gdshaderinc"
 
+uniform float smoke = 0.; // 산불의 연기가 노을에 섞인 정도. J는 0, K에서 옅게, L에서 짙다. 하늘과 먼 산도 같은 값을 받는다
 // 방위 254도, 고도 30도. dusk.gd의 SUN과 같은 값이다. 늦가을 새재의 해는 256~245도로 진다(docs/autumn/j.md).
 const vec3 DUSK_SUN = vec3(-.8325,.5000,.2387);
 const vec2 DUSK_WAY = vec2(-.9613,.2756);
@@ -83,6 +84,9 @@ vec4 dusk_veil(vec3 at_,float metres_,vec3 lens_){
     vec3 far_=mix(vec3(.355,.430,.640),vec3(.585,.610,.780),smoothstep(120.,620.,metres_));
     far_=mix(far_,vec3(.985,.735,.530),.70*toward_);
     vec3 mist_=mix(vec3(.585,.650,.830),vec3(1.,.815,.600),toward_);
+    // 연기 섞인 공기는 푸른 기를 잃고 붉은 잿빛으로 뜬다. 해 쪽은 더 붉다.
+    far_=mix(far_,mix(vec3(.560,.500,.590),vec3(.985,.620,.420),toward_),.50*smoke);
+    mist_=mix(mist_,mix(vec3(.700,.620,.680),vec3(1.,.720,.490),toward_),.60*smoke);
     float a_=1.-(1.-air_)*(1.-low_);
     return vec4((far_*air_*(1.-low_)+mist_*low_)/max(a_,.0001),a_);
 }
@@ -109,6 +113,85 @@ vec3 dusk_add(vec3 want_,vec3 base_){
 // face_: 그 면이 해를 보는 정도 -1..1. edge_: 눈에서 본 가장자리 0..1.
 float dusk_rim(float face_,float edge_,float toward_,float metres_){
     return edge_*smoothstep(-.60,.10,face_)*(.30+.50*toward_)*(1.-smoothstep(46.,96.,metres_));
+}
+
+// ---- 불탄 자리 ------------------------------------------------------------------
+// burn.gd가 잰 한 장을 땅, 풀, 줄기, 수관이 같이 읽는다. J에는 없으므로 검은 기본값(타지 않음)이다.
+uniform sampler2D scorch : hint_default_black,filter_linear,repeat_disable; // R 탄 정도, G 오목한 정도
+uniform sampler2D reeds : hint_default_black,filter_linear,repeat_disable;  // R 억새 군락, G 가랑잎이 깔린 벌
+uniform vec4 land_frame = vec4(0.,0.,1.,1.); // 맵의 자리와 크기. x, z, 너비, 깊이
+uniform vec4 blaze = vec4(0.,1.,-9.,-9.);    // burn.gd의 BLAZE
+uniform float parch = 0.;                    // 가뭄에 마른 정도. 성한 풀도 이만큼은 밀짚빛이다
+
+// 맵 밖의 산에도 같은 불이 이어진다. burn.gd의 heat()와 같은 식이다.
+float dusk_blaze(vec3 at_){
+    float tongue_=(sin(.043*at_.x+.021*at_.z+.6)+.80*sin(.037*at_.z-.029*at_.x+2.1)
+        +.55*sin(.093*at_.x+.071*at_.z)+.35*sin(.19*at_.z-.15*at_.x+.9))/2.7;
+    return smoothstep(-.16,.16,mix(blaze.z,blaze.w,smoothstep(blaze.x,blaze.y,at_.y))-tongue_);
+}
+// x 탄 정도, y 오목한 정도(평지는 .5). 맵 밖은 꼴을 모르므로 평지로 본다.
+vec2 dusk_scar(vec3 at_){
+    if(blaze.w<-8.)return vec2(0.,.5);
+    vec2 uv_=(at_.xz-land_frame.xy)/land_frame.zw;
+    vec2 off_=abs(uv_-.5);
+    return max(off_.x,off_.y)<.5?textureLod(scorch,uv_,0.).rg:vec2(dusk_blaze(at_),.5);
+}
+float dusk_burnt(vec3 at_){
+    return dusk_scar(at_).x;
+}
+// 숯. 농담만 남기고 태운다. 결과 먹선은 그대로 읽힌다.
+vec3 dusk_coal(float tone_){
+    return mix(vec3(.105,.085,.100),vec3(.365,.310,.300),smoothstep(.12,.74,tone_));
+}
+// 불길이 스쳐 마른 풀과 잎. 붉은 갈색에서 밀짚빛까지.
+vec3 dusk_sear(float tone_){
+    return mix(vec3(.390,.235,.140),vec3(.950,.775,.455),smoothstep(.14,.82,tone_));
+}
+// 타 버린 땅의 물감. 볕을 받은 화면 값이다. soot_ 그을음, lay_ 재(둘 다 0을 넘으면 앉는다), tone_ 바탕의 농담,
+// seam_ 붉은 흙이 비치는 자리, crumb_ 튄 숯, grain_ 종이의 결. 재는 눈처럼 희지 않은 따뜻한 잿빛이다.
+vec3 dusk_ember(float soot_,float lay_,float tone_,float seam_,float crumb_,float grain_,float close_){
+    vec3 m_=mix(vec3(.365,.328,.335),vec3(.570,.525,.518),tone_);
+    m_=mix(m_,mix(vec3(.430,.265,.190),vec3(.745,.535,.350),tone_),
+        .70*(1.-smoothstep(.02,.30,abs(lay_-.02)))*smoothstep(-.20,.40,seam_));
+    m_=mix(m_,mix(vec3(.560,.525,.530),vec3(.735,.700,.678),smoothstep(.10,.95,lay_+.30*grain_)),.92*smoothstep(.10,.40,lay_));
+    m_=mix(m_,mix(vec3(.290,.245,.255),m_,.34),.78*smoothstep(-.04,.20,soot_));
+    vec3 coal_=mix(vec3(.120,.098,.112),vec3(.240,.200,.205),tone_);
+    m_=mix(m_,coal_,.93*smoothstep(.24,.38,soot_));
+    return mix(m_,vec3(.120,.098,.112),.80*close_*smoothstep(.52,.60,crumb_));
+}
+// 그 땅의 그늘. 남색 먹에 잠기되 재와 숯의 농담은 남는다.
+vec3 dusk_gloam(vec3 c_){
+    return mix(c_*vec3(.440,.420,.520),dot(c_,DUSK_LUM)*vec3(.400,.440,.640),.52)+vec3(.020,.023,.046);
+}
+// 풀잎. 가문 풀은 밀짚빛으로 마르고, 불이 스친 풀은 붉게, 탄 풀은 밑동부터 숯이 된다. high_: 발치에서 잰 높이.
+vec3 dusk_blade(vec3 c_,vec3 at_,float high_){
+    vec2 uv_=(at_.xz-land_frame.xy)/land_frame.zw;
+    float ripe_=max(textureLod(reeds,uv_,0.).r,parch);
+    vec3 m_=dusk_olive(c_,mix(.35,1.,ripe_),.66+.24*ripe_);
+    float tone_=dot(m_,DUSK_LUM);
+    m_=mix(m_,mix(vec3(.455,.345,.165),vec3(.925,.785,.420),smoothstep(.16,.80,tone_)),.62*ripe_*smoothstep(-.02,.30,high_));
+    float b_=dusk_burnt(at_);
+    if(b_>.01){
+        m_=mix(m_,dusk_sear(tone_+.10),.90*smoothstep(.05,.30,b_));
+        m_=mix(m_,mix(dusk_coal(tone_),dusk_sear(tone_),.62*smoothstep(.10,.36,high_)),smoothstep(.38,.68,b_));
+    }
+    return m_;
+}
+// 산 나무의 줄기. 불이 지나간 쪽은 밑동이 그을렸다.
+vec3 dusk_soot(vec3 c_,vec3 at_,float high_){
+    float b_=dusk_burnt(at_);
+    return b_>.01?mix(c_,dusk_coal(dot(c_,DUSK_LUM)),.88*smoothstep(.10,.45,b_)*(1.-smoothstep(1.2,4.2,high_-1.4*b_))):c_;
+}
+// 비탈에 앉은 돌. 재와 그을음이 석청의 푸른빛을 덮는다. 산이 통째로 탄 L에서는 길섶의 돌도 재를 뒤집어썼다.
+vec3 dusk_grime(vec3 c_,vec3 at_){
+    float b_=max(dusk_burnt(at_),.62*smoothstep(.55,1.,smoke));
+    return b_>.01?mix(c_,mix(vec3(.180,.150,.158),vec3(.770,.705,.655),smoothstep(.08,.82,dot(c_,DUSK_LUM))),.88*smoothstep(.06,.50,b_)):c_;
+}
+// 산 나무의 잎. 불을 쬔 아래쪽부터 갈색으로 마른다.
+vec3 dusk_singe(vec3 c_,vec3 at_,float high_){
+    float b_=dusk_burnt(at_);
+    return b_>.01?mix(c_,mix(vec3(.285,.130,.085),vec3(.800,.520,.250),smoothstep(.10,.66,dot(c_,DUSK_LUM))),
+        .84*smoothstep(.10,.55,b_)*(1.-.80*smoothstep(3.6,7.6,high_-1.2*b_))):c_;
 }
 
 // 그늘진 수관도 해 쪽 층의 윗가장자리는 넘어온 볕을 조금 머금는다.

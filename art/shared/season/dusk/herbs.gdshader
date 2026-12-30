@@ -117,7 +117,14 @@ void fragment(){
     level-=bank_shadow*(.110-.050*smoothstep(.22,.96,h));
     vec3 pigment=lay(a,b,c,level);
     pigment=mix(pigment,mix(a,c,clamp(level,0.,1.)),.30);
-    if(part<1.5)pigment=dusk_olive(pigment,.35,.66);
+    // 억새 잎은 풀과 같은 식으로 마른다. 불이 스친 자리의 이삭과 대는 숯빛 밑동 위로 붉게 그을렸다.
+    if(part<1.5)pigment=dusk_blade(pigment,world_p,h);
+    else{
+        float burnt=dusk_burnt(world_p);
+        float bright=dot(pigment,DUSK_LUM);
+        pigment=mix(pigment,dusk_sear(bright),.80*smoothstep(.10,.42,burnt));
+        pigment=mix(pigment,dusk_coal(bright),smoothstep(.45,.75,burnt)*(1.-.55*smoothstep(.30,.95,h)));
+    }
     float lit_side;
     float line=held*ss_ribbon(p,UV.x,.7*stroke+.5*wash,lit_side)*ss_carry(distance_m);
     // 이삭과 대의 결은 먹이 아니라 젖은 밀짚색이다.

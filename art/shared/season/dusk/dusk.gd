@@ -24,8 +24,15 @@ const DRY_FALL := "k_w5" # 물이 끊긴 폭포가 지나던 벽
 # 볕에 바랜 풀빛. J는 억새너울, K는 응달 골, L은 가장 마른 고갯길이다.
 const TURF := {"j": Color(1.02, 1.0, 0.98), "k": Color(0.98, 0.99, 1.0), "l": Color(1.05, 1.0, 0.94)}
 const SHADE_STEP := 3 # vale 한 칸(12 m)을 나누는 수. 산 그늘의 가장자리는 4 m로 잰다
+const Burn := preload("res://art/shared/season/dusk/burn.gd")
+# 가뭄에 마른 정도. 성한 풀밭도 J는 아직 풀빛이 남고, L은 온통 밀짚빛이다
+const PARCH := {"j": 0.30, "k": 0.42, "l": 0.80}
+const SMOKE := {"j": 0.0, "k": 0.45, "l": 1.0} # 노을에 섞인 연기
 
 var index: String
+var burn # 산불이 지나간 자리. 타지 않은 J에는 비어 있다
+var _reeds: ImageTexture
+var _frame := Vector4(0, 0, 1, 1)
 
 
 func _init(map: String) -> void:
@@ -40,6 +47,7 @@ func air(sky: Node) -> void:
 		if node is WorldEnvironment:
 			var env: Environment = node.environment
 			env.sky.sky_material.shader = SKY
+			env.sky.sky_material.set_shader_parameter("smoke", SMOKE[index])
 			# 아래 둘은 사람과 지물에만 닿는다. 그려진 산수는 제 셰이더가 공기와 그늘을 칠한다.
 			env.ambient_light_color = Color(0.66, 0.74, 0.95)
 			env.fog_light_color = Color(0.72, 0.68, 0.78)
@@ -54,6 +62,7 @@ func air(sky: Node) -> void:
 func ranges(host: Node) -> void:
 	for ridge: MeshInstance3D in host.get_node("DistantSpurs").get_children():
 		ridge.material_override.shader = RANGES
+		ridge.material_override.set_shader_parameter("smoke", SMOKE[index])
 
 
 ## 산 그늘. vale의 A에 그 자리에서 해가 비로소 보이는 높이(m)를 적는다. 해 쪽 끝에서부터 한 칸씩 물러나며
@@ -96,6 +105,29 @@ func shade(vale: Dictionary, ground) -> Dictionary:
 	return {"map": ImageTexture.create_from_image(image), "bounds": frame}
 
 
+# ---- 불탄 자리 -----------------------------------------------------------------
+
+## 땅의 재질에 억새와 불의 지도를 건다. 벽의 재질은 grove가 이것을 베껴 만든다.
+func lay(host) -> void:
+	var b: Rect2 = host.bounds
+	_frame = Vector4(b.position.x, b.position.y, b.size.x, b.size.y)
+	_reeds = fields(host.ground, b, host.stage.data.floors)
+	if index in Burn.BLAZE:
+		burn = Burn.new(index, host)
+	host.land.shader = HILLS
+	brand(host.land)
+
+
+func brand(mat: ShaderMaterial) -> void:
+	mat.set_shader_parameter("land_frame", _frame)
+	mat.set_shader_parameter("reeds", _reeds)
+	mat.set_shader_parameter("parch", PARCH[index])
+	mat.set_shader_parameter("smoke", SMOKE[index])
+	if burn:
+		mat.set_shader_parameter("scorch", burn.texture)
+		mat.set_shader_parameter("blaze", burn.blaze)
+
+
 # ---- 물감 --------------------------------------------------------------------
 
 func _kind(code: String) -> String:
@@ -103,6 +135,8 @@ func _kind(code: String) -> String:
 		return "#define DUSK_FLAT\n"
 	if code.contains("crown.gdshaderinc"):
 		return "#define DUSK_LEAF\n"
+	if code.contains("sansu_bark.gdshaderinc"):
+		return "#define DUSK_BARK\n"
 	return "#define DUSK_TURF\n" if code.contains("meadow.gdshaderinc") else ""
 
 
@@ -131,6 +165,7 @@ func dye(mat: ShaderMaterial, source: ShaderMaterial) -> void:
 		mat.shader = relight(mat.shader)
 	# 풀의 볕 지도는 한낮의 해로 잰 것이다. 해질녘의 그늘은 그림자와 vale의 A가 맡는다.
 	mat.set_shader_parameter("chae_exposure_enabled", false)
+	brand(mat)
 
 
 ## 따로 만들어진 물의 재질. 수면이 없는 재질(물보라)은 그대로 둔다.
@@ -147,6 +182,65 @@ func steep(root: Node) -> void:
 		for mat in mats:
 			if mat is ShaderMaterial and mat.shader and mat.shader.code.contains(WATER):
 				mat.shader = relight(mat.shader)
+
+
+# ---- 떠도는 것 -----------------------------------------------------------------
+
+const DRIFT := preload("res://art/shared/season/dusk/drift.gdshader")
+# 눈 둘레에 떠도는 조각의 수. x 단풍잎, y 재, z 불티
+const AIR := {"j": Vector3i(110, 0, 0), "k": Vector3i(40, 110, 0), "l": Vector3i(0, 230, 26)}
+
+## 단풍잎과 재. 그물 하나를 셰이더가 눈 둘레에 흩는다. 부딪히지 않고 그림자도 없다.
+func stir(host: Node3D) -> void:
+	_scorch(host.companions)
+	# 다섯 갈래의 단풍잎. (각도, 길이)이고 잎자루 쪽은 짧다. 재와 불티는 셰이더가 둘레를 뭉개 조각으로 만든다
+	var rim := PackedVector2Array()
+	for spot: Vector2 in [Vector2(0, 1.0), Vector2(24, 0.48), Vector2(50, 0.90), Vector2(76, 0.40), Vector2(104, 0.64), Vector2(150, 0.20),
+			Vector2(180, 0.42), Vector2(210, 0.20), Vector2(256, 0.64), Vector2(284, 0.40), Vector2(310, 0.90), Vector2(336, 0.48)]:
+		rim.append(Vector2.from_angle(deg_to_rad(spot.x)) * spot.y)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in rim.size():
+		var a := rim[i]
+		var b := rim[(i + 1) % rim.size()]
+		st.add_vertex(Vector3.ZERO)
+		st.add_vertex(Vector3(a.x, 0.16 * absf(a.y), a.y))
+		st.add_vertex(Vector3(b.x, 0.16 * absf(b.y), b.y))
+	var mat := ShaderMaterial.new()
+	mat.shader = DRIFT
+	mat.set_shader_parameter("paper", host.PAPER)
+	host.Vale.dress(mat, host.vale)
+	brand(mat)
+	st.set_material(mat)
+	var share: Vector3i = AIR[index]
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_custom_data = true
+	many.mesh = st.commit()
+	many.instance_count = share.x + share.y + share.z
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("saejae-air:" + index)
+	for i in many.instance_count:
+		many.set_instance_transform(i, Transform3D.IDENTITY)
+		var kind := 0 if i < share.x else (1 if i < share.x + share.y else 2)
+		many.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), kind + 0.98 * rng.randf()))
+	var view := MultiMeshInstance3D.new()
+	view.name = "Drift"
+	view.multimesh = many
+	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	view.custom_aabb = AABB(Vector3.ONE * -4000.0, Vector3.ONE * 8000.0) # 셰이더가 눈 곁으로 옮기므로 늘 그린다
+	host.add_child(view)
+
+
+## 관목은 땅보다 먼저 서므로 연기와 불의 지도를 나중에 건다. 재 속에서 붉은 움이 돋은 탄 떨기(tan)는 다시 그을리지 않는다.
+func _scorch(companions) -> void:
+	if not companions or not companions.thicket:
+		return
+	for kind: String in companions.thicket.paints:
+		for mat: ShaderMaterial in companions.thicket.paints[kind]:
+			brand(mat)
+			if kind == "tan":
+				mat.set_shader_parameter("blaze", Vector4(0.0, 1.0, -9.0, -9.0))
 
 
 # ---- 땅에 까는 것 --------------------------------------------------------------

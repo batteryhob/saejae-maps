@@ -107,6 +107,7 @@ void fragment(){
     ALPHA=smoothstep(-.004,.004,(leaf.a-cut-gap)*.05);
     ALPHA_SCISSOR_THRESHOLD=.46;
 
+    col=dusk_singe(col,world_p,local_p.y);
     vec3 lens=INV_VIEW_MATRIX[3].xyz;
     float toward=dusk_toward(world_p-lens);
     float face=dot(mass,DUSK_SUN);
