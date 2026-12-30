@@ -76,7 +76,7 @@ def audit(root, files):
 
 def negative_cases(files, sites):
     for missing in ("pieces/a/a_l1.tscn", "art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
-                    f"pieces/{sites[0]}/annex.tscn", f"art/{sites[0]}/annex.tscn", "jeongja/paint.gd"):
+                    f"pieces/{sites[0]}/annex.tscn", f"art/{sites[0]}/annex.tscn", "jeongja/paint.gd", "seokdeung/lantern.glb"):
         try:
             audit(ROOT, set(files) - {missing})
         except ValueError as exc:
