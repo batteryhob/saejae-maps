@@ -131,6 +131,12 @@ func _look(skin: Node3D, id: String) -> void:
 			_check(false, part + " 채색 누락")
 			continue
 		_check(shader.get_shader_parameter("vale") is Texture2D, part + " 골짜기 계절 정보 누락")
+		var firstlight := id in ["a_l1", "b_l1"]
+		_check(shader.shader.resource_path.contains("/firstlight/turned/") == firstlight,
+				id + " " + part + " 새벽빛 적용 오류")
+		if part != "Masonry/Deck":
+			_check(shader.shader.code.contains("snowcap.gdshaderinc") == firstlight,
+					id + " " + part + " 잔설 적용 오류")
 		if part == "Masonry/Deck":
 			_check(_painted(shader, preload("res://art/shared/season/stone_link.gdshader")), "판석 재질 누락")
 			_check(shader.get_shader_parameter("slab_joints") == false, "홍예교 상판 줄눈이 켜짐")
