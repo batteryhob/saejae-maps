@@ -19,8 +19,11 @@ import fixture  # noqa: E402
 HERE = Path(__file__).resolve().parent
 PARTS = ("src", "maps", "fonts", "project.godot", "main.tscn", "pieces", "art")
 # 이름, 스크립트, 인수, 일부러 일으키는 오류. 오류가 이보다 많거나 적거나 다르면 실패다
-ABSENT = ("absent", "title.gd", ["--case=absent"],
-          [r"journey: 맵 장면을 열 수 없다: res://maps/j\.tscn \(4스테이지\)", r"journey: 맵 장면을 열 수 없다: res://maps/m\.tscn \(5스테이지\)"])
+ABSENT = [
+    (f"absent{stage}", "title.gd", [f"--case=absent{stage}"],
+     [re.escape(f"journey: 맵 장면을 열 수 없다: res://maps/{key}.tscn ({stage}스테이지)")])
+    for stage, key in [(4, "j"), (5, "m")]
+]
 # 검사 자신의 시험. 임시 맵으로만 돈다
 BARE = ("bare", "bare.gd", [], [])
 # 지형 잡음의 씨앗이 맵 글자라(geo/ground.gd) 빌려 온 지형의 바닥이 1 m 안팎으로 달라진다. 임시 맵에서만 넘긴다
@@ -99,11 +102,11 @@ def probe(game, home, drift, name, script, args, wanted):
             errors.remove(hit)
     flaws += [f"엔진 오류: {e}" for e in errors]
     tally = re.search(r"^HIGHPASS checks=([1-9]\d*) failures=(\d+)$", out, re.M)
-    if tally is None:
+    if tally is None and not wanted:
         flaws.append("검사가 끝까지 돌지 않았다")
-    if code and not flaws:
+    if code != (2 if wanted else 0):
         flaws.append(f"종료값 {code}")
-    print(f"{'실패' if flaws else '통과'}  {name:8} {tally[1] if tally else 0:>5}건  {time.monotonic() - began:5.1f}초", flush=True)
+    print(f"{'실패' if flaws else '통과'}  {name:8} {tally[1] if tally else len(wanted):>5}건  {time.monotonic() - began:5.1f}초", flush=True)
     for line in flaws[:20]:
         print("      " + line)
     return not flaws
@@ -149,7 +152,8 @@ def main():
         for letter in "jklmno":
             for path in (game / "maps").glob(letter + "[._]*"):
                 path.unlink()
-        good = run(ABSENT) and good
+        for row in ABSENT:
+            good = run(row) and good
     for stage in fixture.STAGES:
         if stage not in a.live:
             fixture.build(game / "maps", stage)
