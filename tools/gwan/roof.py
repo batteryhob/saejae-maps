@@ -59,8 +59,8 @@ def underside(side, s, t, u):
     return p
 
 
-def cap(node, center, normal, r, tint):
-    a = unit(normal) * M
+def cap(node, center, normal, r, tint, scale=M):
+    a = unit(normal) * scale
     for start, end, rad, tone, ns in [
         (-0.010, 0.015, 1.0, 1.0, 12),
         (0.014, 0.022, 0.75, 0.66, 10),
@@ -70,7 +70,7 @@ def cap(node, center, normal, r, tint):
             node,
             "Giwa",
             [center + a * start, center + a * end],
-            r * M * rad,
+            r * scale * rad,
             np.array(tint) * tone,
             ns,
         )

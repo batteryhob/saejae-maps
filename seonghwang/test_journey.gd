@@ -104,12 +104,44 @@ func _visit(key: String, carried: String, last: bool) -> String:
 			continue
 		var fixed := shrine.global_transform
 		_check(_drawn(shrine) and _custom(stone), id + " 사당 또는 돌 외형 누락")
+		_roof(shrine)
 		await _home(level, stone, shrine)
 		if last or id != homes.back():
 			await _stack(stone, plinth)
 		_check(shrine.global_transform.is_equal_approx(fixed) and _drawn(shrine), id + " 빈 사당 이동 또는 소실")
 	print("[seonghwang] ", key, " homes=", homes, " incoming=", carried, " stacked=", count, " outgoing=", journey.carried())
 	return journey.carried()
+
+
+# 사당의 기와와 서까래는 별도 부재다. 앞뒤 서까래 단면의 중심과 가장자리가
+# 기와에 가려지지 않는지, 계절 채색 후에도 안료가 유지되는지 확인한다.
+func _roof(house: Node3D) -> void:
+	var pigments := {"Giwa": 2, "Maksae": 2, "Pantiles": 2, "Fascia": 2, "Rafters": 0, "RafterEnds": 1}
+	var clay := PackedVector3Array()
+	var ends := TriangleMesh.new()
+	for part_name: String in pigments:
+		var part := house.get_node_or_null(part_name) as MeshInstance3D
+		if not part or not part.mesh or not part.is_visible_in_tree():
+			_check(false, "%s 처마 부재 누락 %s" % [house.name, part_name])
+			return
+		var paint := part.get_surface_override_material(0) as ShaderMaterial
+		_check(paint and paint.get_shader_parameter("pigment") == pigments[part_name],
+				"%s 처마 안료 오류 %s" % [house.name, part_name])
+		if pigments[part_name] == 2:
+			clay.append_array(part.transform * part.mesh.get_faces())
+		elif part_name == "RafterEnds":
+			ends.create_from_faces(part.transform * part.mesh.get_faces())
+	var tiles := TriangleMesh.new()
+	tiles.create_from_faces(clay)
+	for side in [-1.0, 1.0]:
+		for i in 10:
+			var x := (i - 4.5) * 0.133
+			var y := 1.562 + 0.040 * pow(x / 0.705, 4)
+			for offset in [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				var eye := Vector3(x + offset.x * .022, y + offset.y * .022, side * .65)
+				var hit := ends.intersect_ray(eye, Vector3.FORWARD * side)
+				_check(not hit.is_empty() and tiles.intersect_segment(eye, hit.position).is_empty(),
+						"%s 서까래 단면 잘림 (방향 %d, 순번 %d)" % [house.name, side, i + 1])
 
 
 func _drawn(node: Node3D) -> bool:

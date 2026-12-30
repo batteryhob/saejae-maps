@@ -3,6 +3,7 @@ extends Node3D
 
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
+const Pavilion = preload("res://jeongja/jeongja_fit.gd")
 const HOUSE = preload("res://seonghwang/shrine.glb")
 const Built = preload("res://art/shared/season/built.gd")
 const Fringe = preload("res://art/shared/season/fringe.gd")
@@ -32,7 +33,8 @@ func _ready() -> void:
 		add_child(house)
 		house.global_transform = Transform3D(Basis.looking_at(-front), point)
 		for part: MeshInstance3D in house.find_children("*", "MeshInstance3D", true, false):
-			ink.trace(part, "boulder")
+			if part.name == &"Timber" or part.name in Pavilion.OUTLINED:
+				ink.trace(part, "boulder")
 		Pigments.paint(house)
 		house.add_child(_pads(level, house, pad))
 	await Built.settle(level, self)
