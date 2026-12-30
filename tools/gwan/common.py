@@ -68,11 +68,12 @@ def push(node, mat, verts, uv, colors, faces, normals=None):
     groups[node, mat].append((v, unit(n), u, c, f))
 
 
-def write(file, paint):
+def write(file, paint, *, scene="Gwan", generator="Saejae / fitted tiled gwan", palette=None):
+    materials = mat_names if palette is None else palette
     b = bytearray()
     g = {
-        "asset": {"version": "2.0", "generator": "Saejae / fitted tiled gwan"},
-        "scenes": [{"nodes": [], "name": "Gwan"}],
+        "asset": {"version": "2.0", "generator": generator},
+        "scenes": [{"nodes": [], "name": scene}],
         "scene": 0,
         "nodes": [],
         "meshes": [],
@@ -118,7 +119,7 @@ def write(file, paint):
             textures=[],
             samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)],
         )
-    for i, m in enumerate(mat_names):
+    for i, m in enumerate(materials):
         p = dict(metallicFactor=0, roughnessFactor=0.94)
         if paint:
             g["images"].append(dict(bufferView=buf(images[m]), mimeType="image/jpeg", name=m))
@@ -158,7 +159,7 @@ def write(file, paint):
             data["COLOR_0"] = acc(np.clip(c, 0, 1) ** 1.85)
         count += len(f)
         g["meshes"][nodes[name]]["primitives"].append(
-            dict(attributes=data, indices=acc(f.flatten()), material=mat_names.index(mat))
+            dict(attributes=data, indices=acc(f.flatten()), material=materials.index(mat))
         )
     b.extend(bytes(-len(b) % 4))
     g["buffers"] = [dict(byteLength=len(b))]
