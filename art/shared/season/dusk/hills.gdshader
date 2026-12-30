@@ -274,7 +274,8 @@ void fragment(){
             float bar=mix(1.20,.70,climb);
             stain=rock*smoothstep(.25,.75,scar)*smoothstep(bar,bar+.13,lash);
             carried=mix(.30,.85,climb)*smoothstep(bar+.04,bar+.60,lash);
-            nook=mix(.30,.80,climb)*mix(1.,.40,smoothstep(bar+.10,bar+.40,lash));
+            float broad=.85*herd+.86*fw_stain(p+vec3(3.1,0.,6.7),side,vec2(34.,130.),max(6.,blur-5.1)); // 2 m보다 가는 결을 뭉갠 획의 폭
+            nook=mix(.52,.95,climb)*(1.-smoothstep(bar-.10,bar+.40,broad));
         }
     }
     float ink=fw_soak(p,px,py,n,d,rock,lit,shade);

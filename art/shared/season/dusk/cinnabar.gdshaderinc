@@ -34,7 +34,7 @@ float cinna_haze(vec3 at_){
 // 비탈에 쌓인 불 무리. 무너진 숯은 아래로 처지므로 위는 목이 좁고 성기며 아래 배에 무게가 실린다. 화면이 아니라 땅의
 // 등고선, 내리막, 바위 속(slope_)으로 재므로 비탈이 기울고 굽는 대로 함께 눕는다. 더 흘러내리지 못하는 발치(flat_)에서는 옆으로 낮게 퍼진다.
 // x 불의 세기, 무리 밖은 0. y 그 무리의 숨
-vec2 cinna_heap(vec3 at_,mat3 turn_,mat3 slope_,float cell_,vec2 wide_,vec2 long_,float salt_,float want_,float flat_,float time_){
+vec2 cinna_heap(vec3 at_,mat3 turn_,mat3 slope_,float cell_,vec2 wide_,vec2 long_,float salt_,float want_,float slim_,float flat_,float time_){
     vec3 q_=turn_*at_/cell_+salt_;
     vec3 i_=floor(q_-.5);
     float top_=0.;
@@ -48,7 +48,7 @@ vec2 cinna_heap(vec3 at_,mat3 turn_,mat3 slope_,float cell_,vec2 wide_,vec2 long
         vec3 h_=cinna_dice(k_);
         vec3 o_=((q_-k_-.5-.60*(h_-.5))*cell_*turn_)*slope_;
         float w_=mix(wide_.x,wide_.y,g_.x);
-        float l_=w_*mix(long_.x,long_.y,fract(5.7*h_.x+3.3*g_.z));
+        float l_=w_*mix(long_.x,long_.y,fract(5.7*h_.x+3.3*g_.z))*(1.-.66*slim_);
         o_.x+=.36*(h_.y-.5)*o_.y+.15*w_*sin(1.9*o_.y/w_+6.2832*g_.z); // 곧게 떨어지지 않고 저마다 비껴 처진다
         o_.y+=.13*w_*sin(2.7*o_.x/w_+6.2832*h_.x);
         o_.y-=.5*(l_-.85*w_)*(1.-flat_); // 배가 칸의 가운데보다 아래에 온다
@@ -107,14 +107,16 @@ vec4 cinna_coal(vec3 at_,vec3 dx_,vec3 dy_,float now_,float rise_,float grain_){
 // n_ 면의 법선, want_ 그 획에 실린 정도, nook_ 획이 굽고 갈라진 정도, glut_ 그 자리에 더 고인 열, look_ 면이 눈을 보는 정도
 vec4 dusk_cinnabar(vec3 at_,vec3 dx_,vec3 dy_,vec3 n_,float want_,float nook_,float glut_,float look_,float time_){
     const mat3 turn_=mat3(vec3(0.,.8,.6),vec3(-.8,.36,-.48),vec3(-.6,-.48,.64));
-    float step_=sqrt(max(dot(dx_,dx_),dot(dy_,dy_)));
+    float step_=mix(sqrt(length(dx_)*length(dy_)),max(length(dx_),length(dy_)),.35); // 한 점이 덮는 크기. 낮게 비껴 본 바닥에서도 숯이 콩알처럼 커지지 않는다
     vec3 bent_=at_+.15*sin(at_.yzx*2.1+vec3(1.,4.,2.))+.09*sin(at_.zxy*5.3+vec3(3.,0.,5.));
     vec3 fall_=vec3(n_.x*n_.y,n_.y*n_.y-1.,n_.z*n_.y); // 이 자리의 내리막
     fall_/=max(length(fall_),.05);
     mat3 slope_=mat3(cross(n_,fall_),fall_,n_);
     float flat_=smoothstep(.78,.92,n_.y);
-    vec2 big_=cinna_heap(bent_,turn_,slope_,3.9,vec2(1.05,1.70),vec2(2.4,3.8),40.1,want_,flat_,time_);
-    vec2 few_=cinna_heap(bent_.yzx,turn_,mat3(slope_[0].yzx,slope_[1].yzx,slope_[2].yzx),2.4,vec2(.50,.92),vec2(2.4,3.8),17.,want_,flat_,time_);
+    want_*=smoothstep(-.17,.03,cinna_haze(turn_*at_*.12+70.6)); // 한 획이 능선에서 발치까지 다 타지 않는다. 여남은 걸음마다 꺼진 데가 있다
+    float slim_=smoothstep(.35,.85,nook_); // 가는 획에서는 꼬리를 접는다. 길게 처진 채 획을 채우면 불이 줄로 선다
+    vec2 big_=cinna_heap(bent_,turn_,slope_,3.9,vec2(1.05,1.70),vec2(2.4,3.8),40.1,want_,slim_,flat_,time_);
+    vec2 few_=cinna_heap(bent_.yzx,turn_,mat3(slope_[0].yzx,slope_[1].yzx,slope_[2].yzx),2.4,vec2(.50,.92),vec2(2.4,3.8),17.,want_,slim_,flat_,time_);
     few_.x*=1.-.75*smoothstep(.10,.55,big_.x); // 큰 무리의 식은 꼬리에 작은 무리의 단 배가 겹치지 않는다
     float beat_=(big_.x*big_.y+few_.x*few_.y)/max(big_.x+few_.x,.05);
     float own_=max(max(big_.x,few_.x)+.20*min(big_.x,few_.x),cinna_crumb(at_,turn_,nook_*(1.-smoothstep(.03,.08,step_))));
@@ -131,7 +133,7 @@ vec4 dusk_cinnabar(vec3 at_,vec3 dx_,vec3 dy_,vec3 n_,float want_,float nook_,fl
     k_=turn_*q_;
     vec3 qx_=turn_*dx_;
     vec3 qy_=turn_*dy_;
-    float now_=heat_+.10*beat_*smoothstep(-.1,.5,heat_)-.50*(1.-smoothstep(.05,.30,look_)); // 눕혀 볼수록 숯의 겉이 속을 가린다
+    float now_=heat_+.10*beat_*smoothstep(-.1,.5,heat_)-.50*(1.-smoothstep(.06,.38,look_)); // 눕혀 볼수록 숯의 겉이 속을 가린다
     float x_=max(min(now_,.72+.20*now_),0.); // 가장 단 데도 금빛은 몇 조각뿐이다
     float rise_=(.16+.28*x_+.40*x_*x_)*(1.+.34*smoothstep(.022,.070,step_)); // 먼 무리는 배의 열이 한 덩이로 뭉쳐 보인다
 
