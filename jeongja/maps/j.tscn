@@ -1,5 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="PackedScene" path="res://maps/j.tscn" id="1_map"]
-
-[node name="J" instance=ExtResource("1_map")]

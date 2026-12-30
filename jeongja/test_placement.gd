@@ -1,12 +1,11 @@
 extends SceneTree
 ## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://jeongja/test_placement.gd [-- a d j]
-## 일반 맵 A~I에는 정자가 한 채씩 서서 걸어 오르내릴 수 있고, J~O에는 없다. 검수용 카메라와 화면 숨김은 검수 장면에만 있다.
+## sites.json에 승인된 맵에만 정자가 한 채씩 서서 걸어 오르내릴 수 있다. 나머지 맵에는 충돌, 그림, 검수 장면이 모두 없다.
+## 검수용 카메라와 화면 숨김은 검수 장면에만 있다.
 
 const Overlook = preload("res://jeongja/overlook.gd")
-const GateReview = preload("res://gwan/review/camera.gd")
 const Pavilion = preload("res://jeongja/pavilion.gd")
 const Body = preload("res://jeongja/body.gd")
-const BUILT := "abcdefghi"
 const LANE := 1.5  # 산길 가운데에서 양옆으로 늘 비어 있어야 하는 폭(m)
 
 var failures := 0
@@ -23,28 +22,38 @@ func _check(ok: bool, issue: String) -> void:
 
 
 func _run() -> void:
-	_check(Overlook.MAPS == BUILT and GateReview.MAPS == ["f", "i"], "검수 목록에 보류 구간이 포함되거나 기존 구간이 빠짐")
+	var sites := Overlook.sites()
+	var maps := PackedStringArray()
+	for stage: Array in root.get_node(^"Journey").STAGES.values():
+		maps.append_array(stage)
+	for key: String in sites:
+		_check(key in maps, "sites.json에 게임에 없는 맵 " + key)
 	var cases := OS.get_cmdline_user_args()
 	if cases.is_empty():
-		cases = "abcdefghijklmno".split("")
+		cases = maps
+	var kept := false  # 소원돌은 처음 만난 정자에서 한 번만 본다
 	for key: String in cases:
-		var built := key in BUILT
+		var approved := sites.has(key)
+		for path: String in ["res://pieces/%s/annex.tscn", "res://art/%s/annex.tscn", Overlook.SCENE]:
+			_check(ResourceLoader.exists(path % key) == approved, path % key + (" 없음" if approved else " 승인 없이 남음"))
 		var level := await _open("res://maps/%s.tscn" % key)
 		if not level:
 			return
-		_in_game(level, key, built)
-		if built:
-			var house := _houses(level)[0]
+		var house := _in_game(level, key, approved)
+		var installed := house != null
+		if installed:
 			_lanes(level, house, key)
 			await _climb(level, house, key)
-		if key == "a":
-			await _keep_stone(level)
-		level = await _open("res://jeongja/maps/%s.tscn" % key)
-		if not level:
-			return
-		_check(_houses(level).size() == int(built) and level.has_node("Review") == built and level.player.visible != built,
-				key + " 검수 장면의 정자 수, 카메라 또는 플레이어 표시 오류")
-		print("[jeongja] ", key, " installed=", built, " failures=", failures)
+			if not kept:
+				kept = true
+				await _keep_stone(level, house)
+			if ResourceLoader.exists(Overlook.SCENE % key):
+				level = await _open(Overlook.SCENE % key)
+				if not level:
+					return
+				_check(_houses(level).size() == 1 and level.has_node("Review") and not level.player.visible,
+						key + " 검수 장면의 정자 수, 카메라 또는 플레이어 표시 오류")
+		print("[jeongja] ", key, " installed=", installed, " failures=", failures)
 	quit(0 if failures == 0 else 1)
 
 
@@ -64,14 +73,16 @@ func _houses(level: Node) -> Array[Node]:
 	return level.get_children().filter(func(node: Node) -> bool: return node.get_script() == Pavilion)
 
 
-# 게임에는 정자와 그 충돌만 들어온다. 맵의 물건, 화면 표시, 카메라는 그대로여야 한다.
-func _in_game(level: Node, key: String, built: bool) -> void:
+# 게임에는 정자와 그 충돌만 들어온다. 맵의 물건, 화면 표시, 카메라는 그대로여야 한다. 선 정자를 돌려준다.
+func _in_game(level: Node, key: String, approved: bool) -> Node3D:
+	var body: Node3D = level.piece("annex")
 	var houses := _houses(level)
-	_check(houses.size() == int(built), "%s 정자 %d채" % [key, houses.size()])
+	_check((body is Body and body.key == key) == approved and houses.size() == int(approved), "%s 정자 %d채, 충돌 %s" % [key, houses.size(), body])
 	_check(level.player.visible and level.get_node("Hud").visible and not level.has_node("Review")
 			and root.get_camera_3d() == level.player.camera, key + " 일반 맵에 검수 설정이 섞임")
 	for house in houses:
-		_check(house.model.has_meta("fitted") and house._on_ledge(), key + " 주춧돌이나 계단이 지형에 닿지 않음")
+		_check(house.body == body and house.model.has_meta("fitted") and house._on_ledge(), key + " 주춧돌이나 계단이 지형에 닿지 않음")
+	return null if houses.is_empty() else houses[0]
 
 
 # 산길 가운데 3 m에는 정자의 몸이 들지 않는다.
@@ -139,10 +150,9 @@ func _walk(player: CharacterBody3D, from: Vector3, way: Vector3, far: float) -> 
 
 
 # 마루에 내려놓은 소원돌은 맵을 다시 열어도 마루에 있다.
-func _keep_stone(level: Node) -> void:
+func _keep_stone(level: Node, house: Node3D) -> void:
 	var journey := root.get_node(^"Journey")
 	var id: String = level.data.props.filter(func(row: Dictionary) -> bool: return row.kind == "stone")[0].id
-	var house: Node3D = _houses(level)[0]
 	level.piece(id).interact()
 	level.player.place(Transform3D(house.global_basis.orthonormalized(), house.to_global(Vector3(0, Body.FLOOR, 0))))
 	for _i in 4:
@@ -150,7 +160,7 @@ func _keep_stone(level: Node) -> void:
 	level.drop_carried()
 	await physics_frame
 	var spot: Vector3 = level.piece(id).global_position
-	level = await _open("res://maps/a.tscn")
+	level = await _open(level.scene_file_path)
 	if level:
 		var inside: Vector3 = _houses(level)[0].to_local(level.piece(id).global_position)
 		_check(level.piece(id).global_position.is_equal_approx(spot) and absf(inside.y - Body.FLOOR) < 0.06, "마루에 둔 소원돌이 옮겨짐 %s" % inside)

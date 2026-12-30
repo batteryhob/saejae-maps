@@ -1,6 +1,7 @@
 extends Camera3D
 ## F6 on a scene in jeongja/maps. Left/right switch maps, I toggles ink and B toggles paint.
-const MAPS := "abcdefghi"  # 정자가 선 맵. J~O는 보류했다
+const SCENE := "res://jeongja/maps/%s.tscn"  # 승인된 맵에만 있다
+const Body = preload("res://jeongja/body.gd")
 const UIFont := preload("res://src/ui_font.gd")
 var key: String
 var house: Node3D
@@ -9,14 +10,15 @@ var ink := true
 var brush := true
 
 
+## 정자를 세우기로 승인한 맵과 그 자리. 좌우 키는 이 순서로 돈다.
+static func sites() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(Body.SITES))
+
+
 func _ready() -> void:
 	var level = get_parent()
 	var data: Dictionary = level.data_script.get_script_constant_map()["DATA"]
 	key = data["map"]
-	# 보류한 장면을 직접 열어도 정자를 찾거나 플레이어를 숨기지 않는다.
-	if key not in MAPS:
-		queue_free()
-		return
 	var cover := _cover(data)
 	await level.playable
 	# Hidden HUDs still poll Esc and M, which can pause the entire scene.
@@ -107,8 +109,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _switch_map(delta: int) -> void:
-	var index := posmod(MAPS.find(key) + delta, MAPS.length())
-	var target := "res://jeongja/maps/%s.tscn" % MAPS[index]
+	var maps := sites().keys()
+	var target: String = SCENE % maps[posmod(maps.find(key) + delta, maps.size())]
 	if get_tree().change_scene_to_file(target) != OK:
 		active = true
 		push_error("Could not open %s" % target)
