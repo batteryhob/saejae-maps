@@ -1,4 +1,4 @@
-// 장마의 하늘. 구름 틈으로 푸른 하늘이 보이는 흐린 날에서, 한 장으로 덮인 부슬비, 층층이 낮게 깔린 폭우의 구름까지
+// 장마의 하늘. 볕도 푸른 틈도 없는 청회색이다. 얇게 덮인 흐린 날에서 부슬비를 지나 층층이 낮게 깔린 폭우의 먹구름까지
 // weather 하나로 이어진다. 구름은 먹을 겹쳐 바른 붓자국이고 방위와 높이에 묶여 있어 시점을 돌려도 미끄러지지 않는다.
 // 능선에 닿는 띠가 가장 밝다. 먼 산이 녹는 빛(mon_low)과 같은 값이다.
 shader_type sky;
@@ -24,7 +24,8 @@ void sky(){
     vec3 open=mix(vec3(.915,.963,.988),vec3(.760,.905,.985),smoothstep(0.,.26,y));
     open=mix(open,vec3(.310,.630,.935),smoothstep(.19,.52,y));
     open=mix(open,vec3(.175,.480,.860),smoothstep(.52,1.05,y));
-    open=mix(open,vec3(.560,.720,.850),.42*cloud);
+    // 구름이 얇은 자리도 푸르게 트이지 않고 뿌옇게 밝을 뿐이다.
+    open=mix(open,vec3(.690,.748,.784),smoothstep(.40,.85,cloud));
 
     // 구름장. 머리 위로 갈수록 크고 능선으로 갈수록 납작하게 겹친다.
     vec2 deck=d.xz/(h+.19);
@@ -41,13 +42,13 @@ void sky(){
     float f=fract(ink);
     float wash=(floor(ink)+smoothstep(0.,.42,f))*.25-.050*smoothstep(.72,.93,f)*(1.-smoothstep(.93,1.,f));
     wash=mix(wash,ink*.25,.35);
-    vec3 pale=mix(vec3(.966,.974,.972),vec3(.790,.838,.862),rain);
-    vec3 belly=mix(vec3(.628,.712,.780),vec3(.420,.508,.584),rain);
+    vec3 pale=mix(vec3(.700,.756,.790),vec3(.505,.570,.618),weather.w);
+    vec3 belly=mix(vec3(.448,.530,.598),vec3(.255,.332,.400),weather.w);
     vec3 body=mix(pale,belly,clamp(wash,0.,1.)*mix(.86,1.,rain));
     vec3 col=mix(open,body,cover);
-    // 구름 끝에 남은 흰 종이
+    // 구름 끝에 남은 마른 종이
     float lip=cover*(1.-cover)*4.;
-    col=mix(col,vec3(.985,.990,.985),.35*lip*(1.-rain));
+    col=mix(col,vec3(.830,.856,.868),.30*lip*(1.-rain));
 
     // 능선 위의 밝은 띠. 굵은 비는 구름 밑자락을 끌고 내려와 띠를 흐린다.
     float sheet=mon_noise(vec2(atan(d.x,-d.z)*9.+3.*h,1.6*h)+vec2(.012*TIME,0.));

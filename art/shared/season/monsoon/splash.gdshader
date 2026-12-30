@@ -61,6 +61,6 @@ void fragment(){
     drops=max(drops,.6*step(.72,dice.x)*bead(u,.8*dice.w-.4,.20+.90*dice.y,.0065,px));
     vec2 lie=vec2((u.x-.4*(dice.z-.5))/(.34+.46*dice.y),u.y/max(.08,1.3*px));
     float glint=(1.-smoothstep(.40,1.,length(lie)))*(1.-smoothstep(.10,.75,age));
-    ALBEDO=vec3(.930,.965,.972);
+    ALBEDO=vec3(.790,.848,.868);
     ALPHA=tone*max(drops,.8*glint);
 }

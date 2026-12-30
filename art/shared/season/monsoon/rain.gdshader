@@ -50,6 +50,7 @@ void vertex(){
 void fragment(){
     // 붓을 대며 가늘고 떼기 직전에 가장 굵다.
     float belly=smoothstep(0.,.62,UV.y)*(1.-smoothstep(.80,1.,UV.y));
-    ALBEDO=mix(mix(mon_low(),vec3(.965,.985,.992),.70),vec3(.330,.430,.520),ink);
+    // 어두워진 산에서 줄기만 희게 뜨지 않게 하늘빛을 더 섞는다.
+    ALBEDO=mix(mix(mon_low(),vec3(.940,.966,.976),.52),vec3(.215,.290,.360),ink);
     ALPHA=min(.95,tone*belly*mix(1.,.66,ink));
 }
