@@ -198,7 +198,9 @@ func steep(root: Node) -> void:
 
 const DRIFT := preload("res://art/shared/season/dusk/drift.gdshader")
 # 눈 둘레에 떠도는 조각의 수. x 단풍잎, y 재. 불티는 띄우지 않는다. 비탈의 먹획에 붙은 주홍이다(cinnabar.gdshaderinc)
-const AIR := {"j": Vector2i(110, 0), "k": Vector2i(40, 110), "l": Vector2i(0, 230)}
+# 잎의 수는 상자에 든 전부다. 무리 짓고 솎이고 땅과 벼랑에 가려, J의 보통 시점에는 서른에서 마흔 장이 보인다. K에서는 불이 지나간 비탈로 오를수록 준다
+const AIR := {"j": Vector2i(1000, 0), "k": Vector2i(420, 110), "l": Vector2i(0, 230)}
+const ROOF := 4.2 # 기도굴 안으로는 잎이 들지 않는다(m). frost/flurry.gd와 같은 식이다
 
 ## 단풍잎과 재. 그물 하나를 셰이더가 눈 둘레에 흩는다. 부딪히지 않고 그림자도 없다.
 func stir(host: Node3D) -> void:
@@ -219,6 +221,7 @@ func stir(host: Node3D) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = DRIFT
 	mat.set_shader_parameter("paper", host.PAPER)
+	mat.set_shader_parameter("roofs", _roofs(host.stage))
 	host.Vale.dress(mat, host.vale)
 	brand(mat)
 	st.set_material(mat)
@@ -240,6 +243,16 @@ func stir(host: Node3D) -> void:
 	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	view.custom_aabb = AABB(Vector3.ONE * -4000.0, Vector3.ONE * 8000.0) # 셰이더가 눈 곁으로 옮기므로 늘 그린다
 	host.add_child(view)
+
+
+func _roofs(stage: Node) -> PackedVector4Array:
+	var roofs := PackedVector4Array()
+	for part: Node3D in stage.get_node(^"Pieces").get_children():
+		if part.get_meta("kind", "") == "cave":
+			var heart: Vector3 = stage.anchor(part.get_meta("id"))
+			roofs.append(Vector4(heart.x, heart.y + 1.6, heart.z, ROOF))
+	roofs.resize(4)
+	return roofs
 
 
 ## 관목은 땅보다 먼저 서므로 연기와 불의 지도를 나중에 건다. 재 속에서 붉은 움이 돋은 탄 떨기(tan)는 다시 그을리지 않는다.
