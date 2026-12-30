@@ -1,5 +1,5 @@
 {
-  "scope": "Godot GL, L bend, frames 0 through 35 including endpoints at 15 fps. Pixels in the selected area with red > 105, red - blue > 48, and 1.3*(red - green) > 48 in at least one frame in each take. The set may differ between takes. Luma = .2126R + .7152G + .0722B in the recorded sRGB values, 0 to 255. Range is the difference of the brightest and darkest time samples for a given pixel. One-second differences compare n and n+15. Diagnostic only.",
+  "scope": "Godot GL, L bend, frames 0 through 35 at 15 fps on each take. The extended measurement uses frames 0 through 89 of the new take. Pixels in the selected area with red > 105, red - blue > 48, and 1.3*(red - green) > 48 in at least one frame in each take. The set may differ between takes. Luma = .2126R + .7152G + .0722B in the recorded sRGB values, 0 to 255. Range is the difference of the brightest and darkest time samples for a given pixel. One-second differences compare n and n+15. Diagnostic only.",
   "rectangle_xyxy_exclusive": [
     690,
     139,
@@ -55,5 +55,19 @@
     "first36_rgb_digest": "1c672625953856181f0fa5651f8c0a86896295d4f3f35383dd218762167f6863"
   },
   "original_runtime_sha256": "cef650c3aba665cfd7903a01e124a28286bb9af8b8cc9778ea9f9628dd1c8ec0",
-  "changed_runtime_sha256": "abfbb802a527881700e381d5d08afcd9e5cba36bfff3e3b095c29bdcc62712d6"
+  "changed_runtime_sha256": "abfbb802a527881700e381d5d08afcd9e5cba36bfff3e3b095c29bdcc62712d6",
+  "common_pixels": {
+    "description": "First 36 original frames per take. Same pixel coordinates in both versions, selected by intersecting the two warm masks. diff_1s averages absolute per-pixel luma differences. common_shift_1s averages the absolute difference of mean luma between paired frames. residual_1s subtracts the mean signed difference of each pair before averaging absolute per-pixel changes. This tests whether every pixel just shifts by the same amount. It cannot identify individual coals.",
+    "pixels": 4102,
+    "original": {
+      "diff_1s": 5.974,
+      "common_shift_1s": 5.014,
+      "residual_1s": 4.536
+    },
+    "changed": {
+      "diff_1s": 16.291,
+      "common_shift_1s": 4.15,
+      "residual_1s": 15.608
+    }
+  }
 }
