@@ -1,9 +1,11 @@
 extends SceneTree
 ## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://hongye/test_bridges.gd
+## 열다섯 맵의 links를 모두 본다. 끝에 -- bf를 붙이면 그 맵만 돈다.
 ## 실제 맵과 플레이어를 쓴다. 레버는 입력으로만 열며 기도 저장은 하지 않는다.
 
 const Solids := preload("res://src/geo/solids.gd")
-const LOWER := {"b": ["b_f2"], "f": ["f_f9", "f_f24"]}
+# 홍예를 얹은 다리와 그 밑을 지나는 바닥. 여기 없는 다리는 기본 돌다리로 둔다. 고른 까닭은 README.md에 있다.
+const HONGYE := {"b_l1": ["b_f2"], "f_l1": ["f_f9", "f_f24"]}
 const TOLERANCE := 0.06  # 판석 표면과 원래 발판의 높이 차이(m)
 const CLEAR := 3.0  # 1.8 m 몸과 기본 시점에 여유를 둔다
 
@@ -21,7 +23,11 @@ func _check(ok: bool, tag: String) -> void:
 
 
 func _run() -> void:
-	for key: String in ["a", "b", "f"]:
+	var wanted: String = "abcdefghijklmno" if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
+	var seen: Array[String] = []
+	for key: String in wanted.split(""):
+		if load("res://maps/%s_data.gd" % key).DATA.links.is_empty():
+			continue
 		if change_scene_to_file("res://maps/%s.tscn" % key) != OK:
 			push_error("[hongye] 맵을 열 수 없습니다. " + key)
 			quit(2)
@@ -30,30 +36,49 @@ func _run() -> void:
 		await Signal(current_scene, &"playable")
 		for _i in 4:
 			await physics_frame
-		var stage := current_scene
-		var link: Dictionary = stage.data.links[0]
-		var piece: Node3D = stage.piece(link.id)
-		var skin := piece.get_node_or_null(^"Skin") as Node3D
-		_check(link.id == key + "_l1" and link.open == (key != "a"), key + " 다리 설정 변경")
-		_check(skin != null, key + " Skin 누락")
-		if not skin:
-			continue
-		_check_collision(piece, link)
-		if key == "a":
-			await _lever(stage, piece, skin, link)
-			continue
-		_check(skin.scene_file_path == "res://art/%s/%s.tscn" % [key, link.id], key + " 전용 외형 누락")
-		_check(skin.is_visible_in_tree() and piece.can_process(), key + " 상시 개통 오류")
-		_look(skin)
-		var mesh := _surface(skin)
-		if mesh:
-			_deck(piece, link, mesh)
-			for id: String in LOWER[key]:
-				_under(stage, link, mesh, id)
-		await _walk(stage, link.from, link.to)
-		await _walk(stage, link.to, link.from)
-	print("[hongye] A/B/F failures=", failures)
+		for link: Dictionary in current_scene.data.links:
+			await _bridge(current_scene, link)
+			seen.append(link.id)
+	for id: String in HONGYE:
+		_check(not wanted.contains(id.left(1)) or id in seen, id + " 다리 누락")
+	print("[hongye] links=", seen, " failures=", failures)
 	quit(0 if failures == 0 else 1)
+
+
+func _bridge(stage: Node, link: Dictionary) -> void:
+	var piece: Node3D = stage.piece(link.id)
+	var skin := piece.get_node_or_null(^"Skin") as Node3D
+	_check(link.open == (link.id != "a_l1"), link.id + " 다리 설정 변경")
+	_check(skin != null, link.id + " Skin 누락")
+	if not skin:
+		return
+	_check_collision(piece, link)
+	if not link.open:
+		await _lever(stage, piece, skin, link)
+		return
+	_check(skin.is_visible_in_tree() and piece.can_process(), link.id + " 상시 개통 오류")
+	if not link.id in HONGYE:
+		_slab(skin, link.id)
+		return
+	_check(skin.scene_file_path == "res://art/%s/%s.tscn" % [stage.data.map, link.id], link.id + " 전용 외형 누락")
+	_look(skin)
+	var mesh := _surface(skin)
+	if mesh:
+		_deck(piece, link, mesh)
+		for id: String in HONGYE[link.id]:
+			_under(stage, link, mesh, id)
+	await _walk(stage, link.from, link.to)
+	await _walk(stage, link.to, link.from)
+
+
+# 맵이 세운 통돌 다리. 계절의 붓과 먹선은 grove.gd가 입힌다.
+func _slab(skin: Node3D, id: String) -> void:
+	var draw := skin.get_child(0) as MeshInstance3D
+	var paint := draw.material_override as ShaderMaterial if draw else null
+	_check(skin.scene_file_path.is_empty() and draw and draw.has_node("Meok") and paint
+			and _painted(paint, preload("res://art/shared/season/stone_link.gdshader")), id + " 기본 돌다리 채색 또는 먹선 변경")
+	_check(paint and paint.get_shader_parameter("slab_joints") != false, id + " 기본 판석 줄눈 변경")
+	print("[hongye] ", id, " slab")
 
 
 func _check_collision(piece: Node3D, link: Dictionary) -> void:
@@ -93,11 +118,7 @@ func _lever(stage: Node, piece: Node3D, skin: Node3D, link: Dictionary) -> void:
 	var hit := _ray(mid + Vector3.UP, mid + Vector3.DOWN)
 	_check(lever.state() == "open" and skin.is_visible_in_tree() and piece.can_process()
 			and hit.get("collider") == piece.get_node(^"solid"), "A 레버 후 표시 또는 충돌 누락")
-	var draw := skin.get_child(0) as MeshInstance3D
-	var paint := draw.material_override as ShaderMaterial if draw else null
-	_check(draw and draw.has_node("Meok") and paint and _painted(paint, preload("res://art/shared/season/stone_link.gdshader")),
-			"A 기존 돌다리 채색 또는 먹선 변경")
-	_check(paint and paint.get_shader_parameter("slab_joints") != false, "A 기본 판석 줄눈 변경")
+	_slab(skin, link.id)
 	print("[hongye] a_l1 lever=", lever.state(), " visible=", skin.is_visible_in_tree(), " collider=", hit.get("collider"))
 
 
