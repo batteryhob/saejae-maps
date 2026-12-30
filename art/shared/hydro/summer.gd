@@ -10,6 +10,7 @@ const CHANNEL = preload("res://art/shared/hydro/summer_channel.gdshader")
 const CURTAIN = preload("res://art/shared/hydro/summer_fall.gdshader")
 const DEEP = preload("res://art/shared/hydro/summer_deep.gdshader")
 const SPRAY = preload("res://art/d/fall/spray.gdshader")
+const Vapour = preload("res://art/shared/hydro/vapour.gd")
 const PAPER = preload("res://art/shared/hanji.png")
 const POOLS := 4  # 한 맵의 낙차 수. summer_channel.gdshader의 배열과 같다
 
@@ -42,6 +43,11 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 	course.lay(water, stage.ground, stage.data.bounds, river)
 	var drop := Drop.new()
 	drop.setup(stage, water, river, sheet)
+	# 장마가 드는 G–I의 물안개는 vapour.gd가 맡는다. 나머지 맵은 봄 폭포의 물안개를 함께 쓴다.
+	var vapour: Vapour = null
+	if parent.index in ["g", "h", "i"]:
+		vapour = Vapour.new()
+		vapour.setup(stage.ground)
 	var falls := PackedStringArray()
 	var pools := PackedVector4Array()
 	var feet := PackedVector4Array()
@@ -55,7 +61,10 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 		pools.append(Vector4(center.x, landing.foot.y, center.z, radius))
 		feet.append(Vector4(landing.foot.x, landing.foot.y, landing.foot.z, landing.half))
 		jets.append(Vector4(landing.side.x, landing.side.z, clampf(.45 + .05 * fall.drop, .5, 2.4), 0.))
-		_impact(mist, pearls, landing, fall.drop, hash(fall.id))
+		if vapour:
+			vapour.rise(fall, landing, course._rows[fall.to], below.flow)
+		else:
+			_impact(mist, pearls, landing, fall.drop, hash(fall.id))
 	if pools.size() > POOLS:
 		push_error("More summer drops than receiving pool uniforms")
 	for list: PackedVector4Array in [pools, feet, jets]:
@@ -65,8 +74,11 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 	mesh.set_meta("falls", falls)
 	river.emit(mesh, "channel")
 	sheet.emit(mesh, "fall")
-	mist.emit(mesh, "spray")
-	pearls.emit(mesh, "pearls")
+	if vapour:
+		vapour.emit(mesh)
+	else:
+		mist.emit(mesh, "spray")
+		pearls.emit(mesh, "pearls")
 	var model := SummerChannel.new()
 	model.name = "SummerWater"
 	model.survey = water
@@ -107,9 +119,14 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 				mat.shader = CURTAIN
 				mat.render_priority = -2
 				mat.set_shader_parameter("cold", cold)
-			"spray", "pearls":
-				mat.shader = SPRAY
-				mat.set_shader_parameter("kind", int(mesh.surface_get_name(i) == "pearls"))
+			"spray", "pearls", "skim":
+				if vapour:
+					mat.shader = Vapour.SHADER
+					mat.set_shader_parameter("feet", feet)
+					mat.set_shader_parameter("jets", jets)
+				else:
+					mat.shader = SPRAY
+					mat.set_shader_parameter("kind", int(mesh.surface_get_name(i) == "pearls"))
 		mat.set_shader_parameter("paper", PAPER)
 		model.paints.append(mat)
 		model.set_surface_override_material(i, mat)
