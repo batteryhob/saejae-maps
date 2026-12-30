@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="jeongja.tscn" id="1_frame"]
+[ext_resource type="Script" path="bank_d.gd" id="2_bank"]
+
+[node name="JeongjaD" instance=ExtResource("1_frame")]
+transform = Transform3D(-0.915228, 0, 0.321337, 0, 0.97, 0, -0.321337, 0, -0.915228, -17.64199, 122.25, -157.059)
+fit_ledge = true
+
+[node name="Bank" type="Node3D" parent="."]
+script = ExtResource("2_bank")
