@@ -57,7 +57,7 @@ F와 I는 원래 관문 역할을 하던 좁은 길을 넓혔다. L은 기존 �
 
 ## 홍예와 두 길
 
-[실제 게임 전후 비교](gallery/arches-final.jpg) · [기도굴과 세 다리](gallery/cave-granite.jpg) · [세 다리 같은 조명에서 전후 비교](gallery/granite.jpg) · [석등과 진입 방향](gallery/lamps.jpg) · [홍예 설계와 재현 방법](../../hongye/README.md)
+[휴대폰용 세 다리 한눈에 보기](gallery/three-arches.jpg) · [실제 게임 전후 비교](gallery/arches-final.jpg) · [기도굴과 세 다리](gallery/cave-granite.jpg) · [세 다리 같은 조명에서 전후 비교](gallery/granite.jpg) · [석등과 진입 방향](gallery/lamps.jpg) · [홍예 설계와 재현 방법](../../hongye/README.md)
 
 입구 8장, A 물가 3장, B·F 밑길 6장의 게임 화면에서 수정 전후 캐릭터와 카메라 위치, 방향, 화각을 대조했다. B는 전용 모형을 확정한 직후, A·F는 갓돌 양쪽을 조정하고 재생성한 뒤에 촬영했다. 캐릭터는 이동 검사용이다. 기도굴과의 비교는 지형과 계절을 제외한 별도 조명에서 찍었다.
 
