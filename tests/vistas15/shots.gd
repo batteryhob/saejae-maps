@@ -137,7 +137,7 @@ func installed(stage, key: String) -> Dictionary:
 	for row in stage.data.props:
 		if row.kind == "stone":
 			seen[row.id] = has_mesh(stage.get_node_or_null("Pieces/ground/Skin/Shrines/" + row.id))
-	if key in ["a", "b", "f"]:
+	if key in ["b", "f"] or (mode == "game" and key == "a"):
 		seen["bridge"] = has_mesh(stage.piece(key + "_l1").get_node_or_null("Skin/Masonry"))
 	if key in GATE_ITEMS:
 		var skin: Node = stage.get_node_or_null("Props/BOSS/Skin")

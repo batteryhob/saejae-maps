@@ -1,5 +1,5 @@
 extends Node3D
-## 홍예교의 +X는 길, Y=0은 보행면, Z는 폭 방향이다. 통행 판정은 맵에서 관리한다.
+## 홍예교의 +X는 길, Y=0은 보행면, Z는 폭 방향이다. 통행 판정는 맵에서 관리한다.
 
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
@@ -92,13 +92,16 @@ func _seat_toes(body: StaticBody3D, ground: RefCounted) -> void:
 				for outline in Geometry2D.intersect_polygons(plan, [low, Vector2(high.x, low.y), high, Vector2(low.x, high.y)]):
 					_hew(chisel, outline, planes[n], ground, dice)
 	chisel.generate_normals()
+	var mesh := chisel.commit()
+	if mesh.get_surface_count() == 0:
+		return  # 자락이 모두 땅에 묻혔다
 
-	var toes := Node3D.new()
-	toes.name = "Toes"
+	mesh.surface_set_material(0, $Masonry/Arch.mesh.surface_get_material(0))
 	var stones := MeshInstance3D.new()
 	stones.name = "Stones"
-	stones.mesh = chisel.commit()
-	stones.mesh.surface_set_material(0, $Masonry/Arch.mesh.surface_get_material(0))
+	stones.mesh = mesh
+	var toes := Node3D.new()
+	toes.name = "Toes"
 	toes.add_child(stones)
 	add_child(toes)
 	Ink.new().trace(stones, "boulder")
@@ -147,10 +150,11 @@ func _hew(chisel: SurfaceTool, outline: PackedVector2Array, plane: Plane, ground
 		feet.append(global_transform.affine_inverse() * foot)
 	rings.append(feet)
 
-	var tone := dice.randf_range(0.90, 1.0)
+	var wash := dice.randf_range(0.90, 1.0)
 	var grain := Vector2(dice.randf(), dice.randf())
-	var put := func(p: Vector3, load: float) -> void:
-		chisel.set_color(Color(1.0, 1.0, 1.0) * pow(load * tone, 1.85))  # 두 식은 tools/hongye/fit.py가 모형에 쓴 것과 같다
+	var put := func(p: Vector3, tone: float) -> void:
+		var c := pow(tone * wash, 1.85)  # 농도와 UV의 식은 tools/hongye/fit.py가 모형에 쓴 것과 같다
+		chisel.set_color(Color(c, c, c))
 		chisel.set_uv(Vector2(p.x + 0.5 * p.z, p.y + 0.91 * p.z) / Vector2(3.4, 4.5) + grain)
 		chisel.add_vertex(p)
 	for i in outline.size():
