@@ -1,4 +1,4 @@
-"""Fit Higgsfield 07fc455a-0322-416f-87e2-0873c48d57a7 to the A–I cave solids."""
+"""Fit Higgsfield 07fc455a-0322-416f-87e2-0873c48d57a7 to the A–O cave solids."""
 
 import argparse
 import sys
@@ -60,16 +60,14 @@ def build(source, target):
     )
     c = np.clip(c * (1.0 - cave * shade), 0.018, 1.0)
     uv = np.c_[x + 0.43 * z, y + 0.85 * z] / [2.62, 3.25]
-    fit.common.groups.clear()
-    fit.common.push("Rock", "Granite", data, uv, np.c_[c, c, c], f, n)
-    fit.common.write(
-        target, True, scene="Grotto", generator="Saejae / fitted cave", palette=["Granite"]
-    )
-    print("bounds", data.min(0), data.max(0), "triangles", len(f))
     # Keep the visible walk as clear as the original collision volume.
     inside = (abs(x) < 1.07) & (y > -0.32) & (y < 2.08) & (z < 1.10)
     if inside.any():
         raise ValueError(f"{inside.sum()} interior vertices reach the path: {data[inside][:4]}")
+    # Preserve the baked ink, then remove the reverse-wound sliver above the entrance.
+    f = fit.clean_shell(f)
+    fit.write_granite(target, "Grotto", "Saejae / fitted cave", {"Rock": f}, data, n, uv, c)
+    print("bounds", data.min(0), data.max(0), "triangles", len(f))
 
 
 if __name__ == "__main__":

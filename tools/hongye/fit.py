@@ -190,12 +190,12 @@ def bfit(v):
 
 
 def clean_shell(f):
-    """Keep the original span, dropping only collapsed two-sided fins and tetrahedra."""
+    """Drop only collapsed two-sided fins and tetrahedra after baking surface shading."""
     # Simplification leaves reverse-wound doublets on the coping.
     # Removing just one of the opposite faces would leave a crack.
     _, ids, counts = np.unique(np.sort(f, axis=1), axis=0, return_inverse=True, return_counts=True)
     if counts.max() > 2:
-        raise ValueError("Unexpected stack of triangles in bridge")
+        raise ValueError("Unexpected stack of granite triangles")
     order = np.argsort(ids)
     pairs = f[order[counts[ids[order]] == 2]].reshape(-1, 2, 3)
     if len(pairs):
@@ -220,21 +220,21 @@ def clean_shell(f):
     sizes = np.bincount(labels)
     main = sizes.argmax()
     if sizes[main] <= 4:
-        raise ValueError("Missing bridge span")
+        raise ValueError("Missing main surface")
     for fragment in np.flatnonzero(sizes):
         if fragment == main:
             continue
         tetra = f[labels == fragment]
         if len(tetra) != 4 or len(np.unique(tetra)) != 4:
-            raise ValueError("Unexpected detached span")
+            raise ValueError("Unexpected detached fragment")
     return f[labels == main]
 
 
-def check_span(path, reference, data, n, uv, c):
+def check_granite(path, reference, data, n, uv, c):
     """Check all retained corners after writing, including seams between materials."""
     doc, access, binary = _glb(path.read_bytes())
     if [node["name"] for node in doc["nodes"]] != list(reference):
-        raise ValueError("Bridge parts changed during export")
+        raise ValueError("Granite parts changed during export")
     values = {
         "POSITION": data,
         "NORMAL": common.unit(n),
@@ -267,7 +267,25 @@ def check_span(path, reference, data, n, uv, c):
     e = np.vstack((shell[:, [0, 1]], shell[:, [1, 2]], shell[:, [2, 0]]))
     _, counts = np.unique(np.sort(e, axis=1), axis=0, return_counts=True)
     if np.any(counts != 2) or len(np.unique(e, axis=0)) != len(e):
-        raise ValueError("Open or folded bridge surface")
+        raise ValueError("Open or folded granite surface")
+
+
+def write_granite(target, scene, generator, parts, data, n, uv, c):
+    """Export a closed stone mesh. Share seam and pigment checks between bridges and caves."""
+    common.groups.clear()
+    reference = {}
+    for name, faces in parts.items():
+        reference[name] = faces.ravel()
+        ii, ids = np.unique(reference[name], return_inverse=True)
+        common.push(
+            name, "Granite", data[ii], uv[ii], np.c_[c, c, c][ii], ids.reshape(-1, 3), n[ii]
+        )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent) as temp:
+        file = Path(temp) / target.name
+        common.write(file, True, scene=scene, generator=generator, palette=["Granite"])
+        check_granite(file, reference, data, n, uv, c)
+        file.replace(target)
 
 
 def process(k, source, output):
@@ -295,24 +313,18 @@ def process(k, source, output):
     c -= 0.06 * (1.0 - smooth(0.5, 1.64, abs(z))) * (1.0 - smooth(-1.0, 0.0, y))
     c = np.clip(c, 0.20, 1.0)
     uv = np.c_[x + 0.50 * z, y + 0.91 * z] / [3.4, 4.5]
-    common.groups.clear()
-    # Bake relief before removing hidden faces to preserve the original brushwork.
     f = clean_shell(f)
-    reference = {}
     paved = (y[f].mean(axis=1) > -0.07) & (n[f, 1].mean(axis=1) > 0.38)
-    for name, mask in [("Arch", ~paved), ("Deck", paved)]:
-        reference[name] = f[mask].ravel()
-        ii, ids = np.unique(reference[name], return_inverse=True)
-        common.push(
-            name, "Granite", data[ii], uv[ii], np.c_[c, c, c][ii], ids.reshape(-1, 3), n[ii]
-        )
-    with TemporaryDirectory(dir=output) as temp:
-        file = Path(temp) / (k + ".glb")
-        common.write(
-            file, True, scene="Hongye", generator="Saejae / fitted stone span", palette=["Granite"]
-        )
-        check_span(file, reference, data, n, uv, c)
-        file.replace(output / file.name)
+    write_granite(
+        output / (k + ".glb"),
+        "Hongye",
+        "Saejae / fitted stone span",
+        {"Arch": f[~paved], "Deck": f[paved]},
+        data,
+        n,
+        uv,
+        c,
+    )
     print("bounds", data.min(0), data.max(0), "loads", np.percentile(c, [1, 5, 50, 95]))
 
 
