@@ -84,13 +84,37 @@ func _check(key: String, level: Node, journey: Node) -> String:
 	for portal: Area3D in level.props_of("portal"):
 		if portal.has_node(^"Gwan") or not portal.get_node(^"Skin").visible:
 			return "이웃 맵 출입구 변경"
+	if not model.has_node("Doors/Left") or not model.has_node("Doors/Right"):
+		return "문짝 누락"
+	var left := model.get_node("Doors/Left") as MeshInstance3D
+	var right := model.get_node("Doors/Right") as MeshInstance3D
+	var pair := model.get_node("Doors") as Node3D
+	if not pair.transform.is_equal_approx(tower.transform) or pair.get_child_count() != 2:
+		return "겹친 문짝 또는 관문과 다른 배율"
+	for leaf: MeshInstance3D in [left, right]:
+		var expected_foot := 4.68 if key == "l" else 0.24
+		var hinge := Vector3(-5.76 if leaf == left else 5.76, 0, 6.85)
+		if absf(leaf.get_aabb().position.y - expected_foot) > 0.01 or not leaf.position.is_equal_approx(hinge):
+			return "문짝 높이 또는 회전축 오류"
+		if not leaf.is_visible_in_tree() or not leaf.has_node("Meok") or not is_zero_approx(leaf.rotation.y):
+			return "닫힌 문 또는 먹선 누락"
+		var pigments := []
+		for idx in leaf.mesh.get_surface_count():
+			var layer := leaf.get_surface_override_material(idx) as ShaderMaterial
+			if not layer or layer.shader != Paint.LOOK or layer.get_shader_parameter("bristle") != Paint.BRISTLE:
+				return "문짝 정자 채색 누락"
+			pigments.append(layer.get_shader_parameter("pigment"))
+		if not pigments.has(0) or not pigments.has(2):
+			return "문짝의 목재 또는 철물 누락"
+	var before: Vector3 = level.player.global_position
+	level.player.global_position = model.to_global(Vector3(0, 0, 65))
 	_reached = 0
 	for item: String in spec.items:
 		if boss.state() != "shut":
 			return "조건이 부족한데 진입이 허용됨"
 		boss.presence(false)
 		boss.presence(true)
-		if _reached != 0:
+		if _reached != 0 or model.is_processing():
 			return "조건이 부족한데 보스 진입"
 		journey.mark("taken", item)
 	if boss.state() != "open":
@@ -100,6 +124,30 @@ func _check(key: String, level: Node, journey: Node) -> String:
 	boss.presence(true)
 	if _reached != 1:
 		return "보스 진입 신호 수 오류"
+	if not model.is_processing():
+		return "문 열림 신호 누락"
+	model._process(3.0)
+	if left.rotation.y != 0.0 or right.rotation.y != 0.0:
+		return "접근 전 문이 열림"
+	level.player.global_position = model.to_global(Vector3(0, 0, 25))
+	model._process(0.10)
+	if left.rotation.y <= 0.0 or right.rotation.y != 0.0:
+		return "왼쪽 경첩 선행 오류"
+	model._process(1.0)
+	if not (left.rotation.y > -right.rotation.y and right.rotation.y < -0.5):
+		return "문이 안쪽으로 열리지 않음"
+	model._process(2.0)
+	if model.is_processing() or left.rotation_degrees.y < 85 or right.rotation_degrees.y > -85:
+		return "완전히 열리지 않음"
+	model.toggle_preview()
+	model._process(3.0)
+	if left.rotation.y != 0.0 or right.rotation.y != 0.0 or boss.state() != "open" or _reached != 1:
+		return "검수 동작이 진행 조건에 영향"
+	level.player.global_position = level._arrival("BOSS").origin
+	model.on_state(boss.state())
+	if model.is_processing() or left.rotation_degrees.y < 85 or right.rotation_degrees.y > -85:
+		return "관문 복귀 시 문이 닫힘"
+	level.player.global_position = before
 	return ""
 
 # 정자와 공통인 부재는 같은 셰이더, 먹선, 결 방향을 사용해야 한다.
@@ -151,6 +199,6 @@ func _check_art(tower: Node3D) -> String:
 		for part: String in PARTS[pigment]:
 			if not parts.has(part + "/" + pigment):
 				return "부재/재질 누락 " + part + "/" + pigment
-	if triangles != 84324 or groups != 34:
+	if triangles != 84942 or groups != 34:
 		return "관문 메시 변경 %s / %s" % [triangles, groups]
 	return ""

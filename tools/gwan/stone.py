@@ -10,6 +10,9 @@ DECK = (0.867712 - 0.103) * 18
 SPRING, RADIUS, RISE = 4.38, 6.17, 5.80
 RING, N = 1.69, 19
 CAP = 12.34
+# A 6.1 m leaf pivots at z=6.85 towards -Z. Leave space for the
+# ironwork at both ends and the dressed stone projecting below the soffit.
+RECESS_BACK, RECESS_FRONT, SOFFIT = 0.32, 7.26, 10.41
 M = "Granite"
 
 
@@ -54,8 +57,8 @@ def dressed(name, points, axis, tone, bevel=0.062):
 
 
 def arch_and_vault():
-    # Intrados and jambs are continuous through the tunnel. Recessed mortar
-    # behind every joint prevents pinholes when looking up towards daylight.
+    # Keep both mouths and the full-height jambs. Above the spring line the
+    # barrel stops short of the front reveal so the arched leaves can swing.
     jambs = [0, 1.63, 3.18, SPRING]
     opening = [vec(RADIUS, y, 0) for y in jambs[:-1]]
     opening += [arc(i) for i in range(N + 1)]
@@ -82,23 +85,62 @@ def arch_and_vault():
         # Recessed faces cut to the same angles as the outer ring.
         z1 = depth(a[1]) - 0.032
         z2 = depth(b[1]) - 0.032
-        p = [a - Z * z1, b - Z * z2, b + Z * z2, a + Z * z1]
+        overhead = min(a[1], b[1]) >= SPRING
+        end_a, end_b = (RECESS_BACK, RECESS_BACK) if overhead else (z1, z2)
+        p = [a - Z * z1, b - Z * z2, b + Z * end_b, a + Z * end_a]
         panel("Vault", p, normal, 0.38)
         div = (
             [-1.0, -0.76, -0.412, -0.08, 0.27, 0.68, 1.0]
             if i % 2
             else [-1.0, -0.61, -0.22, 0.16, 0.51, 0.81, 1.0]
         )
-        for start, end in zip(div, div[1:]):
-            patch = [
-                a + Z * (z1 * start),
-                b + Z * (z2 * start),
-                b + Z * (z2 * end),
-                a + Z * (z1 * end),
-            ]
+        # Keep six dressed blocks per course so the original seeded bevels
+        # and pigment offsets on the rest of the tower remain identical.
+        def intervals(z):
+            if overhead:
+                # Five blocks behind the recess and one in the front reveal.
+                cuts = [lerp(-z, RECESS_BACK, (t + 1) / (div[-2] + 1)) for t in div[:-1]]
+                return [*zip(cuts, cuts[1:]), (RECESS_FRONT, z)]
+            return [(z * u, z * v) for u, v in zip(div, div[1:])]
+
+        for (start, end), (u, v), (w, t) in zip(zip(div, div[1:]), intervals(z1), intervals(z2)):
+            patch = [a + Z * u, b + Z * w, b + Z * t, a + Z * v]
             value = rnd(0.51, 0.65) + 0.226 * abs((start + end) * 0.5)
             dressed("Vault", patch, normal, value, 0.054)
     return jambs
+
+
+def swing_recess():
+    # Front reveal bedding and the two shoulders between the arch and the
+    # square chamber. Vertical cuts meet the original radial joints exactly.
+    for i in range(N):
+        a, b = arc(i), arc(i + 1)
+        front = [a + Z * RECESS_FRONT, b + Z * RECESS_FRONT]
+        front += [q + Z * (depth(q[1]) - 0.032) for q in (b, a)]
+        panel("Vault", front, np.cross(Z, b - a), 0.38)
+        for z, normal in [(RECESS_BACK, Z), (RECESS_FRONT, -Z)]:
+            p = [a, b, vec(b[0], SOFFIT, 0), vec(a[0], SOFFIT, 0)]
+            panel("Vault", [q + Z * z for q in p], normal, rnd(0.47, 0.57))
+
+    def courses(origin, span, inward, rows):
+        def corner(row, z):
+            return origin + span * (row / rows) + z * Z
+
+        for row in range(rows):
+            cuts = joints(RECESS_BACK, RECESS_FRONT, 3, row)
+            for lo, hi in zip(cuts, cuts[1:]):
+                p = [
+                    corner(row, lo),
+                    corner(row + 1, lo),
+                    corner(row + 1, hi),
+                    corner(row, hi),
+                ]
+                panel("Vault", p, inward, 0.38)
+                dressed("Vault", p, inward, rnd(0.49, 0.65), 0.054)
+
+    for s in (-1, 1):
+        courses(vec(s * RADIUS, SPRING, 0), Y * (SOFFIT - SPRING), -s * X, 4)
+    courses(vec(-RADIUS, SOFFIT, 0), X * (2 * RADIUS), -Y, 6)
 
 
 def joints(lo, hi, count, row):
@@ -200,3 +242,4 @@ def stonework():
     jambs = arch_and_vault()
     wall(jambs)
     parapet()
+    swing_recess()
