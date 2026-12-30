@@ -82,6 +82,10 @@ python3 -B .agents/skills/saejae-level-review/scripts/test_seasonal_views.py
 
 [1스테이지 기술 검수 사례](../../../docs/art-handoff.md) · [1스테이지 판정표](../../../docs/final/stage1.json) · [2스테이지 판정표](../../../docs/final/stage2.json) · [단면, 비탈, 실제 하늘선 측정](../../../tests/viewpoints/README.md)
 
+## 건축물 추가와 교체
+
+정자·관문·석등·기도굴·성황당·홍예다리를 추가하거나 옮길 때 [건축물 배치와 회귀 검사](references/architecture.md)를 따른다. 정자는 조망이 확보된 곳만 선택한다.
+
 ## 참고 아트가 있는 작업
 
 [원본 전달 확인과 사계절별 검사](references/art-direction.md)를 제작 지시 전에 읽는다. 같은 조망을 실제 게임 카메라로 다시 찍을 수 있도록 [1스테이지 조망 기록](../../../docs/vistas.md)의 입력 기준과 판정 과정을 활용한다. 새 스테이지의 구도와 숫자는 해당 지형에서 다시 정한다.
