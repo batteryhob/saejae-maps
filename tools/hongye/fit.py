@@ -10,11 +10,13 @@ import json
 import struct
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import fast_simplification as fs
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gwan"))
 import common
@@ -29,6 +31,16 @@ def read_sculpt(source: Path, expected_sha: str):
     b = source.read_bytes()
     if hashlib.sha256(b).hexdigest() != expected_sha:
         raise ValueError(f"{source}: unexpected Higgsfield mesh for this fit")
+    g, access, _ = _glb(b)
+    part = g["meshes"][0]["primitives"][0]
+    v = access(part["attributes"]["POSITION"]).astype(float)
+    f = access(part["indices"]).reshape((-1, 3))
+    # Weld the source UV seams before decimating.
+    v, inv = np.unique(v, axis=0, return_inverse=True)
+    return v, inv[f]
+
+
+def _glb(b):
     n = struct.unpack_from("<I", b, 12)[0]
     g = json.loads(b[20 : 20 + n])
     data = b[28 + n :]
@@ -36,7 +48,7 @@ def read_sculpt(source: Path, expected_sha: str):
     def access(i):
         a = g["accessors"][i]
         view = g["bufferViews"][a["bufferView"]]
-        components = {"VEC3": 3, "SCALAR": 1}[a["type"]]
+        components = {"VEC3": 3, "VEC2": 2, "SCALAR": 1}[a["type"]]
         return np.frombuffer(
             data,
             dtype={5126: "<f4", 5125: "<u4", 5123: "<u2"}[a["componentType"]],
@@ -44,12 +56,7 @@ def read_sculpt(source: Path, expected_sha: str):
             offset=view.get("byteOffset", 0) + a.get("byteOffset", 0),
         ).reshape((-1, components))
 
-    part = g["meshes"][0]["primitives"][0]
-    v = access(part["attributes"]["POSITION"]).astype(float)
-    f = access(part["indices"]).reshape((-1, 3))
-    # Weld the source UV seams before decimating.
-    v, inv = np.unique(v, axis=0, return_inverse=True)
-    return v, inv[f]
+    return g, access, data
 
 
 def norm(a):
@@ -182,6 +189,87 @@ def bfit(v):
     return np.c_[xx, yy, zz]
 
 
+def clean_shell(f):
+    """Keep the original span, dropping only collapsed two-sided fins and tetrahedra."""
+    # Simplification leaves reverse-wound doublets on the coping.
+    # Removing just one of the opposite faces would leave a crack.
+    _, ids, counts = np.unique(np.sort(f, axis=1), axis=0, return_inverse=True, return_counts=True)
+    if counts.max() > 2:
+        raise ValueError("Unexpected stack of triangles in bridge")
+    order = np.argsort(ids)
+    pairs = f[order[counts[ids[order]] == 2]].reshape(-1, 2, 3)
+    if len(pairs):
+        reversed_faces = pairs[:, 1, ::-1]
+        opposite = [
+            np.all(pairs[:, 0] == np.roll(reversed_faces, n, axis=1), axis=1) for n in range(3)
+        ]
+        if not np.any(opposite, axis=0).all():
+            raise ValueError("Duplicate faces do not have opposite winding")
+    f = f[counts[ids] == 1]
+
+    # Two tiny tetrahedra in F each share an edge with the main span.
+    # Follow only ordinary edges to recover the continuous outside shell.
+    edges = np.vstack((f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]))
+    _, ids, owners = np.unique(
+        np.sort(edges, axis=1), axis=0, return_inverse=True, return_counts=True
+    )
+    order = np.argsort(ids)
+    pairs = order[owners[ids[order]] == 2].reshape(-1, 2) % len(f)
+    graph = coo_matrix((np.ones(len(pairs)), pairs.T), shape=(len(f), len(f)))
+    _, labels = connected_components(graph, directed=False)
+    sizes = np.bincount(labels)
+    main = sizes.argmax()
+    if sizes[main] <= 4:
+        raise ValueError("Missing bridge span")
+    for fragment in np.flatnonzero(sizes):
+        if fragment == main:
+            continue
+        tetra = f[labels == fragment]
+        if len(tetra) != 4 or len(np.unique(tetra)) != 4:
+            raise ValueError("Unexpected detached span")
+    return f[labels == main]
+
+
+def check_span(path, reference, data, n, uv, c):
+    """Check all retained corners after writing, including seams between materials."""
+    doc, access, binary = _glb(path.read_bytes())
+    if [node["name"] for node in doc["nodes"]] != list(reference):
+        raise ValueError("Bridge parts changed during export")
+    values = {
+        "POSITION": data,
+        "NORMAL": common.unit(n),
+        "TEXCOORD_0": uv,
+        "COLOR_0": np.c_[c, c, c] ** 1.85,
+    }
+    granite = common.pavilion_textures()["Granite"]
+    points = []
+    for node in doc["nodes"]:
+        name = node["name"]
+        (primitive,) = doc["meshes"][node["mesh"]]["primitives"]
+        material = doc["materials"][primitive["material"]]
+        texture = material["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+        image = doc["images"][doc["textures"][texture]["source"]]
+        view = doc["bufferViews"][image["bufferView"]]
+        start = view.get("byteOffset", 0)
+        if material["name"] != "Granite" or binary[start : start + view["byteLength"]] != granite:
+            raise ValueError(f"{name}: wrong pigment")
+        corners = access(primitive["indices"]).ravel()
+        for attr, original in values.items():
+            actual = access(primitive["attributes"][attr])[corners]
+            if not np.array_equal(actual, original[reference[name]].astype("<f4")):
+                raise ValueError(f"{name}: {attr} changed during cleanup")
+            if attr == "POSITION":
+                points.append(actual)
+    _, shell = np.unique(np.vstack(points), axis=0, return_inverse=True)
+    shell = shell.reshape(-1, 3)
+
+    # Every retained edge must have two faces, one in each direction.
+    e = np.vstack((shell[:, [0, 1]], shell[:, [1, 2]], shell[:, [2, 0]]))
+    _, counts = np.unique(np.sort(e, axis=1), axis=0, return_counts=True)
+    if np.any(counts != 2) or len(np.unique(e, axis=0)) != len(e):
+        raise ValueError("Open or folded bridge surface")
+
+
 def process(k, source, output):
     v, f = read_sculpt(source, SOURCES[k])
     if k == "f":
@@ -208,17 +296,23 @@ def process(k, source, output):
     c = np.clip(c, 0.20, 1.0)
     uv = np.c_[x + 0.50 * z, y + 0.91 * z] / [3.4, 4.5]
     common.groups.clear()
-    # Keep the existing seasonal road paint on the upper courses.
+    # Bake relief before removing hidden faces to preserve the original brushwork.
+    f = clean_shell(f)
+    reference = {}
     paved = (y[f].mean(axis=1) > -0.07) & (n[f, 1].mean(axis=1) > 0.38)
     for name, mask in [("Arch", ~paved), ("Deck", paved)]:
-        ii, ids = np.unique(f[mask], return_inverse=True)
+        reference[name] = f[mask].ravel()
+        ii, ids = np.unique(reference[name], return_inverse=True)
         common.push(
             name, "Granite", data[ii], uv[ii], np.c_[c, c, c][ii], ids.reshape(-1, 3), n[ii]
         )
-    file = output / (k + ".glb")
-    common.write(
-        file, True, scene="Hongye", generator="Saejae / fitted stone span", palette=["Granite"]
-    )
+    with TemporaryDirectory(dir=output) as temp:
+        file = Path(temp) / (k + ".glb")
+        common.write(
+            file, True, scene="Hongye", generator="Saejae / fitted stone span", palette=["Granite"]
+        )
+        check_span(file, reference, data, n, uv, c)
+        file.replace(output / file.name)
     print("bounds", data.min(0), data.max(0), "loads", np.percentile(c, [1, 5, 50, 95]))
 
 
