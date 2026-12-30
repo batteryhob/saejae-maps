@@ -1,11 +1,17 @@
 """Read-only placement statistics for the Saejae art review. No visual pass/fail."""
 import argparse
+from collections import Counter
 import ast
 import json
 import math
 from pathlib import Path
+import re
 from statistics import median
 import struct
+
+from trail_density import profile
+
+TREE_KEYS = set("birch cherry deciduous gold hornbeam maple oak pine willow zelkova".split())
 
 
 def read(path):
@@ -19,15 +25,17 @@ def xz(x, z):
     return struct.unpack("ff", struct.pack("ff", x, z))
 
 
-def roots(art, field, young):
+def tree_rows(art, field):
     if field == "d":
         # D shares a ledger between trees and rocks.
         code = (art / "d/field.gd").read_text(encoding="utf-8")
         stones = ast.literal_eval(code.split("const STONES = ", 1)[1].splitlines()[0])
         ledger = read(art / "d/site/ledger.json")
-        rows = [r for tile in ledger.values() for r in tile if r[0] not in stones]
-    else:
-        rows = read(art / field / "siting.json")["trees"]
+        return [r for tile in ledger.values() for r in tile if r[0] not in stones]
+    return read(art / field / "siting.json")["trees"]
+
+
+def roots(art, field, rows, young):
     original = [xz(*r[1:3]) for r in rows]
     valid = {xz(*r[:2]) for r in read(art / field / "clearance.json")["trees"]}
     code = (art / "shared/clearance.gd").read_text(encoding="utf-8")
@@ -66,39 +74,89 @@ def summary(area, adults, young, herbs, silver, samples):
                 sites=len(counts), median_30m=median(counts), empty_30m=counts.count(0))
 
 
-def audit(root, areas, sight, groups):
+def old_shrub_sources(art, edges, adult_keys):
+    """Regression signals for known placements. Not a classifier for arbitrary new meshes."""
+    issues = {}
+    for field, edge in edges.items():
+        if edge["young"]:
+            issues[f"{field}/edge/young"] = len(edge["young"])
+        count = sum(r[0].split("_")[0] in adult_keys for r in edge["herbs"])
+        if count:
+            issues[f"{field}/edge/herbs"] = count
+    if "d" in edges:
+        # D included miniature tree rows inside two manual arrays at the waterfall.
+        tree_row = re.compile(r"""\[\s*[-+.\deE]+\s*,\s*[-+.\deE]+\s*,\s*["'](\w+)["']\s*,""")
+        for path in (art/"d/fall").glob("*.gd"):
+            code = re.sub(r"#.*", "", path.read_text(encoding="utf-8"))
+            count = sum(kind in adult_keys for kind in tree_row.findall(code))
+            if count:
+                issues[f"d/fall/{path.name}"] = count
+    return issues
+
+
+def transferred(rows, previous):
+    def key(r):
+        return r[0].split("_")[0], struct.pack("<fff", *r[1:4])
+    fingerprints = {key(r) for r in previous}
+    return sum(key(row) in fingerprints for row in rows) if fingerprints else 0
+
+
+def audit(root, areas, sight, groups, *, legacy_root=None, trails=None):
     if not groups or any(len(g) != 3 or not g.isalpha() for g in groups):
         raise ValueError("Specify three map letters per stage")
     fields = "".join(groups)
     if len(set(fields)) != len(fields):
         raise ValueError("Repeated map ID")
-    maps, stages = {}, {}
+    maps, stages, edges, adult_keys = {}, {}, {}, TREE_KEYS.copy()
+    moved = {}
     for field in fields:
         edge = read(root / "art/shared/edge" / (field + ".json"))
-        trees = roots(root / "art", field, edge["young"])
+        edges[field] = edge
+        rows = tree_rows(root / "art", field)
+        adult_keys.update(r[0].split("_")[0] for r in rows)
+        young = edge["young"]
+        if legacy_root is not None:
+            old = read(legacy_root/"art/shared/edge"/(field+".json"))
+            count = transferred(rows, old["young"])
+            if count:
+                moved[field+"/adult_ledger"] = count
+        trees = roots(root / "art", field, rows, young)
         pts = [xz(*r["first"]["foot"][::2]) for r in sight["targets"] if r["map"] == field]
         samples = sample(pts, trees)
         herbs = edge["herbs"]
         silver = sum(r[0].split("_")[0] == "silver" for r in herbs)
-        maps[field] = summary(areas[field]["walk_after"], len(trees), len(edge["young"]),
+        maps[field] = summary(areas[field]["walk_after"], len(trees), len(young),
                               len(herbs), silver, samples)
         maps[field]["xz_adults_30m"] = samples
+        maps[field]["extra_by_kind"] = dict(sorted(Counter(r[0].split("_")[0] for r in herbs).items()))
+        if trails is not None:
+            maps[field]["trail"] = profile(trails[field], pts, trees)
     for group in groups:
         keys = ("walk_m2", "adults", "young", "extra_herbs", "silver_in_extra_herbs")
         totals = [sum(maps[m][k] for m in group) for k in keys]
         stages[group] = summary(*totals, [s for m in group for s in maps[m]["xz_adults_30m"]])
-    return dict(stages=stages, maps=maps, visual_review="unmeasured")
+    issues = old_shrub_sources(root/"art", edges, adult_keys)
+    issues.update(moved)
+    return dict(stages=stages, maps=maps, old_shrub_sources=issues,
+                checked_transfers=legacy_root is not None, visual_review="unmeasured")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("groups", nargs="+", help="e.g. abc def ghi jkl mno")
     parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--reject-miniatures", action="store_true",
+                        help="fail on old young, adult-in-herb or D fall miniature placements")
+    parser.add_argument("--legacy-root", type=Path, help="previous root to match edge rows against current tree ledgers")
+    parser.add_argument("--trails", type=Path, help="output of trails.gd for this terrain")
     parser.add_argument("--areas", type=Path, default=Path("docs/preart/checks/counts.json"))
     parser.add_argument("--sight", type=Path, default=Path("docs/nature/checks/gl-sight.json"))
     args = parser.parse_args()
     try:
-        result = audit(args.root, read(args.root/args.areas), read(args.root/args.sight), args.groups)
+        result = audit(args.root, read(args.root/args.areas), read(args.root/args.sight),
+                       args.groups, legacy_root=args.legacy_root, trails=read(args.trails) if args.trails else None)
     except (OSError, KeyError, TypeError, IndexError, ValueError, SyntaxError, OverflowError) as err:
         parser.error(f"Cannot measure this placement version: {err}")
     print(json.dumps(result, indent=2, allow_nan=False))
+    if args.reject_miniatures and result["old_shrub_sources"]:
+        raise SystemExit(1)
