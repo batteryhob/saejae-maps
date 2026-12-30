@@ -26,7 +26,7 @@ const SEAM := {"id": "text", "kind": "text", "u": "number", "y0": "number", "y1"
 	"half": "number"}
 const SLICK := {"id": "text", "poly": "list"}
 const SOLID := {"id": "text", "kind": "text", "size": "vec3", "at": "list"}
-const LINK := {"id": "text", "from": "vec3", "to": "vec3", "w": "number", "open": "flag"}
+const LINK := {"id": "text", "from": "vec3", "to": "vec3", "w": "number"}
 const ARENA := {"id": "text", "why": "text", "floor": "text", "center": "vec3", "clear": "number", "exits": "list"}
 const ROUTE := {"id": "text", "kind": "text", "via": "list"}
 const BEAT := {"id": "text", "why": "text", "pos": "vec3", "see": "list", "hide": "list"}
@@ -35,8 +35,8 @@ const PROP_MORE := {"start": {}, "portal": {"to": "text", "w": "number"}, "gate"
 	"prayer": {}, "plinth": {}, "stone": {}, "loot": {"pos": "place", "item": "text"}, "fox": {"reveals": "list"},
 	"npc": {"role": "text", "lines": "list"}, "fire": {"arena": "text"}, "kickrock": {"arena": "text"},
 	"splash": {"arena": "text"}, "leaf": {"arena": "text"}, "snow": {"arena": "text"},
-	"dummy": {"arena": "text"}, "lever": {"link": "text"}, "hint": {"r": "number", "text": "text"}}
-const KOREAN := {"text": "빈 칸이 아닌 문자열", "number": "유한한 수", "flag": "true나 false", "list": "배열",
+	"dummy": {"arena": "text"}, "hint": {"r": "number", "text": "text"}}
+const KOREAN := {"text": "빈 칸이 아닌 문자열", "number": "유한한 수", "list": "배열",
 	"rect": "Rect2", "vec2": "유한한 Vector2", "vec3": "유한한 Vector3", "place": "유한한 Vector3나 돌출부 id"}
 
 const ACTIONS := ["move_left", "move_right", "move_forward", "move_back", "look_left", "look_right", "look_up",
@@ -292,8 +292,6 @@ static func _typed(value: Variant, type: String) -> bool:
 			return value is String and (value as String).strip_edges() != ""
 		"number":
 			return (value is float or value is int) and is_finite(float(value))
-		"flag":
-			return value is bool
 		"list":
 			return value is Array
 		"rect":
@@ -633,11 +631,6 @@ static func _check_pieces(book: Book) -> void:
 			book.fail(id + ".to", "수평으로 1 m 이상, 경사 32도 이하여야 한다")
 		if row["w"] <= 0.7:
 			book.fail(id + ".w", "캡슐 지름 0.7 m보다 넓어야 한다")
-		var levers: int = 0
-		for prop: Dictionary in book.rows["props"]:
-			levers += int(prop["kind"] == "lever" and prop["link"] == id)
-		if (levers > 0) == bool(row["open"]):
-			book.fail(id + ".open", "열린 다리에 레버가 있다" if row["open"] else "닫힌 다리를 여는 레버가 없다")
 
 
 static func _check_arena(book: Book, row: Dictionary) -> void:
@@ -731,8 +724,6 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 			if KICKED.has(kind) and kind != book.stage["kicked"]:
 				book.fail(id + ".kind", "이 스테이지에서 차는 지물은 %s뿐이다" % book.stage["kicked"])
 			_check_refs(book, id + ".arena", [row["arena"]], ["arena"])
-		"lever":
-			_check_refs(book, id + ".link", [row["link"]], ["link"])
 		"hint":
 			if row["r"] <= 0.0:
 				book.fail(id + ".r", "0보다 커야 한다")

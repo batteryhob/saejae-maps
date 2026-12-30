@@ -227,7 +227,7 @@ func _surfaces():
 			continue
 		var slick=_slick(part,skin)
 		# 땅의 그림에 딸린 성황당 같은 것에는 땅 물감을 덮지 않는다.
-		var shell=skin.get_node("Surface") if kind=="ground" and skin.has_node("Surface") else skin
+		var shell=skin.get_node("Surface") if kind=="ground" else skin
 		for surface in shell.find_children("*","MeshInstance3D",true,false):
 			if surface in slick:continue
 			surface.material_override=land if kind=="ground" else cliff
@@ -268,7 +268,11 @@ func _slick(part:Node,skin:Node)->Array:
 	if part.get_meta("kind","")!="wall" or not (frost or (dusk and id==dusk.DRY_FALL)):return []
 	var bodies=part.find_children("*","CollisionShape3D",true,false)
 	var shells=skin.find_children("*","MeshInstance3D",true,false)
-	if bodies.size()!=shells.size():return []
+	if not bodies.any(func(b):return b.get_parent().name==&"slick"):return []
+	if bodies.size()!=shells.size():
+		# 어느 그물이 붙을 수 없는 면인지 모른다. 잡히는 벼랑처럼 칠하지 않고 벽을 통째로 비워 둔다.
+		push_error("Slick wall %s has %d shells for %d colliders"%[id,shells.size(),bodies.size()])
+		return shells
 	var on=shells.filter(func(s):return bodies[shells.find(s)].get_parent().name==&"slick")
 	for shell in on:
 		if frost:
@@ -279,7 +283,7 @@ func _slick(part:Node,skin:Node)->Array:
 		faces.append(shell.material_override)
 	return on
 
-# The lever owns visibility. Dress even a closed link under its existing Skin,
+# Dress the plain slab under its existing Skin,
 # but leave a bespoke art/<map>/<id>.tscn in the artist's hands.
 func _stone_link(link: Dictionary) -> void:
 	var skin: Node = stage.piece(link.id).get_node_or_null("Skin")
@@ -353,6 +357,10 @@ func _mesh(key:String):
 	elif role=="silver":
 		mesh=_feather(source)
 	if sown!=null:mesh=sown
+	elif role in ["grass","azalea"]:
+		# _sward()가 까닭을 알렸다. 원본 그물을 대신 세우지 않고 이 포기를 비운다.
+		meshes[key]=null
+		return null
 	for i in mesh.get_surface_count():
 		var ink=_paint(source.surface_get_material(i))
 		# Grass shares blade.tres with the flowers. Never tint their petals.
@@ -447,7 +455,7 @@ func _pull(out:Dictionary,row:Dictionary,pose:Transform3D,half:float,knots:Array
 func _sward(source:Mesh,variant:int,shrub:Mesh=null):
 	var fan:=_blades(source)
 	if fan.is_empty():
-		push_warning("Grass fan left as authored")
+		push_error("Unreadable grass fan: "+source.resource_path)
 		return null
 	var snow:=climate>.35
 	var close:=fan.size()>20

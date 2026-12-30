@@ -230,6 +230,19 @@ func _season(level: Node, key: String) -> void:
 					turned += 1
 					_check(brush in coat.shader.resource_path, "%s %s/%s 철이 다른 붓 %s" % [key, root.name, part.name, coat.shader.resource_path])
 		_check(turned > 0, "%s %s 채색 누락" % [key, root.name])
+	if key < "m":
+		return
+	# 솟은 눈이 굴의 돌바닥을 덮지 않는다. 눈의 높이는 2 m 칸마다 적힌 값을 이어 읽으므로 둘레 네 칸이 모두 0이어야 한다
+	var drift: Image = level.get_node(^"Pieces/ground/Skin/SeasonStudy").land.get_shader_parameter("drift").get_image()
+	var den: Node3D = level.piece(key + "_cave").get_node(^"Skin")
+	var deep := 0.0
+	for x: float in [-2.0, 0.0, 2.0]:
+		for z: float in [-2.4, 0.0, 1.5]:
+			var at := den.to_global(Vector3(x, 0.0, z))
+			var cell: Vector2 = ((Vector2(at.x, at.z) - level.data.bounds.position) / 2.0 - Vector2.ONE * 0.5).floor()
+			for step: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, Vector2.ONE]:
+				deep = maxf(deep, drift.get_pixelv(cell + step).r)
+	_check(deep == 0.0, "%s 굴 안에 솟은 눈 %.2f" % [key, deep])
 
 
 # 사당의 +Z에서 접근한다. 잘못된 물건에 상호작용해 기도가 실행되지 않도록 초점을 먼저 확인한다.

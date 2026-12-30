@@ -9,12 +9,18 @@ const RIVER := [
 const WISH = preload("res://seonghwang/wish.gdshader")
 const PAPER = preload("res://art/shared/hanji.png")
 const Ink = preload("res://art/shared/season/ink.gd")
+const Built = preload("res://art/shared/season/built.gd")
 
 
 func _ready() -> void:
 	var stone := pebble(0, 0.53, 0.30)
 	stone.name = "Wish"
 	add_child(stone)
+	var stage := get_parent()
+	while stage and not stage.is_in_group(&"map"):
+		stage = stage.get_parent()
+	if stage:
+		Built.settle(stage, self)
 
 
 func on_state(state: String) -> void:

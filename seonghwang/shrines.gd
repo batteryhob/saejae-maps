@@ -11,7 +11,11 @@ const PAD = preload("res://art/d/stone/bedrock_0.res")
 const STONE = preload("res://art/d/stone/stone.tres")
 const POSTS := [Vector2(-0.487, 0.252), Vector2(0.485, 0.252), Vector2(-0.487, -0.251), Vector2(0.485, -0.251)]  # 네 기둥의 가운데
 # 길목 쪽으로 열면 돌을 알아볼 자리(beats의 see)에서 앞기둥과 옆판이 돌을 덮는 사당. 문이 볼 방위를 정해 준다. 0도가 +z, 90도가 +x.
-const DOORS := {"i_stone1": -55.0}  # i_b8(-30도)과 길목(-90도) 사이. 두 쪽 모두 돌이 기둥 사이로 온전히 보인다
+const DOORS := {
+	"i_stone1": -55.0,  # i_b8(-30도)과 길목(-90도) 사이. 두 쪽 모두 돌이 기둥 사이로 온전히 보인다
+	"l_stone1": 30.0,  # l_b11(69도)과 길목(-6도) 사이. 길목만 보면 l_b11에서 돌이 5%만 남는다
+	"l_stone2": 60.0,  # l_b13(36도)과 길목(82도) 사이. 66%에서 99%로 는다
+}
 
 
 func _ready() -> void:

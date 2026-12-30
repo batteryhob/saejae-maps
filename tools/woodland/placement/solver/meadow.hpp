@@ -223,21 +223,6 @@ struct Probe {
         return false;
     }
 
-    // Only the authored roof tufts have a supporting rock in this band.
-    bool seat(Tuft &t) const {
-        V p = t.p;
-        float top = -1;
-        index.visit({p - V{0, .10f, 0}, p + V{0, .65f, 0}}, [&](const Obstacle &f) {
-            if (scene.stones[f.stone].key != "grotto") return false;
-            float y = 0;
-            if (crossing(f.face, p, y) && y <= .65f) top = max(top, y);
-            return false;
-        });
-        if (top < -.10f) return false;
-        t.p.y += top - .03f;
-        return true;
-    }
-
     // The swept test uses a square. Stretch the transverse axis fourfold
     // so tall slender fans do not reserve a circle around the whole rock.
     static V wind_axes(V p) { return {.904f * p.x + .427f * p.z, p.y, 4.f * (.904f * p.z - .427f * p.x)}; }
@@ -416,19 +401,9 @@ struct Sites {
     }
 
     bool relocate(Tuft &t, const Fan &fan, Probe &probe) {
+        // Never slide a ledge tuft sideways onto the valley heightfield.
+        if (t.special) return false;
         V p = t.p;
-        if (t.special) {
-            // Never slide a ledge tuft sideways onto the valley heightfield.
-            if (p.y - land.height(p) <= 1 || !probe.seat(t)) return false;
-            if (probe.test(t, fan) == CLEAR) return true;
-            // Shift across the roof only if the new point also has a support.
-            for (float r : {.09f, .18f, .27f})
-                for (int i = 0; i < 12; ++i) {
-                    t.p = p + V{r * std::cos(.523599f * i), 0, r * std::sin(.523599f * i)};
-                    if (probe.seat(t) && probe.test(t, fan) == CLEAR) return true;
-                }
-            return false;
-        }
         float angle = std::atan2(t.axes.x.z, t.axes.x.x);
         for (float radius : {.16f, .29f, .46f, .68f, .92f}) {
             for (int i = 0; i < 10; ++i) {

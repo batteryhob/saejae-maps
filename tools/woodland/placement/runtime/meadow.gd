@@ -16,9 +16,6 @@ const LOW := ["berry","flower","yellow","fern","azalea","reed","rockfern","clubm
 const TREES := ["oak","pine","maple","gold","cherry","birch","willow","hornbeam","zelkova"]
 
 func _initialize():
-	for key in ["D_ECO", "D_SHELTER", "D_RANGES"]:
-		OS.set_environment(key, "on")
-	OS.set_environment("D_STYLE", "light")
 	_run.call_deferred()
 
 func survey_meadow(tables: Dictionary, frame := Transform3D.IDENTITY, special := false):

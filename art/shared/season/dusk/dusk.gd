@@ -259,8 +259,6 @@ func _roofs(stage: Node) -> PackedVector4Array:
 
 ## 관목은 땅보다 먼저 서므로 연기와 불의 지도를 나중에 건다. 재 속에서 붉은 움이 돋은 탄 떨기(tan)는 다시 그을리지 않는다.
 func _scorch(companions) -> void:
-	if not companions or not companions.thicket:
-		return
 	for kind: String in companions.thicket.paints:
 		for mat: ShaderMaterial in companions.thicket.paints[kind]:
 			brand(mat)

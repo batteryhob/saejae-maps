@@ -52,7 +52,7 @@ class Work:
     def __init__(self, out, before, game, maps, binary):
         self.out, self.binary = out, binary
         self.env = dict(os.environ, HOME=str(out / "home"), GODOT_SILENCE_ROOT_WARNING="1")
-        for key in ("SJ_BASE_FOREST", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"):
+        for key in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"):
             self.env.pop(key, None)
         self.old, self.new = out / "before", out / "game"
         for folder, source in ((self.old, before), (self.new, game)):

@@ -6,10 +6,6 @@ var rows := []
 var out: FileAccess
 
 func _initialize():
-	# Never certify a test-only early ledger inherited from a shell session.
-	for key in ["D_ECO", "D_SHELTER", "D_RANGES"]:
-		OS.set_environment(key, "on")
-	OS.set_environment("D_STYLE", "light")
 	_run.call_deferred()
 
 func survey_instance(key: String, mesh: Mesh, pose: Transform3D, data: Color, stone: bool,
@@ -57,8 +53,6 @@ func _ledger(layer):
 					tables.erase(key)
 		layer.commit(batch, tables)
 	batch.free()
-	var grotto = layer.shelter.get_node("JointedStone")
-	survey_instance("grotto", grotto.mesh, grotto.global_transform, Color.BLACK, true, false, true)
 
 func _run():
 	var args := OS.get_cmdline_user_args()

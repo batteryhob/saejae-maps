@@ -25,7 +25,7 @@ const REACH := 58.0  # 이보다 멀면 그리지 않는다. 풀은 그 전에 �
 
 
 static func pick(stage: Node, rng: RandomNumberGenerator, tall := false) -> String:
-	var kinds: Array = (TALL if tall else LOW).get(stage.data.map, ["grass"])
+	var kinds: Array = (TALL if tall else LOW)[stage.data.map]
 	return kinds[rng.randi() % kinds.size()]
 
 

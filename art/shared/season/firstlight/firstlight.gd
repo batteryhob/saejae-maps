@@ -187,7 +187,7 @@ func _take(mat: Variant) -> void:
 		return  # 먹선 사본(제 주인이 다시 건다)과 그레이박스의 표식
 	mat.shader = _dawn.relight(day)
 	if mat.shader == day:
-		push_warning("firstlight: 밤빛으로 돌릴 줄 모르는 셰이더 " + day.resource_path)
+		push_error("firstlight: 밤빛으로 돌릴 줄 모르는 셰이더 " + day.resource_path)
 		return
 	_mats.append(mat)
 	mat.set_shader_parameter("fl_hour", hour)

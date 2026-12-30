@@ -44,7 +44,6 @@ class Removed(argparse.Action):
 def godot(folder, script=None, *args, limit=1200):
     """스크립트 오류가 나면 장면이 끝나지 않고 기다린다. 오류를 보는 즉시 멈춘다."""
     env = dict(os.environ, HOME=str(folder / "home"), GODOT_SILENCE_ROOT_WARNING="1")
-    env.pop("SJ_BASE_FOREST", None)
     cmd = ["godot", "--headless", "--path", str(folder / "game")]
     cmd += ["--script", str(script), "--", *map(str, args)] if script else ["--import"]
     run = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, start_new_session=True)

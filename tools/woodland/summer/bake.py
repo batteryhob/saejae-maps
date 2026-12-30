@@ -20,7 +20,6 @@ from wash import raster, _water
 
 def godot(folder, script=None, *args):
     env = dict(os.environ, HOME=str(folder / "home"), GODOT_SILENCE_ROOT_WARNING="1")
-    env.pop("SJ_BASE_FOREST", None)
     cmd = ["godot", "--headless", "--path", str(folder / "game")]
     cmd += ["--script", str(script), "--", *map(str, args)] if script else ["--import"]
     result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

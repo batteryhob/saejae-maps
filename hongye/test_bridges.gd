@@ -1,11 +1,13 @@
 extends SceneTree
 ## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://hongye/test_bridges.gd
 ## 열다섯 맵의 links를 모두 본다. 끝에 -- bf를 붙이면 그 맵만 돈다.
-## 실제 맵과 플레이어를 쓴다. 레버는 입력으로만 열며 기도 저장은 하지 않는다.
+## 실제 맵과 플레이어를 쓴다. 다리는 모두 처음부터 열려 있고, 위와 밑을 이동 입력만으로 양쪽에서 지난다. 저장은 하지 않는다.
 
 const Solids := preload("res://src/geo/solids.gd")
 # 홍예를 얹은 다리와 그 밑을 지나는 바닥. 여기 없는 다리는 기본 돌다리로 둔다. 고른 까닭은 README.md에 있다.
-const HONGYE := {"b_l1": ["b_f2"], "f_l1": ["f_f9", "f_f24"]}
+const HONGYE := {"a_l1": ["a_f3"], "b_l1": ["b_f2"], "f_l1": ["f_f9", "f_f24"]}
+# 밑길의 가운데 줄에서 좌우로 하부 여유를 재는 폭(m). A의 비탈 상판은 0.4 m만 물가로 가도 지도의 판정부터 3 m 밑으로 내려온다.
+const REACH := {"a_l1": 0.0}
 const TOLERANCE := 0.06  # 판석 표면과 원래 발판의 높이 차이(m)
 const CLEAR := 3.0  # 1.8 m 몸과 기본 시점에 여유를 둔다
 
@@ -48,14 +50,10 @@ func _run() -> void:
 func _bridge(stage: Node, link: Dictionary) -> void:
 	var piece: Node3D = stage.piece(link.id)
 	var skin := piece.get_node_or_null(^"Skin") as Node3D
-	_check(link.open == (link.id != "a_l1"), link.id + " 다리 설정 변경")
 	_check(skin != null, link.id + " Skin 누락")
 	if not skin:
 		return
 	_check_collision(piece, link)
-	if not link.open:
-		await _lever(stage, piece, skin, link)
-		return
 	_check(skin.is_visible_in_tree() and piece.can_process(), link.id + " 상시 개통 오류")
 	if not link.id in HONGYE:
 		_slab(skin, link.id)
@@ -65,8 +63,10 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 	var mesh := _surface(skin)
 	if mesh:
 		_deck(piece, link, mesh)
+		_landing(stage, piece, link, mesh)
 		for id: String in HONGYE[link.id]:
 			_under(stage, link, mesh, id)
+			await _pass(stage, link, mesh, id)
 	await _walk(stage, link.from, link.to)
 	await _walk(stage, link.to, link.from)
 
@@ -97,29 +97,6 @@ func _check_collision(piece: Node3D, link: Dictionary) -> void:
 func _ray(a: Vector3, b: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(a, b, 1)
 	return root.world_3d.direct_space_state.intersect_ray(query)
-
-
-func _lever(stage: Node, piece: Node3D, skin: Node3D, link: Dictionary) -> void:
-	var mid: Vector3 = (link.from + link.to) * 0.5
-	var lever: Node3D = stage.piece("a_lever1")
-	var base := lever.global_position + Vector3.LEFT
-	base.y = stage.ground.height(base.x, base.z)
-	stage.player.place(Transform3D(Basis(Vector3.UP, -PI / 2.0), base))
-	for _i in 8:
-		await physics_frame
-	_check(skin.scene_file_path.is_empty() and not skin.is_visible_in_tree() and not piece.can_process()
-			and _ray(mid + Vector3.UP, mid + Vector3.DOWN).is_empty(), "A 레버 전 표시 또는 충돌")
-	_check(stage.player.snapshot().focus == "a_lever1", "A 레버 상호작용 거리")
-	Input.action_press("interact")
-	await physics_frame
-	Input.action_release("interact")
-	for _i in 3:
-		await physics_frame
-	var hit := _ray(mid + Vector3.UP, mid + Vector3.DOWN)
-	_check(lever.state() == "open" and skin.is_visible_in_tree() and piece.can_process()
-			and hit.get("collider") == piece.get_node(^"solid"), "A 레버 후 표시 또는 충돌 누락")
-	_slab(skin, link.id)
-	print("[hongye] a_l1 lever=", lever.state(), " visible=", skin.is_visible_in_tree(), " collider=", hit.get("collider"))
 
 
 # 새벽(A–C)과 장마(G–I)는 셰이더를 제 빛으로 돌린 사본으로 갈아 끼운다. 사본의 경로는 원본의 경로로 끝난다(season/turn.gd).
@@ -187,6 +164,33 @@ func _deck(piece: Node3D, link: Dictionary, mesh: TriangleMesh) -> void:
 	print("[hongye] ", link.id, " deck samples=205 max_error=", snappedf(peak, 0.001))
 
 
+# 지도는 다리 양 끝에 밟고 오르는 자락을 둔다. 땅 위로 드러나 발이 서는 자락마다 같은 높이에 돌이 있어야 발이 뜨지 않는다.
+func _landing(stage: Node, piece: Node3D, link: Dictionary, mesh: TriangleMesh) -> void:
+	var body := piece.get_node(^"solid")
+	var steep: float = cos(stage.player.floor_max_angle)
+	var box := AABB(link.from, Vector3.ZERO).expand(link.to).grow(5.0)
+	var seen := 0
+	var peak := 0.0
+	var worst := Vector3.ZERO
+	for x in range(ceili(box.position.x * 5.0), floori(box.end.x * 5.0)):
+		for z in range(ceili(box.position.z * 5.0), floori(box.end.z * 5.0)):
+			var high := Vector3(x * 0.2, box.end.y, z * 0.2)
+			var foot := _ray(high, high + Vector3.DOWN * box.size.y)
+			if foot.is_empty() or foot.collider != body or foot.normal.y < steep:
+				continue
+			if foot.position.y < stage.ground.height(high.x, high.z) + TOLERANCE:
+				continue
+			var art := mesh.intersect_segment(foot.position + Vector3.UP * 0.5, foot.position + Vector3.DOWN * 0.5)
+			seen += 1
+			var off: float = 1.0 if art.is_empty() else absf(art.position.y - foot.position.y)
+			if off > peak:
+				peak = off
+				worst = foot.position
+	print("[hongye] ", link.id, " landing samples=", seen, " max_error=", snappedf(peak, 0.001), " at ", worst)
+	if link.id == "a_l1":
+		_check(peak <= TOLERANCE * 1.5, "%s 자락과 그림의 차이 %.3fm %s" % [link.id, peak, worst])
+
+
 # 실제 아랫길과 다리 중심선의 교점을 구해 건천·물길을 가로막는 면을 확인한다.
 func _under(stage: Node, link: Dictionary, mesh: TriangleMesh, id: String) -> void:
 	var a := Vector2(link.from.x, link.from.z)
@@ -205,6 +209,7 @@ func _under(stage: Node, link: Dictionary, mesh: TriangleMesh, id: String) -> vo
 			var gap := INF
 			for dx: float in [-1.0, 0.0, 1.0]:
 				for dz: float in [-1.0, 0.0, 1.0]:
+					dz *= REACH.get(link.id, 1.0)
 					var pos: Vector2 = cross_at + along * dx + along.orthogonal() * dz
 					var foot := Vector3(pos.x, stage.ground.height(pos.x, pos.y), pos.y)
 					var hit := mesh.intersect_segment(foot, foot + Vector3.UP * 16.0)
@@ -216,6 +221,57 @@ func _under(stage: Node, link: Dictionary, mesh: TriangleMesh, id: String) -> vo
 			print("[hongye] ", id, " min_clearance=", snappedf(gap, 0.01))
 			return
 	_check(false, id + " 다리와 경로 교점 누락")
+
+
+# 다리 밑을 이동 입력으로 양쪽에서 지난다. 걷는 틱마다 발에서 머리 위 돌까지 재고, 몸이 돌 그림에 묻히는지 본다.
+func _pass(stage: Node, link: Dictionary, mesh: TriangleMesh, id: String) -> void:
+	var row: Dictionary = stage.data.floors.filter(func(r: Dictionary) -> bool: return r.id == id)[0]
+	var mid: Vector3 = (link.from + link.to) * 0.5
+	var way := PackedVector2Array()
+	for p: PackedFloat32Array in stage.ground.trace(row.pts, 0.5):
+		if Vector2(p[0] - mid.x, p[2] - mid.z).length() < 9.0:
+			way.append(Vector2(p[0], p[2]))
+	var player: CharacterBody3D = stage.player
+	for turn in 2:
+		var start := Vector3(way[0].x, stage.ground.height(way[0].x, way[0].y), way[0].y)
+		var ahead := way[1] - way[0]
+		player.place(Transform3D(Basis.looking_at(Vector3(ahead.x, 0.0, ahead.y)), start))
+		for _i in 8:
+			await physics_frame
+		var gap := INF
+		var brushed := 0
+		var airborne := 0
+		var next := 1
+		for _i in way.size() * 20:
+			var here := Vector2(player.global_position.x, player.global_position.z)
+			while next < way.size() and here.distance_to(way[next]) < 0.4:
+				next += 1
+			if next == way.size():
+				break
+			_steer(player, here.direction_to(way[next]))
+			await physics_frame
+			airborne += int(not player.is_on_floor())
+			brushed += int(player.is_on_wall())
+			var foot: Vector3 = player.global_position
+			var hit := mesh.intersect_segment(foot, foot + Vector3.UP * 16.0)
+			if not hit.is_empty():
+				gap = minf(gap, hit.position.y - foot.y)
+		_steer(player, Vector2.ZERO)
+		_check(next == way.size() and airborne == 0 and brushed == 0, "%s 다리 밑 보행 실패 %s 뜬 틱 %d 쓸린 틱 %d" % [id, player.global_position, airborne, brushed])
+		_check(gap >= CLEAR and gap < INF, "%s 걸은 줄의 머리 위 %.2fm" % [id, gap])
+		print("[hongye] ", id, " pass steps=", way.size(), " headroom=", snappedf(gap, 0.01), " airborne=", airborne, " brushed=", brushed)
+		way.reverse()
+
+
+func _steer(player: CharacterBody3D, push: Vector2) -> void:
+	var yaw: float = player.camera.yaw
+	var ahead := push.dot(Vector2(-sin(yaw), -cos(yaw)))
+	var side := push.dot(Vector2(cos(yaw), -sin(yaw)))
+	for row: Array in [["move_forward", ahead], ["move_back", -ahead], ["move_right", side], ["move_left", -side]]:
+		if row[1] > 0.0:
+			Input.action_press(row[0], minf(row[1], 1.0))
+		else:
+			Input.action_release(row[0])
 
 
 func _walk(stage: Node, a: Vector3, b: Vector3) -> void:

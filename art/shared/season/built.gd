@@ -11,7 +11,7 @@ extends RefCounted
 const Vale = preload("res://art/shared/season/vale.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
 const WISH = preload("res://seonghwang/wish.gdshader")
-# 눈을 받는 채색과, 그 글에서 바꿔 넣을 자리. 글이 고쳐져 찾지 못하면 경고하고 눈 없이 둔다.
+# 눈을 받는 채색과, 그 글에서 바꿔 넣을 자리. 글이 고쳐져 찾지 못하면 오류를 낸다.
 const BRUSH := '#include "res://art/shared/season/sansu.gdshaderinc"'
 const FALL := {
 	"jeongja/pavilion.gdshader": {  # 기와(2)와 화강암(3)
@@ -115,7 +115,7 @@ static func _lay(day: Shader, places: Dictionary) -> Shader:
 	var code := day.code.replace(BRUSH, BRUSH + '\n#include "res://art/shared/season/snowcap.gdshaderinc"')
 	for place: String in places:
 		if not day.code.contains(place) or not day.code.contains(BRUSH):
-			push_warning("built: 눈을 얹을 자리를 찾지 못했다 " + day.resource_path)
+			push_error("built: 눈을 얹을 자리를 찾지 못했다 " + day.resource_path)
 			return day
 		code = code.replace(place, places[place])
 	var copy := Shader.new()

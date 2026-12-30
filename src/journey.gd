@@ -18,7 +18,7 @@ const SAVE_PATH := "user://s%d.json"  # 번호는 스테이지다
 const TEMP_PATH := "user://s%d.json.tmp"
 const MAP_PATH := "res://maps/%s.tscn"
 const DATA_PATH := "res://maps/%s_data.gd"  # 그 장면의 data_script. 계약서 3절의 이름 규칙이다
-const MARKS: Array[String] = ["lesson", "taken", "found", "met", "opened", "hinted"]
+const MARKS: Array[String] = ["lesson", "taken", "found", "met", "hinted"]
 const VEIL_SECONDS := 0.35  # Veil이 화면을 다 가릴 때까지 기다리는 시간
 const FOG_STRIDE := 256  # 안개 칸 번호는 ix + iz * 256
 const STAGE_STONES := 4  # 기획서의 스테이지 최대치. 맵 데이터에 돌이 더 있어도 저장은 이보다 많이 받지 않는다
@@ -152,7 +152,7 @@ func arrive(entry_id: String) -> void:
 
 ## fresh가 비어 있지 않으면 화면이 가려진 뒤 그 상태로 갈아 끼운다.
 func _cross(to_map: String, portal_id: String, fresh: Dictionary) -> void:
-	var scene := _load_map(to_map)  # 화면을 가리기 전에 열어 본다. 실패하면 지금 맵에 그대로 남는다
+	var scene := _load_map(to_map)
 	if scene == null:
 		return
 	traveling = true
@@ -165,11 +165,11 @@ func _cross(to_map: String, portal_id: String, fresh: Dictionary) -> void:
 	var error := get_tree().change_scene_to_packed(scene)
 	if error != OK:
 		push_error("journey: %s 맵으로 바꾸지 못했다: %s" % [to_map, error_string(error)])
-		arrive("")
+		get_tree().quit(2)
 
 
-## 저장을 받을 때와 같은 기준으로 맵을 가린다. 다른 스테이지의 맵은 없는 길이다.
-## 스테이지를 건너는 출입구가 데이터에 있어도 지금 진행을 든 채 넘어가지 않는다.
+## 저장을 받을 때와 같은 기준으로 맵을 가린다. 다른 스테이지의 맵은 없는 맵과 같다.
+## 열지 못하면 갈 곳이 없으므로 게임을 끝낸다.
 func _load_map(map_id: String) -> PackedScene:
 	var path := MAP_PATH % map_id
 	var scene: PackedScene = null
@@ -177,7 +177,7 @@ func _load_map(map_id: String) -> PackedScene:
 		scene = load(path) as PackedScene
 	if scene == null:
 		push_error("journey: 맵 장면을 열 수 없다: %s (%d스테이지)" % [path, stage])
-		tell("이 길은 아직 이어지지 않았다.")
+		get_tree().quit(2)
 	return scene
 
 
@@ -292,11 +292,9 @@ static func _write(text: String, number: int) -> Error:
 	return DirAccess.rename_absolute(TEMP_PATH % number, SAVE_PATH % number)
 
 
-## Windows의 이름 바꾸기는 기존 파일을 먼저 지운다. 그 사이에 꺼졌으면 다 쓴 임시 파일만 남는다.
+## 이름을 바꿔 확정한 정식 파일만 읽는다.
 static func _read_save(number: int) -> Dictionary:
 	var path := SAVE_PATH % number
-	if not FileAccess.file_exists(path):
-		path = TEMP_PATH % number
 	if not FileAccess.file_exists(path):
 		return {}
 	var state := _unpack(FileAccess.get_file_as_string(path), number)
@@ -366,6 +364,8 @@ static func _unpack(text: String, number := 1) -> Dictionary:
 	for key: String in ["marks", "stones", "fog"]:
 		if not (raw.get(key) is Dictionary):
 			return {}
+	if raw["marks"].size() != MARKS.size():  # MARKS 말고 다른 칸이 있으면 받지 않는다. 빠진 칸은 아래에서 거른다
+		return {}
 	if raw["stones"].size() > STAGE_STONES:
 		return {}
 	if not _is_placed(raw["map"], raw["prayer"], "prayer", number):

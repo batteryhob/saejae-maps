@@ -1,5 +1,5 @@
 extends Node3D
-## 홍예교의 +X는 길, Y=0은 보행면, Z는 폭 방향이다. 충돌과 개통 여부는 맵에서 관리한다.
+## 홍예교의 +X는 길, Y=0은 보행면, Z는 폭 방향이다. 통행 판정은 맵에서 관리한다.
 
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")

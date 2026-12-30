@@ -14,7 +14,7 @@ func _place() -> void:
 		_home = map.on_floor(id, map.where(row))
 	var record: Dictionary = journey.stone(id)
 	if record.get("at", "") == "ground" and not map.has_floor(record["pos"]):
-		journey.send_home(id)  # 저장한 뒤 지형이 바뀌어 그 자리에 바닥이 없다
+		journey.send_home(id)  # 기록된 자리에 바닥이 없다. 닿지 못하는 돌로 남기지 않는다
 
 
 # 바닥과 원래 자리는 모두 rest다. 내려놓은 돌을 돌려보낼 때는

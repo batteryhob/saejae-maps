@@ -67,7 +67,7 @@ static func bake(path: String, stage, assets: Dictionary, rows: Array, adults: D
 	for row in rows:
 		var stone: bool = row[4]
 		var key: String = row[0].get_slice("_",0)
-		if row[6] or key in ["wall","grotto","horizon","gravel"]:continue
+		if row[6] or key in ["wall","horizon","gravel"]:continue
 		var pose: Transform3D = row[2]
 		var p := pose.origin
 		var foot := Vector2(p.x,p.z)

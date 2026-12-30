@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://hongye/bridge.gd" id="1_bridge"]
+[ext_resource type="PackedScene" path="res://hongye/a.glb" id="2_span"]
+
+[node name="Hongye" type="Node3D"]
+script = ExtResource("1_bridge")
+length_m = 11.761374
+width_m = 2.0
+
+[node name="Masonry" parent="." instance=ExtResource("2_span")]

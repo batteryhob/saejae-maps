@@ -647,24 +647,6 @@
  #endif
  }
  #ifndef SS_BACK
---- a/art/d/trail/mineral.gdshader
-+++ b/art/d/trail/mineral.gdshader
-@@ -22,6 +22,7 @@
- }
- float dry(vec2 q){return clamp((texture(paper,q).r-.57)*4.3,-1.,1.);}
- #include "res://art/d/view/clear.gdshaderinc"
-+#include "res://review/wash.gdshaderinc"
- void fragment(){
-     if(actor_base.y<9000. && PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
-     vec3 p=point;
-@@ -66,5 +67,7 @@
-     ALBEDO=vec3(1.);
-     EMISSION=shade;
-     direct=ss_direct(lit,shade);
-+
-+	EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
- }
- void light(){DIFFUSE_LIGHT+=direct*.195*smoothstep(.28,.78,ATTENUATION);}
 --- a/art/d/view/ranges.gdshader
 +++ b/art/d/view/ranges.gdshader
 @@ -34,6 +34,7 @@

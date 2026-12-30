@@ -268,23 +268,15 @@ struct Habitat {
 
     bool replant(Plant &p, Check &check) {
         auto src = p.tuft;
-        auto &kind = check.models[src.model].kind;
-        bool special = src.special && kind != "berry";
-        bool roof = special && src.p.y - land.height(src.p) > 1;
-        if (roof && check.probe.seat(p.tuft) && check.test(p) == CLEAR) return true;
         // A raised ledge must never fall back to the valley heightfield.
-        if (special && !roof) return false;
+        if (src.special && check.models[src.model].kind != "berry") return false;
         float angle = std::atan2(src.axes.x.z, src.axes.x.x);
         for (float radius : {.12f, .22f, .34f, .50f, .69f, .91f, 1.16f}) {
-            if (roof && radius > .34f) break;
             for (int i = 0; i < 12; ++i) {
                 angle += .523598776f;
                 p.tuft = src;
                 p.tuft.p = src.p + V{radius * std::cos(angle), 0, radius * std::sin(angle)};
-                if (roof) {
-                    if (!check.probe.seat(p.tuft) || !gap(src.p, p.tuft.p, .12f)) continue;
-                } else if (!place(src, p.tuft, check.models[src.model]))
-                    continue;
+                if (!place(src, p.tuft, check.models[src.model])) continue;
                 if (check.test(p) == CLEAR) {
                     reserve(p.tuft.p);
                     return true;

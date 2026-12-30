@@ -14,6 +14,7 @@ const SNOW := {"m": Vector2(0.12, 0.38), "n": Vector2(0.42, 0.70), "o": Vector2(
 const LEE := 0.10  # 바람을 등진 골에 더 쌓이고 마루에서 깎이는 단계
 const BLOW := Vector2(0.904, 0.427)  # 바람이 가는 쪽. heap.gdshaderinc의 STILL_WIND와 같다
 const PLOT := 2  # 눈이 솟을 자리를 재는 칸(m). 땅의 그물(1.5 m)보다 잘 필요가 없다
+const DEN := Vector2(2.4, 2.4)  # 기도굴의 가운데에서 안벽까지(m)
 
 var _map := ""
 var _air: Environment
@@ -216,8 +217,8 @@ func _settle(land: ShaderMaterial, ground) -> void:
 	chart.update(image)
 
 
-## 눈이 솟아도 되는 자리. 길, 싸움터, 지물, 벽 앞, 언 개울은 비우고 가장자리는 둑처럼 오른다.
-func _plot(mask: Image) -> ImageTexture:
+## 눈이 솟아도 되는 자리. 길, 싸움터, 지물, 벽 앞, 언 개울, 굴 안은 비우고 가장자리는 둑처럼 오른다.
+func _plot(mask: Image, stage) -> ImageTexture:
 	var size := mask.get_size() / PLOT
 	var plan := mask.duplicate() as Image
 	plan.resize(size.x, size.y, Image.INTERPOLATE_TRILINEAR)
@@ -239,6 +240,17 @@ func _plot(mask: Image) -> ImageTexture:
 			var open := 1.0 - smoothstep(0.05, 0.52, shut[i * 4 + 2] / 255.0)
 			var bank := 1.0 - smoothstep(0.02, 0.44, way[i * 4] / 255.0)
 			out[i] = int(255.0 * open * bank * smoothstep(3.0, 11.0, float(edge)))
+	# 굴 안은 지붕 밑이다. 격자가 성겨서 벽 너머까지 비워야 안쪽 돌바닥이 눈에 덮이지 않는다
+	for row: Dictionary in stage.data.solids:
+		if row.kind != "cave":
+			continue
+		for at: Array in row.at:
+			var den := Transform2D(-deg_to_rad(at[3]), Vector2(at[0], at[2]) - stage.data.bounds.position)
+			var near := Rect2i(Vector2i(den.origin) / PLOT - Vector2i.ONE * 5, Vector2i.ONE * 11).intersection(Rect2i(Vector2i.ZERO, size))
+			for z in range(near.position.y, near.end.y):
+				for x in range(near.position.x, near.end.x):
+					var q := ((Vector2(x, z) + Vector2.ONE * 0.5) * PLOT * den).abs() - DEN
+					out[z * size.x + x] = int(out[z * size.x + x] * smoothstep(3.0, 5.0, q.max(Vector2.ZERO).length()))
 	return ImageTexture.create_from_image(Image.create_from_data(size.x, size.y, false, Image.FORMAT_R8, out))
 
 
@@ -247,7 +259,7 @@ func lay(land: ShaderMaterial, mask: Image, stage) -> void:
 	_map = stage.data.map
 	_settle(land, stage.ground)
 	land.shader = relight(land.shader)
-	land.set_shader_parameter("drift", _plot(mask))
+	land.set_shader_parameter("drift", _plot(mask, stage))
 	var walk := mask.duplicate() as Image
 	walk.adjust_bcs(TREAD, 1.0, 1.0)
 	land.set_shader_parameter("paths", ImageTexture.create_from_image(walk))

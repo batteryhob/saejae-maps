@@ -210,8 +210,7 @@ def main():
     for key in ['XDG_CONFIG_HOME','XDG_CACHE_HOME','XDG_DATA_HOME','XDG_STATE_HOME','PYTHONOPTIMIZE']:
         os.environ.pop(key,None)
     os.environ.update(HOME=str(out/'home'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',
-                      MKL_NUM_THREADS='1',PYTHONDONTWRITEBYTECODE='1',GODOT_SILENCE_ROOT_WARNING='1',
-                      D_ECO='on',D_MUK='on',D_STYLE='light',D_SHELTER='on',D_RANGES='on')
+                      MKL_NUM_THREADS='1',PYTHONDONTWRITEBYTECODE='1',GODOT_SILENCE_ROOT_WARNING='1')
     started = time.monotonic()
     if args.replay:
         replay_inputs(src)

@@ -1,5 +1,6 @@
 extends Node3D
 ## 정자 한 채의 그림. 맵 뿌리의 자식으로 두고 fit_ledge를 켜면 발밑의 지형에 주춧돌과 계단을 맞춘다. 건물은 늘 수직으로 선다.
+## 지형이 받치지 못하면 까닭을 알리고 서지 않는다. 평지에 세우는 것은 fit_ledge를 끈 미리보기뿐이다.
 const Mount = preload("jeongja_fit.gd")
 const Pigments = preload("paint.gd")
 const Eaves = preload("eaves.gd")
@@ -25,8 +26,11 @@ func _ready() -> void:
 	var mapped := fit_ledge and level.has_signal("playable") and level.has_method("snapshot")
 	if mapped and not level.call("snapshot").get("playable", false):
 		await Signal(level, "playable")
+	if fit_ledge and not _on_ledge():
+		hide()
+		return
 	# 여기서 프레임을 넘기지 않는다. 밤빛과 장마가 물들이기 전에 다 칠해야 한다.
-	Mount.apply(model, _cap if fit_ledge and _on_ledge() else _flat, Ink.new() if use_ink else null)
+	Mount.apply(model, _cap if fit_ledge else _flat, Ink.new() if use_ink else null)
 	if cel_shading:
 		Pigments.paint(model, use_ink, brush_strength)
 	var land := level.get_node_or_null(^"Pieces/ground/Skin") if mapped else null
@@ -59,7 +63,8 @@ func _on_ledge() -> bool:
 		var at := model.to_global(Vector3(spot.x, 0, spot.y))
 		var h := _cap(at.x, at.z)
 		if not is_finite(h) or h > at.y + .26 or h < at.y - .6:
-			push_warning("Jeongja needs the cliff collision beneath all six plinths and both steps. Keeping level feet.")
+			push_error("jeongja: 받칠 땅이 맞지 않아 세우지 않는다. %s 정자 좌표 %s: %s" % [
+					get_path(), spot, "%+.2f m" % (h - at.y) if is_finite(h) else "땅 없음"])
 			return false
 	return true
 

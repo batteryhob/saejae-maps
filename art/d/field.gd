@@ -14,8 +14,6 @@ const MID_SAMPLES = StreamGrid.MID_SAMPLES
 const STONES = ["slab","stream","shard","gravel","bedrock","talus","tor"]
 const LOW = ["rockfern","clubmat","hosta","rhodo","daylily"]
 const SINK = {"talus":.023,"bedrock":.028,"gravel":.008,"tor":.048}
-var eco_layer:=OS.get_environment("D_ECO")!="off"
-var ink_layer:=OS.get_environment("D_MUK")!="off"
 
 var level
 var ground
@@ -45,10 +43,9 @@ var layout=preload("res://art/shared/grove_layout.gd").new("d",clearance)
 var silhouettes:Dictionary=load_silhouettes()
 func load_silhouettes()->Dictionary:
 	var choices:Dictionary={}
-	if eco_layer:
-		var list=JSON.parse_string(FileAccess.get_file_as_string("res://art/d/site/silhouettes.json"))
-		for entry in list:
-			choices[Vector2(entry[0],entry[1])]=entry
+	var list=JSON.parse_string(FileAccess.get_file_as_string("res://art/d/site/silhouettes.json"))
+	for entry in list:
+		choices[Vector2(entry[0],entry[1])]=entry
 	return choices
 
 var habitat:Image
@@ -57,7 +54,6 @@ var highland:=Node3D.new()
 var cliff_meadow:Node3D
 var distant:={}
 var water_fx:=Node3D.new()
-var shelter:Node3D
 var surface_survey:ImageTexture
 
 var shader_land:ShaderMaterial
@@ -78,7 +74,9 @@ func register_paint(mat:ShaderMaterial):
 # Keep the resource bindings (including alpha atlases and path coverage)
 # on the shared materials. Changing a look never rebuilds the terrain or HUD.
 func apply_style(mode:String):
-	if mode not in STYLES:mode="light"
+	if mode not in STYLES:
+		push_error("Unknown D look: "+mode)
+		return
 	if mode==active_style:return
 	for entry in materials:
 		var mat:ShaderMaterial=entry[0]
@@ -87,7 +85,8 @@ func apply_style(mode:String):
 		var shader_path="res://art/d/looks/"+mode+"/"+src.get_file()
 		var target=original
 		if mode=="light" and "/snow/pigment" in src:target=load("res://art/d/looks/light/snow_pigment.gdshader")
-		if mode!="base" and "/snow/" not in src and ResourceLoader.exists(shader_path):
+		# Only the petals keep their base shader in the light look.
+		if mode!="base" and "/snow/" not in src and not (mode=="light" and mat==drift):
 			target=load(shader_path)
 		if mat.shader==target:continue
 		mat.shader=target
@@ -102,7 +101,7 @@ func apply_style(mode:String):
 			mat.set_shader_parameter("site",shader_land.get_shader_parameter("paths"))
 			mat.set_shader_parameter("freeze",winter)
 			mat.set_shader_parameter("wash_field",surface_survey)
-		if season=="spring" and eco_layer:
+		if season=="spring":
 			var roots_image: Image = load("res://art/d/contact.res")
 			shader_land.set_shader_parameter("root_mask", ImageTexture.create_from_image(roots_image))
 	clearances=[]
@@ -111,11 +110,6 @@ func apply_style(mode:String):
 	for mat in painted+painted.map(line.back).filter(func(ink):return ink!=null):
 		for uniform in mat.shader.get_shader_uniform_list():
 			if uniform.name=="actor_base":clearances.append(mat)
-	if mode=="light":
-		for mat in [shader_land,shader_rock]:
-			mat.set_shader_parameter("pigment_on",ink_layer and OS.get_environment("D_MUK")!="surface")
-			mat.set_shader_parameter("muk",ink_layer and OS.get_environment("D_MUK")!="palette")
-			mat.set_shader_parameter("sumuk",float(OS.get_environment("D_MUK")=="bold"))
 	active_style=mode
 	brush_setting()
 	print("D STYLE ",active_style," / ",season)
@@ -147,14 +141,10 @@ func _ready():
 	scenery.add_child(water_fx)
 	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level)
 	plant_ledge()
-	if season=="spring" and eco_layer:cliff_meadow=preload("res://art/d/fall/foot.gd").new().build(self)
-	# 회색 상자에 두르던 바위 덮개다. 기도굴의 그림이 있으면 제 암반이 산과 잇는다.
-	if OS.get_environment("D_SHELTER")!="off" and level.swap_path("art","d_cave").is_empty():
-		shelter=preload("res://art/d/trail/grotto.gd").new().build(self)
-	if OS.get_environment("D_RANGES")!="off":preload("res://art/d/view/ridges.gd").new().build(scenery,season)
-	apply_style(OS.get_environment("D_STYLE"))
+	if season=="spring":cliff_meadow=preload("res://art/d/fall/foot.gd").new().build(self)
+	preload("res://art/d/view/ridges.gd").new().build(scenery,season)
+	apply_style("light")
 	settle_mist()
-	print("ECO ",eco_layer," MUK ",ink_layer)
 	print("D FIELD ", season," startup_ms=",Time.get_ticks_msec()-t, " tiles=", cells.size())
 
 # One map of valley floors for every material that fades with distance. Streamed
@@ -174,13 +164,12 @@ func paths():
 	mask=load("res://art/d/site/site.res")
 	habitat=load("res://art/d/site/habitat.res")
 	surface_survey=ImageTexture.create_from_image(load("res://art/d/site/wash.res"))
-	if eco_layer:
-		for key in ["zelkova","hornbeam","willow","gorge_bark"]:
-			var grove_mat=load("res://art/shared/plants/"+key+".tres")
-			grove_mat.set_shader_parameter("autumn",autumn)
-			grove_mat.set_shader_parameter("spring",season=="spring")
-			grove_mat.set_shader_parameter("winter",winter)
-			local_mats.append(grove_mat)
+	for key in ["zelkova","hornbeam","willow","gorge_bark"]:
+		var grove_mat=load("res://art/shared/plants/"+key+".tres")
+		grove_mat.set_shader_parameter("autumn",autumn)
+		grove_mat.set_shader_parameter("spring",season=="spring")
+		grove_mat.set_shader_parameter("winter",winter)
+		local_mats.append(grove_mat)
 	for part in ["stone/stone","birch/birch","birch/birch_bark","reed/reed"]:
 		var mat=load("res://art/d/"+part+".tres")
 		mat.set_shader_parameter("autumn",autumn)
@@ -274,7 +263,6 @@ func _process(_delta):
 	for mat in clearances:mat.set_shader_parameter("actor_base",player.global_position)
 	for mat in [shader_land,shader_rock]:
 		if mat:mat.set_shader_parameter("walker",player.global_position)
-	if shelter:shelter.visible=player.global_position.distance_squared_to(Vector3(38,141,-359))<113.*113.
 	highland.visible=player.global_position.distance_to(Vector3(4,122,-150))<86.
 	if cliff_meadow:cliff_meadow.visible=player.global_position.distance_to(Vector3(2,49,-124))<104.
 	var point:=Vector2(player.global_position.x,player.global_position.z)
@@ -403,7 +391,7 @@ func tile(id:Vector2i,origin:Vector2,lod:int,surface_only:=false):
 	plant_rows(tables,id,lod,false,surface_only)
 	var rng=RandomNumberGenerator.new()
 	if lod<2:
-		if season=="spring" and eco_layer:companions.plant(id,tables)
+		if season=="spring":companions.plant(id,tables)
 		if (autumn or season=="spring") and lod==0 and not survey:
 			rng.seed=hash(Vector3i(id.x,id.y,1984))
 			scatter(batch,origin,rng)
@@ -435,7 +423,7 @@ func tile(id:Vector2i,origin:Vector2,lod:int,surface_only:=false):
 			var outcrop=3.2*eco.a
 			var patch=sin(.91*p.x+.54*p.y)+.79*sin(.63*p.y-.19*p.x)+.31*cos(band*2.)
 			var summer=season=="summer"
-			var group=eco_layer and not winter and path>1.17 and patch>-.31
+			var group=not winter and path>1.17 and patch>-.31
 			var rough=outcrop<1.43 and outcrop>.36 and water>.47
 			if group and rough and summer and path>2.16 and water>2. and m>.078 and r<.097 and light>.29 and patch>.11:
 				k="rhodo"
@@ -501,7 +489,7 @@ func tile(id:Vector2i,origin:Vector2,lod:int,surface_only:=false):
 			else:
 				var depth=.04 if k=="rhodo" else (.016 if k in LOW else .028+m*.19)
 				put(tables,k,detail,var_id,p,h-depth,s,rot)
-	if season=="spring" and eco_layer:clearance.meadow(tables,detail_starts)
+	if season=="spring":clearance.meadow(tables,detail_starts)
 	footprint.clear(tables,detail_starts,{},Rect2(origin,Vector2.ONE*TILE))
 	if survey:
 		get_tree().survey_meadow(tables)
@@ -556,9 +544,9 @@ func meadow_range(foot:Vector2,shared:=false)->Color:
 	return StreamGrid.meadow_range(foot,2 if shared else 1)
 
 func commit(batch,tables,detail_starts:Dictionary={}):
-	# The waterfall bank shares the crest batch. The shelter uses local poses.
-	if batch==highland or batch.name==&"PassShelter":
-		if season=="spring" and eco_layer:clearance.meadow(tables,{},batch.transform)
+	# The waterfall bank shares the crest batch.
+	if batch==highland:
+		if season=="spring":clearance.meadow(tables,{},batch.transform)
 		if is_inside_tree() and get_tree().has_method(&"survey_meadow"):
 			get_tree().survey_meadow(tables,batch.transform,true)
 	for key:String in tables:
@@ -574,7 +562,7 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 		var audit:bool=(is_tree or stone) and (batch==highland or batch.has_meta(&"survey")) and is_inside_tree() and get_tree().has_method(&"survey_instance")
 		var detail_start:int=detail_starts.get(key,-1)
 		var streamed_herb:bool=not is_tree and not stone and (batch.has_meta(&"lod") or detail_start>=0)
-		var has_params:=fit_roots or (eco_layer and is_tree) or streamed_herb
+		var has_params:=fit_roots or is_tree or streamed_herb
 		var bent:=false
 		mm.use_custom_data=has_params
 		# Explicit white instance tint keeps the custom fit out of the
@@ -585,7 +573,7 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 			var pose:Transform3D=tables[key][i]
 			# Ledger trees were fitted before streaming. Keep static local props
 			# in their authored frame, outside the terrain relocation table.
-			var ledger_tree:bool=is_tree and batch!=highland and batch.name!=&"PassShelter"
+			var ledger_tree:bool=is_tree and batch!=highland
 			if stone or (is_tree and not ledger_tree):pose=clearance.fit(pose,stone)
 			mm.set_instance_transform(i,pose)
 			var data=Color(0.,0.,0.,1.)

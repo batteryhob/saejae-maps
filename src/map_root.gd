@@ -7,6 +7,7 @@ extends Node3D
 ## 아트 교체는 표현 담당이 art/<map>/<id>.tscn으로 하고, 충돌 교체는 여기서 pieces/<map>/<id>.tscn으로 한다.
 ## 두 경우 모두 id, 진행 상태, 연결은 데이터와 Journey에 남아 있어 바뀌지 않는다. docs/replacement.md
 ## 데이터에 없는 건물을 덧지을 자리는 id가 annex인 조각 하나다. pieces/<map>/annex.tscn이 없는 맵에는 서지 않는다.
+## 있어야 할 장면이 빠졌거나 데이터, 장면, 바닥이 잘못됐으면 다른 모양으로 메우지 않고 stop()으로 게임을 끝낸다.
 ##
 ## 데이터만으로 정해지는 지면, 벽, 충돌은 맵을 떠나도 남겨 두고 다시 열 때 쓴다. docs/load.md
 
@@ -17,6 +18,8 @@ const Ground := preload("res://src/geo/ground.gd")
 const Wall := preload("res://src/geo/wall.gd")
 const Solids := preload("res://src/geo/solids.gd")
 const Player := preload("res://src/player/player.gd")
+const Blockout := preload("res://src/view/blockout.gd")
+const Hud := preload("res://src/view/hud.gd")
 const PROPS := {
 	"start": preload("res://src/props/start.gd"),
 	"portal": preload("res://src/props/portal.gd"),
@@ -33,12 +36,14 @@ const PROPS := {
 	"leaf": preload("res://src/props/leaf.gd"),
 	"snow": preload("res://src/props/snow.gd"),
 	"dummy": preload("res://src/props/dummy.gd"),
-	"lever": preload("res://src/props/lever.gd"),
 	"hint": preload("res://src/props/hint.gd"),
 }
-# 표현은 없어도 되는 파일이라 preload하지 않는다. 빠지거나 깨져도 맵은 그대로 열린다.
-const BLOCKOUT_PATH := "res://src/view/blockout.gd"
-const HUD_PATH := "res://src/view/hud.gd"
+# 교체 장면이 꼭 있어야 하는 자리. kind는 모든 맵, <맵>/<id>는 그 맵의 것이다. 적지 않은 자리는 비어 있어도 된다. A C N O에는 정자가 없다
+const NEEDED := {
+	"pieces": ["cave", "f/f_gate", "i/i_gate", "l/l_gwan", "b/annex", "d/annex", "e/annex", "f/annex", "g/annex",
+		"h/annex", "i/annex", "j/annex", "k/annex", "l/annex", "m/annex"],
+	"art": ["ground", "prayer", "plinth", "stone", "f/BOSS", "i/BOSS", "l/BOSS", "a/a_l1", "b/b_l1", "f/f_l1", "d/d_pine1"],
+}
 
 const KEPT := 3  # 셈해 둔 것을 남기는 맵의 수. 한 스테이지의 세 맵을 오가는 동안에는 버리지 않는다
 
@@ -55,7 +60,7 @@ const CLIMB_LESSON_GAIN := 10.0
 const FOG_CELL := 10.0
 const FOG_REACH := 30.0
 const FOG_PERIOD := 0.25
-const LANDMARKS: Array[String] = ["portal", "gate", "prayer", "plinth", "npc", "lever"]  # 벽처럼 안개가 걷히면 지도에 뜬다
+const LANDMARKS: Array[String] = ["portal", "gate", "prayer", "plinth", "npc"]  # 벽처럼 안개가 걷히면 지도에 뜬다
 const DROP_AHEAD := 0.9
 const DROP_NEAR := 0.45  # 벼랑 끝에 걸터서면 몸의 축이 0.23 m까지 허공에 나간다. 그때 뒤와 옆에서 바닥을 찾는 거리
 const DROP_CLEARANCE := 0.3  # 돌의 반지름
@@ -72,6 +77,7 @@ var _rows: Dictionary = {}  # id → 데이터 행
 var _lists: Dictionary = {}  # id → 그 행이 있는 목록. 돌출부는 "relief"이고 행은 돌출부가 붙은 벽이다
 var _entry := ""
 var _open := false
+var _broken := false  # stop()을 불렀다. 맵을 열지 않는다
 var _fog_clock := 0.0
 var _made: Made
 var _checking := -1  # 높이 검사를 맡긴 작업. 없거나 이미 거뒀으면 -1이다
@@ -118,13 +124,15 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 
-	if data.is_empty():
-		push_error("map: data_script에 const DATA가 없다: %s" % scene_file_path)
 	_lapped = Time.get_ticks_msec()
 	_made = _recall()
 	var fresh := _made == null
-	if data.is_empty() or (fresh and _report(Schema.check(data))):
-		get_tree().quit(2)
+	if data.is_empty():
+		stop("data_script에 const DATA가 없다: %s" % scene_file_path)
+	elif fresh:
+		for fault in Schema.check(data):
+			stop(fault)
+	if _broken:
 		return
 	_lap("구조 검사")
 	var clock := _lapped
@@ -140,11 +148,12 @@ func _ready() -> void:
 	# 새 충돌이 물리 공간에 들어간 뒤에야 레이로 바닥을 찾을 수 있다
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	if _refuse_ground():  # settle()은 바닥이 없는 돌을 처음 자리로 돌려보낸다. 그 전에 가린다
-		await get_tree().physics_frame
-		await get_tree().physics_frame
 	for prop in _folder("Props").get_children():
 		prop.settle()
+	for door: Area3D in props_of("portal") + props_of("gate"):
+		_arrival(door.id)  # 들어온 문이 아니어도 도착 자리에 바닥이 없으면 여기서 멈춘다
+		if door.row.has("to") and Hud.Atlas.data_of(door.row["to"]).is_empty():
+			stop("%s 너머 %s 맵의 데이터를 열 수 없다" % [door.id, door.row["to"]])
 
 	# 든 돌이 그리는 프레임마다 손의 자리를 물으므로, 프레임을 넘기기 전에 player부터 세운다
 	_entry = _choose_entry(wishes)
@@ -156,7 +165,12 @@ func _ready() -> void:
 	_lap("표현")
 	_finish_check()
 	_lap("검사 대기")
-	_report(_made.faults)  # 다시 연 맵도 같은 오류를 알린다
+	for fault in _made.faults:
+		stop(fault)
+	if not _broken and not _is_dressed():
+		stop("그림이나 화면 표시를 다 세우지 못했다")
+	if _broken:
+		return
 	_remember()
 	print("[map %s] 지면 %d ms, 전체 %d ms, 시작 %s" % [
 			data["map"], _spent.get("지면", 0), Time.get_ticks_msec() - clock, _entry])
@@ -177,6 +191,13 @@ func _physics_process(delta: float) -> void:
 	if _fog_clock <= 0.0:
 		_fog_clock = FOG_PERIOD
 		_journey.reveal(data["map"], _cells_around(player.global_position))
+
+
+## 맵이 깨졌다. 다른 것으로 메우지 않고 까닭을 알린 뒤 게임을 끝낸다. 이 프레임이 마지막이라 _ready()의 다음 await는 돌아오지 않는다.
+func stop(fault: String) -> void:
+	push_error("map %s: %s" % [data.get("map", "?"), fault])
+	_broken = true
+	get_tree().quit(2)
 
 
 ## 여는 도중에 맵이 사라져도 맡긴 검사를 거둔다.
@@ -220,7 +241,7 @@ func anchor(id: String) -> Vector3:
 			return Vector3(row["at"][0][0], row["at"][0][1], row["at"][0][2])
 		"links":
 			return (row["from"] + row["to"]) * 0.5
-	push_error("map %s: anchor를 줄 수 없는 id: %s" % [data["map"], id])
+	stop("anchor를 줄 수 없는 id: %s" % id)
 	return Vector3.ZERO
 
 
@@ -271,7 +292,7 @@ func snapshot() -> Dictionary:
 		var kind: String = node.get_meta("kind")
 		pieces[id] = {
 			"kind": kind,
-			"state": ("open" if node.visible else "shut") if kind == "link" else "",
+			"state": "",
 			"pos": anchor(id) if _rows.has(id) else node.global_position,  # 지면과 annex는 데이터에 행이 없다
 		}
 	for prop: Area3D in _folder("Props").get_children():
@@ -286,11 +307,47 @@ func snapshot() -> Dictionary:
 
 
 ## id를 바꿀 장면 <folder>/<맵>/<id>.tscn. 충돌은 pieces, 그림은 art에서 찾고 없으면 빈 문자열이다.
-## 다른 맵에서 들고 온 돌은 id 앞글자의 맵에서 찾는다. 출입구처럼 밑줄이 없는 id는 이 맵의 것이다.
 func swap_path(folder: String, id: String) -> String:
-	var home: String = id.get_slice("_", 0) if id.contains("_") else data["map"]
-	var path := "res://%s/%s/%s.tscn" % [folder, home, id]
+	var path := "res://%s/%s.tscn" % [folder, _slot(id)]
 	return path if ResourceLoader.exists(path) else ""
+
+
+## 다른 맵에서 들고 온 돌은 id 앞글자의 맵에서 찾는다. 출입구처럼 밑줄이 없는 id는 이 맵의 것이다.
+func _slot(id: String) -> String:
+	return "%s/%s" % [id.get_slice("_", 0) if id.contains("_") else data["map"], id]
+
+
+## 교체 장면으로 세울 자리인가. 비워 두면 안 되는 자리는 파일이 없어도 true라 open_swap()이 멈춘다.
+func is_swapped(folder: String, id: String, kind: String) -> bool:
+	return kind in NEEDED[folder] or _slot(id) in NEEDED[folder] or swap_path(folder, id) != ""
+
+
+## 교체 장면을 연다. flaw는 쓰지 못할 까닭을 주고, 없으면 빈 문자열이다. 쓰지 못할 장면이면 멈추고 null을 준다. 그 자리는 비워 둔다.
+func open_swap(folder: String, id: String, flaw: Callable) -> Node3D:
+	var path := "res://%s/%s.tscn" % [folder, _slot(id)]
+	var lost := _lost(path)
+	var root: Node = load(path).instantiate() if lost == "" else null
+	var why: String = flaw.call(root) if lost == "" else "없거나 깨진 파일이 있다(%s)" % lost
+	if why == "":
+		return root as Node3D
+	stop("%s 교체 장면을 쓸 수 없다. %s: %s" % [id, why, path])
+	if root != null:
+		root.free()
+	return null
+
+
+## path와 그 장면이 쓰는 파일 가운데 없거나 깨진 첫 파일. 엔진은 빠진 파일을 로그에 적기만 하고 장면을 그대로 연다.
+static func _lost(path: String) -> String:
+	var made := load(path)
+	if made == null or ((made is Script or made is PackedScene) and not made.can_instantiate()):
+		return path
+	if made is Script:
+		return ""
+	for part in ResourceLoader.get_dependencies(path):  # "경로"나 "uid::::경로"다
+		var lost := _lost(part.get_slice("::", part.get_slice_count("::") - 1))
+		if lost != "":
+			return lost
+	return ""
 
 
 # 돌 내려놓기 ---------------------------------------------------------------
@@ -320,7 +377,8 @@ func drop_spot() -> Vector3:
 		var hit := _ray(from, from + Vector3.DOWN * (1.0 + JUMP_HEIGHT))
 		if _is_floor(hit):
 			return hit["position"]
-	return on_floor(_journey.carried(), player.snapshot()["safe"])
+	var safe: Vector3 = player.snapshot()["safe"]
+	return _floor_near(safe, 1.0).get("position", safe)  # 몸이 섰던 자리다. 발밑이 바위틈이면 붙일 면이 없다
 
 
 # prop이 쓰는 자리 계산 -------------------------------------------------------
@@ -337,7 +395,7 @@ func where(row: Dictionary) -> Vector3:
 func on_floor(id: String, pos: Vector3) -> Vector3:
 	var hit := _floor_near(pos, 1.0)
 	if hit.is_empty():
-		push_error("map %s: %s의 위아래 1 m 안에 설 바닥이 없다: %s" % [data["map"], id, pos])
+		stop("%s의 위아래 1 m 안에 설 바닥이 없다: %s" % [id, pos])
 		return pos
 	return hit["position"]
 
@@ -414,13 +472,6 @@ func _lap(title: String) -> void:
 
 # 세우기 -------------------------------------------------------------------
 
-## 검사 결과를 알리고, 오류가 있으면 true를 준다.
-func _report(errors: PackedStringArray) -> bool:
-	for line in errors:
-		push_error("map %s: %s" % [data.get("map", "?"), line])
-	return not errors.is_empty()
-
-
 func _index() -> void:
 	for title: String in ["floors", "walls", "solids", "links", "arenas", "props"]:
 		for row: Dictionary in data[title]:
@@ -441,24 +492,23 @@ func _build_pieces() -> void:
 		_raise(row["id"], row["kind"], func(node: Node3D) -> void: Solids.build(row, node))
 	for row: Dictionary in data["links"]:
 		_raise(row["id"], "link", func(node: Node3D) -> void: Solids.build(row, node))
-		_show_link(row["id"])
 	_raise("annex", "annex")
-	_journey.changed.connect(_on_journey_changed)
 
 
-## 조각 하나를 세운다. 쓸 수 있는 교체 장면이 있으면 빌더를 부르지 않는다. 빌더가 없는 조각은 장면이 있을 때만 선다.
+## 조각 하나를 세운다. 교체 장면으로 세울 자리면 빌더를 부르지 않는다. 빌더가 없는 조각은 장면이 있을 때만 선다.
 func _raise(id: String, kind: String, build := Callable()) -> void:
-	var node := _replacement(id, kind)
-	if node == null and build.is_null():
-		return
-	if node == null:
+	var node: Node3D
+	if is_swapped("pieces", id, kind):
+		node = open_swap("pieces", id, _flaw.bind(id, kind))
+	elif build.is_valid():
 		node = _unfold(id, build)
-	_tag(node, id, kind)
-	_folder("Pieces").add_child(node)
+	if node != null:
+		_tag(node, id, kind)
+		_folder("Pieces").add_child(node)
 
 
 ## 빌더가 세운 충돌만 든 조각. 처음 세운 것을 PackedScene으로 남기고 다음부터는 그것을 펼친다.
-## 펼친 조각은 모양 자원을 함께 쓰므로 삼각면을 다시 만들지 않는다. id, 다리의 열림, Skin은 담은 뒤에 붙어 남지 않는다.
+## 펼친 조각은 모양 자원을 함께 쓰므로 삼각면을 다시 만들지 않는다. id와 Skin은 담은 뒤에 붙어 남지 않는다.
 func _unfold(id: String, build: Callable) -> Node3D:
 	if _made.shells.has(id):
 		return _made.shells[id].instantiate() as Node3D
@@ -468,10 +518,9 @@ func _unfold(id: String, build: Callable) -> Node3D:
 		part.owner = node  # 조각을 owner로 둔 노드만 담긴다
 	var shell := PackedScene.new()
 	var error := shell.pack(node)
-	if error == OK:
-		_made.shells[id] = shell
-	else:
-		push_warning("map %s: %s 조각을 남기지 못해 다시 열 때 새로 세운다: %s" % [data["map"], id, error_string(error)])
+	if error != OK:
+		stop("%s 조각을 담지 못했다: %s" % [id, error_string(error)])
+	_made.shells[id] = shell
 	return node
 
 
@@ -491,67 +540,25 @@ func _is_here(stone_id: String) -> bool:
 
 
 func _spawn(row: Dictionary) -> void:
-	var node := _replacement(row["id"], row["kind"]) as Area3D
-	if node == null:
+	var id: String = row["id"]
+	var kind: String = row["kind"]
+	var node: Area3D
+	if is_swapped("pieces", id, kind):
+		node = open_swap("pieces", id, _flaw.bind(id, kind)) as Area3D
+	else:
 		node = Area3D.new()
-	node.set_script(PROPS[row["kind"]])  # 교체 장면은 모양만 가져온다. 판정은 늘 kind의 스크립트다
-	_tag(node, row["id"], row["kind"])
+	if node == null:
+		return
+	node.set_script(PROPS[kind])  # 교체 장면은 모양만 가져온다. 판정은 늘 kind의 스크립트다
+	_tag(node, id, kind)
 	node.add_to_group("prop")
 	_folder("Props").add_child(node)
 	node.setup(self, row)
 
 
-## 충돌을 바꿀 장면. 길이나 판정을 끊을 장면은 이유를 알리고 버린다. null이면 부른 쪽이 기본 조각을 세운다.
-func _replacement(id: String, kind: String) -> Node3D:
-	var path := swap_path("pieces", id)
-	if path == "":
-		return null
-	var scene := load(path) as PackedScene
-	var root: Node = scene.instantiate() if scene != null else null
-	var idle: Array[String] = []
-	var flaw := _flaw(root, id, kind, idle)
-	if not idle.is_empty():
-		push_warning("map %s: %s 교체 장면에 꺼졌거나 비어서 닿지 않는 것이 있다(%s): %s" % [
-				data["map"], id, ", ".join(PackedStringArray(idle)), path])
-	if flaw == "":
-		return root as Node3D
-	push_error("map %s: %s 교체 장면을 쓰지 않는다. %s: %s" % [data["map"], id, flaw, path])
-	if root != null:
-		root.free()
-	return null
-
-
-## 교체한 지면에서 출입구의 도착 자리에 바닥이 없으면 그 지면을 버리고 기본 지면을 세운다. 버렸으면 true다.
-## 그대로 쓰면 판정 안에 선 몸이 떨어졌다 돌아올 때마다 문을 지나 두 맵을 끝없이 오간다. 바닥은 _arrival()과 똑같이 찾는다.
-func _refuse_ground() -> bool:
-	var swapped := piece("ground")
-	if swapped.scene_file_path == "":  # 기본 지면이다
-		return false
-	var bare := PackedStringArray()
-	for row: Dictionary in data["props"]:
-		if row["kind"] in DOOR_KINDS:
-			var pos := where(row)
-			pos = _floor_near(pos, 1.0).get("position", pos)  # settle()이 문을 놓을 자리
-			var facing := Basis(Vector3.UP, deg_to_rad(row.get("yaw", 0.0))).rotated(Vector3.UP, PI)
-			if _floor_near(pos + facing * Vector3.FORWARD * ARRIVAL_INSET, ARRIVAL_REACH).is_empty():
-				bare.append(row["id"])
-	if bare.is_empty():
-		return false
-	push_error("map %s: ground 교체 장면을 쓰지 않는다. %s의 도착 자리에 바닥이 없다: %s" % [
-			data["map"], ", ".join(bare), swapped.scene_file_path])
-	swapped.free()
-	var node := _unfold("ground", Callable(ground, &"build"))
-	_tag(node, "ground", "ground")
-	_folder("Pieces").add_child(node)
-	_folder("Pieces").move_child(node, 0)  # 처음부터 기본 지면을 세운 것과 같은 순서다
-	return true
-
-
-## 교체 장면을 쓰지 않을 이유. 없으면 빈 문자열이다. 닿지 않는 모양과 물체는 구멍일 수 있어 idle에 적는다.
+## 충돌 장면을 쓰지 못할 까닭. 없으면 빈 문자열이다.
 ## 노드의 종류, 레이어, 빈 모양까지만 안다. 자리와 크기, 면의 구멍은 걸어 봐야 안다.
-func _flaw(root: Node, id: String, kind: String, idle: Array[String]) -> String:
-	if root == null:
-		return "장면을 열 수 없다"
+func _flaw(root: Node, id: String, kind: String) -> String:
 	var is_prop := PROPS.has(kind)
 	var nodes: Array = root.find_children("*", "", true, false)
 	nodes.append(root)
@@ -564,11 +571,8 @@ func _flaw(root: Node, id: String, kind: String, idle: Array[String]) -> String:
 		if _collides(node) and (node != root if is_prop else node.get_class() != "StaticBody3D"):
 			return "%s 충돌이 있다(%s: %s)" % [
 					"루트 말고도" if is_prop else "StaticBody3D가 아닌", node.name, node.get_class()]
-		if node.process_mode != Node.PROCESS_MODE_INHERIT:  # 꺼 둔 물체는 물리 공간에 없고, 따로 켠 물체는 닫힌 다리에 남는다
+		if node.process_mode != Node.PROCESS_MODE_INHERIT:  # 꺼 둔 물체는 물리 공간에 없다
 			return "process_mode가 Inherit이 아니다(%s)" % node.name
-		var body := node as CollisionObject3D
-		if kind == "link" and body != null and body.disable_mode != CollisionObject3D.DISABLE_MODE_REMOVE:  # 이것도 닫힌 다리에 남는다
-			return "disable_mode가 Remove가 아니다(%s)" % node.name
 		if str(node.get_meta("id", id)) != id:  # player는 맞은 물체에서 위로 가장 가까운 id를 읽는다
 			return "다른 조각의 id가 남아 있다(%s)" % node.name
 
@@ -576,16 +580,13 @@ func _flaw(root: Node, id: String, kind: String, idle: Array[String]) -> String:
 		var area := root as Area3D
 		if area == null:
 			return "루트가 Area3D가 아니다"
-		# 모양이 없으면 prop이 기본 판정을 만든다. 있으면 만들지 않으므로 그 가운데 쓸 것이 있어야 한다
-		if area.get_shape_owners().is_empty() or _has_shape(area, true, idle):
-			return ""
-		return "루트에 판정으로 쓸 모양이 없다"
+		return "" if area.get_shape_owners().is_empty() else _hole(area, true)  # 모양이 없으면 prop이 기본 판정을 만든다
 
 	if not root is Node3D:
 		return "루트가 Node3D가 아니다"
 	if kind == "ground" and root is CollisionObject3D:  # 구획별 물체를 묶는 빈 루트다. docs/replacement.md
 		return "지면은 물체를 루트가 아니라 그 아래에 둔다"
-	return _layer_flaw(nodes, kind, kind == "wall" and not _rows[id]["slick"].is_empty(), idle)
+	return _layer_flaw(nodes, kind, kind == "wall" and not _rows[id]["slick"].is_empty())
 
 
 ## 충돌을 만드는 노드인가. GridMap, SoftBody3D, CSGShape3D는 CollisionObject3D가 아니면서 충돌을 만들므로 속성으로 찾는다.
@@ -595,23 +596,23 @@ static func _collides(node: Node) -> bool:
 	return "collision_layer" in node
 
 
-## 딛고 잡을 물체의 레이어가 어긋난 이유. 벽의 잡히는 면만 world와 climb을 함께 켜고, 젖은 면(wet)과 나머지는 world만 켠다.
-## climb은 world로 맞은 면에만 통하는 표시다. world 없이 켠 물체는 몸도 손도 닿지 않으므로, 제대로 된 물체가 함께 있거나 모양이 비었어도 버린다.
-static func _layer_flaw(nodes: Array, kind: String, wet: bool, idle: Array[String]) -> String:
+## 딛고 잡을 물체의 레이어나 모양이 어긋난 이유. 벽의 잡히는 면만 world와 climb을 함께 켜고, 젖은 면(wet)과 나머지는 world만 켠다.
+## climb은 world로 맞은 면에만 통하는 표시다. world 없이 켠 물체는 몸도 손도 닿지 않는다.
+static func _layer_flaw(nodes: Array, kind: String, wet: bool) -> String:
 	var grip := ""  # world와 climb을 켠 물체
 	var plain := false  # world만 켠 물체가 있는가
 	for node: Node in nodes:
 		var body := node as StaticBody3D
 		if body == null:
 			continue
-		if (body.collision_layer & (LAYER_WORLD | LAYER_CLIMB)) == LAYER_CLIMB:
-			return "world 레이어 없이 climb 레이어를 켠 StaticBody3D가 있다(%s)" % body.name
-		if not _has_shape(body, false, idle):
-			continue
+		var hole := _hole(body, false)
+		if hole != "":
+			return hole
+		var climbs := (body.collision_layer & LAYER_CLIMB) != 0
 		if (body.collision_layer & LAYER_WORLD) == 0:
-			if kind != "pine":  # 수관은 보이기만 하는 부피라 레이어를 비운다
-				idle.append(str(body.name))
-		elif (body.collision_layer & LAYER_CLIMB) != 0:
+			if climbs or kind != "pine":  # 수관은 보이기만 하는 부피라 레이어를 비운다
+				return "world 레이어를 끈 StaticBody3D가 있다(%s)" % body.name
+		elif climbs:
 			grip = str(body.name)
 		else:
 			plain = true
@@ -624,21 +625,18 @@ static func _layer_flaw(nodes: Array, kind: String, wet: bool, idle: Array[Strin
 	return ""
 
 
-## 쓸 모양이 하나라도 있는가. 꺼졌거나 빈 것은 idle에 적는다.
+## 꺼졌거나 비어서 몸도 광선도 지나치는 모양을 알린다. 없으면 빈 문자열이다.
 ## 들어섬은 몸 가운데의 한 점으로 물으므로 판정(zone)은 속이 찬 모양만 받는다.
-static func _has_shape(body: CollisionObject3D, zone: bool, idle: Array[String]) -> bool:
-	var found := false
-	for slot in body.get_shape_owners():
-		var whole := false
-		if not body.is_shape_owner_disabled(slot):
-			for i in body.shape_owner_get_shape_count(slot):
-				whole = whole or _is_whole(body.shape_owner_get_shape(slot, i), zone)
-		found = found or whole
-		if not whole:
-			idle.append("%s/%s" % [body.name, body.shape_owner_get_owner(slot).name])
+static func _hole(body: CollisionObject3D, zone: bool) -> String:
 	if body.get_shape_owners().is_empty():
-		idle.append(str(body.name))
-	return found
+		return "모양이 없는 물체가 있다(%s)" % body.name
+	for slot in body.get_shape_owners():
+		var whole := not body.is_shape_owner_disabled(slot) and body.shape_owner_get_shape_count(slot) > 0
+		for i in body.shape_owner_get_shape_count(slot):
+			whole = whole and _is_whole(body.shape_owner_get_shape(slot, i), zone)
+		if not whole:
+			return "꺼졌거나 비어서 닿지 않는 모양이 있다(%s/%s)" % [body.name, body.shape_owner_get_owner(slot).name]
+	return ""
 
 
 static func _is_whole(shape: Shape3D, zone: bool) -> bool:
@@ -665,20 +663,6 @@ func _folder(title: String) -> Node:
 	return node
 
 
-## 닫힌 다리는 보이지도 밟히지도 않는다. process_mode를 끄면 StaticBody3D가 물리 공간에서 빠진다.
-## Skin은 조각의 자식이라 visible을 따라간다. 표현이 따로 켜고 끌 일은 없다.
-func _show_link(id: String) -> void:
-	var node := piece(id)
-	var open: bool = _rows[id]["open"] or _journey.marked("opened", id)
-	node.visible = open
-	node.process_mode = Node.PROCESS_MODE_INHERIT if open else Node.PROCESS_MODE_DISABLED
-
-
-func _on_journey_changed(key: String, id: String) -> void:
-	if key == "opened" and _lists.get(id, "") == "links":
-		_show_link(id)
-
-
 # 시작과 표현 ---------------------------------------------------------------
 
 func _choose_entry(wishes: PackedStringArray) -> String:
@@ -687,7 +671,7 @@ func _choose_entry(wishes: PackedStringArray) -> String:
 			continue
 		if _lists.get(wish, "") == "props" and _rows[wish]["kind"] in ENTRY_KINDS:
 			return wish
-		push_warning("map %s: 시작 지점 %s가 이 맵에 없어 다음 후보를 쓴다" % [data["map"], wish])
+		stop("시작 지점 %s가 이 맵에 없다" % wish)
 	return data["default_entry"]
 
 
@@ -706,41 +690,34 @@ func _place_player() -> void:
 
 
 ## 출입구로 왔으면 판정 밖 6 m 안쪽에서 맵 안을 보고, 아니면 그 자리에서 yaw를 본다.
+## 도착 자리에 길바닥이 없으면 멈춘다. 그대로 열면 떨어졌다 돌아올 때마다 문을 지나 두 맵을 끝없이 오간다.
 func _arrival(id: String) -> Transform3D:
 	var pos := anchor(id)
 	var facing := Basis(Vector3.UP, deg_to_rad(_rows[id].get("yaw", 0.0)))
 	if _rows[id]["kind"] in DOOR_KINDS:
 		facing = facing.rotated(Vector3.UP, PI)
-		var inside := pos + facing * Vector3.FORWARD * ARRIVAL_INSET
-		var hit := _floor_near(inside, ARRIVAL_REACH)
-		if hit.is_empty() or ground.floor_at(inside.x, inside.z) == "":
-			push_error("map %s: %s의 도착 자리가 길 밖이다: %s" % [data["map"], id, inside])
-		if not hit.is_empty():
+		pos += facing * Vector3.FORWARD * ARRIVAL_INSET
+		var hit := _floor_near(pos, ARRIVAL_REACH)
+		if hit.is_empty() or ground.floor_at(pos.x, pos.z) == "":
+			stop("%s의 도착 자리에 설 길바닥이 없다: %s" % [id, pos])
+		else:
 			pos = hit["position"]
 	return Transform3D(facing, pos)
 
 
-## 표현을 입힌다. 판정은 이미 끝난 뒤라 여기서 무엇이 실패해도 플레이 결과는 같다.
+## 표현을 입힌다. 판정은 이미 끝난 뒤라 여기서 무엇을 그려도 플레이 결과는 같다.
 func _dress() -> void:
-	var blockout := _view(BLOCKOUT_PATH)
-	if blockout != null:
-		blockout.dress(self)
-	var hud_script := _view(HUD_PATH)
-	if hud_script != null:
-		var hud: Node = hud_script.new()
-		hud.name = "Hud"
-		add_child(hud)
-		hud.setup(self)
+	Blockout.dress(self)
+	var hud := Hud.new()
+	hud.name = "Hud"
+	add_child(hud)
+	hud.setup(self)
 
 
-func _view(path: String) -> GDScript:
-	var script: GDScript = null
-	if ResourceLoader.exists(path):
-		script = load(path) as GDScript
-	if script == null or not script.can_instantiate():
-		push_warning("map: 표현 없이 연다. 쓸 수 없는 파일: %s" % path)
-		return null
-	return script
+## 조각마다 그림이 있고 하늘과 HUD가 섰는가. 표현의 스크립트가 깨지면 엔진은 그 함수만 그치고 나머지를 이어 간다.
+func _is_dressed() -> bool:
+	var pieces := _folder("Pieces").get_children() + _folder("Props").get_children() + [player]
+	return has_node(^"Sky") and has_node(^"Hud") and pieces.all(func(node: Node) -> bool: return node.has_node(^"Skin"))
 
 
 # 재생 중 ------------------------------------------------------------------
