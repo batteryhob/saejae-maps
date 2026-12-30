@@ -1,3 +1,9 @@
 # Extracted from each GLB on import.
 /b_Granite.jpg
 /f_Granite.jpg
+
+# Default sidecars for these GLBs and their extracted pigments.
+/b.glb.import
+/b_*.jpg.import
+/f.glb.import
+/f_*.jpg.import

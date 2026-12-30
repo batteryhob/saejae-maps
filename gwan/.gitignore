@@ -7,3 +7,9 @@
 
 # Embedded pavilion pigments on the paired leaves.
 /doors_*.jpg
+
+# Default sidecars for these GLBs and their extracted pigments.
+/doors.glb.import
+/doors_*.jpg.import
+/gwan.glb.import
+/gwan_*.jpg.import
