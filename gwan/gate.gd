@@ -6,11 +6,7 @@ const Mount = preload("res://jeongja/jeongja_fit.gd")
 const Footprint = preload("res://art/shared/footprint.gd")
 const MODEL = preload("res://gwan/gwan.glb")
 const STONE := [&"Wall", &"Arch", &"Vault", &"Parapet"]
-const FIT := {
-	"f": Vector3(13.5, -0.26, 0.0),
-	"i": Vector3(17.8, -0.26, 0.0),
-	"l": Vector3(22.5, -7.25, 3.5),
-}
+const FIT = preload("res://gwan/wall.gd").FIT
 # 회전축은 홍예 안쪽 문설주에 있다. 문짝의 +X가 왼짝 안쪽 끝이다.
 const DOORS = preload("res://gwan/doors.glb")
 const HINGE_X := 5.76

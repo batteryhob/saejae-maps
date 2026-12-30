@@ -1,8 +1,13 @@
 extends Node3D
 ## pieces/의 관문 석축. 그림은 BOSS의 gate.gd가 맡고 여기서는 몸과 카메라를 막는 면만 세운다.
 ## 홍예는 끝까지 뚫려 있고 문짝에는 충돌이 없다. 잠긴 관문은 전처럼 문 뒤의 진입 판정이 맡는다.
-const Gate = preload("res://gwan/gate.gd")
 const Solids = preload("res://src/geo/solids.gd")
+# 맵별 배율(x/18)과 높이·앞뒤 이동(y, z). 그림(gate.gd)도 여기서 읽는다. l은 보류한 3관의 자리다.
+const FIT := {
+	"f": Vector3(13.5, -0.26, 0.0),
+	"i": Vector3(17.8, -0.26, 0.0),
+	"l": Vector3(22.5, -7.25, 3.5),
+}
 # 채색한 석축에서 잰 값(모델 단위). x는 반폭, y는 앞뒤 반깊이다.
 const FOOT := Vector2(15.66, 8.41)
 const HEAD := Vector2(15.17, 8.20)
@@ -36,7 +41,7 @@ func _ready() -> void:
 
 
 static func _tower(key: String) -> Transform3D:
-	var fit: Vector3 = Gate.FIT[key]
+	var fit: Vector3 = FIT[key]
 	return Transform3D(Basis.from_scale(Vector3.ONE * (fit.x / 18.0)), Vector3(0, fit.y, fit.z))
 
 
