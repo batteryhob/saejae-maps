@@ -57,12 +57,7 @@ func _mount_doors(tower: Node3D, ink: Ink) -> void:
 	var pair := DOORS.instantiate() as Node3D
 	pair.name = "Doors"
 	pair.transform = tower.transform
-	# 3관은 홍예 아래쪽이 언덕에 묻혀 있다. 쇠띠와 문고리가 높은 쪽을 쓴다.
 	for part: MeshInstance3D in pair.get_children():
-		if part.name.begins_with("High") != (key == "l"):
-			part.free()
-			continue
-		part.name = part.name.trim_prefix("High")
 		ink.trace(part, "boulder")
 	_left = pair.get_node("Left")
 	_right = pair.get_node("Right")

@@ -2,12 +2,15 @@ extends Node3D
 ## pieces/의 관문 석축. 그림은 BOSS의 gate.gd가 맡고 여기서는 몸과 카메라를 막는 면만 세운다.
 ## 홍예는 끝까지 뚫려 있고 문짝에는 충돌이 없다. 잠긴 관문은 전처럼 문 뒤의 진입 판정이 맡는다.
 const Solids = preload("res://src/geo/solids.gd")
-# 맵별 배율(x/18)과 높이·앞뒤 이동(y, z). 그림(gate.gd)도 여기서 읽는다. l은 보류한 3관의 자리다.
+# 맵별 배율(x/18)과 높이·앞뒤 이동(y, z). 그림(gate.gd)도 여기서 읽는다.
+# l의 1.1배는 판정(폭 13 m)이 홍예를 다 덮는 가장 큰 배율이다.
 const FIT := {
 	"f": Vector3(13.5, -0.26, 0.0),
 	"i": Vector3(17.8, -0.26, 0.0),
-	"l": Vector3(22.5, -7.25, 3.5),
+	"l": Vector3(19.8, -0.26, 0.0),
 }
+# 맵의 solids에서 이 석축이 맡은 줄. l_gate는 이미 관문으로 오르는 길의 이름이라 L만 다르게 부른다.
+const ROW := {"f": "f_gate", "i": "i_gate", "l": "l_gwan"}
 # 채색한 석축에서 잰 값(모델 단위). x는 반폭, y는 앞뒤 반깊이다.
 const FOOT := Vector2(15.66, 8.41)
 const HEAD := Vector2(15.17, 8.20)
@@ -27,7 +30,7 @@ const ARC := 14
 		for row: Dictionary in data.props:
 			if row.id == "BOSS":
 				_gate = Transform3D(Basis(Vector3.UP, deg_to_rad(row.yaw)), row.pos)
-				Solids._attach(self, "solid", 1, data.map + "_gate", "boulder", _gate * _tower(data.map) * _stone())
+				Solids._attach(self, "solid", 1, ROW[data.map], "boulder", _gate * _tower(data.map) * _stone())
 
 var _gate: Transform3D
 
