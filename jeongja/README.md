@@ -58,3 +58,23 @@ A~O의 일반 맵과 설치 지점의 검수 장면을 차례로 열어 다음�
 - 주춧돌과 계단이 모두 지형에 닿고, 산길 가운데 3 m에 정자가 걸리지 않는다.
 - 플레이어가 계단으로 오르내리고 뒤와 옆의 난간에 막힌다.
 - 마루에 내려놓은 소원돌이 맵을 다시 열어도 그 자리에 있다. 이 검사는 첫 설치 맵에서 한 번 한다.
+
+## 지붕과 나무
+
+B·F·G·H의 나무와 지형은 그대로 두고 정자의 위치를 바꿨다. F와 G는 배율을 0.97에서 0.90으로 줄였다. 네 곳 모두 기존 계단 방향을 유지한다. 충돌과 그림이 같은 `pose`를 읽는다.
+
+[수관 검사](../tests/vistas15/canopy.py)는 Godot이 풀어낸 숲의 배치 자료와 정자 지붕의 실제 삼각형을 비교한다. 근경·중경·원경을 따로 검사한다. 한 장의 잎판이 여러 기와에 닿아도 교차한 나무 삼각형은 한 번만 센다. 수형 변형을 적용하고 잎판의 투명한 부분까지 포함한다. 바람, 화면 먹선과 잔설은 이 검사 범위 밖이다. 카메라 앞의 나무가 처마를 가리는 현상은 보행 화면에서 별도로 본다.
+
+저장소 루트에서 Godot 4.7.2와 NumPy로 실행한다. 매번 현재 배치로 자료를 새로 뽑는다. `--negative`는 같은 숲에 수정 전 정자를 두었을 때 세 거리에서 겹침을 다시 검출하는지도 확인한다.
+
+```sh
+out=$(mktemp -d)
+for map in b f g h; do
+    HOME="$out" godot --headless --path . --fixed-fps 60 \
+        --script res://tools/woodland/placement/runtime/survey.gd -- "$map" "$out/$map.bin" || exit 1
+done
+python3 -B tests/vistas15/canopy.py --negative "$out"/*.bin
+HOME="$out" godot --headless --path . --fixed-fps 60 --script res://tests/vistas15/landings.gd
+HOME="$out" godot --headless --path . --fixed-fps 60 --script res://tests/vistas15/deck_walk.gd \
+    -- "$PWD/tests/vistas15/headings.json" "$out/walk" bfgh
+```
