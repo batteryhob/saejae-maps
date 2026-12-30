@@ -53,7 +53,7 @@ func _ready() -> void:
 	force_update_transform()
 	make_current()
 
-	# The ledge fitter waits two physics ticks. Give the grove one update at the new spot.
+	# Give the grove one update at the new spot.
 	for i in 4:
 		await get_tree().physics_frame
 	await get_tree().process_frame

@@ -1,40 +1,158 @@
 extends SceneTree
-## godot --headless --path . --script res://jeongja/test_placement.gd [-- i j l]
-## 검수 장면을 직접 열어도 보류한 맵에는 정자나 고정 카메라가 남지 않아야 한다.
+## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://jeongja/test_placement.gd [-- a d j]
+## 일반 맵 A~I에는 정자가 한 채씩 서서 걸어 오르내릴 수 있고, J~O에는 없다. 검수용 카메라와 화면 숨김은 검수 장면에만 있다.
 
 const Overlook = preload("res://jeongja/overlook.gd")
 const GateReview = preload("res://gwan/review/camera.gd")
+const Pavilion = preload("res://jeongja/pavilion.gd")
+const Body = preload("res://jeongja/body.gd")
+const BUILT := "abcdefghi"
+const LANE := 1.5  # 산길 가운데에서 양옆으로 늘 비어 있어야 하는 폭(m)
+
+var failures := 0
 
 
 func _initialize() -> void:
 	_run.call_deferred()
 
 
+func _check(ok: bool, issue: String) -> void:
+	if not ok:
+		failures += 1
+		push_error("[jeongja] " + issue)
+
+
 func _run() -> void:
-	if Overlook.MAPS != "abcdefghi" or GateReview.MAPS != ["f", "i"]:
-		push_error("검수 목록에 보류 구간이 포함되거나 기존 구간이 빠짐")
-		quit(1)
-		return
+	_check(Overlook.MAPS == BUILT and GateReview.MAPS == ["f", "i"], "검수 목록에 보류 구간이 포함되거나 기존 구간이 빠짐")
 	var cases := OS.get_cmdline_user_args()
 	if cases.is_empty():
-		cases = PackedStringArray(["i", "j", "k", "l", "m", "n", "o"])
+		cases = "abcdefghijklmno".split("")
 	for key: String in cases:
-		if change_scene_to_file("res://jeongja/maps/%s.tscn" % key) != OK:
-			quit(2)
+		var built := key in BUILT
+		var level := await _open("res://maps/%s.tscn" % key)
+		if not level:
 			return
-		await scene_changed
-		await Signal(current_scene, &"playable")
-		for i in 8:
-			await process_frame
-		var placement := current_scene.get_node("PavilionSite")
-		var enabled := key in "abcdefghi"
-		if placement.key != key or is_instance_valid(placement.house) != enabled:
-			push_error("정자 배치 범위 오류 " + key)
-			quit(1)
+		_in_game(level, key, built)
+		if built:
+			var house := _houses(level)[0]
+			_lanes(level, house, key)
+			await _climb(level, house, key)
+		if key == "a":
+			await _keep_stone(level)
+		level = await _open("res://jeongja/maps/%s.tscn" % key)
+		if not level:
 			return
-		if current_scene.has_node("Review") != enabled or current_scene.player.visible == enabled:
-			push_error("검수 시점 또는 플레이어 표시 오류 " + key)
-			quit(1)
-			return
-		print("[jeongja] PASS ", key, " installed=", enabled)
-	quit(0)
+		_check(_houses(level).size() == int(built) and level.has_node("Review") == built and level.player.visible != built,
+				key + " 검수 장면의 정자 수, 카메라 또는 플레이어 표시 오류")
+		print("[jeongja] ", key, " installed=", built, " failures=", failures)
+	quit(0 if failures == 0 else 1)
+
+
+func _open(path: String) -> Node:
+	if change_scene_to_file(path) != OK:
+		push_error("[jeongja] 장면을 열 수 없음 " + path)
+		quit(2)
+		return null
+	await scene_changed
+	await Signal(current_scene, &"playable")
+	for _i in 8:
+		await physics_frame
+	return current_scene
+
+
+func _houses(level: Node) -> Array[Node]:
+	return level.get_children().filter(func(node: Node) -> bool: return node.get_script() == Pavilion)
+
+
+# 게임에는 정자와 그 충돌만 들어온다. 맵의 물건, 화면 표시, 카메라는 그대로여야 한다.
+func _in_game(level: Node, key: String, built: bool) -> void:
+	var houses := _houses(level)
+	_check(houses.size() == int(built), "%s 정자 %d채" % [key, houses.size()])
+	_check(level.player.visible and level.get_node("Hud").visible and not level.has_node("Review")
+			and root.get_camera_3d() == level.player.camera, key + " 일반 맵에 검수 설정이 섞임")
+	for house in houses:
+		_check(house.model.has_meta("fitted") and house._on_ledge(), key + " 주춧돌이나 계단이 지형에 닿지 않음")
+
+
+# 산길 가운데 3 m에는 정자의 몸이 들지 않는다.
+func _lanes(level: Node, house: Node, key: String) -> void:
+	var walker := CapsuleShape3D.new()
+	walker.radius = 0.35
+	walker.height = 1.7
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = walker
+	query.collision_mask = 1
+	for row: Dictionary in level.data.floors:
+		for i in range(1, row.get("pts", []).size()):
+			var a := Vector2(row.pts[i - 1][0], row.pts[i - 1][2])
+			var b := Vector2(row.pts[i][0], row.pts[i][2])
+			for step in ceili(a.distance_to(b) * 2.0) + 1:
+				var p := a.move_toward(b, step * 0.5)
+				if p.distance_to(Vector2(house.global_position.x, house.global_position.z)) > 9.0:
+					continue
+				for side: float in [-LANE, 0.0, LANE]:
+					var q := p + a.direction_to(b).orthogonal() * side
+					var top: float = house._cap(q.x, q.y)  # 정자와 다른 층을 지나는 길이면 INF
+					if not is_finite(top):
+						continue
+					query.transform.origin = Vector3(q.x, top + 1.0, q.y)
+					for hit in level.get_world_3d().direct_space_state.intersect_shape(query):
+						if hit.collider is Body:
+							_check(false, "%s 정자가 산길 %s을(를) 막음 %s" % [key, row.id, q])
+							return
+
+
+# 계단 앞에서 마루로 걸어 올라 뒤 난간과 양옆 난간에 막히고, 다시 걸어 내려온다.
+func _climb(level: Node, house: Node3D, key: String) -> void:
+	var player: CharacterBody3D = level.player
+	var size := house.global_basis.get_scale().y
+	var front := house.global_basis.z.normalized()
+	var right := house.global_basis.x.normalized()
+	var deck := house.global_position.y + Body.FLOOR * size
+	var yard := house.global_position + front * 5.4
+	yard.y = house._cap(yard.x, yard.z)
+	var steady := await _walk(player, yard, -front, 5.4)
+	_check(steady and absf(player.global_position.y - deck) < 0.06, "%s 마루까지 걸어 오르지 못함 %s" % [key, player.global_position])
+	for way: Vector3 in [-front, right, -right]:
+		await _walk(player, Vector3(house.global_position.x, deck, house.global_position.z), way, 4.0)
+		var reach := (player.global_position - house.global_position).dot(way) / size
+		_check(reach < (1.75 if way == -front else 2.05) and absf(player.global_position.y - deck) < 0.06, "%s 난간을 빠져나감 %s" % [key, player.global_position])
+	steady = await _walk(player, Vector3(house.global_position.x, deck, house.global_position.z), front, 5.4)
+	var ground: float = house._cap(player.global_position.x, player.global_position.z)
+	_check(steady and absf(player.global_position.y - ground) < 0.3, "%s 계단으로 내려오지 못함 %s" % [key, player.global_position])
+
+
+# 바라보는 쪽으로 걷는다. 끝까지 발이 땅에 붙어 있었는지 돌려준다.
+func _walk(player: CharacterBody3D, from: Vector3, way: Vector3, far: float) -> bool:
+	player.place(Transform3D(Basis.looking_at(way), from))
+	for _i in 8:
+		await physics_frame
+	var steady := true
+	Input.action_press("move_forward")
+	for _i in ceili(far * 20.0) + 30:
+		await physics_frame
+		steady = steady and player.is_on_floor()
+		if (player.global_position - from).dot(way) >= far:
+			break
+	Input.action_release("move_forward")
+	return steady
+
+
+# 마루에 내려놓은 소원돌은 맵을 다시 열어도 마루에 있다.
+func _keep_stone(level: Node) -> void:
+	var journey := root.get_node(^"Journey")
+	var id: String = level.data.props.filter(func(row: Dictionary) -> bool: return row.kind == "stone")[0].id
+	var house: Node3D = _houses(level)[0]
+	level.piece(id).interact()
+	level.player.place(Transform3D(house.global_basis.orthonormalized(), house.to_global(Vector3(0, Body.FLOOR, 0))))
+	for _i in 4:
+		await physics_frame
+	level.drop_carried()
+	await physics_frame
+	var spot: Vector3 = level.piece(id).global_position
+	level = await _open("res://maps/a.tscn")
+	if level:
+		var inside: Vector3 = _houses(level)[0].to_local(level.piece(id).global_position)
+		_check(level.piece(id).global_position.is_equal_approx(spot) and absf(inside.y - Body.FLOOR) < 0.06, "마루에 둔 소원돌이 옮겨짐 %s" % inside)
+	journey.send_home(id)
+	await physics_frame  # 지도가 이 소식을 다음 틱에 읽는다

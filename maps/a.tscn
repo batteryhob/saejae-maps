@@ -1,8 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/map_root.gd" id="1_root"]
 [ext_resource type="Script" path="res://maps/a_data.gd" id="2_data"]
+[ext_resource type="PackedScene" path="res://jeongja/placement.tscn" id="3_place"]
 
 [node name="A" type="Node3D"]
 script = ExtResource("1_root")
 data_script = ExtResource("2_data")
+
+[node name="PavilionSite" parent="." instance=ExtResource("3_place")]

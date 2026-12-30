@@ -1,37 +1,83 @@
 extends Node3D
-## Add this scene once the map's cliff collisions are ready. The model stays upright.
+## 정자 한 채. 맵 뿌리의 자식으로 두고 fit_ledge를 켜면 발밑의 지형에 주춧돌과 계단을 맞춘다. 건물은 늘 수직으로 선다.
 const Mount = preload("jeongja_fit.gd")
 const Pigments = preload("paint.gd")
+const Body = preload("body.gd")
+const Clearing = preload("clearing.gd")
+const Eaves = preload("eaves.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
+const Built = preload("res://art/shared/season/built.gd")
+const Fringe = preload("res://art/shared/season/fringe.gd")
+const SKIRT := {  # 풀이 붙는 띠. 정자 좌표의 (x, z, 폭, 깊이)와 포기 수
+	Rect2(-2.4, -2.5, 4.8, 0.45): 5,  # 뒤
+	Rect2(-2.75, -2.2, 0.45, 4.4): 8, Rect2(2.3, -2.2, 0.45, 4.4): 8,  # 옆
+	Rect2(-2.3, 2.1, 1.1, 0.5): 2, Rect2(1.2, 2.1, 1.1, 0.5): 3,  # 계단 양옆
+}
 @export var cel_shading := true
 @export var use_ink := true
 @export_range(0.,2.,.05) var brush_strength := 1.
 @export var fit_ledge := false
 @export_flags_3d_physics var cap_layer := 1
 @onready var model: Node3D = $Structure
+var _body: StaticBody3D
+
+
 func _ready() -> void:
-    if fit_ledge:
-        var level := get_parent()
-        if level.has_signal("playable") and level.has_method("snapshot"):
-            if not level.has_node("Pieces") or not level.has_node("Props") or not level.call("snapshot").get("playable",false):
-                await Signal(level, "playable")
-        await get_tree().physics_frame
-        await get_tree().physics_frame
-    var measure := _cap if fit_ledge else _flat
-    if fit_ledge:
-        for xz in Mount.CENTERS + [Vector2(-.84,2.60), Vector2(0,2.60), Vector2(.84,2.60)]:
-            var w := model.to_global(Vector3(xz.x,0,xz.y))
-            var h := _cap(w.x,w.z)
-            if not is_finite(h) or h > w.y+.26 or h < w.y-.6:
-                push_warning("Jeongja needs the cliff collision beneath all six plinths and both steps. Keeping level feet.")
-                measure=_flat
-                break
-    Mount.apply(model,measure,Ink.new() if use_ink else null)
-    if cel_shading: Pigments.paint(model,use_ink,brush_strength)
-func _flat(_x:float,_z:float) -> float:
-    return model.global_position.y
-func _cap(x:float,z:float) -> float:
-    var origin:=Vector3(x,model.global_position.y,z)
-    var ray:=PhysicsRayQueryParameters3D.create(origin+Vector3.UP*2.5,origin-Vector3.UP*2.8,cap_layer)
-    var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
-    return hit.position.y if hit else INF
+	var level := get_parent()
+	var mapped := fit_ledge and level.has_signal("playable") and level.has_method("snapshot")
+	if mapped:
+		_body = Body.new()
+		_body.stand(self)
+		if not level.call("snapshot").get("playable", false):
+			await Signal(level, "playable")
+	# 여기서 프레임을 넘기지 않는다. 숲이 풀을 심기 전에 자리를 비우고, 밤빛과 장마가 물들이기 전에 다 칠해야 한다.
+	Mount.apply(model, _cap if fit_ledge and _on_ledge() else _flat, Ink.new() if use_ink else null)
+	if cel_shading:
+		Pigments.paint(model, use_ink, brush_strength)
+	var land := level.get_node_or_null(^"Pieces/ground/Skin") if mapped else null
+	if land == null:
+		return
+	land.add_child(Clearing.new(self))
+	if land.has_node(^"Monsoon"):
+		land.add_child(Eaves.new(self))
+	await Built.settle(level, self)
+	if not has_node(^"Bank"):  # D에는 따로 심은 둔덕이 있다
+		Fringe.sow(level, self, _tufts(level))
+
+
+# 발치에 붙는 짧은 풀. 오르내리는 앞은 비운다. 벼랑 턱의 바닥은 벽이 덮은 것이라 ground.height()가 아니라 충돌로 잰다.
+func _tufts(level: Node) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s:jeongja" % level.data.map)
+	var rows := []
+	for strip: Rect2 in SKIRT:
+		for i: int in SKIRT[strip]:
+			var spot := strip.position + strip.size * Vector2(rng.randf(), rng.randf())
+			var at := to_global(Vector3(spot.x, 0.0, spot.y))
+			at.y = _cap(at.x, at.z) - 0.05
+			if absf(at.y - global_position.y) < 0.7:
+				rows.append([Fringe.pick(level, rng, rng.randf() < 0.15), at, rng.randf_range(0.42, 0.72), rng.randf() * TAU])
+	return rows
+
+
+func _on_ledge() -> bool:
+	for spot: Vector2 in Mount.CENTERS + [Vector2(-.84, 2.60), Vector2(0, 2.60), Vector2(.84, 2.60)]:
+		var at := model.to_global(Vector3(spot.x, 0, spot.y))
+		var h := _cap(at.x, at.z)
+		if not is_finite(h) or h > at.y + .26 or h < at.y - .6:
+			push_warning("Jeongja needs the cliff collision beneath all six plinths and both steps. Keeping level feet.")
+			return false
+	return true
+
+
+func _flat(_x: float, _z: float) -> float:
+	return model.global_position.y
+
+
+func _cap(x: float, z: float) -> float:
+	var at := Vector3(x, model.global_position.y, z)
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 2.5, at + Vector3.DOWN * 2.8, cap_layer)
+	if _body:
+		ray.exclude = [_body.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.position.y if hit else INF
