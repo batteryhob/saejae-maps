@@ -1,6 +1,6 @@
 # 건축 통합판 검수 방법
 
-개발 저장소 루트에서 Bash, Python 3, Pillow, Godot 4.7.2를 쓴다. 게임만 담은 ZIP은 테스트와 검수용 장면을 포함하지 않는다. 다음 명령은 테스트마다 새 폴더를 만든다.
+개발 저장소 루트에서 Bash, Python 3, NumPy, Pillow, Godot 4.7.2를 쓴다. 게임만 담은 ZIP은 테스트와 검수용 장면을 포함하지 않는다. 다음 명령은 테스트마다 새 폴더를 만든다.
 
 ## 1. 게임 사본과 임포트
 
@@ -30,8 +30,12 @@ cp "$qa/cross_sections.gd" "$out/game/vista_width.gd"
 godot --headless --path "$out/game" --fixed-fps 60 --script res://vista_width.gd \
   -- "$out/width-game.json" > "$out/width-game.log" 2>&1
 export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1
-for set in gates sites lower approaches; do
+for set in gates sites lower approaches crossing banks riverbank abutments heads; do
   case "$set" in
+    riverbank) fields=a; size=960x540 ;;
+    heads) fields=abf; size=960x540 ;;
+    banks|abutments) fields=bf; size=800x450 ;;
+    crossing) fields=a; size=896x504 ;;
     gates) fields=fi; size=1024x576 ;;
     approaches) fields=fil; size=1024x576 ;;
     sites) fields=abcdefghi; size=960x540 ;;
@@ -59,7 +63,7 @@ done
 
 `review`는 원본의 별도 정자 배치만 일반 카메라 앞에 설치한다. `original`의 일반 플레이에는 정자가 없다. `pretest`는 계절과 원본 관문을 합친 직후여서 길목 차이를 비교하기 쉽다. 인계판은 항상 `game`을 쓴다. 화면 안에서 모델이 가려졌는지는 PNG로 직접 본다.
 
-`tests/vistas15/sites.json`의 정자 기준 시점은 A~I, `gates.json`의 관문 기준 시점은 F·I로 고정한다. J~O와 L 관문의 추가 촬영은 별도 목록과 새 출력 폴더를 사용한다. `game`은 촬영하는 모든 맵에서 기도굴·성황당·서낭돌의 실제 메시를 검사한다. 조망을 살려 정자를 설치한 맵은 외형 한 채와 그 맵의 `annex` 충돌 조각이 서로 연결되어야 한다. 미설치 맵은 양쪽 다 없어야 한다. F·I·L에서는 해당 맵의 `art/<맵>/BOSS.tscn`, 문루와 양쪽 문, 석등 메시 정확히 6기을 확인한다. 석등의 상세 배치는 `gwan/test_gate.gd`에서 검사한다.
+`tests/vistas15/sites.json`의 정자 기준 시점은 A~I, `gates.json`의 관문 기준 시점은 F·I로 고정한다. J~O와 L 관문의 추가 촬영은 별도 목록과 새 출력 폴더를 사용한다. `game`은 촬영하는 모든 맵에서 기도굴·성황당·서낭돌의 실제 메시를 검사한다. 조망을 살려 정자를 설치한 맵은 외형 한 채와 그 맵의 `annex` 충돌 조각이 서로 연결되어야 한다. 미설치 맵은 양쪽 다 없어야 한다. F·I·L에서는 해당 맵의 `art/<맵>/BOSS.tscn`, 문루와 양쪽 문, 석등 메시 정확히 6기를 확인한다. 석등의 상세 배치는 `gwan/test_gate.gd`에서 검사한다.
 
 ## 3. 이동과 저장
 
@@ -115,6 +119,8 @@ XDG_DATA_HOME="$out/landing" godot --headless --path "$out/game" --fixed-fps 60 
 
 ```bash
 python3 -B "$qa/architecture.py" --negative
+python3 -B "$qa/eaves.py" --negative
+python3 -B "$qa/masonry.py" --negative
 walk="$out/walk"
 mkdir "$walk"
 cp "$out/game/jeongja/sites.json" "$walk/"
@@ -140,3 +146,66 @@ if grep -q 'ERROR:' "$out/road.log"; then exit 1; fi
 ```
 
 F·I·L 각각 열린 왼쪽 문짝 88°, 보스 입구 진입 1회, 벽 접촉과 접지 이탈 0회, 마지막 출발점 복귀를 확인한다. 기믹 전체를 처음부터 진행한 시간과 혼동하지 않는다. 따로 `gwan/test_gate.gd`에서 각 관문의 지면·진입 조건·복귀를 확인한다. 석등은 각 6기다. 세 쌍이 산길 중심선과 실제로 교차하는지 순서대로 검사하고, 길 가운데부터 좌우 거리(m)와 길의 직각 방향에서 벗어난 각도(°)를 기록한다.
+
+## 8. 저장과 다리
+
+- `tests/carry_save.gd`에서 정상 ID와 누락·불명 ID를 섞은 입력을 대조한다. `tests/highpass/contract/run.py`의 `--live 4 5 --only slots mistake`는 J~O의 실제 맵 데이터를 유지한 채 임시 프로필에서 슬롯과 잘못된 스테이지 번호를 검사한다. `tests/spring/qa-contract/slots.gd`는 `--stage=2`로 연다.
+- A 왕복은 `tests/plans/bridge-save.json`의 두 실행을 한 쌍으로 재생한다. 서로 다른 프로세스에서 같은 프로필을 쓴다. 시작부터 기도, 이어하기에서 처음 자리까지 각각 저장값·좌표·이동 입력과 엔진 오류를 본다.
+
+```bash
+export XDG_DATA_HOME="$out/bridge/data"
+for phase in 000-new 001-resume; do
+  dir="$out/bridge/$phase"
+  mkdir -p "$dir"
+  python3 -c 'import json,sys; print(json.dumps(json.load(open("tests/plans/bridge-save.json"))["runs"][int(sys.argv[1])]))' "${phase%%-*}" > "$dir/run.json"
+  godot --headless --path "$out/dev" --fixed-fps 60 --script "$PWD/tests/transit.gd" \
+    -- --log="$dir" > "$dir/engine.log" 2>&1
+  if grep -q 'ERROR:' "$dir/engine.log"; then exit 1; fi
+  python3 -c 'import sys,json; r=json.load(open(sys.argv[1])); print(r["distance_m"]); assert not r["error"]' "$dir/result.json"
+done
+```
+
+홍예의 상판 표본은 다리당 205개다. 지형 위로 드러난 접속부를 기본 20cm 간격으로 검사한다. 갓돌을 다듬은 뒤에는 아래 5cm 간격 검사까지 실행한다. B·F의 양 끝에서는 다리 축을 기준으로 갓돌 양쪽을 1cm 간격으로 따로 잰다. 실제 지면 바로 위의 발판까지 포함한 값이 `kerb`다. `landing`의 `holes`와 `excess`가 모두 0이어야 한다. `lamps=[1, 1]`은 다리 앞뒤 석등 수이며 `deck_gap`은 석등 기단의 외접원과 상판 사이의 최소 거리다. F의 관문 앞 석등은 이 수에 포함하지 않는다. `heads`의 양방향 진입 화면과 `lower`, `riverbank`의 밑길 화면도 함께 본다.
+
+```bash
+XDG_DATA_HOME="$out/abutment" godot --headless --path "$out/game" --fixed-fps 60 \
+  --script "$PWD/hongye/test_bridges.gd" -- abf --fine > "$out/abutment.log" 2>&1
+grep -E 'lamps=|landing samples=|kerb samples=|failures=' "$out/abutment.log"
+XDG_DATA_HOME="$out/lamps" godot --headless --path "$out/game" --fixed-fps 60 \
+  --script "$PWD/$qa/bridge_walk.gd" > "$out/lamps.log" 2>&1
+grep '^\[bridgehead\]' "$out/lamps.log"
+if grep -q 'ERROR:' "$out/abutment.log" "$out/lamps.log"; then exit 1; fi
+```
+
+아치 아래에서는 A의 물가 길 중심선, B와 F는 길 중심과 양옆 1m를 측정한다. 높이뿐 아니라 양방향 실제 이동 중 접지와 벽 접촉도 확인한다.
+
+## 9. D 정자의 식생과 빠른 이탈
+
+맵의 모든 준비 처리가 끝나고 `Journey.map_entered`로 조작을 허용한 순간부터 센다. 내부 `playable` 신호를 처리하는 중간에 다른 초기화 함수가 끝나기도 전에 장면을 강제로 끊으면 별개의 오류가 난다. 게임에서는 `Journey.travel`이 전환할 때 0.35초를 더 기다린다.
+
+```bash
+XDG_DATA_HOME="$out/d-exit" godot --verbose --headless --path "$out/game" --fixed-fps 60 \
+  --script "$PWD/$qa/leave_d.gd" > "$out/d-exit.log" 2>&1
+grep '^D_EXIT ' "$out/d-exit.log"
+if grep -Eq 'ERROR:|Leaked instance|WARNING: .*leaked' "$out/d-exit.log"; then exit 1; fi
+```
+
+장면에서 잠깐 분리된 노드는 다시 식생을 심지 않아야 한다. 실제 D에서는 0틱, 1틱, 4틱에 나가 보고 떠난 뒤 노드가 해제되는지 확인한다. 4틱 동안 머물 때는 식생이 생성돼 있어야 한다.
+
+## 10. 홍예 모형 대조와 아치 아래 구석
+
+실제 플레이 촬영은 2절에 있다. 아래 첫 검사는 배경과 계절의 영향을 빼고 Godot에서 기도굴과 세 다리의 조명·관찰 각도를 맞춘다. `cave.png`를 화강암의 색과 붓결 기준으로 쓴다. `detail`은 세 모델 모두 세로 3.9m가 보인다. `span`은 개구부 전체를 보되 지형 속에 묻히는 부분까지 드러나므로 끝을 잘라낸 자리나 빈 곳을 게임 화면의 구멍으로 해석하지 않는다.
+
+```bash
+mkdir -p "$out/model"
+xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' \
+  godot -w --path "$out/game" --rendering-method gl_compatibility --audio-driver Dummy \
+    --disable-render-loop --fixed-fps 60 --resolution 960x540 \
+    --script "$PWD/$qa/stonework.gd" -- "$out/model" > "$out/model.log" 2>&1
+XDG_DATA_HOME="$out/corner" godot --headless --path "$out/game" --fixed-fps 60 \
+  --script "$PWD/$qa/arch_corner.gd" > "$out/corner.log" 2>&1
+grep '^\[corner\]' "$out/corner.log"
+if grep -q 'ERROR:' "$out/model.log" "$out/corner.log"; then exit 1; fi
+```
+
+아치의 낮은 끝은 밑길 양쪽에서 출발해 15개 지점으로 걸어가고 달려간다. 각 지점에서 가운데로 돌아온다. 매 틱 화면에 그려지는 머리 상자의 모서리와 중심을 지나는 축을 돌 삼각면과 양방향으로 대조한다. 접촉, 접지 이탈, 복귀 실패 중 하나라도 있으면 중단한다. 캐릭터가 바뀌면 새 머리 형상에 맞춰 다시 검증한다.
