@@ -11,6 +11,8 @@ uniform float relief = 0.;
 uniform float dry = 1.;
 uniform bool post = false;
 uniform bool cairn = false;
+// xyz is the wick in building coordinates. w selects the housing in grotto/candles.gd.
+uniform vec4 candle = vec4(0.);
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_bark.gdshaderinc"
 varying vec3 world_p;
@@ -140,6 +142,41 @@ void fragment(){
     ALBEDO=vec3(1.);
     EMISSION=shade;
     direct=ss_direct(base,shade);
+    // Seasonal brushes replace EMISSION in ss_direct. Lay the candle wash over the result.
+    if(candle.w > .5){
+        vec3 delta = candle.xyz - local_p;
+        float aperture;
+        float reach;
+        if(candle.w < 1.5){
+            // Pair of candles inside the open front. Keep the outside of the back board cool.
+            delta.x = sign(local_p.x) * candle.x - local_p.x;
+            aperture = smoothstep(.815,.888,local_p.y) * (1.-smoothstep(.428,.496,abs(local_p.x)));
+            aperture *= smoothstep(-.30,-.20,local_p.z);
+            reach = .65;
+        }else if(candle.w < 2.5){
+            // Hot window reveals and reflected light on the lotus rim.
+            float radius = length(local_p.xz);
+            aperture = (1.-smoothstep(.26,.46,radius)) * smoothstep(1.40,1.59,local_p.y);
+            reach = .55;
+        }else{
+            // The rock facing into the chamber picks up the light, not the cliff outside.
+            aperture = (1.-smoothstep(1.58,2.01,abs(local_p.x))) * smoothstep(-2.51,-1.88,local_p.z);
+            aperture *= 1.-smoothstep(1.62,1.92,local_p.z);
+            reach = 3.8;
+        }
+        float dist = length(delta);
+        float face = dot(n, mat3(MODEL_MATRIX)*delta / max(.0001,dist));
+        float hot = aperture * (1.-smoothstep(.07,1.,dist/reach)) * smoothstep(-.38,.49,face);
+        if(candle.w == 2.){
+            float sill = 1.-smoothstep(.10,.29,abs(local_p.y-1.72));
+            hot += .16 * sill * (1.-smoothstep(.31,.44,length(local_p.xz)));
+        }
+        float phase = fract(dot(MODEL_MATRIX[3].xz, vec2(.127,.219))) * 6.283;
+        float flicker = 1.+.044*sin(phase+2.1*TIME)+.024*sin(5.7*TIME+phase*2.3);
+        float power = hot * flicker * (1.-smoothstep(30.,65.,d));
+        vec3 honey = mix(vec3(.48,.135,.026),vec3(.99,.48,.105),hot);
+        EMISSION += honey * power * clamp(.82+.21*load+.11*brush,.73,1.15);
+    }
 }
 void light(){
     DIFFUSE_LIGHT+=direct*.195*smoothstep(.31,.77,ATTENUATION);

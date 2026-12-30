@@ -1,6 +1,7 @@
 extends Node3D
 ## 관문 앞길 양옆에 늘어세운 석등. F·I·L이 함께 쓴다. 관문과 같은 화강암 안료와 먹을 쓴다.
-## 불은 켜지 않고, 보행과 카메라를 막는 판정도 만들지 않는다.
+## 여섯 창의 불집에 초를 한 자루 켠다. 보행과 카메라를 막는 판정은 만들지 않는다.
+const Candles = preload("res://grotto/candles.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Footprint = preload("res://art/shared/footprint.gd")
@@ -31,6 +32,7 @@ func _ready() -> void:
 	var ink := Ink.new()
 	var gate := get_parent()
 	var stage := gate.get_parent()
+	var level: Node = stage.map if stage and "map" in stage else null
 	var rows: Array = ROWS[gate.key]
 	for pair in rows.size():
 		for side in 2:
@@ -39,13 +41,14 @@ func _ready() -> void:
 			var at: Vector2 = rows[pair][side]
 			var foot := Vector3(at.x, 0.0, at.y)
 			# 기단만 땅속까지 내렸다. 저마다 발밑 높이를 따르되 석등은 수직으로 세운다.
-			if stage and "map" in stage and stage.map:
+			if level:
 				var p := to_global(foot)
-				foot.y = stage.map.ground.height(p.x, p.z) - global_position.y
+				foot.y = level.ground.height(p.x, p.z) - global_position.y
 			lantern.position = foot
 			ink.trace(lantern.get_node(^"Stone"), "boulder")
 			Pigments.paint(lantern)
 			add_child(lantern)
+			Candles.lantern(lantern, level)
 
 
 # 꽃과 풀이 기단과 불집을 뚫지 않게 발치만 비운다.

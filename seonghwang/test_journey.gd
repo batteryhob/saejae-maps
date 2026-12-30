@@ -105,6 +105,7 @@ func _visit(key: String, carried: String, last: bool) -> String:
 		var fixed := shrine.global_transform
 		_check(_drawn(shrine) and _custom(stone), id + " 사당 또는 돌 외형 누락")
 		_roof(shrine)
+		_candles(shrine, 2, 1, ^"Timber")
 		await _home(level, stone, shrine)
 		if last or id != homes.back():
 			await _stack(stone, plinth)
@@ -194,6 +195,30 @@ func _cairn(plinth: Node3D) -> void:
 	_check(depth > 0.0 and depth < 0.02, "%s 첫 돌 접점 %.3f m" % [plinth.id, depth])
 
 
+# 밝은 계절과 야간 모두 안쪽 채색, 초, 출구 앞 바닥빛을 한 벌로 확인한다.
+func _candles(host: Node3D, total: int, site: int, part: NodePath) -> void:
+	var fixture := host.get_node_or_null(^"Candles") as Node3D
+	var inside := host.get_node_or_null(part) as MeshInstance3D
+	var tag := str(host.get_path())
+	if not fixture or not inside or not fixture.has_node(^"Wax"):
+		_check(false, tag + " 촛대 또는 내부 부재 누락")
+		return
+	var coat := inside.get_surface_override_material(0) as ShaderMaterial
+	var wick: Variant = coat.get_shader_parameter("candle") if coat else null
+	_check(wick is Vector4 and wick.w == site, tag + " 내부 촛불 채색 누락")
+	var fires := fixture.find_children("Flame*", "MeshInstance3D", false, false)
+	_check(fires.size() == total, tag + " 촛불 수 불일치")
+	for fire: MeshInstance3D in fires:
+		var glow := fire.get_active_material(0) as ShaderMaterial
+		_check(fire.is_visible_in_tree() and glow and glow.shader == preload("res://grotto/flame.gdshader"),
+				tag + " 공통 불꽃 누락")
+	var pool := fixture.get_node_or_null(^"Spill") as MeshInstance3D
+	var wash := pool.get_active_material(0) as ShaderMaterial if pool else null
+	_check(pool and pool.is_visible_in_tree() and wash and wash.shader == preload("res://grotto/spill.gdshader")
+			and wash.get_shader_parameter("site") == site and wash.get_shader_parameter("strength") > 0.0,
+			tag + " 출구 앞 바닥빛 누락")
+
+
 # 길이 꺾이는 I는 좌우 두 줄이 모두 관문 로컬 X의 양수 쪽으로 돌아간다.
 # 부호 대신 각 석등의 실측 위치를 해당 줄의 배치표 및 그 자리 지면과 비교한다.
 func _avenue(level: Node, key: String) -> void:
@@ -207,7 +232,7 @@ func _avenue(level: Node, key: String) -> void:
 			key + " 석등 수 불일치")
 	_check(lane.find_children("*", "Light3D", true, false).is_empty()
 			and lane.find_children("*", "CollisionObject3D", true, false).is_empty(),
-			key + " 석등 불빛 또는 판정 추가")
+			key + " 석등에 별도 광원 또는 판정 추가")
 	for i in rows.size():
 		for side in 2:
 			var id := ("Left" if side == 0 else "Right") + str(i + 1)
@@ -216,15 +241,16 @@ func _avenue(level: Node, key: String) -> void:
 			if not stone or not _drawn(stone):
 				_check(false, key + " 석등 누락 " + id)
 				continue
+			_candles(lamp, 1, 2, ^"Stone")
 			var pos := lamp.global_position
 			var coat := stone.get_surface_override_material(0) as ShaderMaterial
 			_check(Vector2(lamp.position.x, lamp.position.z).is_equal_approx(rows[i][side])
 					and lamp.global_basis.y.is_equal_approx(Vector3.UP)
 					and absf(pos.y - level.ground.height(pos.x, pos.z)) < 0.005,
 					key + " 석등 위치·접지 오류 " + id)
-			_check(not lamp.has_node(^"Light") and _drawn(stone.get_node_or_null(^"Meok"))
+			_check(_drawn(stone.get_node_or_null(^"Meok"))
 					and coat and coat.get_shader_parameter("pigment") == 3,
-					key + " 석등 소등·안료·먹선 오류 " + id)
+					key + " 석등 안료·먹선 오류 " + id)
 	print("[seokdeung] ", key, " lamps=", lane.get_child_count())
 
 
@@ -278,6 +304,7 @@ func _home(level: Node, stone: Node3D, shrine: Node3D) -> void:
 	var facing := shrine.global_basis.z.slide(Vector3.UP).normalized()
 	var approach := home + facing * 1.2
 	approach.y = level.ground.height(approach.x, approach.z)
+	_check(skin.get_node(^"Wish").material_overlay != null, stone.id + " 선반 위 촛불 반사광 누락")
 	_check(stone.state() == "rest" and skin.position.y > 0.6 and _drawn(skin)
 			and (shrine.global_position - home).slide(Vector3.UP).length() < 1.0, stone.id + " 선반 위 소원돌 누락")
 	player.place(Transform3D(Basis.looking_at(-facing), approach))
@@ -290,9 +317,12 @@ func _home(level: Node, stone: Node3D, shrine: Node3D) -> void:
 	player.place(entry)
 	await _settle()
 	_held(stone)
+	_candles(shrine, 2, 1, ^"Maru")
+	_check(stone.find_child("Candles", true, false) == null, stone.id + " 돌을 따라간 촛불")
 	_check(_drawn(shrine) and home.distance_to(skin.global_position) > 2.0, stone.id + " 선반이 비지 않음")
 	level.drop_carried()
 	await _settle()
+	_check(skin.get_node(^"Wish").material_overlay == null, stone.id + " 내려놓은 돌에 남은 반사광")
 	var record: Dictionary = journey.stone(stone.id)
 	_check(record.get("at") == "ground" and record.get("map") == level.data.map
 			and stone.global_position.is_equal_approx(record.pos) and stone.state() == "rest"
@@ -300,6 +330,7 @@ func _home(level: Node, stone: Node3D, shrine: Node3D) -> void:
 	# 바닥과 선반 모두 rest다. 상태 이름만 볼 경우 실제 위치와 그림이 갱신되지 않는 회귀를 잡는다.
 	journey.send_home(stone.id)
 	await _settle()
+	_check(skin.get_node(^"Wish").material_overlay != null, stone.id + " 반사광 복귀 누락")
 	_check(journey.stone(stone.id).is_empty() and stone.global_position.is_equal_approx(home)
 			and skin.position.y > 0.6 and _drawn(skin), stone.id + " 선반 복귀 실패")
 	stone.interact()
@@ -309,6 +340,7 @@ func _home(level: Node, stone: Node3D, shrine: Node3D) -> void:
 
 func _held(stone: Node3D) -> void:
 	var skin := stone.get_node_or_null(^"Skin") as Node3D
+	_check(skin.get_node(^"Wish").material_overlay == null, stone.id + " 들고 있는 돌에 남은 반사광")
 	var hand: Transform3D = current_scene.player.carry_point()
 	_check(journey.carried() == stone.id and stone.state() == "carried" and stone.collision_layer == 0
 			and stone.global_position.distance_to(hand.origin) < 0.05 and _custom(stone)
@@ -371,6 +403,8 @@ func _prayer(level: Node, prayer: Node3D, outward: Vector3) -> void:
 func _cave(level: Node, key: String) -> void:
 	var piece: Node3D = level.piece(key + "_cave")
 	var cave := piece.get_node(^"Skin") as Node3D
+	_candles(cave, 3, 3, ^"Granite/Rock")
+	_check(cave.get_node(^"Candles/Shelf").material_overlay != null, key + " 받침돌 반사광 누락")
 	var granite := cave.get_node_or_null(^"Granite") as Node3D
 	_check(granite and granite.scene_file_path == "res://grotto/cave.glb"
 			and granite.transform == Transform3D.IDENTITY, key + " 공통 기도굴 원형 불일치")

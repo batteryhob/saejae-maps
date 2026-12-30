@@ -45,12 +45,11 @@ func _ready() -> void:
 				floor_lip = maxf(floor_lip, -to_local(stage.where(prop)).z + 1.05)
 				break
 	_floor(stage)
-	if not stage:
-		return
 	var at := global_position
 	var back := to_global(Vector3(0.0, 0.0, Candles.DEEP))
-	add_child(Candles.light(Vector4(at.x, at.y, at.z, global_rotation.y),
-			stage.ground.height(back.x, back.z) - at.y, stage.has_node(^"Pieces/ground/Skin/FirstLight")))
+	Candles.cave(self, stage, stage.ground.height(back.x, back.z) - at.y if stage else 0.0)
+	if not stage:
+		return
 	await Built.settle(stage, self)
 	if _bank:
 		Fringe.sow(stage, self, _tufts(stage))

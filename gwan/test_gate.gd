@@ -236,7 +236,7 @@ func _check_yard(key: String, level: Node3D) -> String:
 	return ""
 
 
-# 석등은 길 양옆에 세 쌍씩 마주 보고 서고 불을 켜지 않는다. 길, 싸움터, 다른 물건, 나무를 침범하지 않고 발밑이 뜨지 않아야 한다.
+# 석등은 길 양옆에 세 쌍씩 마주 보고 서고 불집마다 초가 하나 있다. 길, 싸움터, 다른 물건, 나무를 침범하지 않고 발밑이 뜨지 않아야 한다.
 func _check_lamps(key: String, level: Node3D) -> String:
 	var boss := level.get_node(^"Props/BOSS") as Area3D
 	var tower := boss.get_node(^"Skin/Tower") as Node3D
@@ -262,8 +262,10 @@ func _check_lamps(key: String, level: Node3D) -> String:
 		var who := "석등 %s %s " % [lamp.name, boss.to_local(at).snappedf(0.1)]
 		if not stone or not stone.is_visible_in_tree() or not stone.has_node(^"Meok"):
 			return who + "외형 누락"
+		if not lamp.has_node(^"Candles/Flame1") or not lamp.has_node(^"Candles/Spill"):
+			return who + "촛불 또는 바닥빛 누락"
 		if not lamp.find_children("*", "Light3D", true, false).is_empty() or not lamp.find_children("*", "CollisionObject3D", true, false).is_empty():
-			return who + "불빛이나 판정 추가"
+			return who + "별도 광원이나 판정 추가"
 		var foot := stone.get_aabb()
 		for i in 16:
 			var rim := at + Vector3(foot.end.x, 0, 0).rotated(Vector3.UP, TAU * i / 16.0)

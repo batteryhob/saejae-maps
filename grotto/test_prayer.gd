@@ -153,6 +153,7 @@ func _look(key: String) -> void:
 	var cave := level.piece(key + "_cave").get_node(^"Skin") as Node3D
 	var candles := cave.get_node_or_null(^"Candles") as Node3D
 	_check(candles != null and candles.find_children("Flame*", "MeshInstance3D", true, false).size() == 3, key + " 촛불 누락")
+	_check(cave.has_node(^"Candles/Spill"), key + " 굴 밖으로 이어지는 바닥빛 누락")
 	_check(candles != null and candles.find_children("*", "Light3D", true, false).size() == (1 if key in "abc" else 0), key + " 굴 등불 수")
 	paving = cave.get_node(^"StoneFloor")
 	slabs = TriangleMesh.new()
