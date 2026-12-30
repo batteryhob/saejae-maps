@@ -4,12 +4,9 @@ const Wish = preload("res://seonghwang/stone.gd")
 const Built = preload("res://art/shared/season/built.gd")
 const Fringe = preload("res://art/shared/season/fringe.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
-const Frost = preload("res://art/shared/season/frost/frost.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const CAIRN = preload("res://seonghwang/cairn.glb")
 const EARTH = preload("res://seonghwang/earth.gdshader")
-const GRAVEL = preload("res://art/d/stone/gravel_1.res")
-const STONE = preload("res://art/d/stone/stone.tres")
 # 물돌 모양, 폭, 높이, 회전각
 const LAYERS := [
 	Vector4(1, 0.77, 0.26, 13),
@@ -50,9 +47,6 @@ func _ready() -> void:
 	if not stage:
 		return  # 단독 검수
 	_foot(stage.ground)
-	# 한겨울에는 자갈이 눈 밑에 묻힌다. 자갈 무더기의 낱알마다 두꺼운 눈기둥이 서지 않게 한다.
-	if not stage.data.map in Frost.SNOW:
-		_gravel(stage.ground)
 	await Built.settle(stage, self)
 	Fringe.sow(stage, self, _tufts(stage))
 
@@ -76,7 +70,7 @@ func _bedded(source: Mesh, ground: RefCounted) -> ArrayMesh:
 	return mesh
 
 
-# 발길에 드러난 흙과 잔돌. 기도굴 돌바닥과 같은 간격으로 실제 지면을 따른다.
+# 발길에 드러난 흙. 기도굴 돌바닥과 같은 간격으로 실제 지면을 따른다.
 func _foot(ground: RefCounted) -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(2.6, 2.2)
@@ -100,27 +94,6 @@ func _foot(ground: RefCounted) -> void:
 	soil.material_override = paint
 	soil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(soil)
-
-
-func _gravel(ground: RefCounted) -> void:
-	# X, Z, 너비. 고르게 두르지 않고 세 군데에 모은다.
-	var spots := [Vector3(-0.75, 0.24, 0.39), Vector3(-0.81, 0.03, 0.21),
-			Vector3(0.52, 0.52, 0.32), Vector3(0.39, 0.66, 0.19), Vector3(0.68, -0.39, 0.28)]
-	var chips := MultiMesh.new()
-	chips.transform_format = MultiMesh.TRANSFORM_3D
-	chips.mesh = GRAVEL
-	chips.instance_count = spots.size()
-	for i in spots.size():
-		var spot: Vector3 = spots[i]
-		var at := to_global(Vector3(spot.x, 0.0, spot.y))
-		at.y = ground.height(at.x, at.z) - 0.008 * spot.z
-		chips.set_instance_transform(i, Transform3D(Basis(Vector3.UP, 2.4 * i).scaled(Vector3.ONE * spot.z), to_local(at)))
-	var gravel := MultiMeshInstance3D.new()
-	gravel.name = "Gravel"
-	gravel.multimesh = chips
-	gravel.material_override = STONE.duplicate()
-	gravel.visibility_range_end = 42.0
-	add_child(gravel)
 
 
 # 돌을 쌓으러 다가서는 쪽은 비우고 굴의 바위 쪽으로 돌 옆을 짧은 풀이 잡는다.

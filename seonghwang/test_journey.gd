@@ -168,7 +168,7 @@ func _art(level: Node, key: String) -> void:
 		_check(_custom(level.piece(key + suffix)), key + suffix + " 전용 외형 누락 또는 판정 추가")
 	var plinth: Node3D = level.piece(key + "_plinth")
 	_cairn(plinth)
-	_check(plinth.has_node(^"Skin/Gravel") == (key not in "mno"), key + " 철에 맞지 않는 서낭돌 잔돌")
+	_check(not plinth.has_node(^"Skin/Gravel"), key + " 서낭돌 발치에 잔돌이 남음")
 	if key in ["f", "i", "l"]:
 		_avenue(level, key)
 
