@@ -61,6 +61,7 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 		return
 	_check(skin.scene_file_path == "res://art/%s/%s.tscn" % [stage.data.map, link.id], link.id + " 전용 외형 누락")
 	_look(skin, link.id)
+	_lamps(stage, skin, link)
 	var mesh := _surface(skin)
 	if mesh:
 		_deck(piece, link, mesh)
@@ -70,6 +71,46 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 			await _pass(stage, link, mesh, id)
 	await _walk(stage, link.from, link.to)
 	await _walk(stage, link.to, link.from)
+
+
+# 관문과 같은 원본을 실제 크기로 세워야 한다. F 관문의 석등을 다리 수량에 포함하지 않는다.
+func _lamps(stage: Node, skin: Node3D, link: Dictionary) -> void:
+	var lamps := skin.find_children("Stone", "MeshInstance3D", true, false)
+	var ends := [0, 0]
+	var edge := INF
+	var start := Vector2(link.from.x, link.from.z)
+	var finish := Vector2(link.to.x, link.to.z)
+	for stone: MeshInstance3D in lamps:
+		var lamp := stone.get_parent() as Node3D
+		var at := lamp.global_position
+		var spot := Vector2(at.x, at.z)
+		var who: String = link.id + " " + str(at.snappedf(0.01))
+		var end_index := int(spot.distance_to(start) > spot.distance_to(finish))
+		ends[end_index] += 1
+		_check(lamp.scene_file_path == "res://seokdeung/lantern.glb" and stone.is_visible_in_tree() and stone.has_node("Meok"), who + " 석등 원본·먹선")
+		_check(lamp.global_basis.y.is_equal_approx(Vector3.UP) and lamp.global_basis.is_conformal(), who + " 석등 기울기·배율")
+		_check(lamp.find_children("*", "CollisionObject3D", true, false).is_empty() and lamp.find_children("*", "Light3D", true, false).is_empty(), who + " 석등에 빛·충돌 추가")
+		var mat := stone.get_surface_override_material(0) as ShaderMaterial
+		_check(mat and mat.get_shader_parameter("pigment") == 3 and mat.get_shader_parameter("vale") is Texture2D, who + " 석등 화강암·골안개")
+		if mat:
+			_check(mat.shader.code.contains("snowcap.gdshaderinc") == (link.id != "f_l1"), who + " 석등 잔설")
+		var foot := stone.get_aabb()
+		var lo := INF
+		var hi := -INF
+		for i in 16:
+			var p := at + Vector3(foot.end.x, 0, 0).rotated(Vector3.UP, TAU * i / 16.0)
+			var dy: float = stage.ground.height(p.x, p.z) - at.y
+			lo = minf(lo, dy)
+			hi = maxf(hi, dy)
+		_check(lo >= foot.position.y and hi <= 0.25, who + " 기단 뜸·묻힘 %.3f~%.3f" % [lo, hi])
+		# 가장 가까운 상판 모서리와 기단 외접원 사이의 평면 거리.
+		var dir := start.direction_to(finish)
+		var along := (spot - start).dot(dir)
+		var side := (spot - start).dot(dir.orthogonal())
+		var near: Vector2 = start + dir * clampf(along, 0, start.distance_to(finish)) + dir.orthogonal() * clampf(side, -link.w * 0.5, link.w * 0.5)
+		edge = minf(edge, spot.distance_to(near) - foot.end.x)
+	print("[hongye] ", link.id, " lamps=", ends, " deck_gap=%.2f" % edge)
+	_check(edge > 0 and ends == [1, 1], link.id + " 석등 양쪽 배치와 상판 이격")
 
 
 # 맵이 세운 통돌 다리. 계절의 붓과 먹선은 grove.gd가 입힌다.
@@ -149,7 +190,7 @@ func _look(skin: Node3D, id: String) -> void:
 func _surface(skin: Node3D) -> TriangleMesh:
 	var faces := PackedVector3Array()
 	for node: MeshInstance3D in skin.find_children("*", "MeshInstance3D", true, false):
-		if node.name != &"Meok" and node.is_visible_in_tree() and node.mesh:
+		if node.name in [&"Deck", &"Arch", &"Stones"] and node.is_visible_in_tree() and node.mesh:
 			faces.append_array(node.global_transform * node.mesh.get_faces())
 	var mesh := TriangleMesh.new()
 	if faces.is_empty() or not mesh.create_from_faces(faces):
@@ -189,12 +230,15 @@ func _landing(stage: Node, piece: Node3D, link: Dictionary, mesh: TriangleMesh) 
 	var body := piece.get_node(^"solid")
 	var steep: float = cos(stage.player.floor_max_angle)
 	var box := AABB(link.from, Vector3.ZERO).expand(link.to).grow(5.0)
+	var scale := 20.0 if "--fine" in OS.get_cmdline_user_args() else 5.0
+	var holes := 0
+	var excess := 0
 	var seen := 0
 	var peak := 0.0
 	var worst := Vector3.ZERO
-	for x in range(ceili(box.position.x * 5.0), floori(box.end.x * 5.0)):
-		for z in range(ceili(box.position.z * 5.0), floori(box.end.z * 5.0)):
-			var high := Vector3(x * 0.2, box.end.y, z * 0.2)
+	for x in range(ceili(box.position.x * scale), floori(box.end.x * scale)):
+		for z in range(ceili(box.position.z * scale), floori(box.end.z * scale)):
+			var high := Vector3(x / scale, box.end.y, z / scale)
 			var foot := _ray(high, high + Vector3.DOWN * box.size.y)
 			if foot.is_empty() or foot.collider != body or foot.normal.y < steep:
 				continue
@@ -202,11 +246,17 @@ func _landing(stage: Node, piece: Node3D, link: Dictionary, mesh: TriangleMesh) 
 				continue
 			var art := mesh.intersect_segment(foot.position + Vector3.UP * 0.5, foot.position + Vector3.DOWN * 0.5)
 			seen += 1
-			var off: float = 1.0 if art.is_empty() else absf(art.position.y - foot.position.y)
+			if art.is_empty():
+				holes += 1
+				continue
+			var off: float = absf(art.position.y - foot.position.y)
+			if off > TOLERANCE * 1.5:
+				excess += 1
 			if off > peak:
 				peak = off
 				worst = foot.position
-	print("[hongye] ", link.id, " landing samples=", seen, " max_error=", snappedf(peak, 0.001), " at ", worst)
+	print("[hongye] ", link.id, " landing samples=", seen, " step=", 1.0 / scale, " holes=", holes, " excess=", excess, " max_error=", snappedf(peak, 0.001), " at ", worst)
+	_check(seen > 0 and holes == 0, "%s 자락 표본 %d곳 중 돌 누락 %d곳" % [link.id, seen, holes])
 	_check(peak <= TOLERANCE * 1.5, "%s 자락과 그림의 차이 %.3fm %s" % [link.id, peak, worst])
 
 
