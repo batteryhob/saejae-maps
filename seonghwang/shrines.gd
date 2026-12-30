@@ -9,6 +9,8 @@ const Fringe = preload("res://art/shared/season/fringe.gd")
 const PAD = preload("res://art/d/stone/bedrock_0.res")
 const STONE = preload("res://art/d/stone/stone.tres")
 const POSTS := [Vector2(-0.487, 0.252), Vector2(0.485, 0.252), Vector2(-0.487, -0.251), Vector2(0.485, -0.251)]  # 네 기둥의 가운데
+# 길목 쪽으로 열면 돌을 알아볼 자리(beats의 see)에서 앞기둥과 옆판이 돌을 덮는 사당. 문이 볼 방위를 정해 준다. 0도가 +z, 90도가 +x.
+const DOORS := {"i_stone1": -55.0}  # i_b8(-30도)과 길목(-90도) 사이. 두 쪽 모두 돌이 기둥 사이로 온전히 보인다
 
 
 func _ready() -> void:
@@ -85,6 +87,8 @@ func _tufts(level: Node, house: Node3D) -> Array:
 
 # 돌을 가져갈 첫 길목 쪽으로 문을 연다. 그쪽이 낭떠러지면 돌아설 수 있는 쪽을 고른다.
 func _approach(level: Node, point: Vector3, id: String) -> Vector3:
+	if DOORS.has(id):
+		return Vector3.BACK.rotated(Vector3.UP, deg_to_rad(DOORS[id]))
 	var prefer := Vector3.BACK
 	for route: Dictionary in level.data.routes:
 		if route.kind == "carry" and route.via.size() >= 2 and route.via[0] == id:
