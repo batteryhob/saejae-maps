@@ -49,6 +49,9 @@ void fragment(){
 	vec3 air=mix(vec3(.680,.690,.820),vec3(1.,.795,.575),toward);
 	vec3 front=mix(vec3(.330,.395,.610),vec3(.700,.500,.550),toward);
 	vec3 back=mix(vec3(.560,.595,.775),vec3(.955,.700,.580),toward);
+	air=mix(air,mix(vec3(.760,.660,.700),vec3(1.,.690,.440),toward),.60*smoke);
+	front=mix(front,mix(vec3(.390,.350,.500),vec3(.720,.410,.400),toward),.55*smoke);
+	back=mix(back,mix(vec3(.610,.540,.670),vec3(.960,.590,.430),toward),.60*smoke);
 	vec3 dye=mix(front,back,pow(tier,.8));
 	float sunny=smoothstep(-.10,.45,dot(n,DUSK_SUN)+.16*wash);
 	vec3 tone=mix(dye,vec3(.930,.690,.570),.45*close*sunny*smoothstep(.40,.95,up));

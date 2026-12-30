@@ -2,12 +2,13 @@
 // 두고 부른다. 전처리기는 불러온 파일을 다음 빈 줄에서 한 번 더 펼치므로, 같은 파일에 두거나 바로 이어
 // 부르면 sansu.gdshaderinc의 함수 정의까지 바뀐다. dusk.gd가 만드는 셰이더 사본에만 붙는다.
 //
-// fragment() 안에서만 펼쳐진다. DUSK_LEAF, DUSK_TURF, DUSK_FLAT은 dusk.gd가 셰이더에 맞춰 앞에 적는다.
+// fragment() 안에서만 펼쳐진다. DUSK_LEAF, DUSK_TURF, DUSK_BARK, DUSK_FLAT은 dusk.gd가 셰이더에 맞춰 앞에 적는다.
 // 수관은 한 덩어리로, 돌과 줄기는 제 면으로 해를 받는다. 풀은 땅과 이어지도록 면을 가르지 않는다.
 #define DUSK_AT vec3((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz)
 #define DUSK_LENS vec3(INV_VIEW_MATRIX[3].xyz)
 #ifdef DUSK_LEAF
 #define DUSK_KEEP 1.
+#define DUSK_DYE(c_) dusk_singe(c_,world_p,local_p.y)
 #define DUSK_FACE dot(normalize(sc_volume.xyz+vec3(.0001)),DUSK_SUN)
 #define DUSK_EDGE 1.-smoothstep(.06,.46,abs(dot(normalize(sc_volume.xyz+vec3(.0001)),(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz)))
 #else
@@ -15,10 +16,15 @@
 #ifdef DUSK_TURF
 #define DUSK_FACE 1.
 #define DUSK_EDGE 0.
-#define DUSK_DYE(c_) dusk_olive(c_,.35,.66)
+#define DUSK_DYE(c_) dusk_blade(c_,world_p,local_p.y)
 #else
 #define DUSK_FACE dot((INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz,DUSK_SUN)
 #define DUSK_EDGE 1.-smoothstep(.08,.48,abs(dot(NORMAL,VIEW)))
+#ifdef DUSK_BARK
+#define DUSK_DYE(c_) dusk_soot(c_,world_p,local_p.y)
+#else
+#define DUSK_DYE(c_) dusk_grime(c_,DUSK_AT)
+#endif
 #endif
 #endif
 #ifndef DUSK_DYE

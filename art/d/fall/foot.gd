@@ -1,15 +1,17 @@
 extends RefCounted
-# The foot of the waterfall cliff, after image 10. Stones, low shrubs and grass break
-# the ruled line where the lawn met the rock, and a meadow climbs from the edge of the
-# trail to the pine. Paint only: nothing here has a body, moves the ground or touches a
-# row that was planted before. The ways across the yard and the climbs stay open.
+# The foot of the waterfall cliff, after image 10. Stones and grass break the ruled line
+# where the lawn met the rock, and a meadow climbs from the edge of the trail to the
+# pine. Paint only: nothing here has a body, moves the ground or touches a row that was
+# planted before. The ways across the yard and the climbs stay open.
+# Shrubs are models of their own, planted from art/shared/shrubs. A tree scaled down
+# with its stem in the ground does not stand in for one.
 # Having no body, no stone may fill a place where a person can be, and the whole cliff
 # east of the fall can be climbed. So a boulder at the rock is carved on it (lean), and
-# one in the open is a paving stone below the ankle (lay). Shrubs and grass give the height.
+# one in the open is a paving stone below the ankle (lay). Grass gives the height.
 # u runs along d_w1 from its west end. `out` is measured from the rock face itself.
 const CLIMBS=[40.,56.,78.]
 const OPEN=4.6      # bare rock on both sides of a climb, in metres
-const PATH_ROOM=2.9 # stones and shrubs keep this far from the survey's path
+const PATH_ROOM=2.9 # stones keep this far from the survey's path
 const HUG=.7        # stones of ROCKS nearer to the rock than this are carved on it
 const RELIEF=.10    # how far a carving stands out. The capsule holds a body .35 off the rock
 const SLANT=.24     # its top slopes down to the front by this much, so the moss still shows
@@ -54,22 +56,6 @@ const ROCKS=[
     [86.2,.40,"tor",2,2.6,-.8,1.05],
     [88.9,.60,"talus",0,1.7,1.7,1.],
 ]
-const SHRUBS=[
-    # u, out, young tree, variant, scale, yaw, depth of the hidden stem
-    [4.3,1.0,"zelkova",0,.21,.6,.50],
-    [7.9,.5,"hornbeam",1,.19,2.1,.35],
-    [25.3,.9,"hornbeam",0,.25,1.2,.45],
-    [28.3,.7,"zelkova",2,.15,2.8,.32],
-    [31.1,.9,"hornbeam",2,.26,-.5,.50],
-    [33.9,.6,"zelkova",1,.14,1.4,.30],
-    [46.5,1.0,"hornbeam",1,.27,.9,.50],
-    [49.7,.7,"zelkova",0,.19,2.3,.42],
-    [62.8,1.3,"zelkova",2,.24,.3,.55],
-    [67.2,.9,"hornbeam",0,.30,1.9,.60],
-    [70.0,1.1,"zelkova",1,.16,-.8,.35],
-    [84.9,1.0,"hornbeam",2,.29,-1.1,.55],
-    [88.0,1.1,"zelkova",1,.22,.8,.50],
-]
 const RIM=[
     # x, z, stone, variant, width, yaw. Wet paving and shingle around the pool.
     [-22.6,-139.6,"bedrock",2,1.8,.8],
@@ -83,21 +69,6 @@ const RIM=[
     [-22.4,-141.2,"gravel",0,1.7,1.9],
     [-23.7,-138.1,"gravel",0,1.5,.3],
     [-33.2,-136.2,"gravel",0,1.9,2.4],
-]
-const BRUSH=[
-    # x, z, young tree, variant, scale, yaw, depth of the hidden stem
-    [-24.7,-121.8,"hornbeam",1,.14,1.0,.24],
-    [-21.4,-144.3,"zelkova",0,.15,2.2,.30],
-    [-35.0,-139.6,"hornbeam",0,.22,.7,.40],
-    [-35.9,-141.2,"zelkova",2,.19,1.6,.40],
-    [-34.9,-132.9,"hornbeam",2,.17,2.9,.30],
-    [4.35,-103.5,"hornbeam",1,.10,.4,.12],
-    [7.4,-103.9,"hornbeam",0,.15,1.9,.20],
-    [9.3,-107.2,"zelkova",0,.13,.8,.22],
-    [11.2,-111.6,"hornbeam",2,.19,2.6,.30],
-    [8.9,-126.5,"zelkova",1,.12,-.3,.20],
-    [11.6,-131.5,"hornbeam",0,.13,1.1,.18],
-    [2.4,-138.5,"zelkova",2,.10,2.0,.16],
 ]
 # Edges of the meadow, x at each z, from the pine down to the cliff.
 const LEFT=[[-96.5,2.7],[-100.,2.0],[-104.,1.8],[-109.,2.3],[-114.,1.7],[-120.,1.0],[-128.,.2],[-136.,.3],[-142.,1.1],[-147.5,2.0]]
@@ -137,16 +108,10 @@ func build(host)->Node3D:
         last=u
         lean(carved[-1],u,row[1],row[2],row[3],row[4],row[5],row[6])
     for row in RIM:lay(Vector2(row[0],row[1]),row[2],row[3],row[4],row[5])
-    for row in SHRUBS:
-        if clear_of_climbs(row[0]):shrub(face(row[0],row[1]),row[2],row[3],row[4],row[5],row[6])
-    for row in BRUSH:shrub(Vector2(row[0],row[1]),row[2],row[3],row[4],row[5],row[6])
     var stand:=Node3D.new()
     stand.name="CliffFoot"
     host.scenery.add_child(stand)
     host.commit(stand,solid)
-    for draw:GeometryInstance3D in stand.get_children():
-        if draw.get_meta("catalog").get_slice("_",0) not in host.STONES:
-            draw.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
     var hung:=0
     for bay:Array in carved:
         hung+=bay[5]
@@ -158,13 +123,12 @@ func build(host)->Node3D:
     turf.name="CliffMeadow"
     host.scenery.add_child(turf)
     host.commit(turf,soft)
-    print("D CLIFF FOOT stones=",total(solid,true)," carved=",hung," shrubs=",total(solid,false)," herbs=",total(soft,false)," refused=",refused)
+    print("D CLIFF FOOT stones=",total(solid)," carved=",hung," herbs=",total(soft)," refused=",refused)
     return turf
 
-func total(table:Dictionary,stone:bool)->int:
+func total(table:Dictionary)->int:
     var n:=0
-    for key:String in table:
-        if (key.get_slice("_",0) in field.STONES)==stone:n+=table[key].size()
+    for key:String in table:n+=table[key].size()
     return n
 
 func clear_of_climbs(u:float)->bool:
@@ -378,13 +342,6 @@ func carve(stand:Node3D,bay:Array):
     draw.set_meta("catalog","tor_carved")
     draw.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     stand.add_child(draw)
-
-func shrub(p:Vector2,kind:String,variant:int,size:float,yaw:float,stem:float):
-    if field.path_dist(p)<PATH_ROOM-.6:
-        refused+=1
-        return
-    # At this size the few broad fans of the far tree are the leaves of a near shrub.
-    field.put(solid,kind,2,variant,p,field.ground.height(p.x,p.y)-stem,size,yaw)
 
 func herb(p:Vector2,kind:String,variant:int,size:float,yaw:float,dry:=.25)->bool:
     if size<.24 or (.5-field.at(field.mask,p).g)*20.<dry:return false
