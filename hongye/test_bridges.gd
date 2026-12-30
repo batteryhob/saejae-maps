@@ -6,6 +6,7 @@ extends SceneTree
 const Solids := preload("res://src/geo/solids.gd")
 # 홍예를 얹은 다리와 그 밑을 지나는 바닥. 여기 없는 다리는 기본 돌다리로 둔다. 고른 까닭은 README.md에 있다.
 const HONGYE := {"a_l1": ["a_f3"], "b_l1": ["b_f2"], "f_l1": ["f_f9", "f_f24"]}
+const SEATED := ["b_l1", "f_l1"]  # bridge.gd가 곁의 자락에 돌을 앉히는 다리. A의 모형은 자락까지 깔려 있다
 # 밑길의 가운데 줄에서 좌우로 하부 여유를 재는 폭(m). A의 비탈 상판은 0.4 m만 물가로 가도 지도의 판정부터 3 m 밑으로 내려온다.
 const REACH := {"a_l1": 0.0}
 const TOLERANCE := 0.06  # 판석 표면과 원래 발판의 높이 차이(m)
@@ -59,7 +60,7 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 		_slab(skin, link.id)
 		return
 	_check(skin.scene_file_path == "res://art/%s/%s.tscn" % [stage.data.map, link.id], link.id + " 전용 외형 누락")
-	_look(skin)
+	_look(skin, link.id)
 	var mesh := _surface(skin)
 	if mesh:
 		_deck(piece, link, mesh)
@@ -104,9 +105,10 @@ func _painted(coat: ShaderMaterial, source: Shader) -> bool:
 	return coat.shader == source or coat.shader.resource_path.ends_with(source.resource_path.trim_prefix("res://"))
 
 
-func _look(skin: Node3D) -> void:
-	for part: String in ["Deck", "Arch"]:
-		var draw := skin.get_node_or_null("Masonry/" + part) as MeshInstance3D
+func _look(skin: Node3D, id: String) -> void:
+	_check(skin.has_node(^"Toes") == (id in SEATED), id + " 자락 돌이 빠졌거나 남의 모형에 붙음")
+	for part: String in ["Masonry/Deck", "Masonry/Arch"] + (["Toes/Stones"] if id in SEATED else []):
+		var draw := skin.get_node_or_null(part) as MeshInstance3D
 		if not draw:
 			_check(false, part + " 외형 누락")
 			continue
@@ -117,7 +119,7 @@ func _look(skin: Node3D) -> void:
 			_check(false, part + " 채색 누락")
 			continue
 		_check(shader.get_shader_parameter("vale") is Texture2D, part + " 골짜기 계절 정보 누락")
-		if part == "Deck":
+		if part == "Masonry/Deck":
 			_check(_painted(shader, preload("res://art/shared/season/stone_link.gdshader")), "판석 재질 누락")
 			_check(shader.get_shader_parameter("slab_joints") == false, "홍예교 상판 줄눈이 켜짐")
 		else:
@@ -187,8 +189,7 @@ func _landing(stage: Node, piece: Node3D, link: Dictionary, mesh: TriangleMesh) 
 				peak = off
 				worst = foot.position
 	print("[hongye] ", link.id, " landing samples=", seen, " max_error=", snappedf(peak, 0.001), " at ", worst)
-	if link.id == "a_l1":
-		_check(peak <= TOLERANCE * 1.5, "%s 자락과 그림의 차이 %.3fm %s" % [link.id, peak, worst])
+	_check(peak <= TOLERANCE * 1.5, "%s 자락과 그림의 차이 %.3fm %s" % [link.id, peak, worst])
 
 
 # 실제 아랫길과 다리 중심선의 교점을 구해 건천·물길을 가로막는 면을 확인한다.
