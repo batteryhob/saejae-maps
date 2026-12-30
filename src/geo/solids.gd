@@ -3,7 +3,6 @@ extends RefCounted
 ##
 ## 모든 모양은 바깥을 보는 삼각면(ConcavePolygonShape3D)이다. 벽과 지면을 읽는 방법 그대로 읽을 수 있다.
 ## 앞은 yaw가 보는 쪽(-z)이다. 굴의 입구와 집의 마루가 앞에 있다.
-## 다리의 open은 읽지 않는다. 열렸는지는 Journey가 알고 map_root가 조각을 켜고 끈다.
 
 const BURY := 0.4  # 고르지 않은 땅에서 밑이 뜨지 않게 바닥 아래로 묻는 깊이
 const DECK := 0.5  # 다리의 두께

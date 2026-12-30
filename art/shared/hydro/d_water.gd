@@ -1,6 +1,6 @@
 extends RefCounted
-## D's visual layer. Bake the reviewed, static shore once, after the map is
-## playable. Only the map's own water model determines the level and the flow.
+## D's visual layer. bake() saves the reviewed, static shore and the game only
+## loads it. Only the map's own water model determines the level and the flow.
 const CACHE := "res://art/shared/hydro/d_water.res"
 const STEP := 0.39
 const BANDS := 14
@@ -168,7 +168,7 @@ static func install(parent: Node3D, stage) -> void:
 	model.player = stage.player
 	model.mask = load("res://art/d/site/site.res")
 	model.bounds = stage.data.bounds
-	var mesh: ArrayMesh = load(CACHE) if ResourceLoader.exists(CACHE) else _build(preload("res://src/geo/water.gd").of(stage))
+	var mesh: ArrayMesh = load(CACHE)
 	if not mesh or not mesh.has_meta("pools") or mesh.get_meta("pools").size() != 2:
 		model.free()
 		push_error("Missing or incomplete D water mesh. Re-bake the current waterfall plan.")

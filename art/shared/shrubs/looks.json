@@ -58,14 +58,14 @@
  },
  "seasons": {
   "thaw": {
-   "ssari": {"dress": "snow"},
-   "guksu": {"dress": "snow"},
-   "saenggang": {"dress": "snow", "bloom_share": 1.0},
-   "hwasal": {"dress": "snow", "fruit_share": 0.5},
+   "ssari": {"dress": "snow", "leaf": "leaf_lime"},
+   "guksu": {"dress": "snow", "leaf": "leaf_lime"},
+   "saenggang": {"dress": "snow", "leaf": "leaf_lime", "bloom_share": 1.0},
+   "hwasal": {"dress": "snow", "leaf": "leaf_lime", "fruit_share": 0.5},
    "hoeyang": {"dress": "snow", "leaf": "cold_ever"},
-   "beodeul": {"dress": "snow", "fruit_share": 1.0},
-   "jjille": {"dress": "snow", "fruit_share": 0.7},
-   "cheoljjuk": {"dress": "snow"}
+   "beodeul": {"dress": "snow", "leaf": "leaf_lime", "fruit_share": 1.0},
+   "jjille": {"dress": "snow", "leaf": "leaf_lime", "fruit_share": 0.7},
+   "cheoljjuk": {"dress": "snow", "leaf": "leaf_lime"}
   },
   "spring": {
    "ssari": {"leaf": "leaf_fresh"},
@@ -99,14 +99,14 @@
    "tan": {"leaf": "bud_rust", "leaf_share": 0.5, "uneven": 1.0}
   },
   "winter": {
-   "ssari": {"dress": "snow"},
-   "guksu": {"dress": "snow"},
-   "saenggang": {"dress": "snow"},
-   "hwasal": {"dress": "snow", "fruit_share": 0.7},
+   "ssari": {"dress": "snow", "leaf": "leaf_lime"},
+   "guksu": {"dress": "snow", "leaf": "leaf_lime"},
+   "saenggang": {"dress": "snow", "leaf": "leaf_lime"},
+   "hwasal": {"dress": "snow", "leaf": "leaf_lime", "fruit_share": 0.7},
    "hoeyang": {"dress": "snow", "leaf": "cold_ever"},
-   "beodeul": {"dress": "snow"},
-   "jjille": {"dress": "snow", "fruit_share": 1.0},
-   "cheoljjuk": {"dress": "snow"}
+   "beodeul": {"dress": "snow", "leaf": "leaf_lime"},
+   "jjille": {"dress": "snow", "leaf": "leaf_lime", "fruit_share": 1.0},
+   "cheoljjuk": {"dress": "snow", "leaf": "leaf_lime"}
   }
  },
  "maps": {

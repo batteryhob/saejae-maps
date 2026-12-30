@@ -171,7 +171,7 @@ const DATA := {
 			"ways": [["j_w5_p1", "rim"], ["j_w5_p2", "rim"]]}],
 
 	"solids": [
-		{"id": "j_cave", "kind": "cave", "why": "J-6", "size": Vector3(5, 4, 5), "at": [[18, 213.7, -283, 170]]},
+		{"id": "j_cave", "kind": "cave", "why": "J-6", "size": Vector3(5, 4, 5), "at": [[18, 213.7, -283, -162]]},
 		# 샘이 나는 너럭바위
 		{"id": "j_spring_rock", "kind": "boulder", "why": "J-3", "size": Vector3(5, 3.4, 4), "at": [[107, 24.11, 209, 30]]},
 		# 어귀. 양쪽 기슭에 묻힌 두 바위가 물길 위에서 깊게 맞물린다. 물은 밑의 턱으로 빠지고 몸은 지나지 못한다

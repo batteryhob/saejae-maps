@@ -6,10 +6,10 @@ extends RefCounted
 ##
 ## 아트로 바꾸는 법: art/<map>/<id>.tscn을 넣으면 그 장면이 Skin이 된다. 하늘과 빛은 art/<map>/Sky.tscn이다.
 ## 지형(지면, 벽, 지물, 다리)의 원점은 맵의 원점이므로 맵 좌표로 만들고, 물건의 원점은 놓인 바닥이며 앞은 -Z다.
-## id, 판정, 충돌은 조각에 남아 있어 바뀌지 않는다. 아트 장면에 딸려 온 충돌은 끄고 카메라는 지운다. docs/replacement.md
+## id, 판정, 충돌은 조각에 남아 있어 바뀌지 않는다. 있어야 할 아트가 빠졌거나 쓰지 못할 장면이면 대역을 세우지 않고 멈춘다.
+## 아트가 꼭 있어야 하는 자리는 map_root의 NEEDED와, 충돌 장면을 넣은 지형이다. docs/replacement.md
 
-const WaterBlockout := preload("res://src/view/water_blockout.gd")
-const POSE_PATH := "res://src/player/pose.gd"
+const Pose := preload("res://src/player/pose.gd")
 const LAYER_WORLD := 1 << 0
 
 # 면의 밝기(선형). 같은 빛에서 걷는 면, 잡히는 벽, 막힌 사면, 젖은 벽 순으로 밝다.
@@ -623,45 +623,40 @@ class Leaves extends Proxy:
 				leaf.visible = Vector2(leaf.position.x, leaf.position.z).length() <= _piece.run + 0.01
 
 
-## map_root가 조각과 플레이어를 모두 세운 뒤 한 번 부른다. 이미 Skin이 있는 조각은 건드리지 않는다.
+## map_root가 조각과 플레이어를 모두 세운 뒤 한 번 부른다.
 static func dress(map: Node3D) -> void:
 	var tones := _tones()
 	for piece: Node3D in map.get_tree().get_nodes_in_group(&"piece"):
-		if map.is_ancestor_of(piece) and not piece.has_node(^"Skin"):
+		if map.is_ancestor_of(piece):
 			_wear(piece, _skin(map, piece, tones))
-	if not map.has_node(^"Sky"):
-		var sky := _art(map, "Sky")
-		if sky == null:
-			sky = _sky(map.data, map.ground, tones["ground"])
+	var sky: Node3D
+	if map.is_swapped("art", "Sky", ""):
+		sky = map.open_swap("art", "Sky", _flaw)
+	else:
+		sky = _sky(map.data, map.ground, tones["ground"])
+	if sky != null:
 		sky.name = "Sky"
 		map.add_child(sky)
 	map.get_viewport().msaa_3d = Viewport.MSAA_4X  # 능선과 벽의 윤곽이 계단지지 않게 한다
 
 
+## 조각에 입힐 그림. 쓰지 못할 장면이면 map이 이미 멈췄고 null이다.
 static func _skin(map: Node3D, piece: Node3D, tones: Dictionary) -> Node3D:
 	var id: String = piece.get_meta(&"id")
 	var kind: String = piece.get_meta(&"kind")
-	var art := _art(map, id)
-	if art != null:
-		return art
+	# 충돌 장면을 넣은 지형은 그 장면에 맞춰 그린 아트가 있어야 한다. 물건의 충돌 장면은 보이지 않는 판정이다
+	if map.is_swapped("art", id, kind) or (piece is not Area3D and piece.scene_file_path != ""):
+		return map.open_swap("art", id, _flaw)
 	if kind == "player":
-		return _body(tones)
+		return Pose.new()
 	if piece is Area3D:
 		return _stand_in(piece, kind, tones)
-	if kind == "ground" and piece.scene_file_path.is_empty():  # 충돌을 교체한 지면은 높이 격자와 어긋날 수 있다
-		var skin := _terrain(piece, map.ground, tones["ground"])
-		if ResourceLoader.exists("res://maps/%s_water.gd" % map.data["map"]):  # 물 계획이 있는 맵. water.gd의 of()도 이 파일로 가린다
-			var water := _art(map, "Water")
-			if water == null and DisplayServer.get_name() != "headless":
-				water = WaterBlockout.new().build(map)
-			if water != null:
-				water.name = "Water"
-				skin.add_child(water)
-		return skin
 	return _shell(piece, tones)
 
 
 static func _wear(piece: Node3D, skin: Node3D) -> void:
+	if skin == null:
+		return
 	skin.name = "Skin"
 	piece.add_child(skin)
 	if skin.has_method(&"on_state") and piece.has_signal(&"state_changed"):
@@ -669,47 +664,20 @@ static func _wear(piece: Node3D, skin: Node3D) -> void:
 		piece.connect(&"state_changed", Callable(skin, &"on_state"))
 
 
-## 그림을 바꿀 장면. 쓸 수 없는 장면은 이유를 알리고 null을 준다.
-static func _art(map: Node3D, id: String) -> Node3D:
-	var path: String = map.swap_path("art", id)
-	if path == "":
-		return null
-	var scene := load(path) as PackedScene
-	var root: Node = scene.instantiate() if scene != null else null
-	# 카메라와 충돌 모양도 Node3D다. 충돌 모양이 루트면 조각의 바로 밑에 붙어 판정을 넓힌다
-	if not root is Node3D or root is Camera3D or root is CollisionShape3D or root is CollisionPolygon3D:
-		push_error("blockout: %s 아트를 쓰지 않는다. 루트는 그림을 담는 Node3D여야 한다(지금은 %s): %s" % [
-				id, root.get_class() if root != null else "열리지 않는 장면", path])
-		if root != null:
-			root.free()
-		return null
-	var cameras := _drop_cameras(root)
-	if cameras > 0:
-		push_warning("blockout: %s 아트에 든 카메라 %d개를 지웠다: %s" % [id, cameras, path])
-	# 모델에 딸려 온 충돌이 길과 벽을 바꾸면 그레이박스에서 검수한 플레이와 달라진다.
-	# CSG, GridMap, SoftBody3D는 CollisionObject3D가 아니면서 충돌을 만들므로 속성으로 찾는다
-	var bodies: Array = root.find_children("*", "", true, false)
-	bodies.append(root)
-	bodies = bodies.filter(func(node: Node) -> bool: return "collision_layer" in node)
-	for body: Node in bodies:
-		body.set(&"collision_layer", 0)
-		body.set(&"collision_mask", 0)
-	if not bodies.is_empty():
-		push_warning("blockout: %s 아트에 든 충돌을 껐다(노드 %d개). 충돌까지 바꾸려면 pieces/에 넣는다: %s" % [id, bodies.size(), path])
-	return root as Node3D
-
-
-## 딸려 온 카메라를 지우고 그 수를 준다. 꺼진 카메라도 남겨 두면 지금 카메라가 사라질 때 엔진이 대신 켠다.
-## SubViewport 안의 카메라는 제 화면만 그리므로 둔다.
-static func _drop_cameras(node: Node) -> int:
-	var count := 0
-	for child in node.get_children():
-		if child is Camera3D:
-			child.free()
-			count += 1
-		elif not child is Viewport:
-			count += _drop_cameras(child)
-	return count
+## 그림 장면을 쓰지 못할 까닭. 없으면 빈 문자열이다.
+## 딸려 온 충돌은 검수한 길과 벽을 바꾸고, 꺼진 카메라도 지금 카메라가 사라질 때 엔진이 대신 켠다.
+static func _flaw(root: Node) -> String:
+	var nodes: Array = root.find_children("*", "", true, false)
+	nodes.append(root)
+	var screens := root.find_children("*", "Viewport", true, false)  # 그 안의 카메라는 제 화면만 그리므로 둔다
+	for node: Node in nodes:
+		if node is Camera3D and not screens.any(func(screen: Node) -> bool: return screen.is_ancestor_of(node)):
+			return "카메라가 들어 있다(%s)" % node.name
+		# CSG, GridMap, SoftBody3D는 CollisionObject3D가 아니면서 충돌을 만들므로 속성으로 찾는다. 충돌을 끈 CSG는 그림이다
+		if node is CollisionShape3D or node is CollisionPolygon3D \
+				or ("collision_layer" in node and node.get(&"use_collision") != false):
+			return "충돌이 들어 있다(%s). 충돌은 pieces/에 둔다" % node.name
+	return "" if root is Node3D else "루트가 Node3D가 아니다"
 
 
 static func _tones() -> Dictionary:
@@ -774,10 +742,7 @@ static func _terrain(piece: Node3D, ground: RefCounted, tone: Material) -> Node3
 static func _shell(piece: Node3D, tones: Dictionary) -> Node3D:
 	var skin := Node3D.new()
 	for holder: CollisionShape3D in _holders(piece):
-		var shape := holder.shape as ConcavePolygonShape3D
-		if shape == null:
-			push_warning("blockout: 삼각면이 아닌 충돌은 그리지 않는다. art 장면을 함께 넣는다: %s" % piece.name)
-			continue
+		var shape: ConcavePolygonShape3D = holder.shape
 		var place := piece.global_transform.affine_inverse() * holder.global_transform
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -796,17 +761,6 @@ static func _holders(piece: Node3D) -> Array[Node]:
 
 
 # 대역 ---------------------------------------------------------------------
-
-## 몸은 PLAYER의 pose.gd가 실제 접점에 손발을 놓아 그린다. 그 파일을 쓸 수 없으면 캡슐만 한 기둥으로 자리를 보인다.
-static func _body(tones: Dictionary) -> Node3D:
-	var pose := load(POSE_PATH) as GDScript
-	if pose != null and pose.can_instantiate():
-		return pose.new()
-	push_error("blockout: 손발 없이 몸의 자리만 그린다. 쓸 수 없는 파일: %s" % POSE_PATH)
-	var skin := Proxy.new()
-	skin.put(_post(0.35, 0.35, 1.8, tones["chalk"]), Vector3(0.0, 0.9, 0.0))
-	return skin
-
 
 ## 물건이 무엇이고 지금 어떤 상태인지만 알린다. 앞은 -Z이고 원점은 바닥이다. start와 hint는 보이지 않는다.
 static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
@@ -832,18 +786,6 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 			if kind == "gate":
 				skin.put(_slab(Vector3(half * 2.0 + 1.4, 0.4, 0.5), ink), Vector3(0.0, tall - 0.5, 0.0))
 				skin.put(_slab(Vector3(half * 2.0, 0.2, 0.16), chalk), Vector3(0.0, 1.2, 0.0), ["shut"])
-		"prayer":
-			skin.put(_slab(Vector3(1.0, 0.08, 0.8), ink), Vector3(0.0, 0.04, 0.0))
-			skin.put(_slab(Vector3(0.6, 1.1, 0.16), chalk), Vector3(0.0, 0.55, -1.0))
-			skin.put(_lamp(6.0, 0.7), Vector3(0.0, 1.5, -0.5))
-		"plinth":  # 깔린 기단 위로 쌓은 돌의 수만큼 층이 는다. 넷이면 모두 다섯 층이다
-			skin.put(_post(0.75, 0.68, 0.34, ink), Vector3(0.0, 0.1, 0.0))
-			for n: int in range(1, 5):
-				var seen: Array = ["1", "2", "3", "4"].slice(n - 1)
-				skin.put(_ball(1.16 - n * 0.16, 0.3, chalk), Vector3(0.0, 0.14 + n * 0.25, 0.0), seen)
-		"stone":
-			skin.put(_ball(0.6, 0.38, chalk), Vector3(0.0, 0.17, 0.0))
-			skin.put(_post(0.305, 0.305, 0.05, ink), Vector3(0.0, 0.17, 0.0))
 		"loot":
 			skin.put(_post(0.24, 0.2, 0.08, ink), Vector3(0.0, 0.04, 0.0))
 			_stand_in_item(skin, piece.row["item"], ink, chalk)
@@ -876,13 +818,6 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 				if lean > 0.0:
 					post.put(_ring(0.42, tones["glow"]), Vector3(0.0, 2.1, 0.0))
 				skin.put(post, Vector3.ZERO, ["stunned"] if lean > 0.0 else ["idle"])
-		"lever":
-			skin.put(_slab(Vector3(0.24, 0.8, 0.24), ink), Vector3(0.0, 0.4, 0.0))
-			for lean: float in [-40.0, 40.0]:
-				var arm := Proxy.new()
-				arm.rotation_degrees = Vector3(lean, 0.0, 0.0)
-				arm.put(_post(0.04, 0.05, 0.7, chalk), Vector3(0.0, 0.35, 0.0))
-				skin.put(arm, Vector3(0.0, 0.75, 0.0), ["open"] if lean < 0.0 else ["shut"])
 	return skin
 
 

@@ -19,6 +19,8 @@ func _kind(code: String) -> String:
 		return "#define MON_LAND\n"
 	if code.contains("meadow.gdshaderinc"):
 		return "#define MON_TURF\n"
+	if code.contains("uniform int pigment"):  # 건축 채색. 나무의 붓을 빌려 쓰지만 기와와 화강암도 이 셰이더다
+		return "#define MON_HOUSE\n"
 	if code.contains("sansu_bark.gdshaderinc"):
 		return "#define MON_WOOD\n"
 	return "#define MON_LEAF\n" if code.contains("crown.gdshaderinc") else "#define MON_STONE\n"

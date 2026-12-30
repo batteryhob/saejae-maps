@@ -4,6 +4,7 @@ extends "res://src/props/prop.gd"
 
 const HELD_SIZE := 0.35  # 바닥에 놓인 크기에 대한 비율. 손에 쥐면 지름 0.2 m 남짓이다 [가설]
 
+var _was_dropped := false
 var _home: Variant = null  # 이 맵이 데이터로 가진 돌이면 원래 자리(Vector3), 다른 맵에서 온 돌이면 null
 
 
@@ -13,7 +14,17 @@ func _place() -> void:
 		_home = map.on_floor(id, map.where(row))
 	var record: Dictionary = journey.stone(id)
 	if record.get("at", "") == "ground" and not map.has_floor(record["pos"]):
-		journey.send_home(id)  # 저장한 뒤 지형이 바뀌어 그 자리에 바닥이 없다
+		journey.send_home(id)  # 기록된 자리에 바닥이 없다. 닿지 못하는 돌로 남기지 않는다
+
+
+# 바닥과 원래 자리는 모두 rest다. 내려놓은 돌을 돌려보낼 때는
+# 상태 이름이 그대로여도 위치와 외형을 함께 갱신한다.
+func refresh() -> void:
+	if _told == "rest" and _was_dropped and journey.stone(id).is_empty():
+		_apply("rest")
+		state_changed.emit("rest")
+		return
+	super()
 
 
 func state() -> String:
@@ -34,6 +45,7 @@ func interact() -> void:
 
 
 func _apply(now: String) -> void:
+	_was_dropped = now == "rest" and journey.stone(id).has("pos")
 	set_process(now == "carried")
 	_exist(now != "stacked")  # 쌓은 돌은 기단의 개수로 보인다
 	if now == "carried":

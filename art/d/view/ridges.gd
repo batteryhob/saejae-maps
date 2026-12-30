@@ -114,8 +114,6 @@ func massif(root,season,layer):
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	var mat=ShaderMaterial.new()
 	mat.shader=INK
-	mat.set_shader_parameter("muk",OS.get_environment("D_MUK") not in ["off","palette"])
-	mat.set_shader_parameter("sumuk",float(OS.get_environment("D_MUK")=="bold"))
 	mat.set_shader_parameter("paper",PAPER)
 	mat.set_shader_parameter("snow",season=="winter")
 	var shape=MeshInstance3D.new()

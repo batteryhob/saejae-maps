@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://jeongja/placement.tscn" id="1_place"]
+
+[node name="Jeongja" instance=ExtResource("1_place")]

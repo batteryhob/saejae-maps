@@ -237,9 +237,9 @@ const DATA := {
 
 	"links": [
 		# 서쪽 갈래를 건너는 첫 다리. 바닥에서 35 m 위
-		{"id": "k_l1", "why": "K-3", "from": Vector3(-98, 89.5, -22), "to": Vector3(-41, 90.1, -19), "w": 3.2, "open": true},
+		{"id": "k_l1", "why": "K-3", "from": Vector3(-98, 89.5, -22), "to": Vector3(-41, 90.1, -19), "w": 3.2},
 		# 동쪽 갈래를 건너는 둘째 다리. 바닥에서 96 m 위
-		{"id": "k_l2", "why": "K-3", "from": Vector3(19, 139, 16), "to": Vector3(86, 141, 22), "w": 3.2, "open": true}],
+		{"id": "k_l2", "why": "K-3", "from": Vector3(19, 139, 16), "to": Vector3(86, 141, 22), "w": 3.2}],
 
 	"arenas": [
 		{"id": "k_a1", "why": "K-5", "floor": "k_p1", "center": Vector3(0, 25.05, 151), "clear": 15, "exits": ["k_f1", "k_fw", "k_fe"]},

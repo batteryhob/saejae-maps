@@ -80,7 +80,7 @@ func setup(map: Node3D) -> void:
 	_token.compile(TOKEN)
 	_pad = _known_pad()
 	var player: CharacterBody3D = map.player
-	_full = (player.get_script() as GDScript).get_script_constant_map().get("STAMINA", 100.0)
+	_full = player.STAMINA
 	var progress: Dictionary = _journey.snapshot()
 	_climbed = "climb" in progress["marks"]["lesson"]
 	var start_y: Variant = _start_y(map.data)
@@ -92,7 +92,7 @@ func setup(map: Node3D) -> void:
 
 	_journey.notice.connect(_say)
 	_journey.saved.connect(_say.bind("기도를 마쳤다. 여기까지 저장했다.").unbind(1))
-	_journey.boss_reached.connect(_say.bind(ENDINGS.get(map.data["map"], ENDINGS["c"])))
+	_journey.boss_reached.connect(_on_boss_reached)
 	_journey.map_entered.connect(_announce.unbind(2))
 	_journey.travel_started.connect(_turn_to.bind("").unbind(3))
 	_journey.changed.connect(_on_changed)
@@ -132,7 +132,7 @@ static func _start_y(data: Dictionary, passed: Array = []) -> Variant:
 			doors.append(row)
 	for door in doors:
 		var beyond := Atlas.data_of(door["to"])
-		for twin: Dictionary in beyond.get("props", []):
+		for twin: Dictionary in beyond["props"]:
 			if twin["id"] != door["id"] or twin["to"] != data["map"]:
 				continue
 			var there: Variant = _start_y(beyond, passed + [data["map"]])
@@ -215,6 +215,10 @@ func _announce() -> void:
 	life.tween_interval(2.4)
 	life.tween_property(title, ^"modulate:a", 0.0, 0.8)
 	life.tween_callback(title.queue_free)
+
+
+func _on_boss_reached() -> void:
+	_say(ENDINGS[_map.data["map"]])
 
 
 func _on_topped(_wall_id: String, gain: float) -> void:

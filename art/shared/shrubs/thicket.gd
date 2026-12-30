@@ -12,6 +12,7 @@ const HOME := "res://art/shared/shrubs/"
 const SHADER := preload("res://art/shared/shrubs/shrub.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
 const PARTS: Array[String] = ["wood", "leaf", "bloom", "fruit", "snow", "withered"]
+const SHARED: Array[String] = ["snow", "withered"]  # 모든 종이 같은 물감을 쓰는 부위. 나머지는 옷마다 looks.json에 이름을 적는다
 const REACH := Vector3(16.0, 38.0, 132.0)  # 가까이, 중경, 원경이 끝나는 거리(m)
 const BLOCK := 40.0  # 원경을 묶는 칸(m)
 const SINK := 0.03
@@ -176,6 +177,9 @@ static func look(map: String, kind: String) -> Dictionary:
 	out.merge(here.get("kinds", {}).get(kind, {}), true)
 	if not out.has("snow_share"):
 		out["snow_share"] = here.get("snow", 0.0)
+	for part in PARTS:  # 빠지거나 잘못 적은 물감을 다른 색으로 메우지 않는다
+		if part not in SHARED and not book.paints.has(out.get(part)):
+			push_error("looks.json: %s맵 %s의 %s 물감이 없다(%s)" % [map, kind, part, out.get(part)])
 	return out
 
 
@@ -183,8 +187,7 @@ static func dye(rows: Dictionary) -> PackedVector3Array:
 	var book := looks()
 	var out := PackedVector3Array()
 	for part in PARTS:
-		var fallback := part if part in ["snow", "withered"] else "leaf_lime"
-		for hex: String in book.paints[rows.get(part, fallback)]:
+		for hex: String in book.paints[part if part in SHARED else rows[part]]:
 			var c := Color(hex)
 			out.append(Vector3(c.r, c.g, c.b))
 	return out

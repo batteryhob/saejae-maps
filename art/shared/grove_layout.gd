@@ -16,18 +16,11 @@ func _init(id:String, fit):
 	if not rows is Array:
 		push_error("Invalid grove plan: "+path)
 		return
-	# A few trees already have a small downslope correction in clearance.
-	# Also accept the surveyed XZ of those trees, normalised to ledger keys.
-	var aliases:={}
-	for raw:Vector2 in fit.replant:
-		var delta:Vector3=fit.replant[raw]
-		aliases[raw+Vector2(delta.x,delta.z)]=raw
 	for row in rows:
 		if not row is Array or row.size()!=5:
 			push_error("Invalid grove row: "+path)
 			continue
 		var root:=Vector2(row[0],row[1])
-		root=aliases.get(root,root)
 		var dest:=Vector3(row[2],row[3],row[4])
 		if not root.is_finite() or not dest.is_finite() or moves.has(root):
 			push_error("Invalid or repeated grove root: "+str(root))

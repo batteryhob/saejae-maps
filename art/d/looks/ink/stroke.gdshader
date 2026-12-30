@@ -48,8 +48,12 @@ void fragment() {
     float flow=bristle(page*vec2(3.8,5.6)+.012*dry);
     float fiber=bristle(page*vec2(8.7,11.3));
     float seed_angle=-.49+field*.56+dry*.30;
-    vec2 fallback=vec2(cos(2.*seed_angle),sin(2.*seed_angle));
-    vec2 tensor=fallback*.024-anisotropy;
+    // A stroke is an axis: theta and theta+PI are the same mark. Doubling the angle maps
+    // both to one vector, so axes can be added. -anisotropy lies along the edge and is as
+    // long as the squared gradient. seed_axis is the lean of the paper itself. It is always
+    // added: at length .024 it leads in flat colour and gives way to a strong edge.
+    vec2 seed_axis=vec2(cos(2.*seed_angle),sin(2.*seed_angle));
+    vec2 tensor=seed_axis*.024-anisotropy;
     float angle=.5*atan(tensor.y,tensor.x+.00001)+flow*.11;
     vec2 direction=vec2(cos(angle),sin(angle));
     vec2 along=direction*unit_step*(1.12+.33*dry);

@@ -17,22 +17,17 @@ const WORDS := {  # item → [할 수 있는 일, 챙긴 뒤의 말]
 const SETS := [  # 여럿을 채워야 관문이 열리는 부탁. [함께 세는 item, 세는 말, 다 채운 뒤의 말]
 	[["trace_g", "trace_h", "trace_i"], "왕꾸구리 흔적", "2관으로 가자."],
 	[["story", "help"], "강철이 돕기", "3관으로 가자."]]
-const ONLY := {"skirt": ["d_skirt", "e_skirt", "f_skirt"],
-	"trace_g": ["g_trace"], "trace_h": ["h_trace"], "trace_i": ["i_trace"],
-	"story": ["j_story"], "help": ["l_help"]}  # 스테이지에 하나뿐인 item → 쓸 수 있는 id. 어느 맵에 둘지는 맵 데이터가 정한다
+const ONLY := {"skirt": "f_skirt", "trace_g": "g_trace", "trace_h": "h_trace", "trace_i": "i_trace",
+	"story": "j_story", "help": "l_help"}  # 스테이지에 하나뿐인 item → 그 id. schema.gd의 quest와 같다
 
 
 ## 하나뿐인 물건을 챙겼는가. Journey의 taken이 유일한 기록이고, 관문도 따로 적지 않고 여기에 묻는다.
 static func holds(keeper: Node, item: String) -> bool:
-	for one: String in ONLY.get(item, []):
-		if keeper.marked("taken", one):
-			return true
-	return false
+	return keeper.marked("taken", ONLY[item])
 
 
-## 하나뿐인 물건은 어느 id로 챙겼든 다시 놓이지 않는다. 데이터에서 다른 맵으로 옮긴 뒤 예전 저장을 이어도 두 번 줍지 못한다.
 func state() -> String:
-	return "taken" if journey.marked("taken", id) or holds(journey, row["item"]) else "there"
+	return "taken" if journey.marked("taken", id) else "there"
 
 
 func prompt() -> String:

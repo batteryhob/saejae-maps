@@ -7,7 +7,8 @@
 #include "res://art/shared/season/firstlight/hour.gdshaderinc"
 
 const vec3 FL_LUM = vec3(.30,.55,.15);
-uniform vec4 fl_fires[4]; // 모닥불과 기도굴 촛불의 자리(m). w는 켜져 있으면 1
+uniform vec4 fl_fires[4]; // 모닥불과 기도굴 촛불의 자리(m). w는 켜져 있으면 1, 굴 속의 촛불이면 2
+uniform vec4 fl_den = vec4(0.,-9999.,0.,0.); // 그 굴의 자리(m)와 방위(라디안). 입구는 제 -z 2.5 m에 있다(grotto/)
 
 // 물감이 품은 온기. 마른 풀, 솔 줄기, 흙에서 1이다. 달빛 아래서도 이것을 남겨 푸른 눈과 갈라 준다.
 float fl_ochre(vec3 c_){
@@ -27,10 +28,26 @@ vec3 fl_shade(vec3 c_){
     vec3 one_=dot(c_,FL_LUM)*fl_three(vec3(.290,.420,.760),vec3(.640,.700,.900),vec3(.800,.800,.980));
     return mix(own_,one_,fl_one(.20,.20,.14))+fl_three(vec3(.014,.024,.054),vec3(.020,.022,.040),vec3(.034,.016,.030));
 }
+// 굴 속의 촛불이 그 자리에 닿는 몫. 굴 안에는 다 들고, 밖에는 입구를 지나는 부채꼴로만 깔린다. 바위 겉은 어둡다.
+float fl_mouth(vec3 at_,vec3 from_){
+    vec2 way_=vec2(cos(fl_den.w),sin(fl_den.w));
+    vec3 a_=from_-fl_den.xyz;
+    vec3 b_=at_-fl_den.xyz;
+    a_.xz=vec2(a_.x*way_.x-a_.z*way_.y,a_.x*way_.y+a_.z*way_.x);
+    b_.xz=vec2(b_.x*way_.x-b_.z*way_.y,b_.x*way_.y+b_.z*way_.x);
+    float inside_=smoothstep(-2.65,-2.25,b_.z);
+    vec2 gate_=mix(a_.xy,b_.xy,clamp((a_.z+2.45)/max(a_.z-b_.z,.001),0.,1.));
+    vec2 rim_=mix(vec2(1.75,2.75),vec2(2.05,3.10),inside_);
+    return (1.-smoothstep(rim_.x-mix(.65,.25,inside_),rim_.x,abs(gate_.x)))*(1.-smoothstep(rim_.y-mix(.75,.20,inside_),rim_.y,gate_.y));
+}
 // 불빛이 드는 몫. 불 곁은 다 물들고 9 m에서 붓끝이 갈라지며 사라진다. 날이 밝으면 옅어진다.
 float fl_hearth(vec3 at_){
     float near_=0.;
-    for(int i_=0;i_<4;i_++)near_=max(near_,fl_fires[i_].w*(1.-distance(at_,fl_fires[i_].xyz)/9.));
+    for(int i_=0;i_<4;i_++){
+        float reach_=min(fl_fires[i_].w,1.)*(1.-distance(at_,fl_fires[i_].xyz)/9.);
+        if(reach_>0.&&fl_fires[i_].w>1.5)reach_*=fl_mouth(at_,fl_fires[i_].xyz);
+        near_=max(near_,reach_);
+    }
     if(near_<=0.)return 0.;
     near_+=.34*(textureLod(paper,at_.xz*.071+.13*at_.y,2.).r-.57)*smoothstep(0.,.2,near_);
     near_+=.018*sin(TIME*6.1)*sin(TIME*2.3+at_.x*.4);

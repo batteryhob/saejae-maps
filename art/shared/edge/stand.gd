@@ -10,22 +10,20 @@ var map:String
 var thicket:Thicket
 
 func _init(id:String):
+	map=id
 	var file:="res://art/shared/edge/"+id+".json"
-	if OS.get_environment("SJ_BASE_FOREST")=="1":return
 	if not FileAccess.file_exists(file):
 		push_error("Missing companion planting table for map "+id)
 		return
 	var plan:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(file))
-	map=id
 	for row in plan.herbs:
 		var cell:=Vector2i((Vector2(row[1],row[3])/Grid.SIZE).floor())
 		if not clumps.has(cell):clumps[cell]=[]
 		clumps[cell].append(row)
 	print("UNDERSTORY ",id," ",plan.herbs.size()," low plants")
 
-## host는 재질을 돌보는 쪽, parent는 그림이 매달리는 곳. SJ_BASE_FOREST=1이면 세우지 않는다.
+## host는 재질을 돌보는 쪽, parent는 그림이 매달리는 곳.
 func shrubs(host:Node,parent:Node3D,ground):
-	if map.is_empty():return
 	thicket=Thicket.new()
 	thicket.grow(host,parent,map,ground)
 

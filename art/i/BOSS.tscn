@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://gwan/gate.gd" id="1_gate"]
+[ext_resource type="Script" path="res://seokdeung/avenue.gd" id="2_lamps"]
+
+[node name="Gwan" type="Node3D"]
+script = ExtResource("1_gate")
+key = "i"
+
+[node name="Seokdeung" type="Node3D" parent="."]
+script = ExtResource("2_lamps")

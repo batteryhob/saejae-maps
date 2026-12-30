@@ -48,7 +48,7 @@ func _ready() -> void:
 		return  # 심을 자리만 재는 도구에는 눈을 뿌리지 않는다
 	if not _stage.snapshot().playable:
 		await _stage.playable
-	_grove = get_parent().get_node_or_null("SeasonStudy")
+	_grove = get_parent().get_node(^"SeasonStudy")
 	global_transform = Transform3D.IDENTITY
 	var map: String = _stage.data.map
 	_sow("Flakes", FLAKE, 1, _scatter(FLAKES), 6)
@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 		paint.set_shader_parameter("pace", pace)
 		paint.set_shader_parameter("gale", clampf(gale * gust, 0.0, 1.35))
 		paint.set_shader_parameter("traveller", at)
-	if _grove == null or not _grove.built:
+	if not _grove.built:
 		return
 	_grove.frost.follow(at)
 	_shake()

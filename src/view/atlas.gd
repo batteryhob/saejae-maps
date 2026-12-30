@@ -20,7 +20,7 @@ const RIM := Color(0.46, 0.46, 0.46)  # 표시 원판의 테. 안개에 원판�
 const GREY := Color(0.62, 0.62, 0.62)
 const CHALK := Color(0.96, 0.96, 0.96)
 const NAMES := {"portal": "이웃 맵으로 가는 길", "gate": "보스전 입구", "prayer": "기도굴", "plinth": "돌을 쌓는 기단",
-	"wall": "등반벽", "lever": "레버", "npc": "장인", "midboss": "필드 중간보스 자리", "stone": "소원성취돌",
+	"wall": "등반벽", "npc": "장인", "midboss": "필드 중간보스 자리", "stone": "소원성취돌",
 	"loot": "숨은 물건"}
 const GATES := {"c": "산군전 입구", "f": "성황신전 입구", "i": "2관 · 왕꾸구리전 입구",
 	"l": "3관 · 강철이전 입구", "o": "학주전 입구"}  # 관문이 있는 맵 → NAMES의 gate 대신 부르는 이름
@@ -62,7 +62,7 @@ func setup(map: Node3D) -> void:
 		_add_wall(row["line"])
 	for row: Dictionary in data["props"]:
 		if row["kind"] == "portal":
-			_beyond[row["id"]] = data_of(row["to"]).get("title", "")
+			_beyond[row["id"]] = data_of(row["to"])["title"]
 	spread(false)
 	_clear_fog()
 	_journey.changed.connect(_on_changed, CONNECT_DEFERRED)  # 물건들이 제 상태를 먼저 맞춘 뒤에 읽는다
@@ -151,12 +151,9 @@ func _add_wall(line: Array) -> void:
 			_teeth.append(root + down)
 
 
-## 이웃 맵의 데이터. 장면은 열지 않는다. 그 맵이 없으면 비어 있다. HUD도 높이를 이을 때 쓴다.
+## 이웃 맵의 데이터. 장면은 열지 않는다. HUD도 높이를 이을 때 쓴다. 열 수 없으면 비어 있고, 그런 이웃이 있는 맵은 map_root가 멈춘다.
 static func data_of(map_id: String) -> Dictionary:
-	var path := "res://maps/%s_data.gd" % map_id
-	if not ResourceLoader.exists(path):
-		return {}
-	var script := load(path) as Script
+	var script := load("res://maps/%s_data.gd" % map_id) as Script
 	return script.get_script_constant_map().get("DATA", {}) if script != null else {}
 
 
@@ -261,8 +258,7 @@ func _draw() -> void:
 		draw_polyline(edge, INK, 2.5 / zoom, true)
 	draw_multiline(_teeth, INK, 1.5 / zoom, true)
 	for link: Dictionary in _map.data["links"]:
-		if _map.piece(link["id"]).visible:
-			draw_line(_flat(link["from"]), _flat(link["to"]), CHALK, 3.0 / zoom, true)
+		draw_line(_flat(link["from"]), _flat(link["to"]), CHALK, 3.0 / zoom, true)
 	draw_texture_rect(_fog, _fog_box, false)
 	draw_set_transform(Vector2.ZERO)
 
@@ -339,10 +335,6 @@ func _draw_mark(kind: String, at: Vector2, turn: float) -> void:
 		"midboss":  # 설 자리만 짚는 X. 상대가 정해지기 전이라 생김새를 암시하지 않는다
 			for side: float in [-5.2, 5.2]:
 				draw_line(at + Vector2(-side, -5.2), at + Vector2(side, 5.2), CHALK, 3.0, true)
-		"lever":
-			draw_line(at + Vector2(-5.0, 5.5), at + Vector2(5.0, 5.5), CHALK, 2.5, true)
-			draw_line(at + Vector2(0.0, 5.5), at + Vector2(3.5, -4.0), CHALK, 2.0, true)
-			draw_circle(at + Vector2(3.5, -4.5), 2.4, CHALK)
 		"stone":
 			draw_circle(at, 5.5, CHALK)
 		_:
@@ -368,7 +360,7 @@ func _draw_legend(frame: Rect2, zoom: float) -> void:
 		if _pins.any(func(pin: Dictionary) -> bool: return pin["kind"] == kind):
 			var title: String = NAMES[kind]
 			if kind == "gate":
-				title = GATES.get(_map.data["map"], title)
+				title = GATES[_map.data["map"]]
 			_draw_mark(kind, Vector2(left + 10.0, y), 0.0)
 			_write(title, Vector2(left + 32.0, y + 6.0), 18, CHALK)
 			y += 34.0

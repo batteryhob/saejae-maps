@@ -145,6 +145,8 @@ func _kind(code: String) -> String:
 		return "#define DUSK_FLAT\n"
 	if code.contains("crown.gdshaderinc"):
 		return "#define DUSK_LEAF\n"
+	if code.contains("uniform int pigment"):  # 건축 채색. 나무의 붓을 빌려 쓰지만 통째로 타지는 않았다
+		return "#define DUSK_HOUSE\n"
 	if code.contains("sansu_bark.gdshaderinc"):
 		return "#define DUSK_BARK\n"
 	return "#define DUSK_TURF\n" if code.contains("meadow.gdshaderinc") else ""
@@ -257,8 +259,6 @@ func _roofs(stage: Node) -> PackedVector4Array:
 
 ## 관목은 땅보다 먼저 서므로 연기와 불의 지도를 나중에 건다. 재 속에서 붉은 움이 돋은 탄 떨기(tan)는 다시 그을리지 않는다.
 func _scorch(companions) -> void:
-	if not companions or not companions.thicket:
-		return
 	for kind: String in companions.thicket.paints:
 		for mat: ShaderMaterial in companions.thicket.paints[kind]:
 			brand(mat)

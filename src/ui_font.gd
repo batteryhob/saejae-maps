@@ -16,4 +16,5 @@ static func get_font() -> FontFile:
 		var error := _font.load_dynamic_font(PATH)
 		if error != OK:
 			push_error("한글 글꼴을 열 수 없다 %s (%s)" % [PATH, error_string(error)])
+			(Engine.get_main_loop() as SceneTree).quit(2)
 	return _font
