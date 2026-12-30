@@ -62,8 +62,15 @@ func _sights(stage, land) -> Array:
 			rows.append({"pair": beat.id + "-" + id, "goal": [goal.x, goal.y, goal.z], "eyes": eyes})
 	return rows
 
+# 이 자리에 두면 안 되는 까닭. built는 관문이나 기도굴이 지키는 자리라 장부에 적혀 있어도 게임이 심지 않는다는 뜻이다.
+func _why(land, built, at: Vector3, what: String, size: Vector2) -> Array:
+	var why := Array(land.bars(at.x, at.z, what, size))
+	if built and built.takes(at):why.append("built")
+	return why
+
 func plan_sites(site):
 	var land = Land.of(site.stage)
+	var built = site.get("footprint") # art/shared/footprint.gd. 건물을 합치기 전 판에는 없다
 	var guard = Siting.new(land)
 	var ground = site.ground
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/%s/siting.json" % site.index))
@@ -93,7 +100,7 @@ func plan_sites(site):
 		trees.append({"key": key, "row": n, "fixed": fixed,
 			"src": [row[1], row[2]], "scale": row[3], "angle": row[4], "x": at.x, "y": pose.origin.y, "z": at.y, "r": size.x, "h": size.y,
 			"full": [family[key].x * float(row[3]), family[key].y * float(row[3])], "ground": ground.height(at.x, at.y),
-			"moved": site.layout.moves.has(p), "why": Array(land.bars(at.x, at.y, "tree", size))})
+			"moved": site.layout.moves.has(p), "why": _why(land, built, pose.origin, "tree", size)})
 	var stones := []
 	for n in plan.stones.size():
 		var row = plan.stones[n]
@@ -102,7 +109,7 @@ func plan_sites(site):
 		if row[0] == "berry" or amount <= 0.:continue
 		var size: Vector2 = guard._size(site._mesh(row[0]), false) * float(row[3]) * amount
 		stones.append({"key": row[0], "row": n, "src": [row[1], row[2]], "x": p.x, "z": p.y, "r": size.x,
-			"ground": ground.height(p.x, p.y), "why": Array(land.bars(p.x, p.y, "rock", size))})
+			"ground": ground.height(p.x, p.y), "why": _why(land, built, Vector3(p.x, ground.height(p.x, p.y), p.y), "rock", size)})
 	var herbs := []
 	var plants: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/shared/edge/%s.json" % site.index))
 	for n in plants.herbs.size():

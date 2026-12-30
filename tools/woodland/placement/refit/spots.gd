@@ -32,9 +32,20 @@ func _spot(site, land, task: Dictionary, q: Vector2) -> Array:
 	return [q.x, q.y, pose.origin.y, slope, minf(here.edge, 99.), here.area, mask.r, mask.b,
 		minf(here.water.get("shore", 99.), 99.), root.r, root.g]
 
+# 정자는 맵 데이터에 없어 Land.bars가 모른다. 이미 놓인 지물로 알려 주면 수관이 지붕에 닿을 자리가 solid로 빠진다.
+func _add_annex(land, house: Node3D):
+	var box := AABB()
+	for part in house.find_children("*", "CollisionShape3D", true, false):
+		box = box.merge(part.transform * part.shape.get_debug_mesh().get_aabb())
+	var half := box.position.abs().max(box.end.abs())
+	land._solids.append([Vector2(house.global_position.x, house.global_position.z), house.global_rotation_degrees.y, half.x, half.z])
+
 func plan_sites(site):
 	var arg := OS.get_cmdline_user_args()
 	var land = Land.of(site.stage)
+	var built = site.get("footprint") # 관문과 기도굴이 지키는 자리에 옮기면 게임이 심지 않는다
+	var house: Node3D = site.stage.piece("annex")
+	if house:_add_annex(land, house)
 	var tasks: Array = JSON.parse_string(FileAccess.get_file_as_string(arg[1]))
 	var out := {}
 	for task: Dictionary in tasks:
@@ -50,7 +61,8 @@ func plan_sites(site):
 		for off: Vector2 in ring:
 			var q := from + off
 			if site.bounds.grow(-1.6).has_point(q) and land.bars(q.x, q.y, "tree", Vector2(task.r, task.h)).is_empty():
-				rows.append(_spot(site, land, task, q))
+				var spot := _spot(site, land, task, q)
+				if not built or not built.takes(Vector3(q.x, spot[2], q.y)):rows.append(spot)
 		out[str(int(task.id))] = {"here": _spot(site, land, task, from), "spots": rows}
 	var f := FileAccess.open(arg[2], FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "", true, true))

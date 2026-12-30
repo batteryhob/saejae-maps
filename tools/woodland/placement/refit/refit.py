@@ -11,6 +11,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,8 @@ from wash import _water, raster
 from young import drop_young
 
 WATER, CLIFF, BRINK, KEEP = 1, 32, 64, 128  # land.gd의 표시
+ROOTS = ("art", "maps", "src", "fonts")
+BUILT = ("grotto", "gwan", "hongye", "jeongja", "pieces", "seokdeung", "seonghwang")  # 건물을 합치기 전 판에는 없다
 GRASS = "abcf"  # 풀을 clearance.json으로 비킨 맵. G부터는 실행 중에 비킨다
 STAND = 1.5  # 새 비탈에서 밑동을 물리는 거리
 BOULDER = .45  # 발에 걸리는 돌의 반지름. 이보다 작은 자갈은 비탈에 남긴다
@@ -54,7 +57,7 @@ class Work:
         self.old, self.new = out / "before", out / "game"
         for folder, source in ((self.old, before), (self.new, game)):
             folder.mkdir()
-            for tree in ("art", "maps", "src", "fonts"):
+            for tree in (*ROOTS, *(t for t in BUILT if (source / t).is_dir())):
                 shutil.copytree(source / tree, folder / tree)
             for name in ("project.godot", "main.tscn"):
                 shutil.copyfile(source / name, folder / name)
@@ -164,10 +167,11 @@ class Map:
 
     def survey(self, label):
         path = self.at / f"{label}.bin"
-        log = self.work.godot(self.work.new, PLACEMENT / "runtime/survey.gd", self.m, path, self.at / "contact.res")
-        rows = self.work.solve(path)
-        if not rows or not rows[0].startswith("COUNT ") or f"CLEARANCE {self.m} " not in log:
+        log = self.work.godot(self.work.new, HERE / "raw.gd", self.m, path, self.at / "contact.res")
+        rows, held = self.work.solve(path), re.search(rf"^HELD {self.m} (\d+) (\d+)$", log, re.M)
+        if not rows or not rows[0].startswith("COUNT ") or not held or f"CLEARANCE {self.m} " not in log:
             raise RuntimeError(f"{self.m}: incomplete survey")
+        self.report["held"] = [int(n) for n in held.groups()]  # 마지막 조사의 값이 남는다
         return path, rows[0], [r.split() for r in rows[1:]]
 
     def tree_at(self, x, z):
@@ -474,7 +478,7 @@ class Map:
     def meadow(self, trees):
         """맵이 바뀌어 새로 닿는 포기만 비킨다. 원본 맵에서도 나오던 제안은 건드리지 않는다."""
         old = self.at / "before.bin"
-        self.work.godot(self.work.old, PLACEMENT / "runtime/survey.gd", self.m, old)
+        self.work.godot(self.work.old, HERE / "raw.gd", self.m, old, "-")
         known = self.grass(self.work.old, old, "before")
         old.unlink()
         plan = self.data["clearance"]
@@ -557,7 +561,7 @@ def main():
         (job.at / "report.json").write_text(json.dumps(job.report, ensure_ascii=False, indent=1) + "\n")
         print(m, job.report["count"], "비운 축소 성목", job.report["young_dropped"], "옮김", len(job.report["moved"]), "뺀 나무", len(job.report["removed_trees"]),
               "기울임", len(job.report["refitted"]), "뺀 돌", len(job.report["removed_stones"]), "뺀 포기", len(job.report["herbs"]),
-              "다시 앉힘", job.report["raised"], "풀", job.report.get("grass", {}), flush=True)
+              "다시 앉힘", job.report["raised"], "게임이 숨기는 나무와 돌", *job.report["held"], "풀", job.report.get("grass", {}), flush=True)
         for path in [*ledgers(m).values(), f"art/{m}/contact.res", f"art/{m}/wash.res"]:
             if args.compare and (work.new / path).read_bytes() != (game / path).read_bytes():
                 different.append(path)

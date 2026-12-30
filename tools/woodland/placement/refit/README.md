@@ -3,22 +3,34 @@
 지형, 물, 길, 전투터, 관찰 지점이 바뀐 맵에서 **영향을 받은 행만** 고친다. 나머지 나무, 돌, 풀은 장부의 바이트까지 그대로 둔다. A–C와 F–I에 쓴다. 숲을 처음부터 다시 짜는 도구는 [`run.py`](../README.md)(A–F)와 [`summer/bake.py`](../../summer/README.md)(G–I)다. 이미 확인한 숲이 통째로 바뀌므로 맵이 조금 바뀐 때에는 쓰지 않는다.
 
 ```sh
-# 저장소 루트에서. --before는 배치를 만들 때의 아트와 맵이 함께 든 프로젝트다
-python3 tools/woodland/placement/refit/refit.py --before <art/af-nature 324fe9e> --game . --out ../refit --compare
+# 저장소 루트에서. --before는 지금의 장부를 마지막으로 맞춘 판이다. 끝의 글자는 맵이고, 적지 않으면 일곱 맵을 모두 한다
+mkdir ../before && git archive <커밋> . ':!docs' ':!tests' | tar -x -C ../before
+python3 tools/woodland/placement/refit/refit.py --before ../before --game . --out ../refit f
 ```
 
-두 프로젝트는 읽기만 하고 `--out` 안의 사본에서 일한다. 장부는 늘 `--before`에서 시작하므로 이미 맞춘 프로젝트에서 다시 돌려도 결과가 같다. `--compare`는 결과가 `--game`에 든 자료와 바이트까지 같은지 본다. `--before`에 `young`(성목을 줄여 세운 나무)이 남아 있으면 되살리지 않고 비운다. 그 나무를 옮기거나 기울이던 행도 함께 지운다. 맵 하나만 볼 때는 끝에 `g`처럼 글자를 적는다. 필요한 것은 [전체 생성](../README.md)과 같다.
+두 프로젝트는 읽기만 하고 `--out` 안의 사본에서 일한다. 건물 폴더 일곱(`grotto`, `gwan`, `hongye`, `jeongja`, `pieces`, `seokdeung`, `seonghwang`)은 든 판에서만 함께 복사한다. 그래서 `--before`에는 건물이 없는 계절 기준판도 줄 수 있다. **건물을 합친 뒤 아직 맞춘 적이 없는 맵에는 합치기 전 판을 준다.** 그래야 건물 때문에 생긴 까닭이 모두 일감이 된다.
+
+장부는 늘 `--before`에서 시작하므로 이미 맞춘 프로젝트에서 다시 돌려도 결과가 같다. `--compare`를 붙이면 결과가 `--game`에 든 자료와 바이트까지 같은지 본다. `--before`에 `young`(성목을 줄여 세운 나무)이 남아 있으면 되살리지 않고 비운다. 그 나무를 옮기거나 기울이던 행도 함께 지운다. 필요한 것은 [전체 생성](../README.md)과 같다.
 
 ## 순서
 
-1. [`audit.gd`](audit.gd)가 두 맵에서 모든 나무, 돌, 하층 식생을 실제 크기로 `Land.bars`에 대 본다. **새로 생긴 까닭**만 일감이 된다. 원본에서도 걸리던 것은 고치지 않는다.
+1. [`audit.gd`](audit.gd)가 두 맵에서 모든 나무, 돌, 하층 식생을 실제 크기로 `Land.bars`에 대 본다. **새로 생긴 까닭**만 일감이 된다. 원본에서도 걸리던 것은 고치지 않는다. 건물이 지키는 자리에 든 나무와 돌에는 `built`를 적는다.
 2. 새 비탈에 선 나무와 발에 걸리는 바위, 지정한 여울에서 게임 카메라를 수관 속에 넣는 나무, 지정한 시선을 절반 넘게 가리는 나무를 일감에 더한다.
-3. [`spots.gd`](spots.gd)가 근처의 허용 자리를 가까운 순서로 적는다. 길, 물가, 벼랑, 경사, 바위, 줄기 간격, 단서의 시선을 지키고 실제 모델이 지면과 바위에 닿지 않는 첫 자리로 옮긴다. 12 m 안에 없으면 24 m까지 찾고, 그래도 없는 장식 나무만 뺀다. 고정 소나무가 걸리면 멈춘다.
+3. [`spots.gd`](spots.gd)가 근처의 허용 자리를 가까운 순서로 적는다. 길, 물가, 벼랑, 경사, 바위, 정자, 줄기 간격, 단서의 시선을 지키고 실제 모델이 지면과 바위에 닿지 않는 첫 자리로 옮긴다. 12 m 안에 없으면 24 m까지 찾고, 그래도 없는 장식 나무만 뺀다. 고정 소나무가 걸리면 멈춘다.
 4. 새 지형과 닿는 나무는 기존 검사기 [`solve.cpp`](../solver/solve.cpp)의 방향과 기울기로 고친다. `COUNT` 한 줄만 남을 때까지 되풀이한다.
 5. A–C와 F는 풀과 낮은 꽃을 모두 펼쳐([`runtime/meadow.gd`](../runtime/meadow.gd)) 원본 맵에는 없던 접촉만 비킨다. G–I의 풀은 실행 중에 `footing.gd`가 비킨다.
 6. 접지 음영 `contact.res`와 수관·물가·햇빛·뿌리 음영 `wash.res`를 새 지형과 실제 물가에서 다시 굽는다.
 
 옮긴 나무는 모든 맵에서 `art/shared/groves/<맵>.json`에 적는다. 원본 행을 남기므로 수종, 크기, 방향, 수형이 그대로다. 뺀 돌은 `clearance.json`의 배율 0이다.
+
+## 석축 안의 나무와 돌
+
+게임은 관문과 기도굴이 지키는 자리(`art/shared/footprint.gd`)의 나무와 돌을 심지 않는다. 장부에는 남아 있어도 화면과 `runtime/survey.gd`에서는 보이지 않는다. [`raw.gd`](raw.gd)는 숲이 다 선 뒤 이 판정만 빈 것으로 바꿔 끼우고 게임의 함수로 장부 전체를 다시 심어 적는다. 사본의 게임 코드도 고치지 않는다. 접지 음영도 이 원자료로 굽는다. 옮길 자리를 고를 때는 게임의 판정을 그대로 물어 석축 안을 피한다. 정자는 이 판정에도 맵 데이터에도 없으므로, 충돌체의 크기를 재어 수관이 지붕에 닿을 자리를 뺀다.
+
+|재거나 읽지 못하는 것|까닭|대신|
+|---|---|---|
+|잎과 가지가 관문이나 정자에 실제로 닿는지|`runtime/survey.gd`는 `Pieces` 아래의 벽, 바위, 굴, 소나무 그림만 장애물로 적는다. 관문의 그림은 `Props/BOSS`에, 정자의 그림은 맵 뿌리에 있다|관문은 `Land.bars`의 `solid`가 수관 반지름만큼 비킨다. 정자 곁에 이미 선 나무는 게임 화면으로 본다|
+|`footprint.gd` 없이 나무를 빼는 판(`art/jeongja-vistas` 9617af8)|판정이 `grove.gd`의 지역 변수라 밖에서 비울 수 없다. `raw.gd`가 선 나무와 장부의 수를 적고 멈춘다|합치기 전 계절판이나 `footprint.gd`가 든 판을 준다|
 
 ## [`keep.json`](keep.json)
 
@@ -32,7 +44,9 @@ python3 tools/woodland/placement/refit/refit.py --before <art/af-nature 324fe9e>
 
 ## 결과
 
-`<out>/<맵>/report.json`에 비운 `young`의 수, 옮긴 나무(전후 위치, 거리, 까닭), 방향을 고친 나무, 뺀 돌과 포기, 풀의 수가 있다. 화면을 덮는 몫만 따로 잴 때는 [`cover.py`](cover.py)를 쓴다.
+`<out>/game`에서 `art/<맵>/`의 `siting.json`, `clearance.json`, `contact.res`, `wash.res`와 `art/shared/{edge,groves}/<맵>.json`을 옮긴다. 여섯 파일은 지형과 한 벌이다. 관목 장부는 보지 않으므로 [`plant.gd`](../../shrubs/plant.gd)의 `--check`로 따로 확인한다.
+
+`<out>/<맵>/report.json`에 비운 `young`의 수, 옮긴 나무(전후 위치, 거리, 까닭), 방향을 고친 나무, 뺀 돌과 포기, 풀의 수가 있다. `held`는 장부에 남아 있으나 게임이 심지 않는 나무와 돌의 수다. 화면을 덮는 몫만 따로 잴 때는 [`cover.py`](cover.py)를 쓴다.
 
 ```sh
 python3 tools/woodland/placement/refit/cover.py <survey.bin> <views.json>
