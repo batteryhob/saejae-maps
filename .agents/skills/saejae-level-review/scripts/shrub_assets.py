@@ -1,5 +1,7 @@
 """Verify Saejae's dedicated shrub resources independently of the tree totals."""
 from collections import Counter
+import argparse
+import re
 import hashlib
 import math
 import json
@@ -67,5 +69,37 @@ def catalog(art: Path, fields="abcdefghijklmno"):
                 shrubs=sum(sum(v.values()) for v in maps.values()))
 
 
+def observed(maps, logs):
+    """Check actual planted totals, counting runtime fire replacements under tan."""
+    seen = {}
+    for group in ("abc", "def", "ghi", "jkl", "mno"):
+        for line in (logs/(group+".log")).read_text().splitlines():
+            if not line.startswith("THICKET "):
+                continue
+            match = re.fullmatch(r"THICKET (.) (\d+) shrubs (\{.*\}) startup_ms=\d+", line)
+            if not match or match[1] not in group:
+                raise ValueError(f"unexpected thicket record {line}")
+            field, count, value = match.groups()
+            current = Counter(json.loads(value))
+            initial = Counter(maps[field])
+            if int(count) != sum(current.values()) or int(count) != sum(initial.values()):
+                raise ValueError(f"wrong live shrub count {field}")
+            extra = (current-initial).keys()
+            if extra and (field not in "kl" or set(extra) != {"tan"}):
+                raise ValueError(f"unexpected shrub replacement {field}")
+            if field in seen and seen[field] != current:
+                raise ValueError(f"inconsistent live shrubs {field}")
+            seen[field] = current
+    if seen.keys() != maps.keys():
+        raise ValueError("incomplete shrub logs")
+    return seen
+
+
 if __name__ == "__main__":
-    print(json.dumps(catalog(Path("art")), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--logs", type=Path, help="directory with real nine.gd group logs")
+    args = parser.parse_args()
+    result = catalog(Path("art"))
+    if args.logs:
+        result["runtime"] = observed(result["maps"], args.logs)
+    print(json.dumps(result, indent=2))

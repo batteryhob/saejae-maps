@@ -21,12 +21,14 @@ out=$(mktemp -d)
 tool=.agents/skills/saejae-level-review/scripts
 git archive d6de672 -- art/shared/edge | tar -xf - -C "$out"
 godot --headless --path . --script "$PWD/$tool/trails.gd" -- "$out/trails.json"
-python3 -B "$tool/vegetation.py" abc def ghi jkl mno --reject-miniatures \
-  --legacy-root "$out" --trails "$out/trails.json" > "$out/vegetation.json"
-python3 -B "$tool/shrub_assets.py" > "$out/shrubs.json"
 python3 -B tools/woodland/audit/census.py --out "$out/census"
+python3 -B "$tool/vegetation.py" abc def ghi jkl mno --reject-miniatures \
+  --legacy-root "$out" --canopy "$out/census/raw" --trails "$out/trails.json" > "$out/vegetation.json"
+python3 -B "$tool/shrub_assets.py" > "$out/shrubs.json"
 ```
 
+- `--canopy`를 주면 맵에 들어가 계절별 교체가 끝난 뒤의 살아 있는 나무 좌표를 쓴다. 생략하면 불에 탄 나무까지 생목으로 계산할 수 있으므로 장부 검토에만 사용한다. 낮은 지피 식생은 별도 표다. `small_tree_review`는 근거리 원본 높이에 실제 세로 배율을 곱해 5 m 미만이고 배율도 0.72 미만인 후보를 기록한다. 크기만으로 관목이라고 판정하지 않는다. D의 수동 배치와 나무를 관목 자리에 쓰는 별도 코드 경로도 확인한다.
+- `shrub_assets.py --logs <보행 결과 폴더>`는 실제 로드한 관목 수와 장부 수를 대조한다. 탄 관목으로 바뀌면 장부에 적힌 종과 화면의 종이 다를 수 있다. 나무가 바뀐 자리에 세운 고사목과 별도로 생성한 그루터기·쓰러진 나무도 확인한다. 제작용 위치 검사에서 이들을 생략할 수 있다.
 - `trails.gd`는 Godot 사본에서 15맵의 모든 trail 중심선을 뽑는다. 새 ID라면 목록을 갱신한다. `--trails`를 주면 각 선분을 최대 2 m로 나눠 중점마다 성목을 센다. 중복 구간을 포함한 설계선 길이다. 30 m 안 성목이 0인 구간과 단서 표본이 닿지 않는 거리를 따로 기록한다. 갈대밭과 전투터 등 의도한 여백과 비교한다.
 - `--legacy-root`는 구판의 `art/shared/edge`가 있는 디렉터리다. `d6de672`는 이전 축소목 문제가 있는 판이다. 새 맵이라면 해당 맵의 구판을 제공하거나 이 인자를 빼고 대조 미실시를 표시한다. 기존 종·좌표·배율이 성목 장부로 그대로 이동했거나 예전 관목 대용 배열에 남아 있으면 `--reject-miniatures`가 결과를 내고 1로 종료한다. 형식 오류는 2다. 배율만 바꿔 옮긴 모델은 포착하지 못하므로 원본과 실루엣을 따로 본다.
 - `shrub_assets.py`는 관목 장부, 수형별 줄기, 계절별 모델, 세 거리 단계, 기존 식물과 동일한 파일을 확인한다. 풀이 부족한 경우 기존 화면의 높이·빛·먹선·바람과 어울리는 새 식생을 제작한다. 같은 모델을 일괄 확대해 밀도를 채우지 않는다.
@@ -53,6 +55,12 @@ python3 -B tools/woodland/audit/census.py --out "$out/census"
 
 - 1280×720 보행은 `abc.log`처럼 세 맵씩 기록한다. 768×432 이동은 `a.log`와 `a/a-walk.*` 등 맵별로 저장한다. 매초 60틱 이동과 15개 카메라 표본을 얻고 신판은 첫 15프레임을 모두 촬영한다. 전판은 최소 6장이다.
 - Pillow를 설치한 뒤 `python3 -B "$tool/seasonal_play.py" <결과루트> --before <구판> --after <신판>`으로 반복 프레임, 단색 오류, 발걸음과 시점 차이를 확인한다. 같은 그림이 나온 구간은 육안 대조한다. 효과가 움직이는지, 비·눈·안개 속에서 중요한 단서를 읽을 수 있는지는 별도로 실화면을 확인한다.
+
+### 시선과 가림
+
+- [재검사 명령과 고정 구도](../../../../docs/seasons/verify.md)를 참고한다. `view_pairs.py`는 자세·벽 충돌·표적 투영을 같은 구도에서 대조한다. `sight_pairs.py`는 식생을 켜고 끈 표식 픽셀의 차이를 대조한다. 전자는 식생 자체를 검출하지 않으며 후자는 조명·안개·강수의 가독성을 보장하지 않는다.
+- 전체 화면 재검에는 전판에서 재검한 표적, 새로 첫 시점에서 못 본 표적, 50% 기준을 살짝 넘긴 표적도 넣는다. A 입구 AB의 52.1%가 전체 화면에서 43.7%였고 D 출구 DE도 51.8%에서 48.4%로 바뀐 전례가 있다. 이 사례에 맞춰 60% 미만을 재검 대상으로 삼는다. 합격 기준은 원래의 50%를 유지한다.
+- 실제 이동을 찍은 폴더와 동일하게 고정 구도와 가림 검수 폴더도 사본 지문으로 묶는다. 눈·비·꽃잎을 켠 게임 화면에서 근경·원경 전환, 절벽을 올려다볼 때 입자가 튀는지, 흙과 눈의 먹선이 따로 뜨는지, 비탈에 물방울이 묻히는지도 확인한다. 간섭 검사는 최종 식재표를 합친 뒤 재실행한다. 특히 폭포가 작게 보이는 먼 거리에서 새 나무가 물줄기를 가릴 수 있다.
 
 ## 4. 판정과 보고
 

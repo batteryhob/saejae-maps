@@ -1,0 +1,108 @@
+# 15개 맵 환경 아트 대조 방법
+
+전체 개발 저장소에서 Bash, Godot 4.7.2, Xvfb, Python 3, Pillow, NumPy, SciPy를 사용한다. 게임만 담은 ZIP에는 검수 도구가 없다. 아래 경로는 모두 임시 폴더다. 설치된 `godot`의 버전을 먼저 확인한다.
+
+## 비교용 사본
+
+```bash
+set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1 LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1
+out=$(mktemp -d)
+scripts="$PWD/.agents/skills/saejae-level-review/scripts"
+cases="$PWD/docs/seasons/cases"
+export XDG_DATA_HOME="$out/data" XDG_CONFIG_HOME="$out/config" XDG_CACHE_HOME="$out/cache"
+for v in before after; do
+  rev=HEAD
+  if [[ $v == before ]]; then rev=d6de672; fi
+  mkdir "$out/$v"
+  git archive "$rev" art src maps fonts main.tscn project.godot tools tests | tar -xf - -C "$out/$v"
+done
+godot --headless --path "$out/after" --script "$scripts/trails.gd" -- "$out/trails.json"
+```
+
+## 식생 장부와 실제 배치
+
+두 판 모두 지금의 [전수 조사 도구](../../tools/woodland/audit/census.py)를 사용한다. 맵 자체를 가져오기 전에 실행한다. 주의할 구간을 보고하는 종료값 1은 [표와 좌표](../nature/census.md)를 직접 검토하고 누락·오류가 있는 실행은 폐기한다.
+
+```bash
+for v in before after; do
+  opts=()
+  gate=()
+  if [[ $v == after ]]; then
+    opts=(--before "$out/count-before/census.json")
+    gate=(--reject-miniatures)
+  fi
+  python3 tools/woodland/audit/census.py --game "$out/$v" --out "$out/count-$v" "${opts[@]}" || test $? = 1
+  python3 "$scripts/vegetation.py" abc def ghi jkl mno --root "$out/$v" \
+    --sight "$PWD/docs/nature/checks/gl-sight.json" --areas "$PWD/docs/preart/checks/counts.json" \
+    --legacy-root "$out/before" --trails "$out/trails.json" --canopy "$out/count-$v/raw" \
+    "${gate[@]}" > "$out/$v.json"
+done
+```
+
+## 게임 카메라와 입력
+
+이동과 정지 구도를 구분한다. 24개 보행은 120틱 뒤의 화면을 찍는다. 15개 이동은 60틱 동안 15회 자세와 시선을 기록한다. 구판에 보관한 이미지는 맵당 앞 6장과 H의 15장이고 신판은 모두 15장이다. 38개 고정 구도는 캐릭터를 한 번 놓고 바닥에 안착시킨 화면이다. 시야 검사용 맵 자리와 별도로 선택한 길가, 폭포가 포함된다.
+
+```bash
+gl=(xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' godot -w --rendering-method gl_compatibility --audio-driver Dummy --disable-render-loop --fixed-fps 60)
+for v in before after; do
+  root="$out/$v"
+  export XDG_DATA_HOME="$out/$v-profile"
+  godot --headless --path "$root" --import > "$out/$v.import"
+  for kind in screens motion fixed; do
+    mkdir -p "$out/$kind/$v"
+    python3 "$scripts/seasonal_play.py" "$out/$kind/$v" --stamp "$root"
+  done
+  shots=shots
+  if [[ $v == before ]]; then shots=probe; fi
+  s=0
+  for group in abc def ghi jkl mno; do
+    s=$((s+1))
+    d="$out/screens/$v"
+    "${gl[@]}" --path "$root" --resolution 1280x720 --script res://tools/woodland/audit/nine.gd -- "$group" "$d" > "$d/$group.log" 2>&1
+    for i in 0 1 2; do
+      m=${group:$i:1}
+      d="$out/motion/$v"
+      mkdir "$d/$m"
+      "${gl[@]}" --path "$root" --resolution 768x432 --script res://tools/woodland/weather/measure.gd -- \
+        "$m" "$d/$m" "$cases/route.json" record "$cases/$shots.json" > "$d/$m.log" 2>&1
+      d="$out/fixed/$m-$v"
+      mkdir "$d"
+      FIELD="$m" EYE_MAPS="$m" DEST="$d" CASES="$cases/$m.json" \
+        "${gl[@]}" --path "$root" --resolution 1280x720 --script res://tests/spring/qa-eye/views.gd -- --stage="$s" > "$d/screen.log" 2>&1
+    done
+  done
+done
+python3 "$scripts/seasonal_play.py" "$out" --before "$out/before" --after "$out/after" > "$out/paths.json"
+python3 "$scripts/view_pairs.py" "$out/fixed" --before "$out/before" --after "$out/after" > "$out/views.json"
+python3 "$scripts/shrub_assets.py" --logs "$out/screens/after" > "$out/shrubs.json"
+```
+
+## 단서 가림
+
+[가림 시험](../nature/glsight.md)에서 각 맵의 저비용 검사 결과를 `$out/gl/<맵>` 아래에, 표준 출력과 오류는 `$out/gl/<맵>.log`에 모은다. `glfull`에도 같은 구조를 쓴다. 아래 예시는 재검 목록까지 자동으로 만든다.
+
+```bash
+for pass in gl glfull; do
+  d="$out/$pass"
+  mkdir -p "$d"
+  python3 "$scripts/seasonal_play.py" "$d" --stamp "$out/after"
+  for m in {a..o}; do
+    opts=()
+    if [[ $pass == glfull ]]; then
+      pairs=$(python3 -c 'import json,sys; print(",".join(json.load(open(sys.argv[1]))[sys.argv[2]]))' "$out/again.json" "$m")
+      if [[ -z "$pairs" ]]; then continue; fi
+      opts=(--full --only="$pairs")
+    fi
+    "${gl[@]}" --path "$out/after" --resolution 640x360 --script res://tools/woodland/audit/gl_sight.gd -- \
+      "$m" "$d/$m" "${opts[@]}" > "$d/$m.log" 2>&1 || test $? = 1
+  done
+  if [[ $pass == gl ]]; then
+    python3 "$scripts/sight_pairs.py" "$d" --runtime "$out/after" > "$out/again.json"
+  fi
+done
+python3 "$scripts/sight_pairs.py" "$out/gl" --runtime "$out/after" --full "$out/glfull" > "$out/gl-sight.json"
+```
+
+화면 증거는 실제 렌더링을 확인하기 위한 것이다. 지문은 원본 데이터와 스크립트를 묶으며 자동 생성되는 UID·import 파일은 제외한다. 배포 ZIP은 이 파일까지 포함해 별도로 대조한다. 수치 검사로 원화와의 유사도나 플레이어의 첫인상을 승인하지 않는다.

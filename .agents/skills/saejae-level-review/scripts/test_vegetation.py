@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from vegetation import audit, transferred
+from vegetation import audit, transferred, live_rows
 from trail_density import profile
 from shrub_assets import check_rows
 
@@ -33,6 +33,15 @@ class DensityTest(unittest.TestCase):
         path = self.root / "art" / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+
+    def test_burn_and_height_review(self):
+        data = {"heights": {"oak_0_2": 7.5}, "trees": [
+            ["oak_0_2", 1, 2, 0.4], ["oak_0_2", 3, 5, 0.7]]}
+        live, small = live_rows(data, "k", 5)
+        self.assertEqual(len(live), 2)
+        self.assertEqual(small, [["oak_0_2", 1, 2, 0.4, 3.0]])
+        with self.assertRaisesRegex(ValueError, "live roots"):
+            live_rows(data, "a", 5)
 
     def test_move_empty_site_and_shared_d_ledger(self):
         result = audit(self.root, self.areas, self.sight, ["ade"])

@@ -101,7 +101,25 @@ def transferred(rows, previous):
     return sum(key(row) in fingerprints for row in rows) if fingerprints else 0
 
 
-def audit(root, areas, sight, groups, *, legacy_root=None, trails=None):
+def live_rows(record, field, ledger):
+    """Use actual living roots, after season, fit and grove relocation have run."""
+    heights = record["heights"]
+    live = []
+    short = []
+    for model, x, z, scale in record["trees"]:
+        height = heights[model] * scale
+        if not math.isfinite(height) or height <= 0:
+            raise ValueError(f"{field}: invalid tree height {model}")
+        live.append(xz(x, z))
+        # Same two-part flag as placement/infill/stands.py. Not an aesthetic rejection.
+        if scale < 0.72 and height < 5.0:
+            short.append([model, x, z, round(scale, 4), round(height, 3)])
+    if not live or len(live) > ledger or (field not in "kl" and len(live) != ledger):
+        raise ValueError(f"{field}: {len(live)} live roots for {ledger} rows")
+    return live, short
+
+
+def audit(root, areas, sight, groups, *, legacy_root=None, trails=None, canopy=None):
     if not groups or any(len(g) != 3 or not g.isalpha() for g in groups):
         raise ValueError("Specify three map letters per stage")
     fields = "".join(groups)
@@ -120,13 +138,31 @@ def audit(root, areas, sight, groups, *, legacy_root=None, trails=None):
             count = transferred(rows, old["young"])
             if count:
                 moved[field+"/adult_ledger"] = count
-        trees = roots(root / "art", field, rows, young)
+        positions = roots(root / "art", field, rows + young, [])
+        trees = positions[:len(rows)]
+        small = None
+        if canopy is not None:
+            data = read(canopy/(field+"-canopy.json"))
+            # The old renderer merged edge saplings into the living tree batches.
+            # Remove exactly those roots before comparing to the main ledger.
+            if young:
+                recruits = set(positions[len(rows):])
+                grouped = data["trees"]
+                data["trees"] = [t for t in grouped if xz(*t[1:3]) not in recruits]
+                if len(grouped) - len(data["trees"]) != len(young):
+                    raise ValueError(f"{field}: could not isolate saplings")
+            living, small = live_rows(data, field, len(rows))
+            if set(living) - set(trees):
+                raise ValueError(f"{field}: runtime roots outside the planting ledger")
+            trees = living
         pts = [xz(*r["first"]["foot"][::2]) for r in sight["targets"] if r["map"] == field]
         samples = sample(pts, trees)
         herbs = edge["herbs"]
         silver = sum(r[0].split("_")[0] == "silver" for r in herbs)
         maps[field] = summary(areas[field]["walk_after"], len(trees), len(young),
                               len(herbs), silver, samples)
+        maps[field]["ledger_rows"] = len(rows)
+        maps[field]["small_tree_review"] = small
         maps[field]["xz_adults_30m"] = samples
         maps[field]["extra_by_kind"] = dict(sorted(Counter(r[0].split("_")[0] for r in herbs).items()))
         if trails is not None:
@@ -138,6 +174,7 @@ def audit(root, areas, sight, groups, *, legacy_root=None, trails=None):
     issues = old_shrub_sources(root/"art", edges, adult_keys)
     issues.update(moved)
     return dict(stages=stages, maps=maps, old_shrub_sources=issues,
+                adult_basis="living roots" if canopy else "ledger before seasonal replacement",
                 checked_transfers=legacy_root is not None, visual_review="unmeasured")
 
 
@@ -148,13 +185,14 @@ if __name__ == "__main__":
     parser.add_argument("--reject-miniatures", action="store_true",
                         help="fail on old young, adult-in-herb or D fall miniature placements")
     parser.add_argument("--legacy-root", type=Path, help="previous root to match edge rows against current tree ledgers")
+    parser.add_argument("--canopy", type=Path, help="census raw/ folder for actual living roots and height review")
     parser.add_argument("--trails", type=Path, help="output of trails.gd for this terrain")
     parser.add_argument("--areas", type=Path, default=Path("docs/preart/checks/counts.json"))
     parser.add_argument("--sight", type=Path, default=Path("docs/nature/checks/gl-sight.json"))
     args = parser.parse_args()
     try:
         result = audit(args.root, read(args.root/args.areas), read(args.root/args.sight),
-                       args.groups, legacy_root=args.legacy_root, trails=read(args.trails) if args.trails else None)
+                       args.groups, legacy_root=args.legacy_root, canopy=args.canopy, trails=read(args.trails) if args.trails else None)
     except (OSError, KeyError, TypeError, IndexError, ValueError, SyntaxError, OverflowError) as err:
         parser.error(f"Cannot measure this placement version: {err}")
     print(json.dumps(result, indent=2, allow_nan=False))
