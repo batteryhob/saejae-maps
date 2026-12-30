@@ -19,6 +19,7 @@ ENTRIES = {"a":["start","AB"],"b":["AB","BC"],"c":["BC"],"d":["start","DE"],"e":
            "j":["start","JK"],"k":["JK","KL"],"l":["KL"],"m":["start","MN"],"n":["MN","NO"],"o":["NO"]}
 
 ADAPTER = ROOT / 'adapter.gd'
+BUILDINGS = ('grotto', 'gwan', 'hongye', 'jeongja', 'seokdeung', 'seonghwang')
 
 
 def find_project(option):
@@ -106,9 +107,18 @@ def validate(plan, stage):
                 raise SystemExit('No climb adapter at ' + str(ADAPTER))
 
 
+def project_parts(src):
+    # Pre-vista maps may have pieces alone. The shrine and cave scenes need the full set.
+    if (src / 'art/a/a_cave.tscn').is_file() or any((src / part).exists() for part in BUILDINGS):
+        for part in ('pieces', *BUILDINGS):
+            if not (src / part).is_dir():
+                raise ValueError(f'Missing runtime directory: {src / part}')
+    return ('main.tscn', 'project.godot', 'maps', 'src', 'fonts', 'art', 'pieces', *BUILDINGS)
+
+
 def copy_project(src, dst):
     dst.mkdir()
-    for item in ('main.tscn', 'project.godot', 'maps', 'src', 'fonts', 'art', 'pieces'):
+    for item in project_parts(src):
         source = src / item
         if source.is_file():
             shutil.copyfile(source, dst / item)
@@ -146,7 +156,7 @@ def import_assets(run, hashes, env, timeout):
     """An .import sidecar points into .godot/imported, which copies never carry. Build it in this run's
     project only, after the fingerprint, so project_sha256 still covers source files alone."""
     project = run / 'project'
-    if not any(project.rglob('*.import')):
+    if not any(project.rglob('*.import')) and not any(project.rglob('*.glb')):
         return
     print('Importing assets into this copy', flush=True)
     log = run / 'import.log'

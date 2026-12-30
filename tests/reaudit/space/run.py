@@ -11,7 +11,8 @@ import subprocess
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art")
+BUILDINGS = ("grotto", "gwan", "hongye", "jeongja", "seokdeung", "seonghwang")
+RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art", *BUILDINGS)
 GROUPS = {"1": "abc", "2": "def", "3": "ghi", "4": "jkl", "5": "mno"}
 SHIPPED = 3  # stages every build must contain
 CELL = 1.5
@@ -50,11 +51,21 @@ def letters(files):
 def sources(root, only=""):
     # Same key convention and exclusions as saejae-level-review/scripts/stage.py
     files = {}
+    if (root/"art/a/a_cave.tscn").is_file() or any((root/k).exists() for k in BUILDINGS):
+        for name in ("pieces", *BUILDINGS):
+            require((root/name).is_dir(), f"Missing runtime directory: {name}")
     for name in RUNTIME:
         base = root / name
         for path in ([base] if base.is_file() else sorted(base.rglob("*"))):
             key = path.relative_to(root)
-            if path.is_file() and path.suffix not in {".uid", ".import", ".pyc"} and "__pycache__" not in key.parts:
+            if name in BUILDINGS:
+                model, _, material = path.stem.partition("_")
+                if path.name in {".gitignore", "README.md"} or (
+                        path.suffix == ".jpg" and material in ("Giwa", "Granite", "Pine", "Maru", "Celadon")
+                        and path.with_name(model + ".glb").is_file()):
+                    continue
+            if path.is_file() and "__pycache__" not in key.parts and (
+                    path.suffix not in {".uid", ".import", ".pyc"} or key.as_posix() == "jeongja/stroke.png.import"):
                 require(path.resolve().is_relative_to(root), f"Outside project: {path}")
                 files[key.as_posix()] = sha(path)
     for name in ("project.godot", "main.tscn", "src/schema.gd", "src/geo/ground.gd"):

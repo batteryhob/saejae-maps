@@ -17,7 +17,8 @@ FIELD = ("sources", "relief", "wayfinding", "traversal", "encounters", "discover
          "space", "exploration", "pacing")
 SHARED = ("return", "optional", "persistence", "replacement", "clean_import",
           "progression", "first_play")
-RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art")
+BUILDINGS = ("grotto", "gwan", "hongye", "jeongja", "seokdeung", "seonghwang")
+RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art", *BUILDINGS)
 # Kick prop, gate conditions and the loot that satisfies them. Written apart from src/schema.gd on purpose:
 # a stage whose schema and maps drift together must still disagree with this table.
 RULES = {
@@ -48,9 +49,19 @@ def file(name, *, marker=False):
 
 def files(names):
     result = {}
+    if names == RUNTIME and (Path("art/a/a_cave.tscn").is_file() or any(Path(k).exists() for k in BUILDINGS)):
+        for name in ("pieces", *BUILDINGS):
+            require(Path(name).is_dir(), f"Missing runtime directory: {name}")
     for folder in map(Path, names):
         for p in ([folder] if folder.is_file() else sorted(folder.rglob("*"))):
-            if p.is_file() and p.suffix not in {".uid", ".import", ".pyc"} and "__pycache__" not in p.parts:
+            if folder.name in BUILDINGS:
+                model, _, material = p.stem.partition("_")
+                if p.name in {".gitignore", "README.md"} or (
+                        p.suffix == ".jpg" and material in ("Giwa", "Granite", "Pine", "Maru", "Celadon")
+                        and p.with_name(model + ".glb").is_file()):
+                    continue
+            if p.is_file() and "__pycache__" not in p.parts and (
+                    p.suffix not in {".uid", ".import", ".pyc"} or p.as_posix() == "jeongja/stroke.png.import"):
                 result[p.as_posix()] = sha(file(p, marker=True))
     return result
 

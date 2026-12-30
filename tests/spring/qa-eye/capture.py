@@ -22,7 +22,6 @@ import play
 import scout
 import vistas
 
-FILES = ("project.godot", "main.tscn", "maps", "src", "fonts", "art", "pieces")
 VIEW = (1280, 720)
 NORTH = (1440, 1440)
 
@@ -187,7 +186,7 @@ class Capture:
     def freeze(self):
         self.game.mkdir()
         self.qa.mkdir()
-        for part in FILES:
+        for part in play.project_parts(self.opt.source):
             source = self.opt.source / part
             if source.is_file():
                 shutil.copyfile(source, self.game / part)

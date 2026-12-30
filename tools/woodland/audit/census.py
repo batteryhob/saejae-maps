@@ -2,7 +2,7 @@
 """A~O에 실제로 서는 풀, 꽃, 억새, 관목을 한 포기씩 센다. 프로젝트는 읽기만 하고 사본에서 돌린다.
 
 python3 -B tools/woodland/audit/census.py --out <프로젝트 밖 폴더>            이 프로젝트의 열다섯 맵
-  --game <폴더>      다른 판을 센다. art, maps, src, fonts, project.godot, main.tscn이 있으면 된다
+  --game <폴더>      다른 판을 센다. 시설이 들어간 판은 pieces와 해당 건축물 폴더도 함께 둔다
   --maps jkl         고른 맵만 센다
   --before <파일>    이전 census.json과 견준다
   --keep             Godot이 적은 원자료(맵마다 5~40 MB)를 <out>/raw에 남긴다
@@ -29,6 +29,7 @@ from scipy.spatial import cKDTree
 HERE = Path(__file__).resolve().parent
 SCRIPT = Path("tools/woodland/audit/census.gd")
 PARTS = ("art", "maps", "src", "fonts", "project.godot", "main.tscn")
+BUILDINGS = ("grotto", "gwan", "hongye", "jeongja", "seokdeung", "seonghwang")
 MAPS = "abcdefghijklmno"
 
 # 갈래마다의 종. catalog 이름의 첫 마디이고, shrub_로 시작하면 둘째 마디다. 새 종을 심으면 여기에 한 낱말을 더한다
@@ -78,19 +79,31 @@ GAPS = ["맵", "무엇", "x", "y", "z", "넓이 ㎡", "포기/㎡", "가까운 �
 def refresh(game, copy):
     """사본을 원본에 맞추고, 다시 가져와야 하는지와 센 판의 지문을 준다. 이미 가져온 자산의 .godot은 그대로 쓴다."""
     source = {}
-    for top in PARTS:
+    has_buildings = (game / "art/a/a_cave.tscn").is_file() or any((game / name).exists() for name in BUILDINGS)
+    for top in (*PARTS, "pieces", *BUILDINGS):
         root = game / top
+        if not has_buildings and top not in PARTS and not root.exists():
+            continue
         if not root.exists():
             sys.exit(f"{root}가 없다")
         source.update({p.relative_to(game): p for p in (root.rglob("*") if root.is_dir() else [root]) if p.is_file()})
     source[SCRIPT] = HERE / SCRIPT.name
+    def embedded(name):
+        # Godot extracts these GLB textures into the game directory on first import.
+        model, _, material = name.stem.partition("_")
+        return (name.parts[0] in BUILDINGS and name.suffix == ".jpg"
+                and material in ("Giwa", "Granite", "Pine", "Maru", "Celadon")
+                and name.with_name(model + ".glb") in source)
+
     changed, total = not (copy / ".godot").exists(), hashlib.sha256()
-    for old in [p for top in (*PARTS, "tools") for p in (copy / top).rglob("*") if p.is_file()]:
+    for old in [p for top in (*PARTS, "pieces", *BUILDINGS, "tools") for p in (copy / top).rglob("*") if p.is_file()]:
         name = old.relative_to(copy)
-        if name not in source and name.suffix not in (".uid", ".import"):
+        if name not in source and name.suffix not in (".uid", ".import") and not embedded(name):
             old.unlink()
             changed = True
     for name, path in sorted(source.items()):
+        if embedded(name):
+            continue
         goal = copy / name
         if not goal.exists() or not filecmp.cmp(path, goal, shallow=False):
             goal.parent.mkdir(parents=True, exist_ok=True)
