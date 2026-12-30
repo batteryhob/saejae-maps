@@ -70,6 +70,23 @@ func _inspect(prop: Node3D) -> void:
 			gap = minf(gap, at.y - current_scene.ground.height(at.x, at.z))
 	_check(gap > -0.12 and gap < 0.06, "%s 장작 밑면과 지면 차이 %.3f m" % [prop.id, gap])
 	_end_grain(logs.mesh)
+	var ink := logs.get_node_or_null(^"Meok") as MeshInstance3D
+	_check(ink != null and ink.mesh != null and ink.is_visible_in_tree() and ink.material_override != null,
+			prop.id + " 장작 먹선 누락")
+	var ash := skin.get_node_or_null(^"Stack/Ash") as MeshInstance3D
+	if ash == null or ash.mesh == null:
+		_check(false, prop.id + " 재와 바닥 번짐 누락")
+		return
+	# 바림이 다 풀리는 1.25 m 바깥까지, 비탈에 파묻히거나 떠 있는 꼭짓점이 없는지 본다.
+	var bounds := ash.mesh.get_aabb()
+	_check(maxf(bounds.position.x, bounds.position.z) <= -1.25 and minf(bounds.end.x, bounds.end.z) >= 1.25,
+			prop.id + " 바닥 번짐이 중간에 잘림")
+	for v: Vector3 in ash.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var at := ash.to_global(v)
+		var lift := at.y - float(current_scene.ground.height(at.x, at.z))
+		if lift <= 0.0 or lift > .02:
+			_check(false, "%s 바닥 번짐의 지면 이격 %.3f m" % [prop.id, lift])
+			break
 
 
 # 한 면만 그리는 재질이라 단면의 감김 방향이 뒤집히면 장작이 속 빈 통처럼 보인다.

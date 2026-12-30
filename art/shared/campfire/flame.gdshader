@@ -47,13 +47,22 @@ void fragment() {
 	field = max(field, belly);
 	float tooth = .116 * wash;
 	float aa = max(.018, .75 * fwidth(field));
-	float flame = smoothstep(-aa, .055+aa, field + tooth);
+	// 밑동은 적갈색 먹으로 잡고 솟는 쪽은 한지 결에 따라 선을 끊는다.
+	float root = 1. - smoothstep(.11,.48,p.y + .085*wash);
+	float rim = root * clamp(.82 + .77*wash,.36,1.);
+	float flame = smoothstep(-aa, .055+aa, field + tooth + .046*rim);
 	float body = smoothstep(.027,.255,field + tooth - .077*y);
 	float pale = smoothstep(.195,.48,field + .134 - y * .84 + tooth);
 	float white = smoothstep(.43,.64,field - .044 - y * .84 + tooth);
 	vec3 fire = mix(vec3(1.,.249,.063), FLAME_GOLD, body);
 	fire = mix(fire, vec3(1.,.833,.321), pale);
 	fire = mix(fire, min(FLAME_GOLD + FLAME_HEART, vec3(1.)), white);
+	// 흰 속불은 남겨 장작 사이로 빛이 비치도록 한다.
+	float low = 1. - smoothstep(.07,.37,p.y + .12*wash + .072*body);
+	vec3 ember = mix(vec3(.79,.127,.061),vec3(1.,.51,.112),pale);
+	fire = mix(fire,ember,low * .88 * (1. - .82*white));
+	float ink = 1. - smoothstep(.021-aa, .069+aa, field + tooth);
+	fire = mix(fire,vec3(.36,.077,.068),rim * ink);
 	float heat = max(0., 1. - length((point-vec2(0.,.245)) / vec2(.81,.8)));
 	float halo = pow(heat,2.4) * (.79 + .075 * fire_gust(t,.4));
 	ALBEDO = mix(FLAME_HALO, fire, flame);

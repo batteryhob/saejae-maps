@@ -122,9 +122,10 @@ static func _view(parent: Node3D, label: String, mesh: Mesh, paint: ShaderMateri
 
 static func _bed(stack: Node3D, stage: Node) -> ArrayMesh:
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(1.72, 1.72)
-	plane.subdivide_width = 16
-	plane.subdivide_depth = 16
+	# 장작 밑동에서 퍼지는 바림까지 덮고, 비탈에서는 약 10 cm 간격으로 바닥을 따른다.
+	plane.size = Vector2(2.56, 2.56)
+	plane.subdivide_width = 24
+	plane.subdivide_depth = 24
 	var arrays := plane.get_mesh_arrays()
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i in points.size():
