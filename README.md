@@ -1,6 +1,6 @@
 # 문경새재 · 1~5스테이지 탐험맵
 
-**15개 탐험맵 · 계절과 건축** · [Godot 4.7.2 프로젝트 ZIP · 103.3 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/403f67faf8fb2c860ea00fcf961d809ae7c097a2) · [건축 1차 통합과 실측](docs/vistas15/README.md) · [게임 화면과 검증](docs/seasons/README.md) · [식생 전수 조사](docs/seasons/vegetation.md) · [15개 맵 규모와 상공도](docs/preart/checks/space.png)
+**15개 탐험맵 · 계절과 건축** · [Godot 4.7.2 프로젝트 ZIP · 103.3 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/27d6c239759afddaa6794c429fe211b8002784f9) · [건축 1차 통합과 실측](docs/vistas15/README.md) · [게임 화면과 검증](docs/seasons/README.md) · [식생 전수 조사](docs/seasons/vegetation.md) · [15개 맵 규모와 상공도](docs/preart/checks/space.png)
 
 Godot 4.7.2에서 ZIP을 풀고 `project.godot`을 열어 실행한다. 타이틀에서 좌우로 스테이지를 바꾸고 **새로 시작**을 고른다. 가을은 4스테이지 3관, 겨울은 5스테이지 산신들의 놀이터다. 기존 1~3스테이지도 함께 들어 있다.
 
