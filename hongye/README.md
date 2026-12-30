@@ -19,13 +19,13 @@
 ## 더하거나 뺄 때
 
 1. 다리의 폭, 틈, 밑길을 잰다. 홍예 돌을 빼고도 밑길 위로 3 m가 남아야 한다.
-2. `tools/hongye/fit.py`에 그 다리의 맞춤 함수를 더해 전용 GLB를 만든다. B와 F의 모델은 다른 다리에 돌려쓰지 않는다.
+2. `tools/hongye/fit.py`에 그 다리의 맞춤 함수를 더해 전용 GLB를 만든다. 기존 모형 전체를 한 축으로 늘리면 돌의 종횡비와 홍예 아래 높이가 달라진다. 아치와 접속부의 단면을 먼저 맞춘다.
 3. `art/b/b_l1.tscn`처럼 `art/<맵>/<다리>.tscn`을 만들고 `length_m`에 다리의 수평 길이를 적는다. 현장에 채택한 다리는 이 장면과 전용 GLB가 모두 있어야 한다.
 4. `src/map_root.gd`의 `NEEDED`, `test_bridges.gd`의 `HONGYE`와 위 표를 함께 고친다.
 
 ## 원본과 검사
 
-A는 [생성 스크립트](../tools/hongye/lay.py)에서 비탈과 양쪽 접속부에 맞춰 돌을 쌓는다. 양쪽 끝까지 포장한 전용 모델이다. 물가에 닿는 포장 아래에서 자라던 낮은 풀만 [식생 배제 처리](landing.gd)로 걷어낸다. 다리와 상관없는 포기의 난수나 위치는 바꾸지 않는다.
+A는 [생성 스크립트](../tools/hongye/lay.py)에서 F의 화강암을 아치, 벽체, 양쪽 접속부로 나눠 비탈에 맞춰 다시 쌓는다. 아치 안쪽은 호를 따라 배치하고 양쪽 끝의 깎인 돌은 기존 경사 발판을 따른다. 실행 중 F의 모형을 불러오지 않는다. 양쪽 끝까지 포장한 전용 모델이다. 물가에 닿는 포장 아래에서 자라던 낮은 풀만 [식생 배제 처리](landing.gd)로 걷어낸다. 다리와 상관없는 포기의 난수나 위치는 바꾸지 않는다.
 
 A의 [물가 쪽 어깨](shoulder.gd)는 [충돌 장면](../pieces/a/a_l1.tscn)에만 둔다. 그 아래서 머리가 돌에 겹치거나 돌아오지 못하는 경우는 [실제 입력 검사](../tests/vistas15/arch_corner.gd)로 확인한다. 모형을 바꾸면 밑면의 단면과 함께 재검한다.
 
@@ -41,9 +41,10 @@ B와 F의 무채색 GLB 원본은 Higgsfield 작업 기록에서 받는다.
 Python에 numpy, scipy, fast-simplification 0.2.0이 필요하다. 저장소 루트에서 실행한다.
 
 ```sh
-python tools/hongye/lay.py hongye
 python tools/hongye/fit.py b originals/b.glb hongye
 python tools/hongye/fit.py f originals/f.glb hongye
+# A만 다시 만들 때는 저장소의 hongye/f.glb를 그대로 두고 아래에서 시작한다.
+python3 -B tools/hongye/lay.py hongye
 godot --headless --import
 HOME="$(mktemp -d)" godot --headless --fixed-fps 60 --script res://hongye/test_bridges.gd
 ```
