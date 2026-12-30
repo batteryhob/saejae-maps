@@ -1,6 +1,6 @@
 """Refit the pavilion's four tiled faces, round rafter tails and gables to the gate scan."""
 
-from common import X, Y, Z, beam, np, rnd, tube, vec, push, face, path, math, unit, pi
+from common import X, Y, Z, beam, face, math, np, path, pi, push, rnd, tube, unit, vec
 
 # Measured in pitches: front/back 48 columns, returns 24. Eave lift is
 # independent of the fall, so a course meets the same point on both hips.
@@ -160,14 +160,15 @@ def covers(side, s):
             "Giwa",
             pts,
             prof,
-            lambda i, n: tint * (0.695 if abs(math.remainder(ts[i] - 0.031, 2.0)) < 0.01 else 1.0),
+            lambda i, n, tint=tint, ts=ts: tint
+            * (0.695 if abs(math.remainder(ts[i] - 0.031, 2.0)) < 0.01 else 1.0),
             caps=True,
             scale=1.05,
         )
         cap("Maksae", pts[-1], outward, 0.061, vec(1, 0.984, 0.96))
     for i in range(-reach + 1, reach, 2):
 
-        def tip(t, d):
+        def tip(t, d, i=i):
             return underside(side, s, t, i * w(t) / reach) - d * Y * M
 
         p0 = tip(T, 0.086) - outward * 0.045 * M

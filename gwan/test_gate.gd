@@ -227,10 +227,11 @@ func _check_yard(key: String, level: Node3D) -> String:
 			if lift.call(lerpf(-half, half, i / 12.0), edge) < tower.global_position.y:
 				return "석축이 땅에서 뜸"
 		var turn := deg_to_rad(88.0 * i / 12.0)
-		for along: float in [1.0, 3.0, 5.7]:
-			var foot := tower.to_global(Vector3(5.76 - along * cos(turn), 0.24, 6.85 - along * sin(turn)))
-			if absf(ground.height(foot.x, foot.z) - foot.y) > 0.2:
-				return "문짝과 바닥 어긋남 %.2f m" % (ground.height(foot.x, foot.z) - foot.y)
+		for side: float in [-1.0, 1.0]:
+			for along: float in [1.0, 3.0, 5.7]:
+				var foot := tower.to_global(Vector3(side * (5.76 - along * cos(turn)), 0.24, 6.85 - along * sin(turn)))
+				if absf(ground.height(foot.x, foot.z) - foot.y) > 0.2:
+					return "문짝과 바닥 어긋남 %.2f m" % (ground.height(foot.x, foot.z) - foot.y)
 	print("[gwan] %s yard %.1f m wide, stonework %.1f m, arch %.1f m" % [key, narrow, half * 2.0, jamb * 2.0])
 	return ""
 

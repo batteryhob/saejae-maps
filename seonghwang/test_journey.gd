@@ -166,12 +166,42 @@ func _custom(piece: Node3D) -> bool:
 func _art(level: Node, key: String) -> void:
 	for suffix in ["_cave", "_plinth"]:
 		_check(_custom(level.piece(key + suffix)), key + suffix + " 전용 외형 누락 또는 판정 추가")
-	if key in ["f", "i"]:
-		for side in ["Left", "Right"]:
-			var lamp := level.get_node_or_null("Props/BOSS/Skin/Seokdeung/" + side) as Node3D
-			_check(lamp and _drawn(lamp.get_node_or_null(^"Stone")) and not lamp.has_node(^"Light")
-					and lamp.find_children("*", "Light3D", true, false).is_empty()
-					and signf(lamp.position.x) == (-1.0 if side == "Left" else 1.0), key + " 관문 석등 배치 또는 소등 오류 " + side)
+	if key in ["f", "i", "l"]:
+		_avenue(level, key)
+
+
+# 길이 꺾이는 I는 좌우 두 줄이 모두 관문 로컬 X의 양수 쪽으로 돌아간다.
+# 부호 대신 각 석등의 실측 위치를 해당 줄의 배치표 및 그 자리 지면과 비교한다.
+func _avenue(level: Node, key: String) -> void:
+	var rows: Array = preload("res://seokdeung/avenue.gd").ROWS[key]
+	var lane := level.get_node_or_null(^"Props/BOSS/Skin/Seokdeung") as Node3D
+	if not lane:
+		_check(false, key + " 관문 석등 누락")
+		return
+	const COUNT_EXPECTED := 6
+	_check(lane.get_child_count() == COUNT_EXPECTED and rows.size() * 2 == COUNT_EXPECTED,
+			key + " 석등 수 불일치")
+	_check(lane.find_children("*", "Light3D", true, false).is_empty()
+			and lane.find_children("*", "CollisionObject3D", true, false).is_empty(),
+			key + " 석등 불빛 또는 판정 추가")
+	for i in rows.size():
+		for side in 2:
+			var id := ("Left" if side == 0 else "Right") + str(i + 1)
+			var lamp := lane.get_node_or_null(id) as Node3D
+			var stone := lamp.get_node_or_null(^"Stone") as MeshInstance3D if lamp else null
+			if not stone or not _drawn(stone):
+				_check(false, key + " 석등 누락 " + id)
+				continue
+			var pos := lamp.global_position
+			var coat := stone.get_surface_override_material(0) as ShaderMaterial
+			_check(Vector2(lamp.position.x, lamp.position.z).is_equal_approx(rows[i][side])
+					and lamp.global_basis.y.is_equal_approx(Vector3.UP)
+					and absf(pos.y - level.ground.height(pos.x, pos.z)) < 0.005,
+					key + " 석등 위치·접지 오류 " + id)
+			_check(not lamp.has_node(^"Light") and _drawn(stone.get_node_or_null(^"Meok"))
+					and coat and coat.get_shader_parameter("pigment") == 3,
+					key + " 석등 소등·안료·먹선 오류 " + id)
+	print("[seokdeung] ", key, " lamps=", lane.get_child_count())
 
 
 # 해질녘(J~L)과 한겨울(M~O)에는 지은 것도 둘레의 산수와 같은 붓으로 돌아야 한다. 놓치면 노을과 눈보라 속에서 한낮의 색으로 뜬다.
@@ -183,7 +213,10 @@ func _season(level: Node, key: String) -> void:
 		if level.piece(key + "_cave").has_node(^"Skin/Fringe"):  # settle()이 끝난 뒤에 풀을 세운다
 			break
 		await process_frame
-	for root: Node in [level.piece(key + "_cave"), level.piece(key + "_plinth"), level.get_node(SHRINES)]:
+	var buildings := [level.piece(key + "_cave"), level.piece(key + "_plinth"), level.get_node(SHRINES)]
+	if key == "l":
+		buildings.append(level.get_node(^"Props/BOSS/Skin"))
+	for root: Node in buildings:
 		var turned := 0
 		for part: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
 			if part.name == &"Meok" or key >= "m" and part.has_meta(&"indoors"):
