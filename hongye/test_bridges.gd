@@ -85,10 +85,22 @@ func _slab(skin: Node3D, id: String) -> void:
 func _check_collision(piece: Node3D, link: Dictionary) -> void:
 	var body := piece.get_node_or_null(^"solid") as StaticBody3D
 	var shapes := piece.find_children("*", "CollisionShape3D", true, false)
-	if not body or shapes.size() != 1 or piece.find_children("*", "CollisionObject3D", true, false).size() != 1:
+	# Keep checking the original deck verbatim, even when A also needs its low arch.
+	var expected := 2 if link.id == "a_l1" else 1
+	var bodies := piece.find_children("*", "CollisionObject3D", true, false)
+	if not body or shapes.size() != expected or bodies.size() != expected or body.get_child_count() != 1:
 		_check(false, link.id + " 판정 누락 또는 중복")
 		return
-	var holder := shapes[0] as CollisionShape3D
+	if expected == 2:
+		var shoulder := piece.get_node_or_null(^"shoulder") as StaticBody3D
+		_check(shoulder and shoulder.collision_layer == 1 and shoulder.collision_mask == 0
+				and shoulder.get_child_count() == 1 and shoulder.get_child(0) is CollisionShape3D
+				and not shoulder.get_child(0).disabled and shoulder.get_child(0).shape is ConcavePolygonShape3D,
+				link.id + " 홍예 밑면 판정 누락")
+	var holder := body.get_child(0) as CollisionShape3D
+	if not holder:
+		_check(false, link.id + " 원본 상판 모양 누락")
+		return
 	var shape := holder.shape as ConcavePolygonShape3D
 	_check(body.collision_layer == 1 and body.collision_mask == 0 and holder.get_parent() == body
 			and not holder.disabled and holder.global_transform.is_equal_approx(Transform3D.IDENTITY)

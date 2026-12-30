@@ -49,6 +49,7 @@ def audit(root, files):
     require(gates == set("fil"), f"Gate skins: {sorted(gates)}")
     arches = {key for key in FIELDS if f"art/{key}/{key}_l1.tscn" in files}
     require(arches == set("abf"), f"Arch bridges: {sorted(arches)}")
+    require("pieces/a/a_l1.tscn" in files, "Missing A arch collision")
     gate_walls = {"f": "f_gate", "i": "i_gate", "l": "l_gwan"}
     for key, name in gate_walls.items():
         for group in ("art", "pieces"):
@@ -74,7 +75,7 @@ def audit(root, files):
 
 
 def negative_cases(files, sites):
-    for missing in ("art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
+    for missing in ("pieces/a/a_l1.tscn", "art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
                     f"pieces/{sites[0]}/annex.tscn", f"art/{sites[0]}/annex.tscn", "jeongja/paint.gd"):
         try:
             audit(ROOT, set(files) - {missing})
