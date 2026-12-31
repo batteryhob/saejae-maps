@@ -54,6 +54,11 @@ const ADD := """
         // Keep the shaded side legible, before applying the same seasonal wash.
         float bounce_wood=mix(.295,.16,lit1);
         colour=mix(colour,vec3(.87,.652,.391)+.14*brush+.038*hand,face*bounce_wood);
+        // Moonlight on the bare plank lifts the grain under the ink.
+#ifdef SS_FIRSTLIGHT_HOUR
+        float snow_bounce=1.-smoothstep(.15,.38,fl_hour);
+        colour=mix(colour,vec3(.953,.829,.657)+.11*brush+.03*hand,face*snow_bounce*.71);
+#endif
         colour=mix(colour,cut,face*writing*dry_ink);
     }
     else if(way_kind==7){
@@ -97,7 +102,7 @@ static func _brush() -> Shader:
 	var uniforms := "uniform float paint_load"
 	assert(source.count(uniforms) == 1 and source.count(finish) == 1)
 	var pen := Shader.new()
-	pen.resource_path = "res://waymark/painted/timber.gdshader"
+	pen.resource_path = "res://waymark/painted".path_join(Wood.LOOK.resource_path.get_file())
 	pen.code = source.replace(uniforms, UNIFORMS + uniforms).replace(finish, ADD + finish)
 	return pen
 
