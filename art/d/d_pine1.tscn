@@ -6,7 +6,7 @@
 [node name="PineGroup" type="Node3D"]
 
 [node name="Pine1" type="MeshInstance3D" parent="."]
-position = Vector3(22.3, 29.7, 31)
+position = Vector3(22.3, 29.12, 31)
 scale = Vector3(0.498, 0.875, 0.605)
 mesh = ExtResource("1_pine")
 
