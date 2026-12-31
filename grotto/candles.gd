@@ -52,9 +52,9 @@ static func shrine(house: Node3D, stage: Node, seat: float) -> void:
 	candles._place(house, stage, Site.SHRINE_BOX, SHRINE, seat)
 
 
-static func lantern(lamp: Node3D, stage: Node, lit := true) -> void:
+static func lantern(lamp: Node3D, stage: Node) -> void:
 	var candles := new()
-	candles._place(lamp, stage, Site.STONE_LAMP, LANTERN, 1.638, lit)
+	candles._place(lamp, stage, Site.STONE_LAMP, LANTERN, 1.638)
 
 
 static func cave(den: Node3D, stage: Node, floor_y: float) -> void:
@@ -73,7 +73,7 @@ static func cave(den: Node3D, stage: Node, floor_y: float) -> void:
 		candles.add_child(lamp)
 
 
-func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float, lit := true) -> void:
+func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float) -> void:
 	name = "Candles"
 	host.add_child(self)
 	var bed := _shelf(seat) if site == Site.GROTTO else null
@@ -95,7 +95,7 @@ func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float, l
 	for part: GeometryInstance3D in get_children():
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		part.visibility_range_end = 70.0
-	set_lit(lit)
+	set_lit(_lit)
 	add_to_group(&"fire_sources")
 
 

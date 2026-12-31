@@ -39,7 +39,7 @@ diff -q grotto/bank_rocks.tres "$candidate"
 | 성황당 20곳 | 높이 0.878m인 선반의 좌우에 한 자루씩 | 내벽, 선반, 소원돌, 정면(+Z)의 땅 |
 | 기도굴 15곳 | 안쪽 받침돌에 높이가 다른 세 자루 | 받침돌과 벽, 입구(−Z)를 지나는 돌바닥과 바깥 마당 |
 | 관문 석등 18기 | 높이 1.638m인 불집 중앙에 낮은 한 자루 | 창의 안쪽 턱과 여섯 창 방향의 땅 |
-| 홍예다리 석등 12기 | 관문과 같은 초 한 자루, 처음에는 소등 | 켜면 창의 안쪽 턱과 여섯 창 방향의 땅 |
+| 홍예다리 석등 12기 | 관문과 같은 초 한 자루 | 창의 안쪽 턱과 여섯 창 방향의 땅 |
 
 [건물 채색](../jeongja/pavilion.gdshader)은 계절 명암을 계산한 뒤 해당 부재 안쪽에만 촛불 색을 더한다. [바닥빛](spill.gdshader)은 실제 지면을 따라 2.7cm 위에 놓고 돌바닥 다음에 그린다. [반사광](reflect.gdshader)은 실제 심지 좌표로 계산한다. 소원돌을 들거나 땅에 내려놓으면 돌에서만 반사광이 사라지고, 원위치로 돌아오면 다시 붙는다.
 
@@ -47,13 +47,16 @@ diff -q grotto/bank_rocks.tres "$candidate"
 
 ## 불 켜고 끄기
 
+지역과 날씨에 관계없이 맵에 들어올 때 촛불을 모두 켠다. 15개 맵의 촛불은 성황당 40자루, 기도굴 45자루, 관문 석등 18자루, 홍예다리 석등 12자루로 총 115자루다.
+
 맵의 `playable` 이후 `fire_sources` 그룹에서 불 한 곳씩 제어한다. 모닥불은 [지면 외형의 환경 지물](../art/shared/campfire/README.md), 나머지는 건물별 `Candles` 노드다. 한 사당이나 한 굴의 초는 함께 켜지고, 석등은 한 기씩 제어한다. `is_lit()`은 카메라 거리와 무관하게 현재 점등 상태를 반환한다.
 
 ```gdscript
-# A맵의 모닥불 하나를 끄고 다리 첫 석등을 켠다.
+# A맵의 모닥불 하나를 끄고 다리 첫 석등만 껐다가 다시 켠다.
 var camp := level.get_node("Pieces/ground/Skin/Camp")
 camp.set_lit(false)
 var lamp := level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")
+lamp.set_lit(false)
 lamp.set_lit(true)
 
 # 이 맵에 속한 불만 일괄 소등한다.
@@ -68,9 +71,9 @@ for source in level.get_tree().get_nodes_in_group(&"fire_sources"):
 | `level.piece("a_cave").get_node("Skin/Candles")` | 켜짐 |
 | `level.get_node("Pieces/ground/Skin/Shrines/a_stone1/Candles")` | 켜짐 |
 | `level.get_node("Props/BOSS/Skin/Seokdeung/Left1/Candles")` (F·I·L) | 켜짐 |
-| `level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")` | 꺼짐 |
+| `level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")` | 켜짐 |
 
-수동 설정은 현재 맵이 열려 있는 동안 유지한다. 다시 열면 위의 시작 상태로 돌아간다. 자동 재점화는 없다. 맵 전체 제어 지점은 79곳으로 시작 시 66곳이 켜지고 13곳이 꺼져 있다.
+수동 설정은 현재 맵이 열려 있는 동안 유지한다. 다시 열면 위의 시작 상태로 돌아간다. 자동 재점화는 없다. 전체 제어 지점 79곳 중 촛불 65곳과 모닥불 13곳이 켜진다. 폭우가 내리는 용추물목의 모닥불 한 곳만 꺼져 있다.
 
 소등하면 불꽃, 바닥빛, 벽과 돌의 반사광, 인물에 닿는 조명이 함께 꺼진다. 장작과 재, 초와 받침돌은 남는다. 야간 지면 셰이더는 다음 `_process`에서 광원 상태를 읽는다.
 

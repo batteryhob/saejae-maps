@@ -42,7 +42,7 @@ python3 -B tools/hongye/gureum.py "$originals/gureum-gray.glb" "$span/gureum.glb
 cmp hongye/gureum.glb "$span/gureum.glb"
 ```
 
-3. [접속부](../../../../hongye/bridge.gd)는 B·F의 드러난 발판을 덮는다. A의 [충돌 조각](../../../../pieces/a/a_l1.tscn)은 [어깨 충돌](../../../../hongye/shoulder.gd)과 기존 상판을 함께 만든다. 그림의 경간을 바꿔도 어깨 단면이 자동으로 바뀌지 않는다. B·F에는 이 충돌을 복제하지 않는다. [다리 끝 석등](../../../../seokdeung/bridgehead.gd)의 `spots`는 중앙 기준 x 종방향 거리, y 창의 회전각(도), z 횡방향 거리다. 세 홍예다리의 양 끝에 한 쌍씩, 총 12기가 지면에 곧게 서고 [시작 상태](fire.md)는 꺼짐이다.
+3. [접속부](../../../../hongye/bridge.gd)는 B·F의 드러난 발판을 덮는다. A의 [충돌 조각](../../../../pieces/a/a_l1.tscn)은 [어깨 충돌](../../../../hongye/shoulder.gd)과 기존 상판을 함께 만든다. 그림의 경간을 바꿔도 어깨 단면이 자동으로 바뀌지 않는다. B·F에는 이 충돌을 복제하지 않는다. [다리 끝 석등](../../../../seokdeung/bridgehead.gd)의 `spots`는 중앙 기준 x 종방향 거리, y 창의 회전각(도), z 횡방향 거리다. 세 홍예다리의 양 끝에 한 쌍씩, 총 12기가 지면에 곧게 서고 [시작 상태](fire.md)는 켜짐이다.
 4. K의 [서쪽](../../../../pieces/k/k_l1.tscn)과 [동쪽](../../../../pieces/k/k_l2.tscn) 충돌 장면은 각각 [마루 곡선](../../../../hongye/span.gd)을 따른다. 서쪽은 수평 길이 57.078893 m에 중앙 처짐 4.75 m, 동쪽은 67.26812 m에 5.60 m다. 두 다리 모두 `NEEDED.pieces`와 `NEEDED.art`에 등록한다. 문지방이 끝 판자의 실제 폭에 맞는지 양끝을 옆에서 근접 촬영한다. 검은 삼각형이 튀어나오거나 틈이 보여서는 안 된다.
 5. 채택한 게임 파일로 다시 Launch한다. [메시 검사](../../../../tests/vistas15/masonry.py)는 NumPy로 `Arch/Deck` 분리, 화강암 안료, 면 중복과 모서리를 본다. 천장 중앙 4 m의 안쪽을 1 cm 간격으로 재서 폭 방향 양쪽 20 cm 이웃보다 10 cm 넘게 튀어나온 지점을 걸러낸다.
 

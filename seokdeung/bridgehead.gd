@@ -18,4 +18,4 @@ func _ready() -> void:
 	var level := piece.get_parent().get_parent()
 	for i in spots.size():
 		var spot := spots[i]
-		_stand("End%d" % (i + 1), Vector2(spot.x, spot.z), level, deg_to_rad(spot.y), false)
+		_stand("End%d" % (i + 1), Vector2(spot.x, spot.z), level, deg_to_rad(spot.y))

@@ -70,7 +70,7 @@ func _exercise(key: String, dawn: Node) -> void:
 		if not candles:
 			_check(false, str(host.get_path(), " 촛불 누락"))
 			return
-		initial[candles] = host.get_parent() != bridge
+		initial[candles] = true
 	if sources.size() != initial.size() or not sources.all(func(s: Node) -> bool:
 			return initial.has(s) and s.has_method(&"is_lit") and s.has_method(&"set_lit")):
 		_check(false, key + " 불 목록·점등 제어 누락")
