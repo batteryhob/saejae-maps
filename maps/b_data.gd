@@ -459,7 +459,7 @@ const DATA := {
 		{"id": "b_l1", "why": "k27", "from": Vector3(-90.1, 18, -208.6), "to": Vector3(-76.5, 18.3, -205.1), "w": 3.4},
 	],
 
-	# 전투터. 불씨 7 m, 회피 4 m, 여유 3 m를 더한 14 m를 비운다
+	# 건널섬과 새밭재는 가운데에서 14 m를 비운다.
 	"arenas": [
 		{"id": "b_a1", "why": "g5 g12c", "floor": "b_p5", "center": Vector3(-78, 15.1, -243), "clear": 14.0, "exits": ["b_f2", "b_f4", "b_w1", "b_w7"]},
 		{"id": "b_a2", "why": "g11 g12c k1", "floor": "b_p9", "center": Vector3(91, 60.1, -248), "clear": 14.0, "exits": ["b_f3", "b_f4", "b_f7", "b_f21", "b_w2"]},
@@ -477,15 +477,12 @@ const DATA := {
 		{"id": "b_loot1", "kind": "loot", "pos": Vector3(128.6, 79.9, -148.4), "item": "herb"},
 		{"id": "b_loot2", "kind": "loot", "why": "k50", "pos": "b_w4_p3", "item": "gotgam"},  # 주름벽을 오를 까닭. 본길로만 가면 얻지 못한다
 		{"id": "b_loot3", "kind": "loot", "why": "k25", "pos": Vector3(-107.5, -11.1, -104.5), "item": "herb"},
-		# 건널섬. 불은 걷는 가운데 선에서 0.55 m 서쪽에, 표적은 그 선의 양옆에 있다. 가운데로 걸어와 그대로 차면 남북 어느 쪽에서든 하나가 멎고,
-		# 불에 맞춰 서서 차면 앞의 둘이 멎는다(다섯째 판 실측). 2·3은 그 뒤에 벌렸다. 들어설 때는 따로 보이고 멀리서는 아직 겹친다(손계산, k46)
-		{"id": "b_fire1", "kind": "fire", "pos": Vector3(-76.5, 15.5, -248.5), "arena": "b_a1"},
+		# 건널섬은 가운데를 비워 두고 길 양옆에 두 자리씩 둔다.
 		{"id": "b_dummy1", "kind": "dummy", "pos": Vector3(-73.6, 15.9, -253.6), "arena": "b_a1"},
 		{"id": "b_dummy2", "kind": "dummy", "pos": Vector3(-79.5, 15.9, -254.6), "arena": "b_a1"},
 		{"id": "b_dummy3", "kind": "dummy", "pos": Vector3(-79.9, 15, -242.6), "arena": "b_a1"},
 		{"id": "b_dummy4", "kind": "dummy", "pos": Vector3(-73.4, 15.2, -242.6), "arena": "b_a1"},
-		# 새밭재. 불은 걷는 가운데 선에서 1.3 m쯤 서쪽에 있다. 몇이 멎는지는 서는 자리에 달렸고 아직 재지 않았다. 5·6은 화면에서 겹치지 않게 벌렸다(k46)
-		{"id": "b_fire2", "kind": "fire", "pos": Vector3(90.7, 60.1, -248), "arena": "b_a2"},
+		# 새밭재. 5·6은 화면에서 겹치지 않게 벌렸다(k46)
 		{"id": "b_dummy5", "kind": "dummy", "pos": Vector3(96.3, 60.2, -249.9), "arena": "b_a2"},
 		{"id": "b_dummy6", "kind": "dummy", "pos": Vector3(95.9, 60.1, -244.3), "arena": "b_a2"},
 		{"id": "b_dummy7", "kind": "dummy", "pos": Vector3(85.2, 60, -251.2), "arena": "b_a2"},

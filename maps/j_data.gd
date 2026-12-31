@@ -208,7 +208,6 @@ const DATA := {
 		{"id": "j_artisan", "kind": "npc", "why": "J-5", "pos": Vector3(165, 61.7, 88), "yaw": 70, "role": "artisan", "lines": ["샘이 마르기 전엔 이 벌에 논이 있었소.", "재료를 모으면 바위 갈비 뒤로 찾아오시오."]},
 		{"id": "j_story", "kind": "loot", "why": "J-6", "pos": Vector3(67, 50.87, 125), "item": "story"},
 		{"id": "j_hint1", "kind": "hint", "why": "J-6", "pos": Vector3(-184, 8.1, 282), "r": 12.0, "text": "가뭄 든 고을에서 강철이의 사연을 찾습니다. 벼랑 위 첫 억새벌을 살펴보세요."},
-		{"id": "j_hint2", "kind": "hint", "why": "J-5", "pos": Vector3(-52, 14.71, 247), "r": 12.0, "text": "낙엽더미 앞에서 {kick}로 잎을 흩뿌리세요. 부채꼴 안의 상대가 잠시 멈춥니다."},
 		{"id": "j_loot1", "kind": "loot", "why": "J-6", "pos": "j_w3_p11", "item": "sansam"},
 		{"id": "j_loot2", "kind": "loot", "why": "J-6", "pos": "j_w4_p6", "item": "gotgam"},
 		{"id": "j_loot3", "kind": "loot", "why": "J-6", "pos": "j_w2_p5", "item": "herb"},

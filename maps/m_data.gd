@@ -569,7 +569,6 @@ const DATA := {
 		{"id": "m_fox1", "why": "M-2", "kind": "fox", "pos": Vector3(-182, 26.8, -20), "reveals": ["m_artisan", "m_stone1"]},
 		{"id": "m_stone1", "why": "M-5", "kind": "stone", "pos": Vector3(-233, 78.6, -113)},
 		{"id": "m_artisan", "why": "M-5", "kind": "npc", "pos": Vector3(-47, 31, 110), "yaw": 25, "role": "artisan", "lines": ["산신들이 공기놀이하던 돌이라네. 이 골에 다섯 알이 박혔지.", "재료를 모으면 이리로 오게. 아래 두 마당 사이, 등 하나 너머일세."]},
-		{"id": "m_hint1", "why": "M-4", "kind": "hint", "pos": Vector3(-158, 16, 68), "r": 10, "text": "쌓인 눈을 {kick}로 차세요. 눈덩이가 구르며 커져 멀리 선 상대까지 함께 멈춥니다."},
 		{"id": "m_hint2", "why": "M-3", "kind": "hint", "pos": Vector3(58, 43.8, 10), "r": 10, "text": "언 벽은 잡히지 않습니다. {look_up}로 마른 면에서 다음에 쉴 턱을 찾아 오르세요."},
 		{"id": "m_gotgam1", "why": "M-5", "kind": "loot", "pos": Vector3(-216, 8.4, 194), "item": "gotgam"},
 		{"id": "m_herb2", "why": "M-5", "kind": "loot", "pos": Vector3(-200, 30.6, -33), "item": "herb"},

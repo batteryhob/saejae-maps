@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://art/shared/season/grove.gd" id="3_season"]
 [ext_resource type="Script" path="res://art/shared/season/firstlight/blossom.gd" id="4_blossom"]
 [ext_resource type="Script" path="res://seonghwang/shrines.gd" id="5_homes"]
+[ext_resource type="Script" path="res://art/shared/campfire/campfire.gd" id="6_camp"]
 
 [node name="GroundArt" type="Node3D"]
 script = ExtResource("1_base")
@@ -18,3 +19,7 @@ grove = NodePath("../SeasonStudy")
 
 [node name="Shrines" type="Node3D" parent="."]
 script = ExtResource("5_homes")
+
+[node name="Camp" type="Node3D" parent="."]
+position = Vector3(-184.6, 0, -277.6)
+script = ExtResource("6_camp")

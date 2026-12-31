@@ -2,6 +2,7 @@ extends SceneTree
 ## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://tests/fire_sources.gd [-- abcdefghijklmno]
 ## A의 밤빛과 F의 두 종류 석등을 기본으로 본다. 한 곳을 바꿀 때 이웃의 재질과 반사광도 함께 검사한다.
 
+const Camp = preload("res://art/shared/campfire/campfire.gd")
 var failures := 0
 
 
@@ -15,9 +16,13 @@ func _check(ok: bool, issue: String) -> void:
 		push_error("[fire_sources] " + issue)
 
 
+func _default_maps() -> String:
+	return "af"
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var keys := "af" if args.is_empty() else "".join(args)
+	var keys := _default_maps() if args.is_empty() else "".join(args)
 	for key: String in keys.split(""):
 		if change_scene_to_file("res://maps/%s.tscn" % key) != OK:
 			quit(2)
@@ -40,8 +45,14 @@ func _run() -> void:
 func _exercise(key: String, dawn: Node) -> void:
 	var sources := get_nodes_in_group(&"fire_sources")
 	var initial := {}
-	for fire: Node in current_scene.props_of("fire"):
-		initial[fire] = true
+	var count := 0
+	for child: Node in current_scene.get_node(^"Pieces/ground/Skin").get_children():
+		if child is Camp:
+			initial[child] = key != "i"
+			count += 1
+	_check(count == (2 if key == "a" else 0 if key in "kl" else 1), key + " 모닥불 개수")
+	if dawn:
+		_check(dawn._lamps.size() == count + 1, key + " 기도굴과 모닥불 광원 수")
 	var houses: Array = current_scene.get_node(^"Pieces/ground/Skin/Shrines").get_children()
 	_check(houses.size() == current_scene.props_of("stone").size(), key + " 성황당 수")
 	houses.append(current_scene.piece(key + "_cave").get_node(^"Skin"))
@@ -76,14 +87,23 @@ func _verify(expected: Dictionary, dawn: Node) -> void:
 	# 물리 틱과 별도로 FirstLight._process가 새 광량을 지면에 쓴 뒤 읽는다.
 	await process_frame
 	if dawn:
-		_check(dawn._fires == dawn._burning() and dawn._lamps.size() == current_scene.props_of("fire").size() + 1,
-				"FirstLight 광원 수 또는 갱신 오류")
+		_check(dawn._fires == dawn._burning(), "FirstLight 광원 갱신 오류")
 	for source: Node in expected:
 		var on: bool = expected[source]
 		var tag := str(source.get_path(), " on=", on)
 		_check(source.is_lit() == on, tag + " 상태")
-		if source is Area3D:
-			_check(source.get_node(^"Skin/Stack/Fire").is_visible_in_tree() == on, tag + " 모닥불")
+		if source is Camp:
+			var lamp := source.get_node(^"Stack/Fire/Light") as OmniLight3D
+			var wood := source.get_node(^"Stack/Logs") as MeshInstance3D
+			var ash := source.get_node(^"Stack/Ash") as MeshInstance3D
+			_check(wood.is_visible_in_tree() and ash.is_visible_in_tree(), tag + " 장작·재")
+			_check(wood.material_override.get_shader_parameter("heat") == float(on)
+					and ash.mesh.surface_get_material(0).get_shader_parameter("heat") == float(on), tag + " 열기")
+			_check(lamp.is_visible_in_tree() == on and source.get_node(^"Stack/Fire/Flame").is_visible_in_tree() == on
+					and source.get_node(^"Stack/Fire/Cinders").is_visible_in_tree() == on, tag + " 모닥불")
+			if dawn:
+				var p := lamp.global_position
+				_check(Vector4(p.x, p.y, p.z, 1.0 if on else 0.0) in dawn._fires, tag + " 지면빛")
 			continue
 		var host := source.get_parent()
 		var site := 1 if host.has_node(^"Timber") else (3 if source.has_node(^"Shelf") else 2)

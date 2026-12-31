@@ -289,7 +289,7 @@ const DATA := {
 			"lines": ["벼랑 두 굽이 사이에 숨어 살지. 재료를 모아 오면 장비를 지어 주겠네.", "위쪽 싸움터와 아래쪽 싸움터가 모두 가까우니 오가며 들르게."]},
 		{"id": "e_fox1", "kind": "fox", "why": "E-10", "pos": Vector3(30.8, 16.4, 263), "reveals": ["e_stone1", "e_artisan"]},
 
-		# 차는 돌은 들어오는 쪽에 있다. 표적 둘은 돌에서 3.4 m와 5.2 m, 한 줄의 좌우 0.6 m에 선다
+		# 들머리 돌에서 3.4 m와 5.2 m, 한 줄의 좌우 0.6 m에 두 자리를 둔다.
 		{"id": "e_kick1", "kind": "kickrock", "why": "E-3", "pos": Vector3(9, 33.74, 128), "yaw": 11, "arena": "e_a1"},
 		{"id": "e_dummy1", "kind": "dummy", "pos": Vector3(8.92, 33.84, 124.55), "arena": "e_a1"},
 		{"id": "e_dummy2", "kind": "dummy", "pos": Vector3(7.39, 33.92, 123.02), "arena": "e_a1"},

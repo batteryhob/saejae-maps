@@ -416,7 +416,7 @@ const DATA := {
 		{"id": "f_fox1", "kind": "fox", "why": "F-9", "pos": Vector3(17, 25, -4), "reveals": ["f_stone1", "f_stone2"]},
 		{"id": "f_stone1", "kind": "stone", "why": "F-10", "pos": Vector3(113, 133, -252)},
 		{"id": "f_stone2", "kind": "stone", "why": "F-11", "pos": Vector3(-50, 122.8, -360.5)},
-		# 차는 돌은 들어오는 쪽에 두고 표적 둘은 그 너머 한 줄에 둔다. 돌 뒤 한 자리에서 차면 둘 다 폭 ±1.2 m 안에 든다
+		# 돌은 들어오는 쪽에, 두 자리는 그 너머 한 줄에 둔다.
 		{"id": "f_kickrock1", "kind": "kickrock", "why": "F-3", "pos": Vector3(3, 29.4, -129), "arena": "f_a1"},
 		{"id": "f_dummy1", "kind": "dummy", "why": "F-3", "pos": Vector3(5.04, 29.6, -132.7), "arena": "f_a1"},
 		{"id": "f_dummy2", "kind": "dummy", "why": "F-3", "pos": Vector3(7.38, 29.7, -133.8), "arena": "f_a1"},

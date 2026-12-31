@@ -203,7 +203,6 @@ const DATA := {
 		{"id": "g_artisan", "kind": "npc", "why": "G-5", "pos": Vector3(125, 32, 31), "yaw": 15, "role": "artisan", "lines": ["여울 두 곳을 낀 이 바위가 내 일터요.", "재료를 모으면 이쪽 물길을 따라오시오."]},
 		{"id": "g_trace", "kind": "loot", "why": "G-6", "pos": Vector3(75, 16.3, 177), "item": "trace_g"},
 		{"id": "g_hint1", "kind": "hint", "why": "G-6", "pos": Vector3(-124, 8.6, 254), "r": 12.0, "text": "마을 사람들이 왕꾸구리의 흔적을 부탁했습니다. 첫 너럭 너머 자갈밭을 살펴보세요."},
-		{"id": "g_hint2", "kind": "hint", "why": "G-5", "pos": Vector3(72, 16, 216), "r": 12.0, "text": "웅덩이 앞에서 {kick}로 물을 차세요. 앞에 모인 상대를 함께 멈출 수 있습니다."},
 		{"id": "g_loot1", "kind": "loot", "why": "G-6", "pos": "g_w1_p14", "item": "sansam"},
 		{"id": "g_loot2", "kind": "loot", "why": "G-6", "pos": "g_w3_p5", "item": "gotgam"},
 		{"id": "g_loot3", "kind": "loot", "why": "G-6", "pos": Vector3(-102, 163, -273), "item": "sansam"},

@@ -215,19 +215,18 @@ const DATA := {
 		{"id": "d_loot6", "kind": "loot", "pos": Vector3(25, 35.6, -15), "item": "herb"},
 		{"id": "d_loot8", "kind": "loot", "why": "D-14", "pos": Vector3(-35.5, 51.4, -51), "item": "gotgam"},  # 허리길의 바깥 모퉁이. 본류와 두 길을 내려다보는 자리다. 수량은 사용자 확정 전의 제안이다
 		{"id": "d_loot7", "kind": "loot", "pos": Vector3(12.6, 14.1, 145.7), "item": "gotgam"},  # D-2. 첫 여울 앞 왼편. 본길 실측 tick 1500 (13.77, 13.98, 144.8)에서 1.5 m
-		# 전투터마다 들어오는 쪽에 차는 돌 하나. 표적 둘은 한 줄에 선다
+		# 마당으로 들어오는 쪽에 둥근 돌, 그 너머에 두 자리씩 둔다.
 		{"id": "d_kick1", "kind": "kickrock", "why": "D-3", "pos": Vector3(-10, 28.7, 42), "arena": "d_a1"},
 		{"id": "d_dummy1", "kind": "dummy", "pos": Vector3(-7.2, 28.9, 39.2), "arena": "d_a1"},
 		{"id": "d_dummy2", "kind": "dummy", "pos": Vector3(-5.5, 28.95, 37.5), "arena": "d_a1"},
 		{"id": "d_kick2", "kind": "kickrock", "why": "D-6", "pos": Vector3(-151, 83.6, -38), "arena": "d_a2"},
 		{"id": "d_dummy3", "kind": "dummy", "pos": Vector3(-152.2, 83.8, -41.8), "arena": "d_a2"},
 		{"id": "d_dummy4", "kind": "dummy", "pos": Vector3(-152.9, 83.95, -44.1), "arena": "d_a2"},
-		{"id": "d_dummy5", "kind": "dummy", "pos": Vector3(-149.5, 83.3, -33.2), "arena": "d_a2"},  # 고개에서 내려와 거꾸로 찰 때의 표적
+		{"id": "d_dummy5", "kind": "dummy", "pos": Vector3(-149.5, 83.3, -33.2), "arena": "d_a2"},  # 고개에서 거꾸로 내려올 때의 첫 자리
 		{"id": "d_kick3", "kind": "kickrock", "why": "D-9", "pos": Vector3(5.7, 130.75, -263.1), "arena": "d_a3"},
 		{"id": "d_dummy6", "kind": "dummy", "pos": Vector3(3.2, 130.9, -266.2), "arena": "d_a3"},
 		{"id": "d_dummy7", "kind": "dummy", "pos": Vector3(1.7, 131.0, -268.1), "arena": "d_a3"},
-		{"id": "d_dummy8", "kind": "dummy", "pos": Vector3(6.1, 130.5, -258.1), "arena": "d_a3"},
-		{"id": "d_hint1", "kind": "hint", "why": "D-3", "pos": Vector3(-4, 29.0, 36), "r": 11.0, "text": "앞의 둥근 돌을 {kick}로 차세요. 구르는 줄에 선 상대가 함께 멈춥니다."}],
+		{"id": "d_dummy8", "kind": "dummy", "pos": Vector3(6.1, 130.5, -258.1), "arena": "d_a3"}],
 
 	"routes": [
 		{"id": "d_main1", "kind": "main", "via": ["start", "d_f1", "d_p1", "d_f2", "d_s1", "d_p5", "d_w1", "d_f3", "d_p3", "d_f9", "d_p4", "d_f10", "DE"]},

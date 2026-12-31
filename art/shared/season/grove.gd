@@ -176,12 +176,7 @@ func _reserve():
 			var a=row.line[i-1]
 			var b=row.line[i]
 			_stamp(Vector2(a[0],a[1]),Vector2(b[0],b[1]),8.,false,true)
-	var origins={}
 	for row in stage.data.props:
-		if row.kind in ["fire","kickrock","splash","leaf","snow"]:origins[row.arena]=Vector2(row.pos.x,row.pos.z)
-	for row in stage.data.props:
-		if row.kind=="dummy" and origins.has(row.arena):
-			_stamp(origins[row.arena],Vector2(row.pos.x,row.pos.z),3.,false,true)
 		_circle(stage.where(row),5.8 if row.kind=="portal" else 3.8,true)
 		_circle(stage.where(row),8.,false)
 	for row in stage.data.beats:_circle(row.pos,7.,false)

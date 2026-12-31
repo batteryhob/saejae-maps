@@ -419,7 +419,7 @@ const DATA := {
 	"props": [
 		# w는 길 폭보다 넓다. 몸 가운데 한 점이 상자에 들어야 넘어가므로(src/map_root.gd) 가장자리로 비켜 지나지 못하게 한다
 		{"id": "BC", "kind": "portal", "why": "C-14", "pos": Vector3(0, 0, 6), "yaw": 180, "to": "b", "w": 10},
-		{"id": "BOSS", "kind": "gate", "why": "C-14", "pos": Vector3(-29, 157, -604), "yaw": 0, "w": 12, "requires": ["climb", "fire"]},
+		{"id": "BOSS", "kind": "gate", "why": "C-14", "pos": Vector3(-29, 157, -604), "yaw": 0, "w": 12, "requires": ["climb"]},
 		{"id": "c_prayer", "kind": "prayer", "why": "C-49", "pos": Vector3(-30.05, 154.4, -584.8), "yaw": -115.5},  # 굴 안에서 입구 쪽을 바라본다
 		{"id": "c_plinth", "kind": "plinth", "why": "C-49", "pos": Vector3(-27.5, 153.5, -578.6)},  # 굴 입구의 남쪽 옆. 입구와 길을 막지 않는다
 		{"id": "c_stone1", "kind": "stone", "why": "C-10", "pos": Vector3(282, 81.7, -359.3)},
@@ -429,19 +429,14 @@ const DATA := {
 		{"id": "c_loot4", "kind": "loot", "why": "C-21", "pos": "c_w0_p2", "item": "gotgam"},  # 아래 길에서 보여 W0로 눈을 돌리게 한다. 수량은 사용자 확정 전의 제안이다
 		{"id": "c_fox1", "kind": "fox", "why": "C-48", "pos": Vector3(12.4, 8.6, -39.2), "reveals": ["c_stone1", "c_midboss"]},  # 첫 굽이 안쪽 둑 뒤의 안골. 본길에서는 보이지 않고, 곁골(c_f25)의 모서리를 돌아 왼쪽을 살피면 꼬리가 보인다. 두 자리의 핀만 알려 준다
 		{"id": "c_midboss", "kind": "npc", "why": "C-50", "role": "midboss", "pos": Vector3(247, 51.5, -275), "yaw": 75,
-			"lines": ["장비 재료를 얻을 수 있는 중간보스 자리다."]},  # 자리만 표시한다. 적과 전투는 없다. T2의 clear 바깥 동쪽 끝이고, c_main은 T2를 지나지 않는다
-		# 표적은 불에서 7 m 안이다. 차는 방향은 몸이 향한 쪽이 아니라 찬 사람에서 불로 이은 방위다(src/props/fire.gd).
-		# 세 싸움터 모두 달려든 그대로 차면 하나 이상 맞고, 더 맞히는 자리는 저마다 다르다(C-39). T1은 몇 걸음 비켜 서면 둘,
-		# T2는 불을 돌아 위쪽에 서면 비탈 밑의 둘, T3은 들어온 기세로 둘이 맞지만 셋째가 들머리 곁에 남는다
-		{"id": "c_fire1", "kind": "fire", "why": "C-12", "arena": "c_a1", "pos": Vector3(58, 23.2, -198)},
+			"lines": ["마당 동쪽에 커다란 발자국이 찍혔다. 이 근처에서 장비 재료를 구할 수 있겠다."]},  # 자리만 표시한다. 적과 전투는 없다. T2의 clear 바깥 동쪽 끝이고, c_main은 T2를 지나지 않는다
+		# T1은 골을 따라 물가까지, T2와 T3은 경사로에서 마당으로 들어서는 자리를 잡는다.
 		{"id": "c_dummy1", "kind": "dummy", "arena": "c_a1", "pos": Vector3(56.9, 23.7, -203.9)},
 		{"id": "c_dummy2", "kind": "dummy", "arena": "c_a1", "pos": Vector3(60.6, 23.6, -203.6)},
 		{"id": "c_dummy3", "kind": "dummy", "arena": "c_a1", "pos": Vector3(64, 22.6, -197)},  # 물길 바닥에 선다
-		{"id": "c_fire2", "kind": "fire", "why": "C-39", "arena": "c_a2", "pos": Vector3(227, 51.6, -276)},
 		{"id": "c_dummy4", "kind": "dummy", "arena": "c_a2", "pos": Vector3(225.1, 51, -270.2)},
 		{"id": "c_dummy5", "kind": "dummy", "arena": "c_a2", "pos": Vector3(228.9, 51, -270.2)},
 		{"id": "c_dummy6", "kind": "dummy", "arena": "c_a2", "pos": Vector3(232.3, 51.9, -278.9)},
-		{"id": "c_fire3", "kind": "fire", "why": "C-39", "arena": "c_a3", "pos": Vector3(-56, 46.9, -246.5)},
 		{"id": "c_dummy7", "kind": "dummy", "arena": "c_a3", "pos": Vector3(-60.1, 47.6, -250.9)},
 		{"id": "c_dummy8", "kind": "dummy", "arena": "c_a3", "pos": Vector3(-56.8, 47.5, -252.5)},
 		{"id": "c_dummy9", "kind": "dummy", "arena": "c_a3", "pos": Vector3(-50.3, 46.2, -244.7)}],
@@ -505,4 +500,4 @@ const DATA := {
 		# 쉬는 턱에 서서 비스듬히 다음 턱을 찾는 자리. 나머지 턱에서는 다음 턱의 밑동이 먼저 보여 윗면까지의 시선으로는 잴 수 없다(부록 5절)
 		{"id": "c_b18", "why": "C-17", "pos": Vector3(45.3, 45, -255), "see": ["c_w1_p2"], "hide": []},
 		{"id": "c_b22", "why": "C-17", "pos": Vector3(97.9, 79, -262.6), "see": ["c_w1_p8"], "hide": []},
-		{"id": "c_b25", "why": "C-27", "pos": Vector3(224, 46.7, -232), "see": [], "hide": ["c_fire2"]}]}  # T2 아래 단에서는 자락이 싸움터를 가린다
+		{"id": "c_b25", "why": "C-27", "pos": Vector3(224, 46.7, -232), "see": [], "hide": ["c_a2"]}]}  # T2 아래 단에서는 자락이 싸움터를 가린다
