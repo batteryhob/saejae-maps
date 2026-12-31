@@ -1,10 +1,11 @@
 extends SceneTree
-## 먼 나무(거리 2)의 줄기에 중간 나무(거리 1)의 뿌리를 단다. 뿌리마다 줄기 속, 땅에 닿는 데, 끝의 고리만 옮긴다.
+## 먼 나무(거리 2)의 줄기에 중간 나무(거리 1)의 뿌리를 단다. 뿌리마다 줄기 속, 줄기에서 막 나온 데, 땅에 닿는 데, 끝의 고리만
+## 옮긴다. 막 나온 데를 빼면 벼랑 끝에서 뿌리가 모서리 속을 질러가 줄기와 떨어진 조각으로 보인다.
 ## 점, 법선, 색은 옮긴 그대로이고 줄기, 가지, 잎은 건드리지 않는다. 다시 돌리면 달았던 뿌리를 걷고 새로 단다.
 ## 모두 만들어 맞춰 본 뒤에 저장한다. 하나라도 어긋나면 까닭을 적고 아무것도 쓰지 않은 채 1로 끝난다.
 ## godot --headless --path <프로젝트의 사본> --script <이 파일>
 const KINDS := ["oak", "zelkova", "cherry", "gold", "maple", "pine", "hornbeam", "willow", "birch"]
-const RINGS := [0, 2, -1]
+const RINGS := [0, 1, 2, -1]
 const SOIL := 0.1 # 평지에 선 그물에서 땅의 높이(m). rooting.gdshaderinc의 ROOT_SOIL과 같다
 const EACH := {Mesh.ARRAY_VERTEX: 1, Mesh.ARRAY_NORMAL: 1, Mesh.ARRAY_TANGENT: 4, Mesh.ARRAY_COLOR: 1, Mesh.ARRAY_TEX_UV: 1} # 점마다 드는 칸
 
@@ -104,8 +105,8 @@ static func _roots(wood: Array) -> Array[PackedInt32Array]:
 	return out
 
 
-## 뿌리에서 옮길 고리 셋. 한 고리는 UV의 세로가 같다. 고리마다 점의 수가 같고 끝 점이 첫 점에 겹치며, 옮길 고리가
-## 차례로 낮아지고 가운데 것이 땅에 닿아야 한다. 어긋나면 빈 배열이다.
+## 뿌리에서 옮길 고리 넷. 한 고리는 UV의 세로가 같다. 고리마다 점의 수가 같고 끝 점이 첫 점에 겹치며, 옮길 고리가
+## 차례로 낮아지고 셋째가 땅에 닿아야 한다. 어긋나면 빈 배열이다.
 static func _rings(wood: Array, root: PackedInt32Array) -> Array:
 	var at: PackedVector3Array = wood[Mesh.ARRAY_VERTEX]
 	var uv: PackedVector2Array = wood[Mesh.ARRAY_TEX_UV]
@@ -120,4 +121,4 @@ static func _rings(wood: Array, root: PackedInt32Array) -> Array:
 		return []
 	rings = RINGS.map(func(k: int) -> Array: return rings[k])
 	var low := rings.map(func(ring: Array) -> float: return ring.map(func(i: int) -> float: return at[i].y).min())
-	return rings if low[0] > low[1] and low[1] > low[2] and low[1] < SOIL else []
+	return rings if low[0] > low[1] and low[1] > low[2] and low[2] > low[3] and low[2] < SOIL else []

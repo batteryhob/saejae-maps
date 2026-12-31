@@ -25,7 +25,7 @@ godot --headless --path ../saejae-review --fixed-fps 60 --script "$PWD/tools/woo
 
 ## 먼 나무의 뿌리
 
-먼 나무(거리 2)의 뿌리는 [`far_roots.gd`](far_roots.gd)가 중간 나무(거리 1)에서 옮긴 것이다. 중간 나무의 줄기나 뿌리를 고치면 프로젝트의 사본에서 다시 돌리고 `art/shared/plants/*_2_*.res`와 `art/d/birch/birch_2_*.res`를 옮긴다. 비탈에 앉히는 일은 [밑동 셰이더](../../art/shared/shaders/rooting.gdshaderinc)가 하므로 [접지 전수 검사](audit/small_trees.md)로 확인한다.
+먼 나무(거리 2)의 뿌리는 [`far_roots.gd`](far_roots.gd)가 중간 나무(거리 1)에서 옮긴 것이다. 중간 나무의 줄기나 뿌리를 고치면 프로젝트의 사본에서 다시 돌리고 `art/shared/plants/*_2_*.res`와 `art/d/birch/birch_2_*.res`를 옮긴다. 저장할 때마다 법선이 조금씩 어긋나므로, 돌리기 전에 사본의 먼 나무를 뿌리를 달기 전(e60614b) 것으로 되돌린다. 비탈에 앉히는 일은 [밑동 셰이더](../../art/shared/shaders/rooting.gdshaderinc)가 하므로 [접지 전수 검사](audit/small_trees.md)로 확인한다.
 
 ```sh
 godot --headless --path ../saejae-review --script "$PWD/tools/woodland/far_roots.gd"
