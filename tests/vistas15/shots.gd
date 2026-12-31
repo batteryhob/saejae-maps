@@ -143,7 +143,11 @@ func installed(stage, key: String) -> Dictionary:
 	for row in stage.data.props:
 		if row.kind == "stone":
 			seen[row.id] = has_mesh(stage.get_node_or_null("Pieces/ground/Skin/Shrines/" + row.id))
-	if key in ["b", "f"] or (mode == "game" and key in ["a", "k"]):
+	if mode == "game" and key == "k":
+		for link in ["k_l1", "k_l2"]:
+			for part in ["Deck", "Posts", "Ropes", "Sill", "Piers"]:
+				seen[link + "/" + part] = has_mesh(stage.get_node_or_null("Pieces/%s/Skin/Span/%s" % [link, part]))
+	if key in ["b", "f"] or (mode == "game" and key == "a"):
 		var bridge: Node = stage.piece(key + "_l1").get_node_or_null("Skin")
 		seen["bridge"] = bridge != null and has_mesh(bridge.get_node_or_null("Masonry"))
 		if mode == "game" and bridge:

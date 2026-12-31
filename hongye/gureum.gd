@@ -1,10 +1,9 @@
 extends Node3D
-## 가랑잎골 동쪽. 로컬 +X가 건너는 방향이고 마루 윗면의 가운데가 원점이다.
+## 가랑잎골 구름다리 두 곳. 로컬 +X가 건너는 방향이고 마루 윗면의 가운데가 원점이다.
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Built = preload("res://art/shared/season/built.gd")
 const Span := preload("res://hongye/span.gd")
-const LENGTH := 67.26812
 const WIDTH := 3.2
 
 
@@ -16,9 +15,10 @@ func _ready() -> void:
 		for link: Dictionary in stage.data.links:
 			if link.id == piece.get_meta(&"id"):
 				var run: Vector3 = link.to - link.from
+				var length := run.slide(Vector3.UP).length()
 				var across := run.cross(Vector3.UP).normalized()
 				# 걸음은 경사를 따르고 기둥은 중력 방향을 지킨다.
-				transform = Transform3D(Basis(run / LENGTH, Vector3.UP, across * link.w / WIDTH),
+				transform = Transform3D(Basis(run / length, Vector3.UP, across * link.w / WIDTH),
 						(link.from + link.to) * 0.5)
 				_landings(link)
 				break

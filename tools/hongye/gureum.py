@@ -1,4 +1,5 @@
-"""Fit the unpainted Higgsfield bridge to K's east crossing. Local X runs along the deck."""
+"""Fit the unpainted Higgsfield bridge to the two crossings in K. Local X runs along the deck."""
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import argparse
@@ -13,24 +14,44 @@ from scipy.sparse.csgraph import connected_components
 from fit import _glb, clean_shell, common as c, fs, read_sculpt, relief
 
 SOURCE = "dff034a4301d9662cb5eb84f52fa8a9dbdd5adfee6cecc8ee33c05aab77f201c"
-LENGTH = math.hypot(67, 6)
-HALF = LENGTH * 0.5
-ANCHOR = HALF - 1.36
+
+
+@dataclass(frozen=True)
+class Crossing:
+    name: str
+    length: float
+    rise: float
+    sag: float
+    bays: int
+    # Extra lift over the ground hump at the start, and heights of the two stays.
+    lift: float
+    stays: tuple[float, float]
+
+    @property
+    def half(self):
+        return self.length / 2
+
+    @property
+    def anchor(self):
+        return self.half - 1.36
+
+
+EAST = Crossing("east", math.hypot(67, 6), 2., 5.60, 40, .044, (.17, -.02))
+WEST = Crossing("west", math.hypot(57, 3), .6, 4.75, 34, 0., (.04, -.07))
 SIDES = (-1, 1)
 CABLE = 1.78
 POST = 1.94
 CROWN = 1.91
-SAG = 5.60
 X = c.X
 
 
-def deck(x):
+def deck(x, span=EAST):
     """Height relative to the chord. The straight ends clear the rock on both banks.
     Ease from the flat thresholds into a parabola; see hongye/span.gd.
     """
-    t = np.maximum(0., .45 - np.abs(x) / LENGTH)
+    t = np.maximum(0., .45 - np.abs(x) / span.length)
     u = np.where(t < .025, t * t / .05, t - .0125) / .4375
-    return -SAG * u * (2. - u)
+    return -span.sag * u * (2. - u)
 
 
 def hawser(points, radius):
@@ -58,7 +79,7 @@ def ferrule(at, levels, tone):
            up=X, scale=.33)
 
 
-def post(v, f):
+def post(v, f, span):
     """Keep the upright with the intact crown. The two far posts in the scan are smaller."""
     x, y, z = v.T
     keep = (x > 0.395) & (x < 0.452) & (z > 0.074) & (y > -0.045)
@@ -113,10 +134,12 @@ def post(v, f):
     for end in SIDES:
         for side in SIDES:
             sign = np.array([end, 1, side])
-            at = np.array([end * ANCHOR, 0, side * POST])
+            at = np.array([end * span.anchor, 0, side * POST])
             tris = t if end == side else t[:, ::-1]
             c.push("Posts", "Pine", p * sign + at, uv, shade[:, None] * np.ones(3), tris, n * sign)
-            c.stone("Piers", at[0], at[2], -.74, .72, .66, .79)
+            # Carry the west outer corners down to the steep side of the bank.
+            base = -1.95 if span is WEST and end < 0 else -.74
+            c.stone("Piers", at[0], at[2], base, .72, .66, .05 - base)
             c.stone("Piers", at[0], at[2], .05, .61, .58, .117)
             ferrule(at, [(.144,.195),(.18,.211),(.215,.211),(.236,.184)], .52)
             ferrule(at, [(2.002,.175),(2.043,.193),(2.062,.193),(2.068,.17)], .52)
@@ -134,8 +157,7 @@ def post(v, f):
                    .039, .58, 8, soft=False)
             # Terminate each stay visibly in a low granite anchor. Keep the peg
             # and its socket outside the approach, including the projecting toes.
-            # The eastern bank sits lower than the chord at the backstay.
-            foot = np.array([end * (HALF + 1.12), -.02 if end > 0 else .17, side * 2.17])
+            foot = np.array([end * (span.half + 1.12), span.stays[int(end > 0)], side * 2.17])
             c.stone("Piers", foot[0], foot[2], foot[1] - 1.04, .60, .59, 1.00)
             socket = foot - c.Y * .08
             ferrule(socket, [(0.,.102),(.045,.127),(.136,.117),(.158,.088)], .54)
@@ -145,20 +167,20 @@ def post(v, f):
                 c.tube("Bindings", "Pine", stay[knot:knot+3], .063, .51, 10)
 
 
-def plank_surface(x):
-    # The west bank crowns 19 mm above the chord at its outer corner.
+def plank_surface(x, span):
+    # The start of the east crossing crowns 19 mm above the chord at its outer corner.
     # Run out the extra timber thickness before the first suspended bay.
-    t = np.clip((x + HALF - .62) / 1.86, 0., 1.)
-    return deck(x) + .044 * (1. - t * t * (3. - 2. * t))
+    t = np.clip((x + span.half - .62) / 1.86, 0., 1.)
+    return deck(x, span) + span.lift * (1. - t * t * (3. - 2. * t))
 
 
-def thresholds(end_widths):
+def thresholds(end_widths, span):
     """Chamfered pine sills follow the 1:2 approach ramps in Solids._toe.
     Dress both cheeks under the boards, down into solid ground at the cliff rim.
     """
     for end in SIDES:
-        rise = plank_surface(end * HALF)
-        slope = .5 + end * 2. / LENGTH
+        rise = plank_surface(end * span.half, span)
+        slope = .5 + end * span.rise / span.length
         # Hide the tongue inside the last board, meeting its cheeks exactly at
         # the crest. Only flare out to the full sill width down the ramp.
         d = end_widths[end]
@@ -167,15 +189,15 @@ def thresholds(end_widths):
         centers, profiles = [], []
         for dx, width, top in sections[::end]:
             bottom = -.19 - max(dx, 0.) * slope
-            centers.append([end * (HALF+dx), 0, 0])
+            centers.append([end * (span.half+dx), 0, 0])
             profiles.append([(-width, bottom), (width, bottom), (width, top), (-width, top)])
         c.path("Sill", "Maru", centers, profiles, .67, scale=.54)
         for side in SIDES:
             # One continuous footing under the board ends and the first bearer.
-            c.stone("Piers", end * (HALF-.81), side*1.41, -.71, 2.06, .55, .60)
+            c.stone("Piers", end * (span.half-.81), side*1.41, -.71, 2.06, .55, .60)
 
 
-def boards(v):
+def boards(v, span):
     """Read the board spacing and dressed edge from the centre of the sculpt.
     Cut each plank to the local slope, retaining individual widths and rounded ends.
     """
@@ -188,10 +210,10 @@ def boards(v):
     widths = widths[(widths > .016) & (widths < .028)]
     assert len(widths) >= 5
     # Width measured along X; scale the centre boards to the actual 3.2 m passage.
-    count = round(LENGTH / (np.median(widths) * 20))
+    count = round(span.length / (np.median(widths) * 20))
     widths = np.resize(widths, count)
-    widths *= LENGTH / widths.sum()
-    left = -HALF
+    widths *= span.length / widths.sum()
+    left = -span.half
     end_widths = {}
     for i, width in enumerate(widths):
         x = left + width * .5
@@ -199,51 +221,51 @@ def boards(v):
         h = c.rnd(.165, .20)
         d = c.rnd(1.675, 1.735)
         # Stop the end boards short of the post stones, outside the 3.2 m path.
-        if abs(x) > ANCHOR - .66:
+        if abs(x) > span.anchor - .66:
             d = 1.617 + .25 * (d - 1.675)
         if i == 0 or i == len(widths) - 1:
             end_widths[-1 if i == 0 else 1] = d
         bevel = .014
-        s0 = .012 if x - a < -HALF + 2.45 else .026
-        s1 = .012 if x + a < -HALF + 2.45 else .026
+        s0 = .012 if x - a < -span.half + 2.45 else .026
+        s1 = .012 if x + a < -span.half + 2.45 else .026
         profile = [(-a, -s0), (-a, -h+.025), (-a+.024, -h), (a-.024, -h),
                    (a, -h+.025), (a, -s1), (a-bevel, 0), (-a+bevel, 0)]
-        profile = [(dx, y + (plank_surface(x + dx) if y >= -.026 else deck(x + dx)))
+        profile = [(dx, y + (plank_surface(x + dx, span) if y >= -.026 else deck(x + dx, span)))
                    for dx, y in profile]
         c.path("Deck", "Maru", [[x, 0, -d], [x, 0, d]], profile, c.rnd(.68, .87), scale=.54)
         left += width
     # Continuous wooden backing just below the chamfers seals the joins, even
     # after vertex quantisation in Godot. It cannot change the gameplay shape.
-    xs = np.linspace(-HALF+.008, HALF-.008, 161)
-    c.path("Deck", "Maru", np.column_stack((xs, deck(xs), xs * 0)),
+    xs = np.linspace(-span.half+.008, span.half-.008, 161)
+    c.path("Deck", "Maru", np.column_stack((xs, deck(xs, span), xs * 0)),
            [(-1.61,-.134),(1.61,-.134),(1.61,-.035),(-1.61,-.035)], .57)
     print(len(widths), "boards; width range", widths.min(), widths.max())
     return end_widths
 
 
-def lead(x):
+def lead(x, span):
     """Fair both lines into the post below the lashing, up to the first hanger."""
-    t = np.clip((ANCHOR - np.abs(x)) / (ANCHOR / 20.), 0., 1.)
+    t = np.clip((span.anchor - np.abs(x)) / (2. * span.anchor / span.bays), 0., 1.)
     return CABLE + (POST - CABLE) * (1. - t) ** 2
 
 
-def hangers():
+def hangers(span):
     """A twisted hand rope, lower guard rope and a pair of load-bearing cables."""
-    spacing = np.linspace(-ANCHOR, ANCHOR, 41)
-    xs = np.linspace(-ANCHOR, ANCHOR, 161)
-    crest = 1.12 - SAG
-    x = np.linspace(-ANCHOR, ANCHOR, 801)
-    u2 = (x / ANCHOR) ** 2
+    spacing = np.linspace(-span.anchor, span.anchor, span.bays+1)
+    xs = np.linspace(-span.anchor, span.anchor, span.bays*4+1)
+    crest = 1.12 - span.sag
+    x = np.linspace(-span.anchor, span.anchor, span.bays*20+1)
+    u2 = (x / span.anchor) ** 2
     # Easing the deck onto the banks makes a pure parabola pinch the rails.
     # This quartic keeps both end knots and the centre, with positive curvature.
     y = crest + (CROWN - crest) * u2 + u2 * (1. - u2)
     slope = np.gradient(y, x)
-    clearance = y - deck(x)
+    clearance = y - deck(x, span)
     if np.min(clearance) < 1. or np.any(np.diff(slope) <= 0):
         raise ValueError("Hand rope too low or kinked near the abutments")
     # Follow the deck continuously between ties, rising only toward the end hitches.
-    base = deck(xs)
-    rail = base + .54 + .10 * (xs/ANCHOR)**4
+    base = deck(xs, span)
+    rail = base + .54 + .10 * (xs/span.anchor)**4
     gap = rail - base
     if np.min(y[::5] - rail) < .40 or np.min(gap) < .45:
         raise ValueError("Lower rope overlaps the walkway or hand line")
@@ -255,8 +277,8 @@ def hangers():
                .107, .64, 10)
         c.tube("Beams", "Maru", np.column_stack((xs, base+.033, xs*0+1.682*side)),
                .06, .69, 8)
-        hawser(np.column_stack((x, y, side * lead(x))), .072)
-        c.tube("Ropes", "Maru", np.column_stack((xs, rail, side * lead(xs))), .03, .70, 7)
+        hawser(np.column_stack((x, y, side * lead(x, span))), .072)
+        c.tube("Ropes", "Maru", np.column_stack((xs, rail, side * lead(xs, span))), .03, .70, 7)
         for i, pos in enumerate(spacing[1:-1], 1):
             top, mid, foot = y[i*20], rail[i*4], base[i*4]
             c.tube("Ropes", "Maru", [[pos, foot-.25, z], [pos, top, z]], .026, .69, 7, up=X)
@@ -268,12 +290,12 @@ def hangers():
                 c.tube("Bindings", "Pine", [point-tie,point+tie], r, .52, 8)
             c.tube("Bindings", "Maru", [[pos, top-.164, z], [pos, top-.057, z]], .043, .83, 8, up=X)
     for pos in spacing:
-        c.beam("Beams", "Pine", [pos, deck(pos)-.236, 0], [.174, .173, 3.78], c.rnd(.68, .84))
+        c.beam("Beams", "Pine", [pos, deck(pos, span)-.236, 0], [.174, .173, 3.78], c.rnd(.68, .84))
     for end in SIDES:
-        c.tube("Beams", "Pine", [[end*ANCHOR, -.31, -2.01], [end*ANCHOR, -.31, 2.01]],
+        c.tube("Beams", "Pine", [[end*span.anchor, -.31, -2.01], [end*span.anchor, -.31, 2.01]],
                .19, .8, 12, soft=False)
         for i in range(-1, 2):
-            c.stone("Piers", end * (HALF-.79), .90*i, -.76, 2.05, 1.08, .64)
+            c.stone("Piers", end * (span.half-.79), .90*i, -.76, 2.05, 1.08, .64)
 
 
 def check_closed(candidate):
@@ -292,17 +314,17 @@ def check_closed(candidate):
                 raise ValueError(f"{mesh['name']}: collapsed face, open seam or duplicate directed edge")
 
 
-def build(source, dest):
+def build(source, dest, span=EAST):
     random.seed(318)
     c.groups.clear()
     v, f = read_sculpt(source, SOURCE)
-    post(v, f)
-    end_widths = boards(v)
-    hangers()
-    thresholds(end_widths)
+    post(v, f, span)
+    end_widths = boards(v, span)
+    hangers(span)
+    thresholds(end_widths, span)
     with TemporaryDirectory(dir=dest.parent) as tmp:
         candidate = Path(tmp) / dest.name
-        c.write(candidate, True, scene="Gureum", generator="Saejae / Garangipgol east bridge",
+        c.write(candidate, True, scene="Gureum", generator=f"Saejae / Garangipgol {span.name} bridge",
                 palette=["Pine", "Maru", "Granite"])
         check_closed(candidate)
         candidate.replace(dest)
@@ -312,5 +334,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path)
     cli.add_argument("output", type=Path)
+    cli.add_argument("--west", action="store_true", help="fit k_l1 instead of k_l2")
     args = cli.parse_args()
-    build(args.source, args.output)
+    build(args.source, args.output, WEST if args.west else EAST)

@@ -1,15 +1,18 @@
 extends SceneTree
 ## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://hongye/test_bridges.gd
-## -- abfk --fine 으로 검사하면 자락은 5cm, B·F·K 갓돌 가장자리는 1cm 간격으로 잰다.
+## -- abfk --fine 으로 검사하면 자락은 5cm, B·F 갓돌 가장자리는 1cm 간격으로 잰다.
 ## 열다섯 맵의 links를 모두 본다. 끝에 -- bf를 붙이면 그 맵만 돈다.
 ## 실제 맵과 플레이어를 쓴다. 다리는 모두 처음부터 열려 있고, 위와 밑을 이동 입력만으로 양쪽에서 지난다. 저장은 하지 않는다.
 
 const Solids := preload("res://src/geo/solids.gd")
 const Span := preload("res://hongye/span.gd")
-# 홍예를 얹은 다리와 그 밑을 지나는 바닥. K의 서쪽은 홍예, 동쪽은 구름다리다.
-const HONGYE := {"a_l1": ["a_f3"], "b_l1": ["b_f2"], "f_l1": ["f_f9", "f_f24"], "k_l1": ["k_fw"]}
-const GUREUM := "k_l2"
-const SEATED := ["b_l1", "f_l1", "k_l1"]  # bridge.gd가 곁의 자락에 돌을 앉히는 다리. A의 모형은 자락까지 깔려 있다
+# 홍예를 얹은 다리와 그 밑을 지나는 바닥. K의 두 갈래는 구름다리다.
+const HONGYE := {"a_l1": ["a_f3"], "b_l1": ["b_f2"], "f_l1": ["f_f9", "f_f24"]}
+const GUREUM := {
+	"k_l1": {"glb": "res://hongye/gureum_west.glb", "sag": 4.75, "under": ["k_fw"]},
+	"k_l2": {"glb": "res://hongye/gureum.glb", "sag": 5.60, "under": ["k_fe"]},
+}
+const SEATED := ["b_l1", "f_l1"]  # bridge.gd가 곁의 자락에 돌을 앉히는 다리. A의 모형은 자락까지 깔려 있다
 # 밑길의 가운데 줄에서 좌우로 하부 여유를 재는 폭(m). A의 비탈 상판은 0.4 m만 물가로 가도 지도의 판정부터 3 m 밑으로 내려온다.
 const REACH := {"a_l1": 0.0}
 const TOLERANCE := 0.06  # 판석 표면과 원래 발판의 높이 차이(m)
@@ -46,7 +49,7 @@ func _run() -> void:
 		for link: Dictionary in current_scene.data.links:
 			await _bridge(current_scene, link)
 			seen.append(link.id)
-	for id: String in HONGYE.keys() + [GUREUM]:
+	for id: String in HONGYE.keys() + GUREUM.keys():
 		_check(not wanted.contains(id.left(1)) or id in seen, id + " 다리 누락")
 	print("[hongye] links=", seen, " failures=", failures)
 	quit(0 if failures == 0 else 1)
@@ -60,12 +63,12 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 		return
 	_check_collision(piece, link)
 	_check(skin.is_visible_in_tree() and piece.can_process(), link.id + " 상시 개통 오류")
-	if link.id in HONGYE or link.id == GUREUM:
+	if link.id in HONGYE or link.id in GUREUM:
 		_check(skin.scene_file_path == "res://art/%s/%s.tscn" % [stage.data.map, link.id], link.id + " 전용 외형 누락")
 		_check(("%s/%s" % [stage.data.map, link.id]) in stage.NEEDED.art, link.id + " 필수 장면 등록 누락")
-		if link.id == GUREUM:
-			_check("k/k_l2" in stage.NEEDED.pieces, "동쪽 구름다리 필수 판정 등록 누락")
-			_gureum(skin)
+		if link.id in GUREUM:
+			_check(("k/" + link.id) in stage.NEEDED.pieces, link.id + " 구름다리 필수 판정 등록 누락")
+			_gureum(skin, link.id)
 			if "--fine" in OS.get_cmdline_user_args():
 				_thresholds(stage, skin, link)
 		else:
@@ -84,18 +87,23 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 		_landing(stage, piece, link, mesh)
 		if link.id in SEATED and "--fine" in OS.get_cmdline_user_args():
 			_kerbs(stage, piece, link, mesh)
-		for id: String in HONGYE.get(link.id, ["k_fe"] if link.id == GUREUM else []):
+		var paths: Array = GUREUM[link.id].under if link.id in GUREUM else HONGYE.get(link.id, [])
+		for id: String in paths:
 			_under(stage, link, mesh, id)
 			await _pass(stage, link, mesh, id)
 	await _walk(stage, link.from, link.to)
 	await _walk(stage, link.to, link.from)
 
 
-func _gureum(skin: Node3D) -> void:
+func _gureum(skin: Node3D, id: String) -> void:
 	var span := skin.get_node_or_null(^"Span") as Node3D
-	_check(span and span.scene_file_path == "res://hongye/gureum.glb", "구름다리 원형 누락")
-	_check(is_zero_approx(Span.drop(0.0)) and is_zero_approx(Span.drop(1.0))
-			and is_equal_approx(Span.drop(0.5), 5.6), "구름다리 양끝 높이 또는 중앙 처짐 변경")
+	var expected: Dictionary = GUREUM[id]
+	_check(span and span.scene_file_path == expected.glb, id + " 구름다리 원형 누락")
+	_check(not skin.has_node(^"Seokdeung") and not skin.has_node(^"Masonry"), id + " 홍예 부재 잔존")
+	_check(is_zero_approx(Span.drop(0.0, id)) and is_zero_approx(Span.drop(1.0, id))
+			and is_equal_approx(Span.sag(id), expected.sag) and is_equal_approx(Span.drop(0.5, id), expected.sag),
+			id + " 구름다리 양끝 높이 또는 중앙 처짐 변경")
+	print("[hongye] ", id, " suspension sag_m=%.2f" % Span.sag(id))
 	for part: String in ["Deck", "Posts", "Ropes", "Sill", "Piers"]:
 		var draw := skin.get_node_or_null("Span/" + part) as MeshInstance3D
 		if not draw or not draw.mesh or not draw.is_visible_in_tree():
@@ -104,6 +112,7 @@ func _gureum(skin: Node3D) -> void:
 		var coat := draw.get_surface_override_material(0) as ShaderMaterial
 		_check(coat and _painted(coat, preload("res://jeongja/pavilion.gdshader"))
 				and coat.shader.resource_path.contains("/dusk/turned/")
+				and not coat.shader.code.contains("snowcap.gdshaderinc")
 				and coat.get_shader_parameter("vale") is Texture2D
 				and coat.get_shader_parameter("grain") is Texture2D, part + " 구름다리 목재·노을 채색")
 		if part in ["Deck", "Sill"]:
@@ -144,7 +153,7 @@ func _thresholds(stage: Node, skin: Node3D, link: Dictionary) -> void:
 		_check(ends[0][i] >= link.w * 0.5 and ends[1][i] >= link.w * 0.5, "구름다리 끝 폭 부족")
 		mismatch = maxf(mismatch, absf(ends[0][i] - ends[1][i]))
 	_check(mismatch < 0.004, "문지방과 판재 폭 어긋남 %.3fm" % mismatch)
-	print("[hongye] k_l2 corners=4 max_offset_mm=", snappedf(mismatch * 1000, 0.1))
+	print("[hongye] ", link.id, " corners=4 max_offset_mm=", snappedf(mismatch * 1000, 0.1))
 	var surface := TriangleMesh.new()
 	var faces := deck.global_transform * deck.mesh.get_faces()
 	faces.append_array(sill.global_transform * sill.mesh.get_faces())
@@ -178,7 +187,7 @@ func _thresholds(stage: Node, skin: Node3D, link: Dictionary) -> void:
 	for vertex in (skin.global_transform.affine_inverse() * piers.global_transform) * piers.mesh.get_faces():
 		if vertex.y >= 0.0:
 			rock = minf(rock, absf(vertex.z) - half)
-	print("[hongye] k_l2 thresholds buried=", buried, " missing=", missing, " min_clearance=", snappedf(worst, 0.001), " max_error=", snappedf(peak, 0.001), " post_margin=", snappedf(rock, 0.001))
+	print("[hongye] ", link.id, " thresholds buried=", buried, " missing=", missing, " min_clearance=", snappedf(worst, 0.001), " max_error=", snappedf(peak, 0.001), " post_margin=", snappedf(rock, 0.001))
 	_check(buried == 0 and missing == 0 and peak <= TOLERANCE, "구름다리 진입부 뜸·묻힘·목재 누락")
 	_check(rock > 0 and is_finite(rock), "구름다리 초석의 통행 폭 침범 또는 누락")
 
@@ -260,7 +269,7 @@ func _check_collision(piece: Node3D, link: Dictionary) -> void:
 		_check(false, link.id + " 원본 상판 모양 누락")
 		return
 	var shape := holder.shape as ConcavePolygonShape3D
-	var faces := Span.faces(link) if link.id == GUREUM else Solids._bridge(link.from, link.to, link.w)
+	var faces := Span.faces(link) if link.id in GUREUM else Solids._bridge(link.from, link.to, link.w)
 	_check(body.collision_layer == 1 and body.collision_mask == 0 and holder.get_parent() == body
 			and not holder.disabled and holder.global_transform.is_equal_approx(Transform3D.IDENTITY)
 			and shape and shape.get_faces() == faces, link.id + " 원본 충돌 변경")
@@ -279,7 +288,7 @@ func _painted(coat: ShaderMaterial, source: Shader) -> bool:
 func _season(coat: ShaderMaterial, id: String, part: String, granite := true) -> void:
 	var firstlight := id in ["a_l1", "b_l1"]
 	var path := coat.shader.resource_path
-	_check(path.contains("/firstlight/turned/") == firstlight and path.contains("/dusk/turned/") == (id == "k_l1"),
+	_check(path.contains("/firstlight/turned/") == firstlight and not path.contains("/dusk/turned/"),
 			id + " " + part + " 시간대 오류")
 	_check(coat.shader.code.contains("snowcap.gdshaderinc") == (granite and firstlight), id + " " + part + " 잔설 오류")
 
@@ -436,8 +445,8 @@ func _deck(piece: Node3D, link: Dictionary, mesh: TriangleMesh) -> void:
 	for i in 41:
 		var u := lerpf(inset, 1.0 - inset, i / 40.0)
 		var center: Vector3 = link.from + span * u
-		if link.id == GUREUM:
-			center.y -= Span.drop(u)
+		if link.id in GUREUM:
+			center.y -= Span.drop(u, link.id)
 		for point: Vector3 in [center - edge, center - side, center, center + side, center + edge]:
 			var high := point + Vector3.UP * CLEAR
 			var low := point + Vector3.DOWN
@@ -447,9 +456,9 @@ func _deck(piece: Node3D, link: Dictionary, mesh: TriangleMesh) -> void:
 				_check(false, "%s 상판 누락 %s" % [link.id, point])
 				return
 			peak = maxf(peak, absf(art.position.y - point.y))
-			if link.id == GUREUM and i == 20:
+			if link.id in GUREUM and i == 20:
 				var sag: float = (link.from.y + link.to.y) * 0.5 - floor_hit.position.y
-				_check(absf(sag - 5.6) < 0.01, "구름다리 중앙 판정 처짐 %.3fm" % sag)
+				_check(absf(sag - GUREUM[link.id].sag) < 0.01, link.id + " 구름다리 중앙 판정 처짐 %.3fm" % sag)
 			if i in range(10, 31) and floor_hit.collider != piece.get_node(^"solid"):
 				_check(false, "%s 상판 위 장애물 %s" % [link.id, point])
 				return
@@ -485,9 +494,9 @@ func _landing(stage: Node, piece: Node3D, link: Dictionary, mesh: TriangleMesh) 
 	var body := piece.get_node(^"solid")
 	var steep: float = cos(stage.player.floor_max_angle)
 	var box := AABB(link.from, Vector3.ZERO).expand(link.to).grow(5.0)
-	if link.id == GUREUM:
-		box.position.y -= Span.drop(0.5)
-		box.size.y += Span.drop(0.5)
+	if link.id in GUREUM:
+		box.position.y -= Span.sag(link.id)
+		box.size.y += Span.sag(link.id)
 	var scale := 20.0 if "--fine" in OS.get_cmdline_user_args() else 5.0
 	var holes := 0
 	var excess := 0
@@ -604,7 +613,7 @@ func _under(stage: Node, link: Dictionary, mesh: TriangleMesh, id: String) -> vo
 						_check(false, "%s 하부 교차면 누락 또는 장애물 %s" % [id, foot])
 						return
 					# 깊은 두 갈래에서도 머리 위에 실제 상판 판정이 있는지 확인한다.
-					if link.id in ["k_l1", GUREUM]:
+					if link.id in GUREUM:
 						var solid := _ray(foot + Vector3.UP * 0.15, high)
 						if solid.is_empty() or solid.collider != stage.piece(link.id).get_node(^"solid"):
 							_check(false, "%s 다리 밑 판정 누락 또는 장애물 %s" % [id, foot])

@@ -56,7 +56,7 @@ func _fit(link: Dictionary) -> void:
 	Course.new().lay(self, length_m, width_m, span.y)
 
 
-# 지도의 판정은 상판 끝의 앞과 곁을 자락으로 감싼다. 모형이 상판의 폭에서 멈춘 B·F·K는 곁의 자락이 비어 허공을 딛게 된다.
+# 지도의 판정은 상판 끝의 앞과 곁을 자락으로 감싼다. 모형이 상판의 폭에서 멈춘 B와 F는 곁의 자락이 비어 허공을 딛게 된다.
 # 땅 위로 드러난 자락에만 판정의 면을 그대로 윗면으로 삼은 화강암을 앉힌다. A의 모형은 자락까지 깔려 있어 건너뛴다.
 func _seat_toes(body: StaticBody3D, ground: RefCounted) -> void:
 	if $Masonry/Deck.mesh.get_aabb().size.z > width_m + 1.0:

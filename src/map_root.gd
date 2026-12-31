@@ -41,7 +41,7 @@ const PROPS := {
 }
 # 교체 장면이 꼭 있어야 하는 자리. kind는 모든 맵, <맵>/<id>는 그 맵의 것이다. 적지 않은 자리는 비어 있어도 된다. A C N O에는 정자가 없다
 const NEEDED := {
-	"pieces": ["cave", "a/a_l1", "k/k_l2", "f/f_gate", "i/i_gate", "l/l_gwan", "b/annex", "d/annex", "e/annex", "f/annex", "g/annex",
+	"pieces": ["cave", "a/a_l1", "k/k_l1", "k/k_l2", "f/f_gate", "i/i_gate", "l/l_gwan", "b/annex", "d/annex", "e/annex", "f/annex", "g/annex",
 		"h/annex", "i/annex", "j/annex", "k/annex", "l/annex", "m/annex"],
 	"art": ["ground", "prayer", "plinth", "stone", "c/BOSS", "f/BOSS", "i/BOSS", "l/BOSS",
 		"a/a_l1", "b/b_l1", "f/f_l1", "k/k_l1", "k/k_l2", "d/d_pine1"],

@@ -49,9 +49,8 @@ func _exercise(key: String, dawn: Node) -> void:
 		var gate := current_scene.get_node(^"Props/BOSS/Skin/Seokdeung")
 		_check(gate.get_child_count() == 6, key + " 관문 석등 수")
 		houses.append_array(gate.get_children())
-	var bridge: Node
-	if key in "abfk":
-		bridge = current_scene.piece(key + "_l1").get_node_or_null(^"Skin/Seokdeung")
+	var bridge: Node = current_scene.piece(key + "_l1").get_node(^"Skin/Seokdeung") if key in "abf" else null
+	if key in "abf":
 		_check(bridge and bridge.get_child_count() == 4, key + " 다리 석등 수")
 	if bridge:
 		houses.append_array(bridge.get_children())

@@ -350,7 +350,7 @@ def drive_inputs(project, target, args):
         for key in keys:
             check((project / f"maps/{key}.tscn").is_file(), f"missing map {key}")
             if path == "tests/vistas15/bridge_walk.gd":
-                check(key in "abfk", f"no bridge walk for {key}")
+                check(key in "abf", f"no bridge walk for {key}")
 
 
 def check_drive(path, args, lines):
@@ -389,7 +389,7 @@ def check_drive(path, args, lines):
               and f"[seonghwang] stages={json.dumps(stages)} failures=0" in lines.splitlines(),
               "incomplete stone journey")
     elif path == "tests/vistas15/bridge_walk.gd":
-        keys = args[0] if args else "abfk"
+        keys = args[0] if args else "abf"
         visits = re.findall(r"^\[bridgehead\] ([a-z]) .* ticks=[1-9]\d* .* brushed=0 airborne=0$", lines, re.M)
         check(visits == [key for key in keys for _ in range(2)]
               and f"[bridgehead] maps={keys} failures=0" in lines.splitlines(),
@@ -397,16 +397,21 @@ def check_drive(path, args, lines):
     elif path == "hongye/test_bridges.gd":
         keys = args[0] if args else FIELDS
         check(re.search(r"^\[hongye\] links=\[.+\] failures=0$", lines, re.M), "no bridges checked")
-        for key in set(keys) & set("abfk"):
+        for key in set(keys) & set("abf"):
             check(f"[hongye] {key}_l1 deck samples=205 " in lines, f"missing deck on {key}")
-            if "--fine" in args and key in "bfk":
+            if "--fine" in args and key in "bf":
                 check(f"[hongye] {key}_l1 kerb samples=" in lines, f"missing kerb on {key}")
         if "k" in keys:
-            check("[hongye] k_l2 deck samples=205 " in lines and "[hongye] k_fw min_clearance=" in lines
-                  and "[hongye] k_fe min_clearance=" in lines, "incomplete K crossings")
-            if "--fine" in args:
-                check("[hongye] k_l2 thresholds buried=0 missing=0 " in lines
-                      and "[hongye] k_l2 corners=4 " in lines, "incomplete suspension sill checks")
+            for link, floor, sag in (("k_l1", "k_fw", "4.75"), ("k_l2", "k_fe", "5.60")):
+                check(f"[hongye] {link} suspension sag_m={sag}" in lines.splitlines()
+                      and f"[hongye] {link} deck samples=205 " in lines
+                      and f"[hongye] {floor} min_clearance=" in lines
+                      and lines.count(f"[hongye] {floor} pass steps=") == 2, f"incomplete K crossing: {link}")
+                if "--fine" in args:
+                    check(f"[hongye] {link} thresholds buried=0 missing=0 " in lines
+                          and f"[hongye] {link} corners=4 " in lines, f"incomplete suspension sill checks: {link}")
+            check(re.search(r"^\[hongye\] k_fw min_clearance=\S+ width_m=15(?:\.0+)? samples=[1-9]\d*$", lines, re.M),
+                  "missing full-width west gully clearance")
     elif path == "grotto/test_prayer.gd":
         keys = args[0] if args else FIELDS
         visits = re.findall(r"^\[prayer\] ([a-z]) 걸은 틱=[1-9]\d* ", lines, re.M)
