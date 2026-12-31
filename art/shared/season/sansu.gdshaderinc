@@ -1,6 +1,6 @@
 #ifndef SS_SANSU
 #define SS_SANSU
-// 맑은 날의 채색. 햇빛은 온색, 그늘은 하늘빛, 먹이 앉던 자리는 쪽빛. 물체의 외곽 먹선과 먼 산마루의 선만 무채 먹색이다.
+// 맑은 날의 채색. 햇빛은 온색, 그늘은 하늘빛, 먹이 앉던 자리는 쪽빛. 물체의 외곽 먹선만 무채 먹색이다.
 // A clear morning in mineral colour. Light is a warm glaze, shade is filled by the
 // blue of the sky, and marks that were ink are indigo of the same darkness. So the
 // folds, dry strokes and washes keep their tone and only their hue has come alive.
@@ -35,7 +35,6 @@ const vec3 SS_INK = vec3(.094,.148,.223);
 const vec3 SS_INK2 = vec3(.304,.394,.492);
 const vec3 SS_INK3 = vec3(.548,.647,.735);
 const vec3 SS_INK4 = vec3(.836,.811,.752);
-const vec3 SS_MEOK = vec3(.143,.143,.143); // 무채 먹. 물체의 외곽 먹선과 먼 산마루의 선이 함께 쓴다
 // Colour of the sun itself. Only what a cast shadow leaves open receives it.
 const vec3 SS_GLOW = vec3(1.46,1.26,.95);
 const vec3 SS_SUN = vec3(-.386,.734,.559);
@@ -128,7 +127,7 @@ vec3 ss_shade(vec3 c_,float snow_){
 }
 
 // ---- 그림판 안의 가는 선 ----------------------------------------------------
-// 먼 능선의 등과 판석의 줄눈에만 쓴다. 물체의 외곽은 아래 먹선(SS_BACK)만 긋는다. 표면의 셰이더가 제 법선이나
+// 맵 안에서 멀어진 능선의 등과 판석의 줄눈에만 쓴다. 물체의 외곽은 아래 먹선(SS_BACK)만 긋는다. 표면의 셰이더가 제 법선이나
 // 낱장의 끝에서 선을 그으면 뒤에 무엇이 있는지 모르므로 가지마다, 부품마다, 풀잎마다 테가 생긴다.
 // far_: pixels from the edge. press_: 0 the nib is off the paper, 1 the full belly.
 float ss_nibline(float far_,float width_,float press_){
@@ -149,14 +148,6 @@ float ss_contour(vec3 nrm_,vec3 eye_,float width_,float press_){
     float f_=abs(dot(nrm_,eye_));
     return ss_nibline(.5*f_/max(fwidth(f_),.0001),width_,press_);
 }
-// 경계 밖 네 줄 먼 산의 산마루 선. 한낮과 해질녘이 함께 쓴다. 네 줄 모두 SS_MEOK을 같은 농도로 싣고 뒤로 갈수록 붓만
-// 가늘어진다. 앞줄(tier_ .16까지)은 마른 붓이 군데군데 끊기고, 둘째 줄(.22부터)부터는 붓을 다 들지 않아(rest_) 이어진다.
-// across_: steps across the ridge, 0 on the crest. tier_: 0 the first belt, 1 the last. hand_: -1..1 from the paper.
-float ss_ridge(float across_,float tier_,float hand_){
-    float rest_=.32*smoothstep(.17,.21,tier_);
-    float press_=mix(rest_,1.,ss_crest(hand_-.55*smoothstep(0.,.40,tier_)));
-    return .32*ss_nibline(abs(across_)/max(fwidth(across_),.00001),1.45*(1.-.55*tier_),press_);
-}
 // Which long edge of a blade or a petal faces the sun: -1 the first, 1 the second.
 // across_ runs 0..1 over its width.
 float ss_sunny(vec3 at_,float across_){
@@ -171,7 +162,7 @@ vec3 ss_hold(vec3 own_,float line_){
 // ---- 먹선 -------------------------------------------------------------------
 // 산, 벼랑, 큰 바위, 나무, 지은 것이 먼 배경과 갈리는 바깥 실루엣에만 서는 붓선. 표면의 셰이더는 테를 두르지 않는다.
 // 한 물체 안에서는 긋지 않는다. 몸통 앞에 내민 주먹처럼 앞뒤로 겹친 가지, 기둥, 바위턱은 깊이가 달라도 한 몸이다.
-// 풀, 꽃, 억새, 관목, 잔돌과 작은 바위, 걷는 땅, 물, 구름도 두르지 않는다.
+// 풀, 꽃, 억새, 관목, 잔돌과 작은 바위, 걷는 땅, 물, 구름, 맵 밖의 배경산도 두르지 않는다.
 // 테를 둘러 닫지 않는다. 형태는 채색이 세우고, 선은 무채 먹의 여운만 남기며 군데군데 붓을 든다.
 // ink.gd pulls each large form once more, a little larger. That pull is never painted as it stands,
 // it only tells where a brush may touch the page. ss_meok_at() looks at what is painted round the spot
@@ -179,6 +170,7 @@ vec3 ss_hold(vec3 own_,float line_){
 // 그래서 발치, 벽과 벽의 이음새, 땅에 묻힌 덮개처럼 뒤가 비지 않은 자리에는 선이 서지 않는다.
 #ifdef SS_BACK
 uniform sampler2D page_depth : hint_depth_texture, filter_nearest, repeat_disable;
+const vec3 SS_MEOK = vec3(.143,.143,.143);
 float ss_seed(vec3 c_){
     vec3 a_=fract(c_*.1031);
     a_+=dot(a_,a_.zyx+31.32);
@@ -374,6 +366,14 @@ vec3 ss_direct(vec3 lit_,vec3 dark_){
 // 높이에 따른 무늬를 넣으면 먼 벽에서 지층처럼 읽힌다. 네 철의 공기(ss_veil, fl_veil, mon_veil, dusk_veil)가 함께 읽는다.
 float ss_bank(vec3 at_){
     return 7.*clamp((textureLod(paper,(at_.xz-vec2(1.72,.81)*TIME)*.0027+vec2(.31,.17),5.).r-.57)*8.,-1.,1.);
+}
+// 맵 밖 네 겹 산의 바림. 한낮과 해질녘이 함께 쓴다. 돌려주는 값은 산마루에 모이는 짙은 산빛의 몫이다.
+// 제 높이의 허리께부터 서서히 짙어지고 마루에서는 평평해져, 산마루를 따라 도는 띠나 선이 서지 않는다.
+// 뒤로 갈수록 옅고, 시작하는 높이와 세기는 볕과 붓을 따라 자리마다 다르다.
+// lift_: 제 산에서 잰 높이. 1이 마루다. tier_: 앞줄 0, 끝줄 1. lee_: 볕을 등진 몫 0..1. hand_: -1..1 from the paper.
+float ss_barim(float lift_,float tier_,float lee_,float hand_){
+    float foot_=.42-.16*lee_+.12*hand_;
+    return mix(.62,.44,tier_)*mix(.70,1.,lee_)*(1.-.25*hand_)*smoothstep(foot_,1.02,lift_);
 }
 // Blue above, bright below. Two different things happen with distance.
 // Air: a far mountain is one pull of clear azure, darker than the sky behind it.

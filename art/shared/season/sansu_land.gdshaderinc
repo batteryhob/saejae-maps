@@ -3,6 +3,10 @@
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/wind.gdshaderinc"
 
+// 맵 밖으로 이어 붙인 산(Sky/Distance)의 재질에만 켠다(grove.gd, field.gd). 배경이라 선, 획, 점과 물감이 멎은 테를 두지 않고
+// 색과 바림만 남긴다. 거리로 가르지 않는다. 맵 안의 땅과 벼랑은 아무리 멀어도 꺼 둔 채라 제 먹선을 지킨다.
+uniform bool backdrop = false;
+
 // 눈이 막 걷힌 골(C, 0.22)에서만 1. 한겨울(A·B)과 눈 없는 골(D·E·F)은 0이라 제 물감을 그대로 쓴다.
 float ss_thaw(float cold_){
     return smoothstep(.05,.18,cold_)*(1.-smoothstep(.35,.60,cold_));
@@ -83,7 +87,12 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     float mark_=0.;
     float hair_=0.;
     float jun_=0.;
-    if(steep_>.005){
+    if(backdrop){
+        // 배경의 산은 획을 긋지 않는다. 같은 골을 네 곱 적신 붓으로 읽고, 획에 실리던 먹은 그 골에 한 겹으로 풀어 농도만 지킨다.
+        float fold_=1.25*ss_sujik(at_+vec3(31.7,3.1,12.9),4.*dx_,4.*dy_,ss_flank(nrm_),vec2(17.,92.),metres_*(1.+.9*far_));
+        gather_=(1.-smoothstep(-.34,.26,fold_+.55*(key_-.30)-.10*high_))*steep_;
+        mark_=.25*gather_;
+    }else if(steep_>.005){
         float reach_=metres_*(1.+.9*far_);
         float flank_=ss_flank(nrm_);
         float fold_=1.25*ss_sujik(at_+vec3(31.7,3.1,12.9),dx_,dy_,flank_,vec2(17.,92.),reach_);
@@ -106,16 +115,17 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     // 기준서 3, 바림. Beyond the walls one can touch, a mountain is one graded wash, dark
     // under the crest and open at the foot. The sunny flank takes half of it. Near walls
     // keep their steps. A crest stands about one relief above its floor. The wash is thinned
-    // by a third in 중경, so that the crest is held by its line and not by grey.
+    // by a third in 중경, so that the crest is held by its line and not by grey. 선이 없는 배경에서는 덜지 않는다.
     float lee_=far_*steep_*mix(1.,.5,smoothstep(-.10,.55,key_+.18*wash_));
-    v_+=lee_*mix(.12,mix(-.36,-.23,mid_),smoothstep(.30,1.05,rise_/max(basin_.g,24.)));
+    v_+=lee_*mix(.12,mix(-.36,-.23,backdrop?0.:mid_),smoothstep(.30,1.05,rise_/max(basin_.g,24.)));
     // Air fills the darks first. A far face keeps its folds but no longer turns grey.
     v_=mix(v_,.26+.74*v_,mid_);
     // 큰 바림. 한 벽도 한 색으로 서지 않는다. 볕에 바랜 미색과 이끼 앉은 푸른 돌이 서른 걸음마다 넓게 번갈아 든다.
     float tide_=0.;
     if(steep_>.005)tide_=steep_*clamp((textureLod(paper,vec2(.0083,.0049)*vec2(at_.x+at_.z,at_.y)+vec2(.23,.61),5.).r-.57)*8.,-1.,1.);
     v_+=.045*tide_*(1.-mid_);
-    v_=mix(v_,ss_tone(v_),.62*(1.-.5*far_)*(1.-.7*lee_));
+    // 획이 없는 배경에서는 단의 끝이 그물의 변을 따라 테로 선다. 단을 두지 않고 바림으로 넘긴다.
+    if(!backdrop)v_=mix(v_,ss_tone(v_),.62*(1.-.5*far_)*(1.-.7*lee_));
     // A wall gives its red up to the air long before it gives up its drawing.
     vec3 rock_=ss_rock(v_)*mix(vec3(1.),vec3(.80,.96,1.08),far_);
     rock_*=vec3(1.)+tide_*(1.-.6*mid_)*vec3(.045,.002,-.026);
@@ -131,12 +141,12 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     float lv_=.55+.60*(key_-.62)+.17*wash_+.13*pull_*brush_+.04*stain_;
     // What the cliffs taught, laid flat. Short blades gather where a pull runs dark
     // and leave the lit side of it open. They cross the pull, or grass looks raked.
-    if(near_>.01&&soil_>.01){
+    if(near_>.01&&soil_>.01&&!backdrop){
         mat2 turn_=mat2(vec2(.79,-.61),vec2(.61,.79));
         float blade_=ss_stroke(turn_*r_+vec2(7.1,2.9),turn_*rx_,turn_*ry_,metres_,1.2);
         lv_-=.13*brush_*near_*smoothstep(.08,.52,-blade_)*(1.-smoothstep(-.30,.50,pull_+.45*wash_));
     }
-    lv_=mix(lv_,ss_tone(lv_),.74*near_);
+    if(!backdrop)lv_=mix(lv_,ss_tone(lv_),.74*near_);
     // New green and last year's straw are not stirred together on the palette,
     // which only makes mud. Each pull of the brush is loaded with one of them.
     float load_=smoothstep(.36,.62,dry_+(.40*pull_+.24*stain_)*4.*dry_*(1.-dry_));
@@ -162,7 +172,7 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     // Moss dots come in small families, and only where turf breaks over a steep
     // lip of rock. On an open slope they would only read as stains.
     float lip_=smoothstep(.10,.40,soil_)*(1.-smoothstep(.62,.95,soil_))*smoothstep(.24,.58,steep_);
-    float moss_=ss_dots(g_,metres_,.40)*lip_*smoothstep(.05,.45,-stain_)*(1.-path_)*(1.-smoothstep(90.,200.,metres_));
+    float moss_=backdrop?0.:ss_dots(g_,metres_,.40)*lip_*smoothstep(.05,.45,-stain_)*(1.-path_)*(1.-smoothstep(90.,200.,metres_));
     c_=mix(c_,vec3(.070,.325,.225),.58*moss_);
     c_*=mix(vec3(1.),vec3(.58,.80,.86),.75*wet_);
 
@@ -186,8 +196,11 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     // 가까운 벼랑의 바깥 선은 먹선(ink_land)만 긋는다. 돌아가는 면마다 여기서 또 그으면 한 바위 안에 테가 생긴다.
     // Farther off the same ground is a mountain, and its crest is drawn whatever covers it.
     // The air pales that line but does not end it, and in 중경 the brush is a finer one.
-    float line_=ss_contour(nrm_,eye_,mix(1.5,1.05,mid_),ss_crest(stain_))*(1.-.35*cover_)*ss_afar(metres_);
-    c_=ss_hold(c_,.48*line_*ss_near_gain(SS_ROCK_INK,metres_));
+    // 맵 안의 땅과 벼랑만 긋는다. 맵 밖의 배경은 선 없이 바림이 산마루를 세운다.
+    if(!backdrop){
+        float line_=ss_contour(nrm_,eye_,mix(1.5,1.05,mid_),ss_crest(stain_))*(1.-.35*cover_)*ss_afar(metres_);
+        c_=ss_hold(c_,.48*line_*ss_near_gain(SS_ROCK_INK,metres_));
+    }
 
     lit_=c_;
     dark_=ss_shade(c_,cover_);

@@ -123,7 +123,7 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 				mat.set_shader_parameter("rich", lerpf(1.95, 1., smoothstep(.3, .7, deepest)))
 				mat.set_shader_parameter("open", open)
 				model.water = mat
-				shore.dress([parent.land, parent.cliff, mat] + parent.faces, room)
+				shore.dress([parent.land, parent.cliff, parent.backdrop, mat] + parent.faces, room)
 				for bed in [false, true]:
 					var inside := ShaderMaterial.new()
 					inside.shader = DEEP

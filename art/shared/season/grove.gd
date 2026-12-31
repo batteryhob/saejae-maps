@@ -54,6 +54,7 @@ var lower_counts := {}
 var vale := {}
 var land:ShaderMaterial
 var cliff:ShaderMaterial
+var backdrop:ShaderMaterial # 맵 밖의 산(Sky/Distance). 벼랑과 같은 물감이되 선 없이 색과 바림만 남긴다
 var faces:Array[ShaderMaterial]=[] # 벽에서 따로 칠하는 면
 
 func _ready():
@@ -105,7 +106,7 @@ func _ready():
 		dusk.ranges(self)
 		dusk.steep(self)
 		var litter=dusk.litter(tree_rows,bounds)
-		for skin in [land,cliff]+faces:skin.set_shader_parameter("litter",litter)
+		for skin in [land,cliff,backdrop]+faces:skin.set_shader_parameter("litter",litter)
 	if frost:frost.ranges(self)
 	companions.shrubs(self,self,ground)
 	if dusk:dusk.stir(self)
@@ -214,6 +215,8 @@ func _surfaces():
 	if frost:frost.lay(land,mask,stage)
 	cliff=land.duplicate() as ShaderMaterial
 	cliff.set_shader_parameter("wall",true)
+	backdrop=cliff.duplicate() as ShaderMaterial
+	backdrop.set_shader_parameter("backdrop",true)
 	for part in stage.get_node("Pieces").get_children():
 		var kind=part.get_meta("kind","")
 		var skin=part.get_node_or_null("Skin")
@@ -236,9 +239,7 @@ func _surfaces():
 	for link in stage.data.links:
 		_stone_link(link)
 	for node in stage.get_node("Sky").get_children():
-		if node is MeshInstance3D:
-			node.material_override=cliff
-			ink.trace(node,"sky")
+		if node is MeshInstance3D:node.material_override=backdrop # 배경이라 먹선을 두르지 않는다
 		if node is WorldEnvironment:
 			# Only props and actors still take this fog. It fades them to paper.
 			var env=node.environment

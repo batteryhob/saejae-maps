@@ -60,6 +60,7 @@ var water_fx:=Node3D.new()
 
 var shader_land:ShaderMaterial
 var shader_rock:ShaderMaterial
+var backdrop:ShaderMaterial # 맵 밖의 산(Sky/Distance). 벼랑과 같은 물감이되 선 없이 색과 바림만 남긴다
 var clearances=[] # 걷는 이를 비켜서는 물감과 그 먹선
 var active_style:="" # 다 차리면 "light". tools/woodland의 검사가 이 값을 기다린다
 # grove.gd와 같은 이름으로도 내놓는다. 봄볕(season/bloom/spring.gd)이 D–F를 한 식으로 읽는다.
@@ -113,7 +114,7 @@ func _ready():
 	scenery.add_child(highland)
 	water_fx.name="Nerukyeoul"
 	scenery.add_child(water_fx)
-	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level,[shader_land,shader_rock])
+	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level,[shader_land,shader_rock,backdrop])
 	plant_ledge()
 	cliff_meadow=preload("res://art/d/fall/foot.gd").new().build(self)
 	preload("res://art/d/view/ridges.gd").new().build(scenery)
@@ -149,6 +150,8 @@ func paint():
 	shader_land.set_shader_parameter("wash_field",ImageTexture.create_from_image(load("res://art/d/site/wash.res")))
 	shader_rock=shader_land.duplicate()
 	shader_rock.set_shader_parameter("wall",true)
+	backdrop=shader_rock.duplicate()
+	backdrop.set_shader_parameter("backdrop",true)
 	shader_land.set_shader_parameter("root_mask",ImageTexture.create_from_image(load("res://art/d/contact.res")))
 	for path in SPRING+PAINTS:
 		var mat=own(load("res://art/"+path+".tres"))
@@ -199,9 +202,7 @@ func paint():
 			node.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 			# Without this the two cascades meet in a straight seam on the ground.
 			node.directional_shadow_blend_splits=true
-		if node is MeshInstance3D:
-			node.material_override=shader_rock
-			line.trace(node,"sky")
+		if node is MeshInstance3D:node.material_override=backdrop # 배경이라 먹선을 두르지 않는다
 
 # The outline follows the shader of its plant, and clears the walker with it.
 func outline():
@@ -213,7 +214,7 @@ func outline():
 # tiles reuse these same resources, so later tiles need no second pass.
 func settle_mist():
 	vale=Vale.build(ground,RECT,0.)
-	for mat in [shader_land,shader_rock]+local_mats:Vale.dress(mat,vale)
+	for mat in [shader_land,shader_rock,backdrop]+local_mats:Vale.dress(mat,vale)
 	Vale.dress_tree(scenery,vale)
 
 func _process(_delta):

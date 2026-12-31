@@ -1,14 +1,12 @@
-// Far ranges, ridge behind ridge. The first belts still carry strokes. Each belt behind gives
-// some of that up, and the last is a clean plane of pale blue. Every crest keeps one line of
-// the same neutral ink, only thinner belt by belt. Every ridge lets go on the way down and
-// stands in low mist, so the crest before it reads.
+// Far ranges, ridge behind ridge. 맵 밖의 배경이라 선도 획도 긋지 않고 산빛과 바림만으로 겹을 가른다.
+// Each belt behind gives up some of its light and shade, and the last is a clean plane of pale
+// blue. Every ridge gathers a little more of its own colour towards the crest, lets go on the
+// way down and stands in low mist, so the crest before it reads.
 // Unshaded, so ALBEDO is the displayed colour.
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform bool snow;
-uniform bool muk = true;
-uniform float sumuk = 0.0;
 uniform float still = 0.0; // 한겨울(M–O). 눈 덮인 먼 산을 하늘빛에서 밝은 청회색으로 돌린다
 varying vec3 wp;
 varying vec3 wn;
@@ -47,7 +45,6 @@ void fragment(){
 	float tier=clamp(UV.x,0.,1.);
 	float close=1.-tier;
 	float up=UV.y;
-	float jun=ss_jun(wp,ax,ay,n,d,1.7);
 	vec2 k=vec2(.31,.22);
 	float wash=ss_wash(wp.xz+k*wp.y,ax.xz+k*ax.y,ay.xz+k*ay.y,d,8.);
 	float key=dot(n,SS_SUN);
@@ -60,7 +57,6 @@ void fragment(){
 	air=mix(air,vec3(.905,.940,.970),still);
 	dye=mix(dye,mix(vec3(.520,.655,.795),vec3(.680,.795,.900),pow(tier,.8)),still);
 	float lee=1.-smoothstep(-.20,.55,key+.16*wash);
-	float mark=smoothstep(.10,.55,-jun)*smoothstep(.34,.86,up);
 	vec3 tone=mix(dye,dye*vec3(.900,.940,.980),lee*close);
 	tone=mix(tone,vec3(.872,.928,.905),.16*close*(1.-lee));
 	if(snow){
@@ -69,7 +65,6 @@ void fragment(){
 		vec3 cap=mix(mix(vec3(.628,.806,.962),vec3(.640,.765,.885),still),vec3(.968,.980,.982),smoothstep(-.30,.45,key+.20*wash));
 		tone=mix(cap,mix(vec3(.662,.830,.960),vec3(.715,.810,.900),still),smoothstep(.10,.75,tier));
 	}
-	tone=mix(tone,dye*vec3(.80,.885,.955),(.38+.15*sumuk)*mark*close);
 
 	// 기준서 3, 바림. Darkest at the crest, let go on the way down. The last plane stays even
 	// for longer and only its foot is lost.
@@ -77,12 +72,8 @@ void fragment(){
 	float body=mix(smoothstep(.36,.97,lift),smoothstep(.22,.74,lift),tier);
 	body*=smoothstep(.40,1.25,UV2.y+.45*drift);
 	vec3 col=mix(air,tone,body);
-	float barim=mix(.5,1.,lee)*smoothstep(.55,1.02,lift)*body;
-	col=mix(col,vec3(.335,.565,.668),.26*close*(snow?.4:1.)*barim);
-
-	// 기준서 1, 산마루. These crests are creases, where a facing ratio never reaches zero, so
-	// the line is measured from the crest itself in pixels (ss_ridge). 산빛은 그대로 두고 선만 무채
-	// 먹으로 긋는다. 안개에 잠기는 자리에서는 산과 함께 풀린다(body).
-	if(muk)col=mix(col,SS_MEOK,ss_ridge(UV2.x,tier,wash+.6*jun)*body);
+	// 산마루로 갈수록 제 산빛을 넓게 모아 뒤의 겹과 가른다(ss_barim). 볕 든 눈은 안개만큼 희어 그늘진 쪽에만
+	// 실으면 산마루가 뒤로 녹으므로, 눈 덮인 산은 어느 쪽에나 같은 몫을 싣는다.
+	col=mix(col,dye*vec3(.80,.865,.91),ss_barim(lift,tier,snow?1.:lee,wash)*body);
 	ALBEDO=col;
 }

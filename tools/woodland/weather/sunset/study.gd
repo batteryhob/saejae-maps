@@ -178,7 +178,7 @@ func _turn() -> void:
 	stone.set_shader_parameter("autumn", true)
 	var ground: Shader = load(home.path_join("ground.gdshader"))
 	var litter := _litter(stands)
-	for skin: ShaderMaterial in [grove.land, grove.cliff]:
+	for skin: ShaderMaterial in [grove.land, grove.cliff, grove.backdrop]:
 		skin.shader = ground
 		skin.set_shader_parameter("litter", litter)
 

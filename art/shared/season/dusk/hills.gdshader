@@ -203,7 +203,7 @@ void fragment(){
         float hair=.55*stroke+.60*fibre;
         float pull=stroke;
         float thread=0.; // 옅은 먹의 잔 붓. 여백에도 바위의 결은 남는다
-        if(sheer>.01){
+        if(sheer>.01 && !backdrop){ // 맵 밖의 배경에는 재의 농담만 남긴다
             thread=sheer*ss_sujik(p+vec3(5.3,2.1,8.7),px,py,side,vec2(.95,9.),d);
             hair=mix(hair,ss_sujik(p,px,py,side,vec2(2.1,17.),d),sheer);
             pull=mix(pull,ss_sujik(p+vec3(1.7,9.,4.1),px,py,side,vec2(5.2,34.),d),sheer);
@@ -271,11 +271,12 @@ void fragment(){
             float climb=smoothstep(blaze.x,blaze.y,p.y);
             float herd=side*clod(p.zy*vec2(.052,.024)+vec2(2.9,6.3)).x+(1.-side)*clod(p.xy*vec2(.052,.024)+vec2(2.9,6.3)).x;
             float blur=log2(1254.*max(length(px),length(py))); // 멀어지면 크기는 두고 흐리기만 한다
-            float lash=.85*herd+.86*fw_stain(p+vec3(3.1,0.,6.7),side,vec2(34.,130.),max(1.6,blur-5.1))+.30*fw_stain(p+vec3(8.3,2.,1.7),side,vec2(4.6,42.),max(1.6,blur-2.2));
+            float broad=.85*herd+.86*fw_stain(p+vec3(3.1,0.,6.7),side,vec2(34.,130.),max(6.,blur-5.1)); // 2 m보다 가는 결을 뭉갠 획의 폭
+            // 맵 밖의 배경에는 획을 세우지 않고 뭉갠 폭 그대로 번진 그을음만 둔다
+            float lash=backdrop?broad:.85*herd+.86*fw_stain(p+vec3(3.1,0.,6.7),side,vec2(34.,130.),max(1.6,blur-5.1))+.30*fw_stain(p+vec3(8.3,2.,1.7),side,vec2(4.6,42.),max(1.6,blur-2.2));
             float bar=mix(1.20,.70,climb);
             stain=rock*smoothstep(.25,.75,scar)*smoothstep(bar,bar+.13,lash);
             carried=mix(.30,.85,climb)*smoothstep(bar+.04,bar+.60,lash);
-            float broad=.85*herd+.86*fw_stain(p+vec3(3.1,0.,6.7),side,vec2(34.,130.),max(6.,blur-5.1)); // 2 m보다 가는 결을 뭉갠 획의 폭
             nook=mix(.52,.95,climb)*(1.-smoothstep(bar-.10,bar+.40,broad));
         }
     }

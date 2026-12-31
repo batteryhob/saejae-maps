@@ -1,4 +1,4 @@
-// 산, 벼랑, 큰 바위, 지은 것의 먹선. ink.gd가 지면, 벽, 바위, 건축 부품, 경계 밖의 산마다 같은 그물을 한 장 더 건다.
+// 산, 벼랑, 큰 바위, 지은 것의 먹선. ink.gd가 맵 안의 지면, 벽, 바위, 건축 부품마다 같은 그물을 한 장 더 건다.
 // Open cliff sheets have no back face at a cut. Let the near side of the
 // expanded shell reach across that edge as well. Depth rejects the interior.
 // The ink is thin, not opaque, so mist, rain and dusk behind it stay what they are.
@@ -14,7 +14,7 @@ uniform mat4 whole = mat4(1.); // 세계 → 몸을 감싼 상자를 -1~1로 본
 // 상자를 위에서 본 그림. 칸마다 제 몸이 선 높이로 r은 1-아래, g는 위다. 흰색이면 상자를 다 채운 몸이다.
 // 굽은 벼랑이나 처마가 넓은 집은 상자가 헐거워 그 안에 딴 물체가 든다. 상자 안이라도 제 몸이 없는 자리면 배경이다.
 uniform sampler2D plan : hint_default_white,filter_linear,repeat_disable;
-uniform float fold = 0.;       // 한 몸으로 치는 깊이의 한도(m). 0이면 몸을 따지지 않는다(지면과 먼 산)
+uniform float fold = 0.;       // 한 몸으로 치는 깊이의 한도(m). 0이면 몸을 따지지 않는다(지면)
 uniform float girth = 1000.;   // 몸의 가장 긴 변(m). 작은 것은 두르지 않는다
 uniform vec2 room = vec2(2.,.035); // 몸 뒤가 이만큼은 비어야 긋는다. x는 눈앞에서(m), y는 1 m 멀어질 때마다 더하는 몫
 #include "res://art/shared/season/sansu.gdshaderinc"
