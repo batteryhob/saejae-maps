@@ -224,6 +224,7 @@ static func _build(stage, water) -> ArrayMesh:
 	var jets := PackedVector4Array()
 	var course := Course.new()
 	course.through = PackedStringArray([SLIDE])
+	course.ledge = 0 # 벼랑 위는 _apron이 측량한 바닥(Bank.channel)을 따라간다. 끝줄을 더 당기면 그 사이의 바위가 물 위로 드러난다
 	course.lay(water, stage.ground, stage.data.bounds, river)
 	_turn(river)
 	# 붓은 물길마다 상류에서 잰 미터를 탄다. 절벽에서 떨어지는 물만 아래 소의 측선에서 새로 시작한다.
