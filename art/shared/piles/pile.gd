@@ -24,7 +24,7 @@ func _ready() -> void:
 	_snow = prop.row.kind == "snow"
 	_rng.seed = hash(prop.id)
 	_phase = _rng.randf_range(0., TAU)
-	_height = _rng.randf_range(.49, .574) if _snow else _rng.randf_range(.398, .433)
+	_height = _rng.randf_range(.69, .755) if _snow else _rng.randf_range(.398, .433)
 	var core := _view("Mound", _bank() if _snow else _bed(), MOUND)
 	if _snow:
 		Ink.new().trace(core, "boulder")
@@ -94,41 +94,55 @@ func _bed() -> ArrayMesh:
 	return _finish(tool)
 
 
-# 바람을 따라 부푼 마루와 밑에 접히는 그늘을 한 겹의 단면으로 빚는다.
-# 단면은 반경, 높이 순이다. 어깨가 겹쳐도 낱덩이가 둥근 공으로 보이지 않도록 낮게 누른다.
-const BANK := [Vector2(0.,1.), Vector2(.22,.986), Vector2(.40,.933), Vector2(.56,.837),
-		Vector2(.68,.696), Vector2(.733,.565), Vector2(.758,.46),
-		Vector2(.842,.31), Vector2(.938,.154), Vector2(1.,.04), Vector2(1.03,-.065)]
+# 눈은 마루를 높게, 어깨를 나직하게 쌓는다. 작은 덩이는 옆으로 흐르지 않게 둥근 단면을 쓴다.
+# 단면은 반경, 높이 순이다.
+const BANK := [Vector2(0.,1.), Vector2(.178,.986), Vector2(.335,.925), Vector2(.46,.831),
+		Vector2(.555,.718), Vector2(.618,.611), Vector2(.713,.458), Vector2(.82,.324),
+		Vector2(.928,.186), Vector2(.987,.076), Vector2(1.,-.054)]
+const CLUMP := [Vector2(0.,1.), Vector2(.34,.953), Vector2(.648,.777), Vector2(.848,.561),
+		Vector2(.97,.3), Vector2(1.,.092), Vector2(.994,-.075)]
 
 
 func _bank() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var first := _drift(tool, 0, Vector2.ZERO, Vector2(.69, .565), _height, 44)
+	var first := _drift(tool, 0, Vector2.ZERO, Vector2(.576, .519), _height, 44)
 	var side := -WIND.orthogonal()
 	for sign_ in [-1., 1.]:
-		var at: Vector2 = WIND * _rng.randf_range(-.26,.19) + side * (.329 * sign_)
-		first = _drift(tool, first, at, Vector2(.406, .317), _rng.randf_range(.17, .245), 24)
-	_drift(tool, first, -.455 * WIND, Vector2(.357,.33), .166, 24)
+		var at: Vector2 = WIND * _rng.randf_range(-.21,.19) + side * (.306 * sign_)
+		first = _drift(tool, first, at, Vector2(.30, .253), _rng.randf_range(.239, .316), 24)
+	first = _drift(tool, first, -.382 * WIND, Vector2(.272,.265), .212, 24)
+	# 양옆에 두 덩이와 세 덩이. 눈발처럼 작은 조각을 바닥 전체에 뿌리지 않는다.
+	for group in 2:
+		var ray := Vector2.from_angle(_phase + group * 2.85)
+		var offset := ray * _rng.randf_range(.626,.689)
+		for j in 2 + group:
+			var stride: float = [0., .206, -.172][j]
+			var spot := offset + ray.orthogonal() * stride
+			var radius: float = [.156, .10, .069][j] * _rng.randf_range(.92,1.08)
+			spot += ray * (.089 if j > 0 else 0.)
+			first = _drift(tool, first, spot, Vector2(radius, radius*.92), radius * 1.05, 16)
 	return _finish(tool)
 
 
 func _drift(tool: SurfaceTool, first: int, center: Vector2, width: Vector2, tall: float, steps: int) -> int:
 	var seed := _rng.randf_range(0., TAU)
-	for ring: Vector2 in BANK:
+	var small := tall < .42
+	var profile := CLUMP if small else BANK
+	for ring: Vector2 in profile:
 		for j in steps:
 			var a := j * TAU / steps
-			var wave := .086 * sin(3. * a + seed) + .042 * sin(5. * a - seed) + .014 * cos(8. * a + seed)
+			var wave := .069 * sin(3. * a + seed) + .037 * sin(5. * a - seed)
 			var r := Vector2.from_angle(a) * width * ring.x * (1. + wave)
 			var roll := smoothstep(.33, .57, ring.y) * (1. - smoothstep(.59, .84, ring.y))
-			r.x += width.x * (.263 * ring.y + .098 * roll * maxf(0., cos(a)))
+			r.x += width.x * (.084 if small else .235) * ring.y + .029 * roll * maxf(0., cos(a)) * width.x
 			var p := center + WIND * r.x - WIND.orthogonal() * r.y
-			var rel := ring.y + ring.x * (.034 * sin(4.*a+seed) + .043 * sin(a-seed))
+			var rel := ring.y + ring.x * (.022 * sin(4.*a+seed) + .034 * sin(a-seed))
 			var y := _floor_at(p) + tall * rel - .013
 			tool.set_uv(Vector2(rel, tall))
 			tool.add_vertex(Vector3(p.x, y, p.y))
-	_faces(tool, BANK.size(), steps, first)
-	return first + BANK.size() * steps
+	_faces(tool, profile.size(), steps, first)
+	return first + profile.size() * steps
 
 
 static func _faces(tool: SurfaceTool, rings: int, sides: int, start: int) -> void:

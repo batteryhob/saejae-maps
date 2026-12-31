@@ -32,7 +32,8 @@ func _exercise(key: String, dawn: Node) -> void:
 			_heap(row, camps, water)
 	_check(heaps == (current_scene.data.arenas.size() if key in "jklmno" else 0), key + " 마당별 더미 수")
 	await super._exercise(key, dawn)
-	print("[campfire] ", key, " fires=", index, " heaps=", heaps, " failures=", failures)
+	print("[piles] ", key, " heaps=", heaps, " failures=", failures)
+	print("[campfire] ", key, " fires=", index, " failures=", failures)
 
 
 func _enemies(id: String) -> Array[Vector3]:
@@ -114,17 +115,42 @@ func _heap_skin(row: Dictionary) -> void:
 		_check(node.is_visible_in_tree() and paint and paint.shader, label + " 외형·채색 누락")
 		if part == "Wash":
 			_wash_contact(node, tag)
+		elif part == "Leaves":
+			_leaf_span(node.mesh, tag)
 		elif part == "Mound":
 			var contact := INF
+			var peak := -INF
 			for v: Vector3 in node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 				var p := node.to_global(v)
-				contact = minf(contact, p.y - current_scene.ground.height(p.x, p.z))
+				var lift := p.y - float(current_scene.ground.height(p.x, p.z))
+				contact = minf(contact, lift)
+				peak = maxf(peak, lift)
+			if row.kind == "snow":
+				_check(peak >= .64 and peak <= .80, "%s 눈마루 높이 %.3f m" % [tag, peak])
 			_check(contact >= -.12 and contact <= 0., "%s 밑면과 지면 차이 %.3f m" % [tag, contact])
 			# 덧얹는 잎과 지면의 바림은 더미 본체 크기에 포함하지 않는다.
 			var size := node.mesh.get_aabb().size
 			var width := maxf(size.x, size.z)
 			_check(node.mesh is ArrayMesh and width >= 1.0 and width <= 1.95 and size.y >= 0.4 and size.y <= 0.99,
 					"%s 본체 크기 %s" % [label, size])
+
+
+# 잎은 잎맥의 시작점(UV2.x=0)에서 차례로 펼친다. 경사에 좌우되지 않는 수평 반경으로 잰다.
+func _leaf_span(mesh: ArrayMesh, tag: String) -> void:
+	var arrays := mesh.surface_get_arrays(0)
+	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var marks: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	if marks.size() != positions.size():
+		_check(false, tag + " 잎 가장자리 정보 누락")
+		return
+	var root_xz := Vector2.ZERO
+	var reach := 0.
+	for i in marks.size():
+		var at := Vector2(positions[i].x, positions[i].z)
+		if marks[i].x == 0.:
+			root_xz = at
+		reach = maxf(reach, root_xz.distance_to(at))
+	_check(reach >= .13 and reach <= .21, "%s 큰 잎 반경 %.3f m" % [tag, reach])
 
 
 # 낙엽·눈더미 너머 두 자리 사이의 각을 기준으로 사람 자리를 잡는다. 반대쪽의 세 번째 후보는 제외한다.

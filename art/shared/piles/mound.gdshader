@@ -28,17 +28,17 @@ void fragment() {
 	if (snow) {
 		// 바람받이 아래는 쪽빛, 솟은 등은 한지의 흰 여백으로 남긴다.
 		float h = UV.x + .086*hand;
-		float face = .57*n.y + .43*key + .16*hand + .12*(h-.45);
-		float lightness = smoothstep(.424,.552,face);
+		float face = .46*n.y + .32*key + .139*hand + .324*h;
+		float lightness = smoothstep(.42,.55,face);
 		vec3 foot = vec3(.29,.488,.692);
-		vec3 half_ = mix(vec3(.522,.682,.84), vec3(.716,.848,.973),smoothstep(.0,.48,face));
+		vec3 half_ = mix(vec3(.564,.727,.882), vec3(.716,.848,.973),smoothstep(.0,.48,face));
 		c = mix(foot,half_,smoothstep(.015,.38,h));
 		c = mix(c,vec3(.994,.992,.974),lightness*smoothstep(.115,.49,h));
 		c += .058*hand;
 		// 눈등이 접힌 쪽에만 붓을 짧게 끊는다. 한 바퀴 감는 테두리는 만들지 않는다.
 		float fold = h + .09*sin(8.*at.x + 2.3*at.y) + .09*hand;
 		float bristle = 1.-smoothstep(.008,.028+fwidth(fold),abs(fold-.51));
-		float curve = bristle*smoothstep(.03,.20,scuff+.13*wash)*smoothstep(.36,.50,UV.y);
+		float curve = bristle*smoothstep(.02,.18,scuff+.13*wash)*smoothstep(.42,.60,UV.y);
 		c = mix(c,vec3(.30,.514,.754),.55*curve*(1.-lightness));
 	} else {
 		// 겉잎 틈으로 보이는 눌린 적갈색 속잎.

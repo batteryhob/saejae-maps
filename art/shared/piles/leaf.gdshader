@@ -30,11 +30,11 @@ void fragment() {
 	c = mix(c, c*vec3(.806,.69,.79), shade_line);
 	// 서너 픽셀이 안 되는 잎맥은 넓게 번지지 않도록 걷는다.
 	float aa = max(.001,fwidth(UV.x));
-	float near_ = 1.-smoothstep(.065,.24,aa);
+	float near_ = 1.-smoothstep(.054,.19,aa);
 	float stem = 1.-smoothstep(.013,.032+aa,abs(UV.x+.017*hand));
 	c = mix(c,mix(c,vec3(1.,.809,.365),.48),near_*stem*smoothstep(-.2,.11,UV.y)*(1.-smoothstep(.48,.84,UV.y)));
 	float edge = smoothstep(.88,.998,UV2.x+.083*hand);
-	c = ss_hold(c, .65*near_*edge);
+	c = ss_hold(c, .52*near_*edge);
 	vec4 air = ss_veil(world_p,d);
 	vec3 lit = mix(c,air.rgb,air.a);
 	vec3 shade = mix(mix(ss_shade(c,0.),c,.51),air.rgb,air.a);
