@@ -1,5 +1,7 @@
 # 문경새재 · 산에 오르며 달라지는 계절
 
+> 아래 화면과 ZIP은 건축 통합 이전 계절판이다. [최신 게임과 설치 안내](../../README.md)에서 현재 판을 받는다.
+
 [게임 카메라와 입력 검증 방법](verify.md) · [이전 아트](../nature/README.md) · [기존 지형과 동선](../preart/README.md)
 
 [Godot 4.7.2 프로젝트 ZIP · 92.1 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/7af0d789d88adc62a778d4207629857f8216c39e) · [15맵 한눈에 보기](gallery/season-index.jpg) · [계절 효과 영상](gallery/moving-seasons.mp4) · [15초 이동 영상](gallery/season-walks.mp4) · [풀·꽃·억새 및 나무 전수 조사](vegetation.md) · [새 관목 아홉 종](../nature/checks/thicket-forms.jpg)

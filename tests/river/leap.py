@@ -1,12 +1,13 @@
 """막아 둔 자리를 몸으로 넘어 본다. 시작 자리에서 정한 쪽으로 무작위로 달리고 뛰고 구르기를 되풀이한다(leap.gd).
 
-목록(leaps/*.json)의 한 줄은 다음과 같다.
+--cases에 지정한 JSON의 한 항목은 다음과 같다.
   past    [nx, nz, d]. nx·x + nz·z가 d를 넘으면 넘은 것이다
   aim     달리는 쪽(시점과 같은 각도), spread 그 좌우로 흔드는 폭
   scan    [x0, z0, x1, z1, 간격]. 땅과 바위의 윗면을 훑어 넘는 데 필요한 가장 낮은 고개를 잰다
 넘은 시도가 하나라도 있으면 종료값이 1이다. 넘지 못했다는 것은 이 시도 안에서만이다. 시도의 수와 자리를 함께 적는다.
 
 python3 -B tests/river/run.py tests/river/leap.py --cases tests/river/leaps/d.json --source . --out OUT.json
+python3 -B tests/river/leap.py --cases tests/summer/recovery/i-outlet.json --source GAME --out OUT.json
 """
 import argparse
 import heapq

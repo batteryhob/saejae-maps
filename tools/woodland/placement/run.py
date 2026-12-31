@@ -11,6 +11,8 @@ import sys
 import time
 
 from young import drop_young
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / ".agents/skills/saejae-level-review/scripts"))
+from runtime_files import copy_game
 
 TOOLS = Path(__file__).resolve().parent
 MAPS = 'abcdef'
@@ -54,7 +56,7 @@ def godot(script, *args, log):
 
 def prepare(source):
     print('Copying source project into an isolated directory', flush=True)
-    shutil.copytree(source, 'game', ignore=shutil.ignore_patterns('.git', '.godot'))
+    copy_game(source, Path("game"))
     PLANS.mkdir(parents=True, exist_ok=True)
     for m in MAPS:
         (PLANS/f'{m}.json').write_text('[]\n')
@@ -179,7 +181,7 @@ def bake(m):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument('--game', type=Path, help='review project containing project.godot')
+    source.add_argument('--game', type=Path, help='Godot project containing project.godot')
     source.add_argument('--replay', type=Path, help='prior output directory with recorded candidate checks')
     parser.add_argument('--out', type=Path, required=True, help='new output directory')
     parser.add_argument('--compare', action='store_true', help='require byte-identical plans to those in --game')

@@ -12,11 +12,10 @@
 
 Linux에서 Godot 4.7.2 표준 빌드, C++17 컴파일러와 Python 3.12가 필요하다. 확인한 라이브러리 버전은 NumPy 2.3.5와 SciPy 1.17.0이다. 도구가 의존성을 설치하거나 네트워크에 접속하는 단계는 없다. `godot`과 `g++`을 PATH에서 찾거나 `--godot` 옵션과 `CXX` 환경 변수로 각 실행 파일 경로를 지정한다.
 
-저장소 루트에서 먼저 [검수본](../review/README.md)을 프로젝트 밖에 만들고 배치를 다시 계산한다.
+저장소 루트에서 실행한다. 전체 생성과 추가 식재, 지형 보정은 [배포 파일 규칙](../../../.agents/skills/saejae-level-review/scripts/runtime_files.py)을 공유한다. 건축물·충돌·텍스처 가져오기 설정을 사본에 함께 담는다. [촬영 단축키](../review/README.md)는 배치 계산에 필요하지 않다.
 
 ```sh
-python3 tools/woodland/review/build.py --game . --out ../saejae-review
-python3 tools/woodland/placement/run.py --game ../saejae-review --out ../grove-build
+python3 tools/woodland/placement/run.py --game . --out ../grove-build
 python3 tools/woodland/placement/art_check.py ../grove-build
 python3 tools/woodland/placement/compare_art.py . ../grove-build/game
 ```
@@ -72,7 +71,7 @@ python3 tools/woodland/placement/run.py --replay ../grove-build --out ../grove-r
 
 ## 촬영본과 실제 배포 자료 대조
 
-검수본의 이식표, 접지 음영, 수관 아래 채색 파일 18개의 기준 해시가 `audit/assets.json`에 들어 있다. 다음 명령은 기준 검수본과 재생성본을 동시에 확인한다. `.` 자리에 패치를 적용한 실제 게임 폴더를 지정해도 된다. 재질이나 지형을 의도적으로 바꾸면 새 검수를 거쳐 기준 자료를 갱신한다.
+검수본의 이식표, 접지 음영, 수관 아래 채색 파일 18개의 기준 해시가 `audit/assets.json`에 들어 있다. 다음 명령은 기준 검수본과 재생성본을 동시에 확인한다. `.` 자리에 실제 게임 폴더를 지정해도 된다. 재질이나 지형을 의도적으로 바꾸면 새 검수를 거쳐 기준 자료를 갱신한다.
 
 ```sh
 python3 tools/woodland/placement/compare_art.py . ../grove-build/game

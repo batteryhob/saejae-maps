@@ -1,12 +1,16 @@
 """Reproduce the two S1 short losses of ground contact. Instrument a temporary test driver."""
+from contextlib import redirect_stdout
 import json
 import os
 from pathlib import Path
-import shutil
+import runpy
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / '.agents/skills/saejae-level-review/scripts'))
+from runtime_files import copy_game
 
 
 def main():
@@ -16,13 +20,9 @@ def main():
     with tempfile.TemporaryDirectory() as name:
         work = Path(name)
         game = work / 'game'
-        game.mkdir()
-        for item in ('project.godot', 'main.tscn', 'maps', 'src', 'fonts', 'pieces', 'art'):
-            source = ROOT / item
-            if source.is_file():
-                shutil.copyfile(source, game / item)
-            elif source.is_dir():
-                shutil.copytree(source, game / item)
+        copy_game(ROOT, game)
+        with redirect_stdout(sys.stderr):  # Keep stdout a single JSON document.
+            runpy.run_path(str(ROOT / 'tests/spring/qa-travel/play.py'))['import_copy'](game)
         for key, mode, segment in [('a','floor','a_f16'), ('c','joins','c_f21~c_f18')]:
             report[key] = {}
             for wait in (6, 30):

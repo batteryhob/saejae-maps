@@ -2,7 +2,7 @@
 
 > [계절별 15맵과 현재 검수](../../docs/seasons/README.md)에서 시작한다. 이 문서의 6맵 이식표·음영·채색 18개는 계절 연출이 들어간 판 기준이다. [최초 통합본](../../docs/nature/README.md)을 대조할 때는 `--reference tools/woodland/audit/assets-d6de672.json`을 쓴다. 옛 촬영본을 비교할 때는 `--reference tools/woodland/audit/assets-324fe9e.json`을 지정한다.
 
-저장소 최상위에서 실행한다. 아래 검사는 Godot 4.7.2, Python 3.10 이상, Git을 사용한다. 결과물을 다시 만들 때는 프로젝트 밖의 새 폴더를 지정한다.
+저장소 최상위에서 실행한다. 아래 검사는 Godot 4.7.2, Python 3.10 이상을 사용한다. 결과물을 다시 만들 때는 프로젝트 밖의 새 폴더를 지정한다.
 
 ## 실행본과 검수본 확인
 
@@ -15,10 +15,10 @@ godot --headless --path . --fixed-fps 60 --script "$PWD/tools/woodland/audit/upd
 
 첫 명령은 맵별 이식표, 접지 음영, 수관 아래 채색 파일 18개를 [촬영 기준](audit/assets.json)과 대조한다. 다음 두 스크립트는 타일을 오갈 때의 거리별 모델 전환과 실제 14개 촬영 구간에서의 나무별 전환을 검사한다.
 
-[검수본 생성](review/README.md)을 마친 뒤 다음 명령으로 전 구간의 보행, 시점, 계절 연출과 나무 표시를 확인한다. 마지막 행은 `PASSED 14`다.
+[검수본 생성](review/README.md)을 마친 뒤 다음 명령으로 A~F 14곳의 보행과 시점, 게임의 밤빛·새벽빛과 봄꽃, 나무 표시를 확인한다. 마지막 행은 `PASSED 14`다.
 
 ```sh
-godot --headless --path ../saejae-review --fixed-fps 60 --script "$PWD/tools/woodland/audit/validate.gd" -- "$PWD/tools/woodland/audit"
+godot --headless --path ../saejae-review --fixed-fps 60 --script "$PWD/tools/woodland/audit/validate.gd"
 ```
 
 [성목 배치 재생성과 간섭 검사](placement/README.md) · [보행 영상 재촬영](capture/README.md) · [촬영 위치와 조작](review/사용법.md)

@@ -1,8 +1,6 @@
 extends CanvasLayer
 ## Private walking review. Only the initial placement and the explicit shortcuts
 ## move the player. Journey still owns portals, save data and gameplay progression.
-const LightSet = preload("res://review/sun.gd")
-const PetalGust = preload("res://review/petals.gd")
 const UIFont = preload("res://src/ui_font.gd")
 const MAP_IDS = ["a","b","c","d","e","f"]
 const SPOTS = {
@@ -12,14 +10,11 @@ const SPOTS = {
     "f1":"물길 옆 바위틈", "f2":"산벚나무 아래", "f3":"고갯마루"
 }
 var points: Array = JSON.parse_string(FileAccess.get_file_as_string("res://review/route.json"))
-var times: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://review/times.json"))
 var point := 0
 var _pending := -1
 var _selected := 0
 var _now := ""
-var _clock := 0.0
-var _gusts: Array[Node3D] = []
-var _breeze := true
+var recording := false  # replay.gd places the actor after sampling the actual map entrance.
 var _caption := Label.new()
 var _fade: Tween
 @onready var _journey := get_node("/root/Journey")
@@ -50,29 +45,35 @@ func _first(id: String) -> int:
     return -1
 
 
+# The walking audit and the recorder observe the same live effects after streaming.
+func has_art(stage: Node, id: String) -> bool:
+    if id not in MAP_IDS or stage.data.map != id:
+        return false
+    var skin: Node = stage.piece("ground").get_node_or_null("Skin")
+    if not skin:
+        return false
+    var grove := skin.get_node_or_null("Dressing" if id == "d" else "SeasonStudy")
+    if not grove or not (grove.active_style == "light" if id == "d" else grove.built):
+        return false
+    var light := skin.get_node_or_null("FirstLight")
+    var petals := skin.get_node_or_null("Blossom") as MultiMeshInstance3D
+    if id in ["a", "b", "c"]:
+        return light != null and petals == null and light.hour >= 0.0 and light.hour <= 1.0
+    return light == null and petals != null and petals.is_visible_in_tree() and petals.multimesh != null \
+        and petals.multimesh.instance_count == petals.COUNT + petals.NEAR
+
+
 func _arrive(id: String, _entry: String) -> void:
     var stage = get_tree().current_scene
-    if not id in MAP_IDS or not stage or not stage.is_in_group("map"):
+    if recording or not id in MAP_IDS or not stage or not stage.is_in_group("map"):
         return
     _now = id
-    LightSet.setup(stage, id, times[id])
-    _gusts.clear()
-    if id in ["d","e","f"]:
-        for row in points:
-            if not row[0].begins_with(id):
-                continue
-            var wind := PetalGust.new()
-            stage.add_child(wind)
-            wind.setup(stage, _pin(stage, row, 1), _pin(stage, row, 3), row[0])
-            wind.visible = _breeze
-            _gusts.append(wind)
     if _selected >= 0 and points[_selected][0].begins_with(id):
         _place(_selected)
     else:
         # Keep natural portal / checkpoint arrivals on their original tiles.
         point = _first(id)
-        _clock = 0.
-        _message(times[id].clock + "   " + times[id].label + "     ·     H  조작 안내")
+        _message(stage.data.title + "     ·     H  조작 안내")
     _selected = -1
 
 
@@ -91,10 +92,9 @@ func _place(index: int) -> void:
     stage.player.place(Transform3D(Basis(Vector3.UP,yaw),start))
     stage.player.camera.pitch = deg_to_rad(row[7])
     point = index
-    _clock = 0.
-    _message("%02d / %02d    %s    ·    %s %s\n[  ]   촬영지 이동      1–6   맵 선택      H   조작 안내" % [
-        point+1, points.size(), SPOTS[row[0]], times[_now].label, times[_now].clock])
-    print("REVIEW ",row[0]," ",stage.player.global_position," ",_gusts.size()," gusts")
+    _message("%02d / %02d    %s    ·    %s\n[  ]   촬영지 이동      1–6   맵 선택      H   조작 안내" % [
+        point+1, points.size(), stage.data.title, SPOTS[row[0]]])
+    print("REVIEW ",row[0]," ",stage.player.global_position)
 
 
 func _message(words: String, seconds := 4.) -> void:
@@ -125,18 +125,13 @@ func _input(event: InputEvent) -> void:
     elif key == KEY_R:
         _pending = point
     elif key == KEY_H:
-        _message("W A S D   걷기      마우스 · 방향키   둘러보기\n1–6   맵 선택      [  ]   촬영지 이동      R   제자리로\nP   꽃잎 바람      M   지도      Esc   메뉴",8.)
-    elif key == KEY_P and not _gusts.is_empty():
-        _breeze = not _breeze
-        for gust in _gusts:
-            gust.visible = _breeze
-        _message("길 위 꽃잎 바람     " + ("켬" if _breeze else "끔"),1.7)
+        _message("W A S D   걷기      마우스 · 방향키   둘러보기\n1–6   맵 선택      [  ]   촬영지 이동      R   제자리로\nM   지도      Esc   메뉴",8.)
     else:
         return
     get_viewport().set_input_as_handled()
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
     if _selected >= 0 or _journey.traveling or not get_tree().current_scene:
         _pending = -1
         return
@@ -149,11 +144,6 @@ func _physics_process(delta: float) -> void:
         else:
             _selected = index
             _switch.call_deferred(id)
-            return
-    for gust in _gusts:
-        if is_instance_valid(gust):
-            gust.update_time(_clock)
-    _clock += delta
 
 
 func _switch(id: String) -> void:

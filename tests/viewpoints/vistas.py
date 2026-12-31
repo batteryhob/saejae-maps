@@ -5,11 +5,13 @@ import json
 import math
 import os
 from pathlib import Path
-import shutil
 import subprocess
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / ".agents/skills/saejae-level-review/scripts"))
+from runtime_files import copy_game
 
 
 def read(path):
@@ -98,13 +100,7 @@ def main():
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
         game = tmp/"game"
-        game.mkdir()
-        for key in ["project.godot", "main.tscn", "maps", "src", "fonts", "art", "pieces"]:
-            path = opt.source/key
-            if path.is_file():
-                shutil.copyfile(path, game/key)
-            elif path.is_dir():
-                shutil.copytree(path, game/key)
+        copy_game(opt.source, game)
         env = dict(os.environ, HOME=name, XDG_DATA_HOME=str(tmp/"data"),
                    XDG_CACHE_HOME=str(tmp/"cache"), XDG_CONFIG_HOME=str(tmp/"config"))
         imp = subprocess.run(["godot", "--headless", "--path", str(game), "--editor", "--import"],

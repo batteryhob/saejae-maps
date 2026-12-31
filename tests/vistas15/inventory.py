@@ -10,21 +10,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".agents/skills/saejae-level-review/scripts"))
-from stage import RUNTIME, BUILDINGS, fingerprint, require
+from runtime_files import RUNTIME, BUILDINGS, extracted_texture, player_file
+from stage import fingerprint, require
 from runtime_zip import verify_package
 from seasonal_play import sources
-
-
-def player_file(path):
-    if path.suffix == ".md":
-        return False
-    if path.parts[0] not in BUILDINGS:
-        return True
-    if path.name.startswith((".", "test_")):
-        return False
-    if path.parts[:2] in {("gwan", "held"), ("gwan", "review"), ("jeongja", "maps")}:
-        return False
-    return path.as_posix() not in {"jeongja/review.gd", "jeongja/review_d.tscn", "jeongja/overlook.gd"}
 
 
 def inventory():
@@ -35,7 +24,7 @@ def inventory():
     result = {}
     for name in git("ls-files", "--", *RUNTIME).splitlines():
         p = Path(name)
-        if not player_file(p):
+        if not player_file(p, ROOT):
             continue
         file = ROOT / p
         require(file.is_file() and not file.is_symlink(), name)
@@ -56,13 +45,13 @@ def check_tree(folder, files):
     for part in RUNTIME:
         for path in (folder / part).rglob("*"):
             key = path.relative_to(folder).as_posix()
-            if key in files or not path.is_file() or path.suffix in {".uid", ".import"}:
+            if key in files or not path.is_file() or path.suffix == ".uid":
                 continue
-            # Imported .glb textures written out by Godot, beside their source.
-            model, _, material = path.stem.partition("_")
-            if (part in BUILDINGS and path.suffix == ".jpg" and
-                    material in ("Giwa", "Granite", "Pine", "Maru", "Celadon") and
-                    path.with_name(model + ".glb").is_file()):
+            if path.suffix == ".import":
+                source = path.with_suffix("")
+                if source.is_file() and (source.suffix in {".glb", ".ttf"} or extracted_texture(source)):
+                    continue
+            if part in BUILDINGS and extracted_texture(path):
                 continue
             raise ValueError(f"Unexpected runtime file: {key}")
 

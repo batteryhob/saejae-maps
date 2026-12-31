@@ -7,6 +7,7 @@ import unittest
 from zipfile import ZipFile
 
 from runtime_zip import measured, write_package, verify_package
+from runtime_files import copy_game
 from stage import RUNTIME, files, fingerprint
 
 
@@ -67,6 +68,45 @@ class PackageTest(unittest.TestCase):
         self.refresh()
         with self.assertRaisesRegex(ValueError, "unexpected"):
             measured(self.survey)
+
+    def test_game_and_review_files_in_one_tree(self):
+        chosen = {"art/shared/paper.png", "art/shared/paper.png.import", "jeongja/stroke.png",
+                  "jeongja/stroke.png.import", "jeongja/jeongja.glb",
+                  "maps/a.tscn", "grotto/rock.glb", "pieces/a/a_cave.tscn", "art/d/field.gd"}
+        skipped = {"art/WOODLAND.md", "art/shared/paper.gdshader.uid", "grotto/test_prayer.gd", "src/work.tmp",
+                   "grotto/rock_Granite.jpg", "grotto/rock.glb.import", "gwan/review/f.tscn",
+                   "jeongja/maps/b.tscn", "jeongja/review.gd", "fonts/NanumGothic-Bold.ttf.import",
+                   "jeongja/jeongja_Giwa.jpg", "jeongja/jeongja_Giwa.jpg.import",
+                   "jeongja/maps/b.png", "jeongja/maps/b.png.import", "art/shared/lost.png.import"}
+        for folder in ("seokdeung", "seonghwang", "hongye"):
+            Path(folder).mkdir()
+        for key in chosen | skipped:
+            path = Path(key)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(key)
+        self.assertEqual(set(files(RUNTIME)), set(self.inputs) | chosen)
+        game = self.root / "player"
+        copy_game(Path.cwd(), game)
+        copied = {p.relative_to(game).as_posix() for p in game.rglob("*") if p.is_file()}
+        self.assertEqual(copied, set(self.inputs) | chosen)
+        for path in copied:
+            self.assertEqual((game/path).read_bytes(), Path(path).read_bytes())
+        Path("seokdeung").rmdir()
+        with self.assertRaisesRegex(ValueError, "seokdeung"):
+            files(RUNTIME)
+        with self.assertRaisesRegex(FileNotFoundError, "seokdeung"):
+            copy_game(Path.cwd(), self.root / "missing")
+
+    def test_isolated_preart_copy(self):
+        Path("maps").mkdir()
+        Path("maps/a.tscn").touch()
+        game = self.root / "player"
+        copy_game(Path.cwd(), game)
+        self.assertTrue((game / "maps/a.tscn").is_file())
+        with self.assertRaises(FileExistsError):
+            copy_game(Path.cwd(), game)
+        with self.assertRaises(ValueError):
+            copy_game(Path.cwd(), Path("src/nested"))
 
     def test_interim_survey(self):
         record = json.loads(self.survey.read_text())

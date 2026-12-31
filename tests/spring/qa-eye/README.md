@@ -11,6 +11,8 @@ python3 -B "$tool" --stage 1 --maps a --out "$out/control" \
   --cases tests/viewpoints/vistas.json --before docs/evidence/vistas.json
 ```
 
+개발 저장소에서 [공용 광선 검사](../../viewpoints/sweep.gd)와 [조망 촬영](../../viewpoints/vista.gd)을 가져와 [맵 선택을 처리하는 코드](views.gd)와 함께 실행한다. 다른 게임 사본은 `--source`로 지정한다.
+
 화면이 없으면 촬영 명령 앞에 `xvfb-run -a -s "-screen 0 1920x1920x24"`를 붙인다. 같은 디스플레이에서 `qa-travel`과 촬영 잠금을 공유한다. 필요하면 두 도구에 같은 `SAEJAE_QA_DISPLAY_LOCK` 파일 경로를 지정한다. 직접 같은 잠금을 한 번 더 걸지 않는다.
 
 - `--source`를 생략하면 상위 프로젝트를 찾는다. `--out`은 프로젝트 밖의 새 폴더다. 생략하면 임시 폴더를 만들고 위치를 출력한다. 게임 사본, 캐시와 플레이어 프로필은 종료 시 정리한다.

@@ -1,7 +1,6 @@
 extends SceneTree
 const Grid=preload("res://art/shared/stream_grid.gd")
 var ui: Node
-var scratch: String
 var marks: Array
 var seen := 0
 
@@ -23,7 +22,6 @@ func tap(key: Key):
         await process_frame
 
 func run():
-    scratch = OS.get_cmdline_user_args()[0]
     ui = root.get_node_or_null("Review")
     if not ui or not "points" in ui:
         return fail("review not loaded")
@@ -57,18 +55,12 @@ func run():
             return fail("wrong location "+key+" "+str(p)+" "+str(cam.yaw)+" "+str(expected)+" "+str(cam.pitch))
         if not current_scene.player.is_on_floor() or root.get_camera_3d()!=cam or not current_scene.get_node("Hud").visible or root.msaa_3d!=Viewport.MSAA_4X:
             return fail("broken ground/camera/HUD/MSAA "+key)
-        if ui._gusts.is_empty() != (id in ["a","b","c"]):
-            return fail("wrong petals "+key)
-        if not ui._gusts.is_empty():
-            for petal in ui._gusts:
-                var mm=petal.get_child(0).multimesh
-                if mm.instance_count<100 or not petal.visible:
-                    return fail("sparse or invisible petals")
-        var sun:Node3D
+        if not ui.has_art(current_scene,id):return fail("missing gameplay art "+key)
+        var sun:DirectionalLight3D
         for n in current_scene.get_node("Sky").get_children():
             if n is DirectionalLight3D and n.shadow_enabled:
                 sun=n
-        if not sun or absf(sun.light_energy-ui.times[id].energy)>.0005:
+        if not sun or not sun.is_visible_in_tree() or sun.light_energy<=0.:
             return fail("bad lights "+key)
         var grove = current_scene.piece("ground").get_node("Skin/" + ("Dressing" if id == "d" else "SeasonStudy"))
         var full_detail=Vector3i()
@@ -127,15 +119,8 @@ func run():
         var step:float=p.distance_to(current_scene.player.global_position)
         if step<.14:
             return fail("couldn't move "+key)
-        print("CHECK ",key," moved=",step," gusts=",ui._gusts.size()," sun=",sun.light_energy)
+        print("CHECK ",key," moved=",step," sun=",sun.light_energy)
         seen+=1
-        if key=="e2":
-            await tap(KEY_P)
-            if ui._gusts[0].visible:
-                return fail("toggle off failed")
-            await tap(KEY_P)
-            if not ui._gusts[0].visible:
-                return fail("toggle on failed")
         if key=="b11":
             await tap(KEY_R)
             for _k in 8:await process_frame

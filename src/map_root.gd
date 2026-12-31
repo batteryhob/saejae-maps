@@ -13,6 +13,7 @@ extends Node3D
 
 signal playable()
 
+const MapData := preload("res://src/map_data.gd")
 const Schema := preload("res://src/schema.gd")
 const Ground := preload("res://src/geo/ground.gd")
 const Wall := preload("res://src/geo/wall.gd")
@@ -117,8 +118,7 @@ class Made:
 func _ready() -> void:
 	add_to_group("map")
 	_journey.tree_exiting.connect(_forget)  # Journey는 게임이 꺼질 때 트리를 떠난다. 여는 도중에 꺼도 놓는다
-	if data_script != null:
-		data = data_script.get_script_constant_map().get("DATA", {})
+	data = MapData.read(data_script)
 	var wishes: PackedStringArray = _journey.begin(data.get("map", ""))
 	# Veil이 가린 화면을 한 번 그린 뒤 오래 걸리는 계산을 시작한다
 	await get_tree().process_frame
@@ -152,7 +152,7 @@ func _ready() -> void:
 		prop.settle()
 	for door: Area3D in props_of("portal") + props_of("gate"):
 		_arrival(door.id)  # 들어온 문이 아니어도 도착 자리에 바닥이 없으면 여기서 멈춘다
-		if door.row.has("to") and Hud.Atlas.data_of(door.row["to"]).is_empty():
+		if door.row.has("to") and MapData.of(door.row["to"]).is_empty():
 			stop("%s 너머 %s 맵의 데이터를 열 수 없다" % [door.id, door.row["to"]])
 
 	# 든 돌이 그리는 프레임마다 손의 자리를 물으므로, 프레임을 넘기기 전에 player부터 세운다

@@ -1,13 +1,14 @@
-"""Recreate the optional Godot review in an independent directory."""
+"""Add camera shortcuts to an isolated copy without touching any game files."""
 import argparse
 import json
-import os
 from pathlib import Path
 import shutil
-import subprocess
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2] / ".agents/skills/saejae-level-review/scripts"))
+from runtime_files import copy_game
 
 
 def main():
@@ -29,20 +30,10 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         game = Path(temp) / "game"
-        game.mkdir()
-        for name in ("art", "fonts", "maps", "src"):
-            shutil.copytree(source / name, game / name, ignore=shutil.ignore_patterns(
-                ".godot", "__pycache__", "*.uid", "*.import"))
-        for name in ("project.godot", "main.tscn"):
-            shutil.copyfile(source / name, game / name)
-        # Keep patching independent of Git worktrees. Context indentation is
-        # normalized in the patch, so preserve existing shader indentation.
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        env["GIT_CEILING_DIRECTORIES"] = temp
-        subprocess.run(["git", "apply", "--ignore-space-change", HERE / "lighting.patch"],
-                       cwd=game, check=True, env=env)
-        shutil.copytree(HERE / "review", game / "review")
-        shutil.copyfile(HERE / "사용법.md", game / "사용법.md")
+        copy_game(source, game)
+        (game / "review").mkdir()
+        for name in ("override.cfg", "review/review.gd", "review/route.json", "사용법.md"):
+            shutil.copyfile(HERE / name, game / name)
         game.rename(output)
     print("Created Godot review:", output)
 

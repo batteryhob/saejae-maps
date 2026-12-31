@@ -26,6 +26,8 @@ func _ready() -> void:
 	var mapped := fit_ledge and level.has_signal("playable") and level.has_method("snapshot")
 	if mapped and not level.call("snapshot").get("playable", false):
 		await Signal(level, "playable")
+		if not is_inside_tree():
+			return  # 기다리는 사이에 맵을 떠났다
 	if fit_ledge and not _on_ledge():
 		hide()
 		return
@@ -38,7 +40,8 @@ func _ready() -> void:
 		return
 	if land.has_node(^"Monsoon"):
 		land.add_child(Eaves.new(self))
-	await Built.settle(level, self)
+	if not await Built.settle(level, self):
+		return
 	if not has_node(^"Bank"):  # D에는 따로 심은 둔덕이 있다
 		Fringe.sow(level, self, _tufts(level))
 

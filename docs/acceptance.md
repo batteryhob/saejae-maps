@@ -1,12 +1,10 @@
 # 인수 검수 기준
 
-**3스테이지 G~I · 2관 여름 계곡** · [기술 재검사](summer/technical/README.md) · [플레이 시점과 상공도](summer/technical/screens.md) · [강변·낙차·배치 기준](summer/technical/water.md) · [A~I 게임 전용 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/907e09825fcce7c4e30352571ac1b485b639f8d9)
+[15개 맵 진행 검사](vistas15/playthrough.md) · [건축 통합 기록](vistas15/README.md) · [지형·아트 교체](replacement.md)
 
-Godot 4.7.2에서 타이틀의 3스테이지를 골라 시작한다. 기술 검수와 별도로 처음 플레이하는 사람의 관찰과 최종 아트 착수 판단은 사용자에게 남아 있다.
+각 스테이지의 세 맵을 실제 입력으로 이어서 보스 입구까지 간다. 단일 맵에 바로 진입한 검사, 저장에서 이어 한 검사, 처음 방문한 사람의 검수는 별도로 기록한다. 최종 아트 승인은 사용자에게 있다.
 
-**A~F 기술 검수 완료 · 사용자 최종 승인 대기** · [최종 검사와 실제 화면](final/README.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/9557ab2ac514a2445e801912d6d0b817f97d1f43) · [아트 배치 API](hydro/api.md) · [이전 하상·동선 검수](art-review/README.md)
-
-[공개 기준판의 검수](reaudit/README.md) · [첫 수정판 기록 · 현재 판정에서 제외](rework/README.md)
+이전 판의 [여름 기술 검수](summer/technical/README.md), [A~F 기술 검수](final/README.md), [공개 기준판](reaudit/README.md), [첫 수정판](rework/README.md)은 당시의 증거다.
 
 ## 1스테이지 과거 기술 기록
 

@@ -35,6 +35,9 @@ func run():
     var folder:=args[1]
     var rows=JSON.parse_string(FileAccess.get_file_as_string(args[2]))
     var mode:=args[3]
+    var ui=root.get_node_or_null("Review")
+    if not ui:return stop("Build the walking review before recording")
+    ui.recording=true
     if change_scene_to_file("res://maps/"+id+".tscn")!=OK:return stop("Scene load")
     await scene_changed
     var stage=current_scene
@@ -45,13 +48,9 @@ func run():
     if not layer or Engine.physics_ticks_per_second!=60:return stop("Art missing")
     var entry:=Vector2(player.global_position.x,player.global_position.z)
     for k in 224:await process_frame
-    var ui=root.get_node("Review")
-    ui._caption.hide()
-    stage.get_node("Hud")._talk.visible = false
     var choose=JSON.parse_string(FileAccess.get_file_as_string(args[4]))
-    if OS.get_environment("BLOCKOUT")!="":
-        load("res://review/sun.gd").setup(stage,id,JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("BLOCKOUT")))[id])
-    RenderingServer.directional_shadow_atlas_set_size(1536, true)
+    if not ui.has_art(stage,id):return stop("Missing gameplay lighting or blossom: "+id)
+    print("ART ",id," ",layer.name)
     var mannequin:Node
     for node in player.find_children("*","Node3D",true,false):
         if node.get_script()!=null and node.get_script().resource_path.ends_with("pose.gd"):
@@ -90,7 +89,6 @@ func run():
             if tick>=0:
                 var local:Vector2=line.rotated(cam.yaw)
                 apply_stick(local*(.2+.8*speed),0)
-            for gust in ui._gusts:gust.update_time(float(tick)/60.)
             await process_frame
             after.call_deferred()
             await advanced
@@ -116,7 +114,7 @@ func run():
             if mode=="test" or (mode=="scout" and index not in [0,int(duration/2.),duration-1]):continue
             if mode=="still" and index!=int(duration/2.):continue
             var path:=folder.path_join("%s-%03d.png"%[name,index])
-            if FileAccess.file_exists(path):continue
+            if FileAccess.file_exists(path):return stop("Stale capture: "+path)
             RenderingServer.force_draw(false,1./FPS)
             var img:=root.get_texture().get_image()
             if img.get_size()!=root.size or img.save_png(path)!=OK:return stop("Could not save frame")

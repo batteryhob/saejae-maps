@@ -5,6 +5,7 @@
 게임과 맵은 바꾸지 않는다. 그림의 물과 띠는 검수용이고 아트가 아니다.
 
 python3 -B tests/river/run.py tests/river/wet.py --map d --source GAME --survey SURVEY [--source ...] --cases VIEWS --out OUT --path d_f1 d_f5
+python3 -B tests/ridge/run.py tests/river/wet.py --map a --source GAME --survey SURVEY --cases tests/ridge/views/a.json --out OUT --path a_f1 a_f3
 """
 import argparse
 import json

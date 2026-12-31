@@ -1,6 +1,6 @@
-# 1스테이지 구현 계약
+# 탐험맵 구현 계약
 
-독립된 탐험맵 A, B, C의 데이터 형식, 함수, 상태, 판정을 정하는 규격이다. 맵을 고치는 작업자와 이어받는 본편 팀이 함께 쓴다. 배치의 원본은 `maps/<map>_data.gd`다. 배치의 까닭은 `docs/map-<map>-build.md`, `map-<map>-revision.md`, `map-<map>.md`에 있고 앞의 것이 우선한다. `[가설]`은 계산이나 설계 판단으로 정한 시작값이며 측정값이 아니다. 요구와 코드가 다르면 요구를 남기고 그 자리에 `차이:`로 적는다.
+A~O 열다섯 탐험맵의 데이터 형식, 함수, 상태, 판정을 정하는 규격이다. 맵을 고치는 작업자와 이어받는 본편 팀이 함께 쓴다. 배치의 원본은 `maps/<map>_data.gd`다. 배치 근거는 각 데이터 파일 첫머리에 적힌 문서와 결정 ID로 찾는다. A~F는 `docs/map-<map>*.md`와 추가 검수 기록, G~O는 `docs/summer/`, `docs/autumn/`, `docs/winter/`의 맵별 문서를 참고한다. `[가설]`은 계산이나 설계 판단으로 정한 시작값이며 측정값이 아니다. 요구와 코드가 다르면 요구를 남기고 그 자리에 `차이:`로 적는다.
 
 ## 1. 데이터, 조각, 표현을 섞지 않는다
 |층|담는 것|있는 곳|
@@ -9,7 +9,7 @@
 |조각|충돌, 판정, 상태|실행할 때 만드는 `Pieces/<id>`, `Props/<id>`, `Player`. 모두 그룹 `piece`, meta `id`와 `kind`|
 |표현|메시, 재질, 빛, 포즈, 글자|조각마다 하나인 자식 `Skin`, 맵의 `Sky`와 `Hud`, 오토로드 `Veil`|
 
-- 표현은 앞의 두 층을 읽기만 하고, 앞의 두 층은 표현을 참조하지 않는다. `Skin`, `Sky`, `Hud`를 모두 지워도 같은 입력은 같은 결과를 낸다. `map_root.gd`가 맨 끝에 `blockout.gd`와 `hud.gd`를 경로로 부르며, 파일이 없거나 깨졌으면 경고만 내고 맵을 연다. 일시정지, `map`과 `menu` 입력, 마우스 가두기는 `Hud`가 맡으므로 HUD를 바꾸면 셋을 넘겨받는다. 마우스를 가두지 않으면 마우스로 시점이 돌지 않는다.
+- 그림은 판정과 진행 상태를 읽는다. 현행판은 필수 장면을 모두 갖춰야 열린다. 필수 모델 누락이나 그림에 잘못 들어간 카메라·충돌체는 로딩 오류다. 일시정지, `map`과 `menu` 입력, 마우스 가두기는 `Hud`가 맡으므로 HUD를 바꾸면 셋을 넘겨받는다. 마우스를 가두지 않으면 마우스로 시점이 돌지 않는다.
 - [건축 통합판](vistas15/README.md)은 A~O의 지형·수계와 계절별 환경 아트에 구조물을 얹는다. 아래는 1스테이지 중심의 데이터 예시다. 현재 설치 기준은 각 맵의 장면과 건물별 설치표를 확인한다.
 - 그림은 `res://art/<map>/<id>.tscn`에 둔다. 조작, 충돌, id는 그림 장면에 넣지 않는다. 장면 루트에 `on_state(state: String)`가 있으면 놓인 물건의 상태를 받는다.
 - 충돌은 `res://pieces/<map>/<id>.tscn`에 둔다. 기본 지형 계산과 접점이 맞아야 한다. 필수 파일 누락과 잘못된 교체 장면은 오류로 처리한다. [교체 방법](replacement.md)을 따른다.
@@ -17,27 +17,27 @@
 ## 2. 파일마다 작성자는 하나다
 |담당|파일|결정권|완료 증거|
 |---|---|---|---|
-|MAP-A, MAP-B, MAP-C|`maps/a.tscn`, `maps/a_data.gd`, `docs/map-a*.md`. B와 C도 같은 규칙|배치, 고도, id|검사 오류 0건. `routes`와 `beats`를 입력만으로 재현|
+|MAP A~O|`maps/<map>.tscn`, `maps/<map>_data.gd`, [데이터 조회](../src/map_data.gd)|배치, 고도, id|검사 오류 0건. `routes`와 `beats`를 입력만으로 재현|
 |GROUND|`src/geo/ground.gd`, `src/schema.gd`, [terrain.md](terrain.md)|지면 높이와 충돌, 데이터 검사|`height()`와 아래로 쏜 레이의 차이 5 cm 이하|
 |ROCK|`src/geo/wall.gd`, `src/geo/solids.gd`, [rock.md](rock.md)|벽, 지물, 다리의 충돌|벽면과 접합부에 레이가 빠지는 틈 없음. 모든 돌출부에 캡슐이 선다|
 |PLAYER|`src/player/player.gd`, `camera.gd`, `pose.gd`, [peek-check.md](peek-check.md), [climb-camera.md](climb-camera.md)|이동, 등반, 카메라, 손발|벽에서 정지, 상하좌우, 사선, 이탈, 정상 진입, 하강을 입력만으로 수행|
 |JOURNEY|`project.godot`, `main.tscn`, `src/main.gd`, `src/journey.gd`, `src/map_root.gd`, `src/props/*.gd`, [save.md](save.md)|입력 맵, 레이어 이름, 전환, 저장, 상호작용, 안개 계산, 통합 부팅|A, B, C를 왕복하고 저장을 복원한 뒤 상태가 같음|
-|VIEW|`src/view/blockout.gd`, `hud.gd`, `atlas.gd`, `veil.gd`, [replacement.md](replacement.md), [horizon.md](horizon.md)|그레이박스, HUD, 지도 그리기, 마우스 모드, 일시정지|표현을 지운 실행과 플레이 결과가 같음|
+|VIEW|`src/view/blockout.gd`, [지형 표면](../src/view/surface.gd), `hud.gd`, `atlas.gd`, `veil.gd`, [replacement.md](replacement.md), [horizon.md](horizon.md)|그레이박스, HUD, 지도 그리기, 마우스 모드, 일시정지|표현을 지운 실행과 플레이 결과가 같음|
 
-완료 증거는 요구이며, 지금 어디까지 확인했는지는 각 문서에 적는다. `qa/**`와 `README.md`는 Codex가 쓴다(`qa/`는 아직 없다). 남의 파일은 고치지 않고 필요한 변경을 보고에 적는다. 코드를 고치면 `Saejae/`를 저장소 밖의 임시 작업 폴더에 복사하고, 4절의 시험 맵 `x`를 `maps/x.tscn`과 `maps/x_data.gd`로 넣어 확인한다.
+실행 검사는 저장소 밖의 임시 사본에서 진행한다. [15맵 검수 방법](vistas15/verify.md)에 입력과 기대 결과가 있다.
 
-## 3. 편집기 캐시 없이 부팅한다
-- 엔진은 Godot 4.7.2다. `project.godot`에 렌더러 `gl_compatibility`, `physics/3d/physics_engine="Jolt Physics"`, 물리 60 Hz를 적는다. 화면 기준은 1280×720이다. 애드온은 없다.
-- `class_name`, `uid://`, `@tool`을 쓰지 않는다. `const Ground := preload("res://src/geo/ground.gd")`처럼 경로로 부른다. 의존은 `map_root.gd`에서 아래로만 두고, 하위 파일은 `setup()`으로 참조를 받는다.
-- 임포트가 필요한 파일은 `.godot/`가 없으면 `load()`에 실패한다. 제목·전환·HUD는 `src/ui_font.gd`에서 한글 글꼴 하나를 공유한다. 임포트된 리소스가 있으면 먼저 읽고, 임포트 전에는 `FontFile.load_dynamic_font("res://fonts/NanumGothic-Bold.ttf")`로 원본을 연다. 텍스처와 모델 파일은 쓰지 않는다.
+## 3. 새 사본으로 부팅하기
+
+Godot 4.7.2에서 GLB, 텍스처, 글꼴을 먼저 가져온다. 헤드리스 검사에서는 `godot --headless --path "$game" --import`를 실행한 뒤 같은 사본을 쓴다. 작성한 텍스처 설정은 배포하고 생성된 `.godot/` 캐시와 모델에서 추출한 안료는 제외한다.
+
 - 오토로드는 `Journey`(`src/journey.gd`)와 `Veil`(`src/view/veil.gd`)이다. 코드에서는 `get_node(^"/root/Journey")`로 찾는다. 전역 이름으로 쓰면 `-s` 검사 스크립트가 그 파일을 preload할 때 컴파일에 실패할 수 있다.
 - 입력은 `_physics_process`에서 `Input` 조회로 읽는다. 검사에 쓰는 `Input.action_press()`는 `_input()`을 부르지 않는다. 마우스 이동과, HUD가 버튼 이름을 고르려고 보는 기기 종류만 이벤트로 받는다.
-- 시작 장면은 `main.tscn`이고, 맵은 다섯 스테이지에 세 개씩 있다. 맵 장면에는 `script = map_root.gd`, `data_script = <map>_data.gd`인 Node3D 루트 하나만 둔다. 데이터는 `data_script.get_script_constant_map()["DATA"]`로 읽는다. 저장 검증과 지도는 장면을 열지 않고 `maps/<map>_data.gd`를 이름으로 찾으므로 두 파일의 이름을 지킨다.
+- 시작 장면은 `main.tscn`이고, 맵은 다섯 스테이지에 세 개씩 있다. 맵 장면에는 `script = map_root.gd`, `data_script = <map>_data.gd`인 Node3D 루트 하나만 둔다. 현재 맵은 `MapData.read(data_script)`로 읽는다. 저장 검증과 지도에서 이웃 맵은 `MapData.of(map_id)`로 조회한다. 장면을 열지 않고 `maps/<map>_data.gd`를 이름으로 찾으므로 두 파일의 이름을 지킨다.
 - `godot --path Saejae`는 이어하기와 새로 시작이 있는 제목 화면을 연다. `godot --path Saejae res://maps/b.tscn`은 맵만 연다. 이때는 저장을 읽지 않고 빈 진행으로 시작하며, 출입구로 다른 맵에도 간다. 뒤에 `-- --entry=BC`를 붙이면 그 자리에서 시작한다. `--entry`는 처음 뜬 맵이 한 번 쓰고, 그 맵에 없는 id면 경고한 뒤 다음 후보를 쓴다. 다 열리면 `[map b] 지면 N ms, 전체 N ms, 시작 BC`를 찍는다.
 
 ## 4. 맵 데이터
 - 맵마다 원점이 따로 있다. 단위는 m와 도다. x는 동쪽, z는 남쪽, y는 고도다. `yaw` 0은 북쪽(-z)이고 양수는 서쪽으로 돈다. 왼쪽과 오른쪽은 점을 적은 순서대로 걸을 때의 방향이다.
-- id는 `a_`, `b_`, `c_`로 시작한다. 예외는 `start`, `AB`, `BC`, `BOSS`다. 저장과 아트가 id를 쓰므로 한번 넘긴 id는 바꾸지 않는다. id는 노드와 파일의 이름이 되므로 거기 못 쓰는 글자와 대소문자만 다른 id도 오류다. `why`는 `docs/map-<map>*.md` 근거 표의 결정 ID이며 ridges, floors, walls, arenas, beats에 반드시 쓴다.
+- id는 소문자 맵 이름과 밑줄로 시작한다. 예외는 `start`, `BOSS`와 같은 스테이지에서 두 맵이 공유하는 출입구다. [스테이지별 출입구와 개수](../src/schema.gd)는 `STAGES`와 `PER_MAP`에서 확인한다. 저장과 아트가 id를 쓰므로 한번 넘긴 id는 바꾸지 않는다. id는 노드와 파일의 이름이 되므로 거기 못 쓰는 글자와 대소문자만 다른 id도 오류다. `why`는 맵별 근거 문서의 결정 ID이며 ridges, floors, walls, arenas, beats에 반드시 쓴다.
 - 최상위 키 16개와 행의 필드는 모두 쓴다. 비울 목록은 `[]`로 적는다. 생략할 수 있는 것은 props의 `yaw`(0)와 solids, links, props, routes의 `why`뿐이다. 아래 `x`는 구조를 확인하는 시험 맵이다. 실제 배치의 출발점으로 쓰지 않는다. `gate`와 `npc`의 필드는 props 표에 있다.
 
 > **예제 x.** A·B·C와 무관한 데이터 형식 견본이다. 맵별 개수를 뺀 `check`와 `check_built`의 오류가 0건이어야 한다. `x_f3`의 간격은 손으로 계산해 맞춘 값이므로 맵을 열어 확인한다. 좌표를 고치면 두 검사를 다시 돌린다.
@@ -116,7 +116,7 @@ const DATA := {
 - `carry`는 돌에서 기단이나 출입구까지다. 돌마다 하나 이상 적고, 벽을 지나도 된다. 둘째부터는 골라 갈 수 있는 다른 길이라 없어도 된다. 더 적은 길도 앞뒤 요소가 실제로 닿아야 하고, 한 돌에 같은 `via`를 두 번 적으면 오류다. 걸어서만 옮기는 길은 요구하지 않는다. 이전처럼 `side`로 적은 운반로도 통과한다.
 - `return`의 제한은 돌이 아니라 등반하지 않고 돌아가는 길을 맵마다 남기려는 것이라 그대로다. 플레이어가 꼭 그 길로 가야 한다는 뜻은 아니다. 벽을 타고 돌아가는 길은 `main`이나 `side`로 적는다.
 - 공통 개수는 prayer, plinth, fox 각 1개, 45 m 이상 벽 1개 이상, arena 1개 이상이다. arena마다 fire 1개, dummy 2개 이상, `exits` 2개 이상, `clear` 14 m 이상이다. 14 m는 불씨 7 m, 회피 4 m, 여유 3 m의 합이다 `[가설]`. 45 m 벽은 기력 한 통으로 오르는 40 m를 넘어 돌출부를 골라야 한다. `ways`가 3개 이상이고 그중 2개 이상이 `rim`에 닿는다.
-- 맵별 개수는 A가 start, house, AB, stone 1개, 장인 1명, hint 2개 이상, B가 AB, BC, stone 2개, npc 0개, C가 BC, BOSS, stone 1개, 중간보스 자리 1개다. A의 hint는 첫 벽 앞에서 `{look_up}`을, 불 옆에서 `{kick}`을 알린다. `default_entry`는 A가 start, B가 AB, C가 BC다. 두 맵에 같은 좌표열이 있거나, 점이 4개 이상인 좌표열을 옮기고 돌리고 뒤집은 복제가 있으면 오류다. `x`에는 맵별 개수를 적용하지 않는다.
+- 1스테이지에서 맵별 개수는 A가 start, house, AB, stone 1개, 장인 1명, hint 2개 이상, B가 AB, BC, stone 2개, npc 0개, C가 BC, BOSS, stone 1개, 중간보스 자리 1개다. A의 hint는 첫 벽 앞에서 `{look_up}`을, 불 옆에서 `{kick}`을 알린다. `default_entry`는 A가 start, B가 AB, C가 BC다. 두 맵에 같은 좌표열이 있거나, 점이 4개 이상인 좌표열을 옮기고 돌리고 뒤집은 복제가 있으면 오류다. `x`에는 맵별 개수를 적용하지 않는다.
 - 산속 판정은 `main`이 지나는 floor 위에서 20 m마다 눈높이로 길 양옆의 하늘선 각도를 잰다. 표본의 80%에서 높은 쪽이 35°, 낮은 쪽이 20° 이상이다 `[가설]`. 세로 화각 65°로 수평을 보면 화면 위 끝이 32.5°다. `routes`에 쓰인 바닥에서 걸어서 닿는 면적 중 선언한 floor 밖은 35% 이하다 `[가설]`.
 
 ### 요구마다 확인하는 곳이 다르다

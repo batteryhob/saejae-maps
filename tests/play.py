@@ -63,12 +63,6 @@ def freeze(src, run, plan, tail=False):
     dst = run / 'project'
     copy_project, import_copy = game_tools()
     copy_project(src, dst)
-    for item in ('docs', 'brief.md'):
-        source = src / item
-        if source.is_file():
-            shutil.copyfile(source, dst / item)
-        elif source.is_dir():
-            shutil.copytree(source, dst / item, ignore=shutil.ignore_patterns('.git', '.godot', '*.tmp'))
     shutil.copyfile(TRAVEL, run / 'travel.py')
     for filename in ('play.py', 'transit.gd'):
         shutil.copyfile(ROOT / filename, run / filename)

@@ -47,7 +47,6 @@ var companions
 var layout
 var tree_blocks := {}
 var forest := StreamGrid.new()
-var tree_cells := forest.cells
 var last := Vector2i(99999,99999)
 var stem_seed := 0
 var lower_counts := {}
@@ -64,6 +63,7 @@ func _ready():
 		push_error("Unsupported study host")
 		return
 	if not stage.snapshot().playable:await stage.playable
+	if not is_inside_tree():return # 같은 신호를 먼저 받은 쪽이 맵을 떠났다. 해제는 프레임 끝이라 여기까지 깨어난다
 	index=stage.data.map
 	climate=PHASE[index]
 	if index in SummerFloor.GRASS:summer=SummerFloor.new()
@@ -261,19 +261,18 @@ func _surfaces():
 	if dusk:dusk.air(stage.get_node("Sky"))
 	if frost:frost.air(stage.get_node("Sky"))
 
-# 붙을 수 없는 면. 벽의 겉은 충돌 물체마다 그물 하나씩이고 순서도 같다(blockout.gd의 _shell).
+# 붙을 수 없는 면. 그물은 본뜬 충돌 물체의 이름을 메타 body에 갖고 있다(surface.gd의 shell).
 # K의 마른폭포와 겨울 맵의 빙벽만 가려 칠하고, 칠한 그물을 돌려준다. 다른 벽은 전과 같이 한 붓이다.
 func _slick(part:Node,skin:Node)->Array:
 	var id:String=part.get_meta("id","")
 	if part.get_meta("kind","")!="wall" or not (frost or (dusk and id==dusk.DRY_FALL)):return []
-	var bodies=part.find_children("*","CollisionShape3D",true,false)
+	if part.find_child("slick",true,false)==null:return []
 	var shells=skin.find_children("*","MeshInstance3D",true,false)
-	if not bodies.any(func(b):return b.get_parent().name==&"slick"):return []
-	if bodies.size()!=shells.size():
+	var on=shells.filter(func(s):return s.get_meta(&"body",&"")==&"slick")
+	if on.is_empty():
 		# 어느 그물이 붙을 수 없는 면인지 모른다. 잡히는 벼랑처럼 칠하지 않고 벽을 통째로 비워 둔다.
-		push_error("Slick wall %s has %d shells for %d colliders"%[id,shells.size(),bodies.size()])
+		push_error("Slick wall %s has no mesh with body = slick"%id)
 		return shells
-	var on=shells.filter(func(s):return bodies[shells.find(s)].get_parent().name==&"slick")
 	for shell in on:
 		if frost:
 			faces.append_array(frost.freeze(shell,stage.data.walls.filter(func(row):return row.id==id)[0],cliff))
@@ -304,22 +303,16 @@ func _stone_link(link: Dictionary) -> void:
 func _paint(original:ShaderMaterial):
 	if paints.has(original):return paints[original]
 	var mat=original.duplicate()
-	var params={}
-	for u in original.shader.get_shader_uniform_list():
-		var v=original.get_shader_parameter(u.name)
-		if v!=null:params[u.name]=v
 	var name_only=original.shader.resource_path.get_file()
-	if name_only in ["leaves.gdshader","herbs.gdshader","wood.gdshader"]:
-		var rime=climate>.35 and name_only=="herbs.gdshader"
-		var dust=climate>.6 and original.resource_path.ends_with("/pine.tres")
-		var look="snow" if rime or dust else "looks/light"
-		mat.shader=load("res://art/d/"+look+"/"+name_only)
-		for key in params:mat.set_shader_parameter(key,params[key])
-		# Replace any exposure map retained by the shared material, even
-		# when this build has no local survey texture.
-		if name_only=="herbs.gdshader":
-			mat.set_shader_parameter("site",site_wash)
-			mat.set_shader_parameter("site_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
+	# 눈 덮인 풀과 한겨울의 소나무만 눈의 붓으로 바꾼다. 재질에 적힌 값은 셰이더를 갈아도 남는다.
+	var rime=climate>.35 and name_only=="herbs.gdshader"
+	var dust=climate>.6 and original.resource_path.ends_with("/pine.tres")
+	if rime or dust:mat.shader=load("res://art/d/snow/"+name_only)
+	# Replace any exposure map retained by the shared material, even
+	# when this build has no local survey texture.
+	if name_only=="herbs.gdshader":
+		mat.set_shader_parameter("site",site_wash)
+		mat.set_shader_parameter("site_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
 	# The green-season grass uses the same fern rib and tuft brush in summer.
 	mat.set_shader_parameter("spring",climate==0. and not index in AUTUMN and (not summer or name_only=="herbs.gdshader"))
 	if summer and name_only in ["leaves.gdshader","grove.gdshader"]:

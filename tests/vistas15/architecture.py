@@ -1,43 +1,119 @@
-"""Audit asset ownership and literal building references before editor import."""
+"""Check scene slots, static dependencies and asset ownership before Godot import."""
 import argparse
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
+import tempfile
 from inventory import BUILDINGS, inventory, require
 
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = "abcdefghijklmno"
-TEXT = (".gd", ".tscn", ".tres", ".gdshader")
-REF = re.compile(r"""["']((?:res://)?[\w./-]+\.(?:gd|tscn|tres|gdshader|glb|png|json))["']""")
+TEXT = ("project.godot", ".gd", ".tscn", ".tres", ".gdshader", ".gdshaderinc")
+REF = re.compile(r"""["'](?:\*(?=res://))?((?:res://)?[\w./-]+\.(?:gd|res|tscn|tres|gdshader|gdshaderinc|glb|ttf|jpg|png|json))["']""")
 
 
-def graph(root, files):
-    buildings = {f for f in files if f.split("/")[0] in BUILDINGS and not f.endswith(".import")}
-    pending = [f for f in files if f not in buildings and f.endswith(TEXT)]
-    reached = set()
+def references(root, name):
+    """Literal resource paths only. Map-specific slots are checked separately."""
+    for line in (root / name).read_text().splitlines():
+        if line.lstrip().startswith(("#", ";")) and not line.lstrip().startswith("#include"):
+            continue
+        for ref in REF.findall(line):
+            if ref.startswith("res://"):
+                yield ref.removeprefix("res://")
+            elif (name.endswith((".tscn", ".tres")) or "load(" in line
+                  or line.lstrip().startswith(("extends ", "#include"))):
+                yield (Path(name).parent / ref).as_posix()
+
+
+def reachable(graph, roots):
+    pending = list(roots)
+    seen = set()
     while pending:
         parent = pending.pop()
-        if not parent.endswith(TEXT):
-            continue
-        for line in (root / parent).read_text().splitlines():
-            if line.lstrip().startswith(("#", ";")):
-                continue
-            for ref in REF.findall(line):
-                link = ref.removeprefix("res://") if ref.startswith("res://") else str(Path(parent).parent / ref)
-                if link.split("/")[0] not in BUILDINGS:
-                    continue
-                require(link in buildings, f"Missing building reference: {parent} -> {link}")
-                if link not in reached:
-                    pending.append(link)
-                    reached.add(link)
+        if parent not in seen:
+            seen.add(parent)
+            pending.extend(graph.get(parent, ()))
+    return seen
+
+
+def copy_sources(root, folder, keys):
+    for key in keys:
+        (folder/key).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root/key, folder/key)
+
+
+def isolated_load(root, physical):
+    """Load only the declared physical closure, with no art, autoloads or import cache."""
+    with tempfile.TemporaryDirectory() as work:
+        folder = Path(work)
+        copy_sources(root, folder, physical)
+        (folder/"project.godot").write_text("config_version=5\n")
+        keys = sorted(k for k in physical if k.endswith((".tscn", ".gd", ".res", ".tres")))
+        proc = subprocess.run(["godot", "--headless", "--path", work,
+                               "--script", str(Path(__file__).with_name("load_geometry.gd").resolve()),
+                               "--", *keys], capture_output=True, text=True, timeout=120)
+        output = proc.stdout + proc.stderr
+        require(not proc.returncode and "ERROR:" not in output and f"LOADED {len(keys)}" in output, output)
+
+
+def physical_files(deps):
+    """The travel state, map data and solid geometry must survive an art swap."""
+    roots = {"src/map_data.gd", "src/journey.gd", "src/schema.gd"}
+    roots.update(p for p in deps if p.startswith(("pieces/", "src/geo/", "src/props/"))
+                 or p.startswith("src/player/") and p != "src/player/pose.gd"
+                 or p.startswith("maps/") and p.endswith(".gd"))
+    physical = reachable(deps, roots)
+    leaks = sorted(p for p in physical if p.startswith(("art/", "src/view/"))
+                   or p in {"src/player/pose.gd", "src/map_root.gd"}
+                   or p.endswith((".gdshader", ".gdshaderinc", ".glb", ".jpg", ".png", ".ttf")))
+    require(not leaks, f"Physics depends on visuals: {leaks}")
+    return physical
+
+
+def graph(root, files, isolated, bare):
+    deps = {name: set(references(root, name)) for name in files if name.endswith(TEXT)}
+    for parent, links in deps.items():
+        for link in links:
+            require(link in files, f"Missing resource: {parent} -> {link}")
+    buildings = {f for f in files if f.split("/")[0] in BUILDINGS and not f.endswith(".import")}
+    reached = reachable(deps, set(deps) - buildings)
     require(not buildings - reached, f"Unreferenced building files: {sorted(buildings-reached)}")
-    return len(reached)
+    # Map scenes are composition roots. Geometry itself must work without visual resources.
+    physical = physical_files(deps)
+    if isolated:
+        isolated_load(root, physical)
+    if bare:
+        # Keep UI, title, scene roots and the gameplay side of each building.
+        project = physical | {p for p in files if p.split("/")[0] not in (*BUILDINGS, "art")}
+        require(not bare.resolve().is_relative_to(root), "Destination must be external")
+        bare.mkdir(parents=True, exist_ok=False)
+        copy_sources(root, bare, project)
+        # Required slots must still be present. Put inert scenes ONLY in this
+        # temporary project, without weakening map_root's missing-file checks.
+        for key in files:
+            if re.fullmatch(r"art/[a-o]/[^/]+\.tscn", key):
+                (bare/key).parent.mkdir(parents=True, exist_ok=True)
+                (bare/key).write_text('[gd_scene format=3]\n\n[node name="Probe" type="Node3D"]\n')
+    return len(reached & buildings)
 
 
-def audit(root, files):
+def audit(root, files, isolated=False, bare=None):
+    files = set(files)
+
     def fields(pattern):
         return {key for key in FIELDS if pattern.replace("?", key) in files}
 
+    # The title and stage router look up these files by name at runtime.
+    required = {"project.godot"}
+    for key in FIELDS:
+        required.update({f"maps/{key}.tscn", f"maps/{key}_data.gd", f"art/{key}/ground.tscn",
+                         f"art/{key}/clearance.json", f"art/{key}/contact.res",
+                         f"art/shared/groves/{key}.json", f"pieces/{key}/{key}_cave.tscn"})
+        if key != "d":  # D uses its own site survey. field.gd references it explicitly.
+            required.update({f"art/{key}/siting.json", f"art/{key}/wash.res"})
+    require(not required - files, f"Missing map files: {sorted(required - files)}")
     sites = json.loads((root / "jeongja/sites.json").read_text())
     for pattern in ("art/?/annex.tscn", "pieces/?/annex.tscn"):
         require(fields(pattern) == set(sites), f"Sites and {pattern} disagree")
@@ -49,7 +125,7 @@ def audit(root, files):
     require(gates == set("fil"), f"Gate skins: {sorted(gates)}")
     arches = {key for key in FIELDS if f"art/{key}/{key}_l1.tscn" in files}
     require(arches == set("abf"), f"Arch bridges: {sorted(arches)}")
-    require("pieces/a/a_l1.tscn" in files, "Missing A arch collision")
+    require("pieces/a/a_l1.tscn" in files, "Missing pieces/a/a_l1.tscn")
     gate_walls = {"f": "f_gate", "i": "i_gate", "l": "l_gwan"}
     for key, name in gate_walls.items():
         for group in ("art", "pieces"):
@@ -65,21 +141,42 @@ def audit(root, files):
         require(ground.count("res://seonghwang/shrines.gd") == 1, f"Shrine mount: {key}")
         source = (root / f"maps/{key}_data.gd").read_text()
         ids = re.findall(r'"id"\s*:\s*"([^"]+)"[^{}]*?"kind"\s*:\s*"stone"', source)
+        fires = re.findall(r'"id"\s*:\s*"([^"]+)"[^{}]*?"kind"\s*:\s*"fire"', source)
+        for fire in fires:
+            require(f"{folder}{fire}.tscn" in files, f"Missing campfire: {folder}{fire}.tscn")
         skins = {Path(f).stem for f in files if f.startswith(folder + key + "_stone") and f.endswith(".tscn")}
         require(ids and len(ids) == len(skins) and set(ids) == skins, f"Stones in {key}: {ids} vs {skins}")
         counts[key] = len(ids)
+    require("art/d/d_pine1.tscn" in files, "Missing art/d/d_pine1.tscn")
     for i in range(0, len(FIELDS), 3):
         require(sum(counts[k] for k in FIELDS[i:i+3]) == 4, f"Wrong stone count in stage {1+i//3}")
     return {"gates": sorted(gates), "arches": sorted(arches), "pavilions": sorted(sites), "stones": counts,
-            "building_files": graph(root, files)}
+            "building_files": graph(root, files, isolated, bare)}
 
 
 def negative_cases(files, sites):
-    for missing in ("pieces/a/a_l1.tscn", "art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
+    for parent, visual in (("src/map_data.gd", "src/view/atlas.gd"),
+                           ("src/geo/ground.gd", "art/shared/ground.gd"),
+                           ("pieces/a/a_cave.tscn", "seokdeung/lantern.glb")):
+        try:
+            physical_files({parent: {"helper.gd"}, "helper.gd": {visual}})
+        except ValueError as exc:
+            if visual not in str(exc):
+                raise
+            print("rejected", parent, exc)
+        else:
+            raise AssertionError(f"Accepted indirect dependency from {parent} on {visual}")
+    for missing in ("src/journey.gd", "src/map_data.gd", "maps/o.tscn", "art/g/contact.res", "art/shared/groves/a.json",
+                    "src/view/surface.gd", "grotto/bank_rocks.tres", "grotto/mountainside.gd",
+                    "pieces/a/a_l1.tscn", "art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
+                    "art/a/a_fire1.tscn", "art/shared/campfire/campfire.gd", "art/o/ground.tscn",
+                    "art/d/d_pine1.tscn", "pieces/e/e_cave.tscn", "art/shared/hydro/d_water.res",
                     f"pieces/{sites[0]}/annex.tscn", f"art/{sites[0]}/annex.tscn", "jeongja/paint.gd", "seokdeung/lantern.glb"):
         try:
             audit(ROOT, set(files) - {missing})
         except ValueError as exc:
+            if missing not in str(exc) and not str(exc).startswith(("Sites and ", "Gate skins:", "Arch bridges:", "Stones in ")):
+                raise AssertionError(f"Unrelated failure for {missing}") from exc
             print("rejected", missing, exc)
         else:
             raise AssertionError(f"Accepted missing {missing}")
@@ -88,9 +185,11 @@ def negative_cases(files, sites):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--negative", action="store_true", help="Also test incomplete inventories")
+    parser.add_argument("--isolated", action="store_true", help="Load physics without any visuals in Godot")
+    parser.add_argument("--bare", type=Path, help="Copy a physics test project with inert art slots to a new folder")
     args = parser.parse_args()
     files = inventory()
-    report = audit(ROOT, files)
+    report = audit(ROOT, files, args.isolated, args.bare)
     print(json.dumps(report, ensure_ascii=False))
     if args.negative:
         negative_cases(files, report["pavilions"])

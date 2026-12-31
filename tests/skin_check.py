@@ -3,30 +3,40 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
-import shutil
+import os
 import subprocess
 import sys
 import tempfile
 
+from play import game_tools
+
 HERE = Path(__file__).resolve().parent
 EMPTY = '[gd_scene format=3]\n\n[node name="Probe" type="Node3D"]\n'
-# No mesh or script. The huge solid and second camera would disrupt play if imported as gameplay.
-SENTINEL = """[gd_scene load_steps=2 format=3]
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_probe"]
-size = Vector3(160, 10, 160)
-
-[node name="Probe" type="Node3D"]
-
+# A skin may add neither a physics body nor its own camera.
+CAMERA = """
 [node name="ConflictingCamera" type="Camera3D" parent="."]
 current = true
-
-[node name="ConflictingBody" type="StaticBody3D" parent="."]
-
-[node name="Shape" type="CollisionShape3D" parent="ConflictingBody"]
-position = Vector3(0, 4, 0)
-shape = SubResource("BoxShape3D_probe")
 """
+BODY = """
+[node name="ConflictingBody" type="StaticBody3D" parent="."]
+"""
+
+
+def rejected(source, root):
+    # Check each failure independently. The loader stops on the first invalid node.
+    _, import_copy = game_tools()
+    import_copy(source)
+    for reason, extra in (("카메라", CAMERA), ("충돌", BODY)):
+        (source / "art/a/a_fire1.tscn").write_text(EMPTY + extra)
+        cmd = ["godot", "--headless", "--path", str(source), "--fixed-fps", "60",
+               "--quit-after", "600", "res://maps/a.tscn"]
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                env=dict(os.environ, XDG_DATA_HOME=str(root / "data")), timeout=300)
+        (root / (reason + ".log")).write_text(result.stdout)
+        if result.returncode != 2 or not any("a_fire1" in line and reason in line and "ERROR:" in line
+                                              for line in result.stdout.splitlines()):
+            raise RuntimeError(f"No {reason} rejection in {root}")
+    print("SKIN_CHECK camera and collision rejected separately")
 
 
 def trial(source, label, root):
@@ -34,7 +44,8 @@ def trial(source, label, root):
     log = root / (label + ".log")
     with log.open("w") as out:
         result = subprocess.run([sys.executable, str(HERE / "play.py"), str(plan),
-                                 "--source", str(source)], stdout=out, stderr=subprocess.STDOUT)
+                                 "--source", str(source)], stdout=out, stderr=subprocess.STDOUT,
+                                 env=dict(os.environ, TMPDIR=str(root)))
     if result.returncode:
         raise RuntimeError(f"Failed trace. See {log}")
     job = Path(log.read_text().splitlines()[0])
@@ -55,22 +66,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=HERE.parent)
     parser.add_argument("--adversarial", action="store_true",
-                        help="Also put an invalid camera and a static collision body in each replacement.")
+                        help="Test rejection of a camera and a collision body in separate replacements.")
     opts = parser.parse_args()
     folder = Path(tempfile.mkdtemp(prefix="saejae-skin-qa-"))
     print(folder, flush=True)
     source = folder / "test-game"
-    source.mkdir()
-    for filename in ("main.tscn", "project.godot"):
-        shutil.copyfile(opts.source / filename, source / filename)
-    for name in ("src", "maps", "fonts", "pieces"):
-        if (opts.source / name).is_dir():
-            shutil.copytree(opts.source / name, source / name)
+    copy_project, _ = game_tools()
+    copy_project(opts.source, source)
+    if opts.adversarial:
+        rejected(source, folder)
+        return
     base = trial(source, "plain", folder)
     for name in "abc":
-        location = source / "art" / name
-        location.mkdir(parents=True)
-        (location / f"{name}_fire1.tscn").write_text(SENTINEL if opts.adversarial else EMPTY)
+        (source / "art" / name / f"{name}_fire1.tscn").write_text(EMPTY)
     modified = trial(source, "probe", folder)
     log = (modified / "engine.log").read_text(errors="replace")
     for name in "abc":
@@ -79,8 +87,6 @@ def main():
         expected = 1 if name == "c" else 2
         if lines.count("SKIN_LOADED res://" + marker) != expected:
             raise RuntimeError(f"Missing or unexpected Skin scene on {name} arrival")
-        if opts.adversarial and (not any("카메라" in s for s in lines) or not any("충돌" in s for s in lines)):
-            raise RuntimeError(f"No camera and collision rejection evidence for {name}")
     evidence = {}
     for key in ("frames.jsonl", "result.json"):
         evidence[key] = [sha(folder / key) for folder in (base, modified)]

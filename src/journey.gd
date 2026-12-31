@@ -12,12 +12,12 @@ signal boss_reached()
 signal travel_started(from_map: String, to_map: String, portal_id: String)
 signal map_entered(map_id: String, entry_id: String)
 
+const MapData := preload("res://src/map_data.gd")
 const VERSION := 1
 const STAGES := {1: ["a", "b", "c"], 2: ["d", "e", "f"], 3: ["g", "h", "i"], 4: ["j", "k", "l"], 5: ["m", "n", "o"]}  # 스테이지마다 맵을 진행 순서로 적는다. 새로 시작하면 첫 맵이 열린다
 const SAVE_PATH := "user://s%d.json"  # 번호는 스테이지다
 const TEMP_PATH := "user://s%d.json.tmp"
 const MAP_PATH := "res://maps/%s.tscn"
-const DATA_PATH := "res://maps/%s_data.gd"  # 그 장면의 data_script. 계약서 3절의 이름 규칙이다
 const MARKS := {"lesson": "", "taken": "loot", "found": "fox", "met": "npc", "hinted": "hint"}  # 기록의 이름 → 그 id로 맵에 놓인 prop의 kind. lesson만 물건이 아니라 LESSONS를 적는다
 const LESSONS: Array[String] = ["climb", "fire"]
 const VEIL_SECONDS := 0.35  # Veil이 화면을 다 가릴 때까지 기다리는 시간
@@ -446,11 +446,9 @@ static func _is_placed(map_id: String, id: String, kind: String, number: int) ->
 static func _map_data(map_id: Variant, number: int) -> Dictionary:
 	if not (map_id is String) or not map_id.is_valid_filename() or _is_foreign(map_id, number):
 		return {}
-	var path: String = DATA_PATH % map_id
-	if not ResourceLoader.exists(MAP_PATH % map_id) or not ResourceLoader.exists(path):
+	if not ResourceLoader.exists(MAP_PATH % map_id):
 		return {}
-	var script := load(path) as Script
-	var data: Dictionary = script.get_script_constant_map().get("DATA", {}) if script != null else {}
+	var data := MapData.of(map_id)
 	return data if data.get("map") == map_id else {}  # map_root는 돌을 데이터의 맵 이름으로 찾는다
 
 

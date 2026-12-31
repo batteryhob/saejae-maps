@@ -152,7 +152,7 @@ def changed(run, hashes):
     return [name for name,digest in hashes.items() if hashlib.sha256((run / name).read_bytes()).hexdigest() != digest]
 
 
-def import_assets(run, hashes, env, timeout, *, project=None):
+def import_assets(run, hashes, env, timeout, *, project=None, godot='godot'):
     """An .import sidecar points into .godot/imported, which copies never carry. Build it in this run's
     project only, after the fingerprint, so project_sha256 still covers source files alone."""
     project = project or run / 'project'
@@ -161,7 +161,7 @@ def import_assets(run, hashes, env, timeout, *, project=None):
     print('Importing assets into this copy', flush=True)
     log = run / 'import.log'
     with log.open('w') as stream:
-        proc = subprocess.run(['godot','--headless','--path',str(project),'--import'], env=env, cwd=run,
+        proc = subprocess.run([godot,'--headless','--path',str(project),'--import'], env=env, cwd=run,
                               stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
     if proc.returncode or 'ERROR:' in log.read_text(errors='replace'):
         raise SystemExit('Asset import failed. See ' + str(log))
@@ -169,7 +169,7 @@ def import_assets(run, hashes, env, timeout, *, project=None):
         raise SystemExit('Asset import changed frozen files: ' + ', '.join(changed(run, hashes)))
 
 
-def import_copy(project, timeout=1800, hashes=None):
+def import_copy(project, timeout=1800, hashes=None, *, godot='godot'):
     """Prepare a fresh QA copy before a scene load, preserving its pre-import manifest."""
     run = project.parent
     if hashes is None:
@@ -177,7 +177,7 @@ def import_copy(project, timeout=1800, hashes=None):
     with tempfile.TemporaryDirectory(dir=run) as home:
         env = dict(os.environ, HOME=home, XDG_DATA_HOME=home+'/data',
                    XDG_CACHE_HOME=home+'/cache', XDG_CONFIG_HOME=home+'/config')
-        import_assets(run, hashes, env, timeout, project=project)
+        import_assets(run, hashes, env, timeout, project=project, godot=godot)
 
 
 def main():

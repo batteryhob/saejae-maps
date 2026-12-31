@@ -6,7 +6,7 @@
 import argparse
 import os
 import re
-import shutil
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -17,7 +17,9 @@ sys.dont_write_bytecode = True
 import fixture  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-PARTS = ("src", "maps", "fonts", "project.godot", "main.tscn", "pieces", "art")
+sys.path.insert(0, str(HERE.parents[2] / ".agents/skills/saejae-level-review/scripts"))
+from runtime_files import copy_game
+
 # 이름, 스크립트, 인수, 일부러 일으키는 오류. 오류가 이보다 많거나 적거나 다르면 실패다
 ABSENT = [
     (f"absent{stage}", "title.gd", [f"--case=absent{stage}"],
@@ -42,17 +44,6 @@ PROBES = [
 ]
 # 잘못 적은 --stage. 다른 스테이지로 열지 않고 까닭을 알리며 종료값 2로 끝나야 한다
 MISTAKES = ("--stage", "--stage=", "--stage=0", "--stage=6", "--stage=-1", "--stage=2x", "--stage=1.5", "--stage=two")
-
-
-def copy(source, game):
-    game.mkdir()
-    skip = shutil.ignore_patterns(".git", ".godot", "*.uid", "*.import", "*.tmp")
-    for part in PARTS:
-        path = source / part
-        if path.is_file():
-            shutil.copyfile(path, game / part)
-        elif path.is_dir():
-            shutil.copytree(path, game / part, ignore=skip)
 
 
 def profile(home):
@@ -130,7 +121,8 @@ def main():
     if not keep:
         print(root, flush=True)
     game = root / "game"
-    copy(source, game)
+    copy_game(source, game)
+    runpy.run_path(str(HERE.parents[1] / "spring/qa-travel/play.py"))["import_copy"](game)
     for stage in a.live:
         for letter in fixture.STAGES[stage]["maps"]:
             for tail in (".tscn", "_data.gd"):

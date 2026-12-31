@@ -10,14 +10,17 @@ import os
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 from collections import namedtuple
 from pathlib import Path
 
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / ".agents/skills/saejae-level-review/scripts"))
 # What play.copy_project() and qa-ground/tool.py take from a project. A manifest may name no more.
-GAME = ("main.tscn", "project.godot", "maps", "src", "fonts", "art", "pieces")
+from runtime_files import RUNTIME as GAME
+
 Frame = namedtuple(
     "Frame",
     "rid tick physics x y z grounded walking floor carrying step "
@@ -215,7 +218,7 @@ def sample(src, tmp, exe):
         require(ok, f"Godot {name} failed")
 
     # Same condition and step as import_assets() in tests/spring/qa-travel/play.py.
-    if any(key.endswith(".import") for key in hashes):
+    if any(key.endswith((".import", ".glb")) for key in hashes):
         print("Importing assets into the sampler copy", flush=True)
         godot("import", "--path", str(game), "--import", quiet=True)
     godot("sampler", "--single-threaded-scene", "--path", str(game),
