@@ -26,6 +26,8 @@ func _ready() -> void:
 	if stage:
 		if not stage.snapshot().playable:
 			await stage.playable
+			if not is_inside_tree():
+				return  # 기다리는 사이에 맵을 떠났다
 		var candles := stage.get_node_or_null("Pieces/ground/Skin/Shrines/%s/Candles" % get_parent().id) as Candles
 		if candles:
 			_reflection = candles.reflection()

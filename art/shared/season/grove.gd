@@ -64,6 +64,7 @@ func _ready():
 		push_error("Unsupported study host")
 		return
 	if not stage.snapshot().playable:await stage.playable
+	if not is_inside_tree():return # 같은 신호를 먼저 받은 쪽이 맵을 떠났다. 해제는 프레임 끝이라 여기까지 깨어난다
 	index=stage.data.map
 	climate=PHASE[index]
 	if index in SummerFloor.GRASS:summer=SummerFloor.new()

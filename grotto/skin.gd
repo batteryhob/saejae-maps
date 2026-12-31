@@ -49,7 +49,8 @@ func _ready() -> void:
 	Candles.cave(self, stage, stage.ground.height(back.x, back.z) - at.y if stage else 0.0)
 	if not stage:
 		return
-	await Built.settle(stage, self)
+	if not await Built.settle(stage, self):
+		return
 	if _bank:
 		Fringe.sow(stage, self, _tufts(stage))
 

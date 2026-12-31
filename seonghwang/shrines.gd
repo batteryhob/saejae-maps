@@ -44,7 +44,8 @@ func _ready() -> void:
 		Pigments.paint(house)
 		house.add_child(_pads(level, house, pad))
 		Candles.shrine(house, level, Wish.SHELF)
-	await Built.settle(level, self)
+	if not await Built.settle(level, self):
+		return
 	for house: Node3D in get_children():
 		Fringe.sow(level, house, _tufts(level, house))
 

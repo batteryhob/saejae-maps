@@ -47,7 +47,8 @@ func _ready() -> void:
 	if not stage:
 		return  # 단독 검수
 	_foot(stage.ground)
-	await Built.settle(stage, self)
+	if not await Built.settle(stage, self):
+		return
 	Fringe.sow(stage, self, _tufts(stage))
 
 
