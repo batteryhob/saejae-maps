@@ -12,17 +12,24 @@ var _inner: float
 var _slope: float
 
 
-# 윗돌이 원래의 거친 면을 뚫지 않도록 깔리는 구간만 낮춘다. 원본과 진입부, 홍예 안쪽은 그대로 둔다.
+# 윗돌이 원래의 거친 면을 뚫지 않도록 깔리는 구간만 낮춘다. 원본과 홍예 안쪽은 그대로 둔다.
 static func bed(part: MeshInstance3D, length_m: float, width_m: float) -> void:
 	var source := part.mesh
 	var arrays := source.surface_get_arrays(0)
 	var pts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i in pts.size():
 		var p := pts[i]
-		if p.y > -0.05:
-			var end := smoothstep(-0.02, 0.18, length_m * 0.5 - absf(p.x))
-			var belt := smoothstep(-0.35, -0.19, width_m * 0.5 - absf(p.z))
-			pts[i].y -= (p.y + 0.05) * 0.77 * end * belt
+		if p.y <= -0.37:
+			continue
+		var tip := absf(p.x) - length_m * 0.5
+		var edge := absf(p.z) - width_m * 0.5
+		var belt := 1.0 - smoothstep(0.19, 0.35, edge)
+		var deck := 1.0 - smoothstep(-0.18, 0.02, tip)
+		# 들목과 갓돌이 만나는 네 귀만 계속 눌러 밑돌이 비치지 않게 한다.
+		var corner := smoothstep(-0.19, 0.0, edge) * (1.0 - smoothstep(0.23, 0.57, tip))
+		var limit := maxf(0.0, p.y + 0.05 + Solids.TOE_GRADE * maxf(tip, 0.0))
+		var seat := minf(limit, 0.075) * corner
+		pts[i].y -= lerpf(seat, maxf(0.0, p.y + 0.05) * 0.77, deck) * belt
 	arrays[Mesh.ARRAY_VERTEX] = pts
 	var bed_mesh := ArrayMesh.new()
 	bed_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
