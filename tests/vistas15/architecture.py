@@ -192,7 +192,7 @@ def audit(root, files, isolated=False, bare=None):
         shrines = [row["stone"] for row in rows if "stone" in row]
         require(sorted(shrines) == sorted(ids), f"Waymark shrine targets: {key}")
         distances = [row["m"] for row in rows if "m" in row]
-        require(distances and all(d > 0 for d in distances), f"Missing route guide or distance: {key}")
+        require(len(distances) == 2 and all(d > 0 for d in distances), f"Expected two route guides with distances: {key}")
         forks_by_map[key] = len(rows)
         camps = re.findall(r'^\[node name="Camp(\d*)" type="Node3D" parent="\."\]\n([^\[]*)', ground, re.M)
         expected = ["", "2"] if key == "a" else [] if key in "kl" else [""]

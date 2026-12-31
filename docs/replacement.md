@@ -17,6 +17,8 @@
 |---|---|---|
 |조각의 그림|`art/<map>/<id>.tscn`|조각의 자식 `Skin`이 된다. 보이기만 한다|
 |지면 전체의 그림|`art/<map>/ground.tscn`|수면을 포함해 지면의 그림 전체를 책임진다. 별도 `Water.tscn`은 불러오지 않는다|
+|[장승과 이정표](../waymark/README.md) · [모닥불](../art/shared/campfire/README.md)|`waymark/forks.json` · `art/<map>/ground.tscn`|지면 외형에 붙는다. 물건 목록에 중복 등록하지 않는다|
+|[낙엽더미와 눈더미](../art/shared/piles/README.md)|`art/<map>/<id>.tscn`|`leaf`와 `snow`의 필수 외형이다. 위치는 맵 데이터, 크기는 공통 외형에서 정한다|
 |하늘, 빛, 먼 산|`art/<map>/Sky.tscn`|셋을 한꺼번에 바꾼다|
 |플레이어의 몸|`art/<map>/player.tscn`|부모의 `snapshot()`과 `carry_point()`를 읽어 자세를 스스로 그린다|
 |충돌과 판정|`pieces/<map>/<id>.tscn`|몸이 딛고, 잡고, 들어서는 면이다|
@@ -35,7 +37,9 @@
 |`ground`|`Node3D`. 물체는 그 아래에 둔다|`world`만 켠 `StaticBody3D`|
 |`wall`|`Node3D`나 `StaticBody3D`|`world`와 `climb`을 함께 켠 `StaticBody3D`. 데이터에 `slick`이 있으면 `world`만 켠 것도 있어야 한다|
 |`boulder`, `pine`, `house`, `cave`, `link`, `annex`|`Node3D`나 `StaticBody3D`|`world`만 켠 `StaticBody3D`. 소나무의 수관은 레이어를 비운다|
-|놓인 물건 전부|`Area3D`|루트 바로 아래의 모양. 없으면 기본 판정이 선다. `start`는 원래 판정이 없다|
+|`dummy`|없음|적 후보 좌표만 남기며 실행 노드를 만들지 않는다|
+|`start`, `kickrock`, `splash`, `leaf`, `snow`|`Area3D`|[위치 표식](../src/props/marker.gd)에는 기본 판정이 없다|
+|그 밖의 물건|`Area3D`|루트 바로 아래에 모양을 둔다. 없으면 기본 판정이 생긴다|
 
 - **충돌을 만드는 노드는 표에 적은 것만 넣는다.** 지형은 `StaticBody3D`, 물건은 루트의 `Area3D`뿐이다. `CharacterBody3D`, `RigidBody3D`, `AnimatableBody3D`, 덧붙인 `Area3D`처럼 다른 것이 하나라도 있으면 장면을 쓰지 않는다. `CSGShape3D`와 `GridMap`은 `StaticBody3D`로 구워 넣는다. 충돌을 끈 `CSGShape3D`는 남겨도 된다.
 - 물건은 몸을 막지 않는다. 막을 부피가 필요하면 데이터의 `solids`에 조각을 둔다.

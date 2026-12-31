@@ -109,7 +109,7 @@ const DATA := {
 |`stone`, `loot`|loot는 `item: "gotgam"`, `"herb"`, `"sansam"` 중 하나|돌은 한 번에 하나만 든다. loot는 주웠다는 기록만 남긴다. 돌출부 id는 loot의 `pos`에만 쓴다|돌은 `rest`, `carried`, `stacked`. loot는 `there`, `taken`|
 |`fox`, `npc`|fox는 `reveals`, npc는 `role`과 `lines: [String]`|맵마다 여우 하나가 서로 다른 두 id를 알려 준다. A는 돌과 장인(`artisan`), B는 돌 두 개, C는 돌과 필드 중간보스 자리(`midboss`)다. 안개는 그대로다. 중간보스 자리는 장비 재료를 얻을 곳을 안내하는 표식이다|`hidden`, `found`. npc는 `new`, `met`|
 | `dummy` | `arena` | 적 후보 좌표. `data.props`와 `anchor(id)`에서 읽는다. 실행 노드와 충돌체를 만들지 않으므로 `piece(id)`는 null이다 | 없음 |
-| `kickrock`, `splash`, `leaf`, `snow` | `arena` | D~F 돌, G~I 물웅덩이, J~L 낙엽더미, M~O 눈더미의 자리다. `marker.gd`가 위치와 방향만 제공한다 | `on` |
+| `kickrock`, `splash`, `leaf`, `snow` | `arena` | D~F 돌, G~I 물웅덩이, J~L 낙엽더미, M~O 눈더미의 자리다. `marker.gd`가 위치와 방향을 제공한다. `leaf`와 `snow`에는 [전용 외형](../art/shared/piles/README.md)이 필수이며 `Props/<id>/Skin`에서 그린다. 접근 판정은 없다 | `on` |
 |`hint`|`r`, `text`|안내는 처음 들어설 때 한 번 뜬다. `{look_up}` 같은 토큰은 HUD가 버튼 이름으로 바꾼다. 없는 입력 이름은 오류다. 한 줄에 넘치는 글은 문장마다 줄을 바꾸므로 문장 하나는 한 줄(1280×720에서 720 px)을 넘지 않게 쓴다|`new`, `seen`|
 
 ### 검사가 막는 것
