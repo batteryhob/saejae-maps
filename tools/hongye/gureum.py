@@ -32,6 +32,22 @@ def deck(x):
     return -SAG * u * (2. - u)
 
 
+def hawser(points, radius):
+    """Three laid strands. Carry the groove in the wash as well as the silhouette."""
+    distance = np.r_[0., np.linalg.norm(np.diff(points, axis=0), axis=1).cumsum()]
+    phase = np.arange(12) * (math.tau / 12) + distance[:, None] * (math.tau / 1.24)
+    r = np.where(np.arange(12) % 4 == 0, .78, 1.) * radius
+    strand = np.stack((r*np.cos(phase), r*np.sin(phase)), axis=2)
+    chunks = c.groups["Ropes", "Maru"]
+    first = len(chunks)
+    c.path("Ropes", "Maru", points, strand, .72, soft=True, scale=.28)
+    tint = [.60, .98, 1.09, .90]
+    for j in range(12):
+        wash = chunks[first+j][3]
+        wash[:len(points)] *= tint[j%4]
+        wash[len(points):] *= tint[(j+1)%4]
+
+
 def ferrule(at, levels, tone):
     """Faceted timber moulding, with a planed lip just above the darker undercut."""
     angles = (np.arange(12) + .5) * math.tau / 12
@@ -90,7 +106,7 @@ def post(v, f):
     p[:, 1] = np.interp(y, [.21, .52, 2.62, 3.14, 3.95], [.14, .31, 1.65, 1.94, 2.255])
     n, occlusion = relief(p, t)
     u, h, w = p.T
-    shade = np.interp(h, [.14, .31, .48, .92, 1.55, 1.8, 2.02, 2.26],
+    shade = .86 * np.interp(h, [.14, .31, .48, .92, 1.55, 1.8, 2.02, 2.26],
                       [.48, .72, .89, .99, .88, .61, .65, .93]) * (1 - occlusion)
     uv = np.column_stack(((u + w) * 1.48, h * .61))
     for end in SIDES:
@@ -107,14 +123,24 @@ def post(v, f):
             # Strand ends cross under the last turns. Pin both ends of the hitch.
             for level, rad, turns in [(.33,.19,3),(.64,.185,2),(CROWN,.179,4)]:
                 angle = np.linspace(0, turns * math.tau, turns * 18 + 1)
-                coil = np.column_stack((rad * np.cos(angle), level + .039 * (angle/math.tau - turns/2),
-                                        rad * np.sin(angle)))
+                # Tuck the free ends into the timber, behind the standing part.
+                reach = np.full_like(angle, rad)
+                reach[[0,-1]] -= .061
+                coil = np.column_stack((reach * np.cos(angle), level + .039 * (angle/math.tau - turns/2),
+                                        reach * np.sin(angle)))
                 c.tube("Bindings", "Maru", coil * sign + at, .021, .81, 7)
             c.tube("Bindings", "Pine", [at + [0,1.768,-.216], at + [0,1.768,.216]],
                    .039, .58, 8, soft=False)
-            foot = np.array([end * (HALF + 1.28), -.25, side * 2.05])
-            c.stone("Piers", foot[0], foot[2], -1.12, .57, .56, .99)
-            c.tube("Ropes", "Maru", [at + c.Y * CROWN, foot], .062, .57, 9)
+            # Terminate each stay visibly in a low granite anchor. Keep the peg
+            # and its socket outside the approach, including the projecting toes.
+            foot = np.array([end * (HALF + 1.12), .17, side * 2.17])
+            c.stone("Piers", foot[0], foot[2], -.87, .60, .59, 1.00)
+            socket = foot - c.Y * .08
+            ferrule(socket, [(0.,.102),(.045,.127),(.136,.117),(.158,.088)], .54)
+            stay = np.linspace(at + c.Y * CROWN, foot, 52)
+            hawser(stay, .055)
+            for knot in (6, 43):
+                c.tube("Bindings", "Pine", stay[knot:knot+3], .063, .51, 10)
 
 
 def boards(v):
@@ -167,13 +193,9 @@ def hangers():
                .06, .69, 8)
         x = np.linspace(-ANCHOR, ANCHOR, 801)
         y = crest + (CROWN - crest) * (x / ANCHOR) ** 2
-        angle = np.arange(12) * (math.tau / 12)
-        phase = angle + np.arange(len(x))[:, None] * math.pi / 10
-        r = np.where(np.arange(12) % 4 == 0, .057, .072)
-        strand = np.stack((r*np.cos(phase), r*np.sin(phase)), axis=2)
-        c.path("Ropes", "Maru", np.column_stack((x, y, x*0+z)), strand, .72, soft=True, scale=.28)
-        rail = .5 * (y[::5] + base) - .036 * (1 - np.cos(np.arange(len(xs)) * math.pi * .5))
-        rail[0] = rail[-1] = .64
+        hawser(np.column_stack((x, y, x*0+z)), .072)
+        # Match the lower hitch at both ends without kinking up at the first tie.
+        rail = base + .54 + .10 * (xs/ANCHOR)**4 - .03 * (1 - np.cos(np.arange(len(xs)) * math.pi * .5))
         c.tube("Ropes", "Maru", np.column_stack((xs, rail, xs*0+z)), .03, .70, 7)
         for i, x in enumerate(spacing[1:-1], 1):
             top, mid, foot = y[i*20], rail[i*4], base[i*4]
@@ -188,7 +210,7 @@ def hangers():
     for x in spacing:
         c.beam("Beams", "Pine", [x, deck(x)-.236, 0], [.174, .173, 3.78], c.rnd(.68, .84))
     for end in SIDES:
-        c.tube("Beams", "Pine", [[end*ANCHOR, -.31, -2.22], [end*ANCHOR, -.31, 2.22]],
+        c.tube("Beams", "Pine", [[end*ANCHOR, -.31, -2.01], [end*ANCHOR, -.31, 2.01]],
                .19, .8, 12, soft=False)
         for row in range(2):
             for i in range(-1, 2):
