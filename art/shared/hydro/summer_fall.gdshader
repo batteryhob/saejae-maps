@@ -52,8 +52,8 @@ void fragment() {
     float body = 1. - smoothstep(.80, .93, edge);
     float strand = smoothstep(.10, .62, hair.x + .55 * fibres) * (1. - smoothstep(.93, 1.10, edge)) * loose;
     // 물이 얇은 자리.
-    float thin = loose * smoothstep(.22 - .26 * low, .74 - .22 * low, -load - .42 * fibres - .30 * sway) * (1. - note.y * (1. - .6 * low));
-    float cover = max(body * (1. - mix(.62, .86, low) * thin), .74 * strand);
+    float thin = loose * smoothstep(mix(.22, -.02, low), mix(.74, .18, low), -load - .42 * fibres - .30 * sway) * (1. - note.y * (1. - .6 * low));
+    float cover = max(body * (1. - mix(.62, .90, low) * thin), .74 * strand);
     sheet = mix(sheet, vec3(.36, .68, .85), .30 * smoothstep(.55, .92, edge) * loose * (1. - burst));
     // 소 가까이에서는 다시 한 덩이로 모여 물안개 속으로 들고, 수면 아래에서 거품으로 풀린다.
     cover = mix(cover, max(cover, body * .92), smoothstep(.90, .985, t));
