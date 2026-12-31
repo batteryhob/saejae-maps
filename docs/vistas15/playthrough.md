@@ -35,7 +35,7 @@ python3 -B "$qa/review.py" --all-stages "$out/inventory.json" "${runs[@]}" > "$o
 지형을 수정하면 같은 입력 경로로 다시 달려 위치 차이를 검토한다. 아트만 바꾸면 지면·벽·기도굴·다리 등 고정 충돌과 상호작용 영역은 그대로여야 한다. 같은 Godot 빌드에서 아래 검사를 변경 전후 한 번씩 실행한다. 두 폴더의 `physics.txt`를 `diff -u`로 대조한다.
 
 ```bash
-python3 -B tests/vistas15/architecture.py --negative --isolated
+python3 -B tests/vistas15/architecture.py --negative --isolated --bare "$out/inert"
 python3 -B tests/skin_check.py --source "$out/game" --adversarial
 python3 -B tests/skin_check.py --source "$out/game"
 godot --headless --path "$out/game" --import
@@ -51,8 +51,15 @@ godot --headless --path "$out/game" --fixed-fps 60 \
 if grep -m3 'ERROR:' "$out/early.log"; then exit 1; fi
 grep '^SCENE ' "$out/early.log" > "$out/early.txt"
 cmp "$out/physics.txt" "$out/early.txt"
+godot --headless --path "$out/inert" --import
+godot --headless --path "$out/inert" --fixed-fps 60 \
+  --script "$PWD/tests/vistas15/collision_digest.gd" > "$out/inert.log" 2>&1
+if grep -m3 'ERROR:' "$out/inert.log"; then exit 1; fi
+grep '^SCENE ' "$out/inert.log" > "$out/inert.txt"
+cmp "$out/physics.txt" "$out/inert.txt"
 ```
 
 - [파일 의존성](../../tests/vistas15/architecture.py)은 명시된 리소스 경로와 맵별 필수 파일을 확인한다. 동적 경로를 추가하면 필수 목록과 누락 검사를 함께 고친다.
+- `--isolated`는 지형·이동·진행·상호작용 코드와 물리 장면을 외부 아트나 임포트 캐시 없이 불러온다. `--bare`는 별도 사본에 물리 조각과 게임 코드를 복사하고 맵별 아트 장면 자리에 자식 없는 `Node3D`만 넣는다. 실제 게임에서는 필수 장면이 누락되면 계속 오류로 처리한다.
 - [외형 교체](../../tests/skin_check.py)는 A→B→C→B→A를 기본 상태와 맵마다 첫 모닥불의 외형을 비운 상태로 왕복한다. 카메라와 충돌체를 넣는 실패 사례는 따로 검사한다.
 - [빠른 장면 교체](../../tests/vistas15/collision_digest.gd)는 조작 가능해진 다음 물리 프레임에 도형 종류, 물리 서버 데이터, 위치·회전·배율, 레이어·마스크와 비활성 여부를 기록한다. `--immediate`는 조작 가능 신호를 받은 자리에서 바로 다음 맵으로 전환한다. 노드 이름은 무시하고 겹치는 도형의 개수는 보존한다. 캐릭터 움직임과 스킨의 시각적 일치는 각각 위의 입력 재생과 [일반 카메라 촬영](verify.md)으로 확인한다.

@@ -20,6 +20,16 @@
 
 기도굴은 음영을 계산한 뒤 입구 위에 앞뒤로 겹친 두 면을 걷어 낸다. [홍예다리와 공유하는 가공기](../tools/hongye/fit.py)가 임시 파일에서 모서리 연결, 법선, 좌표, 붓결과 화강암 안료를 검증한 뒤에만 파일을 교체한다.
 
+판정까지 바꾸는 작업에서만 [원형 내보내기](../tools/grotto/bake_bank.gd)를 사용한다. 임포트를 마친 게임 사본을 `$game`으로 두고 저장소 루트에서 실행한다.
+
+```bash
+candidate="$(mktemp -d)/bank_rocks.tres"
+godot --headless --path "$game" --script "$PWD/tools/grotto/bake_bank.gd" -- "$candidate"
+diff -q grotto/bank_rocks.tres "$candidate"
+```
+
+결과가 다르면 변경한 모양과 순서를 확인한다. 의도한 판정 변경을 채택할 때만 원형을 교체하고 [굴 입구와 이동 검사](../docs/vistas15/verify.md)를 다시 실행한다.
+
 ## 성황당·기도굴·석등의 촛불
 
 [촛대](candles.gd) 하나가 촛농, 심지와 [불꽃](flame.gdshader)을 만든다. 좌표는 각 건물의 로컬 미터 단위다. 불꽃은 심지에 고정하고 끝만 흔들며, 벽 뒤에서는 깊이 검사로 가린다.

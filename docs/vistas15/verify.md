@@ -94,7 +94,7 @@ python3 -B "$qa/inspect_views.py" "$out" game \
 
 맵을 나눠 실행한 경우 각 로그마다 `--pavilion-log`를 하나씩 붙인다. 15개 맵이 한 번씩 나와야 하며 `installed=true|false`가 실행본의 설치 상태와 일치하고 `failures=0`이어야 한다. 설치 맵은 `art/<맵>/annex.tscn`, `pieces/<맵>/annex.tscn` 두 파일과 `jeongja/sites.json`의 해당 키가 모두 필요하다. 후보 좌표만 남은 맵은 미설치로 본다. 옵션을 생략하면 15개 맵의 실행 로그 대조만 생략한다.
 
-장거리 입력 재생은 임포트 전 게임 사본에 `tests`와 `tools`를 복사한 뒤 `tests/spring/qa-travel/play.py`의 `--pad --tail` 옵션을 쓴다. 저장과 복귀를 포함한 각 계획을 새 프로필에서 시작한다. 결과 폴더는 프로젝트 밖에 둔다.
+장거리 입력 재생은 [15맵 진행 검사](playthrough.md)의 임포트 전 게임 사본을 `--source`로 지정한다. 개발 저장소의 `tests/spring/qa-travel/play.py`를 `--pad --tail`로 실행한다. 저장과 복귀를 포함한 각 계획을 새 프로필에서 시작한다. 결과 폴더는 프로젝트 밖에 둔다.
 
 ## 4. 랜드마크가 가려지는지 확인하기
 
@@ -192,7 +192,7 @@ grep '^D_EXIT ' "$out/d-exit.log"
 if grep -Eq 'ERROR:|Leaked instance|WARNING: .*leaked' "$out/d-exit.log"; then exit 1; fi
 ```
 
-장면에서 잠깐 분리된 노드는 다시 식생을 심지 않아야 한다. 실제 D에서는 0틱, 1틱, 4틱에 나가 보고 떠난 뒤 노드가 해제되는지 확인한다. 4틱 동안 머물 때는 식생이 생성돼 있어야 한다.
+공유 원본의 셰이더·먹선·골안개·식생 지도·봄 설정은 진입 전과 같아야 한다. 장면에서 잠깐 분리된 노드는 다시 식생을 심지 않아야 한다. 실제 D에서는 0틱, 1틱, 4틱에 나가 보고 떠난 뒤 노드가 해제되는지 확인한다. 4틱 동안 머물 때는 식생이 생성돼 있어야 한다.
 
 ## 10. 홍예 모형 대조와 아치 아래 구석
 

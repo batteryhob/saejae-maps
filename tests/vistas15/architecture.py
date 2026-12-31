@@ -38,13 +38,17 @@ def reachable(graph, roots):
     return seen
 
 
+def copy_sources(root, folder, keys):
+    for key in keys:
+        (folder/key).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root/key, folder/key)
+
+
 def isolated_load(root, physical):
     """Load only the declared physical closure, with no art, autoloads or import cache."""
     with tempfile.TemporaryDirectory() as work:
         folder = Path(work)
-        for key in physical:
-            (folder/key).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(root/key, folder/key)
+        copy_sources(root, folder, physical)
         (folder/"project.godot").write_text("config_version=5\n")
         keys = sorted(k for k in physical if k.endswith((".tscn", ".gd", ".res", ".tres")))
         proc = subprocess.run(["godot", "--headless", "--path", work,
@@ -68,7 +72,7 @@ def physical_files(deps):
     return physical
 
 
-def graph(root, files, isolated):
+def graph(root, files, isolated, bare):
     deps = {name: set(references(root, name)) for name in files if name.endswith(TEXT)}
     for parent, links in deps.items():
         for link in links:
@@ -80,10 +84,22 @@ def graph(root, files, isolated):
     physical = physical_files(deps)
     if isolated:
         isolated_load(root, physical)
+    if bare:
+        # Keep UI, title, scene roots and the gameplay side of each building.
+        project = physical | {p for p in files if p.split("/")[0] not in (*BUILDINGS, "art")}
+        require(not bare.resolve().is_relative_to(root), "Destination must be external")
+        bare.mkdir(parents=True, exist_ok=False)
+        copy_sources(root, bare, project)
+        # Required slots must still be present. Put inert scenes ONLY in this
+        # temporary project, without weakening map_root's missing-file checks.
+        for key in files:
+            if re.fullmatch(r"art/[a-o]/[^/]+\.tscn", key):
+                (bare/key).parent.mkdir(parents=True, exist_ok=True)
+                (bare/key).write_text('[gd_scene format=3]\n\n[node name="Probe" type="Node3D"]\n')
     return len(reached & buildings)
 
 
-def audit(root, files, isolated=False):
+def audit(root, files, isolated=False, bare=None):
     files = set(files)
 
     def fields(pattern):
@@ -135,7 +151,7 @@ def audit(root, files, isolated=False):
     for i in range(0, len(FIELDS), 3):
         require(sum(counts[k] for k in FIELDS[i:i+3]) == 4, f"Wrong stone count in stage {1+i//3}")
     return {"gates": sorted(gates), "arches": sorted(arches), "pavilions": sorted(sites), "stones": counts,
-            "building_files": graph(root, files, isolated)}
+            "building_files": graph(root, files, isolated, bare)}
 
 
 def negative_cases(files, sites):
@@ -170,9 +186,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--negative", action="store_true", help="Also test incomplete inventories")
     parser.add_argument("--isolated", action="store_true", help="Load physics without any visuals in Godot")
+    parser.add_argument("--bare", type=Path, help="Copy a physics test project with inert art slots to a new folder")
     args = parser.parse_args()
     files = inventory()
-    report = audit(ROOT, files, args.isolated)
+    report = audit(ROOT, files, args.isolated, args.bare)
     print(json.dumps(report, ensure_ascii=False))
     if args.negative:
         negative_cases(files, report["pavilions"])

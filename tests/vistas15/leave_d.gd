@@ -10,7 +10,21 @@ func _initialize() -> void:
 	run.call_deferred()
 
 
+func _paint_state(paint: ShaderMaterial) -> Array:
+	return [paint.shader, paint.next_pass, paint.get_shader_parameter("vale"),
+			paint.get_shader_parameter("site"), paint.get_shader_parameter("spring")]
+
+
 func run() -> void:
+	# Keep the loader's originals alive as the next map's preloads do.
+	var field = load("res://art/d/field.gd")
+	var originals := {}
+	for path in field.SPRING + field.PAINTS:
+		var paint := load("res://art/" + path + ".tres") as ShaderMaterial
+		if not paint:
+			quit(2)
+			return
+		originals[paint] = _paint_state(paint)
 	# Keep the node alive after detaching it to exercise the asynchronous guard.
 	var level := Level.new()
 	root.add_child(level)
@@ -60,5 +74,10 @@ func run() -> void:
 		if is_instance_valid(bank):
 			quit(1)
 			return
-		print("D_EXIT ticks=", ticks, " planted=", count, " freed=true")
+		for paint: ShaderMaterial in originals:
+			if _paint_state(paint) != originals[paint]:
+				push_error("D changed shared paint " + paint.resource_path)
+				quit(1)
+				return
+		print("D_EXIT ticks=", ticks, " planted=", count, " freed=true originals=", originals.size())
 	quit()
