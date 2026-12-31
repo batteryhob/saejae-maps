@@ -152,7 +152,7 @@ func installed(stage, key: String) -> Dictionary:
 				if has_mesh(stone) and stone.get_parent().scene_file_path == "res://seokdeung/lantern.glb":
 					count += 1
 			seen["bridge_lamps"] = count
-			seen["bridge_lamps_present"] = count == 2
+			seen["bridge_lamps_present"] = count == 4
 			# 건물별 재질이 실제 골짜기의 눈 정보를 받는지 GL에서 읽는다. 머리 없는 렌더러에는 읽을 이미지가 없다.
 			if DisplayServer.get_name() != "headless":
 				var frost: float = preload("res://art/shared/season/grove.gd").FROST[key]

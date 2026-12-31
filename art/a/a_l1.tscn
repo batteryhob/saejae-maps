@@ -17,4 +17,4 @@ script = ExtResource("3_landing")
 
 [node name="Seokdeung" type="Node3D" parent="."]
 script = ExtResource("4_lanterns")
-spots = PackedVector3Array(-8.28, 24, 1.86, 5.11, 26, 4.55)
+spots = PackedVector3Array(-7.50, 24, 2.30, 4.88, 26, 3.80, -6.78, 24, -2.50, 4.88, 26, -3.80)

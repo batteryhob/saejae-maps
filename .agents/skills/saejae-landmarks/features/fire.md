@@ -9,7 +9,7 @@
 |성황당|20곳 켜짐, 선반 좌우 두 초가 함께 작동|`level.get_node("Pieces/ground/Skin/Shrines/a_stone1/Candles")`|
 |기도굴|15곳 켜짐, 안쪽 받침돌 세 초가 함께 작동|`level.piece("a_cave").get_node("Skin/Candles")`|
 |관문 석등|F·I·L 합계 18기 켜짐|`level.get_node("Props/BOSS/Skin/Seokdeung/Left1/Candles")`|
-|다리 석등|A·B·F 합계 6기 꺼짐|`level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")`|
+|다리 석등|A·B·F 합계 12기 꺼짐|`level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")`|
 |모닥불|A 3, B 2, C 3 모두 켜짐|`level.piece("a_fire3")`|
 
 ## How to get to it (user POV)

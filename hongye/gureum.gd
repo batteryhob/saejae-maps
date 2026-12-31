@@ -32,7 +32,7 @@ func _ready() -> void:
 		Built.settle(stage, self)
 
 
-# 양쪽 자락만 그린다. 가운데 마루에 돌을 겹쳐 놓지 않는다.
+# 진입 비탈 가운데는 모형의 통나무 문지방이 덮는다. 양옆의 돌만 그린다.
 func _landings(link: Dictionary) -> void:
 	var faces := global_transform.affine_inverse() * Span.landings(link)
 	var tool := SurfaceTool.new()
@@ -42,6 +42,8 @@ func _landings(link: Dictionary) -> void:
 		var a := faces[i]
 		var b := faces[i + 1]
 		var c := faces[i + 2]
+		if maxf(absf(a.z), maxf(absf(b.z), absf(c.z))) <= WIDTH * 0.5 + 0.001:
+			continue
 		var n := Plane(a, b, c).normal
 		if n.y < -0.01 or (absf(a.x - b.x) < 0.001 and absf(a.x - c.x) < 0.001):
 			continue

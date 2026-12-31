@@ -90,7 +90,7 @@ func shell_of(boss, parts: Dictionary) -> TriangleMesh:
 		faces.append_array(node.global_transform * mesh_faces)
 	for node in current_scene.find_children("*","MeshInstance3D",true,false):
 		if not skin.is_ancestor_of(node) and node.name != "Meok" and node.is_visible_in_tree() and resources.has(node.mesh):
-			# The two bridgehead lamps reuse the gate's Stone mesh on F.
+			# The four bridgehead lamps reuse the gate's Stone mesh on F.
 			if str(current_scene.get_path_to(node)).match("Pieces/*/Skin/Seokdeung/End?/Stone") and node.has_node("../../../Masonry"):
 				continue
 			push_error("Extra gate mesh outside Skin: " + str(node.get_path()))
