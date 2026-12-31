@@ -231,18 +231,21 @@ def hangers():
     clearance = y - deck(x)
     if np.min(clearance) < 1. or np.any(np.diff(slope) <= 0):
         raise ValueError("Hand rope too low or kinked near the abutments")
+    # Follow the deck continuously between ties, rising only toward the end hitches.
+    base = deck(xs)
+    rail = base + .54 + .10 * (xs/ANCHOR)**4
+    gap = rail - base
+    if np.min(y[::5] - rail) < .40 or np.min(gap) < .45:
+        raise ValueError("Lower rope overlaps the walkway or hand line")
+    if np.any(np.diff(gap) * np.sign(xs[1:] + xs[:-1]) < -1e-8):
+        raise ValueError("Lower rope dips between ties relative to the deck")
     for side in SIDES:
         z = CABLE * side
-        base = deck(xs)
         c.tube("Beams", "Pine", np.column_stack((xs, base-.342, xs*0+1.41*side)),
                .107, .64, 10)
         c.tube("Beams", "Maru", np.column_stack((xs, base+.033, xs*0+1.682*side)),
                .06, .69, 8)
         hawser(np.column_stack((x, y, side * lead(x))), .072)
-        # Match the lower hitch at both ends without kinking up at the first tie.
-        rail = base + .54 + .10 * (xs/ANCHOR)**4 - .03 * (1 - np.cos(np.arange(len(xs)) * math.pi * .5))
-        if np.min(y[::5] - rail) < .40 or np.min(rail - base) < .45:
-            raise ValueError("Lower rope overlaps the walkway or hand line")
         c.tube("Ropes", "Maru", np.column_stack((xs, rail, side * lead(xs))), .03, .70, 7)
         for i, pos in enumerate(spacing[1:-1], 1):
             top, mid, foot = y[i*20], rail[i*4], base[i*4]

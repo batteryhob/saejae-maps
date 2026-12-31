@@ -46,5 +46,6 @@ void fragment(){
     ALBEDO=ss_sumi(metres);
     float weight=ss_load(metres)*(1.+mix(more.x,more.y,smoothstep(40.,80.,metres)));
     if(FRONT_FACING)weight*=.68*near_face;
-    ALPHA=ink*min(.92,weight*ss_near_gain(SS_ROCK_INK,metres));
+    // 새벽의 원경 감쇠와 가는 선의 감쇠가 겹쳐도 먹 농도는 0에서 멈춘다.
+    ALPHA=ink*clamp(weight*ss_near_gain(SS_ROCK_INK,metres),0.,.92);
 }

@@ -7,6 +7,7 @@ const FLAGS = preload("res://hongye/paving.gdshader")
 
 var _tool := SurfaceTool.new()
 var _rim := SurfaceTool.new()
+var _cheeks := SurfaceTool.new()
 var _rng := RandomNumberGenerator.new()
 var _end: float
 var _width: float
@@ -48,6 +49,8 @@ func lay(bridge: Node3D, length_m: float, width_m: float, rise: float) -> void:
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_tool.set_smooth_group(-1)
 	_rim.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_cheeks.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_cheeks.set_smooth_group(-1)
 	_flags()
 	_coping(-1)
 	_coping(1)
@@ -57,14 +60,21 @@ func lay(bridge: Node3D, length_m: float, width_m: float, rise: float) -> void:
 	_tool.index()
 	var course := MeshInstance3D.new()
 	course.name = "Paving"
-	course.mesh = _tool.commit()
+	var mesh := _tool.commit()
+	_cheeks.generate_normals()
+	_cheeks.index()
+	_cheeks.commit(mesh)
+	course.mesh = mesh
 	var mat := ShaderMaterial.new()
 	mat.shader = FLAGS
 	mat.set_shader_parameter("paper", Pigments.INK_PAPER)
 	mat.set_shader_parameter("bristle", Pigments.BRISTLE)
 	mat.set_shader_parameter("half_span", Vector2(_end, _width))
 	course.set_surface_override_material(0, mat)
-	# 채색은 한 장으로 유지하되, 실루엣을 뽑는 먹판에는 양옆 갓돌만 올린다.
+	# 갓돌의 수직면과 석축이 안료, 눈과 시간대까지 같은 재질을 따른다.
+	var arch := bridge.get_node(^"Masonry/Arch") as MeshInstance3D
+	course.set_surface_override_material(1, arch.get_surface_override_material(0))
+	# 실루엣을 뽑는 먹판에는 양옆 갓돌만 올린다.
 	var line := Ink.new().trace(course, "boulder", _rim.commit())
 	line.material_override.set_shader_parameter("stroke_scale", 0.53)
 	line.material_override.set_shader_parameter("more", Vector2(-0.15, -0.55))
@@ -192,20 +202,35 @@ func _stone(poly: PackedVector2Array, border: bool) -> void:
 		_put(middle, mark, 0.0)
 		_put(layers[0][i], mark, 0.14)
 		_put(layers[0][j], mark, 0.14)
-		for k in 2:
-			var inner := 0.14 if k == 0 else 0.45
-			var outer := 0.86 if k == 0 else 0.94
-			var upper := mark if k == 0 else arris
-			var lower := arris if k == 0 else mark
-			_put(layers[k][i], upper, inner)
-			_put(layers[k + 1][i], lower, outer)
-			_put(layers[k + 1][j], lower, outer)
-			_put(layers[k][i], upper, inner)
-			_put(layers[k + 1][j], lower, outer)
-			_put(layers[k][j], upper, inner)
+		_band(layers[0], layers[1], i, j, mark, arris, 0.14, 0.86)
+		if border:
+			_cheek(layers[1][i], layers[1][j], layers[2][i], layers[2][j], tone)
+		else:
+			_band(layers[1], layers[2], i, j, mark, mark, 0.45, 0.94)
 		_put(Vector3(center.x, level - deep, center.y), mark, 1.0)
 		_put(layers[2][j], mark, 1.0)
 		_put(layers[2][i], mark, 1.0)
+
+
+func _band(upper: PackedVector3Array, lower: PackedVector3Array, i: int, j: int,
+		head: Color, foot: Color, light: float, dark: float) -> void:
+	_put(upper[i], head, light)
+	_put(lower[i], foot, dark)
+	_put(lower[j], foot, dark)
+	_put(upper[i], head, light)
+	_put(lower[j], foot, dark)
+	_put(upper[j], head, light)
+
+
+# tools/hongye/fit.py와 같은 화강암 투영. 돌의 밑동에만 접촉 음영을 남긴다.
+func _cheek(a: Vector3, b: Vector3, c: Vector3, d: Vector3, tone: float) -> void:
+	var value := 0.94 + 0.11 * (tone - 0.5)
+	for p: Vector3 in [a, c, d, a, d, b]:
+		var shade := pow(value - (0.12 if p == c or p == d else 0.0), 1.85)
+		_cheeks.set_color(Color(shade, shade, shade))
+		_cheeks.set_uv(Vector2(p.x + 0.50 * p.z, p.y + 0.91 * p.z) / Vector2(3.4, 4.5))
+		_cheeks.add_vertex(p)
+		_rim.add_vertex(p)
 
 
 func _put(p: Vector3, mark: Color, pressure: float) -> void:

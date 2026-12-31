@@ -271,8 +271,13 @@ func _coping_ink(draw: MeshInstance3D, id: String, coping: Dictionary) -> void:
 			and scale is float and scale >= 0.3 and scale <= 0.75
 			and line.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, id + " 갓돌 먹선 재질·굵기·그림자 오류")
 	var traced := {}
-	for p in line.transform * line.mesh.get_faces():
-		traced[Vector3i((p * 200.0).round())] = true
+	# get_faces()는 삼각형을 재구성할 때 좌표를 다시 반올림한다. 그릴 때 쓰는 원본 인덱스를 따른다.
+	for surface in line.mesh.get_surface_count():
+		var arrays := line.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = line.transform * arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for index in indices:
+			traced[Vector3i((points[index] * 200.0).round())] = true
 	_check(not coping.is_empty() and traced == coping, id + " 갓돌 먹선 누락 또는 박석까지 먹선이 번짐")
 
 
@@ -288,6 +293,12 @@ func _paving(skin: Node3D, id: String) -> void:
 			and paint.get_shader_parameter("vale") is Texture2D
 			and paint.shader.resource_path.contains("/firstlight/turned/") == (id in ["a_l1", "b_l1"]),
 			id + " 윗돌 붓결·계절 채색 오류")
+	var arch := skin.get_node_or_null(^"Masonry/Arch") as MeshInstance3D
+	if not arch or draw.mesh.get_surface_count() != 2:
+		_check(false, id + " 갓돌 화강암 측면 누락")
+		return
+	var granite := draw.get_surface_override_material(1) as ShaderMaterial
+	_check(granite and granite == arch.get_surface_override_material(0), id + " 갓돌과 석축의 안료·빛 불일치")
 	var arrays := draw.mesh.surface_get_arrays(0)
 	var pts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var ink: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
@@ -312,6 +323,14 @@ func _paving(skin: Node3D, id: String) -> void:
 		elif ink[i].g == 1.0:
 			bottom[at] = p.y
 	_check(mini(arris.x, arris.y) > 0, id + " 갓돌 바깥 모서리 표식 누락")
+	var sides := draw.mesh.surface_get_arrays(1)
+	var walls: PackedVector3Array = sides[Mesh.ARRAY_VERTEX]
+	var grain: PackedVector2Array = sides[Mesh.ARRAY_TEX_UV]
+	_check(grain.size() == walls.size() and not walls.is_empty(), id + " 갓돌 측면 돌결 누락")
+	for i in mini(grain.size(), walls.size()):
+		var p := walls[i]
+		var uv := Vector2(p.x + 0.50 * p.z, p.y + 0.91 * p.z) / Vector2(3.4, 4.5)
+		_check(grain[i].is_equal_approx(uv) and coping.has(Vector3i((p * 200.0).round())), id + " 갓돌 측면 위치·돌결 오류")
 	_coping_ink(draw, id, coping)
 	var flags := 0
 	var approach := Vector2i.ZERO
