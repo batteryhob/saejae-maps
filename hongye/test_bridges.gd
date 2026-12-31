@@ -93,7 +93,9 @@ func _lamps(stage: Node, skin: Node3D, link: Dictionary) -> void:
 		_check(lamp.scene_file_path == "res://seokdeung/lantern.glb" and stone.is_visible_in_tree() and stone.find_children("Meok", "", true, false).size() == 1, who + " 석등 원본·먹선")
 		_check(lamp.global_basis.y.is_equal_approx(Vector3.UP) and lamp.global_basis.is_conformal() and is_equal_approx(lamp.global_basis.determinant(), 1.0), who + " 석등 기울기·배율")
 		_check(lamp.find_children("*", "CollisionObject3D", true, false).is_empty() and lamp.find_children("*", "Light3D", true, false).is_empty(), who + " 석등에 빛·충돌 추가")
-		_check(not lamp.has_node(^"Candles"), who + " 다리 석등에 관문 촛불이 섞임")
+		var candles := lamp.get_node_or_null(^"Candles")
+		_check(candles != null and not candles.is_lit() and not candles.get_node(^"Flame1").visible
+				and not candles.get_node(^"Spill").visible, who + " 다리 석등은 소등 상태에서 시작")
 		var mat := stone.get_surface_override_material(0) as ShaderMaterial
 		_check(mat and mat.get_shader_parameter("pigment") == 3 and mat.get_shader_parameter("vale") is Texture2D, who + " 석등 화강암·골안개")
 		if mat:

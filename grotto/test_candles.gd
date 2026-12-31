@@ -21,6 +21,15 @@ func _run() -> void:
 	Pigments.paint(house)
 	Candles.shrine(house, null, Wish.SHELF)
 	_check(house, house.get_node(^"Timber"), 2)
+	# 불이 꺼진 상태에서 소원돌이 돌아와도 그 돌에 같은 반사광이 연결되어야 한다.
+	var lights := house.get_node(^"Candles") as Candles
+	lights.set_lit(false)
+	var stone := lights.reflection()
+	if stone.get_shader_parameter("count") != 0:
+		_fail(house.name, "소등한 사당에서 소원돌이 빛남")
+	lights.set_lit(true)
+	if lights.reflection() != stone or stone.get_shader_parameter("count") != 2:
+		_fail(house.name, "점등 후 소원돌의 두 반사광 복구 실패")
 	var lamp := preload("res://seokdeung/lantern.glb").instantiate() as Node3D
 	root.add_child(lamp)
 	Pigments.paint(lamp)
