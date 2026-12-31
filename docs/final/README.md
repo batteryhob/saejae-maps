@@ -1,5 +1,7 @@
 # 문경새재 A~F 최종 기술 검수
 
+> 아래 인계판은 1·2스테이지 당시의 기술 기록이다. [최신 15맵](../../README.md)과 [재현 순서](../vistas15/playthrough.md)를 함께 확인한다.
+
 2026-12-28 · Godot 4.7.2 · [게임 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/9557ab2ac514a2445e801912d6d0b817f97d1f43) · [변경 파일](https://github.com/batteryhob/saejae-maps/commit/0d12d8b73e8f1c3ba568894a3a4199367cbda600) · [다음 맵 제작 스킬](../../.agents/skills/saejae-level-review/SKILL.md)
 
 **현재 여섯 맵은 환경 아트 시험용으로 인계할 수 있다.** 지정 경로에서 새로 발생한 진행 차단, 복귀 실패, 운반 손실은 없었다. 정식 아트 착수는 사용자 검수 대기다. 무안내 초행·실제 분량·사계절 키트를 적용한 카메라는 미측정이다.

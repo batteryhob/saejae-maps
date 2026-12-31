@@ -4,7 +4,7 @@
 
 ## 입력 재생
 
-Godot 4.7.2와 Python 3.10 이상, Pillow를 설치한 환경에서 개발 저장소 최상위에서 Bash로 실행한다. 게임 파일 변경분을 먼저 커밋한다. 가져오기 전 게임 파일 목록을 고정하고 검사가 끝날 때까지 각 사본과 로그를 보존한다.
+Godot 4.7.2와 Python 3.10 이상, Pillow를 설치한 환경에서 개발 저장소 최상위에서 Bash로 실행한다. 게임 파일 변경분을 먼저 커밋한다. 가져오기 전 게임 파일 목록을 고정하고 검사가 끝날 때까지 각 사본과 로그를 실행한 경로에 보존한다. 실행 인자에 남은 절대 경로가 검사 대상이다.
 
 ```bash
 set -euo pipefail
@@ -46,8 +46,13 @@ godot --headless --path "$out/game" --fixed-fps 60 \
 if grep -m3 'ERROR:' "$out/physics.log"; then exit 1; fi
 grep '^SCENE ' "$out/physics.log" > "$out/physics.txt"
 test "$(wc -l < "$out/physics.txt")" -eq 15
+godot --headless --path "$out/game" --fixed-fps 60 \
+  --script "$PWD/tests/vistas15/collision_digest.gd" -- --immediate > "$out/early.log" 2>&1
+if grep -m3 'ERROR:' "$out/early.log"; then exit 1; fi
+grep '^SCENE ' "$out/early.log" > "$out/early.txt"
+cmp "$out/physics.txt" "$out/early.txt"
 ```
 
 - [파일 의존성](../../tests/vistas15/architecture.py)은 명시된 리소스 경로와 맵별 필수 파일을 확인한다. 동적 경로를 추가하면 필수 목록과 누락 검사를 함께 고친다.
 - [외형 교체](../../tests/skin_check.py)는 A→B→C→B→A를 기본 상태와 맵마다 첫 모닥불의 외형을 비운 상태로 왕복한다. 카메라와 충돌체를 넣는 실패 사례는 따로 검사한다.
-- [빠른 장면 교체](../../tests/vistas15/collision_digest.gd)는 조작 가능해진 다음 물리 프레임에 도형 종류, 물리 서버 데이터, 위치·회전·배율, 레이어·마스크와 비활성 여부를 기록한다. 노드 이름은 무시하고 겹치는 도형의 개수는 보존한다. 캐릭터 움직임과 스킨의 시각적 일치는 각각 위의 입력 재생과 [일반 카메라 촬영](verify.md)으로 확인한다.
+- [빠른 장면 교체](../../tests/vistas15/collision_digest.gd)는 조작 가능해진 다음 물리 프레임에 도형 종류, 물리 서버 데이터, 위치·회전·배율, 레이어·마스크와 비활성 여부를 기록한다. `--immediate`는 조작 가능 신호를 받은 자리에서 바로 다음 맵으로 전환한다. 노드 이름은 무시하고 겹치는 도형의 개수는 보존한다. 캐릭터 움직임과 스킨의 시각적 일치는 각각 위의 입력 재생과 [일반 카메라 촬영](verify.md)으로 확인한다.

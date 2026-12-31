@@ -18,6 +18,7 @@ sys.path.insert(0, str(REPO / ".agents/skills/saejae-level-review/scripts"))
 
 from experience import BASE, KNOWN, METRICS, TIMES, losses, metrics, number, text
 from stage import fingerprint, require
+from runtime_files import player_file
 
 
 HZ = 60
@@ -80,13 +81,12 @@ def lines(path, digest):
             yield json.loads(raw)
 
 
-def runtime_files(files):
+def runtime_files(files, project):
     # Reconstruct the path keys used by stage.py from qa-travel/manifest.json.
     return {
         name.removeprefix("project/"): digest
         for name, digest in files.items()
-        if name.startswith("project/") and not name.endswith((".uid", ".import", ".pyc"))
-        and "__pycache__" not in Path(name).parts
+        if name.startswith("project/") and player_file(Path(name).relative_to("project"), project)
     }
 
 
@@ -213,7 +213,7 @@ def replay(folder, survey, label, expected=None):
             f"{label}: invalid stage or controller mode")
     require(manifest["godot"] == survey["engine"], f"{label}: different engine")
     files = manifest["sha256"]
-    require(runtime_files(files) == survey["inputs"], f"{label}: different build")
+    require(runtime_files(files, run / "project") == survey["inputs"], f"{label}: different build")
     require(hashlib.sha256((run / "plan.json").read_bytes()).hexdigest() == files["plan.json"],
             f"{label}: plan changed")
     require(len(plan["runs"]) == 1, f"{label}: expected a single phase")

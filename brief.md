@@ -24,16 +24,11 @@ F·I·L의 관문에 석등 세 쌍씩 둔다. 정자는 조망이 열린 곳에
 
 먹선은 큰 형태에 절제해서 쓰고, 키 낮은 풀은 땅과 명암이 이어지게 한다. 관목은 새로운 독립 에셋으로 만들어 별도 관리한다. 성목을 줄이거나 밑동을 묻어 관목으로 쓰지 않는다. 맵과 플레이 규칙은 유지하며 최종 승인은 사용자에게 있다.
 
-**A~I 공통 코드 정리** · [정리 전후 비교와 검수](docs/cleanup/README.md) · [그림과 충돌 교체 규칙](docs/replacement.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/da502ca1cdee1723b30129cac823474de04dc44f)
+## 현재 검수와 이전 기록
 
-**3스테이지 G~I · 2관 여름 계곡** · [기술 재검사](docs/summer/technical/README.md) · [플레이 시점과 상공도](docs/summer/technical/screens.md) · [강변·낙차·배치 기준](docs/summer/technical/water.md)
+현재 실행본과 이동 순서는 [저장소 첫 화면](README.md), 교체 규칙은 [지형·아트 경계](docs/replacement.md), 전수 검사는 [15맵 진행 기록](docs/vistas15/playthrough.md)에서 확인한다. 기술 검수와 초행 관찰을 구분하며 최종 승인은 사용자에게 있다.
 
-Godot 4.7.2에서 타이틀의 3스테이지를 골라 시작한다. 기술 검수와 별도로 처음 플레이하는 사람의 관찰과 최종 아트 착수 판단은 사용자에게 남아 있다.
-
-> [최종 기술 검수와 게임 전용 인계본](docs/final/README.md) · 현재 A~F는 Codex가 사용자 후속 지시로 직접 정리했다. 아트 착수 최종 결정권은 사용자에게 있다.
-
-
-다른 작업 환경에서 이미 개발과 플레이 테스트를 상당 부분 진행한 프로젝트다. 기존 파일을 이곳에서 확인했다고 가정하지 않는다. 사용자가 전체 기획과 최종 결정을 맡는다. Codex는 Claude Code에 지시하고 결과를 검수해 사용자에게 보고한다. Claude Code가 실제 레벨 설계와 요청받은 제작을 담당한다.
+이전 판의 [A~I 코드 정리](docs/cleanup/README.md), [여름 수계](docs/summer/technical/water.md), [A~F 기술 검수](docs/final/README.md)는 변경 배경을 확인할 때 쓴다. 아래 날짜별 인계 내용은 당시 작업 범위다.
 
 ## 1·2스테이지 인계 진행 (2026-12-28)
 

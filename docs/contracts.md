@@ -1,6 +1,6 @@
-# 1스테이지 구현 계약
+# 탐험맵 구현 계약
 
-독립된 탐험맵 A, B, C의 데이터 형식, 함수, 상태, 판정을 정하는 규격이다. 맵을 고치는 작업자와 이어받는 본편 팀이 함께 쓴다. 배치의 원본은 `maps/<map>_data.gd`다. 배치의 까닭은 `docs/map-<map>-build.md`, `map-<map>-revision.md`, `map-<map>.md`에 있고 앞의 것이 우선한다. `[가설]`은 계산이나 설계 판단으로 정한 시작값이며 측정값이 아니다. 요구와 코드가 다르면 요구를 남기고 그 자리에 `차이:`로 적는다.
+A~O 열다섯 탐험맵의 데이터 형식, 함수, 상태, 판정을 정하는 규격이다. 맵을 고치는 작업자와 이어받는 본편 팀이 함께 쓴다. 배치의 원본은 `maps/<map>_data.gd`다. 배치의 까닭은 `docs/map-<map>-build.md`, `map-<map>-revision.md`, `map-<map>.md`에 있고 앞의 것이 우선한다. `[가설]`은 계산이나 설계 판단으로 정한 시작값이며 측정값이 아니다. 요구와 코드가 다르면 요구를 남기고 그 자리에 `차이:`로 적는다.
 
 ## 1. 데이터, 조각, 표현을 섞지 않는다
 |층|담는 것|있는 곳|
@@ -9,7 +9,7 @@
 |조각|충돌, 판정, 상태|실행할 때 만드는 `Pieces/<id>`, `Props/<id>`, `Player`. 모두 그룹 `piece`, meta `id`와 `kind`|
 |표현|메시, 재질, 빛, 포즈, 글자|조각마다 하나인 자식 `Skin`, 맵의 `Sky`와 `Hud`, 오토로드 `Veil`|
 
-- 표현은 앞의 두 층을 읽기만 하고, 앞의 두 층은 표현을 참조하지 않는다. `Skin`, `Sky`, `Hud`를 모두 지워도 같은 입력은 같은 결과를 낸다. `map_root.gd`가 맨 끝에 `blockout.gd`와 `hud.gd`를 경로로 부르며, 파일이 없거나 깨졌으면 경고만 내고 맵을 연다. 일시정지, `map`과 `menu` 입력, 마우스 가두기는 `Hud`가 맡으므로 HUD를 바꾸면 셋을 넘겨받는다. 마우스를 가두지 않으면 마우스로 시점이 돌지 않는다.
+- 그림은 판정과 진행 상태를 읽는다. 현행판은 필수 장면을 모두 갖춰야 열린다. 필수 모델 누락이나 그림에 잘못 들어간 카메라·충돌체는 로딩 오류다. 일시정지, `map`과 `menu` 입력, 마우스 가두기는 `Hud`가 맡으므로 HUD를 바꾸면 셋을 넘겨받는다. 마우스를 가두지 않으면 마우스로 시점이 돌지 않는다.
 - [건축 통합판](vistas15/README.md)은 A~O의 지형·수계와 계절별 환경 아트에 구조물을 얹는다. 아래는 1스테이지 중심의 데이터 예시다. 현재 설치 기준은 각 맵의 장면과 건물별 설치표를 확인한다.
 - 그림은 `res://art/<map>/<id>.tscn`에 둔다. 조작, 충돌, id는 그림 장면에 넣지 않는다. 장면 루트에 `on_state(state: String)`가 있으면 놓인 물건의 상태를 받는다.
 - 충돌은 `res://pieces/<map>/<id>.tscn`에 둔다. 기본 지형 계산과 접점이 맞아야 한다. 필수 파일 누락과 잘못된 교체 장면은 오류로 처리한다. [교체 방법](replacement.md)을 따른다.
@@ -17,19 +17,19 @@
 ## 2. 파일마다 작성자는 하나다
 |담당|파일|결정권|완료 증거|
 |---|---|---|---|
-|MAP-A, MAP-B, MAP-C|`maps/a.tscn`, `maps/a_data.gd`, `docs/map-a*.md`. B와 C도 같은 규칙|배치, 고도, id|검사 오류 0건. `routes`와 `beats`를 입력만으로 재현|
+|MAP A~O|`maps/<map>.tscn`, `maps/<map>_data.gd`|배치, 고도, id|검사 오류 0건. `routes`와 `beats`를 입력만으로 재현|
 |GROUND|`src/geo/ground.gd`, `src/schema.gd`, [terrain.md](terrain.md)|지면 높이와 충돌, 데이터 검사|`height()`와 아래로 쏜 레이의 차이 5 cm 이하|
 |ROCK|`src/geo/wall.gd`, `src/geo/solids.gd`, [rock.md](rock.md)|벽, 지물, 다리의 충돌|벽면과 접합부에 레이가 빠지는 틈 없음. 모든 돌출부에 캡슐이 선다|
 |PLAYER|`src/player/player.gd`, `camera.gd`, `pose.gd`, [peek-check.md](peek-check.md), [climb-camera.md](climb-camera.md)|이동, 등반, 카메라, 손발|벽에서 정지, 상하좌우, 사선, 이탈, 정상 진입, 하강을 입력만으로 수행|
 |JOURNEY|`project.godot`, `main.tscn`, `src/main.gd`, `src/journey.gd`, `src/map_root.gd`, `src/props/*.gd`, [save.md](save.md)|입력 맵, 레이어 이름, 전환, 저장, 상호작용, 안개 계산, 통합 부팅|A, B, C를 왕복하고 저장을 복원한 뒤 상태가 같음|
 |VIEW|`src/view/blockout.gd`, `hud.gd`, `atlas.gd`, `veil.gd`, [replacement.md](replacement.md), [horizon.md](horizon.md)|그레이박스, HUD, 지도 그리기, 마우스 모드, 일시정지|표현을 지운 실행과 플레이 결과가 같음|
 
-완료 증거는 요구이며, 지금 어디까지 확인했는지는 각 문서에 적는다. `qa/**`와 `README.md`는 Codex가 쓴다(`qa/`는 아직 없다). 남의 파일은 고치지 않고 필요한 변경을 보고에 적는다. 코드를 고치면 `Saejae/`를 저장소 밖의 임시 작업 폴더에 복사하고, 4절의 시험 맵 `x`를 `maps/x.tscn`과 `maps/x_data.gd`로 넣어 확인한다.
+실행 검사는 저장소 밖의 임시 사본에서 진행한다. [15맵 검수 방법](vistas15/verify.md)에 입력과 기대 결과가 있다.
 
-## 3. 편집기 캐시 없이 부팅한다
-- 엔진은 Godot 4.7.2다. `project.godot`에 렌더러 `gl_compatibility`, `physics/3d/physics_engine="Jolt Physics"`, 물리 60 Hz를 적는다. 화면 기준은 1280×720이다. 애드온은 없다.
-- `class_name`, `uid://`, `@tool`을 쓰지 않는다. `const Ground := preload("res://src/geo/ground.gd")`처럼 경로로 부른다. 의존은 `map_root.gd`에서 아래로만 두고, 하위 파일은 `setup()`으로 참조를 받는다.
-- 임포트가 필요한 파일은 `.godot/`가 없으면 `load()`에 실패한다. 제목·전환·HUD는 `src/ui_font.gd`에서 한글 글꼴 하나를 공유한다. 임포트된 리소스가 있으면 먼저 읽고, 임포트 전에는 `FontFile.load_dynamic_font("res://fonts/NanumGothic-Bold.ttf")`로 원본을 연다. 텍스처와 모델 파일은 쓰지 않는다.
+## 3. 새 사본으로 부팅하기
+
+Godot 4.7.2에서 GLB, 텍스처, 글꼴을 먼저 가져온다. 헤드리스 검사에서는 `godot --headless --path "$game" --import`를 실행한 뒤 같은 사본을 쓴다. 작성한 텍스처 설정은 배포하고 생성된 `.godot/` 캐시와 모델에서 추출한 안료는 제외한다.
+
 - 오토로드는 `Journey`(`src/journey.gd`)와 `Veil`(`src/view/veil.gd`)이다. 코드에서는 `get_node(^"/root/Journey")`로 찾는다. 전역 이름으로 쓰면 `-s` 검사 스크립트가 그 파일을 preload할 때 컴파일에 실패할 수 있다.
 - 입력은 `_physics_process`에서 `Input` 조회로 읽는다. 검사에 쓰는 `Input.action_press()`는 `_input()`을 부르지 않는다. 마우스 이동과, HUD가 버튼 이름을 고르려고 보는 기기 종류만 이벤트로 받는다.
 - 시작 장면은 `main.tscn`이고, 맵은 다섯 스테이지에 세 개씩 있다. 맵 장면에는 `script = map_root.gd`, `data_script = <map>_data.gd`인 Node3D 루트 하나만 둔다. 데이터는 `data_script.get_script_constant_map()["DATA"]`로 읽는다. 저장 검증과 지도는 장면을 열지 않고 `maps/<map>_data.gd`를 이름으로 찾으므로 두 파일의 이름을 지킨다.

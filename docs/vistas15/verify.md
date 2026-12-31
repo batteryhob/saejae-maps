@@ -183,7 +183,7 @@ if grep -q 'ERROR:' "$out/abutment.log" "$out/lamps.log"; then exit 1; fi
 
 ## 9. D 정자의 식생과 빠른 이탈
 
-맵의 모든 준비 처리가 끝나고 `Journey.map_entered`로 조작을 허용한 순간부터 센다. 내부 `playable` 신호를 처리하는 중간에 다른 초기화 함수가 끝나기도 전에 장면을 강제로 끊으면 별개의 오류가 난다. 게임에서는 `Journey.travel`이 전환할 때 0.35초를 더 기다린다.
+맵의 모든 준비 처리가 끝나고 `Journey.map_entered`로 조작을 허용한 순간부터 센다. 이보다 앞서 내부 `playable` 신호를 받는 중에 해제를 요청하는 경우와 첫 물리 프레임에서 해제하는 경우는 [장면 교체 두 가지](playthrough.md)로 따로 검사한다. 게임에서는 `Journey.travel`이 전환할 때 0.35초를 더 기다린다.
 
 ```bash
 XDG_DATA_HOME="$out/d-exit" godot --verbose --headless --path "$out/game" --fixed-fps 60 \

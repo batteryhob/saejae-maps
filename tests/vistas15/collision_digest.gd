@@ -7,6 +7,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# 신호를 받은 자리에서 바로 떠나면 뒤의 준비 작업이 트리 밖에서 깨어날 수 있다.
+	var immediate := OS.get_cmdline_user_args().has("--immediate")
 	for key in "abcdefghijklmno":
 		if change_scene_to_file("res://maps/%s.tscn" % key) != OK:
 			quit(2)
@@ -14,7 +16,8 @@ func _run() -> void:
 		await scene_changed
 		if not current_scene.snapshot().playable:
 			await current_scene.playable
-		await physics_frame
+		if not immediate:
+			await physics_frame
 		var solids := _shapes("StaticBody3D")
 		var triggers := _shapes("Area3D")
 		if solids.is_empty() or triggers.is_empty() or current_scene.data.map != key:

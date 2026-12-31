@@ -2,6 +2,7 @@ extends SceneTree
 # Diagnostic, externally placed camera. No player traversal. Keep the terrain,
 # static props and projection but hide HUD and player to isolate geometry.
 const Probe = preload("probe.gd")
+const Surface = preload("res://src/view/surface.gd")
 
 
 func _initialize():
@@ -28,12 +29,10 @@ func _start():
 	level.add_child(camera)
 	camera.make_current()
 	var canopy := []
-	var blockout: Script = load("res://src/view/blockout.gd")
-	var crown_shader: String = blockout.get_script_constant_map().get("CROWN","")
 	for mesh: MeshInstance3D in level.get_node("Pieces").find_children("*", "MeshInstance3D", true, false):
 		if mesh.material_override is ShaderMaterial and mesh.is_visible_in_tree():
 			var shader: Shader = mesh.material_override.shader
-			if shader and crown_shader != "" and shader.code == crown_shader:
+			if shader and shader.code == Surface.CROWN:
 				canopy.append(mesh)
 	var report := []
 	for row: Dictionary in args.views:

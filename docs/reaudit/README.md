@@ -1,5 +1,7 @@
 # 문경새재 1·2스테이지 전수 검수
 
+> 아래는 12월 26일의 반려 기록이다. 후속 판정은 [A~F 재검](../final/README.md), 현행 설치와 재현은 [15맵 통합](../vistas15/README.md)을 따른다.
+
 **아트 투입 승인 0/6 · 여섯 맵 모두 보류**　2026-12-26
 
 [추가 검수와 반려 근거](fieldwork/README.md) · [갈림과 복귀 화면](fieldwork/frames.md) · [지역 입력 측정표](fieldwork/detours.md)
