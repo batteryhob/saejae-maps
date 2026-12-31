@@ -2,7 +2,8 @@
 import hashlib
 import unittest
 from pathlib import Path
-from review import check_pad_launch, check_route, pad_frames
+from tempfile import TemporaryDirectory
+from review import check_pad_launch, check_project, check_route, pad_frames
 
 
 def fixture():
@@ -16,12 +17,34 @@ def fixture():
         first, second = (a+b).upper(), (b+c).upper()
         phase = dict(mode="new", arrivals=[[a, "start"], [b, first], [c, second]],
                      portals=[f"{a}>{first}>{b}", f"{b}>{second}>{c}"],
-                     marks=marks, gate=["open"], boss_events=1)
+                     marks=marks, gate=["open"], boss_events=1, tail_framed={k: 0 for k in (a,b,c)})
         reports.append(dict(stage=stage, pad=True, partial=False, engine="fixture", phases=[phase]))
     return reports
 
 
 class RouteTest(unittest.TestCase):
+    def test_imported_project(self):
+        with TemporaryDirectory() as folder:
+            project = Path(folder)
+            files = {'project.godot', 'src/setup.gd', 'gwan/doors.glb', 'fonts/font.ttf'}
+            generated = {'.godot/imported/cache.ctex', 'src/setup.gd.uid', 'fonts/font.ttf.import',
+                         'gwan/doors.glb.import', 'gwan/doors_Granite.jpg', 'gwan/doors_Granite.jpg.import'}
+            for name in files | generated:
+                path = project / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            hashes = dict.fromkeys(files, hashlib.sha256(b'').hexdigest())
+            check_project(project, hashes)
+            for name in ('extra.gd', 'src/extra.tscn', 'gwan/other_Granite.jpg', 'src/setup.gd.import'):
+                path = project / name
+                path.touch()
+                with self.subTest(extra=name), self.assertRaises(ValueError):
+                    check_project(project, hashes)
+                path.unlink()
+            (project / 'src/setup.gd').write_text('changed')
+            with self.assertRaises(ValueError):
+                check_project(project, hashes)
+
     def test_controller_invocation(self):
         run = Path('/runs/one')
         drivers = ('pad.gd', 'spring.gd', 'tail_sight.gd', 'transit.gd')
@@ -29,13 +52,23 @@ class RouteTest(unittest.TestCase):
         meta = dict(pad=True, render=False, stage=1, sha256=hashes)
         argv = ['godot', '--fixed-fps', '60', '--path', '/runs/one/project', '--headless',
                 '--script', '/runs/one/pad.gd', '--', '--log=/runs/one/000-new', '--stage=1']
-        check_pad_launch(run, meta, argv)
+        check_pad_launch(run, meta, argv, [])
+        for op, name in [('climb', 'adapter.gd'), ('rock_suite', 'rock_audit.gd')]:
+            steps = [{'op': op}]
+            with self.subTest(missing=name), self.assertRaises(ValueError):
+                check_pad_launch(run, meta, argv, steps)
+            hashes[name] = 'different'
+            with self.subTest(changed=name), self.assertRaises(ValueError):
+                check_pad_launch(run, meta, argv, steps)
+            hashes[name] = hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+            check_pad_launch(run, meta, argv, steps)
+            del hashes[name]
         for i, bad in [(2, '30'), (4, '/other/project'), (7, '/runs/one/spring.gd'), (10, '--stage=2')]:
             with self.subTest(arg=i), self.assertRaises(ValueError):
-                check_pad_launch(run, meta, argv[:i] + [bad] + argv[i + 1:])
+                check_pad_launch(run, meta, argv[:i] + [bad] + argv[i + 1:], [])
         hashes.pop('pad.gd')
         with self.assertRaises(ValueError):
-            check_pad_launch(run, meta, argv)
+            check_pad_launch(run, meta, argv, [])
 
     def test_button_edges(self):
         frames = [dict(tick=1, step=-1, hold={'interact': 1.0}),
@@ -60,6 +93,7 @@ class RouteTest(unittest.TestCase):
 
     def test_shortcuts(self):
         for key, value in (("arrivals", [["g", "start"], ["i", "HI"]]),
+                           ("tail_framed", {}), ("tail_framed", {"g": 0, "i": 0}),
                            ("portals", ["g>GH>h"]), ("marks", []), ("mode", "resume"),
                            ("gate", ["shut"]), ("boss_events", 2)):
             with self.subTest(key=key):

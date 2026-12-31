@@ -5,6 +5,7 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import sys
 import play
 
 # Loot a quest-only route may take, same as QUEST in transit.gd. S5 has none.
@@ -80,9 +81,28 @@ def arena_space(name, events):
                 exits=[[v['exit'],round(v['beyond'],2)] for v in exits],not_walked=other)
 
 
-def check_pad_launch(run, meta, argv):
+def check_project(project, files):
+    """Apply the import allowlist to each actual run, including its project root."""
+    # Older standalone runs do not need the checkout's release tools.
+    tools = str(play.ROOT.parents[1] / 'vistas15')
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    from inventory import check_tree
+    roots = {name.partition('/')[0] for name in files} | {'.godot'}
+    for path in project.iterdir():
+        require(path.name in roots and not path.is_symlink(), 'unexpected project entry: ' + path.name)
+    check_tree(project, files)
+
+
+def check_pad_launch(run, meta, argv, steps):
     """Match the recorded invocation to the frozen controller driver, not just its flag."""
-    for name in ('pad.gd', 'spring.gd', 'tail_sight.gd', 'transit.gd'):
+    drivers = {'pad.gd', 'spring.gd', 'tail_sight.gd', 'transit.gd'}
+    ops = {step['op'] for step in steps}
+    if 'climb' in ops:
+        drivers.add('adapter.gd')
+    if 'rock_suite' in ops:
+        drivers.add('rock_audit.gd')
+    for name in drivers:
         digest = hashlib.sha256((play.ROOT / name).read_bytes()).hexdigest()
         require(meta['sha256'].get(name) == digest, 'missing or different driver: ' + name)
     root = run.resolve()
@@ -127,9 +147,13 @@ def review(run, *, all_stages=False):
     planned = load(run / 'plan.json')['runs']
     results = load(run / 'results.json')
     require(len(planned)==len(results)>0,'incomplete plan')
+    if all_stages:
+        check_project(run / 'project', {k.removeprefix('project/'): digest
+                      for k, digest in meta['sha256'].items() if k.startswith('project/')})
     game = hashlib.sha256()
     for name,digest in sorted(meta['sha256'].items()):
-        require(hashlib.sha256((run / name).read_bytes()).hexdigest()==digest,'frozen file changed: '+name)
+        if not all_stages or not name.startswith('project/'):
+            require(hashlib.sha256((run / name).read_bytes()).hexdigest()==digest,'frozen file changed: '+name)
         if name.startswith('project/'):
             game.update((name+' '+digest+'\n').encode())
     observed = []
@@ -137,7 +161,7 @@ def review(run, *, all_stages=False):
         folder = run / f'{i:03d}-{phase["start"]}'
         argv = load(folder / 'argv.json')
         if all_stages:
-            check_pad_launch(run, meta, argv)
+            check_pad_launch(run, meta, argv, phase['steps'])
         require('--stage='+str(stage) in argv[argv.index('--')+1:],'missing stage argument')
         require(load(folder / 'run.json')==dict(phase,fields=fields,stage=stage,
                     first_map=fields[0],tail=meta['tail']),'frozen phase differs')
@@ -285,6 +309,7 @@ def check_route(reports):
                 f'S{stage}: expected one full controller run')
         phase = report['phases'][0]
         maps = play.FIELDS[stage]
+        require(set(phase['tail_framed']) == set(maps), f'S{stage}: missing map tail observations')
         exits = [(a, (a+b).upper(), b) for a,b in zip(maps, maps[1:])]
         arrivals = [[maps[0], 'start']] + [[b, door] for _,door,b in exits]
         require(phase['mode'] == 'new' and phase['arrivals'] == arrivals and

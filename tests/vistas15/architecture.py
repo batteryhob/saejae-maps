@@ -54,6 +54,20 @@ def isolated_load(root, physical):
         require(not proc.returncode and "ERROR:" not in output and f"LOADED {len(keys)}" in output, output)
 
 
+def physical_files(deps):
+    """The travel state, map data and solid geometry must survive an art swap."""
+    roots = {"src/map_data.gd", "src/journey.gd", "src/schema.gd"}
+    roots.update(p for p in deps if p.startswith(("pieces/", "src/geo/", "src/props/"))
+                 or p.startswith("src/player/") and p != "src/player/pose.gd"
+                 or p.startswith("maps/") and p.endswith(".gd"))
+    physical = reachable(deps, roots)
+    leaks = sorted(p for p in physical if p.startswith(("art/", "src/view/"))
+                   or p in {"src/player/pose.gd", "src/map_root.gd"}
+                   or p.endswith((".gdshader", ".gdshaderinc", ".glb", ".jpg", ".png", ".ttf")))
+    require(not leaks, f"Physics depends on visuals: {leaks}")
+    return physical
+
+
 def graph(root, files, isolated):
     deps = {name: set(references(root, name)) for name in files if name.endswith(TEXT)}
     for parent, links in deps.items():
@@ -63,10 +77,7 @@ def graph(root, files, isolated):
     reached = reachable(deps, set(deps) - buildings)
     require(not buildings - reached, f"Unreferenced building files: {sorted(buildings-reached)}")
     # Map scenes are composition roots. Geometry itself must work without visual resources.
-    physical = reachable(deps, (p for p in deps if p.startswith(("pieces/", "src/geo/"))
-                                or p.startswith("maps/") and p.endswith(".gd")))
-    leaks = sorted(p for p in physical if p.startswith(("art/", "src/view/")))
-    require(not leaks, f"Physics depends on visuals: {leaks}")
+    physical = physical_files(deps)
     if isolated:
         isolated_load(root, physical)
     return len(reached & buildings)
@@ -128,7 +139,18 @@ def audit(root, files, isolated=False):
 
 
 def negative_cases(files, sites):
-    for missing in ("src/journey.gd", "maps/o.tscn", "art/g/contact.res", "art/shared/groves/a.json",
+    for parent, visual in (("src/map_data.gd", "src/view/atlas.gd"),
+                           ("src/geo/ground.gd", "art/shared/ground.gd"),
+                           ("pieces/a/a_cave.tscn", "seokdeung/lantern.glb")):
+        try:
+            physical_files({parent: {"helper.gd"}, "helper.gd": {visual}})
+        except ValueError as exc:
+            if visual not in str(exc):
+                raise
+            print("rejected", parent, exc)
+        else:
+            raise AssertionError(f"Accepted indirect dependency from {parent} on {visual}")
+    for missing in ("src/journey.gd", "src/map_data.gd", "maps/o.tscn", "art/g/contact.res", "art/shared/groves/a.json",
                     "src/view/surface.gd", "grotto/bank_rocks.tres", "grotto/mountainside.gd",
                     "pieces/a/a_l1.tscn", "art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
                     "art/a/a_fire1.tscn", "art/shared/campfire/campfire.gd", "art/o/ground.tscn",
