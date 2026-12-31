@@ -2,7 +2,7 @@
 
 Godot 4.7.2 · GL Compatibility · 통합 브랜치 `main`
 
-[게임 프로젝트 ZIP · 103.7 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/7002d47d4bd58285a4ff43a7e596702b75cf1801) · 통합 커밋 `5154a2d` · 인계판 `7002d47`. 실행용 파일 913개를 선별했다.
+[게임 프로젝트 ZIP · Godot 4.7.2](https://codeload.github.com/batteryhob/saejae-maps/zip/ced218d3665a135e5966c282ba32d32376543995) · [15맵 진행과 외형 교체 검사](playthrough.md) · 실행 코드 `402daf1` · 인계판 `ced218d` · 게임 파일 868개
 
 계절 통합판 `43fa847`에 건축 원본 `art/jeongja-vistas`의 `9617af8`을 합쳤다. 현장에 맞게 고친 곳과 플레이에 영향을 주는 변경을 아래에 적었다. 수치는 해당 구간을 다시 열어 측정한 결과다. 이후의 [15맵 진행 검사와 모듈 교체 검사](playthrough.md)는 별도로 기록한다. 초행자 관찰은 남아 있다.
 
@@ -14,7 +14,9 @@ Godot 4.7.2 · GL Compatibility · 통합 브랜치 `main`
 |4 · 노을과 산불|J K L|J, K, L|L 조령관|—|
 |5 · 눈길|M N O|M|—|—|
 
-## 최신 통합 내용
+## 건축 통합 당시 기록
+
+이 절은 `e4152f8`까지의 기록이다. 이후 지형·그림 분리와 재검 결과는 [15맵 검수](playthrough.md)에서 확인한다.
 
 `main`은 `integration/jeongja-vistas`의 `eaed7de`까지 포함한다. 이전 인계판 `27d6c23`과 비교하면 실행 파일 20개가 추가되고 12개가 변경됐다. 지형과 이동 경로, A의 홍예다리 모형은 그대로다.
 

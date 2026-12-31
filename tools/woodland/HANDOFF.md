@@ -16,6 +16,10 @@
 
 D는 봄 전용 [field.gd](../../art/d/field.gd)에서 식생을 심는다. 나머지 맵은 [grove.gd](../../art/shared/season/grove.gd)를 쓴다. 두 곳에서 파일로 불러온 메시와 재질은 다른 맵과 공유된다. 계절 색, 먹선, 골안개와 식생 지도는 해당 맵의 사본에만 넣는다. D 정자의 풀은 같은 맵의 `resource(key)`에서 가져온다.
 
+`art/d/looks/light/`의 식생 셰이더와 `art/d/stone/`의 바위 원본은 다른 맵에서도 참조한다. D의 전용 배치 자료인 `art/d/site/`와 구분한다. 식생 재질은 `art/shared/plants/*.tres`에서 읽고 눈이 쌓이는 풀과 한겨울 소나무는 맵 사본에 겨울 셰이더를 입힌다.
+
+[숲길 검수 도구](review/README.md)는 복사본에서도 실제 게임과 같은 채색과 날씨를 사용한다. 이전 조명 패치나 검수용 꽃잎을 다시 덮어쓰지 않는다.
+
 건물은 [Built.settle](../../art/shared/season/built.gd)의 결과를 기다린 뒤 후속 작업을 한다. 기다리는 동안 맵이나 건물이 트리에서 빠졌으면 작업을 끝낸다. [빠른 이탈 검사](../../docs/vistas15/verify.md)로 공유 재질과 맵 해제를 확인한다.
 
 ## 다시 만드는 순서

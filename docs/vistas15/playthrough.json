@@ -1,0 +1,639 @@
+{
+  "baseline": {
+    "git": "e4152f8fda9b8289b4e27bf1397d30e1b41b6bd8",
+    "inventory_sha256": "559daa03c5b735d19c51e80010e474f003af0a1269cdd3470ace39a57bd50a86",
+    "files": 913,
+    "bytes": 129485150,
+    "collision_errors": 13218,
+    "immediate_errors": 44753
+  },
+  "candidate": {
+    "git": "402daf1e0043e0c1691f66a7a01f9e37ba4ad344",
+    "inventory_sha256": "cb9be95af7cc8e813906ed32e923a496865b61e42e43e379b3b1d0e4906b863a",
+    "files": 868,
+    "bytes": 128336039,
+    "collision_errors": 0,
+    "immediate_errors": 0
+  },
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "equal_before_after": {
+    "stages": [
+      {
+        "stage": 1,
+        "portals": [
+          "a>AB>b",
+          "b>BC>c"
+        ],
+        "unpaused_ticks": {
+          "a": 11258,
+          "b": 8773,
+          "c": 14087
+        },
+        "metres": 2828.01,
+        "ticks": 34205,
+        "gate": [
+          "open"
+        ],
+        "boss_events": 1,
+        "marks": [
+          [
+            "lesson",
+            "fire"
+          ],
+          [
+            "lesson",
+            "climb"
+          ]
+        ],
+        "plan_sha256": "7161542b8aa3a84d621acb149f95e37b581f44a599094122b672d4e6d4a7d840",
+        "frames_sha256": "982f56aabe99927bcab3c5b5a4e8e4d40a0cc6a0f5bfa4735be711353af7f03d",
+        "events_sha256": "79061fd25b8e268d65ea32810e0d1fc44569bad5890406549d14d2141445f0e2",
+        "result_sha256": "e1b96398c93430f650e7301fcd63c4e02326a098e4e8658bba2e5c9b56d5e8d9"
+      },
+      {
+        "stage": 2,
+        "portals": [
+          "d>DE>e",
+          "e>EF>f"
+        ],
+        "unpaused_ticks": {
+          "d": 12501,
+          "e": 12951,
+          "f": 22066
+        },
+        "metres": 3316.25,
+        "ticks": 47605,
+        "gate": [
+          "shut",
+          "open"
+        ],
+        "boss_events": 1,
+        "marks": [
+          [
+            "lesson",
+            "climb"
+          ],
+          [
+            "taken",
+            "f_skirt"
+          ]
+        ],
+        "plan_sha256": "8c0439641bb5e5a0c547e2fd2d2ec0b756ec475ab503d1f16b27113fc7ee3619",
+        "frames_sha256": "387ec7777e1b1fde82d95b7c8352f838411f2c99f8befa9172176e90ba27a749",
+        "events_sha256": "73e207270cec6ebabf89e4fd24d5b77e542bea8a48ee44f18f3be45be7b10e55",
+        "result_sha256": "0541c39a8b17d363681b14c5f20d05910d0e6ba27e5a251aaeee613ddda8e0f4"
+      },
+      {
+        "stage": 3,
+        "portals": [
+          "g>GH>h",
+          "h>HI>i"
+        ],
+        "unpaused_ticks": {
+          "g": 14685,
+          "h": 17479,
+          "i": 19411
+        },
+        "metres": 3488.81,
+        "ticks": 51662,
+        "gate": [
+          "open"
+        ],
+        "boss_events": 1,
+        "marks": [
+          [
+            "taken",
+            "g_trace"
+          ],
+          [
+            "lesson",
+            "climb"
+          ],
+          [
+            "taken",
+            "h_trace"
+          ],
+          [
+            "taken",
+            "i_trace"
+          ]
+        ],
+        "plan_sha256": "104a9ac3968042ca692643040d46f92cc6e600c7f935b0fda896e73fa40c4fe5",
+        "frames_sha256": "4ff740846d00888efac094981a4d3587211b0a6d27d9e5e36c97f6374b2c62e9",
+        "events_sha256": "4d5d536833d2bb3bfc54ae9e6374175f090b3df28881ad35074db9a3a1dc0a1f",
+        "result_sha256": "ed33c6ef3e4de4e538f7ed941329db49ad3742ce0303d8b155f0e4d2cdc248de"
+      },
+      {
+        "stage": 4,
+        "portals": [
+          "j>JK>k",
+          "k>KL>l"
+        ],
+        "unpaused_ticks": {
+          "j": 17542,
+          "k": 23810,
+          "l": 26443
+        },
+        "metres": 4107.55,
+        "ticks": 67882,
+        "gate": [
+          "open"
+        ],
+        "boss_events": 1,
+        "marks": [
+          [
+            "lesson",
+            "climb"
+          ],
+          [
+            "taken",
+            "j_story"
+          ],
+          [
+            "taken",
+            "l_help"
+          ]
+        ],
+        "plan_sha256": "622ad87b9e7ed0ae19ceb89f62e7ed4cbf6b40cc364fe2657c74fa07d34e0419",
+        "frames_sha256": "7b7db66e1350815512d1b2e31150310b04295a3e2bd8ffefd102f5ebcfb4b14a",
+        "events_sha256": "8c4f52a3c7cd12e744d8526a047775f2d699e7a722a01a3612e904a937fca1ed",
+        "result_sha256": "58f693b09e7fb442c7fa336b8ca2aeee891bdfe4df1fe05014405cfc8154b462"
+      },
+      {
+        "stage": 5,
+        "portals": [
+          "m>MN>n",
+          "n>NO>o"
+        ],
+        "unpaused_ticks": {
+          "m": 17618,
+          "n": 20085,
+          "o": 26102
+        },
+        "metres": 4246.35,
+        "ticks": 63892,
+        "gate": [
+          "open"
+        ],
+        "boss_events": 1,
+        "marks": [
+          [
+            "lesson",
+            "climb"
+          ]
+        ],
+        "plan_sha256": "9c8a6861db5d260a250cb50335b778cb15e5cf5234fe0a29bec6265b295dc0a6",
+        "frames_sha256": "846a474b31502ffdca89006aca2b0b4a98e5490184209f83549fbabf692580dc",
+        "events_sha256": "4c97277bf349cc2cea05b3a75eec13dab309414474beabef50037cddf3a9d7e1",
+        "result_sha256": "d276122f190e75bfa7d5124a129cdd78c13f474c79488e1328858ca71529bafc"
+      }
+    ],
+    "physics": {
+      "a": {
+        "static_shapes": 148,
+        "area_shapes": 37,
+        "static_sha256": "f48060e6e1f54de38b25d7b982493d33ee0a7b68c8c9edecc6db0bb3a8cad817",
+        "area_sha256": "13e07d0bb0d32987c31f04e26382ea1e5206b6fc25b48c68da4a9ed77d06bc19"
+      },
+      "b": {
+        "static_shapes": 183,
+        "area_shapes": 22,
+        "static_sha256": "88cc7e63e1d5b8e567cc4c9cec884a87b5f667c997db93397bb881f3d16ced8d",
+        "area_sha256": "c937ca382297a1a117d7538cee40cc52a735d65eb19127c789ebd72181a7a652"
+      },
+      "c": {
+        "static_shapes": 191,
+        "area_shapes": 23,
+        "static_sha256": "b13d85881d1e4c01c998819cf9e453f47e7198ee7d9367688c7ec4f8c9cac1b3",
+        "area_sha256": "4993ac4e15f5403078246e24a80ee1016988df6f5e66259cc2dfa9e1ff3d69b0"
+      },
+      "d": {
+        "static_shapes": 195,
+        "area_shapes": 26,
+        "static_sha256": "1393a41b724c704c0baa22cd19bdda9999de2af4e7f23e6284de311a24a9fdb1",
+        "area_sha256": "6a1da2b6df577cda373d9012545759010569cbd7c9eff639b4657538808e13f7"
+      },
+      "e": {
+        "static_shapes": 169,
+        "area_shapes": 26,
+        "static_sha256": "e459c83602e55ddee8bc5ab1af43b4b07fc55eb3703e0dc5ca80bec565a66fab",
+        "area_sha256": "24a09ef9eb260b84bbd5dd085e541b9206965e317c6adfcb477dec6a3856985a"
+      },
+      "f": {
+        "static_shapes": 195,
+        "area_shapes": 26,
+        "static_sha256": "340ab1ffeb44fcb08c4f1dcc5e8c41c48fb3410b5fd8fd76f2332fc0dae63f97",
+        "area_sha256": "ae39c4d11f485d2dd68dbe2e7de71fea9dc717ea8ec78d05da12ab545e20ebc5"
+      },
+      "g": {
+        "static_shapes": 194,
+        "area_shapes": 29,
+        "static_sha256": "7b98d77891f8e5e808e073c1894983e8ae2fa8faa337e655167c38cab5c8181c",
+        "area_sha256": "6f56e43fcc0ac037f0387d81e849592feeb22f3489349b7e988d3e18417762a1"
+      },
+      "h": {
+        "static_shapes": 190,
+        "area_shapes": 38,
+        "static_sha256": "94dd6206cb0cdb5133696c257f73a72fd1d2760e657a63d0684cf93948596a97",
+        "area_sha256": "558a64ed197a4fca2c5ea6f8d4e36b7257ec24b20cb4e501e3444a2f69a48dc7"
+      },
+      "i": {
+        "static_shapes": 200,
+        "area_shapes": 26,
+        "static_sha256": "4e8210da8116b1cd22a91028320cff87f9217788a102a501637dab3a01b347e4",
+        "area_sha256": "371d72b1d0f9300656590a3884eb14b53c34e5ce85c23e3d3eadcaebc4767277"
+      },
+      "j": {
+        "static_shapes": 197,
+        "area_shapes": 29,
+        "static_sha256": "19bcd6730c6747138b0e860d83b73b11c1e9537ad3745e2b88d54ba9b58fbab3",
+        "area_sha256": "db742d9e9f2a7ff266427b3477f5b10b2804229800fb8c3a9ccd11050af8e692"
+      },
+      "k": {
+        "static_shapes": 198,
+        "area_shapes": 39,
+        "static_sha256": "85f9c23a0125dd20e0053ee583ee959f05508a9314d891e1b6e27f47ff267d9a",
+        "area_sha256": "df1bdd0e84215390444dd74bd490bd9c65dabae8d27aa1356887e3dd609e9850"
+      },
+      "l": {
+        "static_shapes": 193,
+        "area_shapes": 32,
+        "static_sha256": "b0ee4eba724acf418a0bab45a0d96bb81bea83a233e151729ebe08c8dfd0ae93",
+        "area_sha256": "9149e51983c71d9f4e2542ffa5d9b7236d98946259ec7e2a99a19db699467288"
+      },
+      "m": {
+        "static_shapes": 208,
+        "area_shapes": 35,
+        "static_sha256": "750f50cd2366f8605a08c91ec9775a81aa4c2270c70dff3af2d216d1d6b2ec87",
+        "area_sha256": "015795588f2402354be70ada1b7a1df77f6b1ff215a40af7a8edcfa17e73c0c9"
+      },
+      "n": {
+        "static_shapes": 198,
+        "area_shapes": 39,
+        "static_sha256": "985c17f57f3e551b0ea775b8e994b8581112fab3e9a665f20d77cea7ac56610c",
+        "area_sha256": "21994889c78660208480f814449cb9e0c44205d3d03dda316818b4f2f4f2af8a"
+      },
+      "o": {
+        "static_shapes": 198,
+        "area_shapes": 38,
+        "static_sha256": "abf21eba894a5d23416a9d7fb10bf51b10b19eb4180c351847496e63354ef64b",
+        "area_sha256": "b0f84e3386ef440189ba02a3f79dd33bbb7cc5e2bbf37b9f477fb5cc4ebf048b"
+      }
+    },
+    "terrain": {
+      "cell_m": 1.5,
+      "maps": {
+        "a": {
+          "title": "감돌벼루",
+          "walkable_m2": 31671.0,
+          "grid_sha256": "fc7c8096ebfd1ef8af821fd605bbe22b0d97e57874ec061b91cf88fd150af1c4",
+          "walls": 6,
+          "arenas": 3
+        },
+        "b": {
+          "title": "도래골",
+          "walkable_m2": 33790.5,
+          "grid_sha256": "472856a41a789d323b89aeab844015a03aa3a9293f90a54725bedc12a060cbc7",
+          "walls": 7,
+          "arenas": 2
+        },
+        "c": {
+          "title": "송곳니재",
+          "walkable_m2": 50260.5,
+          "grid_sha256": "f945f0c3385fca2190d953ab4d95bc0bcf270dc44d1ebb3b5ae72b6326821161",
+          "walls": 7,
+          "arenas": 3
+        },
+        "d": {
+          "title": "너럭여울",
+          "walkable_m2": 37876.5,
+          "grid_sha256": "7674fe7de9c92839a5980ad051a451e04037f3b3eaa6a6f077f7b614b224110e",
+          "walls": 4,
+          "arenas": 3
+        },
+        "e": {
+          "title": "겹굽이벼랑",
+          "walkable_m2": 30512.25,
+          "grid_sha256": "403fc80efe2c5a7d884bf94b02d8b1b95979f6b5f42e8bab3075be909b92b0f4",
+          "walls": 6,
+          "arenas": 4
+        },
+        "f": {
+          "title": "감투바위재",
+          "walkable_m2": 43260.75,
+          "grid_sha256": "fa4a54e5673671c86a97f5c298cb751bee0ab72df16f0f478a4f5e9f7a78d693",
+          "walls": 6,
+          "arenas": 3
+        },
+        "g": {
+          "title": "물안개골",
+          "walkable_m2": 62658.0,
+          "grid_sha256": "4b925c45b84dd3b72a0a0aaa023ba8eaeb0f0fcca4120efdeab9b0e4a632e23c",
+          "walls": 3,
+          "arenas": 4
+        },
+        "h": {
+          "title": "층층폭포",
+          "walkable_m2": 62518.5,
+          "grid_sha256": "e4ebb65bfc730a7adbfcc196c6584bc7d62c26f2d3d7ea92e02aba79e22c737a",
+          "walls": 4,
+          "arenas": 5
+        },
+        "i": {
+          "title": "용추물목",
+          "walkable_m2": 67608.0,
+          "grid_sha256": "70331e27313f9e5380e9e1dc347cf15e42b0eab23faa8308ecda363603d91844",
+          "walls": 5,
+          "arenas": 3
+        },
+        "j": {
+          "title": "억새너울",
+          "walkable_m2": 76268.25,
+          "grid_sha256": "2230aae7dbbcf76d8a56495c12030d9758478b6e77a098ae7897af21ce931328",
+          "walls": 5,
+          "arenas": 4
+        },
+        "k": {
+          "title": "가랑잎골",
+          "walkable_m2": 79593.75,
+          "grid_sha256": "a604e526c0f989d7313c77eac7c7af3a11c8cfa0ebb66cb693c67f643efcdd39",
+          "walls": 8,
+          "arenas": 5
+        },
+        "l": {
+          "title": "노을고개",
+          "walkable_m2": 87777.0,
+          "grid_sha256": "271acc56d10663558a1c979ccf0174790689b8c764e4d15d3d108c6de7eac0b3",
+          "walls": 7,
+          "arenas": 4
+        },
+        "m": {
+          "title": "공깃돌골",
+          "walkable_m2": 80961.75,
+          "grid_sha256": "90c16af05fce8352cde8b54589805462fb950aed83c1532ef6d9b43e6ce755fb",
+          "walls": 7,
+          "arenas": 5
+        },
+        "n": {
+          "title": "윷가락봉",
+          "walkable_m2": 88254.0,
+          "grid_sha256": "09fa79165cff0e2ab48cb99af1c5aadd7743a85990b039c816dced4b28b08091",
+          "walls": 9,
+          "arenas": 6
+        },
+        "o": {
+          "title": "학둥지봉",
+          "walkable_m2": 87023.25,
+          "grid_sha256": "381331f4b7c6fe66eb58c26069f0899af4d79bd302003a6bf1f6226709f769f3",
+          "walls": 8,
+          "arenas": 6
+        }
+      }
+    }
+  },
+  "runtime_zip": {
+    "git": "ced218d3665a135e5966c282ba32d32376543995",
+    "download_bytes": 102691515,
+    "first_launch": "FIRST_LAUNCH PASS res://main.tscn -> ui_accept -> a/start"
+  },
+  "inert": {
+    "replaced_scenes": 109,
+    "physics_log_sha256": "0ca377a2d48e6227ad4853f5097852fd6b23bc4c368c25d5b203b847a52586b8"
+  },
+  "screenshots_rgb_960x540": {
+    "d-grotto.png": {
+      "pixels_changed": 3,
+      "maximum": 45,
+      "before": "b908fa364bd6c67e0ee5b8d9d739a6c0732bb19331bcff9fe7552176f29c480c",
+      "after": "50626c9bfeeebdd308cbe4cbfe754042bad4e4aadfea9e214c6cbed454dac7c4",
+      "camera": {
+        "feet": "(38.0, 139.56, -352.5)",
+        "eye": "(38.0, 141.55, -347.02)",
+        "fov": 65.0,
+        "yaw": 0.0,
+        "pitch": -5.07
+      }
+    },
+    "d-pavilion.png": {
+      "pixels_changed": 0,
+      "maximum": 0,
+      "before": "ea273d1e27cf074d101ed339cc2981390eed7cb8c8bb3921b42693050eca54b8",
+      "after": "ea273d1e27cf074d101ed339cc2981390eed7cb8c8bb3921b42693050eca54b8",
+      "camera": {
+        "feet": "(-14.66, 122.67, -165.55)",
+        "eye": "(-13.79, 124.33, -168.03)",
+        "fov": 65.0,
+        "yaw": 160.65,
+        "pitch": -3.52
+      }
+    },
+    "d-stone1.png": {
+      "pixels_changed": 0,
+      "maximum": 0,
+      "before": "3425d79479b5e3b6d3a0470329251a17ae98a97f89181365a7d43ea7bca6a88e",
+      "after": "3425d79479b5e3b6d3a0470329251a17ae98a97f89181365a7d43ea7bca6a88e",
+      "camera": {
+        "feet": "(95.0, 87.68999, 55.03)",
+        "eye": "(95.68, 90.32999, 49.69)",
+        "fov": 65.0,
+        "yaw": 172.77,
+        "pitch": -11.96
+      }
+    },
+    "e-grotto.png": {
+      "pixels_changed": 16,
+      "maximum": 30,
+      "before": "06d4d54fd54fbadbf4cd8c6a84e0b11762433e89042dc5186fea65bc6eda0adc",
+      "after": "72329dc48267c4034e50be8db0eb6cccfc024a179800b648390fad5f8ff91549",
+      "camera": {
+        "feet": "(-18.5, 178.52, -193.0)",
+        "eye": "(-13.02, 180.54, -193.0)",
+        "fov": 65.0,
+        "yaw": 90.0,
+        "pitch": -5.43
+      }
+    },
+    "e-pavilion.png": {
+      "pixels_changed": 13,
+      "maximum": 35,
+      "before": "8f34c3a4303f736ae2e781ab42471219e83470d663ef560ee789bee5a1ce6f31",
+      "after": "c535cd0234bdf8237399f330f0e97c313281749d5d3320ef09a5d0fa580901af",
+      "camera": {
+        "feet": "(16.0, 147.61, -119.5)",
+        "eye": "(16.0, 149.28, -125.0)",
+        "fov": 65.0,
+        "yaw": -180.0,
+        "pitch": -1.71
+      }
+    },
+    "e-stone1.png": {
+      "pixels_changed": 9,
+      "maximum": 31,
+      "before": "2fd477cf1c6393d7c4491bf644c5dd4dfd70d5ca785d3356dab7db119bf7bcfb",
+      "after": "4ccad188e3e61fd970dcaa7cb67061d939911b59cb429c141536771f5f868270",
+      "camera": {
+        "feet": "(20.96, 109.24, -29.17)",
+        "eye": "(16.18, 111.72, -31.7)",
+        "fov": 65.0,
+        "yaw": -117.85000000000001,
+        "pitch": -10.28
+      }
+    },
+    "a-grotto.png": {
+      "pixels_changed": 0,
+      "maximum": 0,
+      "before": "c74ed37146b6bc65a212f0967fc01c3f5720cc70e025737a92916c52f339354e",
+      "after": "c74ed37146b6bc65a212f0967fc01c3f5720cc70e025737a92916c52f339354e",
+      "camera": {
+        "feet": "(198.25, 124.11, -253.91)",
+        "eye": "(195.84, 125.98, -248.98)",
+        "fov": 65.0,
+        "yaw": -26.0,
+        "pitch": -3.85
+      }
+    },
+    "g-grotto.png": {
+      "pixels_changed": 0,
+      "maximum": 0,
+      "before": "a980911d0e1738365f441517a2c5b28733a18777dd6ad046897dcaf1eaa7b8b2",
+      "after": "a980911d0e1738365f441517a2c5b28733a18777dd6ad046897dcaf1eaa7b8b2",
+      "camera": {
+        "feet": "(47.0, 172.99, -322.0)",
+        "eye": "(47.0, 174.99, -316.52)",
+        "fov": 65.0,
+        "yaw": 0.0,
+        "pitch": -5.23
+      }
+    },
+    "k-grotto.png": {
+      "pixels_changed": 0,
+      "maximum": 0,
+      "before": "b9ea257916403e2d0a1f5751fca01f8776b496c724a5f4f79dcdcbebf9158ee1",
+      "after": "b9ea257916403e2d0a1f5751fca01f8776b496c724a5f4f79dcdcbebf9158ee1",
+      "camera": {
+        "feet": "(-115.1, 274.44, -278.0)",
+        "eye": "(-115.1, 276.23, -272.51)",
+        "fov": 65.0,
+        "yaw": 0.0,
+        "pitch": -3.0
+      }
+    },
+    "k-pavilion.png": {
+      "pixels_changed": 0,
+      "maximum": 0,
+      "before": "505b51b57cdfb4a9dce0d38be1051b3e431b353acf59af168432d7f131a4ab94",
+      "after": "505b51b57cdfb4a9dce0d38be1051b3e431b353acf59af168432d7f131a4ab94",
+      "camera": {
+        "feet": "(-6.68, 266.76, -201.27)",
+        "eye": "(-4.19, 268.55, -206.16)",
+        "fov": 65.0,
+        "yaw": 153.0,
+        "pitch": -3.0
+      }
+    },
+    "m-grotto.png": {
+      "pixels_changed": 0,
+      "maximum": 0,
+      "before": "381071eca415785d62c0517bf9566075087e823aa08a03ec1b5c638dca8e1ee2",
+      "after": "381071eca415785d62c0517bf9566075087e823aa08a03ec1b5c638dca8e1ee2",
+      "camera": {
+        "feet": "(223.12, 187.0, -244.44)",
+        "eye": "(219.59, 188.84, -248.65)",
+        "fov": 65.0,
+        "yaw": -140.0,
+        "pitch": -3.5
+      }
+    },
+    "m-pavilion.png": {
+      "pixels_changed": 0,
+      "maximum": 0,
+      "before": "aced9a24e0ec4e75cc80ddbe56a05fb5e93c01e93a410e3dea543de9adfad168",
+      "after": "aced9a24e0ec4e75cc80ddbe56a05fb5e93c01e93a410e3dea543de9adfad168",
+      "camera": {
+        "feet": "(106.15, 189.51, -62.01)",
+        "eye": "(110.65, 191.3, -58.86)",
+        "fov": 65.0,
+        "yaw": 55.0,
+        "pitch": -3.0
+      }
+    },
+    "o-grotto.png": {
+      "pixels_changed": 0,
+      "maximum": 0,
+      "before": "cc97511c64ca50ae6e8d51da9abecee0e387bf7d3954206b91685c250cd00ab4",
+      "after": "cc97511c64ca50ae6e8d51da9abecee0e387bf7d3954206b91685c250cd00ab4",
+      "camera": {
+        "feet": "(162.02, 291.0, 40.98)",
+        "eye": "(159.96, 292.88, 46.07)",
+        "fov": 65.0,
+        "yaw": -22.0,
+        "pitch": -4.0
+      }
+    }
+  },
+  "d_exit": [
+    "D_EXIT detached=true children=0",
+    "D_EXIT ticks=0 planted=0 freed=true originals=15",
+    "D_EXIT ticks=1 planted=0 freed=true originals=15",
+    "D_EXIT ticks=4 planted=476 freed=true originals=15"
+  ],
+  "woodland": [
+    "a11",
+    "a1",
+    "b1",
+    "b11",
+    "c1",
+    "c2",
+    "d3",
+    "d2",
+    "d1",
+    "e2",
+    "e1",
+    "f1",
+    "f2",
+    "f3"
+  ],
+  "shrine_test": [
+    "[seonghwang] a homes=[\"a_stone1\"] incoming= stacked=0 outgoing=a_stone1",
+    "[seonghwang] b homes=[\"b_stone1\", \"b_stone2\"] incoming=a_stone1 stacked=2 outgoing=b_stone2",
+    "[seonghwang] c homes=[\"c_stone1\"] incoming=b_stone2 stacked=4 outgoing=",
+    "[seonghwang] d homes=[\"d_stone1\"] incoming= stacked=0 outgoing=d_stone1",
+    "[seonghwang] e homes=[\"e_stone1\"] incoming=d_stone1 stacked=1 outgoing=e_stone1",
+    "[seonghwang] f homes=[\"f_stone1\", \"f_stone2\"] incoming=e_stone1 stacked=4 outgoing=",
+    "[seonghwang] g homes=[\"g_stone1\"] incoming= stacked=0 outgoing=g_stone1",
+    "[seonghwang] h homes=[\"h_stone1\"] incoming=g_stone1 stacked=1 outgoing=h_stone1",
+    "[seonghwang] i homes=[\"i_stone1\", \"i_stone2\"] incoming=h_stone1 stacked=4 outgoing=",
+    "[seonghwang] j homes=[\"j_stone1\"] incoming= stacked=0 outgoing=j_stone1",
+    "[seonghwang] k homes=[\"k_stone1\"] incoming=j_stone1 stacked=1 outgoing=k_stone1",
+    "[seonghwang] l homes=[\"l_stone1\", \"l_stone2\"] incoming=k_stone1 stacked=4 outgoing=",
+    "[seonghwang] m homes=[\"m_stone1\"] incoming= stacked=0 outgoing=m_stone1",
+    "[seonghwang] n homes=[\"n_stone1\"] incoming=m_stone1 stacked=1 outgoing=n_stone1",
+    "[seonghwang] o homes=[\"o_stone1\", \"o_stone2\"] incoming=n_stone1 stacked=4 outgoing=",
+    "[seonghwang] stages=[\"1\", \"2\", \"3\", \"4\", \"5\"] failures=0"
+  ],
+  "fire_skin_replacement": {
+    "route": "A-B-C-B-A",
+    "variants": [
+      "plain",
+      "empty_first_campfire_per_map"
+    ],
+    "frame_records": [
+      39774,
+      39774
+    ],
+    "sha256": {
+      "frames.jsonl": [
+        "7d120c2975ca3843acdd2f19087f6ba4e23db9c6bd197d19fe77aa82c3ac4224",
+        "7d120c2975ca3843acdd2f19087f6ba4e23db9c6bd197d19fe77aa82c3ac4224"
+      ],
+      "result.json": [
+        "eb6c0ec2e4ede0f32c6ecd729119ef6843c0f90b793e13bf86e579274e8cbe42",
+        "eb6c0ec2e4ede0f32c6ecd729119ef6843c0f90b793e13bf86e579274e8cbe42"
+      ]
+    },
+    "rejected_separately": [
+      "Camera3D",
+      "StaticBody3D"
+    ]
+  }
+}
