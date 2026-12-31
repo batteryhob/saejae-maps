@@ -43,7 +43,8 @@ const PROPS := {
 const NEEDED := {
 	"pieces": ["cave", "a/a_l1", "f/f_gate", "i/i_gate", "l/l_gwan", "b/annex", "d/annex", "e/annex", "f/annex", "g/annex",
 		"h/annex", "i/annex", "j/annex", "k/annex", "l/annex", "m/annex"],
-	"art": ["ground", "prayer", "plinth", "stone", "c/BOSS", "f/BOSS", "i/BOSS", "l/BOSS", "a/a_l1", "b/b_l1", "f/f_l1", "d/d_pine1"],
+	"art": ["ground", "prayer", "plinth", "stone", "c/BOSS", "f/BOSS", "i/BOSS", "l/BOSS",
+		"a/a_l1", "b/b_l1", "f/f_l1", "k/k_l2", "d/d_pine1"],
 }
 
 const KEPT := 3  # 셈해 둔 것을 남기는 맵의 수. 한 스테이지의 세 맵을 오가는 동안에는 버리지 않는다

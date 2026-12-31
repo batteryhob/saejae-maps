@@ -131,6 +131,7 @@ def audit(root, files, isolated=False, bare=None):
     arches = {key for key in FIELDS if f"art/{key}/{key}_l1.tscn" in files}
     require(arches == set("abf"), f"Arch bridges: {sorted(arches)}")
     require("pieces/a/a_l1.tscn" in files, "Missing pieces/a/a_l1.tscn")
+    require("art/k/k_l2.tscn" in files, "Missing suspension bridge: art/k/k_l2.tscn")
     gate_walls = {"f": "f_gate", "i": "i_gate", "l": "l_gwan"}
     for key, name in gate_walls.items():
         for group in ("art", "pieces"):
@@ -174,6 +175,7 @@ def negative_cases(files, sites):
     for missing in ("src/journey.gd", "src/map_data.gd", "maps/o.tscn", "art/g/contact.res", "art/shared/groves/a.json",
                     "src/view/surface.gd", "grotto/bank_rocks.tres", "grotto/mountainside.gd",
                     "pieces/a/a_l1.tscn", "art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
+                    "art/k/k_l2.tscn", "hongye/gureum.glb",
                     "art/a/a_fire1.tscn", "art/shared/campfire/campfire.gd", "art/o/ground.tscn",
                     "art/c/BOSS.tscn", "art/c/pass_mist.gd", "art/c/pass_mist.gdshader",
                     "art/d/d_pine1.tscn", "pieces/e/e_cave.tscn", "art/shared/hydro/d_water.res",

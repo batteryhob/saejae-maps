@@ -1,4 +1,4 @@
-# 홍예다리
+# 홍예다리와 가랑잎골 구름다리
 
 맵 데이터의 `links` 가운데 A·B·F에 홍예를 얹는다. 기존 길과 상판 충돌은 지도가 맡는다. 비탈진 A만 물가 쪽 아치 아래에 별도 충돌을 둔다. 보행면은 기존 길의 채색에서 가로 줄눈만 끄고, 석축과 홍예는 정자의 화강암 안료와 먹선을 쓴다.
 
@@ -12,15 +12,40 @@
 |F `f_l1`|3.4 × 24.1 m, 4.7°|15.6 m|마른 길 `f_f9` 10.0 m, 냇물 `f_f24` 10.7 m|**홍예** `f.glb`. 상판 6 m 밑의 개구부 10.4 m|
 |A `a_l1`|2.0 × 11.8 m, 30.2°|9.8 m|물가 길 `a_f3` 3.8 m|**홍예** `a.glb`. 밑길 위로 홍예의 가장 높은 부분을 당기고 비탈 쪽을 길게 뻗었다. 처음부터 양쪽에서 건넌다.|
 |K `k_l1`|3.2 × 57.1 m, 0.6°|52.6 m|서쪽 갈래 `k_fw` 37.4 m|기본 돌다리. 틈이 F의 3.4배다. F만 한 홍예 네 칸으로 나누면 가운데 기둥이 밑길 바닥(폭 15 m)에 선다. 비탈로 물리면 20 m가 넘는 기둥과 33 m 홍예가 필요하다|
-|K `k_l2`|3.2 × 67.3 m, 1.7°|60.8 m|동쪽 갈래 `k_fe` 94.1 m|기본 돌다리. 틈이 F의 3.9배다. 깊이 30 m에서도 43.8 m라 기둥이 30 m를 넘거나 홍예가 43.8 m를 넘어야 한다|
+|K `k_l2`|3.2 × 67.3 m, 1.7°|60.8 m|동쪽 갈래 `k_fe` 94.1 m|**목재 구름다리** `gureum.glb`. 틈이 F의 3.9배다. 깊이 30 m에서도 43.8 m라 기둥이 30 m를 넘거나 홍예가 43.8 m를 넘어야 한다|
 
 여울 35곳(A 3, D 9, G 7, H 5, I 9, J 2)에는 다리를 놓지 않는다. 폭 1.9~8.8 m, 깊이 0.07~0.31 m의 얕은 물을 발로 건너는 길이다. 길을 따라 12 m 안에서 낮은 쪽 둑은 수면보다 높아야 1.11 m라 홍예가 들어갈 높이가 없다. 다리를 놓으려면 `links`와 접근로를 새로 만들어야 하므로 길과 수계가 바뀐다.
 
+## K 동쪽 구름다리
+
+[가랑잎골](../maps/k_data.gd)의 `k_l2`로 칼등에서 동쪽 벼랑까지 소원성취돌을 옮긴다. 양쪽 암반의 낮은 석축과 큰 나무 받침은 [곡성 태안사 능파각](https://encykorea.aks.ac.kr/Article/E0058976)의 설명을 참고했다. 깊은 산골 위에 한 경간으로 놓이는 모습은 [대둔산 금강구름다리](https://encykorea.aks.ac.kr/Article/E0014301)처럼 현대 산악 현수교에서 볼 수 있다. 조선 시대 새재에 이 구조가 있었다는 기록은 확인하지 못했다. 게임의 목재와 밧줄 조합은 창작이다.
+
+- [장면](../art/k/k_l2.tscn)과 [배치](gureum.gd)는 지도에 있는 양 끝점과 보행 판정을 읽는다. 현장에 맞춘 GLB는 +X 방향으로 수평 67.26812 m, Y=0이 마루 윗면이다. 높이 차 2 m는 지도의 경사를 따르고 기둥은 수직이다. 상판은 고정이고 난간과 밧줄은 시각 요소다. K 서쪽은 기존 판석을 유지한다.
+- Higgsfield `3729509f-56b0-448f-a067-d3cba0da2413`, `tripo_h3_5_text_to_3d`, `high_poly`, `geometry_quality=detailed`, `face_limit=360000`, `texture=false`, `pbr=false`. 입력은 아래 글 한 건이다. 원본 +X가 경간, +Y가 위, Z가 폭이다. 무채색 원형은 349,274 삼각형, SHA-256 `dff034a4301d9662cb5eb84f52fa8a9dbdd5adfee6cecc8ee33c05aab77f201c`.
+- [가공기](../tools/hongye/gureum.py)는 +X, +Z 쪽 기둥을 분리해 절단면을 닫고 세로 축을 보정한다. 원형 중앙에서 판재 간격을 추출한다. 실제 폭에 맞춰 160장을 새로 켜고 발판 밑에 받침을 잇는다. 기둥 네 개와 양쪽 밧줄의 매듭 높이를 맞추고, 가운데에서 2.82 m 더 낮아지는 줄을 따라 세 가닥의 꼬임을 넣는다. 중간 교각은 없다. 정자의 Pine, Maru, Granite를 쓰고, 마루 판자에는 별도 외곽선을 돌리지 않는다. `Built.settle`이 K의 노을과 골안개를 적용한다.
+- [게임용 가공본](gureum.glb)은 91,940 삼각형, SHA-256 `f131ba58440933e0547dc671b6cdba73dc07f6adfe59860c0d55c4444bc2ff20`. 원본 파일은 재가공할 때만 필요하다.
+
+```bash
+candidate=$(mktemp -d)
+python3 -B tools/hongye/gureum.py "$originals/gureum-gray.glb" "$candidate/gureum.glb" &&
+cmp hongye/gureum.glb "$candidate/gureum.glb"
+```
+
+<details><summary>원형 생성 입력</summary>
+
+Single complete ancient Korean mountain pass suspension footbridge. Isolated game sculpture in uniform unpainted gray clay. Very long straight narrow walkway of dozens of tight fitted hand-hewn transverse pine planks with rough rounded edges and stout beams under. At each end two impressive vertical squared timber anchor posts, four massive posts total, simple chamfered caps, thick recognizable wrapped hemp lashings, low diagonal wood braces outside the path. Each side has a strong gently drooping twisted main rope, delicate vertical hangers, a waist-high rope handrail. Open air all along both sides and beneath, unobstructed walking path. Upright bilateral symmetric, level approaches, both ends identical. Full bridge seen obliquely from above.
+
+제외 요청
+
+ground, landscape, rocks, base, water, people, ornaments, flags, roof, torii, metal, chains, sign, arch, central piers, missing planks, gaps, ruins, rail across passage, paint, outlines
+
+</details>
+
 ## 석등
 
-각 다리 양 끝에 한 기씩, 총 여섯 기를 둔다. [다리 끝 석등](../seokdeung/bridgehead.gd)의 위치와 방향은 각 다리 장면의 `spots`에서 고친다. 기둥은 다리의 경사와 무관하게 수직을 유지한다. [관문 석등](../seokdeung/avenue.gd)과 같은 모형·화강암·먹선과 발치 정리를 쓴다. 처음에는 초가 꺼져 있다. [불 켜고 끄기](../grotto/README.md#불-켜고-끄기)에 따라 양 끝 석등을 따로 켤 수 있다. 빛은 재질로 표현하며 광원 노드나 통행 판정을 추가하지 않는다.
+홍예다리 세 곳의 양 끝에 한 기씩, 총 여섯 기를 둔다. [다리 끝 석등](../seokdeung/bridgehead.gd)의 위치와 방향은 각 다리 장면의 `spots`에서 고친다. 기둥은 다리의 경사와 무관하게 수직을 유지한다. [관문 석등](../seokdeung/avenue.gd)과 같은 모형·화강암·먹선과 발치 정리를 쓴다. 처음에는 초가 꺼져 있다. [불 켜고 끄기](../grotto/README.md#불-켜고-끄기)에 따라 양 끝 석등을 따로 켤 수 있다. 빛은 재질로 표현하며 광원 노드나 통행 판정을 추가하지 않는다.
 
-## 더하거나 뺄 때
+## 홍예를 더하거나 뺄 때
 
 1. 다리의 폭, 틈, 밑길을 잰다. 홍예 돌을 빼고도 밑길 위로 3 m가 남아야 한다.
 2. `tools/hongye/fit.py`에 그 다리의 맞춤 함수를 더해 전용 GLB를 만든다. 기존 모형 전체를 한 축으로 늘리면 돌의 종횡비와 홍예 아래 높이가 달라진다. 아치와 접속부의 단면을 먼저 맞춘다.
@@ -55,4 +80,4 @@ godot --headless --import
 HOME="$(mktemp -d)" godot --headless --fixed-fps 60 --script res://hongye/test_bridges.gd
 ```
 
-검사는 모든 맵의 `links`를 돈다. 충돌이 원래 지도와 같은지 모두 보고, 홍예는 상판과 자락의 높이 오차, 하부 여유, 위와 아래 양방향 보행을, K는 돌다리의 채색과 먹선을 확인한다. 끝에 `-- abfk`를 붙이면 그 맵만 돈다. `-- abf --fine`을 붙이면 홍예 세 곳의 접속부를 5cm 간격으로 더 촘촘히 잰다. B·F는 양 끝에서 상판 옆으로 26cm까지 갓돌 가장자리를 1cm 간격으로 추가 검사한다. 양쪽 석등의 기단 접지와 상판 이격도 검사한다.
+검사는 모든 맵의 `links`를 돈다. 충돌이 원래 지도와 같은지 모두 보고, 홍예는 상판과 자락의 높이 오차, 하부 여유, 위와 아래 양방향 보행을, K는 서쪽 판석과 동쪽 구름다리의 채색과 먹선, 동쪽의 양방향 보행과 바닥을 확인한다. 끝에 `-- abfk`를 붙이면 그 맵만 돈다. `-- abfk --fine`을 붙이면 홍예 세 곳과 구름다리의 접속부를 5cm 간격으로 더 촘촘히 잰다. B·F는 양 끝에서 상판 옆으로 26cm까지 갓돌 가장자리를 1cm 간격으로 추가 검사한다. 양쪽 석등의 기단 접지와 상판 이격도 검사한다.

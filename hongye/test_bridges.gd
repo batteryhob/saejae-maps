@@ -5,8 +5,9 @@ extends SceneTree
 ## 실제 맵과 플레이어를 쓴다. 다리는 모두 처음부터 열려 있고, 위와 밑을 이동 입력만으로 양쪽에서 지난다. 저장은 하지 않는다.
 
 const Solids := preload("res://src/geo/solids.gd")
-# 홍예를 얹은 다리와 그 밑을 지나는 바닥. 여기 없는 다리는 기본 돌다리로 둔다. 고른 까닭은 README.md에 있다.
+# 홍예를 얹은 다리와 그 밑을 지나는 바닥. K의 서쪽은 판석, 동쪽은 구름다리다.
 const HONGYE := {"a_l1": ["a_f3"], "b_l1": ["b_f2"], "f_l1": ["f_f9", "f_f24"]}
+const GUREUM := "k_l2"
 const SEATED := ["b_l1", "f_l1"]  # bridge.gd가 곁의 자락에 돌을 앉히는 다리. A의 모형은 자락까지 깔려 있다
 # 밑길의 가운데 줄에서 좌우로 하부 여유를 재는 폭(m). A의 비탈 상판은 0.4 m만 물가로 가도 지도의 판정부터 3 m 밑으로 내려온다.
 const REACH := {"a_l1": 0.0}
@@ -37,13 +38,14 @@ func _run() -> void:
 			quit(2)
 			return
 		await scene_changed
-		await Signal(current_scene, &"playable")
+		if not current_scene.snapshot().playable:
+			await Signal(current_scene, &"playable")
 		for _i in 4:
 			await physics_frame
 		for link: Dictionary in current_scene.data.links:
 			await _bridge(current_scene, link)
 			seen.append(link.id)
-	for id: String in HONGYE:
+	for id: String in HONGYE.keys() + ["k_l1", GUREUM]:
 		_check(not wanted.contains(id.left(1)) or id in seen, id + " 다리 누락")
 	print("[hongye] links=", seen, " failures=", failures)
 	quit(0 if failures == 0 else 1)
@@ -57,23 +59,47 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 		return
 	_check_collision(piece, link)
 	_check(skin.is_visible_in_tree() and piece.can_process(), link.id + " 상시 개통 오류")
-	if not link.id in HONGYE:
+	if link.id not in HONGYE and link.id != GUREUM:
 		_slab(skin, link.id)
 		return
 	_check(skin.scene_file_path == "res://art/%s/%s.tscn" % [stage.data.map, link.id], link.id + " 전용 외형 누락")
-	_look(skin, link.id)
-	_lamps(stage, skin, link)
+	if link.id == GUREUM:
+		_check("k/k_l2" in stage.NEEDED.art, "동쪽 구름다리 필수 장면 등록 누락")
+		_gureum(skin)
+	else:
+		_look(skin, link.id)
+		_lamps(stage, skin, link)
 	var mesh := _surface(skin)
 	if mesh:
 		_deck(piece, link, mesh)
 		_landing(stage, piece, link, mesh)
 		if link.id in SEATED and "--fine" in OS.get_cmdline_user_args():
 			_kerbs(stage, piece, link, mesh)
-		for id: String in HONGYE[link.id]:
+		for id: String in HONGYE.get(link.id, []):
 			_under(stage, link, mesh, id)
 			await _pass(stage, link, mesh, id)
 	await _walk(stage, link.from, link.to)
 	await _walk(stage, link.to, link.from)
+
+
+func _gureum(skin: Node3D) -> void:
+	var span := skin.get_node_or_null(^"Span") as Node3D
+	_check(span and span.scene_file_path == "res://hongye/gureum.glb", "구름다리 원형 누락")
+	for part: String in ["Deck", "Posts", "Ropes"]:
+		var draw := skin.get_node_or_null("Span/" + part) as MeshInstance3D
+		if not draw or not draw.mesh or not draw.is_visible_in_tree():
+			_check(false, "구름다리 " + part + " 누락")
+			continue
+		var coat := draw.get_surface_override_material(0) as ShaderMaterial
+		_check(coat and _painted(coat, preload("res://jeongja/pavilion.gdshader"))
+				and coat.shader.resource_path.contains("/dusk/turned/")
+				and coat.get_shader_parameter("vale") is Texture2D
+				and coat.get_shader_parameter("grain") is Texture2D, part + " 구름다리 목재·노을 채색")
+		if part == "Deck":
+			_check(coat and coat.get_shader_parameter("pigment") == 1, "구름다리 마루 안료 누락")
+		else:
+			var ink := draw.get_node_or_null(^"Meok") as MeshInstance3D
+			_check(ink and ink.mesh and ink.material_override and ink.is_visible_in_tree(), part + " 구름다리 먹선 누락")
 
 
 # 관문과 같은 원본을 실제 크기로 세워야 한다. F 관문의 석등을 다리 수량에 포함하지 않는다.
@@ -263,7 +289,7 @@ func _landing(stage: Node, piece: Node3D, link: Dictionary, mesh: TriangleMesh) 
 				peak = off
 				worst = foot.position
 	print("[hongye] ", link.id, " landing samples=", seen, " step=", 1.0 / scale, " holes=", holes, " excess=", excess, " max_error=", snappedf(peak, 0.001), " at ", worst)
-	_check(seen > 0 and holes == 0, "%s 자락 표본 %d곳 중 돌 누락 %d곳" % [link.id, seen, holes])
+	_check(seen > 0 and holes == 0, "%s 자락 표본 %d곳 중 외형 누락 %d곳" % [link.id, seen, holes])
 	_check(peak <= TOLERANCE * 1.5, "%s 자락과 그림의 차이 %.3fm %s" % [link.id, peak, worst])
 
 
