@@ -1,6 +1,6 @@
 ---
 name: saejae-landmarks
-description: "문경새재 Godot에서 /saejae-landmarks로 정자·관문·홍예다리·석등·성황당·서낭돌·기도굴·모닥불을 만들거나 배치할 때 쓴다. Higgsfield 무채색 원형 가공, 먹선·채색, 지형 접지, 충돌, 점등과 진행 상태를 실제 맵에서 검증한다."
+description: "문경새재 Godot에서 /saejae-landmarks로 정자·관문·홍예다리·구름다리·석등·성황당·서낭돌·기도굴·모닥불을 만들거나 배치할 때 쓴다. Higgsfield 무채색 원형 가공, 먹선·채색, 지형 접지, 충돌, 점등과 진행 상태를 실제 맵에서 검증한다."
 disable-model-invocation: true
 ---
 
