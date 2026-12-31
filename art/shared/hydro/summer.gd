@@ -114,7 +114,7 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 		match mesh.surface_get_name(i):
 			"channel":
 				mat.shader = CHANNEL
-				mat.render_priority = -1  # 물속에 비치는 먹선(-4)과 낙수의 발치 다음에 그린다
+				mat.render_priority = -2  # 땅의 먹선(-4)과 낙수의 발치 다음, 물 앞에 선 것의 먹선(-1) 앞에 그린다
 				mat.set_shader_parameter("footprints", model.prints)
 				mat.set_shader_parameter("pools", pools)
 				mat.set_shader_parameter("feet", feet)
@@ -138,7 +138,7 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 						model.paints.append(inside)
 			"fall":
 				mat.shader = CURTAIN
-				mat.render_priority = -2
+				mat.render_priority = -3
 				mat.set_shader_parameter("cold", cold)
 			"surf":
 				mat.shader = Surf.SHADER

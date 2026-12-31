@@ -57,14 +57,16 @@ void fragment(){
         past+=min(own*(ss_past_box(eye,at,whole)-1.),fold*mine);
         if(here-past<=gap)discard;
     }
-    // 가까운 선도 굵어졌다 가늘어지고 군데군데 붓이 뜬다. 먼 선처럼 길게 비지는 않게 들린 자리를 조금 받친다.
-    float hand=ss_touch(at,metres);
-    float width=ss_brush(metres)*stroke_scale*mix(hand,max(hand,.16),near_face)*pressure;
+    // 눈앞의 땅은 가파른 턱만 긋는다. 걷는 풀밭의 등까지 힘을 주면 발밑에 테가 선다.
+    float fore=ss_fore(metres);
+    if(fold<=0.)pressure*=mix(1.,smoothstep(.25,.75,lean),smoothstep(0.,.5,fore));
+    float width=ss_brush(metres)*stroke_scale*ss_touch(at,metres)*pressure;
     float ink=ss_meok_at(SCREEN_UV,VIEWPORT_SIZE,own,past,width,gap,.5+.10*metres,0.,PROJECTION_MATRIX,here);
     if(ink<.03)discard;
     ALBEDO=ss_sumi(metres);
     float weight=ss_load(metres)*(1.+mix(more.x,more.y,smoothstep(40.,80.,metres)));
-    if(FRONT_FACING)weight*=.68*near_face;
+    // 앞면은 뒷면 위에 덧칠하는 묽은 겹이다. 한 장으로 열린 벼랑은 이 한 겹뿐이라 눈앞에서는 묽히지 않는다.
+    if(FRONT_FACING)weight*=mix(.68,1.,fore)*near_face;
     // 누른 자리에는 먹이 1을 넘게 고이므로 다 곱한 뒤에 위를 막는다.
     // 새벽의 원경 감쇠와 가는 선의 감쇠가 겹쳐도 먹 농도는 0에서 멈춘다.
     ALPHA=clamp(ink*weight*ss_near_gain(SS_ROCK_INK,metres),0.,.92);

@@ -81,12 +81,13 @@ void fragment(){
 
 	// 기준서 1, 산마루. These crests are creases, where a facing ratio never reaches zero, so
 	// the line is measured from the crest itself in pixels. Ink and pressure are the shared
-	// ones. 중경 only: the second belt takes half, the third and the last have none. 붓은 뒤로
-	// 갈수록 말라서, 둘째 줄의 선은 이어지기보다 끊긴 데가 많다.
-	float reach=1.-smoothstep(.10,.55,tier);
+	// ones. 앞뒤가 갈리는 산줄기에는 끝줄까지 선이 선다. 뒤로 갈수록 가늘고 묽어지지만, 둘째 줄부터는
+	// 붓을 다 들지 않아(rest) 옅은 먹이 바림 속에 남는다. 안개에 잠기는 자리에서는 산과 함께 풀린다(body).
+	float reach=max(1.-smoothstep(.10,.55,tier),.62-.22*tier);
+	float rest=.36*smoothstep(.18,.26,tier);
 	float off=abs(UV2.x)/max(fwidth(UV2.x),.00001);
-	if(muk&&reach>0.){
-		float line=ss_nibline(off,1.45*(1.-.55*tier),ss_crest(wash+.6*jun-.55*smoothstep(0.,.40,tier)));
+	if(muk){
+		float line=ss_nibline(off,1.45*(1.-.55*tier),mix(rest,1.,ss_crest(wash+.6*jun-.55*smoothstep(0.,.40,tier))));
 		col=ss_hold(col,.32*reach*line*body);
 	}
 	ALBEDO=col;

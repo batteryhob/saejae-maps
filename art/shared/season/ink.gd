@@ -2,7 +2,7 @@ extends RefCounted
 ## 먹선을 두를 큰 형태를 고른다. 산, 벼랑, 큰 바위, 줄기, 수관, 지은 것이며 풀, 꽃, 관목, 잔돌은 넣지 않는다.
 ## 같은 형태를 조금 크게 한 번 더 건다. 이 장은 붓을 댈 수 있는 자리만 알리고, 선은 그 물체의 몸 뒤가 비는
 ## 바깥 실루엣에만 선다. 몸은 여기서 재어 적는다. 바위와 벽은 저마다, 지은 것은 한 채, 나무는 한 그루가 한 몸이다.
-## 굵기는 sansu.gdshaderinc의 ss_brush(), 설 자리는 ss_meok_at(), 두를 만한 크기는 ss_big()이 정한다.
+## 굵기는 sansu.gdshaderinc의 ss_brush()와 ss_fore(), 설 자리는 ss_meok_at(), 두를 만한 크기는 ss_big()이 정한다.
 ## 그림에만 더한다. 지형, 충돌, 심은 자리와 수는 읽기만 한다.
 
 const LAND := preload("res://art/shared/season/ink_land.gdshader")
@@ -16,6 +16,10 @@ const OPEN := ["ground", "sky"]  # 판으로 이어 붙인 땅과 먼 산. 한 �
 const BEND := 10.0  # 한 벼랑이라도 제 면이 이보다 깊이(m) 물러난 자리는 딴 굽이로 보고 다시 긋는다
 const FAR := 10000.0  # 지은 것은 제 상자를 다 벗어나야 긋는다
 const ROOM := Vector2(0.25, 0.03)  # 몸 뒤가 이만큼은 비어야 긋는다. x는 눈앞에서(m), y는 1 m 멀어질 때마다 더하는 몫
+# 그리는 차례. 낙수(-3)와 수면(-2)은 깊이를 적으므로 그 뒤에 그은 선은 물속에 든 만큼 절로 가려진다.
+# 물 앞에 선 몸은 물 다음에 긋는다. 물가를 이루는 땅은 물이 덮도록 먼저 그어 물가를 따라 선이 서지 않게 한다.
+const UNDER := -4
+const OVER := -1
 const CELL := 0.6  # 벼랑과 바위를 위에서 본 그림의 칸(m). 한 변이 64칸을 넘으면 칸이 그만큼 커진다
 const HEAP := 0.3  # 한 그물에 든 바위끼리 이보다 가까우면 맞닿은 한 무더기로 보고 한 몸으로 친다(m)
 
@@ -98,7 +102,7 @@ func back(mat: ShaderMaterial) -> ShaderMaterial:
 	var ink := mat.next_pass as ShaderMaterial
 	if ink == null:
 		ink = ShaderMaterial.new()
-		ink.render_priority = -4
+		ink.render_priority = OVER
 		mat.next_pass = ink
 	ink.shader = _pulls[mat.shader]
 	for uniform in mat.shader.get_shader_uniform_list():
@@ -116,7 +120,7 @@ static func _land(kind: String) -> ShaderMaterial:
 	ink.set_shader_parameter("paper", PAPER)
 	ink.set_shader_parameter("more", MORE.get(kind, Vector2.ZERO))
 	ink.set_shader_parameter("boulder", kind == "boulder")
-	ink.render_priority = -4
+	ink.render_priority = UNDER if kind in OPEN else OVER
 	return ink
 
 

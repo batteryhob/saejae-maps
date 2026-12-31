@@ -193,7 +193,7 @@ static func install(parent: Node3D, stage, skins: Array) -> void:
 				mat.set_shader_parameter(key_, mesh.get_meta(key_))
 			var river := mesh.surface_get_arrays(i)
 			model.cover(river)
-			mat.render_priority = -1 # 물 밑에 비치는 바닥과 먹선(-4) 다음, 낙수의 앞이다
+			mat.render_priority = -2 # 물 밑에 비치는 바닥과 땅의 먹선(-4) 다음, 물 앞에 선 것의 먹선(-1)과 낙수의 앞이다
 			var shore := Shore.new(stage.data.bounds)
 			shore.read(river[Mesh.ARRAY_VERTEX], river[Mesh.ARRAY_TEX_UV], Course.SHORE)
 			shore.dress(skins + [mat])

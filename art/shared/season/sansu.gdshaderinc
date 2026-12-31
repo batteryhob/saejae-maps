@@ -199,9 +199,18 @@ float ss_wrist(vec3 at_,float metres_){
 float ss_brush(float metres_){
     return 1.15+2.3*exp(-metres_/60.);
 }
+// 눈앞에 선 몫. 주인공이 선 거리(x)에서 1이고 두 배 멀어질 때마다 0.3씩 줄어 y부터는 0이다. 같은 물체가 화면에서
+// 두 배 커지면 붓도 한 단 눌린다는 뜻이다. 0인 원경에서는 이 몫을 쓰는 식이 모두 예전 그대로다.
+const vec2 SS_FORE = vec2(5.5,55.);
+const float SS_PUSH = 1.2; // 주인공 자리에서 화면을 채우는 몸을 그을 때 제 굵기에 더하는 몫. ss_meok_at()이 준다
+float ss_fore(float metres_){
+    return clamp(log(SS_FORE.y/max(metres_,.1))/log(SS_FORE.y/SS_FORE.x),0.,1.25);
+}
 // 붓의 강약. 긴 숨에 짧은 숨을 얹어 굵어졌다 가늘어지고 군데군데 끊긴다. 0에 가까우면 붓이 뜬 자리다.
+// 눈앞에서는 가는 자리도 반은 눌러 획이 이어진다. 굵은 자리와는 두 배 남짓 차이가 남는다.
 float ss_touch(vec3 at_,float metres_){
-    return clamp(.66+.36*ss_wrist(at_,metres_)+.48*ss_wrist(at_*3.1+4.7,metres_),0.,1.3);
+    float hand_=clamp(.66+.36*ss_wrist(at_,metres_)+.48*ss_wrist(at_*3.1+4.7,metres_),0.,1.3);
+    return mix(hand_,.5+.5*hand_,smoothstep(0.,.5,ss_fore(metres_)));
 }
 // 줄기와 바위는 앞뒤 두 겹이 포개지므로 땅보다 가늘게 긋는다. 잔가지와 화면에서 작은 돌은 두르지 않는다.
 // half_: the radius of the limb in the same pixels.
@@ -272,6 +281,15 @@ float ss_meok_at(vec2 uv_,vec2 page_,float own_,float past_,float width_,float g
     vec2 px_=vec2(page_.y/720.)/page_;
     float near_=own_-body_;
     float far_=min(here_-gap_,max(own_+body_,past_));
+    // 눈앞에 크게 선 몸은 붓을 누른다. 거리만 따르면 가는 기둥과 밧줄 곁까지 굵어지므로, 고리 둘로 이 자리에 보이는
+    // 몸의 폭을 어림해 그만큼만 준다. 40 px 기둥은 제 굵기이고 150 px쯤부터 다 누른다. 수관은 잎 사이가 메워져 뺀다.
+    // 눈 쪽으로 나온 배도 제 몸이라 앞으로는 거리의 3할까지 센다. 더 가까운 것은 앞을 지나는 사람과 풀이다.
+    float hand_=width_/ss_brush(own_);
+    float fore_=clump_>0.?0.:ss_fore(own_);
+    if(fore_>0.){
+        float stout_=ss_lap(uv_,48.*px_,.7*own_,far_,lens_)+ss_lap(uv_,144.*px_,.7*own_,far_,lens_);
+        width_*=1.+SS_PUSH*fore_*smoothstep(.3,1.,stout_);
+    }
     // Two rings, so that the outer side of the line thins out instead of ending like a cut.
     float ink_=smoothstep(.06,.30,.5*(ss_lap(uv_,1.4*width_*px_,near_,far_,lens_)+ss_lap(uv_,.8*width_*px_,near_,far_,lens_)));
     if(ink_<=0.)return 0.;
@@ -284,8 +302,8 @@ float ss_meok_at(vec2 uv_,vec2 page_,float own_,float past_,float width_,float g
     }else{
         ink_*=mix(smoothstep(.26,.36,mass_),1.,smoothstep(40.,90.,own_))*(1.-smoothstep(.56,.70,mass_));
     }
-    // 농담. 붓을 누른 굵은 자리는 먹이 고이고, 들린 가는 자리는 묽어지다 끊긴다.
-    float tide_=mix(.55,1.12,smoothstep(.12,.95,width_/ss_brush(own_)));
+    // 농담. 붓을 누른 굵은 자리는 먹이 고이고, 들린 가는 자리는 묽어지다 끊긴다. 눈앞의 묽은 자리에는 먹빛을 남긴다.
+    float tide_=mix(mix(.55,.8,smoothstep(0.,.5,fore_)),1.12,smoothstep(.12,.95,hand_));
     return ink_*open_*tide_*smoothstep(.25,.95,width_);
 }
 // 나무의 먹. eye_: 눈, at_: 이 자리, foot_: 밑동의 자리와 심은 크기.
