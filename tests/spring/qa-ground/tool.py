@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -16,25 +17,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parents[2] if len(ROOT.parents) > 2 else Path.cwd()
+RUNTIME_FILES = PROJECT / ".agents/skills/saejae-level-review/scripts/runtime_files.py"
+TRAVEL = ROOT.parent / "qa-travel/play.py"
+if (ROOT / "travel.py").is_file():  # frozen probe
+    RUNTIME_FILES, TRAVEL = ROOT / "runtime_files.py", ROOT / "travel.py"
 MODES = "check terrain cap straight floors slope joins walls tops ledges"
 FIELDS = "abcdefghijklmno"  # Three maps per stage, in play order
 SPEC = {
     "terrain": ("terrain_spec.gd", "TERRAIN_UNIT rays="),
     "cap": ("cap_spec.gd", "CAP_UNIT rays="),
 }
-
-
-def files(game):
-    for name in ("project.godot", "main.tscn", "src", "fonts", "maps", "pieces", "art"):
-        path = game / name
-        if path.is_file():
-            yield path
-        elif path.is_dir():
-            yield from sorted(
-                x
-                for x in path.rglob("*")
-                if x.is_file() and not x.name.endswith((".import", ".uid"))
-            )
 
 
 def h(x):
@@ -98,21 +90,20 @@ def run():
         out.mkdir(parents=True, exist_ok=False)
     print("Output", out, flush=True)
     game = out / "game"
-    for srcfile in files(src):
-        dst = game / srcfile.relative_to(src)
-        dst.parent.mkdir(exist_ok=True, parents=True)
-        shutil.copyfile(srcfile, dst)
+    shutil.copyfile(RUNTIME_FILES, out / "runtime_files.py")
+    shutil.copyfile(TRAVEL, out / "travel.py")
+    runpy.run_path(str(out / "runtime_files.py"))["copy_game"](src, game)
     for name in ("check.gd", "segments.gd", "tool.py", "audit.py"):
         shutil.copyfile(ROOT / name, out / name)
     for mode in set(a.modes) & set(SPEC):
         name = SPEC[mode][0]
         sp = src / "tests" / name
         if not sp.is_file():
-            sp = PROJECT / "tests" / name
+            sp = ROOT / name if (ROOT / name).is_file() else PROJECT / "tests" / name
         if not sp.is_file():
             p.error("missing tests/" + name)
         shutil.copyfile(sp, out / name)
-    paths = [*files(game), *(x for x in out.iterdir() if x.is_file())]
+    paths = [x for x in out.rglob("*") if x.is_file()]
     manifest = dict(
         source=str(src),
         field=field,
@@ -123,6 +114,9 @@ def run():
         sha256={str(x.relative_to(out)): h(x) for x in sorted(paths)},
     )
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    runpy.run_path(str(out / "travel.py"))["import_copy"](
+        game, timeout=a.timeout, hashes=manifest["sha256"], godot=exe
+    )
     results = {}
     for mode in a.modes:
         profile = out / ("profile-" + mode)

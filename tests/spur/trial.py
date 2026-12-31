@@ -28,7 +28,7 @@ def main():
         raise SystemExit('사본은 저장소 밖에 둔다')
     if out.exists():
         shutil.rmtree(out)
-    clone(ROOT, out)
+    clone(ROOT, out, import_assets=False)
     rows = json.loads((HERE / 'trial' / f'{a.name}.json').read_text())
     text = ''.join('\t\t{"id": "%s", "kind": "%s", "size": Vector3(%g, %g, %g), "at": %s},\n' % (
         r['id'], r['kind'], *r['size'], json.dumps(r['at'])) for r in rows)

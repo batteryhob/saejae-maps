@@ -1,9 +1,11 @@
 """맵 몇 장만 빠르게 다시 재고 정북 지형도를 그린다. 원본은 읽기만 하고 결과는 --out에 둔다."""
 import argparse
+from contextlib import redirect_stdout
 import json
 import math
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
@@ -12,7 +14,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-RUNTIME = ('project.godot', 'main.tscn', 'maps', 'src', 'fonts', 'art', 'pieces')
+RUNTIME_FILES = HERE.parents[1] / '.agents/skills/saejae-level-review/scripts/runtime_files.py'
+
 CELL = 1.5
 DECLARED, ROCK, SEED, REACHED, MAIN = 1, 2, 4, 8, 16
 ORANGE, BLUE, TEAL, RED = (196, 84, 24), (96, 128, 176), (0, 119, 105), (190, 30, 60)
@@ -23,14 +26,12 @@ def face(size, bold=False):
     return ImageFont.truetype(path, size, index=1)
 
 
-def clone(source, dest):
-    dest.mkdir(parents=True)
-    for name in RUNTIME:
-        p = source / name
-        if p.is_file():
-            shutil.copyfile(p, dest / name)
-        elif p.is_dir():
-            shutil.copytree(p, dest / name, ignore=shutil.ignore_patterns('.godot', '*.tmp'))
+def clone(source, dest, *, import_assets=True):
+    """Prepare a playable copy. Variant builders edit the clean sources before any import."""
+    runpy.run_path(str(RUNTIME_FILES))['copy_game'](source, dest)
+    if import_assets:
+        with redirect_stdout(sys.stderr):
+            runpy.run_path(str(HERE.parent / 'spring/qa-travel/play.py'))['import_copy'](dest)
 
 
 def survey(source, out, maps):

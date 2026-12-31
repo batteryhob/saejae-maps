@@ -10,12 +10,15 @@ import json
 import math
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
 from PIL import Image, ImageChops
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / ".agents/skills/saejae-level-review/scripts"))
+from runtime_files import copy_game
 
 
 def sha(path):
@@ -112,13 +115,8 @@ def main():
     folder = dest / "000-map"
     folder.mkdir(parents=True)
     src, game = a.source.resolve(), dest / "project"
-    game.mkdir()
-    for part in ["src", "maps", "project.godot", "main.tscn", "art", "pieces", "fonts"]:
-        p = src / part
-        if p.is_file():
-            shutil.copyfile(p, game / part)
-        elif p.is_dir():
-            shutil.copytree(p, game / part, ignore=shutil.ignore_patterns(".git", ".godot"))
+    copy_game(src, game)
+    runpy.run_path(str(HERE / "spring/qa-travel/play.py"))["import_copy"](game)
     for script in [HERE / "item_view.gd", tests / "transit.gd", tests / "adapter.gd"]:
         shutil.copyfile(script, dest / script.name)
     dump(folder / "run.json", run)

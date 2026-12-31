@@ -1,5 +1,6 @@
 """One definition of a game file for stage reviews, imports and delivery archives."""
 from pathlib import Path
+import shutil
 
 BUILDINGS = ("grotto", "gwan", "hongye", "jeongja", "seokdeung", "seonghwang")
 RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art", *BUILDINGS)
@@ -18,7 +19,7 @@ def extracted_texture(path):
 
 def player_file(path, root=Path(".")):
     """path is relative to the project. Test fixtures can live beside their module."""
-    if path.parts[0] not in RUNTIME or path.suffix in {".md", ".uid", ".pyc"} or "__pycache__" in path.parts:
+    if path.parts[0] not in RUNTIME or path.suffix in {".md", ".uid", ".pyc", ".tmp"} or "__pycache__" in path.parts:
         return False
     if path.suffix == ".import":
         # Keep texture settings, including the painterly stroke. GLB/font imports are generated.
@@ -34,3 +35,25 @@ def player_file(path, root=Path(".")):
     if path.as_posix() in {"jeongja/review.gd", "jeongja/review_d.tscn", "jeongja/overlook.gd"}:
         return False
     return not extracted_texture(root / path)
+
+
+def copy_game(source: Path, destination: Path):
+    """Pre-building surveys can be inputs to refit, but never silently omit current buildings."""
+    if destination.resolve().is_relative_to(source.resolve()):
+        raise ValueError("Choose a destination outside the source project")
+    destination.mkdir(parents=True)
+    buildings = has_buildings(source)
+    for section in RUNTIME:
+        part = source / section
+        if not buildings and section in (*BUILDINGS, "pieces", "art") and not part.exists():
+            continue
+        if not part.exists():
+            raise FileNotFoundError(part)
+        paths = part.rglob("*") if part.is_dir() else [part]
+        for path in paths:
+            relative = path.relative_to(source)
+            if not path.is_file() or not player_file(relative, source):
+                continue
+            target = destination / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)

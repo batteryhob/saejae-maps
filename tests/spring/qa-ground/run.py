@@ -13,6 +13,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[2] if len(HERE.parents) > 2 else Path.cwd()
+sys.path.insert(0, str(PROJECT / ".agents/skills/saejae-level-review/scripts"))
+from runtime_files import copy_game
+
 ART = HERE.parent / "qa-art" / "suite.py"
 
 
@@ -59,15 +62,7 @@ def main():
         return subprocess.run(py + cmd, env=env).returncode
 
     game = out / "snapshot"
-    game.mkdir()
-    for name in ("project.godot", "main.tscn", "src", "maps", "fonts", "art", "pieces"):
-        path = src / name
-        if path.is_file():
-            shutil.copyfile(path, game / name)
-        elif path.is_dir():
-            shutil.copytree(
-                path, game / name, ignore=shutil.ignore_patterns("*.uid", "*.import", ".godot")
-            )
+    copy_game(src, game)
     if args.part != "art":
         (game / "tests").mkdir()
         for name in ("terrain_spec.gd", "cap_spec.gd"):

@@ -26,9 +26,14 @@ def main():
         raise SystemExit('사본은 저장소 밖에 둔다')
     if out.exists():
         shutil.rmtree(out)
-    clone(args.source.resolve(), out)
+    clone(args.source.resolve(), out, import_assets=False)
     if args.tests:
         shutil.copytree(args.source / 'tests', out / 'tests', ignore=shutil.ignore_patterns('__pycache__'))
+        # Freeze the helper alongside the QA scripts from the same revision.
+        helper = Path('.agents/skills/saejae-level-review/scripts/runtime_files.py')
+        if (args.source / helper).is_file():
+            (out / helper).parent.mkdir(parents=True)
+            shutil.copyfile(args.source / helper, out / helper)
     for row in json.loads(args.edits.read_text()) if args.edits else []:
         file = out / row['file']
         text = file.read_text()
