@@ -5,6 +5,7 @@ extends SceneTree
 ## 실제 맵과 플레이어를 쓴다. 다리는 모두 처음부터 열려 있고, 위와 밑을 이동 입력만으로 양쪽에서 지난다. 저장은 하지 않는다.
 
 const Solids := preload("res://src/geo/solids.gd")
+const Span := preload("res://hongye/span.gd")
 # 홍예를 얹은 다리와 그 밑을 지나는 바닥. K의 서쪽은 판석, 동쪽은 구름다리다.
 const HONGYE := {"a_l1": ["a_f3"], "b_l1": ["b_f2"], "f_l1": ["f_f9", "f_f24"]}
 const GUREUM := "k_l2"
@@ -65,6 +66,7 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 	_check(skin.scene_file_path == "res://art/%s/%s.tscn" % [stage.data.map, link.id], link.id + " 전용 외형 누락")
 	if link.id == GUREUM:
 		_check("k/k_l2" in stage.NEEDED.art, "동쪽 구름다리 필수 장면 등록 누락")
+		_check("k/k_l2" in stage.NEEDED.pieces, "동쪽 구름다리 필수 판정 등록 누락")
 		_gureum(skin)
 	else:
 		_look(skin, link.id)
@@ -85,6 +87,8 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 func _gureum(skin: Node3D) -> void:
 	var span := skin.get_node_or_null(^"Span") as Node3D
 	_check(span and span.scene_file_path == "res://hongye/gureum.glb", "구름다리 원형 누락")
+	_check(is_zero_approx(Span.drop(0.0)) and is_zero_approx(Span.drop(1.0))
+			and is_equal_approx(Span.drop(0.5), 5.6), "구름다리 양끝 높이 또는 중앙 처짐 변경")
 	for part: String in ["Deck", "Posts", "Ropes"]:
 		var draw := skin.get_node_or_null("Span/" + part) as MeshInstance3D
 		if not draw or not draw.mesh or not draw.is_visible_in_tree():
@@ -100,6 +104,10 @@ func _gureum(skin: Node3D) -> void:
 		else:
 			var ink := draw.get_node_or_null(^"Meok") as MeshInstance3D
 			_check(ink and ink.mesh and ink.material_override and ink.is_visible_in_tree(), part + " 구름다리 먹선 누락")
+		if part == "Posts":
+			# 양안 고도차를 빼고 들목 보행면에서 기둥 꼭대기까지 잰다.
+			var bounds := (skin.global_transform.affine_inverse() * draw.global_transform) * draw.get_aabb()
+			_check(bounds.end.y <= 2.45, "구름다리 기둥 높이 %.3fm" % bounds.end.y)
 
 
 # 관문과 같은 원본을 실제 크기로 세워야 한다. F 관문의 석등을 다리 수량에 포함하지 않는다.
@@ -159,7 +167,7 @@ func _slab(skin: Node3D, id: String) -> void:
 func _check_collision(piece: Node3D, link: Dictionary) -> void:
 	var body := piece.get_node_or_null(^"solid") as StaticBody3D
 	var shapes := piece.find_children("*", "CollisionShape3D", true, false)
-	# Keep checking the original deck verbatim, even when A also needs its low arch.
+	# A의 어깨만 별도 충돌이다. K의 처진 상판은 원래 평평한 판정을 대체한다.
 	var expected := 2 if link.id == "a_l1" else 1
 	var bodies := piece.find_children("*", "CollisionObject3D", true, false)
 	if not body or shapes.size() != expected or bodies.size() != expected or body.get_child_count() != 1:
@@ -176,9 +184,10 @@ func _check_collision(piece: Node3D, link: Dictionary) -> void:
 		_check(false, link.id + " 원본 상판 모양 누락")
 		return
 	var shape := holder.shape as ConcavePolygonShape3D
+	var faces := Span.faces(link) if link.id == GUREUM else Solids._bridge(link.from, link.to, link.w)
 	_check(body.collision_layer == 1 and body.collision_mask == 0 and holder.get_parent() == body
 			and not holder.disabled and holder.global_transform.is_equal_approx(Transform3D.IDENTITY)
-			and shape and shape.get_faces() == Solids._bridge(link.from, link.to, link.w), link.id + " 원본 충돌 변경")
+			and shape and shape.get_faces() == faces, link.id + " 원본 충돌 변경")
 
 
 func _ray(a: Vector3, b: Vector3) -> Dictionary:
@@ -241,7 +250,10 @@ func _deck(piece: Node3D, link: Dictionary, mesh: TriangleMesh) -> void:
 	var inset := 0.05 / span.length()
 	var peak := 0.0
 	for i in 41:
-		var center: Vector3 = link.from + span * lerpf(inset, 1.0 - inset, i / 40.0)
+		var u := lerpf(inset, 1.0 - inset, i / 40.0)
+		var center: Vector3 = link.from + span * u
+		if link.id == GUREUM:
+			center.y -= Span.drop(u)
 		for point: Vector3 in [center - edge, center - side, center, center + side, center + edge]:
 			var high := point + Vector3.UP * CLEAR
 			var low := point + Vector3.DOWN
@@ -251,6 +263,9 @@ func _deck(piece: Node3D, link: Dictionary, mesh: TriangleMesh) -> void:
 				_check(false, "%s 상판 누락 %s" % [link.id, point])
 				return
 			peak = maxf(peak, absf(art.position.y - point.y))
+			if link.id == GUREUM and i == 20:
+				var sag: float = (link.from.y + link.to.y) * 0.5 - floor_hit.position.y
+				_check(absf(sag - 5.6) < 0.01, "구름다리 중앙 판정 처짐 %.3fm" % sag)
 			if i in range(10, 31) and floor_hit.collider != piece.get_node(^"solid"):
 				_check(false, "%s 상판 위 장애물 %s" % [link.id, point])
 				return
@@ -263,6 +278,9 @@ func _landing(stage: Node, piece: Node3D, link: Dictionary, mesh: TriangleMesh) 
 	var body := piece.get_node(^"solid")
 	var steep: float = cos(stage.player.floor_max_angle)
 	var box := AABB(link.from, Vector3.ZERO).expand(link.to).grow(5.0)
+	if link.id == GUREUM:
+		box.position.y -= Span.drop(0.5)
+		box.size.y += Span.drop(0.5)
 	var scale := 20.0 if "--fine" in OS.get_cmdline_user_args() else 5.0
 	var holes := 0
 	var excess := 0

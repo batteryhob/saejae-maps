@@ -3,6 +3,7 @@ extends Node3D
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Built = preload("res://art/shared/season/built.gd")
+const Span := preload("res://hongye/span.gd")
 const LENGTH := 67.26812
 const WIDTH := 3.2
 
@@ -19,7 +20,7 @@ func _ready() -> void:
 				# 걸음은 경사를 따르고 기둥은 중력 방향을 지킨다.
 				transform = Transform3D(Basis(run / LENGTH, Vector3.UP, across * link.w / WIDTH),
 						(link.from + link.to) * 0.5)
-				_landings(piece.get_node(^"solid"))
+				_landings(link)
 				break
 	var ink := Ink.new()
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
@@ -31,11 +32,9 @@ func _ready() -> void:
 		Built.settle(stage, self)
 
 
-# 양끝의 경사와 폭이 다르므로 원래 발판의 비탈을 그대로 옮긴다.
-# 중앙을 가로지르는 긴 판석은 그리지 않는다. 충돌과 통행은 지도에서 맡는다.
-func _landings(body: StaticBody3D) -> void:
-	var shape := (body.get_child(0) as CollisionShape3D).shape as ConcavePolygonShape3D
-	var faces := global_transform.affine_inverse() * shape.get_faces()
+# 양쪽 자락만 그린다. 가운데 마루에 돌을 겹쳐 놓지 않는다.
+func _landings(link: Dictionary) -> void:
+	var faces := global_transform.affine_inverse() * Span.landings(link)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_smooth_group(-1)
@@ -43,8 +42,6 @@ func _landings(body: StaticBody3D) -> void:
 		var a := faces[i]
 		var b := faces[i + 1]
 		var c := faces[i + 2]
-		if signf(a.x) != signf(b.x) or signf(a.x) != signf(c.x):
-			continue
 		var n := Plane(a, b, c).normal
 		if n.y < -0.01 or (absf(a.x - b.x) < 0.001 and absf(a.x - c.x) < 0.001):
 			continue

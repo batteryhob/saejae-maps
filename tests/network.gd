@@ -171,7 +171,7 @@ func test_floor(row):
 			pts.append(Vector3(q[0], q[1], q[2]))
 	else:
 		for k in 17:
-			pts.append(row.from.lerp(row.to, k / 16.0))
+			pts.append(w.link_point(row, k / 16.0))
 	# 오르막 진행 방향에서 본 횡방향 거리다. 음수는 왼쪽, 양수는 오른쪽이다.
 	var slope_case: bool = row.id == "b_f20" and OS.get_environment("MODE") == "slope"
 	if row.id == "c_f6" or slope_case:
@@ -331,6 +331,10 @@ func junctions():
 	var pairs = {}
 	for row in w.data.links:
 		paths[row.id] = [row.from, row.to]
+		if w.piece(row.id).has_method(&"deck_drop"):
+			paths[row.id] = []
+			for k in 17:
+				paths[row.id].append(w.link_point(row, k / 16.0))
 	for row in w.data.floors:
 		if row.get("kind") == "pad":
 			paths[row.id] = [w.anchor(row.id)]

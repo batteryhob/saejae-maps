@@ -15,12 +15,30 @@ from fit import _glb, clean_shell, common as c, fs, read_sculpt, relief
 SOURCE = "dff034a4301d9662cb5eb84f52fa8a9dbdd5adfee6cecc8ee33c05aab77f201c"
 LENGTH = math.hypot(67, 6)
 HALF = LENGTH * 0.5
-ANCHOR = HALF - 0.84
+ANCHOR = HALF - 1.36
 SIDES = (-1, 1)
-CABLE = 1.77
-RAISE = 1.48
-CROWN = 2.62 + RAISE
+CABLE = 1.78
+CROWN = 1.91
+SAG = 5.60
 X = c.X
+
+
+def deck(x):
+    """Height relative to the chord. The straight ends clear the rock on both banks.
+    Ease from the flat thresholds into a parabola; see hongye/span.gd.
+    """
+    t = np.maximum(0., .45 - np.abs(x) / LENGTH)
+    u = np.where(t < .025, t * t / .05, t - .0125) / .4375
+    return -SAG * u * (2. - u)
+
+
+def ferrule(at, levels, tone):
+    """Faceted timber moulding, with a planed lip just above the darker undercut."""
+    angles = (np.arange(12) + .5) * math.tau / 12
+    rings = np.array([r for _, r in levels])[:, None, None] * np.stack(
+        [np.cos(angles), np.sin(angles)], axis=-1)
+    c.path("Bindings", "Pine", [at + h * c.Y for h, _ in levels], rings, tone,
+           up=X, scale=.33)
 
 
 def post(v, f):
@@ -61,41 +79,47 @@ def post(v, f):
     t = np.vstack((t, caps))
     keep, inverse = np.unique(t, return_inverse=True)
     p, t = p[keep], inverse.reshape(-1, 3)
-    # Remove the old rope stub where it met the shaft. Extend only the plain
-    # portion below the shoulder, preserving the proportions of the crown.
-    radius = np.hypot(p[:, 0], p[:, 2])
-    collar = (p[:, 1] > 2.32) & (p[:, 1] < 2.81) & (radius > .416)
-    p[collar, 0] *= .416 / radius[collar]
-    p[collar, 2] *= .416 / radius[collar]
-    p[:, 1] += RAISE * np.clip((p[:, 1] - 1.23) / 1.03, 0, 1)
+    # Fit the sculpt's shaft to the scale of the other local joinery. Round off
+    # the sockets without straightening the hewn surface. Keep the carved end.
+    y = p[:, 1].copy()
+    old = np.hypot(p[:, 0], p[:, 2])
+    radius = np.interp(y, [.21, .5, 1.3, 2.45, 3.2, 3.95],
+                       [.182, .179, .172, .166, .174, .169])
+    factor = np.minimum(.46, radius / np.maximum(old, .01))
+    p[:, ::2] *= factor[:, None]
+    p[:, 1] = np.interp(y, [.21, .52, 2.62, 3.14, 3.95], [.14, .31, 1.65, 1.94, 2.255])
     n, occlusion = relief(p, t)
     u, h, w = p.T
-    mask = (h > 3.07 + RAISE) & (h < 3.47 + RAISE)
-    shade = (.80 - .32 * mask - .24 * (h < .58)) * (1 - occlusion)
-    uv = np.column_stack(((u + w) * .54, h * .31))
+    shade = np.interp(h, [.14, .31, .48, .92, 1.55, 1.8, 2.02, 2.26],
+                      [.48, .72, .89, .99, .88, .61, .65, .93]) * (1 - occlusion)
+    uv = np.column_stack(((u + w) * 1.48, h * .61))
     for end in SIDES:
         for side in SIDES:
             sign = np.array([end, 1, side])
-            at = np.array([end * ANCHOR, 0, side * 2.035])
+            at = np.array([end * ANCHOR, 0, side * 1.855])
             tris = t if end == side else t[:, ::-1]
             c.push("Posts", "Pine", p * sign + at, uv, shade[:, None] * np.ones(3), tris, n * sign)
-            c.stone("Piers", at[0], at[2], -.91, 1.20, 1.16, 1.00)
-            c.stone("Piers", at[0], at[2], .09, 1.05, 1.03, .17)
-            # Round rope turns about the hewn post. The lower collar encloses the cut.
-            for y, rad, turns in [(.37, .49, 3), (1.07, .48, 3), (CROWN, .442, 4)]:
+            c.stone("Piers", at[0], at[2], -.74, .72, .72, .79)
+            c.stone("Piers", at[0], at[2], .05, .61, .62, .117)
+            ferrule(at, [(.144,.195),(.18,.211),(.215,.211),(.236,.184)], .52)
+            ferrule(at, [(2.002,.175),(2.043,.193),(2.062,.193),(2.068,.17)], .52)
+            ferrule(at, [(2.059,.166),(2.091,.211),(2.132,.211),(2.155,.171)], .91)
+            # Strand ends cross under the last turns. Pin both ends of the hitch.
+            for level, rad, turns in [(.33,.19,3),(.64,.185,2),(CROWN,.179,4)]:
                 angle = np.linspace(0, turns * math.tau, turns * 18 + 1)
-                coil = np.column_stack((rad * np.cos(angle), y + np.linspace(-.11, .11, len(angle)),
+                coil = np.column_stack((rad * np.cos(angle), level + .039 * (angle/math.tau - turns/2),
                                         rad * np.sin(angle)))
-                c.tube("Bindings", "Maru", coil + at, .052, .84, 6)
-            # Tie back on the bank, well outside the walking width.
-            foot = np.array([end * (HALF + 1.56), -.46, side * 2.12])
-            c.stone("Piers", foot[0], foot[2], -1.32, .82, .86, 1.11)
-            c.tube("Ropes", "Maru", [at + c.Y * CROWN, foot], .108, .59, 9)
+                c.tube("Bindings", "Maru", coil * sign + at, .021, .81, 7)
+            c.tube("Bindings", "Pine", [at + [0,1.768,-.216], at + [0,1.768,.216]],
+                   .039, .58, 8, soft=False)
+            foot = np.array([end * (HALF + 1.28), -.25, side * 2.05])
+            c.stone("Piers", foot[0], foot[2], -1.12, .57, .56, .99)
+            c.tube("Ropes", "Maru", [at + c.Y * CROWN, foot], .062, .57, 9)
 
 
 def boards(v):
     """Read the board spacing and dressed edge from the centre of the sculpt.
-    Regularise walking heights, retaining individual board widths and rounded ends.
+    Cut each plank to the local slope, retaining individual widths and rounded ends.
     """
     x, y, z = v.T
     mask = (abs(x) < .157) & (abs(z) < .032) & (y < -.055) & (y > -.083)
@@ -118,48 +142,54 @@ def boards(v):
         bevel = .014
         profile = [(-a, -.026), (-a, -h+.025), (-a+.024, -h), (a-.024, -h),
                    (a, -h+.025), (a, -.026), (a-bevel, 0), (-a+bevel, 0)]
+        profile = [(dx, y + deck(x + dx)) for dx, y in profile]
         c.path("Deck", "Maru", [[x, 0, -d], [x, 0, d]], profile, c.rnd(.68, .87), scale=.54)
         left += width
     # Continuous wooden backing just below the chamfers seals the joins, even
     # after vertex quantisation in Godot. It cannot change the gameplay shape.
-    c.beam("Deck", "Maru", [0, -.076, 0], [LENGTH-.015, .084, 3.27], .58)
+    xs = np.linspace(-HALF+.008, HALF-.008, 161)
+    c.path("Deck", "Maru", np.column_stack((xs, deck(xs), xs * 0)),
+           [(-1.635,-.134),(1.635,-.134),(1.635,-.035),(-1.635,-.035)], .57)
     print(len(widths), "boards; width range", widths.min(), widths.max())
 
 
 def hangers():
-    """The walkway stays level with the original surface. Only the handwork dips."""
-    spacing = np.linspace(-ANCHOR, ANCHOR, 33)
+    """A twisted hand rope, lower guard rope and a pair of load-bearing cables."""
+    spacing = np.linspace(-ANCHOR, ANCHOR, 41)
+    xs = np.linspace(-ANCHOR, ANCHOR, 161)
+    crest = 1.12 - SAG
     for side in SIDES:
         z = CABLE * side
-        c.beam("Beams", "Pine", [0, -.32, 1.35 * side], [LENGTH, .32, .30], .79)
-        c.beam("Beams", "Pine", [0, .065, 1.68 * side], [LENGTH, .145, .15], .72)
-        # One heavy hawser and a separate hand line. Ease the latter between ties.
-        xs = np.linspace(-ANCHOR, ANCHOR, 129)
-        rail = 1.01 + .041 * np.cos(np.arange(len(xs)) * math.pi * .5)
-        height = 1.28 + (CROWN - 1.28) * (xs / ANCHOR) ** 2
-        # A three-strand lay with low relief so the cable stays whole at distance.
-        c.tube("Ropes", "Maru", np.column_stack((xs, rail, xs*0+z)), .054, .58, 8)
-        x = np.linspace(-ANCHOR, ANCHOR, 769)
-        y = 1.28 + (CROWN - 1.28) * (x / ANCHOR) ** 2
+        base = deck(xs)
+        c.tube("Beams", "Pine", np.column_stack((xs, base-.342, xs*0+1.41*side)),
+               .107, .64, 10)
+        c.tube("Beams", "Maru", np.column_stack((xs, base+.033, xs*0+1.682*side)),
+               .06, .69, 8)
+        x = np.linspace(-ANCHOR, ANCHOR, 801)
+        y = crest + (CROWN - crest) * (x / ANCHOR) ** 2
         angle = np.arange(12) * (math.tau / 12)
-        phase = angle + np.arange(len(x))[:, None] * math.pi / 12
-        r = np.where(np.arange(12) % 4 == 0, .085, .108)
+        phase = angle + np.arange(len(x))[:, None] * math.pi / 10
+        r = np.where(np.arange(12) % 4 == 0, .057, .072)
         strand = np.stack((r*np.cos(phase), r*np.sin(phase)), axis=2)
-        c.path("Ropes", "Maru", np.column_stack((x, y, x*0+z)), strand, .66, soft=True, scale=.33)
+        c.path("Ropes", "Maru", np.column_stack((x, y, x*0+z)), strand, .72, soft=True, scale=.28)
+        rail = .5 * (y[::5] + base) - .036 * (1 - np.cos(np.arange(len(xs)) * math.pi * .5))
+        rail[0] = rail[-1] = .64
+        c.tube("Ropes", "Maru", np.column_stack((xs, rail, xs*0+z)), .03, .70, 7)
         for i, x in enumerate(spacing[1:-1], 1):
-            top = height[i*4]
-            c.tube("Ropes", "Maru", [[x, -.30, z], [x, 1.05, z], [x, top, z]], .039, .68, 7, up=X)
-            # Two short lashings sit across the crown, one on the hand rope.
-            for y, r in [(top, .132), (1.05, .077), (-.18, .082)]:
-                tilt = .036 if i % 2 else -.036
-                c.tube("Bindings", "Pine", [[x-.074, y-tilt, z], [x+.074, y+tilt, z]], r, .56, 8)
-            c.tube("Bindings", "Maru", [[x, top-.22, z], [x, top-.09, z]], .065, .76, 8, up=X)
+            top, mid, foot = y[i*20], rail[i*4], base[i*4]
+            c.tube("Ropes", "Maru", [[x, foot-.25, z], [x, top, z]], .026, .69, 7, up=X)
+            # Bind to the tilted handrail, lower rope and projecting crossbeam.
+            for center, r in [(top,.083),(mid,.043),(foot-.21,.059)]:
+                slope = 2 * x * (CROWN-crest) / ANCHOR**2
+                tie = np.array([.056, slope*.056, 0])
+                point = np.array([x, center, z])
+                c.tube("Bindings", "Pine", [point-tie,point+tie], r, .52, 8)
+            c.tube("Bindings", "Maru", [[x, top-.164, z], [x, top-.057, z]], .043, .83, 8, up=X)
     for x in spacing:
-        c.beam("Beams", "Pine", [x, -.265, 0], [.21, .21, 3.92], c.rnd(.68, .84))
+        c.beam("Beams", "Pine", [x, deck(x)-.236, 0], [.174, .173, 3.78], c.rnd(.68, .84))
     for end in SIDES:
-        c.tube("Beams", "Pine", [[end*ANCHOR, -.38, -2.63], [end*ANCHOR, -.38, 2.63]],
-               .26, .8, 12, soft=False)
-        # Short granite abutment under the end of the sill; never a pier in the ravine.
+        c.tube("Beams", "Pine", [[end*ANCHOR, -.31, -2.22], [end*ANCHOR, -.31, 2.22]],
+               .19, .8, 12, soft=False)
         for row in range(2):
             for i in range(-1, 2):
                 c.stone("Piers", end * (HALF-.38), .99*i, -1.26+row*.36, 1.42, 1.0, .36)
