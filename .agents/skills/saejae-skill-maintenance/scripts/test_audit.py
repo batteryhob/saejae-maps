@@ -220,7 +220,7 @@ class IsolationTests(unittest.TestCase):
                 result = subprocess.run([sys.executable, "-B", tool, "--help"], cwd=project,
                                         env={**os.environ, "PYTHONPATH": ""}, capture_output=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
-            for filename in ("gate-l.json", "pines-water.json"):
+            for filename in ("gate-l.json", "pines-water.json", "outlets.json"):
                 sheet = project / verify.SHEETS / filename
                 self.assertEqual(sheet.read_bytes(), (audit.ROOT / verify.SHEETS / filename).read_bytes())
             self.assertFalse((project / ".git").exists())

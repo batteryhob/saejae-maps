@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/geo/outlet.gd" id="1_bank"]
+
+[node name="Bank" type="Node3D"]
+script = ExtResource("1_bank")
+key = "i_rock4"

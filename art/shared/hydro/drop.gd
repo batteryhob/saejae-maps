@@ -465,6 +465,11 @@ func _over_ground(fall: Dictionary, above: Dictionary, below: Dictionary, pool: 
 			row.hit.append(foam[j])
 		out.append(row)
 	_lift(out, ground, columns)
+	# 양옆 비탈의 높이를 물에 옮기면 윗물보다 높은 띠가 턱 너머에서 거꾸로 솟는다.
+	# 단면의 양쪽은 물이 찬 높이까지만 그리고 그 위의 기슭은 노출한다.
+	for row: Row in out:
+		for j: int in count:
+			row.at[j].y = minf(row.at[j].y, above["surface"])
 	return out
 
 
@@ -556,6 +561,8 @@ func _neck(from: Course.Row, crest: PackedVector3Array, rocky: bool) -> void:
 		var half := spots[i][0].distance_to(spots[i][bands]) * 0.5
 		for j: int in bands + 1:
 			var u := j * 2.0 / bands - 1.0
+			if not rocky:
+				ys[i][j] = minf(ys[i][j], up)
 			var p := crest[j] if i == count else Vector3(spots[i][j].x, ys[i][j], spots[i][j].y)
 			var across := (spots[0][j] - from.mid).dot(axis)
 			var bank := from.mid.distance_to(from.shore[0 if across < 0.0 else 1])

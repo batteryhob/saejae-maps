@@ -14,6 +14,7 @@
 python3 "$qa" capture "$run" tests/vistas15/heads.json a
 python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/gate-l.json l
 python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/pines-water.json dgi
+python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/outlets.json dfgij
 python3 "$qa" walk "$run" h
 ```
 
@@ -28,6 +29,8 @@ python3 "$qa" walk "$run" h
 |`d-side`|물벼랑 윗턱을 옆에서 본다. 첫 굽이에서 가닥이 벽으로 접히거나 옆으로 튀어나오면 반려한다.|
 |`d-west`, `d-rise`|서쪽 지류 합류부의 수면과 남쪽 턱 아래에서 본 물살|
 |`g-rim`, `g-gfall`, `i-rim`, `i-tall`|안개폭포와 큰낙수 각각의 턱 위와 착수점|
+
+[하류 어귀 촬영표](../references/outlets.json)는 D·F·G·I·J 12장이다. 위에서 내려다볼 때 양안의 어깨 사이로 하류가 보이고, 아래에서 올려다볼 때 수면 위에 수평 바닥이나 그 그림자가 걸리지 않아야 한다. D의 `front`는 지적된 턱 바로 아래, `rise`는 더 떨어져 본 낙수다. 아래쪽 촬영점에는 검수용으로 인물을 놓는다. 걸어 내려갈 수 있다는 뜻은 아니다. 입구부터의 실제 보행으로 끝점과 귀환을 따로 확인한다.
 
 각 화면의 [나무 배치](../../saejae-environment-art/features/stands.md)와 [물길](../../saejae-environment-art/features/water.md) 판정을 따로 적는다. `capture`는 고정 구도다. 이동 중 가림과 물색 변화는 같은 자리에서 양옆으로 돌아보며 확인한다.
 
