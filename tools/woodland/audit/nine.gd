@@ -267,22 +267,82 @@ func plants(layer: Node, actor: Vector3) -> Dictionary:
 					counts.missing += amount
 	return counts
 
+# The bank belongs to the terrain. The carved entrance and the gate use the
+# pavilion's granite, with seasonal shader copies under dusk/ and frost/.
+const CAVE_FINISHES := {
+	"Skin/Mountainside": "bank",
+	"Skin/Granite/Rock": "granite",
+	"Skin/StoneFloor": "/grotto/floor.gdshader",
+	"Skin/Candles/Shelf": "/art/d/stone/stone.gdshader",
+	"Skin/Candles/Wax": "wax",
+	"Skin/Candles/Flame1": "/grotto/flame.gdshader",
+	"Skin/Candles/Flame2": "/grotto/flame.gdshader",
+	"Skin/Candles/Flame3": "/grotto/flame.gdshader",
+	"Skin/Candles/Spill": "/grotto/spill.gdshader",
+}
+
+func finish_matches(material: Material, finish: String, rock: Array) -> bool:
+	if finish == "bank":
+		return material in rock and material != null
+	if finish == "wax":
+		return material is StandardMaterial3D and material.vertex_color_use_as_albedo and material.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
+	var paint := material as ShaderMaterial
+	if not paint or not paint.shader or finish.is_empty():
+		return false
+	if finish == "granite":
+		return (paint.shader.resource_path.ends_with("/jeongja/pavilion.gdshader")
+			and paint.get_shader_parameter("pigment") == 3 and paint.get_shader_parameter("grain") is Texture2D)
+	return paint.shader.resource_path.ends_with(finish)
+
+func check_gate_stone(stage: Node, part: Node, id: String) -> void:
+	# Pieces/l_gwan supplies only collision. Props/BOSS owns the visible stone.
+	var body := part.get_node_or_null("solid") as StaticBody3D
+	var shapes := 0
+	if body and body.get_collision_layer_value(1):
+		for owner in body.get_shape_owners():
+			if not body.is_shape_owner_disabled(owner):
+				shapes += body.shape_owner_get_shape_count(owner)
+	check(shapes > 0, id + " missing gate collision")
+	for name in ["Wall", "Arch", "Vault", "Parapet"]:
+		var path := "Props/BOSS/Skin/Tower/" + str(name)
+		var stone := stage.get_node_or_null(path) as MeshInstance3D
+		if not stone or not stone.mesh or not stone.mesh.get_surface_count():
+			check(false, id + " missing " + path)
+			continue
+		check(stone.is_visible_in_tree() and stone.has_node("Meok"), id + " hidden or uninked " + path)
+		for i in stone.mesh.get_surface_count():
+			check(finish_matches(stone.get_active_material(i), "granite", []), id + " unpainted " + path)
+
 # J~O had only the grey shell. Follow every piece back to the scene, the paint and the
 # tree that should have replaced it.
 func check_mount(stage: Node, skin: Node, layer: Node, id: String) -> void:
 	check(stage.data.map == id and root.get_node("Journey").stage == (4 if id in "jkl" else 5), id + " wrong stage")
 	check(skin.scene_file_path == "res://art/%s/ground.tscn" % id and layer.index == id, id + " ground art of another map")
 	var rock: Array = [layer.cliff] + layer.faces
+	check(stage.piece(id + "_cave") != null, id + " missing cave")
+	if id == "l":
+		check(stage.piece("l_gwan") != null, id + " missing gate stone")
 	for part in stage.get_node("Pieces").get_children():
 		if part.get_meta("kind", "") not in ["wall", "boulder", "cave"]:
 			continue
+		if part.name == &"l_gwan":
+			check_gate_stone(stage, part, id)
+			continue
+		var cave: bool = part.get_meta("kind") == "cave"
+		var seen := {}
 		var faces := 0
 		for surface: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
 			if surface.name == &"Meok":
 				continue
-			for i in surface.get_surface_override_material_count():
-				check(surface.get_active_material(i) in rock, id + " grey face on " + str(part.name))
+			var path := str(part.get_path_to(surface))
+			var finish: String = CAVE_FINISHES.get(path, "") if cave else "bank"
+			for i in surface.mesh.get_surface_count() if surface.mesh else 0:
+				check(finish_matches(surface.get_active_material(i), finish, rock), "%s wrong finish on %s/%s:%s" % [id, part.name, path, i])
+				seen[path] = true
 				faces += 1
+		if cave:
+			for path in CAVE_FINISHES:
+				check(seen.has(path), "%s missing %s/%s" % [id, part.name, path])
 		check(faces > 0, id + " no skin on " + str(part.name))
 	var ridges := 0
 	for node in stage.get_node("Sky").get_children():

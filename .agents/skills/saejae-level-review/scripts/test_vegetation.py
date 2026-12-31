@@ -90,7 +90,7 @@ class DensityTest(unittest.TestCase):
         row = ["ssari", 1, 2., 4., 1., 0., 0]
         models = {"ssari_snow_1": {}}
         self.assertEqual(check_rows([row], "m", looks, models), {"ssari": 1})
-        for rows in ([["oak", *row[1:]]], [row, row], [["ssari", 0, *row[2:]]]):
+        for rows in ([], [["oak", *row[1:]]], [row, row], [["ssari", 0, *row[2:]]]):
             with self.assertRaises(ValueError):
                 check_rows(rows, "m", looks, models)
 

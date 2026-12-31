@@ -4,7 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-from PIL import Image, ImageStat
 from runtime_files import BUILDINGS, has_buildings, player_file
 
 
@@ -25,6 +24,7 @@ def lines(log):
 
 
 def png(path, size):
+    from PIL import Image, ImageStat
     with Image.open(path) as src:
         require(src.format == "PNG" and src.size == size, f"invalid PNG {path}")
         src.verify()
@@ -73,8 +73,9 @@ def walks(folder, groups=GROUPS):
     for group in groups:
         log = lines(folder / (group+".log"))
         expect = set(group)
-        if group in ("ghi", "jkl", "mno"):
-            expect.update(k + ("-forest" if group == "ghi" else "-high") for k in group)
+        # A partial recheck (e.g. H or DK) still visits the second route of each map.
+        expect.update(k + "-forest" for k in group if k in "ghi")
+        expect.update(k + "-high" for k in group if k in "jklmno")
         require(log.count(f"NINE {group} failures=0") == 1, f"incomplete nine.gd run {group}")
         for line in log:
             match = SHOT.match(line)

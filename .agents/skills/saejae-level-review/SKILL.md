@@ -1,27 +1,26 @@
 ---
 name: saejae-level-review
-description: 문경새재의 다음 탐험맵을 기획하거나 Godot 그레이박스 제작, 레퍼런스 검증, 동선·등반·보상·수계·전투터·배치 검사, 코드 및 잔재 정리, 기술 인계 ZIP 제작, 아트 착수 판단과 통합 후 식생 밀도 검수에 사용한다. Use for Saejae Godot level production, iterative QA and art handoff.
+description: "문경새재 스테이지 작업의 시작점. 새 세 맵의 기획·근거·판정표, 기존 맵 변경 범위와 반려 기록, 검증 결과 취합, 아트 착수 판단과 Godot 프로젝트 인계에 사용한다."
 ---
 
-# 문경새재 탐험맵 제작과 검수
+# 문경새재 스테이지 계획과 인계 판정
 
 저장소에서 `brief.md`부터 읽는다. 사용자 최신 결정과 `AGENTS.md`, `CLAUDE.md`를 확인하고 `docs/acceptance.md`에서 이전 반려 이유를 읽는다. 이 스킬의 기준 경로는 `.agents/skills/saejae-level-review`다. 셸 예제는 저장소 루트 기준이다. 결과·캐시·임시 저장은 프로젝트 밖의 새 작업 폴더에 둔다.
 
-## 처음 시작할 때
+## 작업 범위
+
+[공통 절차](../README.md#공통-절차)에서 기능별 담당과 검수 경로를 고른다. 전체 계획·판정·인계는 여기에서 맡는다. 개별 기능은 해당 장에서 검수한 뒤 [공통 기록](templates/iteration.md#공통-기록)을 판정표에 연결한다. 절차나 도구만 고칠 때는 [유지관리](../saejae-skill-maintenance/SKILL.md)로 이동한다.
 
 - **새 맵**은 [다음 스테이지 제작 순서와 A~F의 실제 실패](references/next-stage.md)를 읽고 [작업 기록](templates/stage-plan.md)을 채운다. 새 세 맵의 ID를 정하고 아래 판정표를 초기화한다. 계류·낙차·여울이 있으면 [3스테이지에서 확인한 수계와 시야 오류](references/summer.md)를 적용한다.
 - **수정·검수**는 최신 작업 브랜치와 [건축 통합 기록](../../../docs/vistas15/README.md)을 기준으로 [지형·수계·배치 재검사](references/pre-art.md)를 적용한다. [A~F 기술 기록](../../../docs/final/README.md)은 과거 비교용이다. 공개 원화와 비공개 원화를 구분한다.
-- **자연물 통합·식생 변경·맵 확장**은 [식생 밀도와 군락 검수](references/vegetation.md)를 적용한다. 작업 전 비교 위치를 고정하고 통합 후에는 맵마다 과도한 가림과 과도한 공백을 함께 검사한다. [작업표](templates/iteration.md)에 면적 대비 수량, 지점별 편차, 원화와 실제 화면의 차이, 의도한 여백을 기록한다.
-- **환경 아트**는 [사용자의 스테이지별 결정](../../../brief.md)에 따라 풀·꽃·억새·관목을 전 맵에서 따로 집계한다. 관목은 독립 제작·관리하고 축소 성목 대용을 반려한다. 시간대와 날씨가 바뀌는 구간, 불탄 사면 전체와 적설의 깊이를 살핀다. 꽃잎·비·물안개·단풍잎·불티·눈발은 실제 게임의 연속 화면으로 확인한다.
+- **환경과 식생**은 [환경 아트](../saejae-environment-art/SKILL.md)와 [밀도·군락 기준](references/vegetation.md)을 적용한다. 풀·꽃·억새·전용 관목은 각각 검사하고 가림과 의도한 여백을 구분한다. [참고 그림 전달과 검수](references/art-direction.md) 및 [시점 기록](../../../docs/vistas.md)을 확인한다.
+- **건축과 지물**은 [지물 제작](../saejae-landmarks/SKILL.md)에서 배치·채색·기능을 확인한 뒤 [건축 검수 기준](references/architecture.md)을 대조한다.
 - **정리·인계**는 [소스 정리와 인계 검증](references/clean-handoff.md)을 적용한다. 검수 증거와 런타임 ZIP을 구분하고 실제 다운로드본을 열어 본다.
 
 ## 전체 진행과 모듈 경계
 
-- 지형 변경과 외형 변경을 따로 검수한다. `architecture.py --isolated`로 아트 의존성을 확인하고, `--bare` 사본의 15개 맵을 실제로 열어 원본과 물리 도형을 비교한다. 빠른 이탈·정상 로딩·다음 맵 진입 때 공유 재질까지 대조한다. 빈 아트 장면은 임시 검사 사본에만 둔다.
-
-- [15맵 진행 검사](../../../docs/vistas15/playthrough.md)를 따른다. 현재 탐험판은 각 스테이지의 세 맵을 지난 뒤 보스 입구 신호에서 끝난다. 다섯 차례의 타이틀 시작, 열 번의 맵 전환과 다섯 번의 보스 입구 신호를 각각 기록한다. 각 맵을 따로 연 결과와 실제로 걸어서 연결한 결과를 구별한다.
-- 지형과 그림의 의존성을 바꿀 때는 [조각 교체](../../../docs/replacement.md)를 읽는다. 같은 엔진으로 변경 전후 물리 도형과 상호작용 영역을 대조한다. 그림만 바꾼 경우 이동·관문·저장 결과가 같아야 한다. 맵 해제 직전 비동기 작업이 남는 경우도 재현한다.
-- [실행 파일 규칙](scripts/runtime_files.py)은 검수 목록과 ZIP이 함께 사용한다. 검수 전용 모델과 생성된 임포트 캐시를 실행본에서 빼고 원본 텍스처 설정은 보존한다. 게임 파일 추가 시 원본, 임포트 사본, 입력 재생의 세 목록을 대조한다.
+- [지형과 이동](../saejae-terrain/SKILL.md)과 [그림 교체](../../../docs/replacement.md)는 소유자와 판정이 다르다. 공통 코드 변경 시 [이탈·교체와 전체 진행](../saejae-integration-qa/features/transition.md)을 실행한다. 외형만 바꾼 판은 물리·이동·저장 결과를 비교한다. 전체 진행 기록은 스테이지별 타이틀 출발부터 보스 입구까지 남긴다.
+- [실행 파일 규칙](scripts/runtime_files.py)은 검수 목록과 ZIP이 함께 사용한다. 게임 파일 추가 시 원본, 임포트 사본, 입력 재생의 세 목록을 대조한다. [통합 검수 사본](../saejae-integration-qa/SKILL.md#launch)에는 전용 도구도 있으므로 그대로 납품하지 않는다.
 
 ## 역할과 작업 단위
 
@@ -55,12 +54,13 @@ description: 문경새재의 다음 탐험맵을 기획하거나 Godot 그레이
 
 ```sh
 tool=.agents/skills/saejae-level-review/scripts/stage.py
-record=docs/evidence/stage2-candidate.json
+record="$(mktemp -d)/stage2-candidate.json"
+echo "$record"
 python3 -B "$tool" init "$record" --stage 2 --maps d e f
 python3 -B "$tool" scan "$record"
 ```
 
-`init`은 빈 판정표를 만든다. `scan`은 배치와 소유권을 읽는 구조 검사다. 스캔 시 출력된 `runtime`을 기록한다. 각 `observation`에는 해당 맵의 구체적인 관찰을, `evidence`에는 원본 증거 경로를 적는다. [증거 계약과 재시험 조건](references/space.md)을 적용한다. 초행자가 참여하지 않았으면 `playtest=unmeasured`를 유지한다. 자동 주행으로 대체하면 안 된다.
+`init`은 빈 판정표를 만든다. 위 예시는 임시 파일을 쓴다. 장기 보존할 후보는 판정표와 대응하는 봉인 파일을 한 쌍으로 관리한다. `scan`은 배치와 소유권을 읽는 구조 검사다. 스캔 시 출력된 `runtime`을 기록한다. 각 `observation`에는 해당 맵의 구체적인 관찰을, `evidence`에는 원본 증거 경로를 적는다. [증거 계약과 재시험 조건](references/space.md)을 적용한다. 초행자가 참여하지 않았으면 `playtest=unmeasured`를 유지한다. 자동 주행으로 대체하면 안 된다.
 
 ```sh
 python3 -B "$tool" status "$record"  # 보류 시 종료값 2
@@ -89,11 +89,3 @@ python3 -B .agents/skills/saejae-level-review/scripts/test_seasonal_views.py
 두 번째 명령은 세 개의 가상 ID와 2·1·1 배치를 임시 폴더에서 만든다. 다른 맵의 여우, 잘못된 NPC 종류나 소속, 여분의 장인, 빠진 장면, 엉뚱한 맵 데이터 연결, 검사 파일 누락, 증거 변경이 걸러지는지 확인한다. 가상 자료는 게임이나 판정표로 남지 않는다. `seal`과 `verify`는 현재 프로젝트의 `maps/<id>.tscn` 루트를 트리 밖에서 인스턴스화하고 `src/map_root.gd`와 해당 맵의 `data_script`가 실제 연결됐는지 대조한다. 판정표 자체를 증거로 쓴 경우도 거부한다. 본편이 장면 로더를 교체하면 이 검사와 임시 예제를 함께 갱신한다.
 
 [1스테이지 기술 검수 사례](../../../docs/art-handoff.md) · [1스테이지 판정표](../../../docs/final/stage1.json) · [2스테이지 판정표](../../../docs/final/stage2.json) · [단면, 비탈, 실제 하늘선 측정](../../../tests/viewpoints/README.md)
-
-## 건축물 추가와 교체
-
-정자·관문·석등·기도굴·성황당·홍예다리를 추가하거나 옮길 때 [건축물 배치와 회귀 검사](references/architecture.md)를 따른다. 정자는 조망이 확보된 곳만 선택한다.
-
-## 참고 아트가 있는 작업
-
-[원본 전달 확인과 사계절별 검사](references/art-direction.md)를 제작 지시 전에 읽는다. 같은 조망을 실제 게임 카메라로 다시 찍을 수 있도록 [1스테이지 조망 기록](../../../docs/vistas.md)의 입력 기준과 판정 과정을 활용한다. 새 스테이지의 구도와 숫자는 해당 지형에서 다시 정한다.

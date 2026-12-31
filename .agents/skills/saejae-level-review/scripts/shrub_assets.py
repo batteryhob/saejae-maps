@@ -13,6 +13,8 @@ def digest(path):
 
 
 def check_rows(rows, field, looks, measures):
+    if not rows:
+        raise ValueError(f"{field}: empty shrub ledger")
     info = looks["maps"][field]
     season = looks["seasons"][info["season"]]
     result = Counter()

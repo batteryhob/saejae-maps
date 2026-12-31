@@ -41,6 +41,8 @@ ZIP을 풀거나 이 저장소를 받은 뒤 Godot 4.7.2에서 `project.godot`�
 
 [작업 범위](brief.md) · [인수 기준과 과거 반려 사유](docs/acceptance.md) · [자료 출처](docs/sources.md) · [작업 지침](AGENTS.md) · [제작 지침](CLAUDE.md)
 
+[제작 스킬 목록과 호출 예시](.agents/skills/README.md)에서 지형·동선, 환경 아트, 지물, 통합 검수, 스킬 유지관리와 스테이지 인계 절차를 선택한다.
+
 ### 이전 판의 근거
 
 [초기 세 맵의 갈림길](docs/wayfinding.md) · [여우와 기도굴](docs/discovery.md) · [1·2스테이지](docs/final/README.md) · [여름](docs/summer/technical/README.md) · [가을](docs/autumn/README.md) · [겨울](docs/winter/README.md) · [계절별 식생 비교](docs/seasons/vegetation.md)
