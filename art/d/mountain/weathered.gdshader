@@ -65,7 +65,15 @@ void fragment(){
     vec3 wood=ss_bark(UV,age,lobe,key,local_p.y,d,.7*grain+.4*vein,2);
     if(COLOR.r>.31)wood*=vec3(1.04,.97,.90);
     float moss=(1.-smoothstep(.0,1.35,local_p.y+.19*grain+.24*vein))*band(.6*n.z+.5*n.x+.54*vein,-.17,.09);
-    wood=mix(wood,mix(vec3(.070,.300,.205),vec3(.440,.690,.220),band(key,.08,.10)),moss*.64);
+    vec3 green=mix(vec3(.070,.300,.205),vec3(.440,.690,.220),band(key,.08,.10));
+    float laid=.64;
+    if(winter){
+        // 한겨울(M–O)의 이끼는 서리가 덮어 청회색이고 밑의 수피가 덜 비친다. 눈이 녹는 A–C는 vale의 B가 1을 넘지 않아 그대로다.
+        float rime=clamp(textureLod(vale,(world_p.xz-vale_bounds.xy)/vale_bounds.zw,0.).b-1.,0.,1.);
+        green=mix(green,mix(vec3(.270,.400,.570),vec3(.520,.650,.800),band(key,.08,.10)),rime);
+        laid=mix(laid,.90,rime);
+    }
+    wood=mix(wood,green,moss*laid);
     float cover=0.;
     if(winter){
         cover=max(band(n.y+.18*grain+.10*vein+.069*lobe,.40,.09),1.-smoothstep(.06,.274,local_p.y+.092*grain));
