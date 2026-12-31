@@ -1,10 +1,12 @@
 extends RefCounted
 ## 홍예 위의 박석과 두 줄의 갓돌. 길이축 X, 너비축 Z. 다리와 함께 기울며 판정은 만들지 않는다.
+const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Solids = preload("res://src/geo/solids.gd")
 const FLAGS = preload("res://hongye/paving.gdshader")
 
 var _tool := SurfaceTool.new()
+var _rim := SurfaceTool.new()
 var _rng := RandomNumberGenerator.new()
 var _end: float
 var _width: float
@@ -45,6 +47,7 @@ func lay(bridge: Node3D, length_m: float, width_m: float, rise: float) -> void:
 	_rng.seed = roundi(length_m * 1000.0)
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_tool.set_smooth_group(-1)
+	_rim.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_flags()
 	_coping(-1)
 	_coping(1)
@@ -61,6 +64,10 @@ func lay(bridge: Node3D, length_m: float, width_m: float, rise: float) -> void:
 	mat.set_shader_parameter("bristle", Pigments.BRISTLE)
 	mat.set_shader_parameter("half_span", Vector2(_end, _width))
 	course.set_surface_override_material(0, mat)
+	# 채색은 한 장으로 유지하되, 실루엣을 뽑는 먹판에는 양옆 갓돌만 올린다.
+	var line := Ink.new().trace(course, "boulder", _rim.commit())
+	line.material_override.set_shader_parameter("stroke_scale", 0.53)
+	line.material_override.set_shader_parameter("more", Vector2(-0.15, -0.55))
 	bridge.add_child(course)
 
 
@@ -177,7 +184,9 @@ func _stone(poly: PackedVector2Array, border: bool) -> void:
 		layers[2].append(Vector3(base.x, bottom, base.y))
 	var level := _height(center) if apron else 0.0
 	var middle := Vector3(center.x, level + top, center.y)
-	var mark := Color(tone, 0.0, float(border))
+	var mark := Color(tone, 0.0, float(border), 0.0)
+	# 알파는 갓돌 모따기가 끝나는 모서리 좌표다. 위아래 면이 같은 선에서 만난다.
+	var arris := Color(tone, 0.0, float(border), float(border))
 	for i in rim.size():
 		var j := (i + 1) % rim.size()
 		_put(middle, mark, 0.0)
@@ -186,18 +195,22 @@ func _stone(poly: PackedVector2Array, border: bool) -> void:
 		for k in 2:
 			var inner := 0.14 if k == 0 else 0.45
 			var outer := 0.86 if k == 0 else 0.94
-			_put(layers[k][i], mark, inner)
-			_put(layers[k + 1][i], mark, outer)
-			_put(layers[k + 1][j], mark, outer)
-			_put(layers[k][i], mark, inner)
-			_put(layers[k + 1][j], mark, outer)
-			_put(layers[k][j], mark, inner)
+			var upper := mark if k == 0 else arris
+			var lower := arris if k == 0 else mark
+			_put(layers[k][i], upper, inner)
+			_put(layers[k + 1][i], lower, outer)
+			_put(layers[k + 1][j], lower, outer)
+			_put(layers[k][i], upper, inner)
+			_put(layers[k + 1][j], lower, outer)
+			_put(layers[k][j], upper, inner)
 		_put(Vector3(center.x, level - deep, center.y), mark, 1.0)
 		_put(layers[2][j], mark, 1.0)
 		_put(layers[2][i], mark, 1.0)
 
 
 func _put(p: Vector3, mark: Color, pressure: float) -> void:
+	if mark.b > 0.5:
+		_rim.add_vertex(p)
 	mark.g = pressure
 	_tool.set_color(mark)
 	_tool.add_vertex(p)

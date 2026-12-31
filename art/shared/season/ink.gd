@@ -15,13 +15,16 @@ var _pulls := {}  # 셰이더 → SS_BACK을 켠 먹 사본
 
 
 ## 땅과 바위의 선. kind는 조각의 종류이고 경계 밖의 산은 "sky"다. 벽과 바위 그물은 면마다 법선이 갈라져 있으므로 한 껍질로 잇는다.
-func trace(surface: MeshInstance3D, kind: String) -> void:
+## 한 장으로 그린 물체의 일부만 둘러야 하면 그 조각의 면을 outline에 준다.
+func trace(surface: MeshInstance3D, kind: String, outline: Mesh = null) -> MeshInstance3D:
+	var source := outline if outline else surface.mesh
 	var line := MeshInstance3D.new()
 	line.name = "Meok"
-	line.mesh = surface.mesh if kind in ["ground", "sky"] else _weld(surface.mesh)
+	line.mesh = source if kind in ["ground", "sky"] else _weld(source)
 	line.material_override = _land(kind)
 	line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	surface.add_child(line)
+	return line
 
 
 ## 나무와 돌의 선. 재질의 셰이더가 SS_BACK을 알면 같은 셰이더를 먹으로 돌려 다음 장으로 건다.

@@ -258,6 +258,24 @@ func _painted(coat: ShaderMaterial, source: Shader) -> bool:
 	return coat.shader == source or coat.shader.resource_path.ends_with(source.resource_path.trim_prefix("res://"))
 
 
+# 먹선을 그릴 실제 삼각면을 Ink._weld와 같은 5 mm 격자에서 양쪽 갓돌과 대조한다.
+func _coping_ink(draw: MeshInstance3D, id: String, coping: Dictionary) -> void:
+	var line := draw.get_node_or_null(^"Meok") as MeshInstance3D
+	if not line or not line.mesh or not line.is_visible_in_tree():
+		_check(false, id + " 갓돌 먹선 누락")
+		return
+	var coat := line.material_override as ShaderMaterial
+	var scale: Variant = coat.get_shader_parameter("stroke_scale") if coat else null
+	_check(coat and coat.shader == preload("res://art/shared/season/ink_land.gdshader")
+			and coat.get_shader_parameter("boulder") == true and coat.get_shader_parameter("paper") is Texture2D
+			and scale is float and scale >= 0.3 and scale <= 0.75
+			and line.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, id + " 갓돌 먹선 재질·굵기·그림자 오류")
+	var traced := {}
+	for p in line.transform * line.mesh.get_faces():
+		traced[Vector3i((p * 200.0).round())] = true
+	_check(not coping.is_empty() and traced == coping, id + " 갓돌 먹선 누락 또는 박석까지 먹선이 번짐")
+
+
 # 박석과 양옆 갓돌 각각의 중심에서 윗면과 밑면 사이를 잰다.
 func _paving(skin: Node3D, id: String) -> void:
 	var draw := skin.get_node_or_null(^"Paving") as MeshInstance3D
@@ -278,13 +296,23 @@ func _paving(skin: Node3D, id: String) -> void:
 		return
 	var top := {}
 	var bottom := {}
+	var coping := {}
+	var arris := Vector2i.ZERO
 	for i in pts.size():
 		var p := pts[i]
+		if ink[i].b == 1.0:
+			coping[Vector3i((p * 200.0).round())] = true
+		if ink[i].a > 0.5:
+			_check(ink[i].b == 1.0, id + " 박석에 갓돌 먹선 표식이 섞임")
+			if absf(p.z) > skin.width_m * 0.5 + 0.17:
+				arris[int(p.z > 0.0)] += 1
 		var at := Vector2(p.x, p.z)
 		if ink[i].g == 0.0:
 			top[at] = p.y
 		elif ink[i].g == 1.0:
 			bottom[at] = p.y
+	_check(mini(arris.x, arris.y) > 0, id + " 갓돌 바깥 모서리 표식 누락")
+	_coping_ink(draw, id, coping)
 	var flags := 0
 	var approach := Vector2i.ZERO
 	var rows := Vector2i.ZERO
@@ -300,6 +328,8 @@ func _paving(skin: Node3D, id: String) -> void:
 			_check(depth >= 0.16 and depth <= 0.26, "%s 박석 두께 %.3fm" % [id, depth])
 		else:
 			rows[int(at.y > 0.0)] += 1
+			var core := Vector3(at.x, top[at], at.y)
+			_check(coping.has(Vector3i((core * 200.0).round())), "%s 갓돌 표식 누락 %s" % [id, at])
 			low = minf(low, depth)
 			high = maxf(high, depth)
 	_check(mini(approach.x, approach.y) >= 3, id + " 들목 박석 누락")

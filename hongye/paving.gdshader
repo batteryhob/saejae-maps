@@ -57,6 +57,16 @@ void fragment(){
     float crease=smoothstep(.72,.99,seam-.14*brush);
     joint+=crease*(.17+.12*coping)*near_gain;
     lit=ss_hold(lit,min(.84,joint)*(1.-.7*snow));
+    // Where the coping overlaps the wall there is no depth break. Follow the
+    // outer arris on the stone itself. Measure a brush width at 720p.
+    float slope=max(length(vec2(dFdx(COLOR.a),dFdy(COLOR.a))),.0001);
+    float pixels=(1.-COLOR.a)/slope;
+    float hand=clamp(.70+.42*brush+.28*stain,.20,1.);
+    float radius=(.36+.72*hand)*VIEWPORT_SIZE.y/720.;
+    float edge_ink=1.-smoothstep(radius-.6,radius+.6,pixels);
+    float lip=coping*smoothstep(.04,.17,abs(stone.z)-half_span.y);
+    float taper=(1.-smoothstep(8.,30.,d))*(1.-smoothstep(.6,1.8,slope));
+    lit=ss_hold(lit,lip*edge_ink*taper*(.36+.48*hand));
     vec3 shade=mix(ss_shade(lit,snow),lit,.16);
     vec4 veil=ss_veil(world_p,d);
     lit=mix(lit,veil.rgb,veil.a);
