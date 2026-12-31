@@ -95,8 +95,8 @@ func _helpers(host: Node) -> Array:
 	return out
 
 
-## 종마다 재질 하나. 그 맵의 철이 셰이더를 돌리고 나무와 같은 먹을 두른 뒤,
-## 걷는 이의 자리와 안개를 나무와 함께 받도록 돌보는 쪽의 장부에 올린다.
+## 종마다 재질 하나. 그 맵의 철이 셰이더를 돌린 뒤, 걷는 이의 자리와 안개를 나무와 함께 받도록
+## 돌보는 쪽의 장부에 올린다. 낮은 식생이라 먹선은 두르지 않는다.
 func _enlist(host: Node, kind: String, seasons: Array) -> void:
 	var mat := paint(look(id, kind))
 	Wind.dress(mat, id)
@@ -105,13 +105,10 @@ func _enlist(host: Node, kind: String, seasons: Array) -> void:
 	var far: ShaderMaterial = mat.duplicate()
 	paints[kind] = [mat, far]
 	if "local_mats" in host:
-		host.local_mats.append(mat)  # field.gd가 먹과 걷는 이의 자리를 챙긴다
+		host.local_mats.append(mat)  # field.gd가 걷는 이의 자리를 챙긴다
 		return
 	host.paints["shrub_" + kind] = mat
-	host.paints["shrub_%s_far" % kind] = far  # 먹만 두르지 않을 뿐 돌풍(frost/flurry.gd)은 가까이와 함께 받는다
-	var line = host.ink.back(mat)
-	if line:
-		host.paints[line] = line
+	host.paints["shrub_%s_far" % kind] = far  # 돌풍(frost/flurry.gd)은 가까이와 함께 받는다
 
 
 func _mesh(kind: String, tier: int, variant: String) -> ArrayMesh:

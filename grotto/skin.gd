@@ -22,7 +22,7 @@ func _ready() -> void:
 	var stage := piece.get_parent().get_parent() if piece and piece.is_in_group(&"piece") else null
 	var ink := Ink.new()
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		ink.trace(part, "boulder")
+		ink.trace(part, "boulder", false, self)
 	Pigments.paint(self)
 	if stage:
 		for row: Dictionary in stage.data.solids:

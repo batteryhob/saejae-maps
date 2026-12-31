@@ -440,7 +440,9 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 		if is_inside_tree() and get_tree().has_method(&"survey_meadow"):
 			get_tree().survey_meadow(tables,batch.transform,true)
 	for key:String in tables:
-		if not plants.has(key):plants[key]=resource(key)
+		if not plants.has(key):
+			plants[key]=resource(key)
+			line.stand(plants[key])
 		var mm=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.mesh=plants[key]

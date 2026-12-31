@@ -22,7 +22,7 @@ const CUTS: Array[Vector2] = [Vector2(0.02, 0.0), Vector2(0.0, 0.02), Vector2(0.
 func _ready() -> void:
 	var ink := Ink.new()
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		ink.trace(part, "boulder")
+		ink.trace(part, "boulder", false, self)
 	Pigments.paint(self)
 	var piece := get_parent()
 	if not piece.is_in_group(&"piece"):
@@ -85,7 +85,7 @@ func _seat_toes(body: StaticBody3D, ground: RefCounted) -> void:
 	toes.name = "Toes"
 	toes.add_child(stones)
 	add_child(toes)
-	Ink.new().trace(stones, "boulder")
+	Ink.new().trace(stones, "boulder", false, self)
 	Pigments.paint(toes)
 
 

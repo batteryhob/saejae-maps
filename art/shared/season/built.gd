@@ -18,9 +18,9 @@ const WISH = preload("res://seonghwang/wish.gdshader")
 const BRUSH := '#include "res://art/shared/season/sansu.gdshaderinc"'
 const FALL := {
 	"jeongja/pavilion.gdshader": {  # 기와(2)와 화강암(3)
-		"colour=ss_hold(max(colour,": """float cover=pigment==2||pigment==3?ss_cap(n.y,load,.7*splash+.3*hand,ss_left(world_p)):0.;
+		"colour=max(colour,vec3(.02));": """float cover=pigment==2||pigment==3?ss_cap(n.y,load,.7*splash+.3*hand,ss_left(world_p)):0.;
     colour=ss_capped(colour,cover,tilt,splash);
-    colour=ss_hold(max(colour,""",
+    colour=max(colour,vec3(.02));""",
 		"ss_shade(colour,0.)": "ss_shade(colour,cover)",
 	},
 	"art/d/stone/stone.gdshader": {  # 산의 바위는 윗면이 다 희다. 지은 돌은 지붕처럼 그 자리의 추위를 따른다

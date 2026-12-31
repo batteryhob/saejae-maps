@@ -2,12 +2,8 @@ shader_type spatial;
 // 관목 한 포기를 한 장의 그물로 칠한다. 줄기, 잎, 꽃, 열매, 눈은 COLOR.a의 부위로 갈린다.
 // 그물의 약속은 tools/woodland/shrubs/forms.gd, 색과 몫은 looks.json에 있다.
 // 거리마다 다른 그물(tier)을 미리 다 세워 두고, 설 것만 여기서 고른다. 걸어도 CPU가 다시 짓는 것이 없다.
-// SS_BACK: ink.gd가 거는 먹 사본. 같은 낱장을 조금 크게, 한 뼘 뒤에 찍는다. 덩이의 뒤가 빈 가장자리에만 선이 남는다.
-#ifdef SS_BACK
-render_mode cull_disabled, unshaded, shadows_disabled, fog_disabled;
-#else
+// 먹선은 두르지 않는다. 낮은 식생이라 포기도 낱장도 물감의 단과 덩이의 볕으로만 선다.
 render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
-#endif
 #include "res://art/shared/shaders/paint.gdshaderinc"
 #include "res://art/shared/season/crown.gdshaderinc"
 #include "res://art/shared/season/wind.gdshaderinc"
@@ -109,20 +105,6 @@ void vertex(){
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     sc_volume=vec4(world_n,INSTANCE_CUSTOM.a);
     VERTEX=at*mat3(MODEL_MATRIX)/(size*size);
-#ifdef SS_BACK
-    vec3 seen=(VIEW_MATRIX*vec4(world_p,1.)).xyz;
-    float metres=length(seen);
-    // 볕 드는 쪽은 붓을 들고 그늘진 쪽은 누른다. 가는 가지는 제 굵기를 넘지 않는다.
-    float line=mix(.86,.62,smoothstep(5.,14.,metres))*ss_brush(metres)*ss_touch(world_p,metres)*mix(1.12,.30,smoothstep(-.10,.62,dot(world_n,SS_SUN)));
-    if(part==WOOD)line=min(.8*line,max(0.,.42*ss_span(length(limb)*size,metres,PROJECTION_MATRIX)-.18));
-    if(part==BLOOM||part==FRUIT||part==DRY)line*=.45;
-    line*=1.-smoothstep(22.,37.,metres); // 원경의 그물에는 먹이 없다. 그 앞에서 다 거둔다
-    // 멀수록 더 뒤에 찍어 덩이 안쪽의 틈에는 먹이 들지 않고 포기의 둘레에만 남는다.
-    float back=mix(.13,.62,smoothstep(6.,20.,metres));
-    vec3 behind=seen+seen/max(metres,.01)*(part==WOOD?mix(.05,.40,smoothstep(6.,20.,metres)):back);
-    POSITION=ss_swell(PROJECTION_MATRIX*vec4(behind,1.),mat3(VIEW_MATRIX)*(mat3(MODEL_MATRIX)*limb),line,PROJECTION_MATRIX,VIEWPORT_SIZE);
-    if(PROJECTION_MATRIX[3][3]!=0.||!here||away>reach.y||part==BODY)POSITION=vec4(2.,2.,2.,1.); // 몸에는 선을 두르지 않는다
-#endif
 }
 
 void fragment(){
@@ -130,10 +112,6 @@ void fragment(){
     float d=length(VERTEX);
     int tint=(part==BODY?LEAF:part)*4;
     vec3 low=dye[tint];
-#ifdef SS_BACK
-    // 제 색을 갈아 넣은 먹이다. 눈에는 푸른 먹이 옅게 선다.
-    ALBEDO=part==SNOW?vec3(.46,.61,.76):mix(low*.62,ss_sumi(d),.55);
-#else
     vec3 n=normalize(sc_volume.xyz+vec3(.0001));
     float key=dot(n,SS_SUN);
     float wash=dab(vec2(local_p.x-.41*local_p.z,local_p.y+.23*local_p.x)*vec2(.23,.31)+.37*sc_volume.w);
@@ -170,19 +148,15 @@ void fragment(){
     // 포기마다 조금씩 다른 물감
     col*=mix(vec3(1.),vec3(1.05,.975,.93),.7*(sc_volume.w-.5)*(1.-snow));
 
-    // 낱장의 둘레와 맥. 화면에서 붓이 들어갈 만큼 클 때만 긋는다.
+    // 낱장의 맥. 화면에서 붓이 들어갈 만큼 클 때만 긋는다.
     float edge_px=max(fwidth(UV.x),.00001);
-    float room=smoothstep(2.6,6.5,1./edge_px)*step(UV.x,.999)*close;
     if(part==LEAF||part==DRY){
-        float rim=ss_nibline(UV.x/edge_px,.9,ss_press(.5*wash+.9*(own-.5),key));
-        col=ss_hold(col,.50*rim*room);
         float rib=1.-smoothstep(.4,1.2,abs(UV.y)/max(fwidth(UV.y),.00001));
         col=mix(col,four(low,dye[tint+1],dye[tint+2],dye[tint+3],v-.24,soft),.55*rib*smoothstep(4.,9.,1./edge_px)*close);
     }else if(part==BLOOM){
         // 우묵한 가운데와 갈래 사이
         float heart=smoothstep(.60,.86,UV.x)*close;
         col=mix(col,dye[BLOOM*4]*vec3(1.,.96,.80),.75*heart);
-        col=ss_hold(col,.40*ss_nibline(UV.x/edge_px,.8,ss_press(wash,key))*room);
     }else if(part==FRUIT){
         float shine=smoothstep(.93,.97,dot(n,normalize(SS_SUN+normalize(INV_VIEW_MATRIX[3].xyz-world_p))));
         col=mix(col,vec3(1.,.985,.94),.75*shine*close);
@@ -195,10 +169,7 @@ void fragment(){
     ALBEDO=vec3(1.);
     EMISSION=shade;
     direct=ss_direct(lit,shade);
-#endif
 }
-#ifndef SS_BACK
 void light(){
     DIFFUSE_LIGHT+=direct*.195*band(ATTENUATION,.48,.27);
 }
-#endif

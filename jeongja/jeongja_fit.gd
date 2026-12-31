@@ -61,5 +61,5 @@ static func apply(house: Node3D, ground_height: Callable, ink = null) -> void:
                     matte.albedo_color=Color(.81,.825,.835)
                 part.set_surface_override_material(idx,matte)
         if ink!=null and part.name in OUTLINED and part.mesh is ArrayMesh:
-            ink.trace(part,"boulder")
+            ink.trace(part,"boulder",false,house)
             part.get_node("Meok").material_override.set_shader_parameter("more",Vector2(-.52,-.65))

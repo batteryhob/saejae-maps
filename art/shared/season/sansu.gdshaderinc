@@ -126,22 +126,16 @@ vec3 ss_shade(vec3 c_,float snow_){
     return c_*mix(fill_,vec3(.650,.805,.955),snow_)+vec3(.010,.018,.032);
 }
 
-// ---- one line ---------------------------------------------------------------
-// 기준서 1. Plants, rock and the crest of a mountain are held by one brush line, and only
-// they are. The ground one walks on, water, sky and cloud have none. Ink, pressure and
-// reach are set here alone, so that no material can drift away from the others.
+// ---- 그림판 안의 가는 선 ----------------------------------------------------
+// 먼 능선의 등과 판석의 줄눈에만 쓴다. 물체의 외곽은 아래 먹선(SS_BACK)만 긋는다. 표면의 셰이더가 제 법선이나
+// 낱장의 끝에서 선을 그으면 뒤에 무엇이 있는지 모르므로 가지마다, 부품마다, 풀잎마다 테가 생긴다.
 // far_: pixels from the edge. press_: 0 the nib is off the paper, 1 the full belly.
 float ss_nibline(float far_,float width_,float press_){
     float w_=width_*(.45+.95*press_);
     return (1.-smoothstep(w_*.55,w_+.6,far_))*smoothstep(.14,.44,press_);
 }
-// The hand leans on the side turned from the sun. In the light it lifts and breaks.
-// hand_: -1..1 from the paper. key_: how far that edge faces the sun.
-float ss_press(float hand_,float key_){
-    return clamp(.66-.38*smoothstep(-.10,.60,key_)+.34*hand_,0.,1.);
-}
 // A crest is long and stands against the sky, so the brush stays down on its lit side as
-// well. Only the wrist swells, thins and breaks it.
+// well. Only the wrist swells, thins and breaks it. hand_: -1..1 from the paper.
 float ss_crest(float hand_){
     return clamp(.54+.52*hand_,0.,1.);
 }
@@ -149,26 +143,16 @@ float ss_crest(float hand_){
 float ss_afar(float metres_){
     return smoothstep(48.,150.,metres_);
 }
-// The silhouette of a modelled form: trunk, boulder, cliff.
+// The back of a far ridge, from its normals alone. 가까운 형태에는 쓰지 않는다.
 float ss_contour(vec3 nrm_,vec3 eye_,float width_,float press_){
     float f_=abs(dot(nrm_,eye_));
     return ss_nibline(.5*f_/max(fwidth(f_),.0001),width_,press_);
 }
-// The two long edges of a blade, a petal or a leaflet. across_ runs 0..1 over its width.
-// lit_ returns which of them faces the sun: -1 the first, 1 the second.
-// Narrower than about four pixels there is no room for a line and the wash remains.
-float ss_ribbon(vec3 at_,float across_,float hand_,out float lit_){
-    vec2 g_=vec2(dFdx(across_),dFdy(across_));
-    float span_=1./max(length(g_),.0001);
-    vec3 way_=dFdx(at_)*g_.x+dFdy(at_)*g_.y;
-    lit_=clamp(3.*dot(way_,SS_SUN)/max(length(way_),.000001),-1.,1.);
-    float first_=ss_nibline(across_*span_,1.,ss_press(hand_,-lit_));
-    float second_=ss_nibline((1.-across_)*span_,1.,ss_press(hand_,lit_));
-    return max(first_,second_)*smoothstep(3.,6.,span_);
-}
-// How far a line carries. A trunk is about six pixels wide where it ends.
-float ss_carry(float metres_){
-    return 1.-smoothstep(14.,46.,metres_);
+// Which long edge of a blade or a petal faces the sun: -1 the first, 1 the second.
+// across_ runs 0..1 over its width.
+float ss_sunny(vec3 at_,float across_){
+    vec3 way_=dFdx(at_)*dFdx(across_)+dFdy(at_)*dFdy(across_);
+    return clamp(3.*dot(way_,SS_SUN)/max(length(way_),.000001),-1.,1.);
 }
 // The ink is the thing's own colour ground darker with a little indigo, never black.
 vec3 ss_hold(vec3 own_,float line_){
@@ -176,10 +160,12 @@ vec3 ss_hold(vec3 own_,float line_){
 }
 
 // ---- 먹선 -------------------------------------------------------------------
-// 산, 벼랑, 큰 바위, 줄기, 수관의 겉을 스치는 가는 선. 풀, 꽃, 잔돌, 걷는 땅, 물, 구름은 두르지 않는다.
+// 산, 벼랑, 큰 바위, 나무, 지은 것이 먼 배경과 갈리는 바깥 실루엣에만 서는 붓선. 표면의 셰이더는 테를 두르지 않는다.
+// 한 물체 안에서는 긋지 않는다. 몸통 앞에 내민 주먹처럼 앞뒤로 겹친 가지, 기둥, 바위턱은 깊이가 달라도 한 몸이다.
+// 풀, 꽃, 억새, 관목, 잔돌과 작은 바위, 걷는 땅, 물, 구름도 두르지 않는다.
 // 테를 둘러 닫지 않는다. 형태는 채색이 세우고, 선은 청먹의 여운만 남기며 군데군데 붓을 든다.
 // ink.gd pulls each large form once more, a little larger. That pull is never painted as it stands,
-// it only tells where a brush may touch the page. ss_meok() looks at what is painted round the spot
+// it only tells where a brush may touch the page. ss_meok_at() looks at what is painted round the spot
 // and leaves a line just outside the edge of that form, where the land behind it falls away.
 // 그래서 발치, 벽과 벽의 이음새, 땅에 묻힌 덮개처럼 뒤가 비지 않은 자리에는 선이 서지 않는다.
 #ifdef SS_BACK
@@ -243,17 +229,49 @@ float ss_lap(vec2 uv_,vec2 ring_,float near_,float far_,mat4 lens_){
     }
     return lap_/12.;
 }
-// 이 자리에 먹이 얼마나 앉는가, 0..1. 길이는 모두 m이고 width_와 clump_만 붓의 픽셀이다.
-// own_: 제 형태의 깊이. gap_: 뒤가 이만큼은 비어야 긋기 시작하고 다섯 배쯤 비면 온전히 긋는다. 겹친 산은 그만큼 옅다.
-// body_: 제 몸으로 치는 두께. 앞을 지나는 풀과 사람, 뒤에 선 덤불은 그 밖이라 두르지 않는다.
+// ---- 한 물체 ----------------------------------------------------------------
+// 물체마다 몸을 감싼 상자나 기둥이 하나 있다. 뒤에 칠해진 자리가 제 몸 안이면 시선이 그 몸을 빠져나간 곳부터,
+// 제 몸 밖이면 이 자리부터 배경까지의 깊이를 잰다.
+// 깊이만 재면 제 몸통 앞의 가지와 먼 산 앞의 가지를 가르지 못한다. 몸은 ink.gd가 재어 적는다.
+// 가장 긴 변이 x(m)보다 짧은 물체는 두르지 않는다. 잔돌, 작은 바위, 장작, 소원성취돌이 빠진다.
+// y의 석등만 한 것은 가는 붓으로 긋고, 커질수록 붓을 눌러 z의 큰 나무와 바위부터 온 붓으로 긋는다.
+const vec3 SS_SIZE = vec3(1.5,2.4,9.);
+uniform vec2 ss_stand = vec2(4.5,9.); // 나무 그물의 반지름과 높이(m). 심은 크기는 곱하지 않은 값이다
+float ss_big(float size_){
+    return smoothstep(SS_SIZE.x,SS_SIZE.y,size_)*mix(.60,1.,smoothstep(SS_SIZE.y,SS_SIZE.z,size_));
+}
+// 눈에서 이 자리까지를 1로 셀 때 시선이 제 몸을 빠져나가는 곳. 1보다 작지 않다.
+// whole_: 세계 → 몸을 감싼 상자를 -1~1로 본 칸.
+float ss_past_box(vec3 eye_,vec3 at_,mat4 whole_){
+    vec3 from_=(whole_*vec4(eye_,1.)).xyz;
+    vec3 way_=(whole_*vec4(at_,1.)).xyz-from_;
+    vec3 side_=step(vec3(0.),way_)*2.-1.;
+    vec3 out_=(side_-from_)/(side_*max(abs(way_),vec3(.00001)));
+    return max(1.,min(out_.x,min(out_.y,out_.z)));
+}
+// 나무는 밑동에 선 기둥이다. 줄기, 가지, 수관이 함께 쓴다. foot_: 밑동, span_: 반지름과 높이(m).
+float ss_past_tree(vec3 eye_,vec3 at_,vec3 foot_,vec2 span_){
+    vec3 from_=eye_-foot_;
+    vec3 way_=at_-eye_;
+    float a_=max(dot(way_.xz,way_.xz),.0001);
+    float b_=dot(from_.xz,way_.xz);
+    float c_=dot(from_.xz,from_.xz)-span_.x*span_.x;
+    float side_=(sqrt(max(b_*b_-a_*c_,0.))-b_)/a_;
+    float lid_=abs(way_.y)<.001?1000000.:((way_.y>0.?span_.y:0.)-from_.y)/way_.y;
+    return max(1.,min(side_,lid_));
+}
+// 이 자리에 먹이 얼마나 앉는가, 0..1.2. 길이는 모두 m이고 width_와 clump_만 붓의 픽셀이다.
+// own_: 이 자리의 깊이. past_: 제 몸이 끝나는 깊이. gap_: 몸 뒤가 이만큼은 비어야 긋기 시작하고 다섯 배쯤 비면
+// 온전히 긋는다. 겹친 산은 그만큼 옅다.
+// body_: 고리로 셀 때 제 몸으로 치는 두께. 앞을 지나는 풀과 사람은 그 밖이라 두르지 않는다.
 // clump_: 수관처럼 성긴 형태를 한 덩어리로 보는 반지름. 꽉 찬 형태는 0.
-float ss_meok_at(vec2 uv_,vec2 page_,float own_,float width_,float gap_,float body_,float clump_,mat4 lens_,float here_){
-    float open_=smoothstep(gap_,5.*gap_,here_-own_);
+float ss_meok_at(vec2 uv_,vec2 page_,float own_,float past_,float width_,float gap_,float body_,float clump_,mat4 lens_,float here_){
+    float open_=smoothstep(gap_,5.*gap_,here_-past_);
     width_*=.55+.45*open_;
     if(open_<.02||width_<.25)return 0.;
     vec2 px_=vec2(page_.y/720.)/page_;
     float near_=own_-body_;
-    float far_=min(here_-gap_,own_+body_);
+    float far_=min(here_-gap_,max(own_+body_,past_));
     // Two rings, so that the outer side of the line thins out instead of ending like a cut.
     float ink_=smoothstep(.06,.30,.5*(ss_lap(uv_,1.4*width_*px_,near_,far_,lens_)+ss_lap(uv_,.8*width_*px_,near_,far_,lens_)));
     if(ink_<=0.)return 0.;
@@ -266,10 +284,22 @@ float ss_meok_at(vec2 uv_,vec2 page_,float own_,float width_,float gap_,float bo
     }else{
         ink_*=mix(smoothstep(.26,.36,mass_),1.,smoothstep(40.,90.,own_))*(1.-smoothstep(.56,.70,mass_));
     }
-    return ink_*open_*smoothstep(.25,.95,width_);
+    // 농담. 붓을 누른 굵은 자리는 먹이 고이고, 들린 가는 자리는 묽어지다 끊긴다.
+    float tide_=mix(.55,1.12,smoothstep(.12,.95,width_/ss_brush(own_)));
+    return ink_*open_*tide_*smoothstep(.25,.95,width_);
 }
-float ss_meok(vec2 uv_,vec2 page_,float own_,float width_,float gap_,float body_,float clump_,mat4 lens_){
-    return ss_meok_at(uv_,page_,own_,width_,gap_,body_,clump_,lens_,ss_deep(uv_,lens_));
+// 나무의 먹. eye_: 눈, at_: 이 자리, foot_: 밑동의 자리와 심은 크기.
+float ss_meok_tree(vec2 uv_,vec2 page_,float own_,vec3 eye_,vec3 at_,vec4 foot_,float width_,float gap_,float body_,float clump_,mat4 lens_){
+    width_*=ss_big(foot_.w*max(2.*ss_stand.x,ss_stand.y));
+    if(width_<.25)return 0.;
+    float here_=ss_deep(uv_,lens_);
+    if(here_-own_<=gap_)return 0.;
+    vec2 span_=ss_stand*foot_.w;
+    vec3 back_=mix(eye_,at_,here_/own_)-foot_.xyz; // 배경으로 칠해진 자리를 밑동에서 본 것
+    // 밑동 둘레에는 줄기뿐이다. 수관 아래로 보이는 땅과 벼랑은 제 몸이 아니다.
+    float mine_=step(length(back_.xz),span_.x*mix(.14,1.,smoothstep(0.,.35,back_.y/span_.y)));
+    float past_=own_*mix(1.,ss_past_tree(eye_,at_,foot_.xyz,span_),mine_);
+    return ss_meok_at(uv_,page_,own_,past_,width_,gap_,body_,clump_,lens_,here_);
 }
 // clip_ moved px_ pixels along the normal as it lies on the page.
 vec4 ss_swell(vec4 clip_,vec3 n_,float px_,mat4 lens_,vec2 page_){

@@ -34,10 +34,10 @@ func _ready() -> void:
 	tower.position = Vector3(0, fit.y, fit.z)
 	add_child(tower)
 	# 정자의 비탈용 주춧돌 보정은 생략한다. 관문 마루는 수평 석축 위에 있다.
-	var ink := Ink.new()
+	var ink := Ink.new()  # 석축, 문루, 문짝이 한 몸이라 저희끼리 겹친 자리에는 먹선이 서지 않는다
 	for part: MeshInstance3D in tower.find_children("*", "MeshInstance3D", true, false):
 		if part.name in Mount.OUTLINED or part.name in STONE:
-			ink.trace(part, "boulder")
+			ink.trace(part, "boulder", false, self)
 	Pigments.paint(tower)
 	_mount_doors(tower, ink)
 	var prop := get_parent()
@@ -62,7 +62,7 @@ func _mount_doors(tower: Node3D, ink: Ink) -> void:
 	pair.name = "Doors"
 	pair.transform = tower.transform
 	for part: MeshInstance3D in pair.get_children():
-		ink.trace(part, "boulder")
+		ink.trace(part, "boulder", false, self)
 	_left = pair.get_node("Left")
 	_right = pair.get_node("Right")
 	_left.position = Vector3(-HINGE_X, 0, HINGE_Z)

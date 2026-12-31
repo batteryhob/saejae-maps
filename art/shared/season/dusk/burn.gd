@@ -602,6 +602,10 @@ func _draw(mesh: Mesh, poses: Array, data: Array[Color]) -> MultiMeshInstance3D:
 
 # ---- 재질과 그물 -----------------------------------------------------------------
 
+# 부러진 줄기, 밑동, 통나무. 재질을 저마다 둔다. 먹선의 몸(ink.gd의 stand)은 재질에 적히므로 함께 쓰면 선 줄기의 키와
+# 누운 통나무의 길이가 한 몸으로 섞인다.
+const REMAINS := ["trunk", "stump", "log"]
+
 func _paint(kind: String) -> ShaderMaterial:
 	if _bark.has(kind):
 		return _bark[kind]
@@ -609,7 +613,7 @@ func _paint(kind: String) -> ShaderMaterial:
 	mat.shader = SNAG
 	mat.set_shader_parameter("paper", _host.PAPER)
 	mat.set_shader_parameter("waist", 0.86 if kind == "slim" else 0.78)
-	mat.set_shader_parameter("snapped", kind == "snapped")
+	mat.set_shader_parameter("snapped", kind in REMAINS)
 	_host.dusk.brand(mat)
 	_host.Vale.dress(mat, _host.vale)
 	_bark[kind] = mat
@@ -625,6 +629,7 @@ func _snag(key: String) -> Mesh:
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, load("res://art/shared/plants/%s.res" % key).surface_get_arrays(0))
 		mesh.surface_set_material(0, _paint("slim" if key.get_slice("_", 0) in SLIM else "stout"))
+		_host.ink.stand(mesh)
 		_meshes[key] = mesh
 	return _meshes[key]
 
@@ -670,7 +675,8 @@ func _remain(key: String) -> Mesh:
 	arrays[Mesh.ARRAY_INDEX] = out.i
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, _paint("snapped"))
+	mesh.surface_set_material(0, _paint(key.get_slice("_", 0)))
+	_host.ink.stand(mesh)
 	_meshes[key] = mesh
 	return mesh
 

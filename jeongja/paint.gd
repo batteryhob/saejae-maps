@@ -22,7 +22,6 @@ static func paint(house:Node3D, outlines:bool=true, dry:float=1.) -> void:
             mat.set_shader_parameter("pigment",maxi(key,0))
             mat.set_shader_parameter("dry",dry)
             mat.set_shader_parameter("post",draw.name==&"Posts")
-            mat.set_shader_parameter("edge_ink",1. if outlines else 0.)
             if draw.name in [&"Pantiles",&"Fascia"]:mat.set_shader_parameter("relief",-.19)
             if draw.name in [&"RafterEnds",&"GableEnds"]:mat.set_shader_parameter("relief",.21)
             draw.set_surface_override_material(surface,mat)

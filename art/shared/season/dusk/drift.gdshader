@@ -7,8 +7,8 @@ uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 #include "res://art/shared/season/dusk/light.gdshaderinc"
 #include "res://art/shared/season/wind.gdshaderinc"
 varying flat vec3 pigment;
-varying flat float inked; // 잎에 먹선이 설 자리. 재는 0보다 작다
-varying vec3 quill;       // 잎의 x 가장자리, y 잎맥, z 물감의 번짐
+varying flat float inked; // 잎맥에 먹이 앉는 정도. 재는 0보다 작다
+varying vec2 quill;       // 잎의 x 잎맥, y 물감의 번짐
 const vec3 ROOM=vec3(30.,11.,30.);
 const vec3 BESIDE=vec3(22.,9.,22.);  // 단풍잎의 상자. 꼴과 뒤집힘이 읽히는 거리까지만 난다
 uniform vec4 roofs[4];               // 기도굴의 가운데와 반지름. 잎은 굴 안으로 들지 않는다
@@ -51,7 +51,7 @@ void vertex(){
         a+=.38*sin(2.*a);
         float b=(.35+.8*dice.x)*TIME+TAU*(dice.y+seed.z);
         float reach=length(v);
-        quill=vec3(step(.05,reach),step(reach,.05)+step(.6,reach),.88+.18*reach+.6*(textureLod(paper,.21*v.xz+seed.xy,1.).r-.57));
+        quill=vec2(step(reach,.05)+step(.6,reach),.88+.18*reach+.6*(textureLod(paper,.21*v.xz+seed.xy,1.).r-.57));
         inked=smoothstep(8.,16.,size*shown/max(d,.1)*.5*page*VIEWPORT_SIZE.y);
         v*=size*shown;
         v.yz=mat2(vec2(cos(a),sin(a)),vec2(-sin(a),cos(a)))*v.yz;
@@ -92,7 +92,7 @@ void vertex(){
         at+=lens;
         VERTEX=at+v;
         inked=-1.;
-        quill=vec3(0.);
+        quill=vec2(0.);
         pigment=mix(vec3(.300,.265,.270),vec3(.760,.715,.690),step(.38,seed.y)*(.55+.45*seed.z));
         // 산 그늘에 들어간 조각은 식고, 볕에 든 조각은 금빛을 받는다.
         pigment=mix(dusk_cool(pigment,.4),dusk_gild(pigment,dusk_toward(at-lens)),dusk_lee(at));
@@ -101,9 +101,9 @@ void vertex(){
 void fragment(){
     ALBEDO=pigment;
     if(inked>=0.){
-        // 물감은 잎자루에서 짙고 갈래 끝으로 번진다. 가까운 잎만 가장자리와 잎맥에 먹이 앉는다.
-        vec2 thin=fwidth(quill.xy);
-        vec2 line=smoothstep(1.-1.4*thin,1.-.3*thin,quill.xy);
-        ALBEDO*=quill.z*mix(vec3(1.),vec3(.560,.400,.460),inked*max(line.x,.5*line.y));
+        // 물감은 잎자루에서 짙고 갈래 끝으로 번진다. 가까운 잎은 잎맥에만 먹이 앉는다. 작은 잎이라 둘레에는 테를 두르지 않는다.
+        float thin=fwidth(quill.x);
+        float vein=smoothstep(1.-1.4*thin,1.-.3*thin,quill.x);
+        ALBEDO*=quill.y*mix(vec3(1.),vec3(.560,.400,.460),.5*inked*vein);
     }
 }

@@ -296,12 +296,8 @@ void fragment(){
 #endif
     bool blade=part<.5 || part==4.;
     float near_mark=1.-smoothstep(9.,26.,distance_m);
-    // 기준서 1. The line that holds the pine and the stone, on the edge turned from the sun.
-    // lee runs 0..1 from that edge to the lit one.
-    float hand=.7*stroke+.5*wash;
-    float lit_side;
-    float line=ss_ribbon(p,UV.x,hand,lit_side);
-    float lee=mix(1.-UV.x,UV.x,.5+.5*lit_side);
+    // lee runs 0..1 from the edge turned from the sun to the lit one.
+    float lee=mix(1.-UV.x,UV.x,.5+.5*ss_sunny(p,UV.x));
     if(blade && (spring || sown)){
         float own=sown?v.r:0.;
         // 못머리, 사마귀배, 쥐꼬리. The brush is pressed down at the root and swells, then
@@ -394,18 +390,7 @@ void fragment(){
         pigment=mix(pigment,a*.74,.55*spine*near_mark);
         pigment=mix(pigment,c,.28*smoothstep(.52,1.,t));
     }
-    // Small things are held more lightly than a trunk. A plume of silver grass is a dry
-    // brush and hardly has a line, a twig is one already.
-    float held=.55;
-    if(part==3.)held=.30;
-    if(part==10.)held=0.;
-    if(blossom>.75){
-        // A petal is held round its lip as well.
-        float lip=ss_nibline((1.-t)/max(along,.0001),1.,ss_press(hand,.25));
-        line=max(line,lip*(1.-smoothstep(.11,.25,along)));
-        held=part==12.?.48:.62;
-    }
-    pigment=ss_hold(pigment,held*line*ss_carry(distance_m));
+    // 풀잎과 꽃잎에는 테를 두르지 않는다. 낱장은 위의 물감과 필압, 땅과 이어지는 명암으로만 갈린다.
     pigment*=mix(.84,1.,smoothstep(-.031,.127,h));
     pigment*=mix(vec3(1.),vec3(.78,.91,.97),bank_shadow);
     pigment*=tint;
@@ -429,7 +414,7 @@ void fragment(){
         // lawn itself, and its shaded side goes half way to the shade of that lawn. E and F lay
         // half of their tint on the ground, so half of it is laid here.
         deep=smoothstep(.35,.85,bank_shadow);
-        turf=ss_hold(turf,.18*line*ss_carry(distance_m))*mix(tint,sqrt(tint),tuft);
+        turf*=mix(tint,sqrt(tint),tuft);
         dusk=mix(ss_shade(turf,0.),dusk,.5+.5*deep);
         pigment=mix(turf,pigment,deep);
     }

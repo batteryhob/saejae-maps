@@ -48,8 +48,7 @@ void fragment() {
 	float coal = 1. - smoothstep(.12, .37, radius + .075*stain + .052*dry);
 	wood = mix(wood,vec3(.105,.068,.084) + .08 * dry, coal * .91);
 	float key = dot(n, SS_SUN);
-	float edge = ss_contour(n, normalize(CAMERA_POSITION_WORLD-world_p), 1.1, ss_press(stain,key));
-	vec3 colour = ss_hold(wood * (.85 + .15 * key), .75 * edge * ss_carry(d));
+	vec3 colour = wood * (.85 + .15 * key);
 	vec4 air = ss_veil(world_p,d);
 	vec3 lit = mix(colour,air.rgb,air.a);
 	vec3 shade = mix(mix(ss_shade(colour,0.),colour,.24),air.rgb,air.a);

@@ -5,6 +5,7 @@ shader_type spatial;
 #ifdef SS_BACK
 render_mode cull_disabled, depth_draw_never, specular_disabled, ambient_light_disabled, fog_disabled;
 varying float load;
+varying flat vec4 rooted; // 밑동의 자리와 심은 크기. 한 그루의 몸을 여기서 세운다
 #else
 render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
 #endif
@@ -28,7 +29,8 @@ void vertex(){
 #ifdef SS_BACK
     vec3 seen=(VIEW_MATRIX*vec4(world_p,1.)).xyz;
     float metres=length(seen);
-    load=ss_limb(metres,ss_span(.30*COLOR.g*length(MODEL_MATRIX[1].xyz),metres,PROJECTION_MATRIX));
+    rooted=vec4(MODEL_MATRIX[3].xyz,length(MODEL_MATRIX[1].xyz));
+    load=ss_limb(metres,ss_span(.30*COLOR.g*rooted.w,metres,PROJECTION_MATRIX));
     POSITION=ss_swell(PROJECTION_MATRIX*vec4(seen,1.),mat3(VIEW_MATRIX)*world_n,1.6*load+1.,PROJECTION_MATRIX,VIEWPORT_SIZE);
     if(PROJECTION_MATRIX[3][3]!=0.)POSITION=vec4(2.,2.,2.,1.);
 #endif
@@ -40,7 +42,8 @@ void fragment(){
 #ifdef SS_BACK
     if(lift<=.001){
         float metres=length(VERTEX);
-        float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,load*ss_touch(world_p,metres),.25+.02*metres,1.6,0.,PROJECTION_MATRIX);
+        float ink=ss_meok_tree(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,INV_VIEW_MATRIX[3].xyz,world_p,rooted,
+            load*ss_touch(world_p,metres),.3+.01*metres,1.6,0.,PROJECTION_MATRIX);
         if(ink<.03)discard;
         ALBEDO=vec3(0.);
         EMISSION=ss_sumi(metres);
@@ -71,8 +74,6 @@ void fragment(){
     ash=max(ash,.55*(1.-smoothstep(.02,.55,local_p.y+.16*grain))*smoothstep(-.35,.45,vein));
     wood=mix(wood,mix(vec3(.500,.455,.450),vec3(.780,.735,.690),smoothstep(-.3,.6,key+.3*grain)),.58*ash);
     vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-world_p);
-    float line=ss_contour(n,eye,mix(1.2,1.8,age),ss_press(.8*vein+.4*grain,key));
-    wood=ss_hold(wood,.70*line*ss_carry(d));
     press=vein;
 
     vec3 lens=INV_VIEW_MATRIX[3].xyz;

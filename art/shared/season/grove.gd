@@ -372,6 +372,7 @@ func _mesh(key:String):
 				ink.set_shader_parameter("tuft",0. if dusk else 1.)
 			paints[key+str(i)]=ink
 		mesh.surface_set_material(i,ink)
+	self.ink.stand(mesh)
 	if dusk and role in ["silver","azalea"]:
 		if not paints.has("plume"):paints["plume"]=dusk.plume(_paint(source.surface_get_material(0)))
 		if role=="silver":mesh.surface_set_material(0,paints["plume"])

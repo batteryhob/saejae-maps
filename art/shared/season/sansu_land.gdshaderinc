@@ -183,14 +183,11 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     c_*=vec3(1.)-mix(vec3(.42,.31,.18),vec3(.34,.22,.08),cover_)*root_;
     c_*=mix(mix(vec3(.70,.81,.90),vec3(.82,.92,.99),cover_),vec3(1.),ao_);
 
-    // 기준서 1·2. Near the walker only rock that stands has a line. Turf, path and snow lie
-    // flat and have none. Farther off the same ground is a mountain, and its crest is drawn
-    // whatever covers it. The air pales that line but does not end it, and in 중경 the brush
-    // is a finer one.
-    float afar_=ss_afar(metres_);
-    float line_=ss_contour(nrm_,eye_,mix(1.5,1.05,mid_),mix(ss_press(.8*stain_,key_),ss_crest(stain_),afar_));
-    line_*=mix(steep_*(1.-soil_)*(1.-cover_),1.-.35*cover_,afar_);
-    c_=ss_hold(c_,mix(.60,.48,afar_)*line_*ss_near_gain(SS_ROCK_INK,metres_));
+    // 가까운 벼랑의 바깥 선은 먹선(ink_land)만 긋는다. 돌아가는 면마다 여기서 또 그으면 한 바위 안에 테가 생긴다.
+    // Farther off the same ground is a mountain, and its crest is drawn whatever covers it.
+    // The air pales that line but does not end it, and in 중경 the brush is a finer one.
+    float line_=ss_contour(nrm_,eye_,mix(1.5,1.05,mid_),ss_crest(stain_))*(1.-.35*cover_)*ss_afar(metres_);
+    c_=ss_hold(c_,.48*line_*ss_near_gain(SS_ROCK_INK,metres_));
 
     lit_=c_;
     dark_=ss_shade(c_,cover_);
