@@ -1,5 +1,5 @@
-// 폭포 발치의 흰 포말. 자리는 surf.gd가 놓는다. 둥근 덩이 셋을 겹친 붓 자국 한 장이 물에서 부풀었다 꺼진다. 덩이가 겹치는 골과 등에만
-// 짧은 먹 곡선을 긋고 둘레를 두르지 않는다. 그늘은 아래쪽에 옅은 쪽빛으로 한 번 앉힌다.
+// 폭포 발치의 흰 포말. 자리는 surf.gd가 놓는다. 마른 붓을 한 번 눌러 뗀 자국 한 장이 물에서 튀었다 부서진다. 심은 희게 수면에 붙고 위와 양
+// 끝은 붓결째 갈라져, 그 사이로 뒤의 젖은 바위와 물이 비친다. 둘레를 두르지 않는다. 밑동과 마른 골에만 옅은 쪽빛과 묽은 먹을 놓는다.
 //
 // 수면은 깊이를 적으므로, 제자리에 두면 아랫자락이 물에 잘려 도로 가로금이 된다. 낮은 눈에는 발치 앞의 수면이 지평선처럼 가로지르므로 더욱
 // 그렇다. 화면의 자리는 그대로 두고 깊이만 눈 쪽으로 당겨 수면 앞에 칠한다. 바위와 사람 뒤에 있는지는 당기기 전의 깊이로 따로 잰다.
@@ -12,6 +12,7 @@ uniform sampler2D page_depth : hint_depth_texture, filter_nearest, repeat_disabl
 #include "res://art/shared/hydro/sansu_water.gdshaderinc"
 
 varying flat vec2 span;     // 반너비와 반높이, m
+varying flat vec2 way;      // 붓이 나간 쪽
 varying flat float thick;   // 피고 꺼지는 때의 짙기
 varying flat vec4 dice;
 varying flat float stretch; // 당기기 전의 거리 / 당긴 거리
@@ -33,6 +34,10 @@ void vertex() {
     look /= max(far, .001);
     vec3 side = normalize(vec3(look.z, .0001, -look.x));
     p += side * UV.x * span.x + cross(look, side) * UV.y * span.y;
+    // 높이 튀는 장은 밀려 나가는 쪽으로 획을 세우고, 납작한 장은 수면을 따라 눕힌다.
+    float stand = smoothstep(.20, .75, UV2.y / UV2.x);
+    float lean = dot(CUSTOM0.xy, side.xz) / max(length(CUSTOM0.xy), .001) + 1.3 * (dice.x - .5);
+    way = normalize(vec2(mix(dice.y > .5 ? 1. : -1., lean, stand), .10 + stand));
     float near = max(far - min(.55 * far, 16.), .001);
     stretch = far / near;
     VERTEX = eye + (p - eye) / stretch;
@@ -47,41 +52,20 @@ void fragment() {
     vec3 at = eye + ((INV_VIEW_MATRIX * vec4(VERTEX, 1.)).xyz - eye) * stretch;
     float metres = length(VERTEX) * stretch;
     vec2 m = UV * span;
-    vec2 pixel = fwidth(m);
-    float broad = wash(m * vec2(.19, .25) + dice.xy * 3., 3., 6.);
-    float hair = ss_tide(m * vec2(.55, .72) + dice.yz * 5.);
-    vec2 q = UV + vec2(.05, .04) * broad;
+    float broad = wash(m * vec2(.40, .55) + dice.yz * 5., 3.5, 7.);
+    // 한지의 결을 획의 쪽으로 돌려 읽는다. 한 단계 또렷하게 읽어야 갈라진 붓끝이 뭉개지지 않는다.
+    vec2 run = vec2(dot(m, vec2(way.y, -way.x)), dot(m, way));
+    float hair = clamp((texture(paper, ss_nib(run * vec2(.95, 1.55)) + dice.xy * 3., -1.).r - .57) * 4.1, -1., 1.);
 
-    // 덩이 셋. 가운데 것이 높고 위는 둥글고 아래는 눌려 있다.
-    vec3 lobe[3];
-    lobe[0] = vec3(-.48 + .20 * dice.x, -.28 + .20 * dice.y, .36 + .10 * dice.z);
-    lobe[1] = vec3(-.06 + .22 * dice.y, -.02 + .22 * dice.z, .44 + .10 * dice.x);
-    lobe[2] = vec3(.46 - .20 * dice.z, -.26 + .22 * dice.w, .34 + .12 * dice.y);
-    float form = -1.;
-    float next = -1.;
-    vec2 own = vec2(0.);
-    float size = 1.;
-    float pick = 0.;
-    for (int i = 0; i < 3; i++) {
-        vec2 o = q - lobe[i].xy;
-        float f = lobe[i].z - length(vec2(o.x, o.y > 0. ? o.y : 1.5 * o.y));
-        if (f > form) { next = form; form = f; own = o; size = lobe[i].z; pick = dice[i]; }
-        else if (f > next) { next = f; }
-    }
-    float cover = smoothstep(-.012, .030, form + .045 * broad + .050 * hair);
+    // 수면에서 위아래로, 가운데에서 양 끝으로 갈수록 붓이 마른다. 꺼질 때도 옅어지기 전에 먼저 부서진다.
+    float rise = UV.y + .46;
+    float ends = 1. - UV.x * UV.x;
+    float dry = rise > 0. ? rise / max(1.46 * ends * (.70 + .30 * broad), .02) : -rise / max(.54 * ends * (.75 + .25 * broad), .02);
+    float cover = smoothstep(.0, .16, .93 - 1.45 * dry + .95 * hair - .7 * (1. - thick) - .6 * smoothstep(.7, 1., abs(UV.y)));
 
-    // 볕은 위에서 든다. 덩이마다 아랫배와 뒤의 덩이에 가린 골에 옅은 쪽빛을 한 번 놓는다.
-    float lit = smoothstep(-.60, .25, own.y / size + .40 * broad + .22 * hair) * (1. - .45 * (1. - smoothstep(.0, .11, form - next)));
-    vec3 paint = mix(vec3(.665, .850, .905), SS_FOAM, lit);
-    // 먹은 덩이마다 한 획이다. 옆구리에서 일어나 등을 넘고 안으로 말려 들며 가늘어진다. 멀어도 획은 한 화소 남짓을 지키고, 덩이가 너무
-    // 작아지면 걷힌다.
-    float line = max(.60 * pixel.y, .009) / span.y;
-    vec2 roll = vec2(pick > .5 ? own.x : -own.x, own.y > 0. ? own.y : 1.5 * own.y) / size;
-    float along = (2.5 + .7 * pick - atan(roll.y, roll.x)) / 4.;
-    float press = 1. - abs(2.2 * along - .8);
-    float curl = (1. - smoothstep(.9 * line, 2.2 * line, abs(length(roll) - .90 + .50 * along * along) * size + .5 * line * (1. - press)))
-        * smoothstep(.0, .06, along) * (1. - smoothstep(.72, .92, along)) * step(.22, fract(7.31 * pick + .37 * dice.w));
-    paint = mix(paint, vec3(.330, .520, .610), .72 * curl * (1. - smoothstep(.07, .16, pixel.y / span.y)));
+    // 볕은 위에서 든다. 밑동과 붓이 마른 골에 옅은 쪽빛을, 그 가장 깊은 데에 묽은 먹을 놓는다.
+    vec3 paint = mix(SS_FOAM, vec3(.560, .800, .870), .80 * smoothstep(-.25, .45, .25 * broad - hair - .55 * rise));
+    paint = mix(paint, vec3(.235, .440, .555), .60 * smoothstep(.42, .70, -hair) * smoothstep(-.9, .1, -rise));
 
     // 바위, 땅, 사람에 가리는지는 제 깊이로 잰다. 다만 수면 아래로 걸친 자락을 발치 앞의 얕은 바닥이 가리면 도로 가로금이 된다. 소의
     // 수면보다 낮은 바닥은 물 밑이므로 가리지 않는 것으로 친다. 눈앞의 것은 사람이라 그대로 가린다.
@@ -98,7 +82,7 @@ void fragment() {
 #ifdef SS_MONSOON
     ALBEDO = mon_fall(ALBEDO, at, eye);
 #endif
-    float alpha = .96 * cover * thick;
+    float alpha = .96 * cover * smoothstep(.0, .35, thick);
     if (alpha < .02) { discard; }
     ALPHA = alpha;
 }

@@ -70,7 +70,7 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 		feet.append(Vector4(landing.foot.x, landing.foot.y, landing.foot.z, landing.half))
 		jets.append(Vector4(landing.side.x, landing.side.z, clampf(.45 + .05 * fall.drop, .5, 2.4), landing.spread))
 		if surf:
-			surf.heap(fall.drop, landing, hash(fall.id))
+			surf.heap(fall.drop, landing, water, hash(fall.id))
 		if vapour:
 			vapour.rise(fall, landing, course._rows[fall.to], below.flow)
 		else:
@@ -142,7 +142,7 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 				mat.set_shader_parameter("cold", cold)
 			"surf":
 				mat.shader = Surf.SHADER
-				mat.render_priority = 1  # 물안개 위에 덩이의 먹이 선다
+				mat.render_priority = 1  # 물안개 위에 흰 붓이 선다
 			"spray", "pearls", "skim":
 				if vapour:
 					mat.shader = Vapour.SHADER
