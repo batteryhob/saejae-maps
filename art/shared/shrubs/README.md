@@ -8,7 +8,7 @@
 |한 그루의 종, 자리, 크기|`plant/<맵>.json`|`plant.gd -- <맵> --check`|
 |맵 하나를 통째로 다시 심기|`tools/woodland/shrubs/plant.gd`|`plant.gd -- <맵>`|
 |수형|`tools/woodland/shrubs/forms.gd`|`build.gd -- <종>`, 이어서 `plant.gd -- <맵들> --check`|
-|먹선, 볕, 바람, 거리 전환|`shrub.gdshader`, `thicket.gd`의 `REACH`|없음|
+|잎맥, 볕, 바람, 거리 전환|`shrub.gdshader`, `thicket.gd`의 `REACH`|없음|
 
 명령은 [제작 도구](https://github.com/batteryhob/saejae-maps/blob/integration/af-nature-15/tools/woodland/shrubs/README.md)에 있다.
 
@@ -78,9 +78,9 @@
 
 ## 게임에 붙는 길
 
-`art/shared/edge/stand.gd`의 `shrubs(host, parent, ground)`가 `thicket.gd`를 세운다. A–C와 E–O는 `grove.gd`, D는 `field.gd`가 부른다. 재질은 그 맵의 철 붓(`dusk`, `frost`처럼 `relight()`를 가진 것)과 먹(`ink.gd`)을 거친 뒤 돌보는 쪽의 장부에 오르므로, 안개와 걷는 이의 자리를 나무와 함께 받는다.
+`art/shared/edge/stand.gd`의 `shrubs(host, parent, ground)`가 `thicket.gd`를 세운다. A–C와 E–O는 `grove.gd`, D는 `field.gd`가 부른다. 재질은 그 맵의 철 붓(`dusk`, `frost`처럼 `relight()`를 가진 것)을 거친 뒤 돌보는 쪽의 장부에 오르므로, 안개와 걷는 이의 자리를 나무와 함께 받는다.
 
 - **거리.** 가까이 16 m, 중경 38 m, 원경 132 m. 세 벌을 맵이 열릴 때 한 번 세우고 셰이더가 그루마다 하나를 고른다. 걷는 동안 스크립트가 새로 만드는 것은 없다. 넘어가기 전에 솎일 잎은 오므라들고 남을 잎과 잎 무리의 몸이 부풀어 덩이가 이어진다.
-- **먹.** 가까이와 중경에만 두르고 37 m 앞에서 거둔다. 원경의 재질에는 먹 사본이 없다.
+- **먹.** 2e5428a부터 두르지 않는다. 물감의 네 단, 덩이의 볕, 가까운 잎의 맥과 꽃의 가운데로만 선다. 그전에는 가까이와 중경에만 두르고 37 m 앞에서 거뒀다.
 - **철.** 철 붓은 셰이더의 글을 읽어 무엇을 칠할지 정한다(`frost.gd`의 `KINDS`, `monsoon/wet.gd`의 `LINES`). 그 글이 `shrub.gdshader`에 섞이면 엉뚱한 그림으로 칠해진다. 변수 이름 `tier` 뒤에 등호를 붙였다가 먼 산으로 걸려 I의 먹선이 하얗게 뜬 적이 있다. K와 L의 연기와 그을림은 `dusk.gd`의 `_scorch()`가 `thicket.paints`를 읽어 건다.
 - **판정.** 충돌이 없는 그림이다. 걷는 이가 지나면 가지가 비킨다. 길, 물, 싸움터, 차는 줄, 단서와 앞길의 시선은 심을 때 비운다.
