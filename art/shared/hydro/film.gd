@@ -1,9 +1,9 @@
 extends RefCounted
-## 물의 그물 한 장. 가로로 같은 수의 점을 놓은 줄을 상류에서 하류로 차례로 잇는다.
+## 물의 그물 한 장. 가로로 점을 놓은 줄을 상류에서 하류로 차례로 잇는다.
 ##
 ## UV       물길: 가로(-1 왼쪽 … 1 오른쪽), 흐른 거리 m             낙수: 가로, 떨어진 몫의 제곱근
-## UV2      물길: 수심 m, 유속 m/s(입술로 가는 목은 음수, 입술은 -3)   낙수: 반폭 m, 바닥까지 떨어지는 시간 s
-## CUSTOM0  물길: 그쪽 물가까지의 반폭 m, 흰 물, 고인 물, 지울 몫      낙수: 가운데에서 오른쪽으로 m, 바위에 부딪힌 흰 물, 바위에서 뜬 거리 m, 입술에서 내려온 높이 m
+## UV2      물길: 수심 m, 유속 m/s                                  낙수: 반폭 m, 바닥까지 떨어지는 시간 s
+## CUSTOM0  물길: 그쪽 물가까지의 반폭 m, 흰 물, 입술까지 진행한 몫, 지울 몫      낙수: 가운데에서 오른쪽으로 m, 바위에 부딪힌 흰 물, 내려온 높이 m, 입술에서 떨어진 거리 m
 
 const CUSTOM := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 
@@ -30,6 +30,23 @@ func row(bands: int) -> void:
 	for a: int in range(first, first + bands):
 		var b := a + bands + 1
 		indices.append_array(PackedInt32Array([a, b, b + 1, a, b + 1, a + 1]))
+
+
+## 폭포로 넘기는 물은 강의 마지막 줄과 칸 수가 다르다. 그 줄을 다시 찍지 않고
+## 두 줄 사이의 짧은 대각선을 따라 한 칸씩 삼각형을 놓는다.
+func stitch(first: int, last: int, bands: int) -> void:
+	var a := first
+	var b := points.size() - bands - 1
+	var end := points.size() - 1
+	while a < last or b < end:
+		indices.append(a)
+		indices.append(b)
+		if a < last and (b == end or points[a + 1].distance_squared_to(points[b]) < points[a].distance_squared_to(points[b + 1])):
+			a += 1
+			indices.append(a)
+		else:
+			b += 1
+			indices.append(b)
 
 
 func emit(mesh: ArrayMesh, title: String) -> void:

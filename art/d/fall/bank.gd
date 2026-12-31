@@ -38,6 +38,14 @@ const STONES=[
     [16.8,-9.24,"stream",1,.48,1.51,.94],
 ]
 
+# Centre and full width of the wet granite bed, in cliff coordinates.
+# The stream bends through the same stones that frame the bank.
+static func channel(v:float) -> Vector2:
+    var t=clampf((v+16.53)/15.05,0.,1.)
+    var center=16.42+1.98*(1.-smoothstep(.17,.61,t))-.51*sin(t*12.7-5.)*sin(t*PI)
+    var span=5.1-1.6*smoothstep(.15,.43,t)+3.23*smoothstep(.57,.98,t)+.44*sin(t*16.8)*sin(t*PI)
+    return Vector2(center,span)
+
 static func contact(state:PhysicsDirectSpaceState3D,u:float,v:float):
     var q=ORIGIN+u*TAN+v*OUT
     return state.intersect_ray(PhysicsRayQueryParameters3D.create(q+Vector3.UP*123.92,q+Vector3.UP*120.0,1))
@@ -60,9 +68,9 @@ static func fill(field,tables:Dictionary,state:PhysicsDirectSpaceState3D):
     var herbs=0
     for i in range(604):
         var v=rng.randf_range(-10.81,-1.05)
-        var t=(v+16.53)/15.05
-        var center=16.42+1.98*(1.-smoothstep(.17,.61,t))-.51*sin(t*12.7-5.)*sin(t*PI)
-        var span=5.1-1.6*smoothstep(.15,.43,t)+3.23*smoothstep(.57,.98,t)+.44*sin(t*16.8)*sin(t*PI)
+        var bed=channel(v)
+        var center=bed.x
+        var span=bed.y
         var extra=rng.randf_range(.067,4.36)
         var hand=1. if i%2==0 else -1.
         var u=center+hand*(.5*span+extra)

@@ -9,9 +9,11 @@ uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
 #include "res://art/shared/hydro/current.gdshaderinc"
 #include "res://art/shared/hydro/sansu_water.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
+#include "res://art/d/fall/runnel.gdshaderinc"
 uniform vec4 pools[2]; // baked impact centres and receiving widths
 uniform bool sunk = false; // the lens is under the surface. d_water.gd keeps it
 varying vec3 world;
+varying float crest;
 
 const vec3 YR_WHITE = vec3(.975,.986,.990);
 const vec3 YR_SILVER = vec3(.850,.915,.935);
@@ -88,6 +90,7 @@ void silver_steps(vec3 spot, float d, float tooth, float wave, float drift, inou
 }
 
 void vertex() {
+    crest = CUSTOM0.x;
     world = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
 }
 
@@ -192,6 +195,10 @@ void fragment() {
     paint = mix(paint,YR_WHITE,clamp(foam,0.,1.));
     float brink = (1.-smoothstep(.006,.034,depth+.010*tooth))*(1.-smoothstep(50.,120.,d));
     paint = mix(paint,YR_SLATE,.34*brink);
+    if (crest > 0.) {
+        float roll = clamp(crest + .52*crest*(1.-crest)*wave, 0., 1.);
+        paint = mix(paint,yeoul_runnel(world,now),roll);
+    }
     vec4 veil = ss_veil(world,d);
     ALBEDO = mix(paint,veil.rgb,veil.a);
 }

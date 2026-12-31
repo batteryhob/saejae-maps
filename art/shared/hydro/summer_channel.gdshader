@@ -24,7 +24,7 @@ void vertex() {
 
 void fragment() {
     float depth = UV2.x;
-    float rapid = smoothstep(.40, 1.24, abs(UV2.y));
+    float rapid = smoothstep(.40, 1.24, UV2.y);
     float d = length(VERTEX);
     float detail = 1. - smoothstep(18., 61., d);
     float reach = distance(world, traveller);
@@ -66,6 +66,7 @@ void fragment() {
     foam *= 1. - .82 * calm;
     paint = mix(paint, SS_BRINK, .22 * detail * smoothstep(.10, .20, shore + .10 * lap) * (1. - smoothstep(.24, .62, shore + .16 * lap)));
 
+    float impact = 0.;
     for (int i = 0; i < 4; i++) {
         if (feet[i].w <= .0) { continue; }
         receiving_pool(pools[i], world, TIME, tooth, wave, paint, foam);
@@ -76,7 +77,9 @@ void fragment() {
             float side = max(abs(dot(off.xz, along)) - .86 * feet[i].w, .0);
             float far = length(vec2(side, dot(off.xz, vec2(-along.y, along.x)))) / jets[i].z;
             float boil = fibre(off.xz * .23 + vec2(.0, .11) * TIME) * .30 + .22 * fibre(off.xz * .61 - vec2(.09, .17) * TIME);
-            foam = max(foam, 1. - smoothstep(.46, .92, far + boil));
+            float level = 1. - smoothstep(.12, .8, abs(off.y));
+            foam = max(foam, level * (1. - smoothstep(.46, .92, far + boil)));
+            impact = max(impact, level * (1. - smoothstep(.16, .78, far)));
         }
     }
     float splash = running * (1. - smoothstep(.27, 1.50, reach));
@@ -84,18 +87,22 @@ void fragment() {
     paint = mix(paint, SS_BRINK, .60 * splash * smoothstep(.20, .95, -rings));
     foam = max(foam, smoothstep(.38, .96, rings + .30 * tooth) * splash);
     foot_wash(world, d, tooth, wave, drift, paint, foam);
-    // 입술로 가는 목만 유속이 음수다. 낙수의 흰빛으로 이어진다.
-    foam = mix(foam, .87, smoothstep(2.2, 3., -UV2.y));
+    // 입술과 소에서는 낙수와 같은 자리에 같은 물감을 놓는다.
+    float lip = smoothstep(.32, 1., note.z);
+    vec4 spill = ss_spill(world, UV.x, TIME);
+    paint = mix(mix(paint, SS_FOAM, clamp(foam, 0., 1.)), spill.rgb, max(lip, impact));
     vec4 veil = ss_veil(world, d);
-    ALBEDO = mix(mix(paint, SS_FOAM, clamp(foam, 0., 1.)), veil.rgb, veil.a);
+    ALBEDO = mix(paint, veil.rgb, veil.a);
 
     // 물이 얇아지는 만큼 바닥이 비치고, 지류는 본류의 붓질에 풀린다.
     float alpha = smoothstep(.0, .036, depth + .011 * lap);
     alpha *= 1. - smoothstep(.30, .72, note.w + .26 * wave + .16 * tooth);
+    // 바위 속에 묻힌 마른 칸은 포말로 덮지 않는다.
+    alpha = mix(alpha, spill.a * smoothstep(.0, .002, depth), lip);
     // 수면의 뒤는 그리지 않는다. 소에 선 사람을 올려다보면 카메라가 물에 잠기는데, 그때 뒷면은 사람과 폭포를 가리는 뚜껑이 된다.
     // 물속에서 본 물빛은 summer_deep.gdshader가 맡는다.
     vec3 rise = normalize(cross(dFdx(world), dFdy(world)));
-    if (dot(eye, rise) * sign(rise.y) < -.004 * d) { discard; }
+    if (dot(eye, rise) * sign(rise.y) < -.004 * d) { alpha *= lip; }
     if (alpha < .02) { discard; }
     ALPHA = alpha;
 }

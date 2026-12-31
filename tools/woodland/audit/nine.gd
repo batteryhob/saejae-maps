@@ -553,36 +553,72 @@ func check_water(id: String, layer: Node) -> void:
 	check(mesh.get_surface_count() >= 4, id + " incomplete water surface")
 	for surface in mesh.get_surface_count():
 		check(water.get_active_material(surface) is ShaderMaterial, id + " placeholder water")
-	if id == "d":
-		return
-	for kind_name in ["channel", "fall"]:
-		var slot := mesh.surface_find_by_name(kind_name)
-		var mat := water.get_active_material(slot) as ShaderMaterial if slot >= 0 else null
-		check(mat and mat.shader and mat.shader.resource_path.ends_with("/summer_" + kind_name + ".gdshader"), id + " wrong " + kind_name + " material")
-	var plan: Dictionary = load("res://maps/%s_water.gd" % id).PLAN
-	for river in plan.rivers:
-		for reach in river.reaches:
-			check(reach in mesh.get_meta("reaches", []), id + " missing " + reach)
-	for fall in plan.falls:
-		check(fall.id in mesh.get_meta("falls", []), id + " missing " + fall.id)
-	# A complete waterfall needs every vertex on its crest to be shared by the
-	# upstream apron, with or without a wall behind it, and has to end in its pool.
-	# Check actual positions on the rendered mesh.
 	var channel := mesh.surface_find_by_name("channel")
 	var sheet := mesh.surface_find_by_name("fall")
 	if channel < 0 or sheet < 0:
+		check(false, id + " missing channel or falling sheet")
 		return
 	var river := mesh.surface_get_arrays(channel)
-	var curtain: PackedVector3Array = mesh.surface_get_arrays(sheet)[Mesh.ARRAY_VERTEX]
+	var fall_mesh := mesh.surface_get_arrays(sheet)
+	if id == "d":
+		check_yeoul(river, fall_mesh)
+		return
+	for slot in [channel, sheet]:
+		var kind_name := mesh.surface_get_name(slot)
+		var mat := water.get_active_material(slot) as ShaderMaterial
+		check(mat and mat.shader and mat.shader.resource_path.ends_with("/summer_" + kind_name + ".gdshader"), id + " wrong " + kind_name + " material")
+	var plan: Dictionary = load("res://maps/%s_water.gd" % id).PLAN
+	for branch in plan.rivers:
+		for reach in branch.reaches:
+			check(reach in mesh.get_meta("reaches", []), id + " missing " + reach)
+	for fall in plan.falls:
+		check(fall.id in mesh.get_meta("falls", []), id + " missing " + fall.id)
+	check_spillways(id, river, fall_mesh, water.get("survey"))
+
+func check_spillways(id: String, river: Array, sheet: Array, survey: RefCounted) -> void:
+	# The river and the taper leading into each fall must share a whole row of
+	# indices. Coincident copies can still disagree on depth, speed, UV or foam.
+	var points: PackedVector3Array = river[Mesh.ARRAY_VERTEX]
+	var ink: PackedFloat32Array = river[Mesh.ARRAY_CUSTOM0]
+	var order: PackedInt32Array = river[Mesh.ARRAY_INDEX]
+	var used := PackedByteArray()
+	used.resize(points.size())
+	var foam_loss := 0.0
+	for i in range(0, order.size(), 3):
+		var a := order[i]
+		var b := order[i + 1]
+		var c := order[i + 2]
+		# CUSTOM0.z grows from 0 in the channel to 1 on the lip.
+		var side := 1 if ink[4 * a + 2] == 0.0 and ink[4 * b + 2] == 0.0 and ink[4 * c + 2] == 0.0 else 2
+		used[a] |= side
+		used[b] |= side
+		used[c] |= side
+		if side == 2:
+			# White water from upstream must carry through the taper.
+			for j in range(i, i + 3):
+				var u := 4 * order[j]
+				var v := 4 * order[i if j == i + 2 else j + 1]
+				if ink[u + 2] < ink[v + 2]:
+					foam_loss = maxf(foam_loss, ink[u + 1] - ink[v + 1])
+	var falls: Array = survey.falls()
+	var row := preload("res://art/shared/hydro/course.gd").BANDS + 1
+	var shared_count := used.count(3)
+	check(shared_count == row * falls.size(), "%s river to spillway: %d of %d shared vertices" % [id, shared_count, row * falls.size()])
+	check(is_zero_approx(foam_loss), "%s foam loss before lip: %.3f" % [id, foam_loss])
+	# A complete waterfall needs every vertex on its crest to be shared by the
+	# upstream apron, with or without a wall behind it, and has to end in its pool.
+	var curtain: PackedVector3Array = sheet[Mesh.ARRAY_VERTEX]
+	var strokes: PackedFloat32Array = sheet[Mesh.ARRAY_CUSTOM0]
 	var rim := {}
-	for i in river[Mesh.ARRAY_VERTEX].size():
-		if river[Mesh.ARRAY_TEX_UV2][i].y < -2.99:
-			rim[river[Mesh.ARRAY_VERTEX][i]] = true
+	for i in points.size():
+		if ink[4 * i + 2] == 1.0:
+			rim[points[i]] = river[Mesh.ARRAY_TEX_UV][i].x
 	var joined := {}
-	for p in curtain:
-		if rim.has(p):
+	for i in curtain.size():
+		var p := curtain[i]
+		if rim.has(p) and strokes[4 * i + 3] == 0.0 and is_equal_approx(rim[p], sheet[Mesh.ARRAY_TEX_UV][i].x):
 			joined[p] = true
-	for drop: Dictionary in water.get("survey").falls():
+	for drop: Dictionary in falls:
 		# Bare ground has no edge to measure from. The water may turn over anywhere on it.
 		var lip: Array = drop.line if drop.wall.is_empty() else [drop.line[1]]
 		var shared := 0
@@ -594,4 +630,62 @@ func check_water(id: String, layer: Node) -> void:
 		for p in curtain:
 			if Vector2(p.x - drop.foot.x, p.z - drop.foot.z).length() < drop.width + 2.:
 				low = minf(low, p.y)
-		check(low <= water.survey.sections(drop.to)[0].surface, drop.id + " hangs above its pool")
+		check(low <= survey.sections(drop.to)[0].surface, drop.id + " hangs above its pool")
+
+func check_yeoul(river: Array, sheet: Array) -> void:
+	# D's centreline has three starts: the headwater, the pool below the
+	# waterfall and the western tributary. The southern slide is continuous.
+	var points: PackedVector3Array = river[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = river[Mesh.ARRAY_TEX_UV]
+	var order: PackedInt32Array = river[Mesh.ARRAY_INDEX]
+	var starts := {}
+	var rim := {}
+	var left := Vector3.ZERO
+	var right := Vector3.ZERO
+	var crest = river[Mesh.ARRAY_CUSTOM0]
+	for i in points.size():
+		if uv[i].x == 0.0:
+			starts[i] = true
+		if crest != null and crest[i] == 1.0:
+			rim[points[i]] = 0.5 * (uv[i].x + 1.0)
+			if uv[i].x == -1.0:
+				left = points[i]
+			if uv[i].x == 1.0:
+				right = points[i]
+	var folds := 0
+	var longest := 0.0
+	for i in order.size():
+		var a := order[i]
+		if i % 3 == 0:
+			var ab := points[order[i + 1]] - points[a]
+			var ac := points[order[i + 2]] - points[a]
+			if ab.cross(ac).y <= 0.0:
+				folds += 1
+		if uv[a].x != 0.0:
+			continue
+		# Interior edges occur in both directions. Count only downstream.
+		var b := order[i - 2 if i % 3 == 2 else i + 1]
+		if uv[b].x == 0.0 and uv[b].y > uv[a].y:
+			starts.erase(b)
+			longest = maxf(longest, uv[b].y - uv[a].y)
+	check(folds == 0, "D folded or collapsed water triangles: %d" % folds)
+	check(starts.size() == 3, "D disconnected channel: %d starts" % starts.size())
+	# Longitudinal UV is in metres. The widest station gap is half a metre.
+	check(longest <= 0.501, "D longitudinal UV jumped %.3f m" % longest)
+	var curtain: PackedVector3Array = sheet[Mesh.ARRAY_VERTEX]
+	var across: PackedVector2Array = sheet[Mesh.ARRAY_TEX_UV]
+	var shared := {}
+	var overhang := 0.0
+	for i in curtain.size():
+		var p := curtain[i]
+		if across[i].y != 0.0:
+			continue
+		# Narrow ribbons may start between main vertices, never beyond the lip.
+		if left != right:
+			var foot := Geometry3D.get_closest_point_to_segment(p, left, right)
+			overhang = maxf(overhang, p.distance_to(foot))
+		if rim.has(p) and is_equal_approx(across[i].x, rim[p]):
+			shared[p] = true
+	var width := preload("res://art/shared/hydro/d_water.gd").BANDS + 1
+	check(overhang < 0.001, "D ribbon outside crest by %.3f m" % overhang)
+	check(shared.size() == width, "D river to waterfall: %d of %d shared vertices" % [shared.size(), width])

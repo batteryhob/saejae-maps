@@ -46,7 +46,7 @@ vec3 yeoul_wet(vec3 c,vec3 p,vec3 n,float grain,float dry,float tooth,bool froze
         float chips=yeoul_dab(p.xz*vec2(.31,.26)+vein*.031);
         paper_cut=.4*paper_cut+.463*vein+.35*chips;
         float dist=abs(u-centre)-.5*span+.54*paper_cut;
-        float fade_in=smoothstep(-17.48,-14.5,v)*(1.-smoothstep(123.,124.4,p.y));
+        float fade_in=smoothstep(-13.,-8.6,v+.35*paper_cut)*(1.-smoothstep(123.,124.4,p.y));
         float shelf=smoothstep(.13,.98,dist+1.13*paper_cut);
         vec3 stone=mix(vec3(.075,.205,.330),vec3(.345,.520,.650),smoothstep(-.11,.16,paper_cut));
         stone=mix(stone,vec3(.800,.715,.560),smoothstep(.21,.41,chips+.24*tooth));

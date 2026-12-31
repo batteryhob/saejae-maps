@@ -14,6 +14,12 @@ const vec3 SS_SILVER = vec3(.655,.850,.880);
 float ss_tide(vec2 at_){
     return clamp((texture(paper,at_).r-.57)*4.1,-1.,1.);
 }
+// The stream and the curtain meet on one line. Both use the same pigment,
+// coverage and world brush there, regardless of the two meshes' separate UVs.
+vec4 ss_spill(vec3 p_,float u_,float now_){
+    float wash_=clamp((textureLod(paper,p_.xz*.25+vec2(.0,.2*now_),2.).r-.57)*4.1,-1.,1.);
+    return vec4(mix(SS_SILVER,SS_FOAM,.80+.15*wash_),1.-smoothstep(.80,.93,abs(u_)));
+}
 // depth_ in metres. cold_ 1 is snow melt, the bluest water of all.
 vec3 ss_water(float depth_,float cold_){
     vec3 c_=mix(vec3(.610,.925,.845),vec3(.190,.755,.745),smoothstep(.02,.22,depth_));

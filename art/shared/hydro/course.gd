@@ -33,7 +33,7 @@ class Row:
 	var run: float
 	var speed: float
 	var white: float  # 물살이 부서지는 몫
-	var calm: float  # 고인 물의 몫
+	var first: int  # 그린 줄의 첫 꼭짓점. 목이 마지막 줄을 그대로 이어 쓴다
 	var fade := 0.0
 	var shut := false  # 바위 밑의 끝줄. 바닥이 수면까지 올라와 물속이 여기서 닫힌다
 
@@ -50,7 +50,6 @@ class Row:
 		out.run = run + by.length()
 		out.speed = speed
 		out.white = white
-		out.calm = calm
 		out.fade = gone
 		return out
 
@@ -152,7 +151,6 @@ func _resample(cuts: Array[Dictionary], runs: PackedFloat64Array) -> Array[Row]:
 		var froude := lerpf(a["froude"], b["froude"], t)
 		var slope := lerpf(a["slope"], b["slope"], t)
 		row.white = clampf(0.75 * smoothstep(0.95, 1.9, froude) + 0.75 * smoothstep(0.09, 0.34, slope), 0.0, 1.0)
-		row.calm = 1.0 - smoothstep(0.10, 0.38, row.speed)
 		out.append(row)
 	for row: Row in out:
 		var mid := (row.bank[0] + row.bank[1]) * 0.5
@@ -299,6 +297,7 @@ func _emit(strip: Dictionary) -> void:
 		if not main.is_empty() and rows[-1].run - row.run < 9.0:
 			other = main.slice(from, mini(from + 56, main.size()))
 		var half := Vector2(row.mid.distance_to(row.shore[0]), row.mid.distance_to(row.shore[1]))
+		row.first = _film.points.size()
 		_spot(row, row.tuck[0], row.rim[0], -1.0, half.x, other)
 		for i: int in range(LANES.size() - 1, -1, -1):
 			_spot(row, row.mid.lerp(row.shore[0], LANES[i]), row.up, -SHORE * LANES[i], half.x, other)
@@ -325,7 +324,7 @@ func _spot(row: Row, p: Vector2, y: float, u: float, half: float, other: Array[R
 			fade = maxf(fade, smoothstep(0.1, MEET, cover.x))
 			y = lerpf(y, cover.y + 0.012, fade)
 	_film.point(Vector3(p.x, y, p.y), Vector2(u, row.run), Vector2(depth, row.speed),
-		Vector4(half, row.white, row.calm, fade))
+		Vector4(half, row.white, 0.0, fade))
 
 
 ## 본류의 물가에서 안으로 들어온 거리와 그 자리의 수면. 물 밖이면 음수다.

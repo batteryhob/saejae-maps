@@ -122,7 +122,6 @@ class Row:
 	var at := PackedVector3Array()
 	var half: float  # 그물의 반폭
 	var hit := PackedFloat32Array()  # 바위에 부딪혀 흰 몫
-	var gap := PackedFloat32Array()  # 바위에서 뜬 거리
 
 var _stage: Node3D
 var _water: RefCounted
@@ -161,13 +160,14 @@ func hang(fall: Dictionary, last_row: Course.Row, pool: Array[Course.Row]) -> Di
 			var u := j * 2.0 / last - 1.0
 			var p := row.at[j]
 			_sheet.point(p, Vector2(u, sqrt(clampf((above["surface"] - p.y) / fall["drop"], 0.0, 1.0))), Vector2(row.half, flight),
-				Vector4(u * row.half, row.hit[j], row.gap[j], maxf(crest[bands >> 1].y - p.y, 0.0)))
+				Vector4(u * row.half, row.hit[j], maxf(crest[bands >> 1].y - p.y, 0.0), p.distance_to(lip[j])))
 		if n > 0:
 			_sheet.row(last)
 	var end := rows[-1]
 	for j: int in end.at.size():
 		var u := j * 2.0 / (end.at.size() - 1) - 1.0
-		_sheet.point(end.at[j] - Vector3(0.0, DIP, 0.0), Vector2(u, 1.12), Vector2(end.half, flight), Vector4(u * end.half, end.hit[j], end.gap[j], crest[bands >> 1].y - end.at[j].y + DIP))
+		_sheet.point(end.at[j] - Vector3(0.0, DIP, 0.0), Vector2(u, 1.12), Vector2(end.half, flight),
+			Vector4(u * end.half, end.hit[j], crest[bands >> 1].y - end.at[j].y + DIP, end.at[j].distance_to(lip[j]) + DIP))
 	_sheet.row(end.at.size() - 1)
 	var land := end  # 물이 소에 처음 닿는 줄
 	for row: Row in rows:
@@ -338,10 +338,8 @@ func _drape(face: Face, levels: PackedFloat32Array, halves: PackedFloat32Array, 
 			foam[j] = maxf(foam[j] * exp(-dy / 1.5), smoothstep(0.35, 1.3, push))
 			var x := mids[n] + u * halves[n]
 			var d := at[j] + thick * (1.0 - u * u)
-			var rock := face.depth(x, levels[n])
 			row.at.append(face.at + face.side * x + face.out * d + Vector3.UP * levels[n])
 			row.hit.append(foam[j])
-			row.gap.append(d - rock if rock > VOID else 0.0)
 		out.append(row)
 		before = at
 	return out
@@ -434,7 +432,6 @@ func _over_ground(fall: Dictionary, above: Dictionary, below: Dictionary, pool: 
 			ys.fill(under)
 		for j: int in count:
 			row.at.append(Vector3(spots[j].x, ys[j], spots[j].y))
-			row.gap.append(maxf(ys[j] - land[j], 0.0))
 			var now := 0.0
 			if n > 0:
 				var was := out[-1].at[j]
@@ -527,16 +524,27 @@ func _neck(from: Course.Row, crest: PackedVector3Array, rocky: bool) -> void:
 				for k: int in [j, j + 1]:
 					ys[i][k] += short
 					ys[i + 1][k] += short
-	for i: int in count + 1:
+	# 첫 줄은 물길의 실제 정점을 쓴다. 양쪽 폭이 달라도 같은 물가에서 붓결이 이어진다.
+	var axis := left.direction_to(right)
+	for i: int in range(1, count + 1):
 		var t := float(i) / count
+		var turn := smoothstep(0.0, 1.0, t)
 		var half := spots[i][0].distance_to(spots[i][bands]) * 0.5
 		for j: int in bands + 1:
 			var u := j * 2.0 / bands - 1.0
 			var p := crest[j] if i == count else Vector3(spots[i][j].x, ys[i][j], spots[i][j].y)
+			var across := (spots[0][j] - from.mid).dot(axis)
+			var bank := from.mid.distance_to(from.shore[0 if across < 0.0 else 1])
+			var lane := clampf(Course.SHORE * across / maxf(bank, 0.001), -1.0, 1.0)
 			var fade := smoothstep(2.0 * BLUR - 1.0, 1.0, absf(u))
-			_channel.point(p, Vector2(u, from.run + long * t), Vector2(minf(ys[i][j] - tops[i][j], 0.25), -lerpf(from.speed, 3.0, smoothstep(0.0, 1.0, t))),
-				Vector4(half, smoothstep(0.5, 1.0, t), 0.0, fade))
-		if i > 0:
+			# 벼랑 밖 지면까지의 낙차는 수심이 아니다. 입구의 깊이를 받아 낙수의 두께까지 줄인다.
+			var column := lerpf(maxf(from.up - tops[0][j], 0.25), BODY, turn)
+			var depth := minf(ys[i][j] - tops[i][j], column)
+			_channel.point(p, Vector2(lerpf(lane, u, turn), from.run + long * t), Vector2(depth, lerpf(from.speed, 3.0, turn)),
+				Vector4(lerpf(bank, half, turn), lerpf(from.white, 1.0, smoothstep(0.25, 1.0, t)), t, fade))
+		if i == 1:
+			_channel.stitch(from.first, from.first + Course.BANDS, bands)
+		else:
 			_channel.row(bands)
 
 

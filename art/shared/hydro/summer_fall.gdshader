@@ -14,7 +14,8 @@ void vertex() {
     note = CUSTOM0;
     world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
     // 바위에 바짝 붙은 막이라 멀리서는 깊이 값이 바위와 섞인다. 거리에 비례해 눈 쪽으로 당긴다. 화면의 자리는 그대로다.
-    VERTEX += (vec4((CAMERA_POSITION_WORLD - world) * .0022, 0.) * MODEL_MATRIX).xyz;
+    float pull = mix(.0008, .0022, smoothstep(.0, 1., note.w));
+    VERTEX += (vec4((CAMERA_POSITION_WORLD - world) * pull, 0.) * MODEL_MATRIX).xyz;
 }
 
 void fragment() {
@@ -30,7 +31,7 @@ void fragment() {
     float fibres = ss_tide(vec2(.82 * stem, .44 * run));
     float load = ss_tide(vec2(.28 * stem, .12 * run));
     vec2 hair = ss_current(vec2(stem * 1.64, fall_time * 2.6), TIME, 1.);
-    float loose = smoothstep(.15, 5.5, note.w);
+    float loose = smoothstep(.15, 5.5, note.z);
 
     // 물길의 옥빛이 섞인 흰 막과 그 사이를 가르는 푸른 회색 가닥.
     vec3 sheet = mix(mix(vec3(.58, .82, .96), vec3(.62, .84, .98), cold), SS_FOAM,
@@ -41,7 +42,7 @@ void fragment() {
     sheet = mix(sheet, SS_FOAM, max(.65 * smoothstep(.72, .99, t), .85 * burst));
 
     // 가장자리. 바위에 붙박인 들쭉날쭉한 선 위에서 흐르는 가닥이 붙었다 떨어진다.
-    float still = ss_tide(vec2(.61 * hand + .021 * x, .037 * note.w));
+    float still = ss_tide(vec2(.61 * hand + .021 * x, .037 * note.z));
     float torn = ss_tide(vec2(.31 * stem + 1.7 * hand, .21 * run));
     float edge = abs(UV.x) + loose * (.17 * still + .13 * torn + .07 * fibres);
     float body = 1. - smoothstep(.80, .93, edge);
@@ -56,10 +57,16 @@ void fragment() {
     // 그물의 변에서는 언제나 사라진다.
     cover *= 1. - smoothstep(.955, 1., abs(UV.x));
 
+    // 입술과 소의 바로 곁만 물길의 붓으로 잇는다. 긴 낙수의 중간은 그대로 둔다.
+    float lip = 1. - smoothstep(.0, 1., note.w);
+    float left = 4.905 * UV2.y * UV2.y * (1. - t * t);
+    float contact = max(lip, 1. - smoothstep(.0, 1., left));
+    vec4 spill = ss_spill(world, UV.x, TIME);
+    sheet = mix(sheet, spill.rgb, contact);
     vec4 veil = ss_veil(world, d);
-    ALBEDO = mix(sheet, veil.rgb, .65 * veil.a);
+    ALBEDO = mix(sheet, veil.rgb, mix(.65, 1., contact) * veil.a);
     float visibility = yeoul_visible(CAMERA_POSITION_WORLD, world);
-    float alpha = cover * mix(1., visibility, smoothstep(.0, .13, t));
-    if (alpha < .03) { discard; }
+    float alpha = mix(cover * mix(1., visibility, smoothstep(.0, .13, t)), spill.a, lip);
+    if (alpha < .02) { discard; }
     ALPHA = alpha;
 }
