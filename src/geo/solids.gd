@@ -27,8 +27,7 @@ static func build(row: Dictionary, piece: Node3D) -> void:
 	var solid := PackedVector3Array()
 	var crown := PackedVector3Array()
 	for at: Array in row["at"]:
-		var turn := Basis(Vector3.UP, deg_to_rad(float(at[3])))
-		var place := Transform3D(turn, Vector3(float(at[0]), float(at[1]), float(at[2])))
+		var place := pose(at)
 		match kind:
 			"boulder":
 				solid.append_array(place * _boulder(size, rng))
@@ -42,6 +41,11 @@ static func build(row: Dictionary, piece: Node3D) -> void:
 	_attach(piece, "solid", 1, id, kind, solid)
 	if not crown.is_empty():
 		_attach(piece, "crown", 0, id, kind, crown)
+
+
+## at의 한 줄 [x, y, z, yaw]가 가리키는 자리. 교체 장면과 그림도 이것으로 같은 자리에 선다.
+static func pose(at: Array) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(at[3]))), Vector3(float(at[0]), float(at[1]), float(at[2])))
 
 
 # 아랫부분이 땅에 깊이 묻힌 모난 바위

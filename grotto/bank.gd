@@ -1,7 +1,10 @@
 extends Node3D
-## pieces/의 지형 교체 장면이다. 원래 굴 판정에 산으로 이어지는 암반만 더한다.
+## pieces/의 지형 교체 장면이다. 원래 굴 판정에 산으로 이어지는 암반의 판정을 더한다.
+## 그림은 mountainside.gd가 여기서 잰 자리를 읽어 따로 세운다. 이 파일은 그림을 읽지 않는다.
 ## 좁은 길을 피하는 좌우 폭과 실제 산에 묻히는 지점은 굴 입구를 등진 로컬 좌표(m).
 const Solids = preload("res://src/geo/solids.gd")
+# 기슭 바위의 판정 원형. 면마다 하나씩이고 가로, 세로, 높이가 1이며 밑면 가운데가 원점이다.
+const ROCKS = preload("res://grotto/bank_rocks.res")
 const SITES := {
 	# 뒤쪽 능선의 X, Z, 입구 왼쪽과 오른쪽의 최대 폭
 	"a": Vector4(-1.5, 7.5, 3.2, 5.1),
@@ -29,14 +32,6 @@ const RIDGES := {
 	"j": Vector2(9.9, -.22), "k": Vector2(9.6, -.20), "l": Vector2(10.4, .12),
 	"m": Vector2(9.2, -.10), "n": Vector2(9.4, -.14), "o": Vector2(7.2, .10),
 }
-# 기슭에 묻는 바위의 형상. 15맵의 판정이 여기서 나오므로 굴이 따로 갖는다.
-# D의 장식 바위에서 재질과 UV를 빼고 옮겼다. 그쪽 그림을 고쳐도 판정은 그대로다.
-const TALUS := [
-	preload("res://grotto/talus_0.res"),
-	preload("res://grotto/bedrock_0.res"),
-	preload("res://grotto/talus_2.res"),
-	preload("res://grotto/bedrock_2.res"),
-]
 # 좌우 경사면에서 천장으로 올라오는 단면. x는 폭에 대한 비율, y는 높이.
 const PROFILE := [
 	Vector2(0, 1), Vector2(.19, .986), Vector2(.38, .96), Vector2(.53, .93),
@@ -47,8 +42,34 @@ const PROFILE := [
 const DOOR := -3.6
 const LANE := .6
 
-var bank_mesh: ArrayMesh
-var place: Transform3D
+var place: Transform3D  # 굴의 자리. 아래의 점과 바위는 여기서 본 좌표다
+var width := PROFILE.size() * 2 - 1  # 격자 한 줄의 점. 단면을 양옆으로 편 수다
+var points: PackedVector3Array  # 산등성이의 격자. 입구에서 뒷산까지 width개씩 한 줄이다
+var merge: PackedFloat32Array  # 점마다 뒷산과 하나가 된 몫
+var rocks: Array[Rock]
+
+
+## 기슭에 묻은 바위. 원형을 제자리에 앉힌다.
+class Rock:
+	var shape: int  # ROCKS의 몇 번째 면
+	var side: int  # 입구 왼쪽이 -1, 오른쪽이 1
+	var size: Vector3
+	var spot: Vector3  # 밑면 가운데
+	var taper: float
+
+	func seat(v: Vector3) -> Vector3:
+		var at := spot + v * size
+		at.x += arm(v) * (breadth(v) - 1.0)
+		return at
+
+	# 방향이 같은 직립 기둥처럼 보이지 않도록 낮고 넓게 비스듬히 묻는다.
+	# 굴에 닿는 안쪽 면은 고정하고 바깥 면만 기울인다.
+	func breadth(v: Vector3) -> float:
+		return 1.04 - taper * v.y
+
+	func arm(v: Vector3) -> float:
+		return (v.x + .5 * side) * size.x
+
 
 @export var map_source: GDScript:
 	set(value):
@@ -60,8 +81,7 @@ var place: Transform3D
 			if row.kind != "cave":
 				continue
 			Solids.build(row, self)
-			var at: Array = row.at[0]
-			place = Transform3D(Basis(Vector3.UP, deg_to_rad(at[3])), Vector3(at[0], at[1], at[2]))
+			place = Solids.pose(row.at[0])
 			return
 
 
@@ -76,20 +96,17 @@ func _ready() -> void:
 	for prop: Dictionary in stage.data.props:
 		if prop.kind == "plinth":
 			plinth = place.affine_inverse() * stage.where(prop)
-	bank_mesh = _bank(SITES[key], RIDGES[key], hash(id), stage.ground, plinth)
-	Solids._attach(self, "Bank", 1, id, "cave", place * bank_mesh.get_faces())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id)
+	_ridge(SITES[key], RIDGES[key], rng, stage.ground)
+	_talus(SITES[key], RIDGES[key], rng, plinth)
+	Solids._attach(self, "Bank", 1, id, "cave", place * _faces())
 
 
 # 첫 단면은 원본 아치 두께 안에서 시작한다. 중간은 양쪽 어깨가 따로 솟고,
 # 마지막은 측정한 산비탈 밑까지 내려간다. 바닥과 천장은 막지 않는다.
-func _bank(site: Vector4, ridge: Vector2, seed_value: int, ground: RefCounted, plinth: Vector3) -> ArrayMesh:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
+func _ridge(site: Vector4, ridge: Vector2, rng: RandomNumberGenerator, ground: RefCounted) -> void:
 	var count := PROFILE.size() - 1
-	var width := count * 2 + 1
-	var points := PackedVector3Array()
-	var blend := PackedFloat32Array()
-	var slopes := PackedVector3Array()
 	var cuts := PackedFloat32Array()
 	for col in width:
 		cuts.append(rng.randf_range(-.37, .37))
@@ -137,72 +154,57 @@ func _bank(site: Vector4, ridge: Vector2, seed_value: int, ground: RefCounted, p
 			var join := flare * smoothstep(.3, .92, flare) * (1.0 - smoothstep(.25, 4.1, gap))
 			if gap > 0.0:
 				y = lerpf(y, terrain_y - .12, join)
-			blend.append(maxf(join, flare * (1.0 - smoothstep(.12, 2.85, absf(gap)))))
-			slopes.append(place.basis.inverse() * ground.normal(sample.x, sample.z))
+			merge.append(maxf(join, flare * (1.0 - smoothstep(.12, 2.85, absf(gap)))))
 			points.append(Vector3(x, y, z))
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in points.size():
-		var v := points[i]
-		var shadow := smoothstep(-.8, 1.12, v.y) * (1.0 - smoothstep(1.15, 3.9, v.y))
-		var ink := 1.0 - .28 * shadow - .08 * (1.0 - blend[i])
-		st.set_color(Color(ink, ink, ink))
-		st.add_vertex(v)
-	for row in bands.size() - 1:
-		for col in width - 1:
-			var a := row * width + col
-			for i in [a, a + 1, a + width, a + 1, a + width + 1, a + width]:
-				st.add_index(i)
-	st.generate_normals()
-	var skin := st.commit_to_arrays()
-	var hill_normals: PackedVector3Array = skin[Mesh.ARRAY_NORMAL]
-	for i in hill_normals.size():
-		hill_normals[i] = hill_normals[i].lerp(slopes[i], blend[i] * .92).normalized()
-	skin[Mesh.ARRAY_NORMAL] = hill_normals
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, skin)
-	# 기슭에는 맵에 쓰인 너덜바위와 판암을 묻는다. 안쪽 끝도 통로 밖에 둔다.
+
+
+# 기슭에는 바위를 묻는다. 안쪽 끝도 통로 밖에 둔다.
+func _talus(site: Vector4, ridge: Vector2, rng: RandomNumberGenerator, plinth: Vector3) -> void:
 	for side: int in [-1, 1]:
 		var radius := site.z if side < 0 else site.w
 		var tip := minf(1.91, radius - 1.8)
 		for j in 3:
-			var source: Mesh = TALUS[rng.randi_range(0, TALUS.size() - 1)]
-			var bounds := source.get_aabb()
-			var size := Vector3(tip, rng.randf_range(1.55, 2.43), 3.2)
-			var spot := Vector3(1.82 + .5 * tip, -.99, -1.23)
+			var rock := Rock.new()
+			rock.shape = rng.randi_range(0, ROCKS.get_surface_count() - 1)
+			rock.side = side
+			rock.taper = .38 + .07 * j
+			rock.size = Vector3(tip, rng.randf_range(1.55, 2.43), 3.2)
+			rock.spot = Vector3(1.82 + .5 * tip, -.99, -1.23)
 			if j == 1:
-				size = Vector3(tip * .73, .78, 1.43)
-				spot = Vector3(1.80 + .365 * tip, -.52, -2.64)
+				rock.size = Vector3(tip * .73, .78, 1.43)
+				rock.spot = Vector3(1.80 + .365 * tip, -.52, -2.64)
 				# 서낭돌이 굴 옆에 붙은 B에서는 이 낮은 돌이 걷는 줄을 문다. 문설주 쪽으로 물린다.
 				if plinth.x * side > 0.0:
 					var way := (plinth.z - DOOR) / absf(plinth.x)
-					var lane := DOOR + maxf(way * (spot.x - .5 * size.x), way * (spot.x + .5 * size.x))
-					spot.z = maxf(spot.z, lane + LANE + .5 * size.z)
+					var half := .5 * rock.size.x
+					var lane := DOOR + maxf(way * (rock.spot.x - half), way * (rock.spot.x + half))
+					rock.spot.z = maxf(rock.spot.z, lane + LANE + .5 * rock.size.z)
 			elif j == 2:
-				size = Vector3(radius - 1.92, 2.95 + side * ridge.y, 4.35)
-				spot = Vector3(1.92 + .5 * size.x, -.73, .55)
-			spot.x *= side
-			var arrays := source.surface_get_arrays(0)
-			var pos: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-			var colours := PackedColorArray()
-			for i in pos.size():
-				var v := (pos[i] - bounds.position) / bounds.size - Vector3(.5, 0, .5)
-				pos[i] = spot + v * size
-				# 방향이 같은 직립 기둥처럼 보이지 않도록 낮고 넓게 비스듬히 묻는다.
-				# 굴에 닿는 안쪽 면은 고정하고 바깥 면만 기울인다.
-				var taper := .38 + .07 * j
-				var breadth := 1.04 - taper * v.y
-				var arm := (v.x + .5 * side) * size.x
-				pos[i].x += arm * (breadth - 1.0)
-				var n := normals[i] * bounds.size / size
-				n.x /= breadth
-				n.y += n.x * taper * arm / size.y
-				normals[i] = n.normalized()
-				var ink := lerpf(.48, .92, smoothstep(-.22, 1.18, pos[i].y))
-				colours.append(Color(ink, ink, ink))
-			arrays[Mesh.ARRAY_COLOR] = colours
-			arrays[Mesh.ARRAY_VERTEX] = pos
-			arrays[Mesh.ARRAY_NORMAL] = normals
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+				rock.size = Vector3(radius - 1.92, 2.95 + side * ridge.y, 4.35)
+				rock.spot = Vector3(1.92 + .5 * rock.size.x, -.73, .55)
+			rock.spot.x *= side
+			rocks.append(rock)
+
+
+## 산등성이 격자를 덮는 삼각형의 점 번호. 앞줄부터 왼쪽에서 오른쪽으로 간다.
+func order() -> PackedInt32Array:
+	var index := PackedInt32Array()
+	for a in points.size() - width:
+		if a % width != width - 1:
+			index.append_array([a, a + 1, a + width, a + 1, a + width + 1, a + width])
+	return index
+
+
+func _faces() -> PackedVector3Array:
+	var faces := PackedVector3Array()
+	for i in order():
+		faces.append(points[i])
+	for rock in rocks:
+		var rows := ROCKS.surface_get_arrays(rock.shape)
+		var pos: PackedVector3Array = rows[Mesh.ARRAY_VERTEX]
+		for i: int in rows[Mesh.ARRAY_INDEX]:
+			faces.append(rock.seat(pos[i]))
+	# 0.1 mm에 맞춰 같은 자리의 점을 하나로 붙인다.
+	var solid := TriangleMesh.new()
+	solid.create_from_faces(faces)
+	return solid.get_faces()
