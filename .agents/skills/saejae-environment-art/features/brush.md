@@ -16,12 +16,12 @@ E의 가까운 벼랑을 끼고 돌아 뒤 벽이 드러나는 순간과 이끼 
 4. **측정.** 아래는 [E의 전경 검사](../../../../tools/woodland/audit/near_ink.gd)다. 1280×720에서 `e_w3`와 `e_rock8` 각각의 선만 숨긴 동일 프레임을 비교한다.
 
 ```bash
-XDG_DATA_HOME="$run/work/ink" "${gl[@]}" --resolution 1280x720 \
-  --script res://tools/woodland/audit/near_ink.gd >"$out/ink.log" 2>&1 &&
-grep '^NEAR INK ' "$out/ink.log"
+saejae_art_gl "$out/ink.log" --resolution 1280x720 --script res://tools/woodland/audit/near_ink.gd
+grep '^NEAR INK e_w3 darkened=' "$out/ink.log"
+grep '^NEAR INK e_rock8 darkened=' "$out/ink.log"
 ```
 
 ## Gotchas
 
-- 두 관심 영역 각각에서 밝기가 0.12보다 더 떨어진 픽셀의 비율이 1% 이상 12.5% 미만이어야 한다. 이 검사는 두 조각만 다룬다. 수종별 선과 원경은 D·E와 눈 덮인 숲의 실제 전후 화면으로 확인한다.
+- 두 관심 영역 각각에서 밝기가 0.12보다 더 떨어진 픽셀의 비율이 1% 이상 12.5% 미만이어야 한다. 이 검사는 프레임을 메모리에서 비교하고 수치만 남긴다. 수종별 선과 원경은 D·E와 눈 덮인 숲의 실제 전후 화면으로 확인한다.
 - 검은 외곽이 잎마다 두르거나 낮은 풀·꽃·잔돌까지 지저분하면 `ink.gd`의 `LOW`, `ss_limb`와 그물 분류를 확인한다. 회전 시 화면에 붙는 무늬, 갈라진 면의 이중선, 먼 산의 번쩍임은 반려한다. `src/view/blockout.gd`의 MSAA 4×로 같은 조건에서 확인한다.

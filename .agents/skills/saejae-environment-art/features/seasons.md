@@ -20,27 +20,47 @@
 
 1. [공통 경로](../../../../art/shared/season/grove.gd)는 `SeasonStudy`가 `stage.playable`을 기다린다. 새 ID는 잔설 `PHASE`, 공기 `FROST`, 해당할 때만 `AUTUMN`·`WINTER`·`SummerFloor.GRASS`·[수계 표](water.md)를 설정한다. D는 [Dressing](../../../../art/d/field.gd)의 `apply_style`과 `site/`를 확인한다. [배치 장부](stands.md) 누락이나 맵 이름 불일치, `Unsupported study host`는 실제 실패다.
 2. [turn.gd](../../../../art/shared/season/turn.gd)의 `relight`가 한낮 셰이더를 계절별로 복사한다. `BRUSH`, `WATER`, `LAND`, `PAINTS`가 찾는 include와 전처리기 줄바꿈을 지킨다. `_surfaces`부터 `Vale.dress_tree`까지 새 재질이 같은 빛을 받는지 점검한다.
-3. [nine.gd](../../../../tools/woodland/audit/nine.gd)의 `WALK`, `FOREST`, `HIGH`와 `SEASONS`, `scope`, 물길 목록을 대조한다. 현재 A~O는 총 24경로다. 새 ID는 입구 밖 보행, 시야가 다른 두 번째 경로, 해당 계절의 동작 표본과 조사 범위를 추가한다.
-4. 아래는 [계절 동작](../../../../tools/woodland/audit/season_clips.gd)을 같은 위치에서 다시 찍는다. 저장된 목록에서 위치만 얻고 실제 화면은 현재 판에서 만든다. 가을은 [탄 숲 조사](../../../../docs/nature/charcheck.md)도 실행한다.
+3. [nine.gd](../../../../tools/woodland/audit/nine.gd)의 `WALK`, `FOREST`, `HIGH`와 `SEASONS`, `scope`, `RIVERS`를 대조한다. 현재 A~O는 총 24경로다. 새 ID에는 입구 밖 보행과 다른 시야의 두 번째 경로를 등록한다. [집계기](../../../../tools/woodland/audit/census.py)의 `MAPS / PLAN`, [관목 검증](../../saejae-level-review/scripts/shrub_assets.py)의 `catalog / observed` 범위와 [보행 검증](../../saejae-level-review/scripts/seasonal_play.py)의 `GROUPS`·`walks` 예상 태그까지 늘린다. 공통 실행문에서 전체 `maps` 값과 관목 검사를 여는 조건도 함께 갱신한다. 새 맵이 실제 경로·장부·PNG에 모두 나오는지 확인한다.
+4. [계절 동작](../../../../tools/woodland/audit/season_clips.gd)은 한 번에 한 이름만 받는다. 첫 실행에 저장한 위치와 프레임 수를 같은 판정에 쓴다. 새 표본은 고유 이름으로 [촬영 목록](../../../../docs/seasons/checks/season-clips.json)의 `view` 형식에 맞춰 두 판에서 같은 입력으로 추가한다. 가을은 [탄 숲 조사](../../../../docs/nature/charcheck.md)도 실행한다.
 
 ```bash
-python3 - "$out/air.json" <<'PY'
+python3 - "$before/evidence/air.json" "$pass" <<'PY'
 import json, sys
 from pathlib import Path
+path = Path(sys.argv[1])
+if sys.argv[2] == "after":
+    if not path.is_file(): raise SystemExit("변경 전 촬영 목록이 없음")
+    sys.exit(0)
 book = {}
 for row in json.loads(Path("docs/seasons/checks/season-clips.json").read_text())["shots"]:
     book.setdefault(row["map"], []).append(row["view"])
-Path(sys.argv[1]).write_text(json.dumps(book))
+path.write_text(json.dumps(book))
 PY
 for tag in petals rain mist maple embers snow; do
-  XDG_DATA_HOME="$run/work/air-$tag" "${gl[@]}" --resolution 960x540 \
-    --script res://tools/woodland/audit/season_clips.gd -- "$out/air.json" "$out/$tag" "$tag" \
-    >"$out/$tag.log" 2>&1 && grep '^SHOT ' "$out/$tag.log" || break
+  mkdir "$out/$tag"
+  saejae_art_gl "$out/$tag.log" --resolution 960x540 \
+    --script res://tools/woodland/audit/season_clips.gd -- "$before/evidence/air.json" "$out/$tag" "$tag"
+  grep "^SHOT $tag .*floor=true " "$out/$tag.log"
 done
-python3 -B tools/woodland/audit/charcheck.py --out "$out/char" --game .
+python3 -B - "$before/evidence/air.json" "$out" "$shrubs" <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[3]).parent))
+from seasonal_play import png
+for rows in json.load(open(sys.argv[1])).values():
+    for row in rows:
+        tag = row["name"]
+        folder = Path(sys.argv[2]) / tag
+        frames = [folder / f"{tag}-{i:03d}.png" for i in range(row["frames"])]
+        if len({png(f, (960, 540)) for f in frames}) != len(frames): raise SystemExit(tag)
+PY
+python3 -B "$raw/tools/woodland/audit/charcheck.py" --out "$run/work/char" --game "$raw"
+cp "$run/work/char/charcheck.json" "$out/"
 ```
 
 ## Gotchas
 
-- 여섯 로그에 실제 프레임이 있는지 확인한다. 예전 촬영 목록에 새 맵이 자동으로 들지 않는다. `DAYS`의 앞 맵 끝과 다음 맵 첫 값을 맞추고, 기도굴 안에는 낙화가 드는지 살핀다.
+- J~O의 `check_mount`는 기도굴의 `Skin/Mountainside`에만 지형의 절벽 재질을 요구한다. `Granite/Rock`은 화강암 안료와 결, 바닥·선반·초·불꽃·반사광은 [굴 전용 외형](../../../../grotto/skin.gd)과 [촛불](../../../../grotto/candles.gd)을 따른다. L의 `Pieces/l_gwan`에는 물리 석축이 있고 보이는 네 석재 부위는 `Props/BOSS/Skin/Tower`에 있다. 공용 재질이나 경로를 바꾸면 [결함 대조 검사](../../saejae-skill-maintenance/SKILL.md)로 정상·누락 양쪽을 확인한다.
+
+- 기본 여섯 장면은 D·I·H·J·L·O에서 각 36장이다. 새 표본 이름은 촬영 반복문에도 넣는다. `DAYS`의 앞 맵 끝과 다음 맵 첫 값을 맞추고, 기도굴 안에는 낙화가 드는지 살핀다. `charcheck.py`가 실패하면 `work/char`의 보고서·로그부터 보존한다.
 - 주홍 불티는 검은 붓획에 붙고 숯마다 다른 시점에 밝아졌다 식어야 한다. 세로 줄이나 떠다니는 불점, 밝은 바위를 덮는 잔광은 반려한다. 움직임 검사는 [보행](movement.md)에서 다시 본다.

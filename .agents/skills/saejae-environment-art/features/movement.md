@@ -3,7 +3,7 @@
 ## Sub-features
 
 - [StreamGrid](../../../../art/shared/stream_grid.gd)는 성목의 밑동과 플레이어 사이 수평 거리를 쓴다. 접근할 때 28·44 m에 그루별 0~4 m를 더하고 물러날 때는 4 m 더 유지한다. 반면 [관목](../../../../art/shared/shrubs/thicket.gd)의 `REACH`는 눈에서 16·38·132 m다.
-- 풀은 10 m 칸과 0.6 m 경계 여유를 둔다. `NEAR_SAMPLES=1102`, `MID_SAMPLES=216`은 후보 수다. 걸러진 포기와 한 포기에 든 잎 수를 구별한다.
+- 풀은 10 m 칸과 0.6 m 경계 여유를 둔다. [D](../../../../art/d/field.gd)의 근·중경 후보는 1,102·216개다. 공통 `_meadow`의 근경은 B·C 495개, 나머지 568개이고 중경은 `StreamGrid.meadow_prefix`로 97·111개를 쓴다. 걸러진 포기와 한 포기에 든 잎 수를 구별한다.
 
 ## How to get to it (user POV)
 
@@ -13,20 +13,69 @@ E 안쪽 길에서 벚나무를 옆에 두고 접근·후퇴·제자리 회전�
 
 1. [공통 숲](../../../../art/shared/season/grove.gd)의 `_meadow`에서 씨앗, 근·중경 공통 후보 앞부분과 난수 소비 순서를 지킨다. `_reserve`의 빨강은 길 가운데, 초록은 높은 형태 제한, 파랑은 공터의 풀 제외, 알파는 마른 골의 키 제한이다. `_shelter`와 `_spring_herb`, 여름 [SummerFloor.herb](../../../../art/shared/season/summer_floor.gd)를 따라 그늘의 고사리·비비추와 볕의 원추리 색 덩어리를 가른다. 추가 포기만 `detail_starts` 이후에 둔다.
 2. A~F의 `clearance.json`과 G~O의 [Footing](../../../../art/shared/season/footing.gd) 장애물·돌 반경을 확인한다. 물가와 건물 제외, `clearance.meadow`, `footprint.clear`, `_shade_under`가 최종 포기와 일치해야 한다. [near_fade](../../../../art/shared/season/near_fade.gdshaderinc)의 `brush_aside`는 뿌리를 고정하고 포기를 굽힌다. 풀 주변을 화면 좌표로 도려내지 않는다.
-3. 같은 실행판의 식생과 실제 보행을 따로 남긴다. 아래 예시는 E 한 구간이다. 변경 전후에 같은 명령을 실행한다. `census.py`의 원자료는 큼직하므로 맵 범위를 먼저 지정한다.
+3. [전수 조사](../../../../docs/nature/census.md)는 같은 범위로 변경 전후에 실행한다. 종료 1은 `gaps.csv` 좌표를 직접 검토해야 한다. 종료 2, 누락된 맵, 집계 오류가 있으면 검사부터 복구한다. 게임 복사본과 대용량 원자료는 `work`에 남긴다.
 
 ```bash
-python3 -B tools/woodland/audit/census.py --game . --out "$out/count" --maps "$maps" --keep
-cases="$PWD/docs/seasons/cases"
-id=e
-mkdir "$out/move-$id" &&
-XDG_DATA_HOME="$run/work/move-$id" "${gl[@]}" --resolution 768x432 \
-  --script res://tools/woodland/weather/measure.gd -- "$id" "$out/move-$id" \
-  "$cases/route.json" record "$cases/shots.json" >"$out/move-$id.log" 2>&1 &&
-grep -E '^(PRODUCTION CAMERA|DRAW )' "$out/move-$id.log"
+opts=()
+if [[ "$pass" == after ]]; then opts=(--before "$before/evidence/before/count/census.json"); fi
+count="$run/work/count"
+rc=0
+python3 -B "$raw/tools/woodland/audit/census.py" --game "$raw" --out "$count" \
+  --maps "$maps" --keep "${opts[@]}" || rc=$?
+mkdir "$out/count"
+cp "$count"/{census.json,summary.md,gaps.csv} "$out/count/"
+python3 - "$out/count/census.json" "$maps" "$rc" <<'PY'
+import json, sys
+data = json.load(open(sys.argv[1]))
+if data["failed"] or set(data["maps"]) != set(sys.argv[2]) or int(sys.argv[3]) not in (0,1):
+    raise SystemExit("집계 실패")
+if int(sys.argv[3]): print("직접 검토 필요", sys.argv[1])
+PY
 ```
 
-4. 변경 후 조사에는 `--before "$before/evidence/before/count/census.json"`을 붙인다. [전수 조사](../../../../docs/nature/census.md)의 종료 1은 좌표를 직접 검토하고 2는 집계 실패로 다시 실행한다. 실제 생긴 포기 수, 공백, 시야와 장부가 갈리는 까닭을 적는다. `.steps`, 연속 PNG와 `DRAW` 로그로 입력과 교체 시점을 대조한다.
+4. [실제 카메라 입력](../../../../tools/woodland/weather/measure.gd)은 E 한 구간의 예다. 수정 전후 같은 ID를 지정한다. 경로 목록은 첫 실행에서 보존한다. [기본 검증](../../saejae-level-review/scripts/seasonal_play.py)의 `motion`은 `e-walk` 1초 15장, 접지 60틱·이동 2~6 m를 확인한다. 기본 입력은 유지하고 교체 거리를 넘나드는 입력은 `route.json`에 추가하고 `shots.json`에도 같은 이름과 프레임 번호를 넣는다.
+
+```bash
+cases="$before/evidence/walk-input"
+if [[ "$pass" == before && ! -d "$cases" ]]; then
+  mkdir "$cases"
+  cp docs/seasons/cases/{route,shots}.json "$cases/"
+fi
+id=e
+move="$out/motion/$id"
+mkdir -p "$move"
+saejae_art_gl "$move.log" --resolution 768x432 \
+  --script res://tools/woodland/weather/measure.gd -- "$id" "$move" \
+  "$cases/route.json" record "$cases/shots.json"
+grep '^PRODUCTION CAMERA ' "$move.log"
+grep '^END ' "$move.log"
+python3 -B - "$cases/shots.json" "$id" "$move" "$shrubs" <<'PY'
+from pathlib import Path
+import json, sys
+folder = Path(sys.argv[3])
+sys.path.insert(0, str(Path(sys.argv[4]).parent))
+from seasonal_play import motion
+motion(folder.parent, sys.argv[2])
+route = {k:v for k,v in json.load(open(sys.argv[1])).items() if k.startswith(sys.argv[2])}
+for key, frames in route.items():
+    if not frames or not (folder / (key+".steps")).is_file(): raise SystemExit(key)
+wanted = {f"{k}-{i:03d}.png" for k,v in route.items() for i in v}
+if not wanted or wanted != {p.name for p in folder.glob("*.png") if p.stat().st_size}:
+    raise SystemExit("보행 프레임 누락")
+PY
+```
+
+5. `.jsonl`의 플레이어·카메라 위치와 접지, `.steps`의 발 디딤 시각, 연속 PNG와 `DRAW` 로그로 교체 시점을 대조한다. `END`의 실제 이동 거리와 접지 틱이 의도에 맞는지 확인한다.
+6. [배치 검사](stands.md)에서 고정 소나무가 표시된 K를 재현하려면 4단계의 `id=e`에서 잠시 멈춘다. 변경 전 사본의 `$cases/route.json` 배열에 아래 두 행을 한 번만 추가하고 `shots.json`의 같은 두 이름에 각각 0~29의 정수 배열을 둔다. 전후 모두 `id=k`로 기본 `k-walk`까지 함께 실행한다. 두 추가 구간은 각 2초다. 마당에서 나무 옆 8 m와 길의 8 m를 지나며 카메라를 돌린다. `END` 앞의 두 값 30·30, 접지 120틱, 목표까지의 남은 거리와 회전 중 인물 가림을 확인한다. 기본 한 경로가 통과해도 추가 구간은 따로 판정한다.
+
+```json
+[
+  ["k-pine-pad", -25, -209, -25, -217, 30, -32, -12, -6, 2],
+  ["k-pine-eye", 92.8, 41.55, 92.8, 33.55, 25, 92, -30, -30, 2]
+]
+```
+
+`k-pine-eye.jsonl`의 세 번째 필드가 실제 카메라의 월드 좌표다. `shared-sight.txt`의 `PINE 100.5 38.5 … camera` 행에서 `at` 뒤의 점과 가장 가까운 프레임을 찾는다. 기준판은 12번 프레임이 약 14 cm까지 다가갔다. 플레이어 발이 목표에 닿아도 카메라가 다른 쪽을 지나면 해당 잎의 가림은 미확인이다. 지형과 표식이 달라지면 새 위치에서 다시 잰다.
 
 ## Gotchas
 

@@ -11,8 +11,25 @@
 
 ## Driving it with Godot
 
-1. 지도 `links`의 `from, to, w`와 아래 길 높이를 잰다. 홍예를 놓고 밑길에 3 m가 남는지 본다. [B 장면](../../../../art/b/b_l1.tscn)의 `length_m`은 수평 길이다. 새 다리는 전용 단면을 만들고 `NEEDED.art`와 [검사 목록](../../../../hongye/test_bridges.gd)의 `HONGYE`에 밑길까지 등록한다.
-2. 재가공할 때는 [원본 ID와 명령](../../../../hongye/README.md)을 따른다. B·F는 [원형 맞춤](../../../../tools/hongye/fit.py)을 거치고 B는 [석축 단차](../../../../tools/hongye/course.py)를 다듬는다. A는 저장소의 `hongye/f.glb`에서 [다시 쌓는다](../../../../tools/hongye/lay.py). 먼저 F를 확정하고 `python3 -B tools/hongye/lay.py "$run/bridge"`로 후보를 만든다. 모델을 한 방향으로 늘리면 아치 아래 여유가 바뀐다.
+1. 지도 `links`의 `from, to, w`와 아래 길 높이를 잰다. 홍예를 놓고 검사 기준선 위에 3 m가 남는지 본다. A는 경사가 가팔라 `REACH.a_l1=0`으로 중앙선만 검사한다. 길 양옆까지 3 m가 확보됐다고 판정하지 않는다. [B 장면](../../../../art/b/b_l1.tscn)의 `length_m`은 수평 길이다. 새 다리는 전용 단면을 만들고 `NEEDED.art`와 [검사 목록](../../../../hongye/test_bridges.gd)의 `HONGYE`에 밑길까지 등록한다.
+2. 재가공할 때는 [원본 ID와 명령](../../../../hongye/README.md)을 따른다. B·F는 [원형 맞춤](../../../../tools/hongye/fit.py)을 거치고 B는 [석축 단차](../../../../tools/hongye/course.py)를 다듬는다. A는 저장소의 `hongye/f.glb`에서 [다시 쌓는다](../../../../tools/hongye/lay.py). `lay.py`는 출력 폴더의 F 후보를 읽지 않는다. 아래 첫 블록은 무채색 B·F 원본을 가진 경우에만 쓴다. A만 재현하면 두 번째 블록으로 바로 간다. 두 경우 모두 [가공 의존성](../references/gray-to-ink.md)을 먼저 확인한다. 모델을 한 방향으로 늘리면 아치 아래 여유가 바뀐다.
+
+```bash
+bridge=$(mktemp -d "$run/bridge-XXXXXX")
+: "${originals:?확인된 B·F 원본 폴더를 지정한다}"
+python3 -B tools/hongye/fit.py b "$originals/b.glb" "$bridge" &&
+python3 -B tools/hongye/course.py "$bridge/b.glb" "$bridge/b.glb" &&
+python3 -B tools/hongye/fit.py f "$originals/f.glb" "$bridge" &&
+cmp "$bridge/f.glb" hongye/f.glb
+```
+
+F를 변경했다면 채택된 F로 교체한 제작 사본에서 A를 다시 만든다. 마지막 `cmp`는 같은 F로 원래 A를 재현하는 경우에만 일치해야 한다.
+
+```bash
+ramp=$(mktemp -d "$run/ramp-XXXXXX")
+python3 -B tools/hongye/lay.py "$ramp" && cmp hongye/a.glb "$ramp/a.glb"
+```
+
 3. [접속부](../../../../hongye/bridge.gd)는 B·F의 드러난 발판을 덮는다. A는 [별도 어깨 충돌](../../../../pieces/a/a_l1.tscn)과 전용 상판을 함께 본다. [다리 끝 석등](../../../../seokdeung/bridgehead.gd)의 `spots`는 중앙 기준 x 종방향 거리, y 창의 회전각(도), z 횡방향 거리다. 양 끝 한 기씩 지면에 곧게 서고 [시작 상태](fire.md)는 꺼짐이다.
 4. 채택한 게임 파일로 다시 Launch한다. [메시 검사](../../../../tests/vistas15/masonry.py)는 NumPy로 `Arch/Deck` 분리, 화강암 안료, 면 중복과 모서리를 본다.
 
@@ -22,6 +39,7 @@ python3 "$qa" drive "$run" hongye/test_bridges.gd abf --fine
 python3 "$qa" drive "$run" tests/vistas15/arch_corner.gd
 python3 "$qa" drive "$run" tests/vistas15/arch_foot.gd
 python3 "$qa" drive "$run" tests/vistas15/bridge_walk.gd abf
+python3 "$qa" replay "$run" tests/plans/bridge-save.json
 python3 "$qa" drive "$run" hongye/test_bridges.gd
 python3 "$qa" capture "$run" tests/vistas15/heads.json abf
 python3 "$qa" capture "$run" tests/vistas15/crossing.json a
@@ -32,4 +50,5 @@ python3 "$qa" capture "$run" tests/vistas15/abutments.json bf
 
 - [판석 재질](../../../../art/shared/season/stone_link.gdshader)의 `slab_joints=false`는 홍예 보행면에만 준다. 가로지르는 검은 줄을 없애면서 K의 기본 판석이나 아치 돌 경계까지 지우지 않는다.
 - `--fine`에서 상판 205점 오차 6 cm 이내, 자락 5 cm 간격과 B·F 양끝 갓돌 1 cm 간격 검사에서 누락 0, 오차 9 cm 이내를 확인한다. 초과 지점은 좌표를 따라 해당 접속부의 그림과 충돌을 각각 측정한다. 밑길 여유 부족은 다리 자체를 다시 맞춘다.
-- [실제 들목 보행](../../../../tests/vistas15/bridge_walk.gd)에서 석등이 오랫동안 캐릭터를 가리면 `spots`를 옮기고 통로 폭·접지·시야를 재검한다. 장면의 샘플 위치를 바꿔 실패를 감추지 않는다.
+- A 어깨의 `arch_corner.gd`에서 `head_hits`, `missed_returns`, `airborne`이 모두 0이어야 한다. `arch_foot.gd`는 별도로 여섯 곳을 걷고 달린다. 복귀 누락·벽 속 접촉 0, `front_m`과 `deepest_m`이 각각 1 mm 이내인지 본다.
+- [들목 보행](../../../../tests/vistas15/bridge_walk.gd)은 양방향에서 석등별 `near > 1.5` m, 가림 추정 누계 `hidden ≤ 12`틱을 확인한다. 초과 시 `spots`를 옮기고 통로 폭·접지·시야를 재검한다. A는 [실제 저장과 복귀](../../saejae-integration-qa/features/save.md) 두 실행에서 다리를 양쪽으로 다시 지나는지 본다.

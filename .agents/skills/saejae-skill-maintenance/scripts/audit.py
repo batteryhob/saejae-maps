@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
 """Check the maintained pstack-format skills without running any Markdown commands."""
 import argparse
+import ast
 from collections import defaultdict
 import json
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[4]
 BASE = ROOT / ".agents/skills"
+sys.path.insert(0, str(BASE / "saejae-integration-qa/scripts"))
+from verify import drive_inputs, shot_labels
+
 SKILLS = ("terrain", "environment-art", "landmarks", "integration-qa")
 STEPS = ["Launch", "Doctor", "Drive", "Evidence", "Cleanup", "Helpers"]
 FEATURE = ["Sub-features", "How to get to it (user POV)", "Driving it with Godot", "Gotchas"]
 LINK = re.compile(r"\]\(([^) #]+)(?:#[^)]*)?\)")
-BLOCK = re.compile(r"^```(?:sh|bash)\n(.*?)^```", re.S | re.M)
-DRIVER = re.compile(r'"\$qa" (drive|capture|replay) "\$run" (\S+)(?:[ \t]+([a-z]+)\b)?')
-PATH = re.compile(r'(?<![\w./-])(?:tests|tools|art|maps|pieces|src|grotto|jeongja|gwan|hongye|'
+BLOCK = re.compile(r"^```(\w*)\n(.*?)^```[ \t]*$", re.S | re.M)
+INLINE_PY = re.compile(r"^.*?<<'PY'\s*$\n(.*?)^PY$", re.S | re.M)
+PATH = re.compile(r'(?<![\w.-])(?:\.agents/skills|docs|tests|tools|art|maps|pieces|src|grotto|jeongja|gwan|hongye|'
                   r'seonghwang|seokdeung)/[\w./-]+\.(?:gd|json|py|tscn|gdshaderinc|gdshader)\b')
 
 
@@ -49,32 +54,74 @@ def audit():
             verify(headings == expected, file, f"sections should be {expected}")
             parts = re.split(r"^## .+$", data, flags=re.M)
             verify(all(p.strip() for p in parts), file, "empty section")
-        for link in LINK.findall(data):
+        prose = BLOCK.sub("", data)
+        for link in LINK.findall(prose):
             if "://" not in link:
                 resource(file, file.parent / link)
-        verify(data.count("```") % 2 == 0, file, "unclosed code fence")
-        for body in BLOCK.findall(data):
+        verify("```" not in prose, file, "unclosed or unsupported code fence")
+        for lang, body in BLOCK.findall(data):
+            if lang == "json":
+                try:
+                    json.loads(body)
+                except ValueError as exc:
+                    verify(False, file, f"invalid JSON: {exc}")
+            if lang not in ("bash", "sh"):
+                continue
             counts["shell"] += 1
             result = subprocess.run(["bash", "--noprofile", "--norc", "-n"], input=body,
                                     capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"})
             verify(result.returncode == 0, file, result.stderr.strip())
+            for snippet in INLINE_PY.findall(body):
+                counts["python"] += 1
+                try:
+                    ast.parse(snippet)
+                except SyntaxError as exc:
+                    verify(False, file, f"invalid inline Python: {exc}")
             for path in PATH.findall(body):
                 resource(file, ROOT / path)
-            for op, path, keys in DRIVER.findall(body):
+            for line in body.replace("\\\n", " ").splitlines():
+                if 'python3 "$qa"' not in line:
+                    continue
+                try:
+                    cmd = shlex.split(line.split('python3 "$qa"', 1)[1], comments=True)
+                except ValueError as exc:
+                    verify(False, file, str(exc))
+                    continue
+                if cmd and cmd[0] in ("launch", "doctor", "cleanup"):
+                    continue
+                if len(cmd) < 3 or cmd[0] not in ("walk", "drive", "capture", "replay") or cmd[1] != "$run":
+                    verify(False, file, f"invalid QA command: {line}")
+                    continue
+                op, _, path, *args = cmd
                 counts["recipes"] += 1
+                if op == "walk":
+                    verify(len(args) <= 1 and (path == "$maps" or (
+                           re.fullmatch("[a-z]+", path) and len(set(path)) == len(path)
+                           and all((ROOT / f"maps/{key}.tscn").is_file() for key in path))),
+                           file, f"invalid walk keys: {path}")
+                    continue
                 source = ROOT / path
                 if not resource(file, source):
                     continue
                 verify(source.suffix == (".gd" if op == "drive" else ".json"), file, f"bad {op}: {path}")
+                if op == "drive" and "$" not in line.split('"$run"', 1)[-1] and "QA_MAP=" not in line:
+                    try:
+                        drive_inputs(ROOT, Path(path), args)
+                    except ValueError as exc:
+                        verify(False, file, f"invalid driver inputs: {line} ({exc})")
                 if op in ("capture", "replay"):
                     try:
                         config = json.loads(read(source))
                         if op == "capture":
-                            verify(keys and all(config.get(k) for k in keys), file, f"shot keys {keys}: {path}")
+                            if len(args) != 1:
+                                raise ValueError(f"capture needs one set of map letters: {line}")
+                            shot_labels(config, args[0])
                         else:
-                            verify(config.get("runs"), file, f"no runs in {path}")
+                            verify(not args and config.get("runs") and all(
+                                r.get("start") in ("map", "new", "resume") and r.get("steps")
+                                for r in config["runs"]), file, f"bad replay: {line}")
                     except (ValueError, AttributeError) as exc:
-                        verify(False, file, f"{path}: {exc}")
+                        verify(False, file, f"{'shot keys' if op == 'capture' else 'plan'} {path}: {exc}")
         return data
 
     catalog = document(BASE / "README.md")

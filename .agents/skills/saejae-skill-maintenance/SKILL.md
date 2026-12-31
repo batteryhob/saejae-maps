@@ -30,12 +30,21 @@ audit=.agents/skills/saejae-skill-maintenance/scripts/audit.py
 python3 -B "$audit"
 python3 -B "$audit" --since main
 python3 -B .agents/skills/saejae-skill-maintenance/scripts/test_audit.py
+python3 -B -m unittest discover -s .agents/skills/saejae-level-review/scripts
 ```
 
-   색인의 누락·중복, 깨진 상대 링크와 호출 연결, 명령의 대상 파일과 촬영 키, Bash 구문을 검사한다. `--since`의 영향 목록은 직접 연결된 파일을 찾는 출발점이다. 연결되지 않은 새 코드와 간접 참조, 삭제된 호출자도 직접 본다. 정적 검사만으로 clean을 선언할 수 없다.
+   색인의 누락·중복, 깨진 상대 링크와 호출 연결, 명령의 대상 파일과 촬영 구도, Bash와 셸에 삽입한 Python 구문을 검사한다. `--since`의 영향 목록은 직접 연결된 파일을 찾는 출발점이다. 연결되지 않은 새 코드와 간접 참조, 삭제된 호출자도 직접 본다. 정적 검사만으로 clean을 선언할 수 없다.
+
+   새 맵 또는 계절 경로가 생기면 [전체 보행 검사](../saejae-integration-qa/SKILL.md)에서 요청한 맵의 기본·추가 경로를 모두 본다. 예를 들어 H만 지정해도 숲 안쪽 장면을 확인한다. `frames.json`·실제 PNG·로그를 대조하고, 정상 종료와 각 동작의 검증 상태를 따로 기록한다.
 
 2. **기능별로 소스를 읽는다.** 기능 장마다 독립적인 읽기 검토를 배정한다. 병렬 검토를 할 수 있으면 나누고 조정자가 실행을 맡는다. 각 결과는 사용자 행동, 상태를 쓰고 읽는 파일·함수, 달라진 내용이나 근거 있는 일치, 실제 입력 한 경로의 네 항목이다. 파일 이름·행 번호만 비교하지 않는다.
 3. **결과를 합친다.** 대상 폴더의 모든 장에 검토가 있는지 확인한다. 중복 경로는 묶어도 고유 진입점과 실패 조건은 남긴다. 새 장은 [예시](../saejae-integration-qa/features/save.md)처럼 `Sub-features`, `How to get to it (user POV)`, `Driving it with Godot`, `Gotchas`로 작성한다. 추가된 기능과 실제로 없어진 기능을 각각 코드로 근거 짓는다. 임시 실행 기록은 저장소 밖에 둔다.
 4. **각 기능을 실행한다.** [검증기](../saejae-integration-qa/SKILL.md)로 Launch → Doctor → 해당 기능의 Drive → Evidence → Cleanup을 따른다. 같은 판본만 공유한다. 이상이 생기면 Doctor부터 다시 하고, 사본을 더 신뢰할 수 없으면 증거를 남기고 새로 만든다. 성공한 경로도 정리 후 로그와 화면이 남아야 한다. 외부 조건으로 도달 불가한 경우 시도한 경로와 실제로 확인한 전제 조건을 기록한다. 시각 기능은 화면을 열어 비교한다.
+   기도굴·관문이나 [보행 검사](../../../tools/woodland/audit/nine.gd)의 판정을 고칠 때는 [통합 검증](../saejae-integration-qa/SKILL.md)에서 launch한 `$run`과 GL 화면으로 아래 [대조 검사](scripts/test_finishes.py)를 실행한다. L의 두 경로가 정상 상태로 통과한 뒤 별도 프로세스에서 굴 입구와 관문 벽의 화강암 안료를 목재로 바꾸고 석축의 충돌 레이어를 끈다. 메모리 안에서만 바뀐다. `control`은 실패 0건, `faults`는 세 오류가 각각 두 번씩 검출되어야 한다. 다른 오류나 누락이 있으면 실패다. `FINISH TEST PASS`와 두 로그를 함께 보관한다.
+
+```bash
+python3 -B .agents/skills/saejae-skill-maintenance/scripts/test_finishes.py "$run"
+```
+
 5. **원인에 맞춰 고친다.** 설명이 틀렸으면 해당 장과 링크, 실행기가 뒤처졌으면 도구와 사용 예를 함께 갱신한다. 고친 실행기는 같은 기능을 다시 실제로 돌린다. 예를 들어 새 지물의 설치가 빠졌다면 게임의 결함이고 촬영표가 옛 좌표를 가리키면 검증 자료의 문제다. 전자를 문서에서 지워 숨기지 않는다.
 6. **마무리한다.** 검사와 변경분 검토를 반복하고 실행한 기능 수와 대상 수, 화면 미확인, 미해결 제품 문제, 증거 위치와 결과를 함께 전달한다. 변경이 있을 때만 승인된 저장 절차에 맞춰 한 변경 묶음으로 남긴다. 작업 캐시, 플레이어 저장, 임시 결과는 커밋에서 제외한다.

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -18,6 +19,7 @@ from stage import RUNTIME
 
 SOURCES = (*RUNTIME, "tests", "tools")
 MARKER = ".saejae-qa.json"
+SHEETS = ".agents/skills/saejae-integration-qa/references/"
 
 
 def check(ok, message):
@@ -52,11 +54,13 @@ def fingerprint(project, copy=False):
 
 
 def imported_tree(project):
-    """Include extra files in the sandbox, even if they are ignored in Git."""
+    """Include the imported game assets, but ignore changing editor and shader caches."""
     digest = hashlib.sha256()
+    check(not project.is_symlink(), "linked project")
     for folder, dirs, names in os.walk(project):
-        if Path(folder) == project and ".godot" in dirs:
-            dirs.remove(".godot")
+        if Path(folder) == project / ".godot":
+            dirs[:] = [d for d in dirs if d == "imported"]
+            names = [s for s in names if s in ("uid_cache.bin", "global_script_class_cache.cfg")]
         dirs.sort()
         for name in dirs + sorted(names):
             file = Path(folder) / name
@@ -72,6 +76,7 @@ def engine():
 
 
 def owner(run):
+    check(not (run / MARKER).is_symlink(), "linked marker")
     meta = json.loads((run / MARKER).read_text(encoding="utf-8"))
     check(meta["root"] == str(ROOT) and meta["run"] == str(run), "different run or repo")
     check(all((run / d).resolve() == run / d for d in ("work", "evidence")), "linked run path")
@@ -81,15 +86,20 @@ def owner(run):
 def doctor(run):
     meta = owner(run)
     project = run / "work/project"
-    check(meta["ready"] and (project / ".godot/imported").is_dir(), "launch incomplete or cleaned")
+    cache = project / ".godot/imported"
+    check(meta["ready"] and cache.is_dir() and any(cache.iterdir()), "missing imports or cleaned run")
     check(meta["engine"] == engine(), "Godot version changed")
     check(meta["sha256"] == fingerprint(ROOT), "sources changed: launch a new run")
     check(meta["imported"] == imported_tree(project), "copy changed: launch a new run")
     print("READY", meta["engine"], meta["head"], meta["sha256"], flush=True)
 
 
-def invoke(run, label, args, window=False):
-    out = Path(tempfile.mkdtemp(prefix=label + "-", dir=run / "evidence"))
+def invoke(run, label, args, window=False, folder=None, log_copy=None, shots=None):
+    if window:
+        __import__("PIL.Image")  # Check the PNG reader before a long capture.
+    out = Path(tempfile.mkdtemp(prefix=label + "-", dir=folder or run / "evidence"))
+    if shots is not None:
+        write(out / "requested.json", shots)
     profile = Path(tempfile.mkdtemp(dir=run / "work"))
     project = run / "work/project"
     env = os.environ.copy()
@@ -112,13 +122,21 @@ def invoke(run, label, args, window=False):
     print("LOG", out, flush=True)
     log = out / "godot.log"
     with log.open("wb") as stream:
-        result = subprocess.run(cmd, cwd=project, env=env, stdout=stream, stderr=subprocess.STDOUT,
-                                timeout=int(env.get("SAEJAE_TIMEOUT", "600")))
+        try:
+            result = subprocess.run(cmd, cwd=project, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                                    timeout=int(env.get("SAEJAE_TIMEOUT", "600")))
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            write(out / "command.json", dict(info, error=str(exc)))
+            raise
+        finally:
+            if log_copy:
+                shutil.copyfile(log, log_copy)
     info["exit"] = result.returncode
     write(out / "command.json", info)
     lines = log.read_text(encoding="utf-8", errors="replace")
     print("\n".join(lines.splitlines()[-8:]))
-    errors = re.findall(r"^(?:(?:SCRIPT|SHADER|USER) )?ERROR:.*", lines, re.M)
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", lines)
+    errors = re.findall(r"^[ \t]*(?:(?:SCRIPT|SHADER|USER) )?ERROR:.*", plain, re.M)
     check(result.returncode == 0 and not errors, f"exit {result.returncode} {errors[:3]} see {log}")
     return out, lines
 
@@ -144,28 +162,118 @@ def launch(run):
     write(run / "evidence/sources.json", meta)
 
 
-def capture(run, spec, keys):
-    from seasonal_play import png
-    cases = json.loads(spec.read_text(encoding="utf-8"))
-    check(keys and len(set(keys)) == len(keys), "one or more unique map letters required")
+def map_keys(keys):
+    check(re.fullmatch("[a-z]+", keys) and len(set(keys)) == len(keys),
+          "use one or more distinct lowercase map letters")
+
+
+def shot_labels(cases, keys):
+    check(isinstance(cases, dict), "expected a map of shot lists")
+    map_keys(keys)
     labels = {}
     for key in keys:
         rows = cases.get(key)
-        check(re.fullmatch("[a-z]", key) and rows, f"no shots for {key}")
+        check(re.fullmatch("[a-z]", key) and isinstance(rows, list) and rows, f"no shots for {key}")
+        for row in rows:
+            check(isinstance(row, list) and len(row) in (5, 6)
+                  and isinstance(row[0], str) and re.fullmatch(r"[\w.-]+", row[0])
+                  and all(type(n) in (int, float) and math.isfinite(n) for n in row[1:5])
+                  and (len(row) == 5 or (key in "fil" and row[5] in ("unlock", "return"))),
+                  f"invalid shot in {key}: {row}")
         labels[key] = [key + "-" + row[0] for row in rows]
-        check(len(set(labels[key])) == len(rows) and
-              all(re.fullmatch(r"[\w.-]+", tag) for tag in labels[key]), "duplicate/unsafe label")
+        check(len(set(labels[key])) == len(rows), f"duplicate label in {key}")
+    return labels
+
+
+def check_shot(sheet, shot, row):
+    check(row["ok"] and row["on_floor"] and row["assets"] and all(row["assets"].values()), str(row))
+    if shot[5:] == ["unlock"]:
+        check(row.get("gate") == "open", f"gate still locked: {row['tag']}")
+    # These itineraries place the player inside the swing trigger for entry views.
+    # A custom unlock shot can be far outside it, with closed doors.
+    if sheet in ("tests/vistas15/approaches.json", "tests/vistas15/gates.json", SHEETS + "gate-l.json"):
+        expected = {"approach": 0, "near": 0, "b17": 0, "entry": 88, "open": 88,
+                    "through": 88, "return": 88, "arch": 88}
+        if shot[0] in expected:
+            angle = expected[shot[0]]
+            check(row.get("gate") == ("open" if angle else "shut") and row.get("left") == angle,
+                  f"unexpected door state: {row['tag']} {row.get('gate')} {row.get('left')}")
+
+
+def capture(run, target, keys):
+    from seasonal_play import png
+    sheet = target.as_posix()
+    spec = run / "work/project" / target
+    if sheet.startswith(SHEETS):
+        spec = ROOT / target
+        check(spec.resolve() == spec, "use a regular shot list")
+    check(spec.is_file() and spec.suffix == ".json", f"missing shot list: {target}")
+    cases = json.loads(spec.read_text(encoding="utf-8"))
+    labels = shot_labels(cases, keys)
+    for key in keys:
+        check((run / f"work/project/maps/{key}.tscn").is_file(), f"missing map {key}")
+    # Freeze the exact input read by Godot, including on a failed capture.
     out, _ = invoke(run, "camera", ["--script", "res://tests/vistas15/shots.gd", "--",
-                                   spec, "{output}", keys, "game"], window=True)
+                                   "{output}/requested.json", "{output}", keys, "game"],
+                    window=True, shots={k: cases[k] for k in keys})
     images = {}
     for key in keys:
         rows = json.loads((out / (key + ".json")).read_text(encoding="utf-8"))
         check([r["tag"] for r in rows] == labels[key], "camera list mismatch")
-        for row in rows:
-            check(row["ok"] and row["on_floor"] and all(row["assets"].values()), str(row))
+        for shot, row in zip(cases[key], rows):
+            check_shot(sheet, shot, row)
             images[row["tag"]] = png(out / (row["tag"] + ".png"), (1280, 720))
     write(out / "frames.json", images)
     print("CAPTURE", len(images), out)
+
+
+def walk(run, keys, name=None):
+    from seasonal_play import walks
+    map_keys(keys)
+    for key in keys:
+        check((run / f"work/project/maps/{key}.tscn").is_file(), f"missing map {key}")
+    if name is None:
+        out = Path(tempfile.mkdtemp(prefix="walk-", dir=run / "evidence"))
+    else:
+        check(re.fullmatch(r"[\w-]+", name), "use a fresh evidence folder name")
+        out = run / "evidence" / name
+        out.mkdir()
+    print("WALK", out, flush=True)
+    images = {}
+    for pos in range(0, len(keys), 3):
+        group = keys[pos:pos+3]
+        if pos:
+            doctor(run)
+        invoke(run, "nine", ["--script", "res://tools/woodland/audit/nine.gd", "--", group, out],
+               window=True, folder=out, log_copy=out / (group + ".log"))
+        images.update(walks(out, (group,)))
+    write(out / "frames.json", images)
+    print("WALK PASS", keys, len(images), out)
+
+
+def check_phase(folder, phase, report):
+    """A clean exit alone cannot demonstrate that the requested inputs ran."""
+    steps = phase["steps"]
+    check(steps and report["step"] == len(steps) - 1 and report["ticks"] > 0,
+          f"missing steps: {folder}")
+    with (folder / "events.jsonl").open(encoding="utf-8") as stream:
+        events = [json.loads(line) for line in stream]
+    names = [e["event"] for e in events]
+    check("arrival_ready" in names and names[-1] == "result" and "stop" not in names,
+          f"missing arrival or completion: {folder}")
+    if phase["start"] == "resume":
+        check("resume_check" in names, f"no resume verification: {folder}")
+    saved = [e["data"] for e in events if e["event"] == "saved"]
+    disk = [e["data"]["prayer"] for e in events if e["event"] == "save_check"]
+    check(saved == disk == report["saves"], f"incomplete save evidence: {folder}")
+    actions = [(e["event"], e["step"]) for e in events if e["event"] in ("begin", "end")]
+    check(actions == [(evt, i) for i in range(len(steps)) for evt in ("begin", "end")],
+          f"missing input events: {folder}")
+    ticks = 0
+    with (folder / "frames.jsonl").open(encoding="utf-8") as stream:
+        for ticks, line in enumerate(stream, 1):
+            check(json.loads(line)["tick"] == ticks, f"frame gap at {ticks}: {folder}")
+    check(ticks == report["ticks"], f"truncated frames: {folder}")
 
 
 def replay(run, plan):
@@ -186,15 +294,72 @@ def replay(run, plan):
     log = next(out.glob("*-saejae/results.json"), None)
     check(log, "missing results.json")
     reports = json.loads(log.read_text(encoding="utf-8"))
-    check(len(reports) == len(json.loads(plan.read_text(encoding="utf-8"))["runs"])
+    phases = json.loads(plan.read_text(encoding="utf-8"))["runs"]
+    check(phases and len(reports) == len(phases)
           and all(not (r["error"] or r["engine_exit"] or r["engine_error"]) for r in reports),
           f"incomplete playback: {log}")
+    for index, (phase, report) in enumerate(zip(phases, reports)):
+        check_phase(log.parent / f"{index:03d}-{phase['start']}", phase, report)
     print("REPLAY PASS", len(reports), log)
+
+
+def drive_inputs(project, target, args):
+    check(all(arg.strip() for arg in args), "empty driver argument")
+    path = target.as_posix()
+    if path in ("tests/schema_spec.gd", "tests/terrain_spec.gd", "tests/cap_spec.gd"):
+        key = os.environ.get("QA_MAP", "")
+        if key == "all" and path == "tests/schema_spec.gd":  # A, B and C only
+            return
+        check(re.fullmatch("[a-z]", key) and (project / f"maps/{key}_data.gd").is_file(),
+              "set QA_MAP to an existing lowercase map letter, e.g. QA_MAP=a")
+    if path == "tools/woodland/shrubs/plant.gd":
+        check(len(args) == 2 and args[1] == "--check", "use plant.gd MAPS --check for verification")
+    if args and path in ("tests/vistas15/bridge_walk.gd", "tests/fire_sources.gd", "hongye/test_bridges.gd",
+                         "tools/woodland/shrubs/plant.gd", "grotto/test_prayer.gd"):
+        keys = "".join(args) if path == "tests/fire_sources.gd" else args[0]
+        if path == "hongye/test_bridges.gd":
+            check(args[1:] in ([], ["--fine"]), "use test_bridges.gd MAPS [--fine], e.g. abf --fine")
+        if path in ("tests/vistas15/bridge_walk.gd", "grotto/test_prayer.gd"):
+            check(len(args) == 1, "combine map letters in one argument")
+        map_keys(keys)
+        for key in keys:
+            check((project / f"maps/{key}.tscn").is_file(), f"missing map {key}")
+            if path == "tests/vistas15/bridge_walk.gd":
+                check(key in "abf", f"no bridge walk for {key}")
+
+
+def check_drive(path, args, lines):
+    """Some probes can finish without ever visiting the selected map."""
+    if path == "tests/vistas15/bridge_walk.gd":
+        keys = args[0] if args else "abf"
+        visits = re.findall(r"^\[bridgehead\] ([a-z]) .* ticks=[1-9]\d* .* brushed=0 airborne=0$", lines, re.M)
+        check(visits == [key for key in keys for _ in range(2)]
+              and f"[bridgehead] maps={keys} failures=0" in lines.splitlines(),
+              "missing outward or return bridge walk")
+    elif path == "hongye/test_bridges.gd":
+        keys = args[0] if args else "abcdefghijklmno"
+        check(re.search(r"^\[hongye\] links=\[.+\] failures=0$", lines, re.M), "no bridges checked")
+        for key in set(keys) & set("abf"):
+            check(f"[hongye] {key}_l1 deck samples=205 " in lines, f"missing deck on {key}")
+            if "--fine" in args and key in "bf":
+                check(f"[hongye] {key}_l1 kerb samples=" in lines, f"missing kerb on {key}")
+    elif path == "grotto/test_prayer.gd":
+        keys = args[0] if args else "abcdefghijklmno"
+        visits = re.findall(r"^\[prayer\] ([a-z]) 걸은 틱=[1-9]\d* ", lines, re.M)
+        check(sorted(visits) == sorted(keys) and f"[prayer] maps={keys} failures=0" in lines.splitlines(),
+              f"incomplete prayer walks for {keys}")
+    elif path == "tests/fire_sources.gd":
+        keys = "".join(args) or "af"
+        visits = re.findall(r"^\[fire_sources\] ([a-z]) sources=[1-9]\d* failures=0$", lines, re.M)
+        check(visits == list(keys), f"incomplete fire checks for {keys}")
+    elif path == "tools/woodland/shrubs/plant.gd":
+        visits = re.findall(r"^CHECK ([a-z]) [1-9]\d* shrubs, 0 refused$", lines, re.M)
+        check(visits == list(args[0]), "incomplete shrub ledger check")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("launch", "doctor", "drive", "capture", "replay", "cleanup"))
+    parser.add_argument("action", choices=("launch", "doctor", "drive", "capture", "walk", "replay", "cleanup"))
     parser.add_argument("directory", type=Path)
     parser.add_argument("args", nargs=argparse.REMAINDER)
     options = parser.parse_args()
@@ -207,28 +372,37 @@ def main():
     if action == "launch":
         launch(run)
     elif action == "cleanup":
-        owner(run)
-        if (run / "work").exists():
-            shutil.rmtree(run / "work")
+        meta = owner(run)
+        if not meta.get("cleaned"):
+            if (run / "work").exists():
+                shutil.rmtree(run / "work")
+            write(run / MARKER, dict(meta, cleaned=True, ready=False))
         print("PRESERVED", run / "evidence")
     else:
         doctor(run)
         if action == "doctor":
             return
+        if action == "walk":
+            check(len(args) in (1, 2), "walk RUN letters [new-folder-name]")
+            walk(run, *args)
+            return
         check(args, "drive needs a .gd script, replay/capture need JSON input")
         target = Path(args.pop(0))
         check(not target.is_absolute() and ".." not in target.parts, "use a repo-relative path")
+        if action == "capture":
+            check(len(args) == 1, "capture RUN cases.json ab")
+            capture(run, target, args[0])
+            return
         file = run / "work/project" / target
         check(file.is_file(), f"missing in project: {target}")
         if action == "drive":
             check(target.suffix == ".gd", "drive needs a .gd script")
-            invoke(run, target.stem, ["--script", "res://" + target.as_posix(), "--", *args])
+            drive_inputs(run / "work/project", target, args)
+            _, lines = invoke(run, target.stem, ["--script", "res://" + target.as_posix(), "--", *args])
+            check_drive(target.as_posix(), args, lines)
         elif action == "replay":
             check(target.suffix == ".json" and not args, "replay RUN plan.json")
             replay(run, file)
-        else:
-            check(target.suffix == ".json" and len(args) == 1, "capture RUN cases.json ab")
-            capture(run, file, args[0])
 
 
 if __name__ == "__main__":

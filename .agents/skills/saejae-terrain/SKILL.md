@@ -6,11 +6,11 @@ disable-model-invocation: true
 
 # 문경새재 산길과 계곡 만들기
 
-`/saejae-terrain G 들머리 여울의 양안과 복귀 길 수정`처럼 맵과 플레이어가 할 일을 지정한다. 먼저 [기획서](../../../brief.md), 최신 사용자 결정, [역할](../../../AGENTS.md), [제작 지침](../../../CLAUDE.md), [반려 기록](../../../docs/acceptance.md)을 읽는다. 현행 분담에서는 Codex가 아래 절차로 작업 지시와 검수를 맡고 Claude Code가 레벨을 제작한다. 사용자 후속 지시를 우선한다.
+`/saejae-terrain G 들머리 여울의 양안과 복귀 길 수정`처럼 맵과 플레이어가 할 일을 지정한다. 먼저 [기획서](../../../brief.md), [탐험맵 절차](../saejae-level-review/SKILL.md), 최신 사용자 결정, [역할](../../../AGENTS.md), [제작 지침](../../../CLAUDE.md), [반려 기록](../../../docs/acceptance.md)을 읽는다. 현행 분담에서는 Codex가 아래 절차로 작업 지시와 검수를 맡고 Claude Code가 레벨을 제작한다. 사용자 후속 지시를 우선한다.
 
 ## Launch
 
-저장소 루트에서 현재 작업본과 요청된 기준판을 구별한다. `main` 기준이면 해당 커밋과 미커밋 차이를 확인한다. 사용자의 작업본을 덮어쓰지 않는다. Godot 4.7.2와 Python 3으로 [공통 검사 도구](../saejae-integration-qa/SKILL.md)의 격리 사본을 준비한다.
+저장소 루트에서 현재 작업본과 요청된 기준판을 구별한다. `main` 기준이면 해당 커밋과 미커밋 차이를 확인한다. 사용자의 작업본을 덮어쓰지 않는다. Godot 4.7.2와 Python 3.10 이상으로 [공통 검사 도구](../saejae-integration-qa/SKILL.md)의 격리 사본을 준비한다.
 
 ```sh
 git status --short --branch
@@ -20,7 +20,7 @@ run=$(mktemp -d)
 python3 "$qa" launch "$run"
 ```
 
-`launch`는 임포트 후 [타이틀 진입](../../../tests/first_launch.gd)까지 실행한다. `FIRST_LAUNCH PASS res://main.tscn -> ui_accept -> a/start`와 `READY`를 확인한다. 수정 전후에는 각각 새 `run`을 쓴다. [맵 루트](../../../src/map_root.gd)는 재입장 때 `_recall()`로 계산을 재사용한다. A 이외의 맵은 해당 맵 주행에서 `[load g]`처럼 대상 ID와 `새로 셈함`을 확인하고 `playable` 이후 첫 접지와 입력 응답까지 본다.
+`launch`는 임포트 후 [타이틀에서 A 시작점 진입](../../../tests/first_launch.gd)까지 실행한다. `FIRST_LAUNCH PASS res://main.tscn -> ui_accept -> a/start`와 `READY`를 확인한다. 수정 전후에는 각각 새 `run`을 쓴다. [맵 루트](../../../src/map_root.gd)는 재입장 때 `_recall()`로 계산을 재사용한다. 아래 `schema_spec / terrain_spec / cap_spec`은 실제 맵을 열지 않는다. 맵 자체를 처음 여는 주행 로그에서 `[load g]`처럼 대상 ID와 `새로 셈함`을 확인하고 `playable` 이후 첫 접지와 입력 응답까지 본다.
 
 ## Doctor
 
@@ -45,7 +45,7 @@ QA_MAP="$m" python3 "$qa" drive "$run" tests/terrain_spec.gd
 QA_MAP="$m" python3 "$qa" drive "$run" tests/cap_spec.gd
 ```
 
-5. **구조와 실제 접지를 구분한다.** `SCHEMA_UNIT`에서 정상 자료의 `structure issues=0`, `built issues=0`, 잘못된 예시의 거부와 `faults=0`을 확인한다. `estimate`의 길 밖 보행 면적 35%와 휴식 간격 22 m는 설계 목표다. `_check_margin`에서 바깥 20 m에 보행으로 닿거나 `_check_truth`의 검사 지점에서 설계와 지면이 1 m 넘게 벌어지면 반려한다. 그 뒤 지면·절벽의 수치와 실제 입력을 따로 검증한다.
+5. **구조와 실제 접지를 구분한다.** 대상별 `structure issues=0`, `built issues=0`, `climbing carry issues=0`과 마지막 `SCHEMA_UNIT`의 거부 사례 수 및 `faults=0`을 확인한다. [Schema.report](../../../src/schema.gd)의 `estimate`는 도달 면적 중 floor 밖 35% 이하, 등반로의 휴식 간격 22 m 이하, 본길 20 m 간격의 양쪽 하늘선이 높은 쪽 35°·낮은 쪽 20° 이상인 표본 80%를 설계 목표로 삼는다. 자동 거부값과 구분한다. `_check_margin`에서 바깥 20 m에 보행으로 닿거나 `_check_truth`의 검사 지점에서 설계와 지면이 1 m 넘게 벌어지면 반려한다. 그 뒤 지면·절벽의 수치와 실제 입력을 따로 검증한다.
 6. **표현까지 합쳐 걸어 본다.** 기능별 입력 계획을 실제 게임 사본에 재생한다. 출발·직전 굽이·접합·이탈·뒤돌아보기를 같은 렌더러와 시점으로 남긴다. 돌 운반, 복귀, 우회, 잘못 든 길 탈출과 저장 후 이어하기를 빠뜨리지 않는다. 작성자가 경로를 아는 자동 입력과 초행자의 발견성 평가는 분리한다.
 
 ## Evidence
@@ -54,11 +54,11 @@ QA_MAP="$m" python3 "$qa" drive "$run" tests/cap_spec.gd
 
 맵·요소 ID, 첫 실패 좌표와 틱, 원인, 변경 전후 같은 시점, 수정 후 결과와 미확인 범위를 적는다. 각 기능의 성공 수치와 함께 종료값 0, 엔진 오류 없음, 실제 결과 파일을 확인한다. 충돌 광선만 통과하면 물리 검사만 통과로 적는다. 통과한 카메라 한 곳으로 다른 경로나 맵을 승인하지 않는다.
 
-맵 담당은 하상·수위 계획·접지·동선과 배치 금지 영역을 인계한다. [환경 아트](../saejae-environment-art/SKILL.md)에는 `Land.of(world)` 조회 시점, 젖은 경계와 보존할 시선을, [건축물](../saejae-landmarks/SKILL.md)에는 출입 방향·기초·상판·상호작용 ID를 넘긴다. [스테이지 검수](../saejae-level-review/SKILL.md)에 실패·잔여 위험을 반영하고 사용자 검수 상태를 구별한다.
+맵 담당은 하상·수위 계획·접지·동선과 배치 금지 영역을 인계한다. [환경 아트](../saejae-environment-art/SKILL.md)에는 `playable` 뒤 [Land.of(world)](../../../src/geo/land.gd)를 맵마다 한 번 만들어 쓰는 방법, 젖은 경계와 보존할 시선을, [건축물](../saejae-landmarks/SKILL.md)에는 출입 방향·기초·상판·상호작용 ID를 넘긴다. [스테이지 검수](../saejae-level-review/SKILL.md)에 실패·잔여 위험을 반영하고 사용자 검수 상태를 구별한다.
 
 ## Cleanup
 
-실패한 실행도 로그를 먼저 보존한다. 별도 주행 도구가 출력한 폴더의 입력·로그·결과·화면을 증거로 옮긴 뒤 그 실행에서 만든 임시 게임과 프로필만 정리한다. 공통 도구는 아래처럼 종료하고 증거가 남았는지 확인한다.
+실패한 실행도 로그를 먼저 보존한다. 별도 주행 도구가 출력한 폴더의 입력·로그·결과·화면을 증거로 옮긴 뒤 그 실행에서 만든 임시 게임과 프로필만 정리한다. 공통 도구는 `$run/work`만 지운다. 별도 검사에서 `$run/cliff`, `$run/cliff-view`, `$run/return`, `$run/ghi-main`, `$run/g-carry`, `$run/g-rim`, `$run/fords` 아래에 생성된 `project`와 `profile`은 증거를 보존한 뒤 해당 실행에서 만든 것만 별도로 정리한다.
 
 ```sh
 python3 "$qa" cleanup "$run"

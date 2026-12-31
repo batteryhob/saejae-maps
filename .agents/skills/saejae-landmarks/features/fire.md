@@ -19,7 +19,7 @@
 ## Driving it with Godot
 
 1. [촛대](../../../../grotto/candles.gd)의 `SHRINE, CAVE, LANTERN`은 각각 로컬 좌표다. 심지를 고정하고 [불꽃](../../../../grotto/flame.gdshader) 끝만 흔든다. [바닥빛](../../../../grotto/spill.gdshader), [돌 반사광](../../../../grotto/reflect.gdshader), 건축 표면의 `candle`을 함께 확인한다. 사당 +Z, 굴 −Z, 석등의 여섯 창을 따른다.
-2. [모닥불 외형](../../../../art/shared/campfire/campfire.gd)에서 `Stack`은 경사에 앉히고 발차기 때 불씨만 방향을 따른다. [불꽃의 붓결](../../../../art/shared/campfire/flame.gdshader)과 [야간 명암](../../../../art/shared/season/firstlight/light.gdshaderinc)을 분리한다. `FL_INK_REACH` 1.85 m는 엷은 먹 끝의 기준이고 직접광은 9 m다. 장작과 재의 모양을 유지한 채 두 값을 구분해 비교한다.
+2. [모닥불 외형](../../../../art/shared/campfire/campfire.gd)에서 `Stack`은 월드 위치를 유지한다. `Logs`는 지면 법선을 따르고 `Ash`의 각 점은 땅 위 0 초과 2 cm 이내다. 발차기 때 불씨만 방향을 따른다. [불꽃의 붓결](../../../../art/shared/campfire/flame.gdshader)과 [야간 명암](../../../../art/shared/season/firstlight/light.gdshaderinc)을 분리한다. `FL_INK_REACH` 1.85 m는 엷은 먹 끝의 기준이고 야간 지면 셰이더의 직접광은 9 m, `Stack/Fire/Light`의 `omni_range`는 8 m다. 바닥 먹과 캐릭터가 받는 빛을 구분해 비교한다.
 3. 한 곳만 끄고 이웃의 재질과 반사를 비교한다. 일괄 전환은 현재 맵 자손으로 거른다. 소등 뒤 초·받침·장작·재는 남고 불꽃·바닥빛·벽·돌·인물 반사는 사라진다. A~C의 [야간 갱신](../../../../art/shared/season/firstlight/firstlight.gd)은 다음 `_process`까지 기다린다.
 
 ```gdscript
@@ -33,6 +33,7 @@ for source in level.get_tree().get_nodes_in_group(&"fire_sources"):
 python3 "$qa" drive "$run" grotto/test_candles.gd
 python3 "$qa" drive "$run" tests/fire_sources.gd af
 python3 "$qa" drive "$run" tests/campfire.gd
+python3 "$qa" replay "$run" tests/plans/carry-climb.json
 python3 "$qa" drive "$run" tests/fire_sources.gd abcdefghijklmno
 ```
 
@@ -40,4 +41,4 @@ python3 "$qa" drive "$run" tests/fire_sources.gd abcdefghijklmno
 
 - [촛농 검사](../../../../grotto/test_candles.gd)의 초마다 `contact=12/12`, 마지막에 `failures=0`을 확인한다. 촛농과 받침 간 허용 범위는 −5~+1 mm, 심지와 불꽃 사이는 1 mm 이하다. 석등은 불꽃 시작점에서 위로 12 cm 안에 윗돌이 없어야 한다.
 - [모닥불 판정](../../../../src/props/fire.gd)에서 `kick`만 7 m, 좌우 35° 부채꼴의 불씨와 8초 재점화를 유발한다. 1스테이지에서 표적을 멈추면 `Journey`의 `lesson/fire`도 확인한다. 재점화 전 `set_lit(false)`는 타이머와 불씨를 취소한다. `true`는 즉시 켠다. 수동 전환으로 표적이나 여정 기록이 바뀌면 반려한다. 맵을 다시 열면 시작 상태로 돌아간다.
-- [점등 검사](../../../../tests/fire_sources.gd)와 [발차기 검사](../../../../tests/campfire.gd)는 상태·재질·시간 검증이다. 직접 메서드를 호출한다. 불꽃만 숨긴 상태를 합격시키지 않는다. 석등 한 기 변경이 다른 기에도 번지면 개별 머티리얼 인스턴스와 그룹 범위를 확인한다. 야간 지면의 `fl_fires[4]`는 모닥불과 굴에 쓰이므로 추가 배치 시 슬롯과 결과 화면을 재검한다.
+- [점등 검사](../../../../tests/fire_sources.gd)와 [발차기 검사](../../../../tests/campfire.gd)는 상태·재질·시간 검증이다. 직접 메서드를 호출한다. `tests/campfire.gd`의 60틱 기준으로 65틱까지 `Sparks`가 보이고 480틱에 다시 켜지는지 본다. 실제 입력은 [운반·등반 계획](../../../../tests/plans/carry-climb.json)에서 `a_fire1` 발차기 직후의 `marks.lesson`에 `fire`가 남는지 대조한다. 불꽃만 숨긴 상태를 합격시키지 않는다. 석등 한 기 변경이 다른 기에도 번지면 개별 머티리얼 인스턴스와 그룹 범위를 확인한다. 야간 지면의 `fl_fires[4]`는 모닥불과 굴에 쓰이므로 추가 배치 시 슬롯과 결과 화면을 재검한다.

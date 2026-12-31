@@ -21,19 +21,29 @@
 |[성황당·서낭돌·석등·기도굴](../../../../grotto/README.md)|작업 ID, 검증한 원본별 가공 명령과 부재별 분리 방법|입구 축과 절단 높이, 다리 길이, 발광 기준점, 접합 곡선. 원형이 달라지면 기존 해시 검사를 그대로 두고 별도로 가공한다|
 |[홍예다리](../../../../hongye/README.md)|아치와 상판 분리, 아래쪽 막힌 면과 접속부, 화강암 안료|양안 높이와 수평 경간, 아래 길 최소 여유, 두 들머리의 보행과 석등 간격|
 
-동일 입력의 재생성 기준은 다음처럼 비교한다. 재생성만 하는 경우 아래 결과를 덮어쓰지 않는다. 의도한 설계 변경이면 바뀐 치수와 부재, 실제 화면 차이를 적는다.
+관문은 정자 GLB와 저장소의 실측값에서 재생성한다. 외부 원형 없이 아래 두 비교가 모두 일치하는지 본다. 설계 변경 시에는 달라진 치수와 부재, 실제 화면 차이를 적는다. 성황당·굴·돌·석등과 B·F 홍예는 원본 해시를 [read_sculpt](../../../../tools/hongye/fit.py)에서 대조하므로 작업 ID만으로 재현했다고 기록하지 않는다. 이들 가공 및 A 홍예 재생성에는 NumPy·SciPy와 `fast-simplification==0.2.0`이 필요하다. 아래 두 블록은 독립적이다. 관문은 NumPy만 있으면 된다.
 
 ```bash
 candidate=$(mktemp -d "$run/work/gwan-XXXXXX")
-python3 -B tools/gwan/build.py "$candidate"
-python3 -B tools/gwan/doors.py "$candidate"
-cmp gwan/gwan.glb "$candidate/gwan.glb"
+python3 -B tools/gwan/build.py "$candidate" &&
+python3 -B tools/gwan/doors.py "$candidate" &&
+cmp gwan/gwan.glb "$candidate/gwan.glb" &&
 cmp gwan/doors.glb "$candidate/doors.glb"
 ```
+
+NumPy와 SciPy가 있고 `fast_simplification`만 빠진 환경에서는 해당 가공 명령에만 다음 임시 경로를 쓴다. `cleanup` 뒤 경로를 재사용하지 않는다.
+
+```bash
+deps=$(mktemp -d "$run/work/sculpt-deps-XXXXXX")
+python3 -m pip install --only-binary=:all: --no-deps --target "$deps" fast-simplification==0.2.0 &&
+PYTHONPATH="$deps" python3 -B -c 'import numpy, scipy, fast_simplification'
+```
+
+예를 들어 A의 `python3 -B tools/hongye/lay.py "$ramp"` 앞에 `PYTHONPATH="$deps"`를 붙인다.
 
 ## 3. 색이 어긋날 때 확인할 순서
 
 1. **부재와 안료**. [paint.gd](../../../../jeongja/paint.gd)의 `paint`가 찾는 재질 이름은 대소문자까지 `Pine / Maru / Giwa / Granite / Celadon`이다. `BaseMaterial3D`에 `albedo_texture`가 없으면 그 표면은 교체되지 않는다. 이름이 틀리면 인덱스 0인 Pine이 된다. 기와 밑에 주황색 쐐기가 보이면 먼저 메시 경계·안료명·서까래 가림을 확인한다.
 2. **붓 방향과 음영**. [pavilion.gdshader](../../../../jeongja/pavilion.gdshader)는 UV에서 안료와 붓결을 읽는다. `Posts`의 세로 결, 가로 부재의 장축, 석재의 짧은 사선 결을 맞춘다. `Pantiles / Fascia`의 relief는 −0.19, `RafterEnds / GableEnds`는 +0.21이다. 이 이름과 용도를 확인한 후 해당 재질의 붓 농도를 조정한다. 공통값 변경 시 세 지붕을 전부 비교한다.
-3. **먹선과 계절**. [gate.gd](../../../../gwan/gate.gd)의 `_ready`처럼 부재를 선별해 `Ink.trace`를 건 뒤 `Pigments.paint`를 적용한다. 부재와 가동부가 설치된 다음 `Built.settle`로 같은 맵의 계절에 연결한다. 다른 지물은 각자의 기존 진입점을 따른다. 기와 틈에 검은 이중선, 바닥 가로줄, 지면과 다른 밤빛, 떠 있는 잔설이 남으면 해당 단계로 돌아간다.
+3. **먹선과 계절**. [gate.gd](../../../../gwan/gate.gd)의 `_ready`처럼 부재를 선별해 `Ink.trace`를 건 뒤 `Pigments.paint`를 적용한다. 파일에서 공유한 재질은 먼저 복제한다. 부재와 가동부가 설치된 다음 [Built.settle](../../../../art/shared/season/built.gd)로 같은 맵의 계절에 연결한다. `FALL`은 원본 셰이더의 문자열을 찾아 잔설 처리를 넣으므로 셰이더를 수정하면 눈이 있는 맵에서도 교체 오류를 검사한다. 다른 지물은 각자의 기존 진입점을 따른다. 기와 틈에 검은 이중선, 바닥 가로줄, 지면과 다른 밤빛, 떠 있는 잔설이 남으면 해당 단계로 돌아간다.
 4. **용도**. 지붕은 `eaves.py --negative`와 아래에서 올려다보는 게임 화면, 가동부는 실제 진입·개방·복귀, 조명은 소등·점등 시 주변 표면까지 확인한다. [지물별 검사](../features/README.md)와 [게임 카메라 검수](../../saejae-integration-qa/features/camera.md)를 함께 적용한다.

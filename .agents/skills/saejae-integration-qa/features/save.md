@@ -18,4 +18,6 @@ python3 "$qa" replay "$run" tests/plans/bridge-save.json
 
 ## Gotchas
 
+재생기가 `saved` 신호와 `save_check`에서 읽은 기도 지점, 보고서의 `saves`를 순서대로 대조한다. 이어하기의 `resume_check`와 각 입력의 시작·끝, `frames.jsonl`의 1부터 마지막까지 모든 틱도 필요하다. 중간 기록이 잘렸다면 마지막 장면만으로 판정하지 않는다.
+
 두 단계는 한 계획으로 묶는다. 독립된 두 번의 drive에는 공유 저장이 없다. `start=map`은 메뉴와 저장을 우회한다. 기도와 돌 쌓기 신호를 혼동하지 않는다. 이 계획에서 운반과 기단 복원은 검증되지 않으므로 [성황당과 기도굴](../../saejae-landmarks/features/prayer.md)도 개별 검사한다. 첫 실패에서 중단되면 완료한 구간과 미실행 구간을 나누고 마지막 정상 입력부터 추적한다.
