@@ -85,38 +85,12 @@ struct Root {
  Stand instances;
  vector<Patch> parts;
  vector<Box> boxes;
- const vector<V> *ends=nullptr;
  bool move=false;
- Root(const Stand& models):instances(models){
+ Root(const Scene& scene,const Stand& models):instances(models){
   const auto &r=instances.at(0);
   move=instances.size()==3&&!r.fixed()&&!r.ledge();
   if(!move)return;
-  auto pos=r.key.find('_');
-  auto name=r.key.substr(0,pos)+"_"+r.key.substr(r.key.rfind('_')+1);
-  auto it=root_ends.find(name);
-  if(it!=root_ends.end())ends=&it->second;
- }
- // Recompute adaptive root tips at the destination, as in root_fit.gd.
- Color fitted(const Terrain& land,V p)const{
-  const auto &r=instances[0];
-  if(!ends)return r.data;
-  float reach=1,gap=0;
-  for(float factor:{1.f,.9f,.8f,.7f,.6f,.5f,.4f,.3f,.2f,.1f,.05f,0.f}){
-    gap=-1.e8f; reach=factor;
-    for(V tip:*ends){
-     V v=r.basis*tip;
-     gap=max(gap,p.y+v.y-land.height(p+v*reach));
-    }
-    if(gap<=.38f)break;
-  }
-  return {1.f-reach,max(0.f,gap+.04f)/std::sqrt(r.basis.y.dot(r.basis.y)),1.f,r.data.a};
- }
- void update(const World &w,V p) {
-  Color c=fitted(w.land,p);
-  auto &prev=instances[0].data;
-  if(!parts.empty()&&c.r==prev.r&&c.g==prev.g)return;
-  if(ends) for(auto&r:instances)if(r.data.b>.5f){r.data.r=c.r;r.data.g=c.g;}
-  parts=w.scene.shape(instances);
+  parts=scene.shape(instances);
   boxes.resize(parts.size());
   for(int i=0;i<parts.size();i++){
     Box b;
@@ -127,7 +101,6 @@ struct Root {
  }
  bool pass(const World &w,V p,float foot,bool strict){
   auto &g=w.land;
-  update(w,p);
   for(size_t k=0;k<parts.size();++k) {
    auto &part=parts[k];
    float wind=part.wind, base=wind>0?-1e6f:foot+collar;
@@ -187,7 +160,7 @@ int main(int argc,char **argv)try{
  for(auto &[key,candidates]:tasks){
   auto it=db.scene.trees.find(key);
   if(it==db.scene.trees.end()){unknown++;continue;}
-  Root root(it->second);
+  Root root(db.scene,it->second);
   if(!root.move)continue;
   auto origin=it->second.front().pos;
   float orig_h=land.height(origin);

@@ -18,7 +18,6 @@ struct Surface {
     vector<Color> colors;
     vector<UV> uv;
     bool crown = false;
-    float fit = 0;
 };
 using Asset = vector<Surface>;
 struct Instance {
@@ -41,9 +40,8 @@ float smooth(float a, float b, float v) {
     return x * x * (3 - 2 * x);
 }
 
-// Mirrors silhouette.gdshaderinc and the two root-fit shaders. Use the same
-// custom channels for every root, including the two bent crown families.
-V deform(V p, Color tag, Color ink, float fit) {
+// Mirrors silhouette.gdshaderinc, the two bent crown families.
+V deform(V p, Color tag) {
     if (tag.a >= .10f && tag.a <= .85f && p.y > .9f) {
         float h = p.y - .9f, a = smooth(.9f, 5.2f, p.y), turn = a * (1 - a);
         if (tag.a < .42f) {
@@ -56,13 +54,32 @@ V deform(V p, Color tag, Color ink, float fit) {
             p.y -= .128f * h * a;
         }
     }
-    if (tag.b > .5f && p.y < .43f && ink.g < fit) {
-        float f = 1 - tag.r * (1 - smooth(.15f, .43f, p.y));
-        p.x *= f;
-        p.z *= f;
-        p.y -= tag.g * (1 - smooth(-.19f, .175f, p.y));
-    }
     return p;
+}
+
+// The game lays roots along the ground and under loose stones (rooting.gdshaderinc).
+// Only the stem and its boughs need room. A root is a tube of its own that starts
+// below the ground line. The first vertex always belongs to the stem.
+void drop_roots(Surface &wood) {
+    vector<unsigned> part(wood.verts.size());
+    std::iota(part.begin(), part.end(), 0);
+    auto tube = [&](unsigned i) {
+        while (part[i] != i)
+            i = part[i] = part[part[i]];
+        return i;
+    };
+    for (size_t k = 0; k < wood.indices.size(); ++k)
+        part[tube(wood.indices[k])] = tube(wood.indices[k - k % 3]);
+    std::set<unsigned> roots;
+    for (unsigned i = 0; i < wood.verts.size(); ++i)
+        if (wood.verts[i].y < 0) roots.insert(tube(i));
+    roots.erase(tube(0));
+    vector<unsigned> kept;
+    for (unsigned i : wood.indices)
+        if (!roots.count(tube(i))) kept.push_back(i);
+    wood.indices = kept;
+    for (unsigned i = 0; i < wood.verts.size(); ++i)
+        if (roots.count(tube(i))) wood.verts[i] = wood.verts[0];
 }
 
 struct Patch {
@@ -104,14 +121,14 @@ struct Scene {
                 string name = surf.shader.substr(surf.shader.rfind('/') + 1);
                 surf.crown =
                     name == "leaves.gdshader" || name == "grove.gdshader" || name == "birch.gdshader";
-                if (name == "wood.gdshader") surf.fit = .78f;
-                if (name == "weathered.gdshader") surf.fit = .86f;
                 if (!stone) {
-                    if (!surf.crown && !surf.fit && name != "birch_bark.gdshader")
+                    if (!surf.crown && name != "wood.gdshader" && name != "weathered.gdshader" &&
+                        name != "birch_bark.gdshader")
                         throw std::runtime_error("unknown tree material " + surf.shader);
                     surf.colors = s.list<Color>(surf.verts.size());
                     if (surf.shader.find("/snow/leaves.gdshader") != string::npos)
                         surf.uv = s.list<UV>(surf.verts.size());
+                    if (!surf.crown) drop_roots(surf);
                 }
             }
         }
@@ -158,7 +175,7 @@ struct Scene {
                 part.points.reserve(s.verts.size());
                 for (size_t i = 0; i < s.verts.size(); ++i) {
                     Color c = s.colors[i];
-                    V v = deform(s.verts[i], r.data, c, s.fit);
+                    V v = deform(s.verts[i], r.data);
                     if (!s.uv.empty() && c.a > .23f && c.a < .41f) {
                         v.x -= 5.9f * (s.uv[i].u - .113f);
                         v.z -= 5.9f * (s.uv[i].v - .125f);

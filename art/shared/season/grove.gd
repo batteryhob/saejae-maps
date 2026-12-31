@@ -37,7 +37,7 @@ var climate:float
 var index:String
 var built := false
 var clearance
-var root_fitter = preload("res://art/shared/root_fit.gd").new(self)
+var rooting # 줄기의 물감마다 거는 땅. 밑동이 이것을 따라 앉는다(art/shared/rooting.gd)
 var counts := {}
 var meshes := {}
 var paints := {}
@@ -75,6 +75,7 @@ func _ready():
 	if index>="g":footing=Footing.new()
 	clearance=preload("res://art/shared/clearance.gd").new(index)
 	ground=stage.ground
+	rooting=preload("res://art/shared/rooting.gd").new(ground)
 	bounds=stage.data.bounds
 	global_transform=Transform3D.IDENTITY
 	stem_seed=hash("saejae-slope:"+index)
@@ -325,6 +326,7 @@ func _paint(original:ShaderMaterial):
 	if frost:mat.shader=frost.relight(mat.shader)
 	Vale.dress(mat,vale)
 	Wind.dress(mat,index)
+	rooting.dress(mat)
 	paints[original]=mat
 	mat.next_pass=null
 	# A의 눈 소나무는 먹선 없이 그려 왔다. 한겨울 맵에서만 수관을 두른다.
@@ -652,8 +654,6 @@ func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={},
 		mm.use_custom_data=true
 		mm.instance_count=list.size()
 		var stone=key.get_slice("_",0) in STONE
-		var shape:=String(key).get_slice("_",0)+"_"+String(key).get_slice("_",2)
-		var fit_roots:bool=not low and String(key).get_slice("_",1) in ["0","1"] and root_fitter.ROOT_ENDS.has(shape)
 		var audit=not low and get_tree().has_method(&"survey_instance")
 		var sown:bool=low and String(key).get_slice("_",0) in ["grass","azalea"]
 		var first_detail:int=detail_starts.get(key,list.size())
@@ -665,11 +665,7 @@ func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={},
 			mm.set_instance_transform(i,t)
 			mm.set_instance_color(i,Color.WHITE)
 			var seed_position:Vector3=layout.source(t.origin) if not low and not stone and key!="berry" else t.origin
-			var tag=float(posmod(hash(seed_position),3))*.31
-			var data=Color(0,0,0,tag)
-			if fit_roots:
-				data=root_fitter.fit(shape,t,ground)
-				data.a=tag
+			var data=Color(0,0,0,float(posmod(hash(seed_position),3))*.31)
 			if low:
 				var foot:=Vector2(t.origin.x,t.origin.z)
 				data=StreamGrid.meadow_range(foot,3 if i<first_detail else 2)
@@ -718,6 +714,7 @@ func _reserve_cell(p:Vector2):
 # 지은 것의 발자리에 드는 나무는 세우지 않는다. 실제로 선 줄만 돌려준다.
 func _woodland(rows:Array)->Array:
 	var planted:=[]
+	var space:=get_world_3d().direct_space_state
 	for row in rows:
 		var p = Vector2(row[1],row[2])
 		var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
@@ -725,6 +722,7 @@ func _woodland(rows:Array)->Array:
 		var tree:Transform3D=layout.pose(Transform3D(basis,Vector3(p.x,h,p.y)))
 		if footprint.takes(tree.origin):continue
 		planted.append(row)
+		rooting.stand(tree.origin,space)
 		if dusk and dusk.burn and not get_tree().has_method(&"survey_instance") and dusk.burn.take(row[0],tree):continue
 		var dest:=Vector2(tree.origin.x,tree.origin.z)
 		var id:=Vector2i((dest/TILE).floor())

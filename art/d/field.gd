@@ -8,6 +8,7 @@ const PX = 2
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
 const Vale = preload("res://art/shared/season/vale.gd")
 var line = preload("res://art/shared/season/ink.gd").new() # 큰 형태를 두르는 먹선
+var rooting # 줄기의 물감마다 거는 땅. 밑동이 이것을 따라 앉는다(art/shared/rooting.gd)
 const TILE = StreamGrid.SIZE
 const NEAR_SAMPLES = StreamGrid.NEAR_SAMPLES
 const MID_SAMPLES = StreamGrid.MID_SAMPLES
@@ -99,6 +100,7 @@ func _ready():
 	if not is_inside_tree():return
 	footprint=preload("res://art/shared/footprint.gd").new(level)
 	ground=level.ground
+	rooting=preload("res://art/shared/rooting.gd").new(ground)
 	drift.shader=load("res://art/d/drift.gdshader")
 	player=level.player
 	scenery.name="Grove"
@@ -157,6 +159,7 @@ func paint():
 		var mat=own(load("res://art/"+path+".tres"))
 		if path in SPRING:mat.set_shader_parameter("spring",true)
 		if path.ends_with("/blade"):mat.set_shader_parameter("site",site)
+		rooting.dress(mat)
 		local_mats.append(mat)
 	var applied:={}
 	for piece in level.get_node("Pieces").get_children():
@@ -427,8 +430,6 @@ func resource(key:String):
 	if k in STONES:base="res://art/d/stone/"
 	return dressed(load(base+key+".res"))
 
-var root_fitter = preload("res://art/shared/root_fit.gd").new()
-
 # A three-cell circle first loses its shared roots at offset (3,1).
 # It always covers the central five-cell square, hence the radius of two.
 func meadow_range(foot:Vector2,shared:=false)->Color:
@@ -447,17 +448,15 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 		var mm=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.mesh=plants[key]
-		var shape:=key.get_slice("_",0)+"_"+key.get_slice("_",2)
-		var fit_roots:bool=key.get_slice("_",1) in ["0","1"] and root_fitter.ROOT_ENDS.has(shape)
 		var is_tree:=key.get_slice("_",0) in ["oak","pine","maple","gold","cherry","birch","willow","hornbeam","zelkova"]
 		var stone:=key.get_slice("_",0) in STONES
 		var audit:bool=(is_tree or stone) and (batch==highland or batch.has_meta(&"survey")) and is_inside_tree() and get_tree().has_method(&"survey_instance")
 		var detail_start:int=detail_starts.get(key,-1)
 		var streamed_herb:bool=not is_tree and not stone and (batch.has_meta(&"lod") or detail_start>=0)
-		var has_params:=fit_roots or is_tree or streamed_herb
+		var has_params:=is_tree or streamed_herb
 		var bent:=false
 		mm.use_custom_data=has_params
-		# Explicit white instance tint keeps the custom fit out of the
+		# Explicit white instance tint keeps the custom data out of the
 		# leaf color channels on GL Compatibility.
 		mm.use_colors=has_params
 		mm.instance_count=tables[key].size()
@@ -467,10 +466,10 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 			# in their authored frame, outside the terrain relocation table.
 			var ledger_tree:bool=is_tree and batch!=highland
 			if stone or (is_tree and not ledger_tree):pose=clearance.fit(pose,stone)
+			if is_tree and not ledger_tree:rooting.stand(pose.origin,level.get_world_3d().direct_space_state)
 			mm.set_instance_transform(i,pose)
 			var data=Color(0.,0.,0.,1.)
 			if has_params:
-				if fit_roots:data=root_fitter.fit(shape,pose,ground,level if batch==highland else null)
 				var anchor:Vector3=layout.source(pose.origin) if ledger_tree else pose.origin
 				var foot:=Vector2(anchor.x,anchor.z)
 				if streamed_herb:

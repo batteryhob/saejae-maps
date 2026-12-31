@@ -7,7 +7,7 @@ python3 -B tools/woodland/audit/small_trees.py /tmp/forest --out /tmp/trees
   --baseline /tmp/old/trees.csv  이전 검사에 없던 경고를 실패로 처리
 
 trees.csv는 전수, review.csv는 검수 후보. 작은 나무와 길/지물 주변은 관찰 대상으로만 둔다.
-찌그러짐, 수관 파묻힘, 뜬 밑동이 있으면 실패한다. 2는 입력 오류.
+찌그러짐, 수관 파묻힘, 뜬 나무, 드러난 밑동이 있으면 실패한다. 2는 입력 오류.
 """
 import argparse
 import csv
@@ -21,6 +21,7 @@ import numpy as np
 from scipy.spatial import ConvexHull, cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from tools.woodland.audit.rooting import Land, follow
 from tools.woodland.placement.refit.bins import bend
 
 MAPS = 'abcdefghijklmno'
@@ -31,24 +32,15 @@ ANGLES = np.arange(16) * math.pi / 16
 AXES = np.array([np.cos(ANGLES), np.sin(ANGLES)])
 
 
-class Terrain:
-    """src/geo/ground.gd의 삼각형 선택. 격자 밖은 추정하지 않는다."""
+class Terrain(Land):
+    """맵의 지면. 격자 밖은 추정하지 않는다."""
     def __init__(self, header, raw):
-        offset, x, z, self.cell, nx, nz = header
-        self.origin = np.array([x, z])
-        self.heights = np.frombuffer(raw, '<f4', offset=offset).reshape(nz, nx)
+        offset, x, z, cell, nx, nz = header
+        super().__init__(np.frombuffer(raw, '<f4', count=int(nx*nz), offset=int(offset)).reshape(int(nz), int(nx)), (x, z), cell)
 
     def at(self, points):
-        x, z = ((points - self.origin) / self.cell).T
-        grid = self.heights
-        nz, nx = grid.shape
-        valid = (x >= 0) & (x <= nx-1) & (z >= 0) & (z <= nz-1)
-        i, j = np.clip(x.astype(int), 0, nx-2), np.clip(z.astype(int), 0, nz-2)
-        u, v = x - i, z - j
-        a, b, c, d = (grid[j+dj, i+di].astype(float) for dj in (0, 1) for di in (0, 1))
-        ad = np.where(u >= v, a+(b-a)*u+(d-b)*v, a+(d-c)*u+(c-a)*v)
-        bc = np.where(u+v <= 1, a+(b-a)*u+(c-a)*v, d+(c-d)*(1-u)+(b-d)*(1-v))
-        return np.where(valid, np.where(abs(a-d) <= abs(b-c), ad, bc), np.nan)
+        grid = (points - self.origin) / self.cell
+        return np.where(((grid >= 0) & (grid <= self.last)).all(-1), self.soil(points)[0], np.nan)
 
 
 def closest(points, labels, starts, ends):
@@ -78,11 +70,41 @@ def profile(raw, surfaces, tag):
     return hull, top, verts[verts[:, 1] >= .4 * top]
 
 
+def axes(row):
+    """배치 행의 x, y, z 축. D의 독립 장면은 두 수평 축의 크기가 서로 다르다."""
+    a, b, c, h, d = row[4:9]
+    zx, zz = row[12:] or (-b, a)
+    return np.array([[a, 0, b], [c, h, d], [zx, 0, zz]])
+
+
+def bared(raw, rows, woods, land):
+    """나무마다 땅속에 둔 열린 가장자리(줄기 밑과 뿌리 끝)가 세 거리의 모델에서 땅 위로 가장 높이 나온 만큼. 음수는 묻힌 깊이다."""
+    worst = np.full(len(rows), -np.inf)
+    steps = np.linspace(0, 1, 9)[:, None]
+    for model, tiers in woods.items():
+        who = np.flatnonzero([r[0] == model for r in rows])
+        foot = np.array([rows[i][1:4] for i in who])[:, None, None]
+        turn = np.array([axes(rows[i]).T for i in who])[:, None, None]
+        channel, thick = (0, .216) if model.startswith('birch') else (1, .30)
+        for at, n, m in tiers:
+            verts, normals = np.frombuffer(raw, '<f4', count=6*n, offset=at).reshape(2, n, 3).astype(float)
+            girth = np.frombuffer(raw, '<f4', count=4*n, offset=at+24*n).reshape(n, 4)[:, channel]
+            sides = np.frombuffer(raw, '<i4', count=m, offset=at+40*n).reshape(-1, 3)[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+            weld = np.unique(verts.round(4), axis=0, return_inverse=True)[1].reshape(-1)
+            _, first, used = np.unique(np.sort(weld[sides], axis=1), axis=0, return_index=True, return_counts=True)
+            rim = sides[first[used == 1]]
+            rim = rim[(verts[rim, 1] < -.1).all(1)]
+            stood = follow(land, verts[rim], normals[rim], girth[rim], thick, turn, foot)
+            line = stood[:, :, :1] + steps * (stood[:, :, 1:] - stood[:, :, :1])
+            worst[who] = np.maximum(worst[who], (line[..., 1] - land.soil(line[..., [0, 2]])[0]).max((1, 2)))
+    return worst
+
+
 def is_small(height, sy, width):
     return height <= SMALL_HEIGHT or sy <= SMALL_SCALE or width <= .5
 
 
-def flags(height, sy, width, sink, buried):
+def flags(height, sy, width, sink, buried, bare):
     small = is_small(height, sy, width)
     warning = []
     if width < .45 and width / sy <= .80001:
@@ -91,6 +113,8 @@ def flags(height, sy, width, sink, buried):
         warning.append('buried')
     if sink is not None and sink < -.02:
         warning.append('floating')
+    if bare > .02:
+        warning.append('bared')
     return small, '+'.join(warning)
 
 
@@ -111,20 +135,19 @@ def scan(folder, k):
     sites = list(source['places'].values())
     place, site_d = closest(points, source['places'], sites, sites)
     neighbours, others = cKDTree(points).query(points, k=2)
+    bare = bared(raw, rows, source['woods'], Terrain([source['seat'], *source['height'][1:]], raw))
     models = {}
     seen = set()
-    for i, (model, x, y, z, a, b, c, h, d, tag, sx, sz, root, depth, *z_axis) in enumerate(rows):
+    for i, (model, x, y, z, a, b, _, h, _, tag, sx, sz, *_) in enumerate(rows):
         if (sx, sz) in seen or h <= 0 or not math.isfinite(h) or math.hypot(a, b) <= 0:
             raise ValueError(f'{k} 나무 중복 또는 잘못된 배율 {model} {sx} {sz}')
         seen.add((sx, sz))
         if (model, tag) not in models:
             models[model, tag] = profile(raw, source['models'][model], tag)
         hull, top, crown = models[model, tag]
-        # D의 독립 장면은 두 수평 축의 크기가 서로 다르다.
-        z_axis = z_axis or [-b, a]
-        basis = np.array([[a, b], [c, d], z_axis])
+        basis = axes(rows[i])[:, [0, 2]]
         spans = np.ptp((hull @ basis) @ AXES, axis=0)
-        width = min(math.hypot(a, b), math.hypot(*z_axis))
+        width = np.linalg.norm(basis[[0, 2]], axis=1).min()
         crest = i >= len(source['rows']) + len(source['fixed'])
         label, base = solids.pop((x, z), ('', None))
         # M 큰벽처럼 골짜기 격자 위에 별도 절벽을 세운 곳은 지물의 고도를 쓴다.
@@ -140,12 +163,12 @@ def scan(folder, k):
         if ref == 'grid' and is_small(height, h, width):
             ground = terrain.at(crown @ basis + points[i])
             buried = np.mean(crown[:, 1] * h + y < ground - .1)
-        small, warning = flags(height, h, width, sink, buried)
+        small, warning = flags(height, h, width, sink, buried, bare[i])
         other = rows[others[i, 1]]
         focus = small and (site_d[i] <= 10 or path_d[i] <= 5)
         yield dict(map=k, model=model, x=x, z=z, seed_x=sx, seed_z=sz, y=y, solid=label, floor=ref,
                    height=height, min_width=spans.min(), max_width=spans.max(), scale_y=h,
-                   scale_xz=width, ratio=width/h, root_sink=sink, root_retract=root, root_depth=depth,
+                   scale_xz=width, ratio=width/h, root_sink=sink, root_bare=bare[i],
                    buried_part=buried if small and ref == 'grid' else None,
                    trail=trail[i], trail_m=path_d[i], place=place[i], place_m=site_d[i],
                    closest=other[0], closest_m=neighbours[i, 1], closest_x=other[1], closest_z=other[3],

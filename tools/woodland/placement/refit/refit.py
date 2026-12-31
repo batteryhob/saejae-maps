@@ -241,8 +241,8 @@ class Map:
         for reach, width, tilt in STEPS:
             if not left:
                 break
-            jobs = [{"id": n, "key": t["key"], "scale": t["scale"], "angle": t["angle"], "x": t["x"], "z": t["z"],
-                     "r": t["full"][0], "h": t["full"][1], "reach": reach} for n, (t, _) in enumerate(left)]
+            jobs = [{"id": n, "x": t["x"], "z": t["z"], "r": t["full"][0], "h": t["full"][1], "reach": reach}
+                    for n, (t, _) in enumerate(left)]
             path = self.at / "jobs.json"
             path.write_text(json.dumps(jobs))
             self.work.godot(self.work.new, HERE / "spots.gd", self.m, path, self.at / "spots.json")
@@ -273,7 +273,7 @@ class Map:
         most = [.1 if s in self.named else max(.1, self.hides(survey, tree, s)) for s in self.sights]
         out = []
         for s in found["spots"]:
-            x, z, y, slope, edge, area, trail, low, shore = s[:9]
+            x, z, y, slope, edge, area, trail, low, shore = s
             if edge < min(1.6, here[4]) or area & (WATER | CLIFF | BRINK | KEEP) or slope >= max(.7, here[3]):
                 continue
             if trail > max(.23, here[6]) or low > max(.5, here[7]) or self.ground.fresh(x, z, STAND + 1):
@@ -300,9 +300,7 @@ class Map:
             c, s = math.cos(tree["angle"]) * tree["scale"], math.sin(tree["angle"]) * tree["scale"]
             for spot in spots:
                 pose = [[spot[0], spot[2], spot[1]], [c, 0, -s], [0, tree["scale"], 0], [s, 0, c]]
-                for key, mesh, flags, _, data in models:
-                    root = [spot[9], spot[10], 1] if data[2] > .5 else [0, 0, 0]
-                    rows.append((key, mesh, flags, pose, [*root, data[3]]))
+                rows += [(key, mesh, flags, pose, data) for key, mesh, flags, _, data in models]
         if len(rows) == fixed:
             return options
         path = self.at / "spots.bin"

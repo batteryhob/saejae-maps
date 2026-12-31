@@ -35,7 +35,7 @@ const GROVE := 10.5
 const GHOSTS := {"k": 0.26, "l": 0.90}
 const KINDS := ["oak", "pine", "oak", "hornbeam", "maple", "pine", "zelkova"]
 const BLOCK := 38.0 # 잔해를 묶는 칸. grove의 돌과 같다
-const SLIM := ["hornbeam", "zelkova", "willow"] # 뿌리 맞춤을 weathered.gdshader에서 받는 나무
+const SLIM := ["hornbeam", "zelkova", "willow"] # 산 나무일 때 gorge_bark를 쓰는 나무. 먹선의 몸이 재질에 적히므로 탄 뒤에도 재질을 나눈다
 const FIRM := {"snag": 1.2, "rest": 0.9} # 새로 놓는 고사목과 잔해가 설 수 있는 가장 가파른 땅(m/m)
 const CLING := 1.5 # 남김없이 탄 구역은 발치부터 벼랑처럼 선다. 거기서는 이만큼 가파른 데까지 고사목이 매달려 선다
 const TRIES := 24 # 첫 자리가 벼랑, 돌, 관목에 걸리면 조금씩 넓혀 가며 찾아보는 횟수. 끝내 없으면 놓지 않는다
@@ -564,20 +564,14 @@ func follow(point: Vector2, center: Vector2i) -> void:
 		_far[block].visible = Grid.show_block(block, center)
 
 
-## 탄 나무 한 묶음. 산 나무와 같은 그물에서 잎만 빼고, 뿌리는 산 나무와 같은 값으로 비탈에 맞춘다.
+## 탄 나무 한 묶음. 산 나무와 같은 그물에서 잎만 뺀다.
 func _stand(parent: Node, tables: Dictionary) -> void:
 	for key: String in tables:
-		var shape := key.get_slice("_", 0) + "_" + key.get_slice("_", 2)
-		var near := key.get_slice("_", 1) != "2"
 		var data: Array[Color] = []
 		for t: Transform3D in tables[key]:
-			var fit := Color(0, 0, 0, 0)
-			if near and _host.root_fitter.ROOT_ENDS.has(shape):
-				fit = _host.root_fitter.fit(shape, t, _host.ground)
-			fit.a = float(posmod(hash(_host.layout.source(t.origin)), 3)) * 0.31
-			data.append(fit)
+			data.append(Color(0, 0, 0, float(posmod(hash(_host.layout.source(t.origin)), 3)) * 0.31))
 		var view := _draw(_snag(key), tables[key], data)
-		view.set_meta(&"catalog", "snag_" + key.get_slice("_", 1) + "_" + shape)
+		view.set_meta(&"catalog", "snag_%s_%s_%s" % [key.get_slice("_", 1), key.get_slice("_", 0), key.get_slice("_", 2)])
 		view.extra_cull_margin = 2.0
 		if key.get_slice("_", 1) != "0":
 			view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -603,7 +597,7 @@ func _draw(mesh: Mesh, poses: Array, data: Array[Color]) -> MultiMeshInstance3D:
 # ---- 재질과 그물 -----------------------------------------------------------------
 
 # 부러진 줄기, 밑동, 통나무. 재질을 저마다 둔다. 먹선의 몸(ink.gd의 stand)은 재질에 적히므로 함께 쓰면 선 줄기의 키와
-# 누운 통나무의 길이가 한 몸으로 섞인다.
+# 누운 통나무의 길이가 한 몸으로 섞인다. 땅에는 자세로 앉히므로(_seat, _bed) 밑동을 따로 눕히지 않는다.
 const REMAINS := ["trunk", "stump", "log"]
 
 func _paint(kind: String) -> ShaderMaterial:
@@ -612,8 +606,9 @@ func _paint(kind: String) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SNAG
 	mat.set_shader_parameter("paper", _host.PAPER)
-	mat.set_shader_parameter("waist", 0.86 if kind == "slim" else 0.78)
 	mat.set_shader_parameter("snapped", kind in REMAINS)
+	if not kind in REMAINS:
+		_host.rooting.dress(mat)
 	_host.dusk.brand(mat)
 	_host.Vale.dress(mat, _host.vale)
 	_bark[kind] = mat

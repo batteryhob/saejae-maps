@@ -191,7 +191,7 @@ func _is_gold(at: Vector3) -> bool:
 
 
 # C의 잎 진 자작 자리에 게임의 단풍과 황엽 메시를 세운다. 변환은 옮기지 않고 이름만 바꾼 뒤
-# 게임의 거리별 묶음, 뿌리 보정, 그림자 경로로 다시 제출한다.
+# 게임의 거리별 묶음과 그림자 경로로 다시 제출한다.
 func _leaf_out(stands: Dictionary) -> void:
 	for species: String in SLIM:
 		for lod in 3:

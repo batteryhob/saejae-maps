@@ -12,18 +12,14 @@ uniform bool spring=false;
 uniform bool autumn=false;
 uniform bool winter=false;
 #include "res://art/d/forest/silhouette.gdshaderinc"
+#include "res://art/shared/shaders/rooting.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_bark.gdshaderinc"
 varying float press;
 void vertex(){
     tree_envelope(VERTEX,INSTANCE_CUSTOM.a);
-    // Only surveyed tree instances pack a terrain fit. Green stores
-    // radius. Ignore the thick trunk, then taper the bend into the foot.
-    if(INSTANCE_CUSTOM.b>.5 && VERTEX.y<.43 && COLOR.g<.86){
-        VERTEX.xz*=1.-INSTANCE_CUSTOM.r*(1.-smoothstep(.15,.43,VERTEX.y));
-        VERTEX.y-=INSTANCE_CUSTOM.g*(1.-smoothstep(-.19,.175,VERTEX.y));
-    }
     local_p=VERTEX;
+    root_rise=root_follow(VERTEX,NORMAL,COLOR.g,.30,MODEL_MATRIX);
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
 #ifdef SS_BACK
@@ -75,6 +71,7 @@ void fragment(){
         laid=mix(laid,.90,rime);
     }
     wood=mix(wood,green,moss*laid);
+    wood=root_shade(wood,root_rise,.05*vein+.03*grain);
     float cover=0.;
     if(winter){
         // 서리는 이끼와 수피의 누른 빛을 함께 거둔다. 누른 수피가 남으면 둘레의 푸른 먹과 섞여 초록으로 기운다. 농담은 그대로다.

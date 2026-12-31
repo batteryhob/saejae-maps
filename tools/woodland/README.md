@@ -23,6 +23,14 @@ godot --headless --path ../saejae-review --fixed-fps 60 --script "$PWD/tools/woo
 
 [성목 배치 재생성과 간섭 검사](placement/README.md) · [보행 영상 재촬영](capture/README.md) · [촬영 위치와 조작](review/사용법.md)
 
+## 먼 나무의 뿌리
+
+먼 나무(거리 2)의 뿌리는 [`far_roots.gd`](far_roots.gd)가 중간 나무(거리 1)에서 옮긴 것이다. 중간 나무의 줄기나 뿌리를 고치면 프로젝트의 사본에서 다시 돌리고 `art/shared/plants/*_2_*.res`와 `art/d/birch/birch_2_*.res`를 옮긴다. 비탈에 앉히는 일은 [밑동 셰이더](../../art/shared/shaders/rooting.gdshaderinc)가 하므로 [접지 전수 검사](audit/small_trees.md)로 확인한다.
+
+```sh
+godot --headless --path ../saejae-review --script "$PWD/tools/woodland/far_roots.gd"
+```
+
 ## 최초 여섯 맵 배치의 기록
 
 아래 수치와 화면은 계절별 재식재 전 기록이다. [현재 식재 결과](../../docs/seasons/README.md)에서는 산불이 지나간 뒤의 생목과 별도 관목까지 구별한다.

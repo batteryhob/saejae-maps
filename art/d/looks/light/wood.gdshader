@@ -10,18 +10,14 @@ render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabl
 #include "res://art/shared/shaders/paint.gdshaderinc"
 uniform sampler2D bark:source_color,filter_linear_mipmap_anisotropic;
 #include "res://art/d/forest/silhouette.gdshaderinc"
+#include "res://art/shared/shaders/rooting.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_bark.gdshaderinc"
 varying float press;
 void vertex(){
     tree_envelope(VERTEX,INSTANCE_CUSTOM.a);
-    // Only surveyed tree instances pack a terrain fit. Green stores
-    // radius. Ignore the thick trunk, then taper the bend into the foot.
-    if(INSTANCE_CUSTOM.b>.5 && VERTEX.y<.43 && COLOR.g<.78){
-        VERTEX.xz*=1.-INSTANCE_CUSTOM.r*(1.-smoothstep(.15,.43,VERTEX.y));
-        VERTEX.y-=INSTANCE_CUSTOM.g*(1.-smoothstep(-.19,.175,VERTEX.y));
-    }
     local_p=VERTEX;
+    root_rise=root_follow(VERTEX,NORMAL,COLOR.g,.30,MODEL_MATRIX);
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
 #ifdef SS_BACK
@@ -66,6 +62,7 @@ void fragment(){
     // Moss climbs the damp side of the foot.
     float moss=(1.-smoothstep(.0,1.15,local_p.y+.13*grain+.2*vein))*band(.6*n.z+.5*n.x+.54*vein,-.17,.09);
     wood=mix(wood,mix(vec3(.070,.300,.205),vec3(.440,.690,.220),band(key,.08,.10)),moss*.62);
+    wood=root_shade(wood,root_rise,.05*vein+.03*grain);
     vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-world_p);
     press=vein;
 

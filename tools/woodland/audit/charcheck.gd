@@ -143,7 +143,8 @@ func shape(what: String, key: String, mesh: Mesh) -> void:
 	var arrays := mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var order = arrays[Mesh.ARRAY_INDEX]
-	meshes[key] = [put(points), put(order if order else PackedInt32Array(range(points.size()))), put(arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] else PackedColorArray())]
+	meshes[key] = [put(points), put(order if order else PackedInt32Array(range(points.size()))), put(arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] else PackedColorArray()),
+		put(arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] else PackedVector3Array())]
 
 
 func pose_of(data: PackedFloat32Array, k: int) -> Transform3D:
@@ -151,15 +152,10 @@ func pose_of(data: PackedFloat32Array, k: int) -> Transform3D:
 		Vector3(data[k + 2], data[k + 6], data[k + 10]), Vector3(data[k + 3], data[k + 7], data[k + 11]))
 
 
-## 나무나 잔해 하나. [갈래, 그물, 배치표가 심었는가, 자세 12, 셰이더에 가는 값 4, 땅의 높이, 벽 속인가, 닿은 충돌 지물]
+## 나무나 잔해 하나. [갈래, 그물, 배치표가 심었는가, 자세 12, 수관의 갈래, 땅의 높이, 벽 속인가, 닿은 충돌 지물]
 func stem(land, what: String, key: String, pose: Transform3D) -> Array:
 	var foot := Vector2(pose.origin.x, pose.origin.z)
-	var kind := key.get_slice("_", 0) + "_" + key.get_slice("_", 2)
-	var fit := Color(0, 0, 0, 0)
-	if not what in REMAINS:
-		if layer.root_fitter.ROOT_ENDS.has(kind):
-			fit = layer.root_fitter.fit(kind, pose, stage.ground)
-		fit.a = float(posmod(hash(layer.layout.source(pose.origin)), 3)) * 0.31
+	var tag := 0.0 if what in REMAINS else float(posmod(hash(layer.layout.source(pose.origin)), 3)) * 0.31
 	var size := pose.basis.y.length()
 	var low := pose.origin + Vector3.UP * 0.7 * size
 	var high := pose.origin + Vector3.UP * 2.0 * size
@@ -171,7 +167,7 @@ func stem(land, what: String, key: String, pose: Transform3D) -> Array:
 		high = pose * Vector3(half, 0.22, 0)
 	var b := pose.basis
 	return [what, key, sown.has(foot), [b.x.x, b.y.x, b.z.x, pose.origin.x, b.x.y, b.y.y, b.z.y, pose.origin.y, b.x.z, b.y.z, b.z.z, pose.origin.z],
-		[fit.r, fit.g, fit.b, fit.a], stage.ground.height(foot.x, foot.y), land._state_at(foot) == 2, touching(low, high, 0.3)]
+		tag, stage.ground.height(foot.x, foot.y), land._state_at(foot) == 2, touching(low, high, 0.3)]
 
 
 ## 몸통에 겹치거나 몸통을 삼킨 충돌 지물. 땅은 뺀다.

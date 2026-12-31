@@ -11,9 +11,9 @@ B 정자에 올라 시야를 가린 나무를 찾고, D·E 기도굴의 접근�
 
 ## Driving it with Godot
 
-1. **모델을 먼저 정한다.** `art/shared/plants/zelkova_0_2.res`의 가운데 숫자는 거리 0~2, 끝은 수형이다. 같은 수형의 뿌리·큰 갈림·수관 중심과 재질 슬롯을 맞추고 멀어지며 잔가지만 줄인다. 자작은 `art/d/birch/`를 읽는다. 새 수종은 같은 이름 규칙의 세 단계와 줄기·수관 재질을 준비하고 `_mesh`, `_tree_models`, 계절 교체, 배치 후보 및 조사기의 분류를 함께 연결한다. 뻗은 뿌리가 있으면 근·중경의 끝점을 재서 `root_fit.gd`의 `ROOT_ENDS`에 수종·수형별로 등록한다. 등록되지 않은 키는 접지 보정을 건너뛴다. 기존 성목·돌은 배포된 그물을 재사용한다. 식재 도구로 원형이 생성되지는 않는다.
+1. **모델을 먼저 정한다.** `art/shared/plants/zelkova_0_2.res`의 가운데 숫자는 거리 0~2, 끝은 수형이다. 같은 수형의 뿌리·큰 갈림·수관 중심과 재질 슬롯을 맞추고 멀어지며 잔가지만 줄인다. 자작은 `art/d/birch/`를 읽는다. 새 수종은 같은 이름 규칙의 세 단계와 줄기·수관 재질을 준비하고 `_mesh`, `_tree_models`, 계절 교체, 배치 후보 및 조사기의 분류를 함께 연결한다. 줄기 밑과 뿌리는 원점보다 10 cm 높은 평지에 선 꼴로 만들고, 비탈에는 [밑동 셰이더](../../../../art/shared/shaders/rooting.gdshaderinc)가 앉힌다. 새 줄기 재질에도 `root_follow`와 `root_shade`를 잇는다. 정점 색(공통 G, 자작 R)의 굵기는 밑동에서 1, 뿌리 끝에서 0이다. 뿌리는 줄기와 떨어진 관으로 두고 줄기 밑과 뿌리 끝의 열린 가장자리만 y −0.1 m 아래로 내린다. 원경 뿌리는 [far_roots.gd](../../../../tools/woodland/far_roots.gd)로 중경 그물에서 옮긴다. 기존 성목·돌은 배포된 그물을 재사용한다. 식재 도구로 원형이 생성되지는 않는다.
 2. **바위는 역할을 가른다.** 공통 장식은 `art/d/stone/`의 `gravel, shard, slab, talus, bedrock` 각 3형이다. D는 `stream`·`tor`도 쓴다. [기도굴의 암반 판정](../../../../grotto/bank_rocks.tres)은 별도로 관리한다. `slab_2.res`의 2는 변형이다. 새 돌은 같은 원점·접지 깊이·재질로 만들고 분류를 늘릴 때 `STONE`, D, 조사기와 `footing.gd`까지 맞춘다. `_outcrops`는 경사 법선에 맞추고 크기 × 0.069 m만큼 낮춘다. 겨울 `berry`는 같은 묶음의 식생이다. 충돌·등반이 필요한 암반은 지형의 원래 조각을 보존한다.
-3. **빈 곳부터 예약한다.** [siting.gd](../../../../art/shared/siting.gd)의 `allow`와 `tree_scale`은 실제 세 단계 최대 반경·높이를 [Land.bars](../../../../src/geo/land.gd)에 묻는다. 통과한 배율을 쓴다. 80%까지 줄여도 안 맞으면 자리를 바꾼다. 여름은 같은 수종·수형의 9 m 이내 반복도 피한다. 고정 소나무는 임의 삭제하지 않는다. `grove_layout.gd`의 최종 위치, `clearance.gd`, `root_fit.gd`, `footprint.gd`와 바람에 흔들리는 실제 수관까지 확인한다.
+3. **빈 곳부터 예약한다.** [siting.gd](../../../../art/shared/siting.gd)의 `allow`와 `tree_scale`은 실제 세 단계 최대 반경·높이를 [Land.bars](../../../../src/geo/land.gd)에 묻는다. 통과한 배율을 쓴다. 80%까지 줄여도 안 맞으면 자리를 바꾼다. 여름은 같은 수종·수형의 9 m 이내 반복도 피한다. 고정 소나무는 임의 삭제하지 않는다. `grove_layout.gd`의 최종 위치, `clearance.gd`, `rooting.gd`, `footprint.gd`와 바람에 흔들리는 실제 수관까지 확인한다.
 4. **범위에 맞게 다시 굽는다.** 다음 세 방법 중 하나를 고른다. [공통 절차](../SKILL.md)의 전후 사본을 쓴다. 아래 예시는 지형 일부만 바뀐 F다. A~C·F~I의 [refit](../../../../tools/woodland/placement/refit/README.md)은 배치를 마지막으로 맞췄던 판이 `before`일 때만 쓴다. 그 판과 지금의 차이에서 생긴 새 위반만 고친다.
 
 ```bash
@@ -87,9 +87,15 @@ OPENBLAS_NUM_THREADS=1 python3 -B "$run/work/project/tools/woodland/audit/small_
   "$trees/raw" --maps abcdefghijklmno --out "$trees/report"
 ```
 
-[분석기](../../../../tools/woodland/audit/small_trees.py)의 종료값 2면 입력·누락부터 확인하고 1이면 `report/review.csv`의 `squeezed`·`buried`·`floating`을 재현한다. 0이어도 `focus=1`인 작은 나무는 길·지물 주변에서 직접 본다. `report/trees.csv`의 `x,y,z`가 실제 위치다. `seed_x,seed_z`는 모습 결정에 쓰므로 이동 전후 모델 대조에 사용한다. 이전 CSV를 `--baseline`으로 넘기면 새 경고만 실패하므로 최종 검사는 위처럼 기준표 없이 돌린다.
+[분석기](../../../../tools/woodland/audit/small_trees.py)의 종료값 2면 입력·누락부터 확인하고 1이면 `report/review.csv`의 `squeezed`·`buried`·`floating`·`bared`를 재현한다. 0이어도 `focus=1`인 작은 나무는 길·지물 주변에서 직접 본다. `floating`은 줄기 중심 한 점만 지면과 비교한다. `bared`는 세 거리 그물의 줄기 밑과 뿌리 끝을 [셰이더와 같은 식](../../../../tools/woodland/audit/rooting.py)으로 세워 2 cm 넘게 드러난 곳을 찾는다. 셰이더의 식을 고치면 이 파일도 함께 고친다. 밑동의 모양과 이음새, 배경 산과 만나는 자리는 재지 않으므로 종료값과 별개로 [밑동 기준](#밑동을-화면에서-판정할-때)을 적용한다. `report/trees.csv`의 `x,y,z`가 실제 위치다. `seed_x,seed_z`는 모습 결정에 쓰므로 이동 전후 모델 대조에 사용한다. 이전 CSV를 `--baseline`으로 넘기면 새 경고만 실패하므로 최종 검사는 위처럼 기준표 없이 돌린다.
 
-8. **지지면을 확인한다.** [공통 뿌리 보정](../../../../art/shared/root_fit.gd)은 밑동이 격자보다 2 m 넘게 높으면 뿌리 끝마다 밑동 위아래 2 m 범위의 지형 충돌면을 찾는다. D 절벽 위 세 그루는 `field.gd`의 `highland` 묶음에서 지지면 조회를 지정한다. [별도 소나무 장면](../../../../art/d/d_pine1.tscn)과 구분한다. `Missing root support`는 오류다. `floor=solid`와 `crest`는 격자로 수관 파묻힘을 판정할 수 없으므로 [실제 카메라](movement.md)에서 근·중경을 오가며 뿌리와 암반 접점을 확인한다.
+8. **지지면을 확인한다.** [밑동이 딛는 땅](../../../../art/shared/rooting.gd)은 지면 격자를 옮긴 높이 그림이고 줄기 재질마다 `dress`로 건다. 밑동이 격자보다 2 m 넘게 높으면 `stand`가 둘레 3 m의 격자점에 지형 충돌면의 높이를 대신 적는다. D 절벽 위 세 그루(`field.gd`의 `highland` 묶음)와 M 큰벽 위 한 그루가 해당한다. 그런 나무를 더할 때는 같은 점을 읽을 골짜기 나무가 둘레 9 m 안에 없는지 본다. [별도 소나무 장면](../../../../art/d/d_pine1.tscn)과 구분한다. `Missing root support`는 오류다. `floor=solid`와 `crest`는 격자로 수관 파묻힘을 판정할 수 없으므로 [실제 카메라](movement.md)에서 근·중·원경을 오가며 뿌리와 암반 접점을 확인한다.
+
+### 밑동을 화면에서 판정할 때
+
+1. **세 거리를 따로 본다.** 나무 그물은 플레이어 발밑에서 잰 거리로 바뀌므로 카메라만 당기면 원경 그물이 크게 찍힌다. [전환 거리](movement.md) 안팎에 플레이어를 세워 같은 나무를 근·중·원경으로 찍고, 다가가고 물러나며 뿌리가 나타나거나 사라지는 순간도 본다. 단계마다 밑동 모양이 달라 근경이 통과해도 중·원경은 따로 판정한다.
+2. **지지면에 맞춰 시점을 잡는다.** `trees.csv`의 `root_bare`가 큰, 얕게 묻힌 나무부터 고른다. 비탈과 벼랑 턱은 높은 쪽에서 줄기에 가리므로 걸어서 닿는 낮은 쪽이나 건너편, 양옆에서 본다. 고정 지물과 D 절벽 위는 8단계의 암반 접점을 본다. 맵 경계에서 밑동이나 뿌리가 지면 격자를 벗어나면 `ground.height` 값 대신 화면에 보이는 배경 산(`Sky/Distance`)에 닿는지 본다. K·L 고사목은 7단계 표에 없으므로 화면에서 따로 찾는다.
+3. **같은 조건으로 재검수한다.** 어느 거리에서든 밑동 둘레나 뿌리 끝이 지지면에서 떠 보이면 반려한다. 원경에서 뿌리가 사라져 밑동이 곧게 잘린 듯 보이면 실제 틈이 없어도 반려한다. 고친 뒤에는 같은 발 위치와 방향의 [게임 카메라](../../saejae-integration-qa/features/camera.md)로 세 거리를 다시 찍어 전후를 대조하고 7단계도 다시 실행한다.
 
 ### 기도굴 앞 소나무를 고칠 때
 

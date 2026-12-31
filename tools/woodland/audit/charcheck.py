@@ -21,13 +21,13 @@ import numpy as np
 from scipy.spatial import ConvexHull
 
 import census
+from rooting import Land, follow, smooth
 
 census.SCRIPT = Path("tools/woodland/audit/charcheck.gd")
 NAMES = {"living": "산 나무", "burnt": "탄 나무", "trunk": "부러진 줄기", "stump": "밑동", "log": "통나무"}
 SIGHTS = ("단서 시선", "앞길 시선", "전투터 시선")
 KINDS = ("돌과 암반", "관목", "통나무와 줄기", "길", "다리", "전투터", "차는 줄", "물건 곁", *SIGHTS, "벽과 충돌 지물")
 SPOTS = {"arena": "전투터", "kick": "차는 줄", "prop": "물건 곁"}
-SLIM = ("hornbeam", "zelkova", "willow")  # snag.gdshader와 weathered.gdshader의 waist가 .86인 나무
 LOW = 2.2  # 이 높이(m)까지를 사람이 부딪거나 마주 보는 몸통으로 본다
 GRAIN = 0.0025  # 겉에 찍는 점 하나의 넓이(㎡). 5 cm 간격이다
 BAND = 0.1
@@ -48,9 +48,9 @@ class Map:
         self.origin = np.array([ox, oz])
         self.land = self.cut(self.sheet["heights"], int(wide)).astype(float)
         self.meshes = {}
-        for key, (points, order, colour) in self.sheet["meshes"].items():
+        for key, (points, order, colour, normal) in self.sheet["meshes"].items():
             index = self.word[order[0]:order[0] + order[1]].view("<i4").reshape(-1, 3)
-            self.meshes[key] = (self.cut(points, 3).astype(float), index, self.cut(colour, 4))
+            self.meshes[key] = (self.cut(points, 3).astype(float), index, self.cut(colour, 4), self.cut(normal, 3))
         self.stems = [Stem(self, row) for row in self.sheet["stems"]]
         self.stones, self.shrubs = [], []
         for what, key, data, wide in self.sheet["others"]:
@@ -68,24 +68,14 @@ class Map:
     def cut(self, at, wide):
         return self.word[at[0]:at[0] + at[1]].reshape(-1, wide)
 
+    def ground(self):
+        return Land(self.land, self.origin, self.cell)
+
     def height(self, p):
-        """ground.gd의 height()와 같은 삼각형 면."""
-        g = (np.asarray(p, float)[..., :2] - self.origin) / self.cell
-        i = np.clip(g.astype(int), 0, [self.land.shape[1] - 2, self.land.shape[0] - 2])
-        fx, fz = np.moveaxis(g - i, -1, 0)
-        ix, iz = np.moveaxis(i, -1, 0)
-        a, b, c, d = self.land[iz, ix], self.land[iz, ix + 1], self.land[iz + 1, ix], self.land[iz + 1, ix + 1]
-        near = np.where(fx >= fz, a + (b - a) * fx + (d - b) * fz, a + (d - c) * fx + (c - a) * fz)
-        far = np.where(fx + fz <= 1, a + (b - a) * fx + (c - a) * fz, d + (c - d) * (1 - fx) + (b - d) * (1 - fz))
-        return np.where(np.abs(a - d) <= np.abs(b - c), near, far)
+        return self.ground().soil(p)[0]
 
     def above(self, points):
         return points[:, 1] - self.height(points[:, [0, 2]])
-
-
-def smooth(lo, hi, v):
-    t = np.clip((v - lo) / (hi - lo), 0, 1)
-    return t * t * (3 - 2 * t)
 
 
 class Stem:
@@ -93,7 +83,7 @@ class Stem:
 
     def __init__(self, where, row):
         self.map = where
-        self.what, self.key, self.sown, pose, self.fit, self.ground, self.walled, self.touch = row
+        self.what, self.key, self.sown, pose, self.tag, self.ground, self.walled, self.touch = row
         self.pose = np.array(pose, float).reshape(3, 4)
         self.at = self.pose[:, 3]
         self._wood = None
@@ -105,18 +95,13 @@ class Stem:
     def wood(self):
         """세계에 선 삼각형 T×3×3과, 굵은 몸통에 드는지."""
         if self._wood is None:
-            points, order, colour = self.map.meshes[self.key]
-            v = points.copy()
+            points, order, colour, normal = self.map.meshes[self.key]
             if self.what in ("living", "burnt"):
-                envelope(v, self.fit[3])
-                reach, depth, fitted, _ = self.fit
-                if fitted > 0.5:
-                    waist = 0.86 if self.key.split("_")[0] in SLIM else 0.78
-                    foot = (v[:, 1] < 0.43) & (colour[:, 1] < waist)
-                    y = v[foot, 1]
-                    v[np.ix_(foot, [0, 2])] *= (1 - reach * (1 - smooth(0.15, 0.43, y)))[:, None]
-                    v[foot, 1] -= depth * (1 - smooth(-0.19, 0.175, v[foot, 1]))
-            v = v @ self.pose[:, :3].T + self.at
+                v = points.copy()
+                envelope(v, self.tag)
+                v = follow(self.map.ground(), v, normal, colour[:, 1], 0.30, self.pose[:, :3], self.at)
+            else:
+                v = points @ self.pose[:, :3].T + self.at
             self._wood = v[order], (colour[order][:, :, 1] >= 0.4).all(1)
         return self._wood
 
@@ -187,7 +172,7 @@ class Solid:
 class Shrub:
     def __init__(self, where, key, pose, custom):
         self.key, self.at = key, pose[:, 3]
-        points, order, colour = where.meshes[key]
+        points, order, colour, _ = where.meshes[key]
         at = points @ pose[:, :3].T
         at[:, 1] += at[:, [0, 2]] @ custom[:2] * (1 - 0.7 * smooth(0.10, 1.30, points[:, 1]))
         self.limbs = at[order[(np.rint(colour[order][:, :, 3] * 8) == 0).all(1)]] + self.at  # 잎을 뺀 가지
@@ -357,7 +342,7 @@ def seat(where, stem):
     v = points[:, [0, 2]] - stem.at[[0, 2]]
     far = np.linalg.norm(v, axis=1)
     side = np.floor((np.arctan2(v[:, 1], v[:, 0]) + np.pi) / (np.pi / 4)).astype(int) % 8
-    if stem.what == "burnt":  # 나무는 뿌리 끝이 들리기도 하므로 몸통 밑을 본다
+    if stem.what == "burnt":  # 나무의 뿌리는 땅을 따라 눕는다. 몸통 밑을 본다
         foot = far < 0.45 * np.linalg.norm(stem.pose[:, 1])
     else:  # 잔해는 벌어진 밑의 테두리를 본다
         foot = far > np.array([far[side == k].max(initial=0) for k in range(8)])[side] - 0.08

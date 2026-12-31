@@ -1,8 +1,8 @@
 extends SceneTree
 ## 옮겨야 할 나무마다 근처에서 게임 규칙(Land.bars)이 허용하는 자리를 가까운 순서로 적는다. 고르는 일은 refit.py가 한다.
 ## godot --headless --path <사본> --script spots.gd -- <맵> <일감.json> <후보.json>
-## 일감은 [{"id","key","scale","angle","x","z","r","h","reach"}...], 결과는 id마다 {"here": 지금 자리, "spots": [자리...]}다.
-## 자리는 [x, z, y, 경사, 길까지, 표시, 길 바탕, 비운 자리, 물가까지, 뿌리 당김, 뿌리 깊이]다.
+## 일감은 [{"id","x","z","r","h","reach"}...], 결과는 id마다 {"here": 지금 자리, "spots": [자리...]}다.
+## 자리는 [x, z, y, 경사, 길까지, 표시, 길 바탕, 비운 자리, 물가까지]다.
 const Land = preload("res://src/geo/land.gd")
 const STEP := .5
 var done := false
@@ -19,18 +19,14 @@ func _run():
 	for tick in 4:await physics_frame
 	quit(0 if done else 3)
 
-# 나무를 세우는 높이와 뿌리 맞춤은 grove.gd의 _woodland, _submit과 같다.
-func _spot(site, land, task: Dictionary, q: Vector2) -> Array:
+# 나무를 세우는 높이는 grove.gd의 _woodland와 같다.
+func _spot(site, land, q: Vector2) -> Array:
 	var here: Dictionary = land.at(q.x, q.y)
 	var slope: float = site._slope(q).length()
 	var mask: Color = site._reserve_cell(q)
-	var pose := Transform3D(Basis(Vector3.UP, task.angle).scaled(Vector3.ONE * task.scale),
-		Vector3(q.x, site.ground.height(q.x, q.y) - .10 - minf(.72, slope * .53), q.y))
-	var shape: String = task.key.get_slice("_", 0) + "_" + task.key.get_slice("_", 2)
-	var root := Color(0, 0, 0)
-	if site.root_fitter.ROOT_ENDS.has(shape):root = site.root_fitter.fit(shape, pose, site.ground)
-	return [q.x, q.y, pose.origin.y, slope, minf(here.edge, 99.), here.area, mask.r, mask.b,
-		minf(here.water.get("shore", 99.), 99.), root.r, root.g]
+	var y: float = site.ground.height(q.x, q.y) - .10 - minf(.72, slope * .53)
+	return [q.x, q.y, y, slope, minf(here.edge, 99.), here.area, mask.r, mask.b,
+		minf(here.water.get("shore", 99.), 99.)]
 
 # 정자는 맵 데이터에 없어 Land.bars가 모른다. 이미 놓인 지물로 알려 주면 수관이 지붕에 닿을 자리가 solid로 빠진다.
 func _add_annex(land, house: Node3D):
@@ -61,9 +57,9 @@ func plan_sites(site):
 		for off: Vector2 in ring:
 			var q := from + off
 			if site.bounds.grow(-1.6).has_point(q) and land.bars(q.x, q.y, "tree", Vector2(task.r, task.h)).is_empty():
-				var spot := _spot(site, land, task, q)
+				var spot := _spot(site, land, q)
 				if not built or not built.takes(Vector3(q.x, spot[2], q.y)):rows.append(spot)
-		out[str(int(task.id))] = {"here": _spot(site, land, task, from), "spots": rows}
+		out[str(int(task.id))] = {"here": _spot(site, land, from), "spots": rows}
 	var f := FileAccess.open(arg[2], FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "", true, true))
 	f.close()

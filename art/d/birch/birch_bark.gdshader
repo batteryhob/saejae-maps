@@ -17,10 +17,12 @@ varying vec3 direct;
 varying float press;
 float grain(vec2 a){return (texture(paper,a).r-.57)*4.1;}
 #include "res://art/d/forest/silhouette.gdshaderinc"
+#include "res://art/shared/shaders/rooting.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_bark.gdshaderinc"
 void vertex(){
     tree_envelope(VERTEX,INSTANCE_CUSTOM.a);
+    root_rise=root_follow(VERTEX,NORMAL,COLOR.r,.216,MODEL_MATRIX);
     p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     // Lose the finest winter twigs gradually before the next tile ring.
     // Red encodes stem radius. Preserve all main forks and their axes.
@@ -65,6 +67,7 @@ void fragment(){
     float scuff=clamp(grain(UV*vec2(1.,.284)+p.x*.016),-1.,1.);
     // Twigs are drawn in plum brown. Only a stem wide enough to show bark is white.
     vec3 stem=mix(vec3(.330,.245,.290)+.05*key,ss_bark(UV,trunk,.4*scuff,key,p.y,d,.5*scuff,3),.12+.88*trunk);
+    stem=root_shade(stem,root_rise,.06*scuff);
     float cover=0.;
     if(winter){
         cover=smoothstep(.42,.60,nn.y+.17*scuff)*(.35+.65*trunk);
