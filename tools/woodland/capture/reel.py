@@ -5,10 +5,9 @@ FPS=15
 S=Path('final')
 O=Path('edit')
 O.mkdir(exist_ok=True)
-preset=json.loads(Path('release/review/times.json').read_text())
 route=json.loads(Path('release/review/route.json').read_text())
 names=['감돌벼루','도래골','송곳니재','너럭여울','겹굽이벼랑','감투바위재']
-day=['밤','밤','새벽','새벽','정오','정오']
+day=['밤','달밤','새벽','봄볕','봄볕','봄볕']
 place={'a1':'폭포 아래','a11':'눈 내린 솔숲','b1':'달빛 골짜기','b11':'솔숲 안길','c1':'동틀 녘 숲길','c2':'벼랑 위 억새밭','d3':'꽃 그늘','d2':'여울 건너는 길','d1':'폭포로 가는 길','e2':'솔숲 그늘','e1':'절벽 꽃길','f1':'물길 옆 바위틈','f2':'산벚나무 아래','f3':'고갯마루'}
 soil={'a1':'earth','a11':'snow','b1':'snow','b11':'earth','c1':'earth','c2':'grass','d3':'earth','d2':'stream','d1':'earth','e2':'grass','e1':'grass','f1':'grass','f2':'grass','f3':'grass'}
 liquid={'a1':.90,'d2':.69,'d1':1.,'e1':.14,'f1':.62}
@@ -22,7 +21,7 @@ def make():
         key=row[0]
         m=key[0]
         nc=ord(m)-97
-        segment=dict(code=key,number=nc+1,region=names[nc],clock=preset[m]['clock'],part=day[nc],title=place[key],start=cursor,duration=row[9],ground=soil[key],water=liquid.get(key,0.))
+        segment=dict(code=key,number=nc+1,region=names[nc],part=day[nc],title=place[key],start=cursor,duration=row[9],ground=soil[key],water=liquid.get(key,0.))
         if key=='d2':segment['wet']=[3.29,5.33]
         seq.append(segment)
         cursor+=row[9]
@@ -36,7 +35,7 @@ def annotate(i):
     n=row['number']
     keep=3.0 if chapter(i) else 1.65
     p=O/(row['code']+'.txt')
-    p.write_text('%02d   %s    ·    %s    %s'%(n,row['region'],row['part'],row['clock']))
+    p.write_text('%02d   %s    ·    %s    %s'%(n,row['region'],row['part'],row['title']))
     alpha=f"min(1,max(0,({keep}+.45-t)/.45))"
     return f"drawtext=fontfile=release/fonts/NanumGothic-Bold.ttf:textfile={p}:fontsize=17:fontcolor=white:x=20:y=20:shadowx=1:shadowy=1:shadowcolor=black@0.68:box=1:boxborderw=8:boxcolor=0x081b26@0.51:alpha='{alpha}'"
 def encode(i):
@@ -73,7 +72,7 @@ def qa(i):
     steps=json.loads((S/(key+'.steps')).read_text())
     assert len(steps)>5 and max(steps)<row['duration']
     log=(S/(key[0]+'.log')).read_text()
-    assert 'HOUR '+row['clock'] in log and 'ERROR:' not in log
+    assert 'ART '+key[0]+' ' in log and 'ERROR:' not in log,key
     summary=json.loads(re.search('^END '+key+' (.*)$',log,re.M).group(1))
     assert summary[0]==n and summary[3]==summary[4]==n*4 and summary[5]<.1
     rot=[abs((a[4]-b[4]+180)%360-180) for a,b in zip(data,data[1:])]
@@ -98,7 +97,7 @@ def finish():
         if chapter(i):
             end=next((x['start'] for x in seq[i+1:] if x['number']>r['number']),duration)
             chapters+='[CHAPTER]\nTIMEBASE=1/1000\nSTART=%d\nEND=%d\n'%(round(r['start']*1000),round(end*1000))
-            chapters+='title=%02d %s · %s %s\n'%(r['number'],r['region'],r['part'],r['clock'])
+            chapters+='title=%02d %s · %s\n'%(r['number'],r['region'],r['part'])
     write('sequence.json',seq)
     Path('chapters.ffmeta').write_text(chapters)
     Path('list.txt').write_text(''.join('file edit/'+row['code']+'.mp4\n' for row in seq))

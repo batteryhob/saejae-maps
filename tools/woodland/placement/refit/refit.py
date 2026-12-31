@@ -26,10 +26,10 @@ from bins import Survey, shape
 import watch
 from wash import _water, raster
 from young import drop_young
+sys.path.insert(0, str(PLACEMENT.parents[2] / ".agents/skills/saejae-level-review/scripts"))
+from runtime_files import copy_game
 
 WATER, CLIFF, BRINK, KEEP = 1, 32, 64, 128  # land.gd의 표시
-ROOTS = ("art", "maps", "src", "fonts")
-BUILT = ("grotto", "gwan", "hongye", "jeongja", "pieces", "seokdeung", "seonghwang")  # 건물을 합치기 전 판에는 없다
 GRASS = "abcf"  # 풀을 clearance.json으로 비킨 맵. G부터는 실행 중에 비킨다
 STAND = 1.5  # 새 비탈에서 밑동을 물리는 거리
 BOULDER = .45  # 발에 걸리는 돌의 반지름. 이보다 작은 자갈은 비탈에 남긴다
@@ -56,11 +56,7 @@ class Work:
             self.env.pop(key, None)
         self.old, self.new = out / "before", out / "game"
         for folder, source in ((self.old, before), (self.new, game)):
-            folder.mkdir()
-            for tree in (*ROOTS, *(t for t in BUILT if (source / t).is_dir())):
-                shutil.copytree(source / tree, folder / tree)
-            for name in ("project.godot", "main.tscn"):
-                shutil.copyfile(source / name, folder / name)
+            copy_game(source, folder)
         # 장부는 늘 원본에서 시작한다. 이미 맞춘 프로젝트에서 다시 돌려도 같은 결과가 나온다.
         # 옛 원본의 young은 되살리지 않는다. 두 사본에서 함께 비워야 전후의 나무가 짝이 맞는다.
         self.young = {}

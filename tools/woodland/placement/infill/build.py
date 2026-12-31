@@ -20,12 +20,14 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 PLACEMENT = HERE.parent
-sys.path[:0] = [str(HERE), str(PLACEMENT / "runtime")]
+sys.path[:0] = [str(HERE), str(PLACEMENT), str(PLACEMENT / "runtime")]
 import stands  # noqa: E402
 import sward  # noqa: E402
 from ledger import Ledger, f32  # noqa: E402
 from terrain import Land, Spots, Survey, families, poses  # noqa: E402
 from wash import _water, raster  # noqa: E402
+sys.path.insert(0, str(PLACEMENT.parents[2] / ".agents/skills/saejae-level-review/scripts"))
+from runtime_files import copy_game  # noqa: E402
 
 SEED = 91531
 FILES = ("clearance.json", "contact.res", "wash.res", "siting.json")
@@ -41,11 +43,12 @@ class Work:
         for key in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"):
             self.env.pop(key, None)
         if not self.game.exists():
-            for tree in ("art", "maps", "src", "fonts", "tools/woodland"):
-                shutil.copytree(before / tree, self.game / tree)
-            for name in ("project.godot", "main.tscn"):
-                shutil.copyfile(before / name, self.game / name)
-            shutil.copytree(HERE, self.game / "tools/woodland/placement/infill", dirs_exist_ok=True)
+            copy_game(before, self.game)
+            # space.gd와 tiles.gd가 res:// 아래에서 상속하는 두 스크립트만 검사 사본에 둔다.
+            for name in ("j_o/sight.gd", "placement/runtime/meadow.gd"):
+                target = self.game / "tools/woodland" / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(PLACEMENT.parent / name, target)
             self.godot(None)
         (out / "bin").mkdir(exist_ok=True)
         for name, source in (("solve", PLACEMENT / "solver/solve.cpp"), ("sight", PLACEMENT.parent / "j_o/sight.cpp")):
