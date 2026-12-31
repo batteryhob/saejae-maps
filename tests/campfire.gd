@@ -41,6 +41,7 @@ func _run() -> void:
 		for prop: Node3D in fires:
 			_inspect(prop)
 		if failures == before and not fires.is_empty():
+			await _manual(fires, dawn)
 			await _kick(fires, dawn)
 		print("[campfire] ", key, " fires=", fires.size(), " failures=", failures)
 	quit(0 if failures == 0 else 1)
@@ -126,9 +127,43 @@ func _light(fires: Array, dawn: Node, lit: bool) -> void:
 				prop.id + " 장작·재의 열기와 불 상태 불일치")
 		var lamp := fire.find_children("*", "OmniLight3D", true, false)[0] as OmniLight3D
 		var p := lamp.global_position
-		_check(prop.state() == ("lit" if lit else "out") and fire.is_visible_in_tree() == lit
+		_check(prop.is_lit() == lit and prop.state() == ("lit" if lit else "out") and fire.is_visible_in_tree() == lit
 				and lamp.is_visible_in_tree() == lit, prop.id + " 불꽃·광원과 판정 상태 불일치")
 		_check(Vector4(p.x, p.y, p.z, 1.0 if lit else 0.0) in slots, prop.id + " FirstLight 연동 누락")
+
+
+func _manual(fires: Array, dawn: Node) -> void:
+	_light(fires, dawn, true)
+	await physics_frame
+	for prop: Node3D in fires:
+		_check(prop.is_in_group(&"fire_sources") and prop.is_lit(), prop.id + " 개별 점등 초기 상태 오류")
+		prop.set_lit(false)
+		prop.set_lit(false)
+		_check(not prop.kick(prop.global_position + Vector3.BACK), prop.id + " 꺼진 불 발차기 허용")
+		_check(not prop.get_node(^"Skin/Sparks").visible, prop.id + " 수동 소화에 불씨 발생")
+		_check(prop.get_node(^"Skin/Stack/Logs").is_visible_in_tree(), prop.id + " 소화 후 장작 누락")
+	for target: Node in current_scene.props_of("dummy"):
+		_check(target.state() == "idle", target.id + " 수동 소화에 표적 멈춤")
+	for i in 3:
+		await physics_frame
+	_light(fires, dawn, false)
+	for prop: Node3D in fires:
+		prop.set_lit(true)
+		_check(prop.kick(prop.global_position + Vector3.BACK), prop.id + " 재점화 후 발차기 실패")
+		prop.set_lit(true)
+		_check(prop.is_lit() and not prop.get_node(^"Skin/Sparks").visible, prop.id + " 즉시 재점화 실패")
+		_check(prop.kick(prop.global_position + Vector3.BACK), prop.id + " 즉시 재점화 후 발차기 실패")
+		prop.set_lit(false)
+		_check(not prop.get_node(^"Skin/Sparks").visible, prop.id + " 재점화 취소 후 불씨 잔류")
+	# 발차기 직후 직접 소화하면 8초를 넘겨도 다시 붙지 않는다.
+	for i in 483:
+		await physics_frame
+	_light(fires, dawn, false)
+	for prop: Node3D in fires:
+		prop.set_lit(true)
+		prop.set_lit(true)
+	for i in 3:
+		await physics_frame
 
 
 func _kick(fires: Array, dawn: Node) -> void:

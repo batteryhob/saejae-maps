@@ -522,6 +522,7 @@ class Beyond:
 class Proxy extends Node3D:
 	var tail: Node3D  # 억새여우의 꼬리. 살랑거려서 억새와 구별된다
 	var embers: Node3D  # 찬 순간 튀는 것. 모닥불의 불씨, 차는 돌의 부스러기
+	var _burst: Tween
 	var _when: Dictionary = {}  # 부분 → 보이는 상태 목록. 여기에 없는 부분은 늘 보인다
 
 	func _ready() -> void:
@@ -539,13 +540,21 @@ class Proxy extends Node3D:
 	func on_state(state: String) -> void:
 		for part: Node3D in _when:
 			part.visible = state in _when[part]
-		if embers != null and state == "out":
-			_settle_embers()
-			var burst := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-			burst.tween_callback(embers.show)
-			burst.tween_property(embers, ^"scale", Vector3.ONE, 0.3).from(Vector3.ONE * 0.05)
-			burst.tween_interval(0.9)
-			burst.tween_callback(embers.hide)
+		if embers != null and state == "out" and not get_parent().has_signal(&"kick_effect"):
+			on_kick(true)
+
+	func on_kick(active: bool) -> void:
+		if _burst:
+			_burst.kill()
+		if not active:
+			embers.hide()
+			return
+		_settle_embers()
+		_burst = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		_burst.tween_callback(embers.show)
+		_burst.tween_property(embers, ^"scale", Vector3.ONE, 0.3).from(Vector3.ONE * 0.05)
+		_burst.tween_interval(0.9)
+		_burst.tween_callback(embers.hide)
 
 	## 불씨마다 다 퍼졌을 때의 자리에서 바닥을 찾아 높이를 맞춘다. 불의 높이로 고르게 펴면 오르막에서 땅에 묻힌다.
 	## 불을 찰 때 한 번만 잰다. 불에서 45° 안에 바닥이 없으면 불의 높이로 둔다.
@@ -927,6 +936,7 @@ static func _reeds(id: String, tone: Material) -> MultiMeshInstance3D:
 ## 차면 fire.gd가 불씨가 튄 쪽을 앞으로 돌린다. 튄 자리는 실제로 표적을 멈추는 거리와 각도까지만 놓는다.
 ## 그 판정은 높낮이를 보지 않는다. 여기서는 평면의 자리만 정하고 높이는 찰 때 _settle_embers()가 바닥에서 잰다.
 static func _stand_in_fire(skin: Proxy, piece: Node3D, tones: Dictionary) -> void:
+	piece.kick_effect.connect(skin.on_kick)
 	for turn: float in [0.0, 60.0, 120.0]:
 		var stick := _post(0.07, 0.07, 1.0, tones["ink"])
 		stick.rotation_degrees = Vector3(0.0, turn, 90.0)

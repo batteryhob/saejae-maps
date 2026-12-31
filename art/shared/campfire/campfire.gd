@@ -12,6 +12,7 @@ var _wood: ShaderMaterial
 var _soot: ShaderMaterial
 var _fire: Node3D
 var _burst: Node3D
+var _wave: Tween
 
 
 func _ready() -> void:
@@ -62,6 +63,7 @@ func _ready() -> void:
 	_burst.hide()
 	add_child(_burst)
 	if stage:
+		prop.kick_effect.connect(_on_kick)
 		var spark := _paint(SPARK)
 		spark.set_shader_parameter("kicked", true)
 		var mesh := _flecks(1)
@@ -80,21 +82,28 @@ func on_state(state: String) -> void:
 	_fire.visible = state == "lit"
 	_wood.set_shader_parameter("heat", float(_fire.visible))
 	_soot.set_shader_parameter("heat", float(_fire.visible))
-	if not _fire.visible:
-		_burst.scale = Vector3.ONE
-		var space := get_world_3d().direct_space_state
-		for fleck: Node3D in _burst.get_children():
-			fleck.position.y = 0.
-			var at := to_global(fleck.position)
-			var reach := Vector3.UP * fleck.position.length()
-			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + reach, at - reach, 1))
-			if not hit.is_empty():
-				fleck.position.y = to_local(hit.position).y
-		var wave := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		_burst.show()
-		wave.tween_property(_burst, ^"scale", Vector3.ONE, .3).from(Vector3.ONE * .05)
-		wave.tween_interval(.9)
-		wave.tween_callback(_burst.hide)
+
+
+func _on_kick(active: bool) -> void:
+	if _wave:
+		_wave.kill()
+	if not active:
+		_burst.hide()
+		return
+	_burst.scale = Vector3.ONE
+	var space := get_world_3d().direct_space_state
+	for fleck: Node3D in _burst.get_children():
+		fleck.position.y = 0.
+		var at := to_global(fleck.position)
+		var reach := Vector3.UP * fleck.position.length()
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + reach, at - reach, 1))
+		if not hit.is_empty():
+			fleck.position.y = to_local(hit.position).y
+	_wave = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_burst.show()
+	_wave.tween_property(_burst, ^"scale", Vector3.ONE, .3).from(Vector3.ONE * .05)
+	_wave.tween_interval(.9)
+	_wave.tween_callback(_burst.hide)
 
 
 static func _paint(shader: Shader) -> ShaderMaterial:

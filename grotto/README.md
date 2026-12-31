@@ -28,10 +28,47 @@
 | 성황당 20곳 | 높이 0.878m인 선반의 좌우에 한 자루씩 | 내벽, 선반, 소원돌, 정면(+Z)의 땅 |
 | 기도굴 15곳 | 안쪽 받침돌에 높이가 다른 세 자루 | 받침돌과 벽, 입구(−Z)를 지나는 돌바닥과 바깥 마당 |
 | 관문 석등 18기 | 높이 1.638m인 불집 중앙에 낮은 한 자루 | 창의 안쪽 턱과 여섯 창 방향의 땅 |
+| 홍예다리 석등 6기 | 관문과 같은 초 한 자루, 처음에는 소등 | 켜면 창의 안쪽 턱과 여섯 창 방향의 땅 |
 
 [건물 채색](../jeongja/pavilion.gdshader)은 계절 명암을 계산한 뒤 해당 부재 안쪽에만 촛불 색을 더한다. [바닥빛](spill.gdshader)은 실제 지면을 따라 2.7cm 위에 놓고 돌바닥 다음에 그린다. [반사광](reflect.gdshader)은 실제 심지 좌표로 계산한다. 소원돌을 들거나 땅에 내려놓으면 돌에서만 반사광이 사라지고, 원위치로 돌아오면 다시 붙는다.
 
 기존 A~C의 기도굴 광원 한 개는 인물 조명용으로 유지한다. FirstLight가 모닥불과 함께 처리하는 광원은 맵당 최대 네 개다. 공통 초는 추가 광원이나 충돌을 만들지 않으며 동적 그림자는 생기지 않는다.
+
+## 불 켜고 끄기
+
+맵의 `playable` 이후 `fire_sources` 그룹에서 불 한 곳씩 제어한다. 모닥불은 기존 `fire` 조각, 나머지는 건물별 `Candles` 노드다. 한 사당이나 한 굴의 초는 함께 켜지고, 석등은 한 기씩 제어한다. `is_lit()`은 카메라 거리와 무관하게 현재 점등 상태를 반환한다.
+
+```gdscript
+# A맵의 모닥불 하나를 끄고 다리 첫 석등을 켠다.
+var camp := level.piece("a_fire3")
+camp.set_lit(false)
+var lamp := level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")
+lamp.set_lit(true)
+
+# 이 맵에 속한 불만 일괄 소등한다.
+for source in level.get_tree().get_nodes_in_group(&"fire_sources"):
+    if level.is_ancestor_of(source):
+        source.set_lit(false)
+```
+
+| 한 곳을 선택하는 예 | 시작 상태 |
+|---|---|
+| `level.piece("a_fire3")` | 켜짐 |
+| `level.piece("a_cave").get_node("Skin/Candles")` | 켜짐 |
+| `level.get_node("Pieces/ground/Skin/Shrines/a_stone1/Candles")` | 켜짐 |
+| `level.get_node("Props/BOSS/Skin/Seokdeung/Left1/Candles")` (F·I·L) | 켜짐 |
+| `level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")` | 꺼짐 |
+
+수동 설정은 현재 맵이 열려 있는 동안 유지한다. 다시 열면 위의 시작 상태로 돌아간다. 발차기로만 끈 모닥불은 8초 뒤 다시 켜진다. 그 전에 `set_lit(false)`를 호출하면 자동 점화를 취소한다. `set_lit(true)`로 즉시 켤 수도 있다. 수동으로 전환할 때는 불씨를 뿌리지 않고 표적이나 진행 기록을 바꾸지 않는다.
+
+소등하면 불꽃, 바닥빛, 벽과 돌의 반사광, 인물에 닿는 조명이 함께 꺼진다. 장작과 재, 초와 받침돌은 남는다. 야간 지면 셰이더는 다음 `_process`에서 광원 상태를 읽는다.
+
+점등 검사에는 격리된 사용자 폴더를 쓴다. 첫 명령은 기본으로 A와 F의 동작을 검사한다. 끝에 `-- abcdefghijklmno`를 붙이면 15개 맵을 확인한다.
+
+```sh
+HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://tests/fire_sources.gd
+HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://tests/campfire.gd
+```
 
 ## 기도굴 앞 서낭돌
 

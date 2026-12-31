@@ -19,15 +19,42 @@ const CAVE := [Vector3(-0.21, 0.15, DEEP + 0.02), Vector3(0.02, 0.23, DEEP + 0.0
 		Vector3(0.165, 0.10, DEEP + 0.045)]
 enum Site { SHRINE_BOX = 1, STONE_LAMP, GROTTO }
 
+var _lit := true
+var _wick: Vector4
+var _flames: Array[MeshInstance3D] = []
+var _coats: Array[ShaderMaterial] = []
+var _bounce: ShaderMaterial
+var _spill: MeshInstance3D
+var _lamp: OmniLight3D
+
+
+## 한 건물의 초를 함께 켠다. 촛대와 받침돌은 남기고, 돌을 집었다 놓아도 같은 반사광을 쓴다.
+func set_lit(on: bool) -> void:
+	_lit = on
+	for fire in _flames:
+		fire.visible = on
+	if _spill:
+		_spill.visible = on
+	if _lamp:
+		_lamp.visible = on
+	for coat in _coats:
+		coat.set_shader_parameter("candle", _wick if on else Vector4.ZERO)
+	if _bounce:
+		_bounce.set_shader_parameter("count", _flames.size() if on else 0)
+
+
+func is_lit() -> bool:
+	return _lit
+
 
 static func shrine(house: Node3D, stage: Node, seat: float) -> void:
 	var candles := new()
 	candles._place(house, stage, Site.SHRINE_BOX, SHRINE, seat)
 
 
-static func lantern(lamp: Node3D, stage: Node) -> void:
+static func lantern(lamp: Node3D, stage: Node, lit := true) -> void:
 	var candles := new()
-	candles._place(lamp, stage, Site.STONE_LAMP, LANTERN, 1.638)
+	candles._place(lamp, stage, Site.STONE_LAMP, LANTERN, 1.638, lit)
 
 
 static func cave(den: Node3D, stage: Node, floor_y: float) -> void:
@@ -42,10 +69,11 @@ static func cave(den: Node3D, stage: Node, floor_y: float) -> void:
 		lamp.position = Vector3(0.0, floor_y + 0.75, DEEP - 0.42)
 		var at := den.global_position
 		lamp.set_meta(&"den", Vector4(at.x, at.y, at.z, den.global_rotation.y))
+		candles._lamp = lamp
 		candles.add_child(lamp)
 
 
-func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float) -> void:
+func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float, lit := true) -> void:
 	name = "Candles"
 	host.add_child(self)
 	var bed := _shelf(seat) if site == Site.GROTTO else null
@@ -53,7 +81,7 @@ func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float) -
 	if bed:
 		$Shelf.material_overlay = reflection()
 	var flame: Vector3 = $Flame2.position if bed else $Flame1.position
-	var wick := Vector4(absf(flame.x), flame.y + 0.04, flame.z, site)
+	_wick = Vector4(absf(flame.x), flame.y + 0.04, flame.z, site)
 	# 불과 같은 좌표계에서 채색하는 부재만 받는다. 바깥 산, 처마 위, 돌을 집은 뒤의 빈 자리에는 번지지 않는다.
 	var parts: Array
 	match site:
@@ -61,13 +89,14 @@ func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float) -
 		Site.STONE_LAMP: parts = [host.get_node(^"Stone")]
 		Site.GROTTO: parts = [host.get_node(^"Granite/Rock")]
 	for part: MeshInstance3D in parts:
-		var coat := part.get_surface_override_material(0) as ShaderMaterial
-		coat.set_shader_parameter("candle", wick)
+		_coats.append(part.get_surface_override_material(0) as ShaderMaterial)
 	if stage:
 		_pool(stage, site)
 	for part: GeometryInstance3D in get_children():
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		part.visibility_range_end = 70.0
+	set_lit(lit)
+	add_to_group(&"fire_sources")
 
 
 func _shelf(seat: float) -> TriangleMesh:
@@ -90,15 +119,17 @@ func _shelf(seat: float) -> TriangleMesh:
 
 # 가장 가까운 돌 두 종류에만 실제 심지 위치를 넘긴다. 돌이 선반을 떠나면 반사광을 뗀다.
 func reflection() -> ShaderMaterial:
+	if _bounce:
+		return _bounce
 	var lights := PackedVector3Array()
-	for fire: MeshInstance3D in find_children("Flame*", "MeshInstance3D", false, false):
+	for fire in _flames:
 		lights.append(fire.global_position + Vector3.UP * 0.04)
-	var bounce := ShaderMaterial.new()
-	bounce.shader = REFLECT
-	bounce.set_shader_parameter("count", lights.size())
+	_bounce = ShaderMaterial.new()
+	_bounce.shader = REFLECT
+	_bounce.set_shader_parameter("count", lights.size() if _lit else 0)
 	lights.resize(3)
-	bounce.set_shader_parameter("wicks", lights)
-	return bounce
+	_bounce.set_shader_parameter("wicks", lights)
+	return _bounce
 
 
 static func _height(bed: TriangleMesh, x: float, z: float) -> float:
@@ -135,6 +166,7 @@ func _stand(sticks: Array, seat: float, bed: TriangleMesh) -> void:
 		fire.extra_cull_margin = SPAN * 0.5
 		fire.position = Vector3(stick.x, seat + _height(bed, stick.x, stick.z) + stick.y + WICK, stick.z)
 		add_child(fire)
+		_flames.append(fire)
 
 
 # 바닥빛은 건물의 열린 쪽으로만 뻗고, 기도굴의 돌바닥 위와 먹선 아래에 그린다.
@@ -173,10 +205,10 @@ func _pool(stage: Node, site: Site) -> void:
 		gain = 0.40 if site == Site.GROTTO else 1.12
 	paint.set_shader_parameter("strength", gain)
 	mesh.surface_set_material(0, paint)
-	var pool := MeshInstance3D.new()
-	pool.name = "Spill"
-	pool.mesh = mesh
-	add_child(pool)
+	_spill = MeshInstance3D.new()
+	_spill.name = "Spill"
+	_spill.mesh = mesh
+	add_child(_spill)
 
 
 # 한 받침의 초와 심지를 한 그물로 짓는다. 윗동은 꿀빛, 밑동은 굳은 촛농이다.
