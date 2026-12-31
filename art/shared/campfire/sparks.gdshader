@@ -15,7 +15,7 @@ void vertex() {
 	vec4 spot = MODELVIEW_MATRIX * vec4(pos,1.);
 	vec2 tip = UV * 2. - 1.;
 	tip.x += tip.y * .37 * sin(angle + 6.*t);
-	spot.xy += tip * vec2(.023,.042) * (.6+.65*UV2.y);
+	spot.xy += tip * vec2(.023,.042) * (.6+.65*UV2.y) * length(MODEL_MATRIX[0].xyz);
 	POSITION = PROJECTION_MATRIX * spot;
 }
 void fragment() {

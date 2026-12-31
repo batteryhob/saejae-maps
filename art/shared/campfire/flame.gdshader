@@ -13,7 +13,9 @@ void vertex() {
 	vec3 right = normalize(vec3(sight.z, 0., -sight.x) + vec3(.00001, 0., 0.));
 	vec3 up = mix(vec3(0., 1., 0.), normalize(cross(sight, right)), .45);
 	point = VERTEX.xy + vec2(0., .39);
-	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + right * point.x + up * point.y, 1.);
+	// 카메라를 향해 다시 세운 면에도 장작과 같은 배율을 적용한다.
+	vec3 offset = (right * point.x + up * point.y) * length(MODEL_MATRIX[0].xyz);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + offset, 1.);
 }
 
 // 불꽃마다 밑동은 고정하고 올라가는 파동이 끝을 끌어당긴다.

@@ -7,6 +7,7 @@ const ASH = preload("res://art/shared/campfire/ash.gdshader")
 const FLAME = preload("res://art/shared/campfire/flame.gdshader")
 const SPARK = preload("res://art/shared/campfire/sparks.gdshader")
 const PAPER = preload("res://art/shared/hanji.png")
+const FIRE_SCALE := Vector3.ONE * 1.05
 
 @export var starts_lit := true
 
@@ -38,12 +39,15 @@ func _ready() -> void:
 	logs.material_override = _wood
 	stack.add_child(logs)
 	logs.global_basis = Basis(Quaternion(Vector3.UP, up)) * stack.global_basis
+	logs.scale = FIRE_SCALE
 	Ink.new().trace(logs, "boulder")
 	_soot = _paint(ASH)
 	_soot.render_priority = -6
 	_view(stack, "Ash", _bed(stack, stage), _soot)
 	_fire = Node3D.new()
 	_fire.name = "Fire"
+	# 장작과 불길만 함께 키운다. 재는 원래 범위로 지면을 따라간다.
+	_fire.scale = FIRE_SCALE
 	stack.add_child(_fire)
 	var flame := QuadMesh.new()
 	flame.size = Vector2(1.70, 1.80)

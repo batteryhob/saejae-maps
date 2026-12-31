@@ -215,6 +215,9 @@ func _inspect(prop: Camp, tag: String) -> void:
 		_check(false, tag + " 장작·불꽃 누락")
 		return
 	_check(fire.find_children("*", "OmniLight3D", true, false).size() == 1, tag + " 광원 수 오류")
+	var size := Vector3.ONE * 1.05
+	for part: Node3D in [logs, fire.get_node("Flame"), fire.get_node("Cinders")]:
+		_check(part.global_basis.get_scale().is_equal_approx(size), tag + "/" + part.name + " 배율 불일치")
 	var p := prop.global_position
 	var normal: Vector3 = current_scene.ground.normal(p.x, p.z)
 	_check(logs.global_basis.y.normalized().dot(normal) > cos(deg_to_rad(15.0)), tag + " 장작 경사 불일치")
@@ -237,14 +240,15 @@ func _inspect(prop: Camp, tag: String) -> void:
 	var bounds := ash.mesh.get_aabb()
 	_check(maxf(bounds.position.x, bounds.position.z) <= -1.25 and minf(bounds.end.x, bounds.end.z) >= 1.25,
 			tag + " 바닥 번짐이 중간에 잘림")
-	_wash_contact(ash, tag)
+	_check(ash.global_basis.get_scale().is_equal_approx(Vector3.ONE), tag + " 재 크기 변경")
+	_wash_contact(ash, tag, .012)
 
 
-func _wash_contact(patch: MeshInstance3D, tag: String, expected: float = 0.) -> void:
+func _wash_contact(patch: MeshInstance3D, tag: String, expected: float) -> void:
 	for v: Vector3 in patch.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		var at := patch.to_global(v)
 		var lift := at.y - float(current_scene.ground.height(at.x, at.z))
-		if lift <= 0.0 or lift > .02 or (expected > 0. and absf(lift - expected) > .0002):
+		if absf(lift - expected) > .0002:
 			_check(false, "%s 바닥 번짐의 지면 이격 %.3f m" % [tag, lift])
 			break
 
