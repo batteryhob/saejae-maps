@@ -1,0 +1,134 @@
+extends RefCounted
+## 너럭여울에서 고른 A·B 중간 비율. 로컬 -Z가 앞, 장승은 +X, 이정표는 -X를 가리킨다.
+## 외형만 만든다. 지형과의 접점, 길의 방향과 계절은 설치하는 쪽에서 정한다.
+const Wood := preload("res://jeongja/paint.gd")
+const Ink := preload("res://art/shared/season/ink.gd")
+const GUARDIAN := preload("jangseung.glb")
+const GUIDE := preload("guide.glb")
+const GLYPHS := preload("glyphs.png")
+const DESTINATIONS := ["송곳니재", "감투바위재", "용추물목", "노을고개", "학둥지봉"]
+const MARKS := {&"Gwan": 4, &"Back": 4, &"WingL": 4, &"WingR": 4, &"Board": 6, &"LowerPin": 7, &"TopPin": 7}
+const UNIFORMS := """
+uniform int way_kind = 0;
+uniform bool mirror_sign = false;
+uniform sampler2D letters : filter_linear_mipmap_anisotropic, repeat_disable;
+"""
+const ADD := """
+    vec2 p = UV2;
+    vec3 way_ink=vec3(.081,.059,.079)+.018*brush;
+    if(way_kind==1){
+        float front=1.-smoothstep(-.05,.05,local_p.z);
+        float x=abs(p.x);
+        float y=p.y+.0018*hand+.00095*dab.g;
+        float outer=1.-smoothstep(.119,.143,x);
+        vec2 ck = (vec2(x,y)-vec2(.107,1.609))/vec2(.035,.019);
+        float cheek=1.-smoothstep(.53,1.18,length(ck)+.16*brush);
+        colour=mix(colour,colour*vec3(1.09,.46,.39),front*cheek*.88);
+        float brow_t=(x-.077)/.066;
+        float arch=1.-brow_t*brow_t;
+        float eyes=1.-smoothstep(.0025,.0105,abs(y-1.671-.033*arch)-.003*arch);
+        eyes*=smoothstep(.022,.038,x)*outer;
+        float brow=1.-smoothstep(.008,.016,abs(y-1.741-.045*arch)-.006*arch);
+        brow*=smoothstep(.002,.021,x)*(1.-smoothstep(.115,.145,x));
+        float distance_=abs(y-1.519-.033*x*x/.011);
+        float smile=(1.-smoothstep(.006,.011,distance_-.005*(1.-x/.125)))*(1.-smoothstep(.087,.113,x));
+        float vermilion=(1.-smoothstep(.014,.028,distance_))*(1.-smoothstep(.074,.119,x));
+        colour=mix(colour,colour*vec3(1.07,.52,.49),vermilion*front*.74);
+        colour=mix(colour,way_ink*1.25,front*max(max(eyes,smile),.925*brow));
+    }
+    else if(way_kind==4){
+        float light_ink=clamp(.24+.27*tilt+.24*brush+.20*hand+.22*(load-.86),0.,1.);
+        vec3 blue_ink=mix(vec3(.048,.053,.095),vec3(.343,.416,.477),light_ink);
+        colour=mix(blue_ink,colour,.125+.10*max(.0,brush)+.04*hand);
+    }
+    else if(way_kind==6){
+        vec2 st = p + vec2(.003*dab.r+.001*hand,.016*sin(p.x*19.)+.008*brush+.01*dab.g+.02*(p.x-.5));
+        float dry_ink=clamp(.895-.16*dab.g-.13*hand-.19*max(0.,brush),.47,.973);
+        // The post covers the first few centimetres of the reverse side.
+        bool reverse = local_p.z > -.109;
+        if(reverse) st.x=(st.x-.055)/.945;
+        if(reverse != mirror_sign) st.x=1.-st.x;
+        float writing=texture(letters,st).r;
+        float face=smoothstep(.008,.025,abs(local_p.z+.109));
+        vec3 cut=mix(vec3(.11,.06,.068),vec3(.31,.094,.042),clamp(.28+.26*hand,.0,1.));
+        // Keep the shaded side legible, before applying the same seasonal wash.
+        float bounce_wood=mix(.295,.16,lit1);
+        colour=mix(colour,vec3(.87,.652,.391)+.14*brush+.038*hand,face*bounce_wood);
+        colour=mix(colour,cut,face*writing*dry_ink);
+    }
+    else if(way_kind==7){
+        colour*=vec3(.62,.54,.56);
+    }
+"""
+
+static var _pen: Shader
+static var _atlas: Image
+
+
+static func make(guardian: bool, dest: String, distance_ri: float, mirrored: bool = false) -> Node3D:
+	var wood := (GUARDIAN if guardian else GUIDE).instantiate() as Node3D
+	var ink := Ink.new()
+	var parts := wood.find_children("*", "MeshInstance3D", true, false)
+	for part: MeshInstance3D in parts:
+		ink.trace(part, "boulder")
+	Wood.paint(wood, true, 0.88)
+	if not _pen:
+		_pen = _brush()
+	for part: MeshInstance3D in parts:
+		var mat := part.get_surface_override_material(0) as ShaderMaterial
+		mat.shader = _pen
+		var kind: int = MARKS.get(part.name, int(guardian))
+		mat.set_shader_parameter("way_kind", kind)
+		if part.name == &"Board":
+			mat.set_shader_parameter("letters", _label(dest, distance_ri))
+			mat.set_shader_parameter("mirror_sign", mirrored)
+	if mirrored:
+		wood.scale.x = -1.0
+	var root := Node3D.new()
+	root.name = wood.name
+	root.add_child(wood)
+	return root
+
+
+# 계절마다 사본을 경로로 구분한다. 독립된 이름이 없으면 첫빛과 장마가 이 채색을 건너뛴다.
+static func _brush() -> Shader:
+	var source := Wood.LOOK.code
+	var finish := "    colour=ss_hold("
+	var uniforms := "uniform float paint_load"
+	assert(source.count(uniforms) == 1 and source.count(finish) == 1)
+	var pen := Shader.new()
+	pen.resource_path = "res://waymark/painted/timber.gdshader"
+	pen.code = source.replace(uniforms, UNIFORMS + uniforms).replace(finish, ADD + finish)
+	return pen
+
+
+# 앞 다섯 줄은 지명, 끝 두 줄은 0~5와 6~9, 소수점, 리. 획을 먼저 한 줄로 합쳐
+# 밉맵을 만드므로 멀리 물러나도 옆 글자가 번지지 않는다.
+static func _label(dest: String, distance_ri: float) -> Texture2D:
+	var row := DESTINATIONS.find(dest)
+	if row < 0 or distance_ri < 0 or not is_finite(distance_ri):
+		push_error("이정표 지명이나 거리를 확인하세요. %s %s" % [dest, distance_ri])
+		return null
+	if not _atlas:
+		_atlas = GLYPHS.get_image()
+		_atlas.convert(Image.FORMAT_R8)
+	var name_width := dest.length() * 200 + 16
+	var digits := String.num(snappedf(distance_ri, 0.1), 1).trim_suffix(".0")
+	var slots: Array[Rect2i] = []
+	var width := name_width + 20
+	for symbol in digits:
+		var rect := Rect2i(600, 1536, 60, 256)
+		if symbol != ".":
+			var n := symbol.to_int()
+			rect = Rect2i((n % 6) * 150, 1280 if n < 6 else 1536, 150, 256)
+		slots.append(rect)
+		width += rect.size.x
+	slots.append(Rect2i(660, 1536, 196, 256))
+	var line := Image.create_empty(width + 196, 256, false, Image.FORMAT_R8)
+	line.blit_rect(_atlas, Rect2i(0, row * 256, name_width, 256), Vector2i.ZERO)
+	var x := name_width + 20
+	for rect in slots:
+		line.blit_rect(_atlas, rect, Vector2i(x, 0))
+		x += rect.size.x
+	line.generate_mipmaps()
+	return ImageTexture.create_from_image(line)
