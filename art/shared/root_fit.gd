@@ -25,10 +25,19 @@ const ROOT_ENDS = {
 # The catalogue uses the same root tips on the near and middle meshes. Fit once per
 # active root position and reuse across both distances. The packed values
 # drive wood vertices only. Keep the trunk axis, crown and shadows aligned.
+const SUPPORT_RANGE := 2.0
 var root_fit_cache:Dictionary={}
+var _host:Node3D
+
+func _init(host:Node3D=null):
+	_host=host
+
 func fit(key:String, pose:Transform3D, ground, level:Node3D=null)->Color:
 	var origin:=pose.origin
 	if root_fit_cache.has(origin):return root_fit_cache[origin]
+	# A tree placed above the height grid stands on a separate collision surface.
+	if _host and origin.y-ground.height(origin.x,origin.z)>SUPPORT_RANGE:
+		level=_host
 	var reach:=1.0
 	var gap:=0.0
 	for factor in [1.,.90,.80,.70,.60,.50,.40,.30,.20,.10,.05,0.]:
@@ -41,7 +50,7 @@ func fit(key:String, pose:Transform3D, ground, level:Node3D=null)->Color:
 			var surface=ground.height(x,z)
 			if level:
 				# The grid describes the valley below the playable wall cap.
-				var query=PhysicsRayQueryParameters3D.create(Vector3(x,origin.y+2.,z),Vector3(x,origin.y-2.,z),1)
+				var query=PhysicsRayQueryParameters3D.create(Vector3(x,origin.y+SUPPORT_RANGE,z),Vector3(x,origin.y-SUPPORT_RANGE,z),1)
 				var hit=level.get_world_3d().direct_space_state.intersect_ray(query)
 				if hit.is_empty():
 					gap=INF

@@ -12,13 +12,10 @@ uniform sampler2D root_mask : hint_default_black, filter_linear_mipmap, repeat_d
 uniform vec4 path_bounds = vec4(0.0);
 uniform bool autumn = false;
 uniform bool wall = false;
-uniform vec3 walker = vec3(0.,-9999.,0.);
 varying vec3 position_ws;
 varying vec3 normal_ws;
 varying vec3 sunlight;
 varying float press;
-varying vec4 figure;
-varying float figure_z;
 
 float dab(vec2 at_) {
     return clamp((texture(paper, at_).r - .57) * 3.9, -1.05, 1.05);
@@ -31,10 +28,6 @@ float dab(vec2 at_) {
 void vertex() {
     position_ws = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
     normal_ws = normalize(MODEL_NORMAL_MATRIX * NORMAL);
-    vec4 foot = VIEW_MATRIX * vec4(walker,1.);
-    vec4 head = VIEW_MATRIX * vec4(walker+vec3(0.,1.75,0.),1.);
-    figure = ss_figure(PROJECTION_MATRIX * foot, PROJECTION_MATRIX * head);
-    figure_z = -foot.z;
 }
 
 void fragment() {
@@ -90,10 +83,6 @@ void fragment() {
     lit = yeoul_wet(lit,p,n,massif,stroke,tooth,freeze);
     if (!wall) lit = shelter_ground(lit,p,wash,stroke,tooth,freeze);
     shade = ss_shade(lit,0.);
-
-    float halo = ss_halo(SCREEN_UV,figure,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y)*smoothstep(-.4,.8,d-figure_z);
-    lit *= 1.-.17*halo;
-    shade *= 1.-.17*halo;
 
     vec4 veil = ss_veil(p,d);
     lit = mix(lit,veil.rgb,veil.a);

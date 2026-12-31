@@ -19,7 +19,7 @@ const DEN := Vector2(2.4, 2.4)  # 기도굴의 가운데에서 안벽까지(m)
 var _map := ""
 var _air: Environment
 var _clouds: Array[ShaderMaterial] = []  # 하늘과 먼 산
-var _line: ShaderMaterial  # 솟은 땅의 먹선
+var _snow_surfaces: Array[ShaderMaterial] = []  # 눈이 쌓이는 땅과 그 먹선
 
 
 ## 그 높이의 적설 단계 0~1. 땅, 나무, 돌, 날리는 눈이 함께 쓴다.
@@ -170,16 +170,17 @@ func _raise_line(host: Node) -> void:
 		if ink == null:
 			ink = (line.material_override as ShaderMaterial).duplicate()
 			ink.shader = _lift(ink.shader)
+			_snow_surfaces.append(ink)
 			for key: String in ["bounds", "drift", "vale", "vale_bounds"]:
 				ink.set_shader_parameter(key, host.land.get_shader_parameter(key))
 		line.material_override = ink
-	_line = ink
 
 
-## 걷는 이의 자리. 발밑의 눈이 내려앉을 때 땅의 먹선도 함께 내린다. 땅에는 grove.gd가 넘긴다.
+## 발밑의 눈과 먹선을 같은 위치에서 함께 내린다.
 func follow(at: Vector3) -> void:
-	if _line:
-		_line.set_shader_parameter("walker", at)
+	var feet := Vector2(at.x, at.z)
+	for surface in _snow_surfaces:
+		surface.set_shader_parameter("snow_feet", feet)
 
 
 func _lift(flat: Shader) -> Shader:
@@ -192,7 +193,7 @@ func _lift(flat: Shader) -> Shader:
 		return flat
 	var copy := Shader.new()
 	copy.resource_path = path
-	copy.code = flat.code.replace(BRUSH, BRUSH + '\nuniform vec4 bounds;\nuniform vec3 walker = vec3(0.,-9999.,0.);\n#define STILL_GROUND\n#include "%sheap.gdshaderinc"' % home) \
+	copy.code = flat.code.replace(BRUSH, BRUSH + '\nuniform vec4 bounds;\n#define STILL_GROUND\n#include "%sheap.gdshaderinc"' % home) \
 			.replace(seat, seat + "    at.y+=still_heap(at.xz,bounds)*smoothstep(.70,.88,n.y)*still_part(at,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);\n")
 	_made[path] = copy
 	return copy
@@ -259,6 +260,7 @@ func lay(land: ShaderMaterial, mask: Image, stage) -> void:
 	_map = stage.data.map
 	_settle(land, stage.ground)
 	land.shader = relight(land.shader)
+	_snow_surfaces.append(land)
 	land.set_shader_parameter("drift", _plot(mask, stage))
 	var walk := mask.duplicate() as Image
 	walk.adjust_bcs(TREAD, 1.0, 1.0)

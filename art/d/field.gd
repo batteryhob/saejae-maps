@@ -211,8 +211,6 @@ func settle_mist():
 func _process(_delta):
 	if not player:return
 	for mat in clearances:mat.set_shader_parameter("actor_base",player.global_position)
-	for mat in [shader_land,shader_rock]:
-		if mat:mat.set_shader_parameter("walker",player.global_position)
 	highland.visible=player.global_position.distance_to(Vector3(4,122,-150))<86.
 	if cliff_meadow:cliff_meadow.visible=player.global_position.distance_to(Vector3(2,49,-124))<104.
 	var point:=Vector2(player.global_position.x,player.global_position.z)

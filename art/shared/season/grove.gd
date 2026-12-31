@@ -36,7 +36,7 @@ var climate:float
 var index:String
 var built := false
 var clearance
-var root_fitter = preload("res://art/shared/root_fit.gd").new()
+var root_fitter = preload("res://art/shared/root_fit.gd").new(self)
 var counts := {}
 var meshes := {}
 var paints := {}
@@ -53,7 +53,7 @@ var lower_counts := {}
 var vale := {}
 var land:ShaderMaterial
 var cliff:ShaderMaterial
-var faces:Array[ShaderMaterial]=[] # 벽에서 따로 칠하는 면. 걷는 이의 자리를 땅과 함께 받는다
+var faces:Array[ShaderMaterial]=[] # 벽에서 따로 칠하는 면
 
 func _ready():
 	stage=get_parent()
@@ -952,6 +952,3 @@ func _process(_delta):
 	_stream_tiles(Vector2(actor.x, actor.z))
 	for mat in paints.values():
 		mat.set_shader_parameter("actor_base", actor)
-	land.set_shader_parameter("walker",actor)
-	cliff.set_shader_parameter("walker",actor)
-	for face in faces:face.set_shader_parameter("walker",actor)

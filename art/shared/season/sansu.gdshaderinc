@@ -331,23 +331,4 @@ float ss_frost(vec3 at_){
 float ss_rise(vec3 at_){
     return at_.y-textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.).r;
 }
-
-// Hongun-takwol, painting the cloud to bring out the moon. The wash gathers
-// behind the walker, so that a pale figure reads on pale ground.
-// page_: SCREEN_UV. fig_: feet.xy and head.xy on the same page.
-float ss_halo(vec2 page_,vec4 fig_,float ratio_){
-    vec2 k_=vec2(ratio_,1.);
-    vec2 a_=fig_.xy*k_;
-    vec2 ab_=fig_.zw*k_-a_;
-    float l_=max(length(ab_),.0001);
-    vec2 o_=page_*k_-a_;
-    float t_=clamp(dot(o_,ab_)/(l_*l_),0.,1.);
-    float r_=length(o_-ab_*t_)/l_;
-    return exp(-r_*r_*5.6)*step(fig_.y,1.5);
-}
-// The figure on the page, from clip coordinates of the feet and the head.
-vec4 ss_figure(vec4 feet_,vec4 head_){
-    if(feet_.w<.2||head_.w<.2)return vec4(9.);
-    return vec4(feet_.xy/feet_.w,head_.xy/head_.w)*.5+.5;
-}
 #endif

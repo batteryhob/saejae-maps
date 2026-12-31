@@ -13,6 +13,7 @@ vec2 still_lee(vec2 p_){
     return vec2(dot(p_,STILL_WIND),dot(p_,vec2(-STILL_WIND.y,STILL_WIND.x)));
 }
 #ifdef STILL_GROUND
+uniform vec2 snow_feet = vec2(-9999.);
 uniform sampler2D drift : hint_default_black,filter_linear,repeat_disable; // R 눈이 솟아도 되는 몫. 길, 공터, 지물, 벽 앞은 0이다
 // 눈이 걷는 땅 위로 솟은 높이(m). 그림일 뿐이고 발은 늘 원래 땅을 딛는다.
 float still_heap(vec2 p_,vec4 frame_){
@@ -24,9 +25,8 @@ float still_heap(vec2 p_,vec4 frame_){
     return open_*mix(.05,.40,level_)*(1.+.36*wave_);
 }
 // 걷는 이의 발밑과 카메라 앞에서는 눈이 내려앉는다. 발은 늘 딛는 자리에 보이고 렌즈는 눈에 묻히지 않는다.
-// 땅과 땅의 먹선이 같은 값으로 내려앉는다. walker는 부르는 쪽이 먼저 선언한다.
 float still_part(vec3 at_,vec3 lens_){
-    return smoothstep(.95,2.7,distance(at_.xz,walker.xz))*smoothstep(1.7,4.6,distance(at_,lens_));
+    return smoothstep(.95,2.7,distance(at_.xz,snow_feet))*smoothstep(1.7,4.6,distance(at_,lens_));
 }
 #endif
 #endif

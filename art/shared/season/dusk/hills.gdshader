@@ -12,13 +12,10 @@ uniform float aspect;
 uniform bool wall;
 uniform bool summer_banks = false; // 물이 흐르는 맵의 젖은 물가. 이름은 season/hills.gdshader와 같다
 uniform bool dry_fall = false;     // 물이 끊긴 폭포가 지나던 면
-uniform vec3 walker = vec3(0.,-9999.,0.);
 varying vec3 world_p;
 varying vec3 world_n;
 varying vec3 direct;
 varying float press;
-varying vec4 figure;
-varying float figure_z;
 #include "res://art/shared/season/dusk/light.gdshaderinc"
 #include "res://art/shared/season/dusk/coals.gdshaderinc"
 #include "res://art/shared/season/sansu_land.gdshaderinc"
@@ -46,10 +43,6 @@ void vertex(){
         float cut=smoothstep(.35,.76,.65*textureLod(paper,.08*st,2.).r+.35*textureLod(paper,.023*st,2.).r);
         VERTEX.y-=.62*smoothstep(4.,16.,world_p.y-low)*cut;
     }
-    vec4 foot=VIEW_MATRIX*vec4(walker,1.);
-    vec4 head=VIEW_MATRIX*vec4(walker+vec3(0.,1.75,0.),1.);
-    figure=ss_figure(PROJECTION_MATRIX*foot,PROJECTION_MATRIX*head);
-    figure_z=-foot.z;
 }
 
 void fragment(){
@@ -280,11 +273,6 @@ void fragment(){
     }
     float ink=fw_soak(p,px,py,n,d,rock,lit,shade);
 
-    float halo=ss_halo(SCREEN_UV,figure,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y)*smoothstep(-.4,.8,d-figure_z);
-    float moon=1.-halo*.17;
-    lit*=moon;
-    shade*=moon;
-
     // 풀밭은 풀잎과 같은 식으로 물든다. 드러난 바위만 볕에서 살구색, 그늘에서 남색 먹이 된다.
     vec3 lens=INV_VIEW_MATRIX[3].xyz;
     vec3 gilt=dusk_gild(lit,dusk_toward(p-lens));
@@ -309,12 +297,12 @@ void fragment(){
         cool=mix(cool,cool*vec3(.620,.580,.640),.52*licked*bare);
     }
     if(brushed<.5 && stain>.01){
-        vec3 lashed=mix(vec3(.070,.058,.066),vec3(.265,.226,.234),smoothstep(-.35,.95,.7*stroke+.6*fibre))*moon;
+        vec3 lashed=mix(vec3(.070,.058,.066),vec3(.265,.226,.234),smoothstep(-.35,.95,.7*stroke+.6*fibre));
         gilt=mix(gilt,lashed,.92*stain);
         cool=mix(cool,lashed*vec3(.760,.735,.830),.92*stain);
     }
     if(ash>.01){
-        remains*=moon*(1.-.42*root); // 산 나무와 돌의 발치에 앉는 그늘은 재 위에도 남는다
+        remains*=1.-.42*root; // 산 나무와 돌의 발치에 앉는 그늘은 재 위에도 남는다
         gilt=mix(gilt,remains,ash);
         cool=mix(cool,brushed>.5?remains*vec3(.660,.625,.690)+vec3(.008,.007,.014):dusk_gloam(remains),ash);
     }
@@ -339,7 +327,7 @@ void fragment(){
         float laden=seat*carried;
         float foot=smoothstep(.70,.90,n.y)*smoothstep(.10,.50,laden);
         vec4 cinna=dusk_cinnabar(p,px,py,n,laden,seat*nook,max(.42*foot,1.9*live-.55),abs(dot(n,eye)),TIME)*max(seat,smoothstep(0.,.12,live));
-        cinna.rgb=mix(cinna.rgb*moon,cinna.a*veil.rgb,veil.a*mix(1.,.25,smoothstep(.10,.55,cinna.r/max(cinna.a,.05))));
+        cinna.rgb=mix(cinna.rgb,cinna.a*veil.rgb,veil.a*mix(1.,.25,smoothstep(.10,.55,cinna.r/max(cinna.a,.05))));
         gilt=gilt*(1.-cinna.a)+cinna.rgb;
         cool=cool*(1.-cinna.a)+cinna.rgb;
     }

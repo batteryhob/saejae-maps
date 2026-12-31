@@ -12,13 +12,10 @@ uniform float thaw;
 uniform float aspect;
 uniform bool wall;
 uniform bool summer_banks = false;
-uniform vec3 walker = vec3(0.,-9999.,0.);
 varying vec3 world_p;
 varying vec3 world_n;
 varying vec3 direct;
 varying float press;
-varying vec4 figure;
-varying float figure_z;
 #include "res://art/shared/season/sansu_land.gdshaderinc"
 #include "res://art/shared/season/fall_wash.gdshaderinc"
 
@@ -111,10 +108,6 @@ void vertex(){
         float cut=smoothstep(.35,.76,.65*grain+.35*mark);
         VERTEX.y-=.62*relief*cut;
     }
-    vec4 foot=VIEW_MATRIX*vec4(walker,1.);
-    vec4 head=VIEW_MATRIX*vec4(walker+vec3(0.,1.75,0.),1.);
-    figure=ss_figure(PROJECTION_MATRIX*foot,PROJECTION_MATRIX*head);
-    figure_z=-foot.z;
 }
 
 void fragment(){
@@ -240,11 +233,6 @@ void fragment(){
 
     // 폭포가 적신 바위. 흙, 풀, 눈, 길은 그대로 둔다.
     fw_soak(p,px,py,n,d,(1.-soil)*(1.-snow)*(1.-path)*(1.-cap)*(1.-smoothstep(.62,.86,n.y)),lit,shade);
-
-    float halo=ss_halo(SCREEN_UV,figure,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y)*smoothstep(-.4,.8,d-figure_z);
-    float moon=1.-halo*mix(.17,.24,snow);
-    lit*=moon;
-    shade*=moon;
 
     vec4 veil=ss_veil(p,d);
     lit=mix(lit,veil.rgb,veil.a);

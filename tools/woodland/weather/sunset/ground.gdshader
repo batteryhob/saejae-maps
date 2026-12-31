@@ -11,13 +11,10 @@ uniform sampler2D litter : hint_default_black,filter_linear,repeat_disable; // R
 uniform vec4 bounds;
 uniform float aspect;
 uniform bool wall;
-uniform vec3 walker = vec3(0.,-9999.,0.);
 varying vec3 world_p;
 varying vec3 world_n;
 varying vec3 direct;
 varying float press;
-varying vec4 figure;
-varying float figure_z;
 #include "dusk.gdshaderinc"
 #include "res://art/shared/season/sansu_land.gdshaderinc"
 
@@ -28,10 +25,6 @@ float dab(vec2 at_){
 void vertex(){
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
-    vec4 foot=VIEW_MATRIX*vec4(walker,1.);
-    vec4 head=VIEW_MATRIX*vec4(walker+vec3(0.,1.75,0.),1.);
-    figure=ss_figure(PROJECTION_MATRIX*foot,PROJECTION_MATRIX*head);
-    figure_z=-foot.z;
 }
 
 void fragment(){
@@ -114,11 +107,6 @@ void fragment(){
         lit=mix(mix(lit,leaf,soaked),leaf,cover);
         shade=mix(mix(shade,leaf*vec3(.70,.60,.72),soaked),leaf*vec3(.720,.590,.720),cover);
     }
-
-    float halo=ss_halo(SCREEN_UV,figure,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y)*smoothstep(-.4,.8,d-figure_z);
-    float moon=1.-halo*.17;
-    lit*=moon;
-    shade*=moon;
 
     // 풀밭은 풀잎과 같은 식으로 물든다. 드러난 바위만 볕에서 살구색, 그늘에서 보랏빛 먹이 된다.
     vec3 lens=INV_VIEW_MATRIX[3].xyz;
