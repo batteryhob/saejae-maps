@@ -11,7 +11,8 @@ A~O 열다섯 탐험맵의 데이터 형식, 함수, 상태, 판정을 정하는
 
 - 그림은 판정과 진행 상태를 읽는다. 현행판은 필수 장면을 모두 갖춰야 열린다. 필수 모델 누락이나 그림에 잘못 들어간 카메라·충돌체는 로딩 오류다. 일시정지, `map`과 `menu` 입력, 마우스 가두기는 `Hud`가 맡으므로 HUD를 바꾸면 셋을 넘겨받는다. 마우스를 가두지 않으면 마우스로 시점이 돌지 않는다.
 - [건축 통합판](vistas15/README.md)은 A~O의 지형·수계와 계절별 환경 아트에 구조물을 얹는다. 아래는 1스테이지 중심의 데이터 예시다. 현재 설치 기준은 각 맵의 장면과 건물별 설치표를 확인한다.
-- 그림은 `res://art/<map>/<id>.tscn`에 둔다. 조작, 충돌, id는 그림 장면에 넣지 않는다. 장면 루트에 `on_state(state: String)`가 있으면 놓인 물건의 상태를 받는다.
+- [갈림길](../waymark/forks.json)과 [모닥불](../art/shared/campfire/README.md)은 지면 외형에 속한다. 장승은 성황당으로 향하는 마지막 갈림길, 목제 이정표는 출구 방향 두 곳에 둔다. 표기 거리는 1리 393 m 기준으로 소수 첫째 자리까지 반올림한다. 모닥불은 `Pieces/ground/Skin/Camp`와 A의 `Camp2`다. 맵을 연 뒤 `fire_sources` 그룹에서 점등을 전환한다. 이 지물은 충돌, 상호작용, 진행 상태를 추가하지 않는다.
+- 그림은 `res://art/<map>/<id>.tscn`에 둔다. 조작, 충돌과 진행용 id는 그림 장면에 넣지 않는다. 장면 루트에 `on_state(state: String)`가 있으면 놓인 물건의 상태를 받는다.
 - 충돌은 `res://pieces/<map>/<id>.tscn`에 둔다. 기본 지형 계산과 접점이 맞아야 한다. 필수 파일 누락과 잘못된 교체 장면은 오류로 처리한다. [교체 방법](replacement.md)을 따른다.
 
 ## 2. 파일마다 작성자는 하나다
@@ -68,11 +69,11 @@ const DATA := {
 	"solids": [  # at: [x, 바닥 y, z, yaw], size: 폭, 높이, 깊이. kind는 boulder, pine, house, cave. 굴과 집은 floor 위에 놓고 yaw는 입구 방향이다
 		{"id": "x_rock1", "kind": "boulder", "size": Vector3(4, 3, 3.5), "at": [[13, 14.0, -57, 20]]}, {"id": "x_cave", "kind": "cave", "size": Vector3(5, 4, 5), "at": [[-16.5, 14.8, -76, -90]]}],
 	"links": [{"id": "x_l1", "from": Vector3(-27, 17, -13), "to": Vector3(-9.5, 8.1, -9), "w": 1.6}],  # 걷는 다리. from과 to는 윗면 양 끝의 중심, 32° 이하. 처음부터 양방향 통행
-	"arenas": [{"id": "x_a1", "why": "X-3", "floor": "x_p1", "center": Vector3(1, 14.8, -70), "clear": 14.0, "exits": ["x_f1", "x_w1"]}],  # 반경 clear 안에는 불, 표적, 안내(hint)만 둔다
+	"arenas": [{"id": "x_a1", "why": "X-3", "floor": "x_p1", "center": Vector3(1, 14.8, -70), "clear": 14.0, "exits": ["x_f1", "x_w1"]}],  # 반경 clear 안에는 계절 지물, 적 후보, 안내(hint)만 둔다
 	"props": [  # 공통: id, kind, pos, yaw(생략하면 0)
 		{"id": "start", "kind": "start", "pos": Vector3(9, 4.5, 28), "yaw": 25}, {"id": "AB", "kind": "portal", "pos": Vector3(-42, 76, -143), "yaw": 35, "to": "b", "w": 6.0},
 		{"id": "x_prayer", "kind": "prayer", "pos": Vector3(-16, 14.8, -76), "yaw": 90}, {"id": "x_plinth", "kind": "plinth", "pos": Vector3(-13.5, 14.5, -69), "yaw": 90},
-		{"id": "x_stone1", "kind": "stone", "pos": Vector3(-60, 45, -61)}, {"id": "x_loot1", "kind": "loot", "pos": "x_w1_p3", "item": "sansam"}, {"id": "x_fire1", "kind": "fire", "pos": Vector3(1, 14.8, -70), "arena": "x_a1"},
+		{"id": "x_stone1", "kind": "stone", "pos": Vector3(-60, 45, -61)}, {"id": "x_loot1", "kind": "loot", "pos": "x_w1_p3", "item": "sansam"},
 		{"id": "x_dummy1", "kind": "dummy", "pos": Vector3(-1, 15.1, -76), "arena": "x_a1"}, {"id": "x_dummy2", "kind": "dummy", "pos": Vector3(4, 15.1, -75.5), "arena": "x_a1"},
 		{"id": "x_artisan", "kind": "npc", "pos": Vector3(-16, 14.8, -65), "role": "artisan", "lines": ["장비를 지어 주는 곳이오."]},
 		{"id": "x_fox1", "kind": "fox", "pos": Vector3(-20, 8.2, -24), "reveals": ["x_stone1", "x_artisan"]}, {"id": "x_hint1", "kind": "hint", "pos": Vector3(0, 15.7, -89), "r": 5.0, "text": "{look_up}로 벽 위를 살피고 솟은 바위를 골라 오르세요."}],
@@ -103,26 +104,27 @@ const DATA := {
 |kind|추가 필드|동작|`state()`|
 |---|---|---|---|
 |`start`, `portal`|portal은 `to`, `w`|portal의 `yaw`는 나가는 방향이다. 폭 `w`, 깊이 4 m에 들어서면 `to` 맵의 같은 id로 간다. 도착 자리는 6 m 안쪽이고 맵 안을 본다. 거기도 floor 위여야 한다|`on`|
-|`gate`|`w`, `requires: ["climb", "fire"]`|C의 `BOSS`다. 조건을 채우고 들어설 때마다 `boss_reached`를 내고, 닿은 기록은 남기지 않는다. 못 채웠으면 남은 조건을 `notice`로 알린다. 보스 장면은 없다|`shut`, `open`|
+|`gate`|`w`, `requires: ["climb"]`|C의 `BOSS`다. 조건을 채우고 들어설 때마다 `boss_reached`를 내고, 닿은 기록은 남기지 않는다. 못 채웠으면 남은 조건을 `notice`로 알린다. 보스 장면은 없다|`shut`, `open`|
 |`prayer`, `plinth`|없음|prayer는 기도하면 저장한다. plinth는 든 돌을 쌓고 스테이지 전체 개수를 보인다|`on`. plinth는 `0`~`4`|
 |`stone`, `loot`|loot는 `item: "gotgam"`, `"herb"`, `"sansam"` 중 하나|돌은 한 번에 하나만 든다. loot는 주웠다는 기록만 남긴다. 돌출부 id는 loot의 `pos`에만 쓴다|돌은 `rest`, `carried`, `stacked`. loot는 `there`, `taken`|
 |`fox`, `npc`|fox는 `reveals`, npc는 `role`과 `lines: [String]`|맵마다 여우 하나가 서로 다른 두 id를 알려 준다. A는 돌과 장인(`artisan`), B는 돌 두 개, C는 돌과 필드 중간보스 자리(`midboss`)다. 안개는 그대로다. 중간보스 자리는 장비 재료를 얻을 곳을 안내하는 표식이다|`hidden`, `found`. npc는 `new`, `met`|
-|`fire`, `dummy`|`arena`|불을 차면 플레이어 반대쪽으로 불씨가 7 m, 좌우 35° 튄다. 그 안에 있는 같은 `arena`의 표적이 3 s 멈춘다. 불은 8 s 뒤 다시 붙고, 그동안은 차지지 않는다 `[가설]`. 표적은 적이 아닌 중립 기둥이며 칼을 맞아도 변하지 않는다|`lit`, `out`. 표적은 `idle`, `stunned`|
-|`hint`|`r`, `text`|안내는 처음 들어설 때 한 번 뜬다. `{kick}` 같은 토큰은 HUD가 버튼 이름으로 바꾼다. 없는 입력 이름은 오류다. 한 줄에 넘치는 글은 문장마다 줄을 바꾸므로 문장 하나는 한 줄(1280×720에서 720 px)을 넘지 않게 쓴다|`new`, `seen`|
+| `dummy` | `arena` | 적 후보 좌표. `data.props`와 `anchor(id)`에서 읽는다. 실행 노드와 충돌체를 만들지 않으므로 `piece(id)`는 null이다 | 없음 |
+| `kickrock`, `splash`, `leaf`, `snow` | `arena` | D~F 돌, G~I 물웅덩이, J~L 낙엽더미, M~O 눈더미의 자리다. `marker.gd`가 위치와 방향만 제공한다 | `on` |
+|`hint`|`r`, `text`|안내는 처음 들어설 때 한 번 뜬다. `{look_up}` 같은 토큰은 HUD가 버튼 이름으로 바꾼다. 없는 입력 이름은 오류다. 한 줄에 넘치는 글은 문장마다 줄을 바꾸므로 문장 하나는 한 줄(1280×720에서 720 px)을 넘지 않게 쓴다|`new`, `seen`|
 
 ### 검사가 막는 것
 - `pos.y`와 바닥의 차이가 1 m를 넘으면 오류다. 1 m 이내면 실행할 때 바닥에 붙인다. 모르는 키, 중복 id, 없는 참조도 오류다. 구조로 표현할 수 없는 배치는 새 키를 만들지 말고 보고한다.
 - `routes`의 앞뒤 요소는 실제로 닿아야 한다. floor가 겹치거나, 벽의 발치나 꼭대기 띠에 겹치거나, 8 m 이내로 뛰어내린다. `main`은 벽을 하나 이상 지나고, 벽 앞뒤의 요소가 발치와 꼭대기를 하나씩 잇는다. `return`은 벽을 지나지 않는다. 둘의 양 끝은 `start`, 출입구, 관문 가운데 서로 다른 둘이다. `beats`는 `pos`의 눈높이에서 `anchor()` 1 m 위로 레이를 쏜다. `see`는 대상 3 m 앞까지 트이고 `hide`는 막혀야 한다.
 - `carry`는 돌에서 기단이나 출입구까지다. 돌마다 하나 이상 적고, 벽을 지나도 된다. 둘째부터는 골라 갈 수 있는 다른 길이라 없어도 된다. 더 적은 길도 앞뒤 요소가 실제로 닿아야 하고, 한 돌에 같은 `via`를 두 번 적으면 오류다. 걸어서만 옮기는 길은 요구하지 않는다. 이전처럼 `side`로 적은 운반로도 통과한다.
 - `return`의 제한은 돌이 아니라 등반하지 않고 돌아가는 길을 맵마다 남기려는 것이라 그대로다. 플레이어가 꼭 그 길로 가야 한다는 뜻은 아니다. 벽을 타고 돌아가는 길은 `main`이나 `side`로 적는다.
-- 공통 개수는 prayer, plinth, fox 각 1개, 45 m 이상 벽 1개 이상, arena 1개 이상이다. arena마다 fire 1개, dummy 2개 이상, `exits` 2개 이상, `clear` 14 m 이상이다. 14 m는 불씨 7 m, 회피 4 m, 여유 3 m의 합이다 `[가설]`. 45 m 벽은 기력 한 통으로 오르는 40 m를 넘어 돌출부를 골라야 한다. `ways`가 3개 이상이고 그중 2개 이상이 `rim`에 닿는다.
-- 1스테이지에서 맵별 개수는 A가 start, house, AB, stone 1개, 장인 1명, hint 2개 이상, B가 AB, BC, stone 2개, npc 0개, C가 BC, BOSS, stone 1개, 중간보스 자리 1개다. A의 hint는 첫 벽 앞에서 `{look_up}`을, 불 옆에서 `{kick}`을 알린다. `default_entry`는 A가 start, B가 AB, C가 BC다. 두 맵에 같은 좌표열이 있거나, 점이 4개 이상인 좌표열을 옮기고 돌리고 뒤집은 복제가 있으면 오류다. `x`에는 맵별 개수를 적용하지 않는다.
+- 공통 개수는 prayer, plinth, fox 각 1개, 45 m 이상 벽 1개 이상, arena 1개 이상이다. 마당마다 `dummy` 2개 이상, `exits` 2개 이상, `clear` 14 m 이상이다. D~O는 각 마당에 해당 스테이지의 계절 지물을 하나씩 둔다. A~C는 이 항목을 비운다. 45 m 벽은 기력 한 통으로 오르는 40 m를 넘어 돌출부를 골라야 한다. `ways`가 3개 이상이고 그중 2개 이상이 `rim`에 닿는다.
+- 1스테이지에서 맵별 개수는 A가 start, house, AB, stone 1개, 장인 1명, hint 2개 이상, B가 AB, BC, stone 2개, npc 0개, C가 BC, BOSS, stone 1개, 중간보스 자리 1개다. A의 hint는 첫 벽 앞에서 `{look_up}`을 알린다. `default_entry`는 A가 start, B가 AB, C가 BC다. 두 맵에 같은 좌표열이 있거나, 점이 4개 이상인 좌표열을 옮기고 돌리고 뒤집은 복제가 있으면 오류다. `x`에는 맵별 개수를 적용하지 않는다.
 - 산속 판정은 `main`이 지나는 floor 위에서 20 m마다 눈높이로 길 양옆의 하늘선 각도를 잰다. 표본의 80%에서 높은 쪽이 35°, 낮은 쪽이 20° 이상이다 `[가설]`. 세로 화각 65°로 수평을 보면 화면 위 끝이 32.5°다. `routes`에 쓰인 바닥에서 걸어서 닿는 면적 중 선언한 floor 밖은 35% 이하다 `[가설]`.
 
 ### 요구마다 확인하는 곳이 다르다
 |요구|지금 확인하는 곳|
 |---|---|
-|구조, 고도, 간격, `routes`, 전투터의 `clear`|맵을 열 때 `check()`와 `check_built()`|
+|구조, 고도, 간격, `routes`, 마당의 `clear`|맵을 열 때 `check()`와 `check_built()`|
 |세 맵의 출입구 짝, 돌 4개, 복제|`check_stage()`. 맵을 열 때는 돌지 않으므로 데이터를 고치면 따로 부른다|
 |쉬는 곳 사이 22 m, 산속 80%, floor 밖 35%|`report()`가 값만 낸다. 맵을 열 때는 돌지 않고, 넘어도 막지 않는다|
 |`beats`의 시선|`src`는 `pos`의 고도와 id의 종류만 본다. [지정 위치 검사](../tests/sight.gd)는 물리 광선으로 가림을 확인한다. 실제 카메라에서 보이는 크기와 경로 선택은 별도로 본다|
@@ -152,9 +154,9 @@ func point(u: float, y: float) -> Vector3; func stand(perch_id: String) -> Vecto
 # src/player/player.gd  CharacterBody3D, 그룹 "player", 원점은 발바닥. new, add_child, setup, place 순서로 부른다
 signal climb_started(wall_id: String); signal topped(wall_id: String, gain: float); signal slipped(reason: String); signal landed(drop: float)  # reason은 "released"나 "stamina"
 var camera: Camera3D; func setup(map: Node3D) -> void; func place(at: Transform3D) -> void; func carry_point() -> Transform3D  # place는 도착과 낙하 복귀에만 쓴다. carry_point는 벽에서는 허리, 그 밖에서는 손이다
-# src/props/prop.gd  Area3D, 그룹 "prop". kind마다 이 파일을 잇는 파일 하나
+# src/props/prop.gd  Area3D, 그룹 "prop". 계절 지물과 출발점은 marker.gd를 공유한다
 signal state_changed(state: String); func state() -> String; func prompt() -> String; func interact() -> void  # 지금 쓸 수 없으면 prompt가 ""
-func kick(from: Vector3) -> bool; func hit(from: Vector3) -> bool; func presence(inside: bool) -> void  # 받았으면 true. presence는 물리 틱마다 온다
+func presence(inside: bool) -> void  # 물리 틱마다 호출한다
 var map: Node3D; var row: Dictionary; var id: String; var journey: Node; func setup(on_map: Node3D, data_row: Dictionary) -> void; func settle() -> void; func refresh() -> void
 # src/map_root.gd  그룹 "map"
 signal playable(); var data: Dictionary; var ground: RefCounted; var walls: Dictionary; var player: CharacterBody3D  # walls는 id → wall.gd
@@ -177,20 +179,20 @@ static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress
 - `anchor()`는 prop의 지금 자리, 벽의 꼭대기 중앙, cone과 fan의 설 자리, floor의 가운데 점, arena의 `center`, 지물의 첫 `at`, 다리의 가운데를 준다. 능선, 경로, `rib`, `groove`, 없는 id는 오류다.
 - `pins()`는 `{"id", "kind", "pos"}` 목록이다. 벽(발치 중앙), 출입구, 관문, 기도굴, 기단, 장인(`npc`), 중간보스 자리(`midboss`)는 안개가 걷히면 뜬다. 돌은 여우가 알려 주거나 한 번 내려놓으면 뜬다. 필드 아이템은 안개가 걷혀도 표시하지 않는다. 여우가 알려 준 id는 안개 위에도 뜬다. 작은 지도에서는 화면 범위 안의 표시만 보인다. 챙긴 loot와 들거나 쌓은 돌은 빠진다. HUD는 돌출부 위치를 표시하지 않는다.
 - HUD의 높이는 출발점(`start`)을 0으로 놓은 상대 높이다. `출발점 기준 +139 m`처럼 적으며 해발 고도가 아니다. 서로를 가리키는 같은 id의 출입구를 한자리로 보고 맵마다 따로인 y를 잇는다. 맵을 열 때 `maps/<map>_data.gd`의 `pos.y`로 셈하고 저장하지 않으므로, 출입구나 `start`의 y를 고치면 표시도 따라 바뀐다. 데이터와 `snapshot()`의 y는 그 맵만의 값 그대로다. 이웃 데이터가 없어 `start`까지 이어지지 않으면 `이 맵 기준`으로 그 y를 보인다.
-- `changed`의 `key`는 `lesson`, `taken`, `found`, `met`, `hinted`, `stones`, `fog`다. `id`는 `lesson`이면 `climb`이나 `fire`, `fog`면 맵의 이름이고 나머지는 그 prop이다.
-- 충돌 레이어는 1 `world`, 2 `climb`, 3 `player`, 4 `trigger`다. 지면과 지물은 1, 잡히는 벽은 1과 2, 플레이어는 3, prop은 4에 둔다. 소나무 수관은 비운다. 출입구, 관문, hint의 판정은 바닥 아래 2 m부터 위 6 m까지이고, `map_root`가 몸 가운데 한 점으로 물어 `presence()`로 알린다.
+- `changed`의 `key`는 `lesson`, `taken`, `found`, `met`, `hinted`, `stones`, `fog`다. `id`는 `lesson`이면 `climb`, `fog`면 맵의 이름이고 나머지는 그 prop이다.
+- 충돌 레이어는 1 `world`, 2 `climb`, 3 `player`, 4 `trigger`다. 지면과 지물은 1, 잡히는 벽은 1과 2, 플레이어는 3, 상호작용 prop은 4에 둔다. 출발점과 계절 지물은 레이어 0이다. 소나무 수관은 비운다. 출입구, 관문, hint의 판정은 바닥 아래 2 m부터 위 6 m까지이고, `map_root`가 몸 가운데 한 점으로 물어 `presence()`로 알린다.
 
 ## 6. 진행 상태는 Journey만 바꾼다
 ```json
-{"v": 1, "map": "b", "prayer": "b_prayer", "marks": {"lesson": ["climb", "fire"], "taken": [], "found": ["a_fox1"], "met": [], "hinted": []},
+{"v": 1, "map": "b", "prayer": "b_prayer", "marks": {"lesson": ["climb"], "taken": [], "found": ["a_fox1"], "met": [], "hinted": []},
  "stones": {"a_stone1": {"at": "plinth"}, "b_stone1": {"at": "ground", "map": "b", "pos": [12.0, 48.5, -90.0]}}, "fog": {"a": [12, 13], "b": [], "c": []}}
 ```
-- 같은 요청을 두 번 받아도 결과가 같다. `lesson`의 `climb`은 벽을 10 m 이상 올라 꼭대기에 서면, `fire`는 불씨로 표적을 멈추면 기록한다. 10 m는 그 벽에서 가장 낮았던 발 높이부터 재고, 돌출부에서 쉬어도 이어진다. 안개 칸은 `bounds` 모서리부터 10 m씩이고 번호는 `ix + iz * 256`이다. 0.25 s마다 반경 30 m를 밝힌다.
+- 같은 요청을 두 번 받아도 결과가 같다. `lesson`의 `climb`은 벽을 10 m 이상 올라 꼭대기에 서면 기록한다. 10 m는 그 벽에서 가장 낮았던 발 높이부터 재고, 돌출부에서 쉬어도 이어진다. 안개 칸은 `bounds` 모서리부터 10 m씩이고 번호는 `ix + iz * 256`이다. 0.25 s마다 반경 30 m를 밝힌다.
 - 돌의 `at`은 `carried`, `ground`, `plinth`다. 기록에 없는 돌은 데이터의 `pos`에 있다. `carried`는 스테이지 전체에서 하나 이하이며 저장과 이어하기에서도 그 상태를 유지한다. `plinth`는 되돌리지 않는다. 쌓은 개수는 기록에서 세며 따로 저장하지 않는다.
 - 돌을 지닌 채 벽을 오르내리고 출입구를 지날 수 있다. 떨어져 `safe`로 돌아와도 돌은 `carried` 그대로다. 맵은 돌의 출신이 아니라 이 기록을 보고 돌을 만든다. 놓을 때는 앞 0.9 m, 발밑, 뒤와 좌우 0.45 m 순으로 발보다 1.2 m 넘게 낮지 않은 바닥을 찾는다. 벽이 가로막으면 그 앞을 살핀다. 모두 실패하면 마지막 안전 지점의 바닥을 쓴다.
 - 기도할 때 현재 스테이지 번호 N에 해당하는 `user://sN.json.tmp`에 쓴 뒤 `user://sN.json`으로 이름을 바꾼다. 확정 파일만 읽는다. 운반 중인 돌은 `carried`로 기록한다.
 - 이어하기는 저장한 맵의 기도굴에서 시작한다. 다섯 진행 목록과 돌의 ID, 위치, 안개 번호 등을 검증한다. 맞지 않는 파일을 섞어 읽지 않는다. [저장 검증](save.md)을 따른다.
-- 저장하지 않는 것은 기도굴 밖의 위치, 기력, 칼, 불과 표적의 남은 시간, `safe`다. `resume()`과 새로 시작은 상태를 통째로 바꾸며 `changed`를 내지 않으므로, 듣는 쪽은 `map_entered`에서 다시 읽는다.
+- 저장하지 않는 것은 기도굴 밖의 위치, 기력, 점등 상태, `safe`다. `resume()`과 새로 시작은 상태를 통째로 바꾸며 `changed`를 내지 않으므로, 듣는 쪽은 `map_entered`에서 다시 읽는다.
 - 전환 중에 온 전환 요청은 무시한다. 대상 장면을 먼저 확인한다. 필수 맵을 열지 못하면 원인을 남기고 중단한다. 그다음 `travel_started`, 0.35 s 대기, 장면 교체, 도착, `map_entered` 순서다. 도착한 출입구는 플레이어가 판정 밖으로 나간 뒤에 켜진다. 시작 지점은 `--entry`, 출입구, 저장한 기도굴, `default_entry` 순서로 고른다.
 
 ## 7. 조작과 움직임
@@ -198,22 +200,22 @@ static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress
 |---|---|---|
 |`move_left`, `move_right`, `move_forward`, `move_back`|왼쪽 스틱|A, D, W, S|
 |`look_left`, `look_right`, `look_up`, `look_down`|오른쪽 스틱|방향키, 마우스 이동|
-|`attack`, `jump`, `dodge`, `kick`|2, 3, 1, 0. 왼쪽 버튼부터 시계 방향|왼쪽 버튼, Space, Q, F|
+|`jump`, `dodge`|3, 1|Space, Q|
 |`run`, `interact`, `map`, `menu`|7(L3), 10(RB), 4, 6. 9(LB)는 본편 막기용으로 비운다|Shift, E, M, Esc|
 
-- 아래 수치는 모두 `[가설]`이다. 캡슐은 반지름 0.35 m, 높이 1.8 m, 눈높이 1.6 m다. 걷기 4 m/s, 달리기 6 m/s다. 바닥 한계 40°, 점프 높이 1.2 m, 달려 뛰는 거리 4.2 m, 회피 0.35 s에 4 m다. `run`은 0.25 s 안에 떼면 스틱을 놓을 때까지, 길게 누르면 누르는 동안 달린다. `attack`, `jump`, `dodge`, `kick`, `interact`는 땅에 서 있을 때만 시작한다. `kill_y` 아래로 떨어지면 마지막 안전 지점 `safe`로 돌아간다. `safe`는 32° 이하이고 사방 0.7 m에 바닥이 있는 자리만 적는다.
+- 아래 수치는 모두 `[가설]`이다. 캡슐은 반지름 0.35 m, 높이 1.8 m, 눈높이 1.6 m다. 걷기 4 m/s, 달리기 6 m/s다. 바닥 한계 40°, 점프 높이 1.2 m, 달려 뛰는 거리 4.2 m, 회피 0.35 s에 4 m다. `run`은 0.25 s 안에 떼면 스틱을 놓을 때까지, 길게 누르면 누르는 동안 달린다. 지상에서 `jump`, `dodge`, `interact`를 시작한다. 등반 중 `dodge`는 벽에서 손을 놓는다. `kill_y` 아래로 떨어지면 마지막 안전 지점 `safe`로 돌아간다. `safe`는 32° 이하이고 사방 0.7 m에 바닥이 있는 자리만 적는다.
 - 등반은 스틱을 끝까지 밀어 위 1.6, 옆 1.4, 아래 2.2 m/s다. 기력 100은 그렇게 움직일 때 초당 4 줄고, 살살 밀면 간 거리만큼만 줄어든다. 한 통은 끝까지 밀면 25 s이고, 어떤 세기로 밀어도 위로 40 m, 옆으로 35 m, 아래로 55 m까지다. 멈추거나 막혀서 제자리면 그대로고, 설 수 있는 면에서 초당 40 찬다. 다 쓰면 떨어진다. 턱을 넘는 동안(`mantle`)에도 줄지만 그때는 떨어지지 않는다.
 - 레이는 `world`로 쏘고 처음 맞은 물체가 `climb`에도 있을 때만 붙는다. 기울기 50~120°인 면을 향해 0.15 s 밀거나 공중에서 닿으면 붙는다. 미는 방향이 벽과 45° 안쪽이고 손발 넷이 모두 짚을 자리가 있어야 한다. 기력이 없으면 붙지 못한다. 손을 놓은 뒤 공중에서는 0.5 s 동안 다시 붙지 않는다.
 - 벽에서는 접면을 따라 연속으로 움직이고 한 틱에 0.15 m 넘게 튀지 않는다. 잡히지 않는 쪽으로는 그 방향 성분만 멈춘다. `jump`는 벽에서 작동하지 않고 `dodge`는 손을 놓는다. 끝에 매달리거나 다음 발판으로 뛰는 동작은 없다. 위쪽 면이 40° 이하이고 캡슐이 들어가면 올라서며, 꼭대기와 돌출부에 같은 규칙을 쓴다. 그 면이 발에서 1.2 m 안으로 내려왔을 때 올라선다. 걷는 속도로 가장자리를 넘으면 벽을 보고 붙어 내려간다. 달리면 그대로 떨어진다. `topped`는 안쪽 8 m에 같은 벽이 없는 꼭대기에서만 나온다.
 - `hand_l`, `hand_r`, `foot_l`, `foot_r` 네 접점은 매 틱 레이로 구하고 벽면과 5 cm 이내다. 멈추면 넷, 움직일 때는 둘 이상이 붙어 있다. `pose.gd`는 플레이어의 `Skin`이고 이 접점을 읽어 팔다리를 놓는다. 차이: 움직이다 막혀 서는 순간에는 최대 0.2 s 동안 넷이 안 될 수 있다([climb-camera.md](climb-camera.md)).
 - 카메라는 세로 화각 65°, 지상 5.5 m, 등반 3.2 m다. 기본 시선은 땅 -8°, 벽 0°다. 끝까지 민 스틱은 초당 좌우 170°, 위아래 110°, 마우스는 1픽셀에 0.12° 돈다. 등반 기본 시야는 몸 위아래 약 2.3 m만 담고 저절로 위를 보지 않는다. 다음 돌출부는 직접 올려다봐야 찾는다. 직접 고른 시야는 벽에서 1.5 s 움직이는 동안 지키고 그 뒤 몸 높이로 천천히 돌아온다. 바깥을 본 채 붙거나 가장자리를 넘어 내려가면 몸 뒤로 돈다.
 - 벽 아래와 매달린 자리에서 천정까지 올려다볼 수 있어야 한다. 차이: 처음 규격은 위로 75°였지만 코드는 57.5°에서 멈춘다. 화각의 절반 32.5°를 더하면 화면 위 끝이 이미 천정이다. 끝까지 올려다보면 회전축에서 8.5 m까지 물러나고, 뒤가 막힌 자리에서만 화각이 72°까지 넓어진다. 아래로는 65°까지다. 좁은 자리에서는 몸을 화면에 남기려고 실제 시선이 `cam_pitch`보다 낮을 수 있다. 값의 근거와 남은 위험은 [peek-check.md](peek-check.md)가 [climb-camera.md](climb-camera.md)보다 최신이다.
-- `attack`은 칼을 뽑고 든 돌을 떨어뜨린다. 돌을 들거나 벽에 붙으면 칼을 넣는다. `attack`과 `interact`는 앞쪽 2.2 m, `kick`은 앞쪽 2 m 안의 prop에 가까운 순서로 보내고 처음 받은 하나에서 멈춘다. 앞쪽은 좌우 73°까지이고 발밑 0.5 m는 방향을 따지지 않는다. 발차기와 칼질은 0.36 s 동작이고 0.12 s에 닿는다. `interact`는 `prompt()`가 빈 prop을 건너뛰고 발밑의 돌을 먼저 든다. 받을 것이 없으면 든 돌을 내려놓는다. 피해, 콤보, 적 AI는 없다.
-- 소원성취돌은 한 손에 드는 작은 돌이다. 땅과 공중에서는 손에 들고, 벽에 붙은 동안(`climb`, `mantle`)에는 허리에 찼다가 벽을 벗어나면 다시 손에 든다. 속도, 점프, 회피, 부착, 기력은 맨손과 같다. 손과 허리는 `carry_point()`가 주는 자리만 다르고 `Journey`의 기록은 모두 `carried`다. 돌은 `attack`으로 칼을 뽑거나 `interact`로 내려놓거나 쌓을 때만 몸을 떠난다. 두 입력 모두 벽에서는 시작되지 않으므로 오르는 도중에 잃지 않는다.
+- `interact`는 앞쪽 2.2 m, 좌우 73° 범위에서 `prompt()`가 있는 가장 가까운 prop을 고른다. 발밑 0.5 m 이내는 방향을 따지지 않고 돌을 우선한다. 받을 것이 없으면 든 돌을 내려놓는다.
+- 소원성취돌은 한 손에 드는 작은 돌이다. 땅과 공중에서는 손에 들고, 벽에 붙은 동안(`climb`, `mantle`)에는 허리에 찼다가 벽을 벗어나면 다시 손에 든다. 속도, 점프, 회피, 부착, 기력은 맨손과 같다. 손과 허리는 `carry_point()`가 주는 자리만 다르고 `Journey`의 기록은 모두 `carried`다. 돌은 `interact`로 내려놓거나 쌓을 때만 몸을 떠난다. 벽에서는 시작되지 않으므로 오르는 도중에 잃지 않는다.
 
 ## 8. 검수 연결점과 미확인 사항
 - `Journey`, 맵 루트, 플레이어에 읽기 전용 `snapshot() -> Dictionary`를 둔다. Journey는 6절의 형식에 `carried`, `stacked`, `traveling`을 더한다. 맵은 `map`, `entry`, `playable`, `pieces: {id: {kind, state, pos}}`, `pins`를 준다. `state`는 prop에만 있고 나머지는 빈 문자열이다.
-- 플레이어는 `state`, `pos`, `vel`, `yaw`, `cam_yaw`, `cam_pitch`, `stamina`, `slope`, `wall`, `normal`, `contacts: [{limb, pos, normal, held}]`, `carrying`, `armed`, `focus`, `safe`를 준다. `state`는 `ground`, `air`, `climb`, `mantle`, `dodge`, `kick`, `swing`, `locked` 중 하나다. `locked`는 `traveling` 동안이다. 공중에서는 `normal`이 0이고, 벽 밖에서는 `contacts` 넷의 `held`가 모두 false다.
+- 플레이어는 `state`, `pos`, `vel`, `yaw`, `cam_yaw`, `cam_pitch`, `stamina`, `slope`, `wall`, `normal`, `contacts: [{limb, pos, normal, held}]`, `carrying`, `focus`, `safe`를 준다. `state`는 `ground`, `air`, `climb`, `mantle`, `dodge`, `locked` 중 하나다. `locked`는 `traveling` 동안이다. 공중에서는 `normal`이 0이고, 벽 밖에서는 `contacts` 넷의 `held`가 모두 false다.
 - 검사는 `Input`과 `--entry`로만 진행한다. `--entry`는 `start`, 출입구, 관문, 기도굴만 받는다. 순간이동, 무적, 속도 변경, 상태 쓰기용 검사 함수는 만들지 않는다.
 - 본편은 `boss_reached`, `changed`, `snapshot()`에 연결한다. 보스전에서 돌아올 때는 `Journey.travel("c", "BOSS")`로 관문 6 m 안쪽에 세울 수 있다. 코드에서 읽은 경로이며 실행 기록은 없다.
 - 플레이어를 본편 것으로 바꿀 때는 `map_root.gd`의 `Player`를 바꾼다. 본편 플레이어의 규격은 받지 못했다. 아래는 지금 코드가 전제하는 것이다.

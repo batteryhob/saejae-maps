@@ -36,8 +36,9 @@ def inventory(stage):
             props.append(dict(id=n+"_smith", kind="npc", role=("", "artisan", "midboss")[i]))
             goals.append(n+"_smith")
         props.append(dict(id=n+"_fox", kind="fox", reveals=goals))
-        props.append(dict(id=n+"_kick", kind=rule["kick"], arena=n+"_a1"))
-        props.append(dict(id=n+"_dummy", kind="dummy", arena=n+"_a1"))
+        if rule["scenery"]:
+            props.append(dict(id=n+"_scenery", kind=rule["scenery"], arena=n+"_a1"))
+        props.extend(dict(id=n+"_site"+i, kind="dummy", arena=n+"_a1") for i in ("1", "2"))
         props += [dict(id=k, kind="loot", item=item) for k, item in rule["quest"].items() if k.startswith(n+"_")]
         data.append(dict(map=n, title=n, props=props, walls=[1], arenas=[dict(id=n+"_a1")], routes=[1], beats=[1]))
     data[2]["props"].append(dict(id="BOSS", kind="gate", requires=rule["requires"]))
@@ -60,8 +61,9 @@ def broken_quests(stage):
         next(p for field in fields for p in field["props"] if match(p)).update(change)
         return fields
 
-    yield "needs one kick prop", edit(lambda p: p["id"].endswith("_kick"), arena="zzz")
-    yield "kick kind", edit(lambda p: p["id"].endswith("_kick"), kind=RULES[stage-1]["kick"])
+    yield "enemy sites", edit(lambda p: p["id"].endswith("_site2"), arena="zzz")
+    yield "scenery coverage", edit(lambda p: p["id"].endswith("_scenery"), arena="zzz")
+    yield "scenery kind", edit(lambda p: p["id"].endswith("_scenery"), kind=RULES[stage-1]["scenery"])
     yield "gate conditions", edit(lambda p: p["id"] == "BOSS", requires=["other"])
     for key in RULES[stage]["quest"]:
         yield "Required quest", edit(lambda p: p["id"] == key, item="gotgam")

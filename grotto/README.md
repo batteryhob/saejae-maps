@@ -47,11 +47,11 @@ diff -q grotto/bank_rocks.tres "$candidate"
 
 ## 불 켜고 끄기
 
-맵의 `playable` 이후 `fire_sources` 그룹에서 불 한 곳씩 제어한다. 모닥불은 기존 `fire` 조각, 나머지는 건물별 `Candles` 노드다. 한 사당이나 한 굴의 초는 함께 켜지고, 석등은 한 기씩 제어한다. `is_lit()`은 카메라 거리와 무관하게 현재 점등 상태를 반환한다.
+맵의 `playable` 이후 `fire_sources` 그룹에서 불 한 곳씩 제어한다. 모닥불은 [지면 외형의 환경 지물](../art/shared/campfire/README.md), 나머지는 건물별 `Candles` 노드다. 한 사당이나 한 굴의 초는 함께 켜지고, 석등은 한 기씩 제어한다. `is_lit()`은 카메라 거리와 무관하게 현재 점등 상태를 반환한다.
 
 ```gdscript
 # A맵의 모닥불 하나를 끄고 다리 첫 석등을 켠다.
-var camp := level.piece("a_fire3")
+var camp := level.get_node("Pieces/ground/Skin/Camp")
 camp.set_lit(false)
 var lamp := level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")
 lamp.set_lit(true)
@@ -64,13 +64,13 @@ for source in level.get_tree().get_nodes_in_group(&"fire_sources"):
 
 | 한 곳을 선택하는 예 | 시작 상태 |
 |---|---|
-| `level.piece("a_fire3")` | 켜짐 |
+| `Pieces/ground/Skin/Camp` (A는 `Camp2`도 있음) | 14곳 중 I 꺼짐, 나머지 13곳 켜짐. K·L은 없음 |
 | `level.piece("a_cave").get_node("Skin/Candles")` | 켜짐 |
 | `level.get_node("Pieces/ground/Skin/Shrines/a_stone1/Candles")` | 켜짐 |
 | `level.get_node("Props/BOSS/Skin/Seokdeung/Left1/Candles")` (F·I·L) | 켜짐 |
 | `level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")` | 꺼짐 |
 
-수동 설정은 현재 맵이 열려 있는 동안 유지한다. 다시 열면 위의 시작 상태로 돌아간다. 발차기로만 끈 모닥불은 8초 뒤 다시 켜진다. 그 전에 `set_lit(false)`를 호출하면 자동 점화를 취소한다. `set_lit(true)`로 즉시 켤 수도 있다. 수동으로 전환할 때는 불씨를 뿌리지 않고 표적이나 진행 기록을 바꾸지 않는다.
+수동 설정은 현재 맵이 열려 있는 동안 유지한다. 다시 열면 위의 시작 상태로 돌아간다. 자동 재점화는 없다. 맵 전체 제어 지점은 79곳으로 시작 시 66곳이 켜지고 13곳이 꺼져 있다.
 
 소등하면 불꽃, 바닥빛, 벽과 돌의 반사광, 인물에 닿는 조명이 함께 꺼진다. 장작과 재, 초와 받침돌은 남는다. 야간 지면 셰이더는 다음 `_process`에서 광원 상태를 읽는다.
 

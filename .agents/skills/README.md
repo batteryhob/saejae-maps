@@ -9,7 +9,7 @@
 |기획·인계|[saejae-level-review](saejae-level-review/SKILL.md)|세 맵의 역할과 보존 규칙, 근거, 재시험과 인계 범위|[작업표](saejae-level-review/templates/iteration.md), 맵별 판정과 미측정 항목|
 |지형·동선|[saejae-terrain](saejae-terrain/SKILL.md)|산·길·등반·하상·수위·도하 판정|[발판·접지·복귀 기록](saejae-terrain/features/README.md)과 배치 가능 영역|
 |환경 아트|[saejae-environment-art](saejae-environment-art/SKILL.md)|식생·수면 표현·계절·날씨·채색|[면적별 분포와 보행 화면](saejae-environment-art/features/README.md), 가림과 의도한 여백|
-|건축·지물|[saejae-landmarks](saejae-landmarks/SKILL.md)|정자·관문·석등·다리·기도굴·성황당·불의 배치와 모델|[설치·미설치 대조](saejae-landmarks/features/README.md), 통과와 상호작용|
+|건축·지물|[saejae-landmarks](saejae-landmarks/SKILL.md)|정자·관문·석등·다리·기도굴·성황당·장승·목재 이정표·불의 배치와 모델|[설치·미설치 대조](saejae-landmarks/features/README.md), 통과와 상호작용|
 |실행·회귀|[saejae-integration-qa](saejae-integration-qa/SKILL.md)|동일 판본 격리, 실제 입력·저장·촬영과 모듈 교체 검사|[행동별 결과](saejae-integration-qa/features/README.md), 실패 재현점과 증거|
 |절차 유지관리|[saejae-skill-maintenance](saejae-skill-maintenance/SKILL.md)|코드와 절차의 차이, 호출·도구·색인 검사|고친 기능 장과 재실행 결과, 남은 제품 문제|
 

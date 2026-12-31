@@ -24,7 +24,7 @@ ANCHOR = re.compile(r"\]\(([^)# ]*)#([^)]+)\)")
 BLOCK = re.compile(r"^```(\w*)\n(.*?)^```[ \t]*$", re.S | re.M)
 INLINE_PY = re.compile(r"^.*?<<'PY'\s*$\n(.*?)^PY$", re.S | re.M)
 PATH = re.compile(r'(?<![\w.-])(?:\.agents/skills|docs|tests|tools|art|maps|pieces|src|grotto|jeongja|gwan|hongye|'
-                  r'seonghwang|seokdeung)/[\w./-]+\.(?:gd|json|py|tscn|gdshaderinc|gdshader)\b')
+                  r'seonghwang|seokdeung|waymark)/[\w./-]+\.(?:gd|json|py|tscn|gdshaderinc|gdshader)\b')
 
 
 def read(file):

@@ -14,7 +14,7 @@ def sample(stage=2):
         fields.append(dict(id=n, walls=1, arenas=1, routes=1, beats=1, prayers=[n+"_p"],
                            plinths=[n+"_t"], foxes=[n+"_f"], stones=stones, targets=[
                                [s, "stone"] for s in stones], portals={}, grounds=[n+"_a1"],
-                           kicks=[[n+"_k", rule["kick"], n+"_a1"]],
+                           sites=[n+"_a1"]*2, scenery=[[n+"_k", rule["scenery"], n+"_a1"]] if rule["scenery"] else [],
                            items={key: item for key, item in rule["quest"].items() if key.startswith(n+"_")},
                            gates={"BOSS": list(rule["requires"])} if i == 2 else {}))
     fields[1]["targets"].append([ids[1]+"_smith", "artisan"])
@@ -27,7 +27,7 @@ def sample(stage=2):
         m["special"] = list(m["gates"])
         m["npcs"] = {key: role for key, role in m["targets"] if role != "stone"}
         m["owned"] = (m["prayers"]+m["foxes"]+m["plinths"]+[key for key, _ in m["targets"]]
-                      + [key for key, _, _ in m["kicks"]] + list(m["items"]))
+                      + [key for key, _, _ in m["scenery"]] + list(m["items"]))
     return ids, fields
 
 
@@ -49,30 +49,48 @@ class StageTest(unittest.TestCase):
         for stage in KNOWN:
             ids, fields = sample(stage)
             validate(ids, fields)
-            for key in ["walls", "routes", "prayers", "foxes", "plinths", "stones", "targets", "portals", "kicks"]:
+            for key in ["walls", "routes", "prayers", "foxes", "plinths", "stones", "targets", "portals", "sites"]:
                 with self.subTest(stage=stage, key=key):
                     bad = copy.deepcopy(fields)
                     bad[1][key] = type(bad[1][key])()
                     with self.assertRaises(ValueError):
                         validate(ids, bad)
 
-    def test_kick_belongs_to_stage_and_arena(self):
+    def test_first_stage_has_only_climb_and_no_required_scenery(self):
+        ids, fields = sample(1)
+        self.assertEqual(fields[2]["gates"], {"BOSS": ["climb"]})
+        self.assertFalse(any(m["scenery"] for m in fields))
+        fields[0]["scenery"].append(["a_leaf", "leaf", "a_a1"])
+        with self.assertRaisesRegex(ValueError, "scenery"):
+            validate(ids, fields)
+
+    def test_one_enemy_site_is_not_enough(self):
         for stage in KNOWN:
-            other = RULES[stage % 5 + 1]["kick"]
+            ids, fields = sample(stage)
+            fields[0]["sites"].pop()
+            with self.subTest(stage=stage), self.assertRaisesRegex(ValueError, "enemy sites"):
+                validate(ids, fields)
+
+    def test_scenery_belongs_to_stage_and_arena(self):
+        for stage in KNOWN:
+            if stage == 1:
+                continue
+            other = RULES[2 if stage == 5 else stage + 1]["scenery"]
             for change in ("other stage", "no such arena", "second in one arena", "uncovered arena"):
                 ids, fields = sample(stage)
                 m = fields[0]
                 if change == "other stage":
-                    m["kicks"][0][1] = other
+                    m["scenery"][0][1] = other
                 elif change == "no such arena":
-                    m["kicks"][0][2] = ids[0]+"_a9"
+                    m["scenery"][0][2] = ids[0]+"_a9"
                 elif change == "second in one arena":
-                    m["kicks"].append([ids[0]+"_k2", RULES[stage]["kick"], ids[0]+"_a1"])
+                    m["scenery"].append([ids[0]+"_k2", RULES[stage]["scenery"], ids[0]+"_a1"])
                     m["owned"].append(ids[0]+"_k2")
                 else:
                     m["grounds"].append(ids[0]+"_a2")
                     m["arenas"] = 2
-                with self.subTest(stage=stage, change=change), self.assertRaisesRegex(ValueError, "kick"):
+                    m["sites"].extend([ids[0]+"_a2"]*2)
+                with self.subTest(stage=stage, change=change), self.assertRaisesRegex(ValueError, "scenery"):
                     validate(ids, fields)
 
     def test_required_quest(self):

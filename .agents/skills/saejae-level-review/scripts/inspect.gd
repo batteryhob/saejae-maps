@@ -50,7 +50,7 @@ func _initialize():
 		var field := {"id":m.map, "name": m.title, "path":path, "portals":{},
 				"stones":[], "foxes":[], "prayers":[], "plinths":[], "targets":[],
 				"owned":[], "special":[], "npcs":{}, "walls":m.walls.size(), "arenas":m.arenas.size(), "routes":m.routes.size(),
-				"beats":m.beats.size(), "grounds":[], "kicks":[], "items":{}, "gates":{}}
+				"beats":m.beats.size(), "grounds":[], "scenery":[], "sites":[], "items":{}, "gates":{}}
 		for arena in m.arenas:
 			field.grounds.append(arena.id)
 		for item in m.props:
@@ -58,9 +58,10 @@ func _initialize():
 				field.special.append(item.id)
 			elif item.kind != "portal":
 				field.owned.append(item.id)
-			# Anything bound to an arena is a kick prop, except the training targets.
-			if item.has("arena") and item.kind != "dummy":
-				field.kicks.append([item.id, item.kind, item.arena])
+			if item.kind == "dummy":
+				field.sites.append(item.arena)
+			elif item.has("arena"):
+				field.scenery.append([item.id, item.kind, item.arena])
 			match item.kind:
 				"loot": field.items[item.id] = item.item
 				"gate": field.gates[item.id] = item.requires

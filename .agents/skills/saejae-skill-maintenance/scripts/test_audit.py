@@ -145,10 +145,28 @@ class ProofTests(unittest.TestCase):
                 verify.compare_collisions(run, out, changed, True)
             self.assertEqual(json.loads((out / "scenes.json").read_text()), changed)
 
+    def test_waymark_distribution(self):
+        path = "tests/waymarks/check.gd"
+        ok = "[waymarks] a guardians=1 guides=2 failures=0\n[waymarks] b guardians=2 guides=2 failures=0"
+        verify.check_drive(path, ["ab"], ok)
+        for incomplete in (ok.splitlines()[1], ok.replace("guardians=2", "guardians=1"), ok.replace("guides=2", "guides=1")):
+            with self.assertRaises(ValueError):
+                verify.check_drive(path, ["ab"], incomplete)
+
+    def test_campfire_locations_and_lights(self):
+        path = "tests/campfire.gd"
+        rows = ["[campfire] a fires=2 failures=0", "[fire_sources] a sources=6 failures=0",
+                "[campfire] k fires=0 failures=0", "[fire_sources] k sources=4 failures=0"]
+        ok = "\n".join(rows)
+        verify.check_drive(path, ["ak"], ok)
+        for incomplete in ("\n".join(rows[:-1]), ok.replace("fires=0", "fires=1"), ok.replace("fires=2", "fires=1")):
+            with self.assertRaises(ValueError):
+                verify.check_drive(path, ["ak"], incomplete)
+
     def test_mist_and_tree_survey_require_all_steps(self):
         mist = "tests/vistas15/pass_mist.gd"
         survey = "tools/woodland/audit/small_trees.gd"
-        success = "[pass_mist] shut, climb, fire, revisit: true boss_reached=1"
+        success = "[pass_mist] shut, climb, revisit: true boss_reached=1"
         trees = "TREES a count=5 crest=0 fixed=0\nTREES a ms=10"
         verify.check_drive(mist, [], success)
         verify.check_drive(survey, ["a"], trees)

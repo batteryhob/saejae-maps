@@ -74,10 +74,10 @@ done
 ```bash
 mkdir "$out/dev"
 git archive HEAD project.godot main.tscn src maps fonts art pieces grotto gwan hongye \
-  jeongja seokdeung seonghwang tests tools | tar -xf - -C "$out/dev"
+  jeongja seokdeung seonghwang waymark tests tools | tar -xf - -C "$out/dev"
 godot --headless --path "$out/dev" --import
 for check in gwan/test_gate hongye/test_bridges jeongja/test_placement \
-             seonghwang/test_journey grotto/test_prayer grotto/test_candles tests/campfire tests/fire_sources; do
+             seonghwang/test_journey grotto/test_prayer grotto/test_candles tests/campfire tests/fire_sources tests/waymarks/check; do
   XDG_DATA_HOME="$out/${check##*/}" godot --headless --path "$out/dev" --fixed-fps 60 \
     --script "res://$check.gd" > "$out/${check##*/}.log" 2>&1
   cat "$out/${check##*/}.log"

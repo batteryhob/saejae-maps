@@ -339,12 +339,13 @@ def drive_inputs(project, target, args):
               "set QA_MAP to an existing lowercase map letter, e.g. QA_MAP=a")
     if path == "tools/woodland/shrubs/plant.gd":
         check(len(args) == 2 and args[1] == "--check", "use plant.gd MAPS --check for verification")
-    if args and path in ("tests/vistas15/bridge_walk.gd", "tests/fire_sources.gd", "hongye/test_bridges.gd",
+    if args and path in ("tests/vistas15/bridge_walk.gd", "tests/waymarks/check.gd",
+                         "tests/fire_sources.gd", "tests/campfire.gd", "hongye/test_bridges.gd",
                          "tools/woodland/shrubs/plant.gd", "grotto/test_prayer.gd"):
-        keys = "".join(args) if path == "tests/fire_sources.gd" else args[0]
+        keys = "".join(args) if path in ("tests/fire_sources.gd", "tests/campfire.gd") else args[0]
         if path == "hongye/test_bridges.gd":
             check(args[1:] in ([], ["--fine"]), "use test_bridges.gd MAPS [--fine], e.g. abfk --fine")
-        if path in ("tests/vistas15/bridge_walk.gd", "grotto/test_prayer.gd"):
+        if path in ("tests/vistas15/bridge_walk.gd", "tests/waymarks/check.gd", "grotto/test_prayer.gd"):
             check(len(args) == 1, "combine map letters in one argument")
         map_keys(keys)
         for key in keys:
@@ -358,7 +359,7 @@ def check_drive(path, args, lines):
     if path == "tests/highpass/contract/title.gd":
         check(re.search(r"^HIGHPASS checks=[1-9]\d* failures=0$", lines, re.M), "no title checks")
     elif path == "tests/vistas15/pass_mist.gd":
-        check(lines.splitlines().count("[pass_mist] shut, climb, fire, revisit: true boss_reached=1") == 1,
+        check(lines.splitlines().count("[pass_mist] shut, climb, revisit: true boss_reached=1") == 1,
               "incomplete C pass or duplicate boss signal")
     elif path == "tools/woodland/audit/small_trees.gd":
         visits = re.findall(r"^TREES ([a-z]) count=\d+ crest=\d+ fixed=\d+$", lines, re.M)
@@ -417,8 +418,17 @@ def check_drive(path, args, lines):
         visits = re.findall(r"^\[prayer\] ([a-z]) 걸은 틱=[1-9]\d* ", lines, re.M)
         check(sorted(visits) == sorted(keys) and f"[prayer] maps={keys} failures=0" in lines.splitlines(),
               f"incomplete prayer walks for {keys}")
-    elif path == "tests/fire_sources.gd":
-        keys = "".join(args) or "af"
+    elif path == "tests/waymarks/check.gd":
+        keys = args[0] if args else FIELDS
+        counts = re.findall(r"^\[waymarks\] ([a-z]) guardians=(\d+) guides=2 failures=0$", lines, re.M)
+        expected = [(k, "2" if k in "bfilo" else "1") for k in keys]
+        check(counts == expected, f"incomplete shrine and exit signs for {keys}")
+    elif path in ("tests/fire_sources.gd", "tests/campfire.gd"):
+        keys = "".join(args) or ("af" if path == "tests/fire_sources.gd" else FIELDS)
+        if path == "tests/campfire.gd":
+            counts = re.findall(r"^\[campfire\] ([a-z]) fires=(\d+) failures=0$", lines, re.M)
+            expected = [(k, "0" if k in "kl" else "2" if k == "a" else "1") for k in keys]
+            check(counts == expected, f"incomplete campfire placement checks for {keys}")
         visits = re.findall(r"^\[fire_sources\] ([a-z]) sources=[1-9]\d* failures=0$", lines, re.M)
         check(visits == list(keys), f"incomplete fire checks for {keys}")
     elif path == "tools/woodland/shrubs/plant.gd":

@@ -2,7 +2,7 @@
 from pathlib import Path
 import shutil
 
-BUILDINGS = ("grotto", "gwan", "hongye", "jeongja", "seokdeung", "seonghwang")
+BUILDINGS = ("grotto", "gwan", "hongye", "jeongja", "seokdeung", "seonghwang", "waymark")
 RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art", *BUILDINGS)
 
 
@@ -24,7 +24,7 @@ def player_file(path, root=Path(".")):
     if path.suffix == ".import":
         # Keep texture settings, including the painterly stroke. GLB/font imports are generated.
         texture = path.with_suffix("")
-        return (path.parts[0] in {"art", "jeongja"} and texture.suffix in {".png", ".jpg"}
+        return (path.parts[0] in {"art", "jeongja", "waymark"} and texture.suffix in {".png", ".jpg"}
                 and (root / texture).is_file() and player_file(texture, root))
     if path.name.startswith("test_") or path.name == ".gitignore":
         return False

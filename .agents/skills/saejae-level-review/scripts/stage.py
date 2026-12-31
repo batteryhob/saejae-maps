@@ -18,15 +18,15 @@ FIELD = ("sources", "relief", "wayfinding", "traversal", "encounters", "discover
          "space", "exploration", "pacing")
 SHARED = ("return", "optional", "persistence", "replacement", "clean_import",
           "progression", "first_play")
-# Kick prop, gate conditions and the loot that satisfies them. Written apart from src/schema.gd on purpose:
+# Seasonal scenery, gate conditions and the loot that satisfies them. Written apart from src/schema.gd on purpose:
 # a stage whose schema and maps drift together must still disagree with this table.
 RULES = {
-    1: {"kick": "fire", "requires": ["climb", "fire"], "quest": {}},
-    2: {"kick": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}},
-    3: {"kick": "splash", "requires": ["trace_g", "trace_h", "trace_i"],
+    1: {"scenery": "", "requires": ["climb"], "quest": {}},
+    2: {"scenery": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}},
+    3: {"scenery": "splash", "requires": ["trace_g", "trace_h", "trace_i"],
         "quest": {"g_trace": "trace_g", "h_trace": "trace_h", "i_trace": "trace_i"}},
-    4: {"kick": "leaf", "requires": ["help", "story"], "quest": {"j_story": "story", "l_help": "help"}},
-    5: {"kick": "snow", "requires": [], "quest": {}},
+    4: {"scenery": "leaf", "requires": ["help", "story"], "quest": {"j_story": "story", "l_help": "help"}},
+    5: {"scenery": "snow", "requires": [], "quest": {}},
 }
 
 
@@ -158,13 +158,17 @@ def validate(ids, info):
 
 
 def gimmicks(ids, info, rule):
-    """One kick prop per arena, a single gate at the last field, and every required item where it belongs."""
+    """Scenery and enemy sites per arena, a single gate at the last field, and every required item where it belongs."""
     quest = {}
     for n, m in zip(ids, info):
-        require(all(kind == rule["kick"] for _, kind, _ in m["kicks"]), f"{n} kick kind, expected {rule['kick']}")
-        require(len(m["grounds"]) == m["arenas"] and sorted(a for *_, a in m["kicks"]) == sorted(m["grounds"]),
-                n+" needs one kick prop in each arena")
-        require({k for k, *_ in m["kicks"]} | set(m["items"]) <= set(m["owned"]), n+" missing local kick or loot")
+        grounds = sorted(m["grounds"])
+        require(len(grounds) == m["arenas"] and len(set(grounds)) == len(grounds), n+" invalid arenas")
+        require(set(m["sites"]) == set(grounds) and all(m["sites"].count(a) >= 2 for a in grounds),
+                n+" needs two or more enemy sites in each arena")
+        require(all(kind == rule["scenery"] for _, kind, _ in m["scenery"]), f"{n} scenery kind")
+        expected = grounds if rule["scenery"] else []
+        require(sorted(a for *_, a in m["scenery"]) == expected, n+" scenery coverage")
+        require({k for k, *_ in m["scenery"]} | set(m["items"]) <= set(m["owned"]), n+" missing local scenery or loot")
         quest.update({k: item for k, item in m["items"].items()
                       if k in rule["quest"] or item in rule["quest"].values()})
         gates = {k: sorted(v) for k, v in m["gates"].items()}

@@ -49,7 +49,8 @@ class Captures(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing runtime"):
             sources(self.root)
         paths = ["pieces/a/a_cave.tscn", "grotto/cave.glb", "gwan/gwan.glb", "hongye/f.glb",
-                 "jeongja/sites.json", "seokdeung/lantern.glb", "seonghwang/shrine.glb"]
+                 "jeongja/sites.json", "seokdeung/lantern.glb", "seonghwang/shrine.glb",
+                 "waymark/forks.json"]
         for path in paths:
             p = self.root/path
             p.parent.mkdir(parents=True)
