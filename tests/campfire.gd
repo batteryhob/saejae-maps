@@ -24,11 +24,15 @@ func _exercise(key: String, dawn: Node) -> void:
 			_place(child, id, water)
 			index += 1
 	_check(index == sites.size(), key + " 마당 모닥불 배치 누락")
+	var heaps := 0
 	for row: Dictionary in current_scene.data.props:
 		if row.kind in ["leaf", "snow"]:
+			heaps += 1
+			_heap_skin(row)
 			_heap(row, camps, water)
+	_check(heaps == (current_scene.data.arenas.size() if key in "jklmno" else 0), key + " 마당별 더미 수")
 	await super._exercise(key, dawn)
-	print("[campfire] ", key, " fires=", index, " failures=", failures)
+	print("[campfire] ", key, " fires=", index, " heaps=", heaps, " failures=", failures)
 
 
 func _enemies(id: String) -> Array[Vector3]:
@@ -76,6 +80,51 @@ func _place(camp: Camp, id: String, water: RefCounted) -> void:
 		_check(not water.at(edge.x, edge.z).get("wet", false), id + " 재가 물과 겹침")
 	var front := (p - nearest) * Vector3(1, 0, 1)
 	_stand(_ground(p + 1.65 * front.normalized()), id + " 사람 자리", water)
+
+
+# 그림은 기존 마당 지물의 자식이다. 지물의 지면 위치와 충돌 상태는 그림을 입혀도 바뀌지 않는다.
+func _heap_skin(row: Dictionary) -> void:
+	var tag: String = row.id
+	var prop := current_scene.get_node_or_null("Props/" + tag) as Area3D
+	if not prop:
+		_check(false, tag + " 마당 지물 누락")
+		return
+	var skin := prop.get_node_or_null(^"Skin") as Node3D
+	if not skin:
+		_check(false, tag + " 더미 외형 누락")
+		return
+	_check(current_scene.is_swapped("art", "MissingPile", row.kind), tag + " 더미 필수 외형 지정 누락")
+	_check(skin.scene_file_path == "res://art/%s/%s.tscn" % [current_scene.data.map, tag], tag + " 외형 경로")
+	var at: Vector3 = current_scene.on_floor(tag, current_scene.where(row))
+	_check(prop.global_position.is_equal_approx(at) and skin.position.is_zero_approx()
+			and skin.global_position.is_equal_approx(at), tag + " 더미 중심 위치")
+	_check(prop.collision_layer == 0 and prop.collision_mask == 0 and prop.get_shape_owners().is_empty()
+			and prop.state() == "on" and prop.prompt().is_empty(), tag + " 비상호작용 지물")
+	_check(prop.find_children("*", "CollisionObject3D", true, false).is_empty(), tag + " 더미에 충돌 생성")
+	for part: String in ["Mound", "Wash", "Leaves"]:
+		var node := skin.get_node_or_null(part) as MeshInstance3D
+		if part == "Leaves" and row.kind == "snow":
+			_check(not skin.has_node(part), tag + " 눈더미에 낙엽 표시")
+			continue
+		var label := tag + "/" + part
+		if not node or not node.mesh or not node.mesh.get_surface_count():
+			_check(false, label + " 메시 누락")
+			continue
+		var paint := node.material_override as ShaderMaterial
+		_check(node.is_visible_in_tree() and paint and paint.shader, label + " 외형·채색 누락")
+		if part == "Wash":
+			_wash_contact(node, tag)
+		elif part == "Mound":
+			var contact := INF
+			for v: Vector3 in node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				var p := node.to_global(v)
+				contact = minf(contact, p.y - current_scene.ground.height(p.x, p.z))
+			_check(contact >= -.12 and contact <= 0., "%s 밑면과 지면 차이 %.3f m" % [tag, contact])
+			# 덧얹는 잎과 지면의 바림은 더미 본체 크기에 포함하지 않는다.
+			var size := node.mesh.get_aabb().size
+			var width := maxf(size.x, size.z)
+			_check(node.mesh is ArrayMesh and width >= 1.0 and width <= 1.95 and size.y >= 0.4 and size.y <= 0.99,
+					"%s 본체 크기 %s" % [label, size])
 
 
 # 낙엽·눈더미 너머 두 자리 사이의 각을 기준으로 사람 자리를 잡는다. 반대쪽의 세 번째 후보는 제외한다.
@@ -127,8 +176,12 @@ func _inspect(prop: Camp, tag: String) -> void:
 	var bounds := ash.mesh.get_aabb()
 	_check(maxf(bounds.position.x, bounds.position.z) <= -1.25 and minf(bounds.end.x, bounds.end.z) >= 1.25,
 			tag + " 바닥 번짐이 중간에 잘림")
-	for v: Vector3 in ash.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-		var at := ash.to_global(v)
+	_wash_contact(ash, tag)
+
+
+func _wash_contact(patch: MeshInstance3D, tag: String) -> void:
+	for v: Vector3 in patch.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var at := patch.to_global(v)
 		var lift := at.y - float(current_scene.ground.height(at.x, at.z))
 		if lift <= 0.0 or lift > .02:
 			_check(false, "%s 바닥 번짐의 지면 이격 %.3f m" % [tag, lift])

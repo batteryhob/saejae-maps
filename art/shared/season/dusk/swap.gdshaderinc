@@ -12,7 +12,13 @@
 #define DUSK_FACE dot(normalize(sc_volume.xyz+vec3(.0001)),DUSK_SUN)
 #define DUSK_EDGE 1.-smoothstep(.06,.46,abs(dot(normalize(sc_volume.xyz+vec3(.0001)),(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz)))
 #else
+#ifdef SS_PILE
+// 포갠 낙엽도 수관처럼 제 빛을 남긴다. 산불 자리에는 갈색이 비칠 만큼만 재를 앉힌다.
+#define DUSK_KEEP 1.
+#define DUSK_DYE(c_) mix(c_,dusk_grime(c_,DUSK_AT),.57)
+#else
 #define DUSK_KEEP 0.
+#endif
 #ifdef DUSK_TURF
 #define DUSK_FACE 1.
 #define DUSK_EDGE 0.

@@ -23,6 +23,7 @@ grep '^NEAR INK e_rock8 darkened=' "$out/ink.log"
 
 ## Gotchas
 
+- [마당의 더미](../../../../art/shared/piles/README.md)는 J의 2번 경사와 K의 4·5번 그을린 바닥, M의 4번 설면을 양쪽에서 본다. 낙엽은 넓게 포갠 색면과 가까운 잎맥, 눈은 흰 마루와 쪽빛 그늘로 구분한다. 주변에 작은 조각이 고리처럼 둘러서거나, 경사 아래로 밑면이 뜨거나, 눈에 잔가지용 채색이 덮이지 않아야 한다.
 - D·E 기도굴 앞과 겨울 설면에서 [제자리 회전과 보행](movement.md)으로 인물 둘레에 회색 얼룩이 따라오지 않는지 본다. 지형 채색에 인물의 화면 좌표를 다시 넣지 않는다. [식생](../../../../art/shared/season/near_fade.gdshaderinc)의 `actor_base`와 [설면](../../../../art/shared/season/frost/frost.gd)의 `follow`는 별개다. 겨울에는 발의 `snow_feet` 위치에서 눈과 먹선이 함께 낮아져야 한다.
 - K의 마른 폭포와 겨울 빙벽은 [표면 생성](../../../../src/view/surface.gd)의 `shell`이 남긴 `body=slick`을 [공통 숲](../../../../art/shared/season/grove.gd)의 `_slick`이 읽는다. 메시 순서로 면을 고르지 않는다. 미끄러운 벽의 채색이 틀리면 이 연결과 실제 등반 가능 면을 [절벽 검사](../../saejae-terrain/features/cliffs.md)로 대조한다.
 - 두 관심 영역 각각에서 밝기가 0.12보다 더 떨어진 픽셀의 비율이 1% 이상 12.5% 미만이어야 한다. 이 검사는 프레임을 메모리에서 비교하고 수치만 남긴다. 수종별 선과 원경은 D·E와 눈 덮인 숲의 실제 전후 화면으로 확인한다.

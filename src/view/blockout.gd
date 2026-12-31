@@ -493,12 +493,6 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 			skin.put(_post(0.84, 0.72, 0.3, ink), Vector3.DOWN * 0.1)
 			for radius: float in [0.35, 0.63]:
 				skin.put(_ring(radius, chalk), Vector3.UP * 0.075)
-		"leaf":
-			_stand_in_leaf(skin, ink, chalk)
-		"snow":
-			skin.put(_post(0.95, 0.8, 0.3, ink), Vector3.DOWN * 0.1)
-			skin.put(_ball(1.5, 1.1, chalk), Vector3.UP * 0.08)
-			skin.put(_ball(0.85, 0.7, chalk), Vector3(0.18, 0.5, 0.1))
 		"kickrock":
 			skin.put(_post(0.6, 0.52, 0.3, ink), Vector3(0.0, -0.09, 0.0))
 			skin.put(_lump(tones), Vector3.UP * 0.3)
@@ -606,18 +600,6 @@ static func _reeds(id: String, tone: Material) -> MultiMeshInstance3D:
 	reeds.multimesh = field
 	reeds.material_override = tone
 	return reeds
-
-
-## 낙엽더미. 정식 Skin을 붙이기 전까지 자리와 크기를 알린다.
-static func _stand_in_leaf(skin: Proxy, ink: Material, chalk: Material) -> void:
-	skin.put(_post(0.95, 0.8, 0.3, ink), Vector3.DOWN * 0.1)
-	skin.put(_ball(1.5, 0.8, ink), Vector3.UP * 0.05)
-	for n: int in 11:
-		var turn := n * 137.5  # 황금각이라 잎이 줄을 서지 않는다
-		var out := 0.66 * sqrt(n / 11.0)
-		var leaf := _slab(Vector3(0.4, 0.03, 0.24), chalk)
-		leaf.rotation_degrees = Vector3(0.0, turn, -50.0 * out)  # 가장자리로 갈수록 더미를 따라 눕는다
-		skin.put(leaf, Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(turn)) * out + Vector3.UP * (0.47 - out * out * 0.5))
 
 
 ## 모난 돌 한 덩이. 먹빛 덩어리 밖으로 분필빛 모서리가 비어져 나온다. 원점은 가운데다.

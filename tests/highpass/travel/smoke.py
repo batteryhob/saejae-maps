@@ -39,6 +39,9 @@ def rename(text, stage):
         text = re.sub(rf'\b{old}\b', new, text)
         text = text.replace(f'"item": "trace_{old[0]}"', f'"item": "{item}"')
     text = re.sub(r'\b([ghi])_(?=[a-z])', lambda m: maps[m[1]] + '_', text)
+    # Seasonal markers have mandatory art slots named for the destination stage.
+    text = re.sub(r'\b([j-o])_(?:kick|splash)(\d+)\b',
+                  lambda m: f'{m[1]}_{SCENERY[stage]}{m[2]}', text)
     for a, b in ('gh', 'hi'):
         text = re.sub(rf'\b{a}>{(a + b).upper()}>{b}\b', f'{maps[a]}>{route.door(maps[a], maps[b])}>{maps[b]}', text)
         text = re.sub(rf'\b{b}>{(a + b).upper()}>{a}\b', f'{maps[b]}>{route.door(maps[a], maps[b])}>{maps[a]}', text)

@@ -39,6 +39,7 @@ func _init() -> void:
 
 # 셰이더를 가르는 글. 앞의 것부터 찾는다. 없으면 잎 진 나무와 떨기로 본다.
 const KINDS := [
+	["#define SS_PILE", "STILL_LINK"],  # 이미 빚은 눈 표면에 나뭇가지용 눈꽃을 덧칠하지 않는다.
 	["uniform sampler2D root_mask", "STILL_LAND"],
 	["meadow.gdshaderinc", "STILL_TURF"],
 	["uniform int pigment", "STILL_LINK"],  # 여기부터 셋은 지은 것이다. 지붕의 눈은 built.gd가 얹고 처마 밑과 굴 안에는 날리지 않는다
