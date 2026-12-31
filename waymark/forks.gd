@@ -34,15 +34,26 @@ func install(stage: Node) -> void:
 		_tufts(stage, marker)
 
 
-# 기둥은 갈림길 건너편에 세우고 글판과 얼굴은 오는 사람을 마주 본다.
-# 이 방향에서 화면 오른쪽은 기둥의 로컬 -X다. 다음 길이 보이는 쪽으로만
-# 장승과 화살촉을 뒤집는다. 모형과 글자를 따로 다뤄 양면 모두 정자로 쓴다.
+# 장승은 성황당 길을 먼저 따라간 뒤 그 길의 안쪽 가장자리로 비킨다.
+# 몸을 기울일 방향도 같은 갈림점에서 정한다. 이정표는 지정한 밑동에서
+# 본길을 가리킨다. 두 모형 모두 진입하는 사람을 마주 본다.
 func _plant(stage: Node, row: Dictionary, title: String) -> Node3D:
-	var foot := _xz(row.foot)
-	var front := foot.direction_to(_xz(row.approach))
-	var facing := Basis.looking_at(front)
+	var approach := _xz(row.approach)
+	var toward := _xz(row.toward)
 	var guardian := row.has("stone")
-	var next_right := (_xz(row.toward) - foot).dot(-facing.x) > 0.0
+	var foot: Vector3
+	var next_right: bool
+	if guardian:
+		var pivot := _xz(row.at)
+		var right := approach.direction_to(pivot).cross(Vector3.UP)
+		var path := pivot.direction_to(toward)
+		next_right = path.dot(right) > 0.0
+		var inward := path.cross(Vector3.UP) * (-1.0 if next_right else 1.0)
+		foot = pivot + path * row.along + inward * row.shoulder
+	else:
+		foot = _xz(row.foot)
+		next_right = (toward - foot).dot(approach.direction_to(foot).cross(Vector3.UP)) > 0.0
+	var facing := Basis.looking_at(foot.direction_to(approach))
 	var mirror := next_right if guardian else not next_right
 	var marker := Timber.make(guardian, title, float(row.get("m", 0)) / RI, mirror)
 	marker.name = row.id

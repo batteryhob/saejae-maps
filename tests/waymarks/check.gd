@@ -58,7 +58,7 @@ func _run() -> void:
 			if not mark:
 				_check(false, row.id + " 미설치")
 				continue
-			var foot := _point(row.foot)
+			var foot := Vector3(mark.global_position.x, 0.0, mark.global_position.z)
 			var approach := _point(row.approach)
 			var pivot := _point(row.at)
 			var toward := _point(row.toward)
@@ -89,6 +89,7 @@ func _run() -> void:
 				homes.erase(row.stone)
 				continue
 			guides += 1
+			_check(foot.is_equal_approx(_point(row.foot)), row.id + " 이정표 지정 위치 이탈")
 			_check(mark.get_meta(&"destination_map") == ends[k], row.id + " 끝 지명")
 			_check(mark.get_meta(&"distance_m") == row.m, row.id + " 남은 거리")
 			var board := mark.find_child("Board", true, false) as MeshInstance3D
@@ -128,6 +129,14 @@ func _junction(row: Dictionary, pivot: Vector3, forward: Vector3, arrow: Vector3
 	_check(choice.dot(alternate) < max_dot, row.id + " 두 갈래 겹침")
 	_check(maxf(-forward.dot(choice), -forward.dot(alternate)) < max_dot, row.id + " 진입로와 겹침")
 	_check((choice - alternate).dot(right) * arrow.dot(right) > 0.0, row.id + " 장승이 다른 길을 가리킴")
+	# 기울기만 맞고 밑동은 반대편에 서 있는 경우도 잡는다.
+	var offset := foot - pivot
+	var along := choice.dot(offset)
+	var shoulder := foot.distance_to(Geometry3D.get_closest_point_to_segment(foot, pivot, toward))
+	var other_gap := foot.distance_to(Geometry3D.get_closest_point_to_segment(foot, pivot, other))
+	_check(offset.dot(right) * choice.dot(right) > 0.0, row.id + " 성황당 반대편에 설치")
+	_check(along > 0.0 and along < pivot.distance_to(toward), row.id + " 성황당 길 입구 이탈")
+	_check(shoulder >= 1.5 and shoulder < other_gap, row.id + " 성황당 길 점유 또는 다른 길에 더 가까움")
 	_check(minf(pivot.distance_to(toward), pivot.distance_to(other)) > pivot.distance_to(foot), row.id + " 갈래 길이 부족")
 	_check(foot.distance_to(home) > _point(row.approach).distance_to(toward), row.id + " 성황당 바로 앞에 설치")
 	_access(row.id, pivot, other)
