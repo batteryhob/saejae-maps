@@ -99,6 +99,8 @@ func _heap_skin(row: Dictionary) -> void:
 	var at: Vector3 = current_scene.on_floor(tag, current_scene.where(row))
 	_check(prop.global_position.is_equal_approx(at) and skin.position.is_zero_approx()
 			and skin.global_position.is_equal_approx(at), tag + " 더미 중심 위치")
+	var expected := Vector3.ONE * (.92 if row.kind == "snow" else 1.08)
+	_check(skin.global_basis.get_scale().is_equal_approx(expected), tag + " 더미 배율 불일치")
 	_check(prop.collision_layer == 0 and prop.collision_mask == 0 and prop.get_shape_owners().is_empty()
 			and prop.state() == "on" and prop.prompt().is_empty(), tag + " 비상호작용 지물")
 	_check(prop.find_children("*", "CollisionObject3D", true, false).is_empty(), tag + " 더미에 충돌 생성")
@@ -114,26 +116,28 @@ func _heap_skin(row: Dictionary) -> void:
 		var paint := node.material_override as ShaderMaterial
 		_check(node.is_visible_in_tree() and paint and paint.shader, label + " 외형·채색 누락")
 		if part == "Wash":
-			_wash_contact(node, tag)
-		elif part == "Leaves":
+			_wash_contact(node, tag, .012)
+			continue
+		var contact := INF
+		var peak := -INF
+		for v: Vector3 in node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var p := node.to_global(v)
+			var lift := p.y - float(current_scene.ground.height(p.x, p.z))
+			contact = minf(contact, lift)
+			peak = maxf(peak, lift)
+		if part == "Leaves":
 			_leaf_span(node.mesh, tag)
-		elif part == "Mound":
-			var contact := INF
-			var peak := -INF
-			for v: Vector3 in node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-				var p := node.to_global(v)
-				var lift := p.y - float(current_scene.ground.height(p.x, p.z))
-				contact = minf(contact, lift)
-				peak = maxf(peak, lift)
-			if row.kind == "snow":
-				_snow_profile(node.mesh, tag)
-				_check(peak >= .64 and peak <= .80, "%s 눈마루 높이 %.3f m" % [tag, peak])
-			_check(contact >= -.12 and contact <= 0., "%s 밑면과 지면 차이 %.3f m" % [tag, contact])
-			# 덧얹는 잎과 지면의 바림은 더미 본체 크기에 포함하지 않는다.
-			var size := node.mesh.get_aabb().size
-			var width := maxf(size.x, size.z)
-			_check(node.mesh is ArrayMesh and width >= 1.0 and width <= 1.95 and size.y >= 0.4 and size.y <= 0.99,
-					"%s 본체 크기 %s" % [label, size])
+			_check(peak >= .54 and peak <= .60, "%s 겉잎 높이 %.3f m" % [tag, peak])
+			continue
+		if row.kind == "snow":
+			_snow_profile(node.mesh, tag)
+			_check(peak >= .64 and peak <= .69, "%s 눈마루 높이 %.3f m" % [tag, peak])
+		_check(contact >= -.12 and contact <= 0., "%s 밑면과 지면 차이 %.3f m" % [tag, contact])
+		# 덧얹는 잎과 지면의 바림은 더미 본체 크기에 포함하지 않는다.
+		var size := (node.global_transform * node.mesh.get_aabb()).size
+		var width := maxf(size.x, size.z)
+		_check(node.mesh is ArrayMesh and width >= 1.0 and width <= 1.95 and size.y >= 0.4 and size.y <= 0.99,
+				"%s 본체 크기 %s" % [label, size])
 
 
 # 주봉의 단면은 어느 방향에서 봐도 같은 반경이고 꼭대기는 밑동 중앙에 선다.
@@ -166,7 +170,7 @@ func _snow_profile(mesh: ArrayMesh, tag: String) -> void:
 	_check(clumps.size() == 5, tag + " 주변 눈덩이 수")
 
 
-# 잎은 잎맥의 시작점(UV2.x=0)에서 차례로 펼친다. 경사에 좌우되지 않는 수평 반경으로 잰다.
+# 낱장의 원형은 더미 배율을 적용하기 전 잎맥의 시작점(UV2.x=0)부터 수평 반경으로 잰다.
 func _leaf_span(mesh: ArrayMesh, tag: String) -> void:
 	var arrays := mesh.surface_get_arrays(0)
 	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -236,11 +240,11 @@ func _inspect(prop: Camp, tag: String) -> void:
 	_wash_contact(ash, tag)
 
 
-func _wash_contact(patch: MeshInstance3D, tag: String) -> void:
+func _wash_contact(patch: MeshInstance3D, tag: String, expected: float = 0.) -> void:
 	for v: Vector3 in patch.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		var at := patch.to_global(v)
 		var lift := at.y - float(current_scene.ground.height(at.x, at.z))
-		if lift <= 0.0 or lift > .02:
+		if lift <= 0.0 or lift > .02 or (expected > 0. and absf(lift - expected) > .0002):
 			_check(false, "%s 바닥 번짐의 지면 이격 %.3f m" % [tag, lift])
 			break
 

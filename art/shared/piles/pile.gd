@@ -22,6 +22,8 @@ func _ready() -> void:
 	var stage: Node = prop.map
 	_ground = stage.ground
 	_snow = prop.row.kind == "snow"
+	# 마당의 기준점은 그대로 두고, 겉잎·작은 눈덩이·바림까지 한 비율로 맞춘다.
+	scale = Vector3.ONE * (.92 if _snow else 1.08)
 	_rng.seed = hash(prop.id)
 	_phase = _rng.randf_range(0., TAU)
 	_height = _rng.randf_range(.704, .742) if _snow else _rng.randf_range(.398, .433)
@@ -50,9 +52,10 @@ func _view(label: String, mesh: ArrayMesh, shader: Shader) -> MeshInstance3D:
 	return view
 
 
-func _floor_at(at: Vector2) -> float:
+func _floor_at(at: Vector2, lift: float = 0.) -> float:
 	var p := to_global(Vector3(at.x, 0., at.y))
-	return _ground.height(p.x, p.z) - p.y
+	# 지형의 높이 차와 바림의 이격은 월드 단위다. 비탈 자체가 함께 커지지 않게 한다.
+	return (_ground.height(p.x, p.z) - p.y + lift) / global_basis.y.y
 
 
 func _footprint() -> ArrayMesh:
@@ -63,7 +66,7 @@ func _footprint() -> ArrayMesh:
 	var arrays := pad.get_mesh_arrays()
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i in points.size():
-		points[i].y = .012 + _floor_at(Vector2(points[i].x, points[i].z))
+		points[i].y = _floor_at(Vector2(points[i].x, points[i].z), .012)
 	arrays[Mesh.ARRAY_VERTEX] = points
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
