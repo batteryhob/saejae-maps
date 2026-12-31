@@ -143,7 +143,7 @@ python3 -B tests/spring/qa-travel/play.py --pad --tail --stage 3 --source "$src"
 
 ```sh
 godot --headless --path "$src" --script "$PWD/tests/summer/shore/i_edge.gd" -- 95 119
-python3 -B tests/ridge/leap.py --source "$src" \
+python3 -B tests/river/leap.py --source "$src" \
   --cases tests/summer/recovery/i-outlet.json --out "$out/i-leap.json"
 ```
 

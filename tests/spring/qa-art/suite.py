@@ -23,13 +23,13 @@ HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[2] if len(HERE.parents) > 2 else Path.cwd()
 TRAVEL = HERE.parent / "qa-travel/play.py"
 SCRIPTS = (
-    "field.gd",
-    "meta.gd",
-    "collision.gd",
-    "sight.gd",
-    "canopy.gd",
-    "suite.py",
-    "fixtures.py",
+    HERE / "field.gd",
+    HERE / "meta.gd",
+    HERE / "collision.gd",
+    HERE / "sight.gd",
+    HERE.parents[1] / "canopy.gd",
+    HERE / "suite.py",
+    HERE / "fixtures.py",
 )
 
 
@@ -118,14 +118,15 @@ def main():
                                       timeout=max(1800, args.timeout))
         if imported.returncode or "ERROR:" in log.read_text(errors="replace"):
             raise SystemExit(f"Cannot import game copy, see {log}")
-    for name in SCRIPTS:
-        shutil.copyfile(HERE / name, out / name)
+    # The shared canopy script must extend this suite's stage-aware sight.gd.
+    for path in SCRIPTS:
+        shutil.copyfile(path, out / path.name)
     report = dict(
         stage=stage,
         field=field,
         source=str(src),
         source_hashes=base,
-        qa_hashes={name: digest(out / name) for name in SCRIPTS},
+        qa_hashes={path.name: digest(out / path.name) for path in SCRIPTS},
         args=sys.argv,
         utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
         exe=exe,

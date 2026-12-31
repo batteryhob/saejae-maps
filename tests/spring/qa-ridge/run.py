@@ -79,8 +79,13 @@ def run():
         np.savez(
             tracefile, pos=np.asarray(samples), tick=np.asarray(ticks, dtype=np.int32)
         )
-    harness = out / "observer"
-    harness.mkdir()
+    # Keep suite.py's relative paths intact while instrumenting only the copy.
+    observer = out / "observer"
+    harness = observer / "spring" / "qa-art"
+    harness.mkdir(parents=True)
+    shutil.copyfile(HERE.parents[1] / "canopy.gd", observer / "canopy.gd")
+    (harness.parent / "qa-travel").mkdir()
+    shutil.copyfile(HERE.parent / "qa-travel/play.py", harness.parent / "qa-travel/play.py")
     for p in (HERE.parent / "qa-art").iterdir():
         if p.suffix in (".py", ".gd"):
             shutil.copyfile(p, harness / p.name)

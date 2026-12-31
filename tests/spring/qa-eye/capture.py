@@ -17,6 +17,9 @@ import time
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 TRAVEL = HERE.parent / "qa-travel"
+VIEWPOINTS = HERE.parents[1] / "viewpoints"
+SHARED_SCRIPTS = (VIEWPOINTS / "sweep.gd", VIEWPOINTS / "vista.gd",
+                  TRAVEL / "transit.gd", TRAVEL / "adapter.gd", TRAVEL / "play.py")
 sys.path.insert(0, str(TRAVEL))
 import play
 import scout
@@ -122,8 +125,7 @@ def options():
     a.render = bool(a.cases or a.trace or a.plan or not a.no_entry or not a.no_north)
     if not a.render and not a.sight:
         p.error("nothing requested")
-    paths = [a.source / "project.godot", a.source / "main.tscn",
-             TRAVEL / "adapter.gd", TRAVEL / "transit.gd", *(a.trace or [])]
+    paths = [a.source / "project.godot", a.source / "main.tscn", *SHARED_SCRIPTS, *(a.trace or [])]
     for m in a.maps:
         paths.extend(a.source / "maps" / (m + suffix) for suffix in (".tscn", "_data.gd"))
         play.validate(entry(m), a.stage)
@@ -193,8 +195,8 @@ class Capture:
             elif source.is_dir():
                 shutil.copytree(source, self.game / part,
                                 ignore=shutil.ignore_patterns(".git", ".godot", "*.tmp"))
-        for path in [*HERE.glob("*.gd"), *HERE.glob("*.py"), TRAVEL / "transit.gd",
-                     TRAVEL / "adapter.gd", TRAVEL / "play.py"]:
+        # In this copy vista.gd extends qa-eye's views.gd, which reads EYE_MAPS.
+        for path in [*HERE.glob("*.gd"), *HERE.glob("*.py"), *SHARED_SCRIPTS]:
             shutil.copyfile(path, self.qa / path.name)
         hashes = {str(f.relative_to(self.game)): sha(f) for f in sorted(self.game.rglob("*")) if f.is_file()}
         for name, digest in hashes.items():
