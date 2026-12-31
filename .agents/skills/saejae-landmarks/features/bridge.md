@@ -34,7 +34,7 @@ python3 -B tools/hongye/lay.py "$ramp" && cmp hongye/a.glb "$ramp/a.glb"
 
 3. [접속부](../../../../hongye/bridge.gd)는 B·F의 드러난 발판을 덮는다. A의 [충돌 조각](../../../../pieces/a/a_l1.tscn)은 [어깨 충돌](../../../../hongye/shoulder.gd)과 기존 상판을 함께 만든다. 그림의 경간을 바꿔도 어깨 단면이 자동으로 바뀌지 않는다. B·F에는 이 추가 충돌을 복제하지 않는다. [다리 끝 석등](../../../../seokdeung/bridgehead.gd)의 `spots`는 중앙 기준 x 종방향 거리, y 창의 회전각(도), z 횡방향 거리다. 각 끝에 좌우 한 쌍씩, 한 다리에 네 기가 지면에 곧게 서고 [시작 상태](fire.md)는 꺼짐이다.
 4. K의 [동쪽 다리](../../../../hongye/gureum.gd)는 [가공기](../../../../tools/hongye/gureum.py)에서 기둥을 분리하고 절단면을 닫는다. [충돌 장면](../../../../pieces/k/k_l2.tscn)과 [상판 단면](../../../../hongye/span.gd)은 양끝 5%에서 지도의 경사를 유지하고 중앙을 5.60 m 낮춘다. 난간과 마루를 각각 휘고 경사로에는 목재 문지방을 잇고 양옆만 돌로 받친다. `NEEDED.pieces`에 등록해 평평한 바닥이 남지 않게 한다. [원형과 가공 기록](../../../../hongye/README.md)을 따르고 `GUREUM`과 `NEEDED.art`를 확인한다.
-5. 채택한 게임 파일로 다시 Launch한다. [메시 검사](../../../../tests/vistas15/masonry.py)는 NumPy로 `Arch/Deck` 분리, 화강암 안료, 면 중복과 모서리를 본다.
+5. 채택한 게임 파일로 다시 Launch한다. [메시 검사](../../../../tests/vistas15/masonry.py)는 NumPy로 `Arch/Deck` 분리, 화강암 안료, 면 중복과 모서리를 본다. 천장 중앙 4 m의 안쪽을 1 cm 간격으로 재서 폭 방향 양쪽 20 cm 이웃보다 10 cm 넘게 튀어나온 지점을 걸러낸다.
 
 ```bash
 python3 -B tests/vistas15/masonry.py --negative
@@ -53,7 +53,8 @@ python3 "$qa" capture "$run" tests/vistas15/abutments.json bf
 
 - K 서쪽의 기본 판석도 상판·진입부·왕복 검사를 모두 거친다. K 동쪽은 `Span/Deck`에 정자 마루 안료, `Posts`와 `Ropes`에 먹선, 세 곳에 모두 노을과 골안개가 들어가야 한다. `--fine`에서 판 사이와 양쪽 진입로의 누락이 하나라도 있으면 해당 좌표를 다시 잰다. `thresholds`에서 두 들목 모두 `buried=0`, `missing=0`, `max_error ≤ 0.06` m, `post_margin > 0`인지 확인한다. 중앙 5점에서 높이가 134.4 m이고, 들목 기둥 꼭대기는 마루 위 2.45 m 이하여야 한다. 두 방향에서 내려갔다 올라오며 돌이 손에 붙어 있는지 본다. 화면의 밧줄은 통행을 막지 않는다.
 
+- [갓돌과 박석](../../../../hongye/paving.gd)의 중심 두께와 장수를 확인한다. 갓돌은 양쪽 다 32~44 cm, 안쪽 박석은 16~26 cm 이내다. 위에서 서로 맞물리는 모양과 [돌 틈의 흙빛](../../../../hongye/paving.gdshader)을 보고 옆으로 돌아 아치 윗선과 갓돌의 두께를 확인한다. 밝은 점이나 검은 가로줄이 이어지지 않아야 한다.
 - [판석 재질](../../../../art/shared/season/stone_link.gdshader)의 `slab_joints=false`는 홍예 보행면에만 준다. 가로지르는 검은 줄을 없애면서 K 서쪽의 기본 판석이나 아치 돌 경계까지 지우지 않는다.
-- `--fine`에서 상판 205점 오차 6 cm 이내, 자락 5 cm 간격과 B·F 양끝 갓돌 1 cm 간격 검사에서 누락 0, 오차 9 cm 이내를 확인한다. 초과 지점은 좌표를 따라 해당 접속부의 그림과 충돌을 각각 측정한다. 밑길 여유 부족은 다리 자체를 다시 맞춘다.
+- `--fine`에서 상판 205점과 홍예 박석 2 cm 간격 검사의 오차 6 cm 이내, 자락 5 cm 간격과 B·F 양끝 갓돌 1 cm 간격 검사에서 누락 0, 오차 9 cm 이내를 확인한다. 초과 지점은 좌표를 따라 해당 접속부의 그림과 충돌을 각각 측정한다. 밑길 여유 부족은 다리 자체를 다시 맞춘다.
 - A 어깨의 `arch_corner.gd`에서 `head_hits`, `missed_returns`, `airborne`이 모두 0이어야 한다. `arch_foot.gd`는 별도로 여섯 곳을 걷고 달린다. 복귀 누락·벽 속 접촉 0, `front_m`과 `deepest_m`이 각각 1 mm 이내인지 본다.
 - [들목 보행](../../../../tests/vistas15/bridge_walk.gd)은 양방향에서 석등별 `near > 1.5` m, 가림 추정 누계 `hidden ≤ 12`틱을 확인한다. 초과 시 `spots`를 옮기고 통로 폭·접지·시야를 재검한다. A는 [실제 저장과 복귀](../../saejae-integration-qa/features/save.md) 두 실행에서 다리를 양쪽으로 다시 지나는지 본다.

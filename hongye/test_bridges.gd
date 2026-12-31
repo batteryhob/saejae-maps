@@ -77,6 +77,8 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 	var mesh := _surface(skin)
 	if mesh:
 		_deck(piece, link, mesh)
+		if link.id in HONGYE and "--fine" in OS.get_cmdline_user_args():
+			_joints(skin, link.id, mesh)
 		_landing(stage, piece, link, mesh)
 		if link.id in SEATED and "--fine" in OS.get_cmdline_user_args():
 			_kerbs(stage, piece, link, mesh)
@@ -256,7 +258,53 @@ func _painted(coat: ShaderMaterial, source: Shader) -> bool:
 	return coat.shader == source or coat.shader.resource_path.ends_with(source.resource_path.trim_prefix("res://"))
 
 
+# 박석과 양옆 갓돌 각각의 중심에서 윗면과 밑면 사이를 잰다.
+func _paving(skin: Node3D, id: String) -> void:
+	var draw := skin.get_node_or_null(^"Paving") as MeshInstance3D
+	if not draw or not draw.is_visible_in_tree() or not draw.mesh:
+		_check(false, id + " 박석과 갓돌 누락")
+		return
+	var paint := draw.get_surface_override_material(0) as ShaderMaterial
+	_check(paint and _painted(paint, preload("res://hongye/paving.gdshader"))
+			and paint.get_shader_parameter("bristle") is Texture2D
+			and paint.get_shader_parameter("vale") is Texture2D
+			and paint.shader.resource_path.contains("/firstlight/turned/") == (id in ["a_l1", "b_l1"]),
+			id + " 윗돌 붓결·계절 채색 오류")
+	var arrays := draw.mesh.surface_get_arrays(0)
+	var pts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var ink: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	if pts.is_empty() or ink.size() != pts.size():
+		_check(false, id + " 돌별 농담 누락")
+		return
+	var top := {}
+	var bottom := {}
+	for i in pts.size():
+		var p := pts[i]
+		var at := Vector2(p.x, p.z)
+		if ink[i].g == 0.0:
+			top[at] = p.y
+		elif ink[i].g == 1.0:
+			bottom[at] = p.y
+	var flags := 0
+	var rows := Vector2i.ZERO
+	var low := INF
+	var high := 0.0
+	for at: Vector2 in top:
+		var depth: float = top[at] - bottom.get(at, top[at])
+		if absf(at.y) < skin.width_m * 0.5 - 0.15:
+			flags += 1
+			_check(depth >= 0.16 and depth <= 0.26, "%s 박석 두께 %.3fm" % [id, depth])
+		else:
+			rows[int(at.y > 0.0)] += 1
+			low = minf(low, depth)
+			high = maxf(high, depth)
+	_check(flags > skin.length_m * 2 and mini(rows.x, rows.y) >= skin.length_m * 0.8, id + " 윗돌 장수 부족")
+	_check(low >= 0.32 and high <= 0.44, id + " 갓돌 두께 범위 이탈")
+	print("[hongye] ", id, " flags=", flags, " coping=", rows, " thickness_m=", snappedf(low, 0.001), "..", snappedf(high, 0.001))
+
+
 func _look(skin: Node3D, id: String) -> void:
+	_paving(skin, id)
 	_check(skin.has_node(^"Toes") == (id in SEATED), id + " 자락 돌이 빠졌거나 남의 모형에 붙음")
 	for part: String in ["Masonry/Deck", "Masonry/Arch"] + (["Toes/Stones"] if id in SEATED else []):
 		var draw := skin.get_node_or_null(part) as MeshInstance3D
@@ -290,7 +338,7 @@ func _surface(skin: Node3D) -> TriangleMesh:
 	for node: MeshInstance3D in skin.find_children("*", "MeshInstance3D", true, false):
 		# 기본 판석은 Surface.shell이 복제한 본체만 잰다. 먹선은 보행면이 아니다.
 		var slab: bool = skin.scene_file_path.is_empty() and node.get_meta(&"body", &"") == &"solid"
-		if (slab or node.name in [&"Deck", &"Arch", &"Stones", &"Sill"]) and node.is_visible_in_tree() and node.mesh:
+		if (slab or node.name in [&"Deck", &"Arch", &"Stones", &"Sill", &"Paving"]) and node.is_visible_in_tree() and node.mesh:
 			faces.append_array(node.global_transform * node.mesh.get_faces())
 	var mesh := TriangleMesh.new()
 	if faces.is_empty() or not mesh.create_from_faces(faces):
@@ -329,6 +377,29 @@ func _deck(piece: Node3D, link: Dictionary, mesh: TriangleMesh) -> void:
 				return
 	_check(peak <= TOLERANCE, "%s 상판 오차 %.3fm" % [link.id, peak])
 	print("[hongye] ", link.id, " deck samples=205 max_error=", snappedf(peak, 0.001))
+
+
+# 205점이 지나치기 쉬운 박석 모서리 사이의 깊은 홈도 찾는다. 갓돌 끝까지 발판 안을 2 cm 간격으로 잰다.
+func _joints(skin: Node3D, id: String, mesh: TriangleMesh) -> void:
+	var along := floori(skin.length_m * 25)
+	var across := floori(skin.width_m * 25)
+	var peak := 0.0
+	var worst := Vector3.ZERO
+	var seen := 0
+	for x in range(1 - along, along):
+		for z in range(1 - across, across):
+			var p := skin.global_transform * Vector3(x * 0.02, 0.0, z * 0.02)
+			var art := mesh.intersect_segment(p + Vector3.UP, p + Vector3.DOWN)
+			if art.is_empty():
+				_check(false, "%s 박석 틈의 밑돌 누락 %s" % [id, p])
+				return
+			var off := absf(art.position.y - p.y)
+			if off > peak:
+				peak = off
+				worst = p
+			seen += 1
+	_check(peak <= TOLERANCE, "%s 박석과 판정 오차 %.3fm %s" % [id, peak, worst])
+	print("[hongye] ", id, " paving samples=", seen, " step=0.02 max_error=", snappedf(peak, 0.001), " at ", worst)
 
 
 # 지도는 다리 양 끝에 밟고 오르는 자락을 둔다. 땅 위로 드러나 발이 서는 자락마다 같은 높이에 돌이 있어야 발이 뜨지 않는다.

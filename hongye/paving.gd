@@ -1,0 +1,167 @@
+extends RefCounted
+## 홍예 위의 박석과 두 줄의 갓돌. 길이축 X, 너비축 Z. 다리와 함께 기울며 판정은 만들지 않는다.
+const Pigments = preload("res://jeongja/paint.gd")
+const Solids = preload("res://src/geo/solids.gd")
+const FLAGS = preload("res://hongye/paving.gdshader")
+
+var _tool := SurfaceTool.new()
+var _rng := RandomNumberGenerator.new()
+var _end: float
+var _width: float
+var _inner: float
+var _slope: float
+
+
+# 윗돌이 원래의 거친 면을 뚫지 않도록 깔리는 구간만 낮춘다. 원본과 진입부, 홍예 안쪽은 그대로 둔다.
+static func bed(part: MeshInstance3D, length_m: float, width_m: float) -> void:
+	var source := part.mesh
+	var arrays := source.surface_get_arrays(0)
+	var pts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in pts.size():
+		var p := pts[i]
+		if p.y > -0.05:
+			var end := smoothstep(-0.02, 0.18, length_m * 0.5 - absf(p.x))
+			var belt := smoothstep(-0.35, -0.19, width_m * 0.5 - absf(p.z))
+			pts[i].y -= (p.y + 0.05) * 0.77 * end * belt
+	arrays[Mesh.ARRAY_VERTEX] = pts
+	var bed_mesh := ArrayMesh.new()
+	bed_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	bed_mesh.surface_set_material(0, source.surface_get_material(0))
+	part.mesh = bed_mesh
+
+
+func lay(bridge: Node3D, length_m: float, width_m: float, rise: float) -> void:
+	_end = length_m * 0.5
+	_width = width_m * 0.5
+	_inner = _width - clampf(width_m * 0.10, 0.22, 0.30)
+	_slope = rise / length_m
+	_rng.seed = roundi(length_m * 1000.0)
+	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_tool.set_smooth_group(-1)
+	_flags()
+	_coping(-1)
+	_coping(1)
+	_tool.generate_normals()
+	_tool.index()
+	var course := MeshInstance3D.new()
+	course.name = "Paving"
+	course.mesh = _tool.commit()
+	var mat := ShaderMaterial.new()
+	mat.shader = FLAGS
+	mat.set_shader_parameter("paper", Pigments.INK_PAPER)
+	mat.set_shader_parameter("bristle", Pigments.BRISTLE)
+	mat.set_shader_parameter("half_span", Vector2(_end, _width))
+	course.set_surface_override_material(0, mat)
+	bridge.add_child(course)
+
+
+# 중심 사이의 수직이등분선으로 나눈다. 옆줄의 돌이 두 돌 사이에 물리도록 줄마다 간격을 달리한다.
+func _flags() -> void:
+	var centers := PackedVector2Array()
+	var lanes := maxi(1, roundi(_inner * 2.0 / 0.57))
+	var pitch := _inner * 2.0 / lanes
+	for lane in lanes:
+		var count := roundi(_end * 2.0 / _rng.randf_range(0.65, 0.93))
+		for i in count:
+			var x := _end * (2.0 * (i + _rng.randf_range(0.25, 0.75)) / count - 1.0)
+			var z := pitch * (lane + _rng.randf_range(0.22, 0.78)) - _inner
+			centers.append(Vector2(x, z))
+	for p in centers:
+		var a := maxf(-_end, p.x - 1.5)
+		var b := minf(_end, p.x + 1.5)
+		var poly := PackedVector2Array([Vector2(a, -_inner), Vector2(b, -_inner), Vector2(b, _inner), Vector2(a, _inner)])
+		for q in centers:
+			if p == q or p.distance_squared_to(q) > 4.0:
+				continue
+			poly = _clip(poly, (p + q) * 0.5, q - p)
+		_stone(poly, false)
+
+
+static func _clip(poly: PackedVector2Array, through: Vector2, axis: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var prev := poly[-1]
+	var a := (prev - through).dot(axis)
+	for p in poly:
+		var b := (p - through).dot(axis)
+		if (a < 0.0) != (b < 0.0):
+			out.append(prev.lerp(p, a / (a - b)))
+		if b < 0.0:
+			out.append(p)
+		prev = p
+		a = b
+	return out
+
+
+# 큰 돌의 짧은 변은 조금씩 엇갈린다. 낮은 들목에서 옆 비탈로 내려가는 판정을 넘지 않게 끝을 접는다.
+func _coping(side: int) -> void:
+	var count := roundi(_end * 2.0 / 0.96)
+	var a := Vector2(-_end, -_end)
+	for i in range(1, count + 1):
+		var b := Vector2(_end, _end)
+		if i < count:
+			b.x = _end * (2.0 * (i + _rng.randf_range(-0.19, 0.19)) / count - 1.0)
+			b.y = b.x + _rng.randf_range(-0.12, 0.12)
+		var outer := _width + _rng.randf_range(0.195, 0.226)
+		var poly := PackedVector2Array([Vector2(a.x, side * _inner), Vector2(b.x, side * _inner),
+			Vector2(b.y, side * outer), Vector2(a.y, side * outer)])
+		if side < 0:
+			poly.reverse()
+		_stone(poly, true)
+		a = b
+
+
+func _height(p: Vector2) -> float:
+	var low := _end + signf(_slope) * p.x
+	var reach := minf(Solids.SHOULDER, absf(_slope) * _end * 2.0)
+	var out := maxf(0.0, absf(p.y) - _width)
+	var fall := minf(Solids.TOE_GRADE, sqrt(maxf(0.0, Solids.TOE_STEEP ** 2 - _slope ** 2)))
+	return -fall * out * (1.0 - smoothstep(reach, reach + 1.0, low))
+
+
+# 같은 높이의 줄눈에서 양쪽 돌의 면을 따로 깎는다. 붓 농담, 모서리 음영, 갓돌 여부는 정점색에 싣는다.
+func _stone(poly: PackedVector2Array, border: bool) -> void:
+	var center := Vector2.ZERO
+	for p in poly:
+		center += p / poly.size()
+	var rim := PackedVector2Array()
+	for i in poly.size():
+		var p := poly[i]
+		var cut := _rng.randf_range(0.022, 0.083)
+		for q in [poly[i - 1], poly[(i + 1) % poly.size()]]:
+			rim.append(p.move_toward(q, minf(cut, p.distance_to(q) * 0.27)))
+	var tone := _rng.randf_range(0.18, 0.85)
+	var top := _rng.randf_range(0.047, 0.055) if border else _rng.randf_range(0.020, 0.036)
+	var deep := _rng.randf_range(0.29, 0.37) if border else 0.147 + 0.066 * tone
+	var layers: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array(), PackedVector3Array()]
+	for p in rim:
+		var q := p.lerp(center, _rng.randf_range(0.07, 0.14))
+		var y := _height(q) + top - _rng.randf_range(0.001, 0.009)
+		layers[0].append(Vector3(q.x, y, q.y))
+		layers[1].append(Vector3(p.x, _height(p) - 0.005, p.y))
+		var base := p.lerp(center, _rng.randf_range(0.03, 0.09))
+		layers[2].append(Vector3(base.x, -deep + _rng.randf_range(-0.019, 0.019), base.y))
+	var middle := Vector3(center.x, top, center.y)
+	var mark := Color(tone, 0.0, float(border))
+	for i in rim.size():
+		var j := (i + 1) % rim.size()
+		_put(middle, mark, 0.0)
+		_put(layers[0][i], mark, 0.14)
+		_put(layers[0][j], mark, 0.14)
+		for k in 2:
+			var inner := 0.14 if k == 0 else 0.45
+			var outer := 0.86 if k == 0 else 0.94
+			_put(layers[k][i], mark, inner)
+			_put(layers[k + 1][i], mark, outer)
+			_put(layers[k + 1][j], mark, outer)
+			_put(layers[k][i], mark, inner)
+			_put(layers[k + 1][j], mark, outer)
+			_put(layers[k][j], mark, inner)
+		_put(Vector3(center.x, -deep, center.y), mark, 1.0)
+		_put(layers[2][j], mark, 1.0)
+		_put(layers[2][i], mark, 1.0)
+
+
+func _put(p: Vector3, mark: Color, pressure: float) -> void:
+	mark.g = pressure
+	_tool.set_color(mark)
+	_tool.add_vertex(p)

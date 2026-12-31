@@ -51,7 +51,13 @@ void fragment(){
     // Feet leave a bare central way even in the coldest valley.
     float snow=top*cold*smoothstep(.77,1.18,.56*cold+.6*rim+.45*foot+.48*wash+.22*mark);
     vec3 lit=mix(granite,ss_snowfield(v),snow);
-    if(slab_joints) lit=ss_hold(lit,.72*join*(1.-snow)*(1.-foot));
+    if(slab_joints){
+        lit=ss_hold(lit,.72*join*(1.-snow)*(1.-foot));
+    }else{
+        // 홍예의 박석 틈으로 거친 밑돌이 하얗게 비치지 않게 흙으로 메운다.
+        float bed=smoothstep(-.32,.08,end_dist)*(1.-smoothstep(.97,1.10,edge));
+        lit=mix(lit,ss_earth(.19+.10*wash,cold)*vec3(.75,.78,.85),bed);
+    }
     vec3 shade=ss_shade(lit,snow);
     vec4 veil=ss_veil(world_p,d);
     lit=mix(lit,veil.rgb,veil.a);

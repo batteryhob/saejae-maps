@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 import fast_simplification as fs
 import numpy as np
-from scipy.interpolate import PchipInterpolator
+from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
@@ -162,6 +162,47 @@ def ffit(v):
     yy -= 0.88 * smooth(4.5, 7.8, -yy)
     zz = (z - 0.0012) * 13.84
     return np.c_[xx, yy, zz]
+
+
+def dress_vault(data, f):
+    """Dress F's hanging fragments back into the curved underside, before shading.
+
+    Measured along the fitted sculpt, the ring stands about 21 cm proud of
+    the barrel. Follow its tangent through the crown and into each shoulder.
+    Leave a little of the original variation at the stone joints.
+    """
+    x, y, z = data.T
+    arc = CubicSpline(
+        [-4.6, -3.8, -2.6, -1.5, -0.5, 0.6, 1.7, 2.5, 3.3, 4.1],
+        [-3.40, -2.40, -1.69, -1.35, -1.27, -1.52, -2.00, -2.66, -3.79, -5.38],
+    )(np.clip(x, -4.6, 4.1))
+    seat = arc + 0.21
+    taper = smooth(-4.6, -3.4, x) * smooth(4.1, 3.2, x)
+    depth = 1 - smooth(0.06, 0.39, y - seat)
+    # Keep the wall vertices and their one-ring neighbourhood fixed. Their
+    # normals control which samples lay.py uses to construct A's approaches.
+    taper *= 1 - smooth(0.65, 1.0, abs(z))
+    border = f[(abs(z[f]) > 1.0).any(axis=1)]
+    taper[border] = 0.0
+    # Taper around the longer edges of the decimated sculpt. A triangle
+    # crossing the protected band must not flip as one corner moves up.
+    delta = (seat - y) * taper * depth * 0.82
+
+    def normal(points):
+        a, b, c = points[f].transpose(1, 0, 2)
+        return np.cross(b - a, c - a)
+
+    before = normal(data)
+    threshold = 0.12 * np.sum(before * before, axis=1)
+    for _ in range(32):
+        moved = data.copy()
+        moved[:, 1] += delta
+        inverted = np.sum(before * normal(moved), axis=1) < threshold
+        if not inverted.any():
+            data[:, 1] += delta
+            return
+        delta[f[inverted]] *= 0.5
+    raise ValueError("Rebedding the barrel would overturn a stone face")
 
 
 def bfit(v):
@@ -389,6 +430,8 @@ def process(k, source, output):
     verts, f = np.unique(f[keep], return_inverse=True)
     data = data[verts]
     f = f.reshape(-1, 3)
+    if k == "f":
+        dress_vault(data, f)
     n, occ = relief(data, f)
     n[np.linalg.norm(n, axis=1) < 0.9] = [0.0, 1.0, 0.0]
     x, y, z = data.T
