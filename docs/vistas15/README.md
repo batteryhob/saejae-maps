@@ -1,8 +1,8 @@
 # 문경새재 15맵 건축 배치 1차 검수
 
-Godot 4.7.2 · GL Compatibility · 개발 브랜치 `integration/jeongja-vistas`
+Godot 4.7.2 · GL Compatibility · 통합 브랜치 `main`
 
-[게임 프로젝트 ZIP · 103.3 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/27d6c239759afddaa6794c429fe211b8002784f9) · 게임 변경 `4d4b127` · 인계판 `27d6c23`. GitHub에서 다시 받은 ZIP의 게임 파일 893개를 검수 사본과 하나씩 대조했다.
+[게임 프로젝트 ZIP · 103.7 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/7002d47d4bd58285a4ff43a7e596702b75cf1801) · 통합 커밋 `5154a2d` · 인계판 `7002d47`. 실행용 파일 913개를 선별했다.
 
 계절 통합판 `43fa847`에 건축 원본 `art/jeongja-vistas`의 `9617af8`을 합쳤다. 현장에 맞게 고친 곳과 플레이에 영향을 주는 변경을 아래에 적었다. 수치는 해당 구간을 다시 열어 측정한 결과다. 전체 15맵의 연속 완주와 초행자 관찰은 별도로 남아 있다.
 
@@ -13,6 +13,15 @@ Godot 4.7.2 · GL Compatibility · 개발 브랜치 `integration/jeongja-vistas`
 |3 · 장마|G H I|G, H, I|I 조곡관|—|
 |4 · 노을과 산불|J K L|J, K, L|L 조령관|—|
 |5 · 눈길|M N O|M|—|—|
+
+## 최신 통합 내용
+
+`main`은 `integration/jeongja-vistas`의 `eaed7de`까지 포함한다. 이전 인계판 `27d6c23`과 비교하면 실행 파일 20개가 추가되고 12개가 변경됐다. 지형과 이동 경로, A의 홍예다리 모형은 그대로다.
+
+- 1스테이지 모닥불은 A 3곳, B 2곳, C 3곳이다. [모닥불 검사](../../tests/campfire.gd)에서 각 맵의 불을 동시에 차고 불씨가 사라질 때까지 확인한다.
+- 기도굴 앞 서낭돌은 [세 겹 화강암 모형](../../seonghwang/plinth.gd)을 쓴다. 기도굴에 촛불 3개, 성황당에 2개를 켰다. 관문 석등 18기는 켜진 채로, 다리 석등 6기는 꺼진 채로 시작한다. [촛불 접지 검사](../../grotto/test_candles.gd)에서 각 부재와 촛농의 접점을 대조한다.
+- [개별 점등 검사](../../tests/fire_sources.gd)는 불을 하나씩 끄고 켜면서 주변 조명과 반사광이 함께 바뀌는지, 이웃 불은 그대로인지 확인한다. 발로 차서 꺼진 모닥불은 8초 후 다시 켜진다. 직접 끄면 다시 켜질 예약도 취소된다.
+- 아래 화면과 수치는 해당 작업 시점의 기록이다. [A 물가 검수](foot.md)의 893개는 직전 인계판의 파일 수다.
 
 ## A 물가 석축 수정과 15맵 재검
 

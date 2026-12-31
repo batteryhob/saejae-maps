@@ -1,8 +1,12 @@
 # 문경새재 · 1~5스테이지 탐험맵
 
-**15개 탐험맵 · 계절과 건축** · [Godot 4.7.2 프로젝트 ZIP · 103.3 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/27d6c239759afddaa6794c429fe211b8002784f9) · [건축 1차 통합과 실측](docs/vistas15/README.md) · [게임 화면과 검증](docs/seasons/README.md) · [식생 전수 조사](docs/seasons/vegetation.md) · [15개 맵 규모와 상공도](docs/preart/checks/space.png)
+**15개 탐험맵 · 계절과 건축** · [Godot 4.7.2 프로젝트 ZIP · 103.7 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/7002d47d4bd58285a4ff43a7e596702b75cf1801) · [건축 1차 통합과 실측](docs/vistas15/README.md) · [게임 화면과 검증](docs/seasons/README.md) · [식생 전수 조사](docs/seasons/vegetation.md) · [15개 맵 규모와 상공도](docs/preart/checks/space.png)
 
-Godot 4.7.2에서 ZIP을 풀고 `project.godot`을 열어 실행한다. 타이틀에서 좌우로 스테이지를 바꾸고 **새로 시작**을 고른다. 가을은 4스테이지 3관, 겨울은 5스테이지 산신들의 놀이터다. 기존 1~3스테이지도 함께 들어 있다.
+`main`에서 맵·환경 아트·검수 도구와 기록을 함께 관리한다. 위 ZIP에는 게임 실행에 필요한 파일 913개만 담았다.
+
+ZIP을 풀고 Godot 4.7.2에서 `project.godot`을 열어 실행한다. 타이틀에서 좌우로 스테이지를 바꾸고 **새로 시작**을 고른다. 가을은 4스테이지 3관, 겨울은 5스테이지 산신들의 놀이터다. 기존 1~3스테이지도 함께 들어 있다.
+
+1스테이지 모닥불 8곳과 기도굴 앞 서낭돌, 기도굴·성황당·관문 석등의 촛불을 반영했다.
 
 달밤에서 새벽, 꽃잎 흩날리는 봄, 여름 장마, 노을과 산불 흔적, 깊어지는 눈을 구현했다. 관목은 뿌리에서 여러 줄기가 뻗는 전용 모델로 관리한다. [아트 파일 안내](art/WOODLAND.md) · [가을 설계](docs/autumn/README.md) · [겨울 설계](docs/winter/README.md) · [기존 지형 검수](docs/highpass/README.md)
 
