@@ -190,7 +190,8 @@ def shot_labels(cases, keys):
             check(isinstance(row, list) and len(row) in (5, 6)
                   and isinstance(row[0], str) and re.fullmatch(r"[\w.-]+", row[0])
                   and all(type(n) in (int, float) and math.isfinite(n) for n in row[1:5])
-                  and (len(row) == 5 or (key in "fil" and row[5] in ("unlock", "return"))),
+                  and (len(row) == 5 or (key in "fil" and row[5] in ("unlock", "return"))
+                       or (type(row[5]) in (int, float) and math.isfinite(row[5]))),
                   f"invalid shot in {key}: {row}")
         labels[key] = [key + "-" + row[0] for row in rows]
         check(len(set(labels[key])) == len(rows), f"duplicate label in {key}")

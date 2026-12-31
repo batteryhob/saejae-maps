@@ -1,7 +1,7 @@
 extends SceneTree
 ## Capture the actual gameplay camera. Arguments are a JSON shot list, an empty directory and map letters.
 ## An optional last argument selects game (strict integration), review (9617af8 preview) or reference.
-## Each row specifies a label, feet X/Z, view yaw and pitch, with optional unlock or return state.
+## Each row specifies a label, feet X/Z, view yaw and pitch, then an optional initial Y (stacked floors) or gate action.
 
 const ORIGINAL_SITES := "abcdefghi"  # 9617af8 preview cameras only
 const GATE_ITEMS := {"f": ["f_skirt"], "i": ["g_trace", "h_trace", "i_trace"], "l": ["l_help", "j_story"]}
@@ -69,9 +69,13 @@ func run() -> void:
 func capture(stage, key: String, row: Array, folder: String) -> Dictionary:
 	var player = stage.player
 	var feet := Vector3(row[1], stage.ground.height(row[1], row[2]), row[2])
+	# At an overhang the terrain height may be the plunge pool far below the path.
+	var elevated := row.size() > 5 and (row[5] is float or row[5] is int)
+	if elevated:
+		feet.y = row[5]
 	var facing := deg_to_rad(float(row[3]))
 	var at := Transform3D(Basis(Vector3.UP, facing), feet)
-	var action: String = row[5] if row.size() > 5 else ""
+	var action: String = row[5] if row.size() > 5 and not elevated else ""
 	if action == "return":
 		at = stage._arrival("BOSS")
 	player.place(at)
@@ -84,6 +88,8 @@ func capture(stage, key: String, row: Array, folder: String) -> Dictionary:
 	var cam: Camera3D = player.camera
 	var snapped: Vector3 = player.global_position
 	var ok: bool = player.is_on_floor() and root.get_camera_3d() == cam and Vector2(snapped.x, snapped.z).distance_to(Vector2(at.origin.x, at.origin.z)) < 0.6
+	if elevated:
+		ok = ok and absf(snapped.y - feet.y) < 0.8
 	var label := key + "-" + str(row[0])
 	if DisplayServer.get_name() != "headless":
 		RenderingServer.force_draw(false, 1.0 / 60.0)

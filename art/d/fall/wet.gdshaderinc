@@ -42,17 +42,28 @@ vec3 yeoul_wet(vec3 c,vec3 p,vec3 n,float grain,float dry,float tooth,bool froze
         float turn=sin(3.14159265*t);
         float centre=16.42+1.98*(1.-smoothstep(.17,.61,t))-.51*sin(t*12.7-5.)*turn;
         float span=5.1-1.6*smoothstep(.15,.43,t)+3.23*smoothstep(.57,.98,t)+.44*sin(t*16.8)*turn;
+        // The last metres narrow to the actual lip. Fade in on the shelf,
+        // beyond the switchback where the surveyed banks turn sideways.
+        float neck=smoothstep(-2.54,.29,v);
+        centre=mix(centre,16.86,neck);
+        span=mix(span,4.38,neck);
         float vein=yeoul_dab(p.xz*vec2(.761,.517));
         float chips=yeoul_dab(p.xz*vec2(.31,.26)+vein*.031);
         paper_cut=.4*paper_cut+.463*vein+.35*chips;
         float dist=abs(u-centre)-.5*span+.54*paper_cut;
-        float fade_in=smoothstep(-13.,-8.6,v+.35*paper_cut)*(1.-smoothstep(123.,124.4,p.y));
+        float fade_in=smoothstep(-9.,-6.8,v+.35*paper_cut)*(1.-smoothstep(123.,124.4,p.y));
         float shelf=smoothstep(.13,.98,dist+1.13*paper_cut);
         vec3 stone=mix(vec3(.075,.205,.330),vec3(.345,.520,.650),smoothstep(-.11,.16,paper_cut));
         stone=mix(stone,vec3(.800,.715,.560),smoothstep(.21,.41,chips+.24*tooth));
         stone=mix(stone,vec3(.060,.190,.310),.35*(1.-smoothstep(-.24,.39,dist)));
+        // The lip apron runs nearly level over a triangulated rock shelf.
+        // Leave a broken silver edge only where that shelf breaks the surface.
+        float waterline=mix(121.68,121.48,clamp((v+10.18)/10.47,0.,1.));
+        float fringe=(1.-smoothstep(.0,.13,abs(p.y-waterline)))*(1.-smoothstep(-.22,.19,dist));
+        vec3 silver=mix(vec3(.41,.57,.60),vec3(.91,.97,.94),smoothstep(-.27,.20,paper_cut));
+        stone=mix(stone,silver,fringe);
         if(frozen)stone=mix(stone,vec3(.745,.885,.985),.77);
-        return mix(c,stone,fade_in*(1.-shelf));
+        return mix(c,stone,fade_in*(1.-shelf)*mix(.86,.43,smoothstep(.0,.68,dist)));
     }
     if(v< -3. || v>3.18 || p.y>122.1 || p.y<49.8)return c;
     float band_half=mix(6.7,3.8,smoothstep(89.,121.,p.y));

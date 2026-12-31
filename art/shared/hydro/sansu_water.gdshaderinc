@@ -20,15 +20,32 @@ vec4 ss_spill(vec3 p_,float u_,float now_){
     float wash_=clamp((textureLod(paper,p_.xz*.25+vec2(.0,.2*now_),2.).r-.57)*4.1,-1.,1.);
     return vec4(mix(SS_SILVER,SS_FOAM,.80+.15*wash_),1.-smoothstep(.80,.93,abs(u_)));
 }
-// depth_ in metres. cold_ 1 is snow melt, the bluest water of all.
+// 물가의 옅은 옥빛, 여울의 청록, 소의 쪽빛. 같은 세 색면을 물속에서도 쓴다.
 vec3 ss_water(float depth_,float cold_){
-    vec3 c_=mix(vec3(.610,.925,.845),vec3(.190,.755,.745),smoothstep(.02,.22,depth_));
-    c_=mix(c_,vec3(.020,.490,.620),smoothstep(.26,.78,depth_));
-    vec3 f_=mix(vec3(.760,.930,.965),vec3(.180,.570,.790),smoothstep(.05,.75,depth_));
-    // Nacre. Thin water over a shoal turns from rose to mint to sky, as the inside
-    // of a shell does. It follows the depth, so it lies still while the lines run.
-    vec3 shell_=cos(6.2832*(2.6*depth_+vec3(0.,.36,.70)));
-    return mix(c_,f_,cold_)+.045*shell_*(1.-smoothstep(.06,.42,depth_));
+    vec3 light_=mix(vec3(.585,.865,.805),vec3(.740,.894,.940),cold_);
+    vec3 jade_=mix(vec3(.234,.704,.716),vec3(.377,.698,.830),cold_);
+    vec3 blue_=mix(vec3(.064,.450,.568),vec3(.148,.489,.685),cold_);
+    return mix(mix(light_,jade_,smoothstep(.035,.255,depth_)),blue_,smoothstep(.285,.70,depth_));
+}
+
+// 소에 닿는 지점의 흰 물은 물속에서 위를 봐도 같은 자리에 남는다.
+float ss_bubbles(vec4 pool_,vec3 at_,float wave_){
+    vec3 p_=at_-pool_.xyz;
+    float reach_=length(p_.xz)/max(.001,pool_.w);
+    return (1.-smoothstep(.22,.62,reach_+.12*wave_))*(1.-smoothstep(.75,1.6,abs(p_.y)));
+}
+
+vec4 ss_submerged(vec3 at_,float d_,float cold_,bool bed_,float bubbles_){
+    float wave_=ss_tide(at_.xz*.11+vec2(.011,.017)*TIME);
+    float cross_=ss_tide(at_.xz*.17-vec2(.016,.009)*TIME);
+    if(bed_){
+        float net_=(1.-smoothstep(.0,.24,abs(wave_+.7*cross_)))*(1.-smoothstep(4.,17.,d_));
+        vec3 base_=mix(ss_water(.34,cold_),SS_FOAM,.36*net_);
+        return vec4(mix(base_,SS_FOAM,.75*bubbles_),max(1.-.78*exp(-.10*d_),.86*bubbles_));
+    }
+    float white_=bubbles_*smoothstep(1.2,3.6,d_);
+    vec3 sky_=ss_water(.17+.05*wave_,cold_);
+    return vec4(mix(sky_,SS_FOAM,.8*white_),max(1.-exp(-(.09+.02*cross_)*d_),.80*white_));
 }
 
 // ---- the run of a stream --------------------------------------------------
@@ -69,25 +86,6 @@ vec3 ss_gleam(vec3 c_,float slant_){
     float g_=1.-clamp(slant_,0.,1.);
     return mix(c_,vec3(.680,.890,.940),.34*g_*g_*g_*g_*g_);
 }
-// 윤슬. Where the sun breaks on a ripple a grain of shell white opens and closes.
-// Like every other mark it keeps its size on the page, near or far.
-float ss_spark(vec2 at_,float now_,float soft_){
-    vec2 h_=ss_hash(floor(at_));
-    float open_=smoothstep(.42,1.,sin(now_*(1.4+2.3*h_.x)+6.2832*h_.y));
-    float s_=.17*open_;
-    return open_*(1.-smoothstep(max(s_-soft_,0.),s_+soft_,length(fract(at_)-.5-.40*(h_-.5))));
-}
-float ss_glitter(vec2 m_,float now_,float metres_,float size_){
-    float page_=ss_page(metres_);
-    float oct_=floor(page_);
-    float t_=smoothstep(.2,.8,page_-oct_);
-    float k_=exp2(-oct_)/size_;
-    vec2 w_=fwidth(m_)*k_;
-    float soft_=clamp(.5*max(w_.x,w_.y),.03,.22);
-    return max((1.-t_)*ss_spark(m_*k_+vec2(17.3,5.1)*oct_,now_,soft_),
-        t_*ss_spark(m_*k_*.5+vec2(17.3,5.1)*(oct_+1.),now_,max(.5*soft_,.03)));
-}
-
 // ---- falling water --------------------------------------------------------
 // Where one long pull of the brush touches the sheet and where it is lifted.
 float ss_reach(float run_,float pick_){

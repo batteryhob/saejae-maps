@@ -41,6 +41,7 @@ class CatalogTests(unittest.TestCase):
             (camera, "shots.gd)", "not-found.gd)", "missing or external"),
             (camera, "heads.json a", "heads.json z", "shot keys"),
             (camera, "heads.json a", "heads.json aa", "shot keys"),
+            (camera, "pines-water.json dgi", "pines-water.json dgj", "shot keys"),
             (camera, 'walk "$run" h', 'walk "$run" hh', "invalid walk keys"),
             (camera, "capture \"$run\" tests/vistas15/heads.json a",
              'drive "$run" hongye/test_bridges.gd a b f', "invalid driver inputs"),
@@ -73,7 +74,8 @@ class ProofTests(unittest.TestCase):
     def test_camera_inputs(self):
         shot = ["near", 1, 2, 0, -20]
         self.assertEqual(verify.shot_labels({"a": [shot]}, "a"), {"a": ["a-near"]})
-        for rows in ([], [shot, shot], [shot[:-1]], [shot + ["unlcok"]], [shot + ["unlock"]], [["../out", 1, 2, 3, 4]],
+        self.assertEqual(verify.shot_labels({"d": [shot + [121.6]]}, "d"), {"d": ["d-near"]})
+        for rows in ([], [shot, shot], [shot + [True]], [shot + [float("inf")]], [shot[:-1]], [shot + ["unlcok"]], [shot + ["unlock"]], [["../out", 1, 2, 3, 4]],
                      [[1, 2, 3, 4, 5]], [["x", 1, 2, float("nan"), 4]]):
             with self.subTest(rows=rows), self.assertRaises(ValueError):
                 verify.shot_labels({"a": rows}, "a")
@@ -218,8 +220,9 @@ class IsolationTests(unittest.TestCase):
                 result = subprocess.run([sys.executable, "-B", tool, "--help"], cwd=project,
                                         env={**os.environ, "PYTHONPATH": ""}, capture_output=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
-            sheet = project / verify.SHEETS / "gate-l.json"
-            self.assertEqual(sheet.read_bytes(), (audit.ROOT / verify.SHEETS / sheet.name).read_bytes())
+            for filename in ("gate-l.json", "pines-water.json"):
+                sheet = project / verify.SHEETS / filename
+                self.assertEqual(sheet.read_bytes(), (audit.ROOT / verify.SHEETS / filename).read_bytes())
             self.assertFalse((project / ".git").exists())
 
     def test_added_file_in_copy(self):

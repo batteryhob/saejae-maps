@@ -4,8 +4,10 @@ shader_type spatial;
 render_mode cull_disabled, unshaded, fog_disabled, depth_draw_never;
 
 uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
+#include "res://art/d/fall/sight.gdshaderinc"
 #include "res://art/shared/hydro/sansu_water.gdshaderinc"
 uniform float cold = 0.;
+uniform vec4 pools[4];
 uniform bool bed = false;
 varying vec3 world;
 
@@ -22,17 +24,14 @@ void vertex() {
 
 void fragment() {
     float d = distance(CAMERA_POSITION_WORLD, world);
-    float wave = ss_tide(world.xz * .11 + vec2(.011, .017) * TIME);
-    float cross_wave = ss_tide(world.xz * .17 - vec2(.016, .009) * TIME);
-    if (bed) {
-        if (UV2.x < .0) { discard; }
-        // 수면의 잔물결이 바닥에 어른거리는 빛의 그물.
-        float net = (1. - smoothstep(.0, .20, abs(wave + .7 * cross_wave))) * (1. - smoothstep(4., 17., d));
-        ALBEDO = mix(ss_water(.34, cold), SS_FOAM, .5 * net);
-        ALPHA = max(1. - .74 * exp(-.10 * d), .30 * net);
-    } else {
-        if (CAMERA_POSITION_WORLD.y > world.y) { discard; }
-        ALBEDO = ss_water(.17 + .05 * wave, cold);
-        ALPHA = 1. - exp(-(.085 + .020 * cross_wave) * d);
+    if ((bed && UV2.x < .0) || (!bed && CAMERA_POSITION_WORLD.y > world.y)) { discard; }
+    float ripple = ss_tide(world.xz * .13 + vec2(.011, .017) * TIME);
+    float boil = 0.;
+    for (int i = 0; i < 4; i++) {
+        if (pools[i].w > .0) { boil = max(boil, ss_bubbles(pools[i], world, ripple)); }
     }
+    if (!bed) { boil *= yeoul_visible(CAMERA_POSITION_WORLD, world); }
+    vec4 wash = ss_submerged(world, d, cold, bed, boil);
+    ALBEDO = wash.rgb;
+    ALPHA = wash.a;
 }

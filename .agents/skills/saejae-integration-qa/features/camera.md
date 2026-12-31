@@ -13,10 +13,25 @@
 ```bash
 python3 "$qa" capture "$run" tests/vistas15/heads.json a
 python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/gate-l.json l
+python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/pines-water.json dgi
 python3 "$qa" walk "$run" h
 ```
 
 [heads.json](../../../../tests/vistas15/heads.json)은 A·B·F의 들목이다. `evidence/camera-*/`에서 a-from, a-to, a-turn PNG 세 장을 열고 `a.json`의 feet, eye, yaw, pitch, fov, assets와 연결한다. `on_floor`와 `ok`, 요청한 태그 전부와 `frames.json`의 픽셀 해시를 확인한다. A는 가상 정자를 추가하지 않아 `pavilion_absent`가 참이다. 해시로 채색 품질을 평가하지 않는다.
+
+[기도굴 소나무와 물길 촬영표](../references/pines-water.json)는 `dgi`로 13장, 마지막 인자를 `d`로 바꾸면 너럭여울 9장만 찍는다. 수정 전후에 같은 촬영표를 써서 태그별로 발 위치와 카메라의 위치·방향·화각부터 맞춘다. 달라진 시점은 가림이나 카메라 충돌이 변했는지 확인한다.
+
+|화면|확인할 부분|
+|---|---|
+|`d-grotto`, `d-grove`, `d-near`|기도굴 앞에서 서낭돌로 다가갈 때 왼쪽 소나무의 크기, 겹치는 줄기와 빈 자리의 그림자|
+|`d-above`, `d-back`, `d-feet`|물벼랑 위 양방향의 물색·물가, 아래에서 본 낙수와 물보라|
+|`d-side`|물벼랑 윗턱을 옆에서 본다. 첫 굽이에서 가닥이 벽으로 접히거나 옆으로 튀어나오면 반려한다.|
+|`d-west`, `d-rise`|서쪽 지류 합류부의 수면과 남쪽 턱 아래에서 본 물살|
+|`g-rim`, `g-gfall`, `i-rim`, `i-tall`|안개폭포와 큰낙수 각각의 턱 위와 착수점|
+
+각 화면의 [나무 배치](../../saejae-environment-art/features/stands.md)와 [물길](../../saejae-environment-art/features/water.md) 판정을 따로 적는다. `capture`는 고정 구도다. 이동 중 가림과 물색 변화는 같은 자리에서 양옆으로 돌아보며 확인한다.
+
+물벼랑 위 길과 아래 소처럼 한 위치에 발판이 두 겹이면 여섯째 칸에 출발 높이 Y를 숫자로 쓴다. `d-side`의 X·Z만 쓰면 해발 약 49m인 아래쪽에 선다. 121.6m에서 시작해 실제로 윗길에 접지하고 높이 차가 0.8m 미만인지 검사한다. 관문 동작과는 같은 칸을 공유한다.
 
 다른 지점은 [sites.json](../../../../tests/vistas15/sites.json), [gates.json](../../../../tests/vistas15/gates.json)의 키를 먼저 확인한다. 없는 구도는 별도 계획 파일에 `{"a":[["approach",-228.85,-13.1,-78,-43]]}`처럼 맵별 고유 이름, 발 X·Z, yaw·pitch 각도로 기록하고 새 사본을 만든다. A의 예시 좌표는 다른 맵에 옮기지 않는다.
 

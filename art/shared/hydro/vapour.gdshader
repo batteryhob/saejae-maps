@@ -157,7 +157,7 @@ void fragment() {
             float form;
             if (kind == DRIFT) {
                 // 길게 누운 붓질. 양 끝이 가늘고 등이 고르지 않다.
-                float ends = pow(1. - q.x * q.x, 1.4);
+                float ends = pow(max(0., 1. - q.x * q.x), 1.4);
                 form = .66 * ends * (.75 + .45 * broad) - abs(q.y + .12) * (q.y > -.12 ? .72 : 1.);
                 form += (.20 * tuft + .08 * hair) * ends;
             } else {

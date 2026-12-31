@@ -137,7 +137,7 @@ func setup(stage: Node3D, water: RefCounted, channel: Film, sheet: Film) -> void
 
 
 ## 낙차 하나를 놓는다. last_row는 윗물의 띠가 넘겨준 마지막 줄, pool은 낙수를 받는 물의 첫 줄들이다. 물이 소에 닿는 줄의 [foot 가운데,
-## side 오른쪽, out 나가는 쪽, half 반폭]을 준다.
+## side 오른쪽, out 나가는 쪽, half 반폭, spread 앞뒤로 퍼진 반경]을 준다.
 func hang(fall: Dictionary, last_row: Course.Row, pool: Array[Course.Row]) -> Dictionary:
 	var above: Dictionary = _water.sections(fall["from"])[-1]
 	var below: Dictionary = _water.sections(fall["to"])[0]
@@ -169,19 +169,43 @@ func hang(fall: Dictionary, last_row: Course.Row, pool: Array[Course.Row]) -> Di
 		_sheet.point(end.at[j] - Vector3(0.0, DIP, 0.0), Vector2(u, 1.12), Vector2(end.half, flight),
 			Vector4(u * end.half, end.hit[j], crest[bands >> 1].y - end.at[j].y + DIP, end.at[j].distance_to(lip[j]) + DIP))
 	_sheet.row(end.at.size() - 1)
-	var land := end  # 물이 소에 처음 닿는 줄
+	return _landing(rows, bands, below)
+
+
+## 측량한 발치와 달리 그물은 튀어나온 바위와 지면 위로 돌아 나온다.
+## 주 물줄기의 각 가닥이 소의 수위를 통과하는 곳을 모아 그 폭과 깊이에 포말을 놓는다.
+static func _landing(rows: Array[Row], bands: int, below: Dictionary) -> Dictionary:
+	var level: float = below["surface"]
+	var land := rows[-1]
 	for row: Row in rows:
-		if row.at[bands].y < below["surface"] + 0.08:
+		if row.at[bands].y <= level:
 			land = row
 			break
+	var across := _flat(land.at[0]).direction_to(_flat(land.at[-1]))
+	var side := Vector3(across.x, 0.0, across.y)
+	var out := side.cross(Vector3.UP)
+	if out.dot(below["dir"]) < 0.0:
+		out = -out
 	var foot := (land.at[0] + land.at[-1]) * 0.5
-	if fall["wall"] != "":
-		foot = fall["foot"]
-	foot.y = below["surface"]
-	var side := land.at[0].direction_to(land.at[-1])
-	side = Vector3(side.x, 0.0, side.z).normalized()
-	return {"foot": foot, "side": side, "out": side.cross(Vector3.UP) * (1.0 if side.cross(Vector3.UP).dot(below["dir"]) > 0.0 else -1.0),
-		"half": land.half / SPREAD}
+	foot.y = level
+	var low := INF
+	var high := -INF
+	var extent := floori(bands / SPREAD)
+	for j in range(bands - extent, bands + extent + 1):
+		for n in range(1, rows.size()):
+			var a := rows[n - 1].at[j]
+			var b := rows[n].at[j]
+			if a.y > level and b.y <= level:
+				var hit := a.lerp(b, (a.y - level) / (a.y - b.y))
+				var reach := (hit - foot).dot(out)
+				low = minf(low, reach)
+				high = maxf(high, reach)
+				break
+	var spread := 0.0
+	if high >= low:
+		foot += out * ((low + high) * 0.5)
+		spread = (high - low) * 0.5
+	return {"foot": foot, "side": side, "out": out, "half": land.half / SPREAD, "spread": spread}
 
 
 static func _flat(p: Vector3) -> Vector2:

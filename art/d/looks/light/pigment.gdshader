@@ -78,7 +78,7 @@ void fragment() {
 
     // The river edge, the wet rock around the fall and the floor of the shelter.
     if (!wall && meta.g>.36 && n.y>.66) {
-        lit = stream_paint(lit,p,n,d,smoothstep(.66,.83,n.y),meta,tooth,stroke);
+        lit = stream_paint(lit,meta.g,smoothstep(.66,.83,n.y),tooth,stroke);
     }
     lit = yeoul_wet(lit,p,n,massif,stroke,tooth,freeze);
     if (!wall) lit = shelter_ground(lit,p,wash,stroke,tooth,freeze);

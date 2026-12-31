@@ -91,6 +91,15 @@ OPENBLAS_NUM_THREADS=1 python3 -B "$run/work/project/tools/woodland/audit/small_
 
 8. **지지면을 확인한다.** [공통 뿌리 보정](../../../../art/shared/root_fit.gd)은 밑동이 격자보다 2 m 넘게 높으면 뿌리 끝마다 밑동 위아래 2 m 범위의 지형 충돌면을 찾는다. D 절벽 위 세 그루는 `field.gd`의 `highland` 묶음에서 지지면 조회를 지정한다. [별도 소나무 장면](../../../../art/d/d_pine1.tscn)과 구분한다. `Missing root support`는 오류다. `floor=solid`와 `crest`는 격자로 수관 파묻힘을 판정할 수 없으므로 [실제 카메라](movement.md)에서 근·중경을 오가며 뿌리와 암반 접점을 확인한다.
 
+### 기도굴 앞 소나무를 고칠 때
+
+1. [게임 카메라 촬영표](../../saejae-integration-qa/features/camera.md)의 `d-grotto`로 서낭돌과 입구를 함께 본 뒤 `d-grove`와 `d-near`에서 줄기를 한 그루씩 구분한다. 기단에 가려 키가 작아 보이는지, 뒤의 줄기와 합쳐져 수관이 눌려 보이는지 살핀다. `review.csv`에 없는 이웃까지 `trees.csv`에서 찾는다.
+2. 실제 좌표로 대상을 찾고 `seed_x,seed_z`와 [군락 이동표](../../../../art/shared/groves/d.json)를 대조한다. `height`와 `min_width,max_width`는 근경 그물의 높이와 16방향 투영 폭이다. `ratio`는 가로 배율을 세로 배율로 나눈 값이다. 비율이 1이어도 가지가 겹쳐 보일 수 있다.
+3. 같은 자리에서 균일 배율·방향·가지 굽힘을 먼저 비교한다. D의 [식재 장부](../../../../art/d/site/ledger.json) 위에 [수형표](../../../../art/d/site/silhouettes.json)가 수형 번호와 방향을 덮어쓰고 `style`로 굽힘을 정한다. [비탈 보정표](../../../../art/d/clearance.json)의 이전 회전도 확인한다. [Ledger.remove](../../../../tools/woodland/placement/infill/ledger.py)로 일반목을 빼면 해당 수형표의 행은 별도로 정리한다.
+4. [실제 배치 수집기](../../../../tools/woodland/placement/runtime/survey.gd)에 `d`, `d.bin` 경로, `contact.res` 경로를 순서대로 준다. `--contact`만 쓰면 D의 물 흐름과 음영 재생성 자료가 빠진다. [음영 생성기](../../../../tools/woodland/placement/runtime/bake.py)로 전후 후보를 대조하고 `contact.res`의 밉맵과 `site/wash.res`의 수관·뿌리 음영(B·A)을 확인한다. 식재만 고쳤다면 물 흐름(R·G)은 같아야 한다. [충돌 검사](../../../../tools/woodland/placement/solver/solve.cpp)와 7단계를 다시 실행하고 세 구도에서 빈 자리에 옛 그림자가 남지 않았는지 본다.
+
+너럭여울에서는 왼쪽 소나무의 위치와 수형 번호를 유지하면서 높이 4.69→6.09 m, 최대 폭 7.19→5.72 m로 조정했다. 뒤에서 겹친 4.99 m 나무만 빼고 6.24 m 나무는 유지했다. 이 수치는 해당 구도의 비교 기록이다. 다른 자리에서는 주변 나무와 지물의 크기, 접근할 때 보이는 틈을 기준으로 판단한다.
+
 ## Gotchas
 
 - 작은 나무라는 이유만으로 일괄 삭제하지 않는다. [비탈 보정](../../../../art/shared/clearance.gd)의 `YOUNG_STANDS`와 [군락 이동](../../../../art/shared/grove_layout.gd)의 `pose`를 거친 최종 자세부터 살핀다. 성목을 줄여 관목을 채우지 않는다. 식재를 바꾸면 5단계의 접지·음영과 [전후 식생 조사](movement.md)로 주변 공백과 가림도 확인한다.

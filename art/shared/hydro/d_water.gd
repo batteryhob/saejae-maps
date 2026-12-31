@@ -4,6 +4,8 @@ extends RefCounted
 const CACHE := "res://art/shared/hydro/d_water.res"
 const STEP := 0.39
 const BANDS := 14
+const LIP_OFFSET := 0.29 # 마루의 바깥쪽 두께, m
+const LIP_SPEED := 1.7 # 마루에 들어오는 물살, m/s
 const Bank := preload("res://art/d/fall/bank.gd")
 const SHADERS := {
 	"channel": "res://art/shared/hydro/d_channel.gdshader",
@@ -388,18 +390,18 @@ static func _apron(fall: Dictionary, river: Surface, start: int, across: Vector3
 		var row := river.points.size()
 		var white := smoothstep(0.62, 1.0, t)
 		var bend := smoothstep(0.0, 0.42, t) * (1.0 - smoothstep(0.73, 1.0, t))
-		var centre: Vector3 = fall.top.lerp(lip.pos + out * 0.29, t)
+		var centre: Vector3 = fall.top.lerp(lip.pos + out * LIP_OFFSET, t)
 		var bed := Bank.channel((centre - Bank.ORIGIN).dot(Bank.OUT))
 		for i in BANDS + 1:
 			var u := river.tex[start + i].x
-			var edge: Vector3 = lip.pos + out * 0.29 + across * (u * fall.width * 0.5)
+			var edge: Vector3 = lip.pos + out * LIP_OFFSET + across * (u * fall.width * 0.5)
 			var p := river.points[start + i].lerp(edge, t)
 			var side := (p - Bank.ORIGIN).dot(Bank.TAN)
 			p += Bank.TAN * ((bed.x + u * bed.y * 0.5 - side) * bend)
 			# The shelf covers the plunge pool in XZ. Carry its shallow film
 			# over the rock instead of sampling the pool 72 metres below.
 			var depth := 0.12 * (1.0 - smoothstep(0.68, 1.0, absf(u)))
-			var current := river.extra[start + i].lerp(Vector2(depth, 1.7), smoothstep(0.0, 1.0, t))
+			var current := river.extra[start + i].lerp(Vector2(depth, LIP_SPEED), smoothstep(0.0, 1.0, t))
 			river.point(p, Vector2(u, river.tex[start].y + lip.run * t), current)
 			river.crest.append(white)
 		river.join(prev, row, BANDS)
@@ -414,9 +416,16 @@ static func _curtain(water, fall: Dictionary, river: Surface, start: int,
 	var out := across.cross(Vector3.UP)
 	_apron(fall, river, start, across, out)
 	var count := ceili((fall.length - lip.run) * 2.0)
+	# 첫 칸만 낙하 시간 기준으로 잘게 나눈다. 원래 측선은 턱 바로 아래에서
+	# 암벽 안쪽으로 꺾이므로, 물은 먼저 수평으로 나갔다가 서서히 벽을 따른다.
+	var stations := PackedFloat32Array()
+	for k in range(1, 6):
+		stations.append(pow(k / 6.0, 2.0))
+	for k in range(1, count + 1):
+		stations.append(k)
 	var first := river.points.size() - BANDS - 1
 	# Offset, width fraction, distance from granite, stroke phase.
-	for branch: Vector4 in [Vector4(0, 1, 0.29, 0.13), Vector4(-0.41, 0.34, 0.71, 0.57),
+	for branch: Vector4 in [Vector4(0, 1, LIP_OFFSET, 0.13), Vector4(-0.41, 0.34, 0.71, 0.57),
 			Vector4(0.38, 0.49, 0.90, 0.83), Vector4(-0.19, 0.21, 1.08, 0.31)]:
 		var width: float = fall.width * branch.y
 		var bands := BANDS if branch.y == 1.0 else maxi(4, ceili(width * 6.0))
@@ -432,17 +441,24 @@ static func _curtain(water, fall: Dictionary, river: Surface, start: int,
 				var lane := center + (a - 0.5) * branch.y
 				p = river.points[first].lerp(river.points[first + BANDS], lane)
 			sheet.point(p, Vector2(a, 0.0), Vector2(branch.w, width))
-		for k in range(1, count + 1):
-			var d := lerpf(lip.run, fall.length, float(k) / count)
+		for k in stations:
+			var d := lerpf(lip.run, fall.length, k / count)
 			var drop: Dictionary = water.fall_at(fall.id, d)
-			var t := sqrt(clampf(inverse_lerp(lip.pos.y, fall.foot.y, drop.pos.y), 0.0, 1.0))
-			var scale := 1.0 + 0.42 * t
+			var h: float = lip.pos.y - drop.pos.y
+			var t := sqrt(clampf(h / (lip.pos.y - fall.foot.y), 0.0, 1.0))
+			var travel := LIP_SPEED * sqrt(2.0 * maxf(h, 0.0) / 9.81)
+			var roll: Vector3 = lip.pos + out * (LIP_OFFSET + 0.45 * tanh(travel / 0.45))
+			roll.y = drop.pos.y
+			var core := roll.lerp(drop.pos + out * LIP_OFFSET, smoothstep(1.7, 16.0, h))
+			# 가는 가닥도 같은 둥근 면에서 출발한 뒤에만 옆으로 갈라진다.
+			var peel := smoothstep(0.8, 8.0, h)
+			var scale := 1.0 + 0.42 * t * peel
 			for i in bands + 1:
 				var a := float(i) / bands
-				var x: float = (a - 0.5) * width + branch.x * fall.width
+				var x: float = (a - 0.5) * width + lerpf(center - 0.5, branch.x, peel) * fall.width
 				var wave := sin(4.6 * x + 7.5 * t + 16.0 * branch.w)
-				var p: Vector3 = drop.pos + across * scale * x
-				p += out * (branch.z + 0.084 * wave)
+				var p := core + across * scale * x
+				p += out * ((branch.z - LIP_OFFSET) * smoothstep(0.0, 6.0, h) + 0.084 * wave * smoothstep(0.0, 3.2, h))
 				sheet.point(p, Vector2(a, t), Vector2(branch.w, width))
 			sheet.row(bands)
 	impact(mist, pearls, fall.foot, across, out, fall.width, 80105)

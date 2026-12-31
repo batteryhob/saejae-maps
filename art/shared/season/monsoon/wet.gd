@@ -3,8 +3,6 @@ extends "res://art/shared/season/turn.gd"
 ## 재질은 새로 만들지 않고 셰이더만 바꾼다. 배치 도구와 grove.gd가 쥔 재질은 그대로다.
 
 const LINES := {  # 빛을 받지 않는 재질은 다 칠한 색을 fragment()의 끝에서 적신다
-	"ss_galpil": "ALBEDO=mon_river(ALBEDO,(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,INV_VIEW_MATRIX[3].xyz);",
-	"ss_current": "ALBEDO=mon_fall(ALBEDO,(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,INV_VIEW_MATRIX[3].xyz);",
 	"tier=": "ALBEDO=mon_range(ALBEDO,UV.x);",
 	"uniform bool bed": "ALBEDO=mon_jade(ALBEDO);",
 }

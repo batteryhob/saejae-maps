@@ -574,6 +574,46 @@ func check_water(id: String, layer: Node) -> void:
 	for fall in plan.falls:
 		check(fall.id in mesh.get_meta("falls", []), id + " missing " + fall.id)
 	check_spillways(id, river, fall_mesh, water.get("survey"))
+	check_landings(id, fall_mesh, water.get_active_material(channel), water.get("survey").falls())
+
+# Reconstruct the visible curtain's waterline from the emitted mesh. Its centre
+# and edges must lie in the white core sent to the actual channel material.
+func check_landings(id: String, sheet: Array, mat: ShaderMaterial, falls: Array) -> void:
+	var feet: PackedVector4Array = mat.get_shader_parameter("feet")
+	var jets: PackedVector4Array = mat.get_shader_parameter("jets")
+	var pos: PackedVector3Array = sheet[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = sheet[Mesh.ARRAY_TEX_UV]
+	var ink: PackedFloat32Array = sheet[Mesh.ARRAY_CUSTOM0]
+	var starts := PackedInt32Array()
+	for i in pos.size():
+		if uv[i].x == -1.0 and ink[i * 4 + 3] == 0.0:
+			starts.append(i)
+	if starts.size() != falls.size() or feet.size() < falls.size() or jets.size() < falls.size():
+		check(false, id + " incomplete waterfall contacts")
+		return
+	starts.append(pos.size())
+	for i in falls.size():
+		var jet := jets[i]
+		var foot := feet[i]
+		var along := Vector2(jet.x, jet.y)
+		var width := 2 * maxi(12, ceili(falls[i].width * 2.5)) + 1
+		var missed := 0
+		for j in range(starts[i], starts[i] + width):
+			if absf(uv[j].x) > 0.86:
+				continue
+			var covered := false
+			for n in range(j, starts[i + 1] - width, width):
+				var a := pos[n]
+				var b := pos[n + width]
+				if a.y > foot.y and b.y <= foot.y:
+					var hit := a.lerp(b, inverse_lerp(a.y, b.y, foot.y))
+					var offset := Vector2(hit.x - foot.x, hit.z - foot.z)
+					var gap := Vector2(absf(along.dot(offset)) - foot.w, absf(along.cross(offset)) - jet.w)
+					covered = gap.max(Vector2.ZERO).length() <= 0.20 * jet.z + 0.001
+					break
+			if not covered:
+				missed += 1
+		check(missed == 0, "%s misses foam on %d strands" % [falls[i].id, missed])
 
 func check_spillways(id: String, river: Array, sheet: Array, survey: RefCounted) -> void:
 	# The river and the taper leading into each fall must share a whole row of
@@ -676,8 +716,20 @@ func check_yeoul(river: Array, sheet: Array) -> void:
 	var across: PackedVector2Array = sheet[Mesh.ARRAY_TEX_UV]
 	var shared := {}
 	var overhang := 0.0
+	var out := left.direction_to(right).cross(Vector3.UP)
+	var turned := false
+	var folded := 0
 	for i in curtain.size():
 		var p := curtain[i]
+		# A matching crest alone missed ribbons that immediately bent
+		# backwards into the rock or jumped sideways on the next row.
+		var drop := left.y - p.y
+		if drop > 0.0 and drop <= 0.90:
+			var advance := (p - left).dot(out)
+			var spread := p - out * advance + Vector3.UP * drop
+			turned = turned or drop > 0.25
+			if advance < -0.001 or spread.distance_to(Geometry3D.get_closest_point_to_segment(spread, left, right)) > 0.08:
+				folded += 1
 		if across[i].y != 0.0:
 			continue
 		# Narrow ribbons may start between main vertices, never beyond the lip.
@@ -687,5 +739,6 @@ func check_yeoul(river: Array, sheet: Array) -> void:
 		if rim.has(p) and is_equal_approx(across[i].x, rim[p]):
 			shared[p] = true
 	var width := preload("res://art/shared/hydro/d_water.gd").BANDS + 1
+	check(turned and folded == 0, "D folded waterfall lip: %d vertices" % folded)
 	check(overhang < 0.001, "D ribbon outside crest by %.3f m" % overhang)
 	check(shared.size() == width, "D river to waterfall: %d of %d shared vertices" % [shared.size(), width])

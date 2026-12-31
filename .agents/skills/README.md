@@ -38,6 +38,8 @@ $saejae-skill-maintenance main에서 바뀐 기능의 검사 절차와 실제 �
 
 |관찰한 증상|첫 확인|함께 확인할 경계|
 |---|---|---|
+|기도돌 옆 소나무가 작거나 줄기가 겹쳐 보임|[최종 배치와 수형](saejae-environment-art/features/stands.md)|[같은 시점의 기도굴 세 구도](saejae-integration-qa/features/camera.md)에서 서낭돌과 입구의 여백을 대조한다.|
+|물길은 이어지지만 폭포 앞에서 색이 가로로 끊김|[수면과 낙수의 이음부](saejae-environment-art/features/water.md)|[D·G·I 촬영표](saejae-integration-qa/features/camera.md)로 물결이 턱을 넘는 위치와 아래 소를 본다.|
 |폭포가 중간에서 끊김|[하상·수면·낙수점](saejae-terrain/features/water.md)|지형상 연결되면 [수면 메시와 물안개](saejae-environment-art/features/water.md)를 확인한다.|
 |홍예다리에 걸리거나 길이 가림|[상판·어깨·양끝 석등](saejae-landmarks/features/bridge.md)|[왕복 보행](saejae-integration-qa/features/crossing.md)과 [카메라](saejae-integration-qa/features/camera.md)를 분리한다.|
 |D를 떠난 뒤 안개나 식재가 달라짐|[재질과 생성 시점](saejae-environment-art/features/seasons.md)|[빠른 이탈과 충돌 비교](saejae-integration-qa/features/transition.md)에서 정상·즉시 이탈을 대조한다.|

@@ -236,8 +236,16 @@ vec3 mon_jade(vec3 c_){
     vec3 deep_=mix(dot(c_,MON_LUM)*vec3(.780,1.015,1.095),c_,.44)*mix(.74,.57,weather.w);
     return mix(c_,deep_,weather.x);
 }
+// 물길과 낙수는 같은 흰색으로 이어진다. 비와 안개를 입힌 뒤에도 접점에는 같은 농담을 남긴다.
+vec3 mon_silver(vec3 c_){
+    float y_=dot(c_,MON_LUM);
+    vec3 silver_=mix(vec3(.395,.520,.615),vec3(.968,.986,.992),smoothstep(.50,.90,y_));
+    vec3 own_=mix(c_,silver_,.82*weather.x);
+    // 물이 불면 골이 메워진다
+    return mix(own_,vec3(.965,.984,.990),.14*smoothstep(.30,1.,weather.y));
+}
 // 흐르는 물. 흰 물살만 밝게 남는다. 빗방울은 가까운 수면에서 동그라미, 먼 수면에서 잔 점이다.
-vec3 mon_river(vec3 c_,vec3 at_,vec3 lens_){
+vec3 mon_river(vec3 c_,vec3 at_,vec3 lens_,float contact_){
     float metres_=length(at_-lens_);
     float foam_=smoothstep(.78,.96,min(c_.r,c_.g));
     vec3 own_=mix(mon_jade(c_),c_*mix(1.,mix(.93,.86,weather.w),weather.x),foam_);
@@ -253,18 +261,14 @@ vec3 mon_river(vec3 c_,vec3 at_,vec3 lens_){
     // 굵은 비에 두들겨 맞은 수면은 거울이 아니라 젖빛이다.
     own_=mix(own_,mon_mist(),.22*smoothstep(.35,1.,rain_)*smoothstep(6.,50.,metres_));
     vec4 air_=mon_veil(at_,metres_);
-    return mix(own_,air_.rgb,air_.a);
+    own_=mix(own_,mon_silver(c_),contact_);
+    return mix(own_,air_.rgb,mix(1.,.34,contact_)*air_.a);
 }
 // 떨어지는 물. 하늘이 어두워도 흰빛은 살아 있다. 가닥 사이의 푸른 골만 청회색으로 눌러 흰 줄기가 도드라진다.
 vec3 mon_fall(vec3 c_,vec3 at_,vec3 lens_){
     float metres_=length(at_-lens_);
-    float y_=dot(c_,MON_LUM);
-    vec3 silver_=mix(vec3(.395,.520,.615),vec3(.968,.986,.992),smoothstep(.50,.90,y_));
-    vec3 own_=mix(c_,silver_,.82*weather.x);
-    // 물이 불면 골이 메워진다
-    own_=mix(own_,vec3(.965,.984,.990),.14*smoothstep(.30,1.,weather.y));
     vec4 air_=mon_veil(at_,metres_);
-    return mix(own_,air_.rgb,.34*air_.a);
+    return mix(mon_silver(c_),air_.rgb,.34*air_.a);
 }
 // 경계 밖의 먼 산. 푸른 기를 걷고, 비가 굵으면 뒤의 산부터 하늘에 녹는다. tier_: 앞줄 0, 끝줄 1.
 vec3 mon_range(vec3 c_,float tier_){

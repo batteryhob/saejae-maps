@@ -65,6 +65,9 @@ void fragment() {
     sheet = mix(sheet, spill.rgb, contact);
     vec4 veil = ss_veil(world, d);
     ALBEDO = mix(sheet, veil.rgb, mix(.65, 1., contact) * veil.a);
+#ifdef SS_MONSOON
+    ALBEDO = mon_fall(ALBEDO, world, CAMERA_POSITION_WORLD);
+#endif
     float visibility = yeoul_visible(CAMERA_POSITION_WORLD, world);
     float alpha = mix(cover * mix(1., visibility, smoothstep(.0, .13, t)), spill.a, lip);
     if (alpha < .02) { discard; }

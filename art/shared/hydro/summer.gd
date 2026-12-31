@@ -60,7 +60,7 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 		falls.append(fall.id)
 		pools.append(Vector4(center.x, landing.foot.y, center.z, radius))
 		feet.append(Vector4(landing.foot.x, landing.foot.y, landing.foot.z, landing.half))
-		jets.append(Vector4(landing.side.x, landing.side.z, clampf(.45 + .05 * fall.drop, .5, 2.4), 0.))
+		jets.append(Vector4(landing.side.x, landing.side.z, clampf(.45 + .05 * fall.drop, .5, 2.4), landing.spread))
 		if vapour:
 			vapour.rise(fall, landing, course._rows[fall.to], below.flow)
 		else:
@@ -111,10 +111,13 @@ func build(stage, parent: Node3D, water: RefCounted) -> void:
 					inside.shader = DEEP
 					inside.render_priority = 1  # 물 밖의 것이 다 그려진 다음 그 앞에 낀다
 					inside.set_shader_parameter("bed", bed)
+					inside.set_shader_parameter("pools", pools)
 					inside.set_shader_parameter("cold", cold)
 					inside.set_shader_parameter("paper", PAPER)
 					inside.next_pass = model.deep
 					model.deep = inside
+					if not bed:
+						model.paints.append(inside)
 			"fall":
 				mat.shader = CURTAIN
 				mat.render_priority = -2

@@ -66,7 +66,9 @@ void fragment(){
         if(show<clamp(.467+.34*tip+.24*fibre+.14*swirl,.06,.94))discard;
     }
     float erosion=.134*swirl+.118*scroll+.107*pearl+.083*tip+.044*fibre;
-    float cut=edge+erosion*1.35*branch+.13*branch;
+    // Split a dry edge into the rim just after it turns, keeping the crest whole.
+    float split=smoothstep(.036,.16,t)*(1.-smoothstep(.20,.42,t));
+    float cut=edge+erosion*1.35*branch+.13*branch+split*(.055+.065*tip+.050*fibre);
     if(cut>1. || (t>.22 && feather+.247*tip<-.62+.48*fringe*branch)) discard;
     col=mix(col,surface,crest);
     vec4 veil=ss_veil(world,dist);
