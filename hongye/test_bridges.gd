@@ -286,21 +286,26 @@ func _paving(skin: Node3D, id: String) -> void:
 		elif ink[i].g == 1.0:
 			bottom[at] = p.y
 	var flags := 0
+	var approach := Vector2i.ZERO
 	var rows := Vector2i.ZERO
 	var low := INF
 	var high := 0.0
 	for at: Vector2 in top:
 		var depth: float = top[at] - bottom.get(at, top[at])
-		if absf(at.y) < skin.width_m * 0.5 - 0.15:
+		if absf(at.x) > skin.length_m * 0.5:
+			approach[int(at.x > 0.0)] += 1
+			_check(depth >= 0.18 and depth <= 0.28, "%s 들목 두께 %.3fm" % [id, depth])
+		elif absf(at.y) < skin.width_m * 0.5 - 0.15:
 			flags += 1
 			_check(depth >= 0.16 and depth <= 0.26, "%s 박석 두께 %.3fm" % [id, depth])
 		else:
 			rows[int(at.y > 0.0)] += 1
 			low = minf(low, depth)
 			high = maxf(high, depth)
+	_check(mini(approach.x, approach.y) >= 3, id + " 들목 박석 누락")
 	_check(flags > skin.length_m * 2 and mini(rows.x, rows.y) >= skin.length_m * 0.8, id + " 윗돌 장수 부족")
 	_check(low >= 0.32 and high <= 0.44, id + " 갓돌 두께 범위 이탈")
-	print("[hongye] ", id, " flags=", flags, " coping=", rows, " thickness_m=", snappedf(low, 0.001), "..", snappedf(high, 0.001))
+	print("[hongye] ", id, " flags=", flags, " approach=", approach, " coping=", rows, " thickness_m=", snappedf(low, 0.001), "..", snappedf(high, 0.001))
 
 
 func _look(skin: Node3D, id: String) -> void:

@@ -41,6 +41,8 @@ func lay(bridge: Node3D, length_m: float, width_m: float, rise: float) -> void:
 	_flags()
 	_coping(-1)
 	_coping(1)
+	_apron(-1)
+	_apron(1)
 	_tool.generate_normals()
 	_tool.index()
 	var course := MeshInstance3D.new()
@@ -110,12 +112,36 @@ func _coping(side: int) -> void:
 		a = b
 
 
+# 들목에서 밑돌과 지면이 만나는 짧은 비탈에도 같은 박석을 잇는다.
+func _apron(end: int) -> void:
+	var count := roundi(_width * 2.0 / 0.62)
+	var edge := _width + (0.24 if end * _slope < 0.0 else 0.14)
+	var a := Vector2(-edge, -edge)
+	var x := end * _end
+	for i in range(1, count + 1):
+		var b := Vector2(edge, edge)
+		if i < count:
+			b.x = edge * (2.0 * (i + _rng.randf_range(-0.2, 0.2)) / count - 1.0)
+			b.y = b.x + _rng.randf_range(-0.10, 0.10)
+		var toe := x + end * _rng.randf_range(0.73, 0.88)
+		var poly := PackedVector2Array([Vector2(x, a.x), Vector2(toe, a.y), Vector2(toe, b.y), Vector2(x, b.x)])
+		if end < 0:
+			poly.reverse()
+		_stone(poly, false)
+		a = b
+
+
 func _height(p: Vector2) -> float:
 	var low := _end + signf(_slope) * p.x
 	var reach := minf(Solids.SHOULDER, absf(_slope) * _end * 2.0)
 	var out := maxf(0.0, absf(p.y) - _width)
 	var fall := minf(Solids.TOE_GRADE, sqrt(maxf(0.0, Solids.TOE_STEEP ** 2 - _slope ** 2)))
-	return -fall * out * (1.0 - smoothstep(reach, reach + 1.0, low))
+	var approach := maxf(0.0, absf(p.x) - _end)
+	var front := -approach * (Solids.TOE_GRADE + signf(p.x) * _slope)
+	# 높은 쪽은 어깨 없이 두 방향으로 기운 삼각면이 지면까지 이어진다.
+	if approach > 0.0 and low > _end:
+		return front - Solids.TOE_GRADE * out
+	return front - fall * out * (1.0 - smoothstep(reach, reach + 1.0, low))
 
 
 # 같은 높이의 줄눈에서 양쪽 돌의 면을 따로 깎는다. 붓 농담, 모서리 음영, 갓돌 여부는 정점색에 싣는다.
@@ -130,7 +156,8 @@ func _stone(poly: PackedVector2Array, border: bool) -> void:
 		for q in [poly[i - 1], poly[(i + 1) % poly.size()]]:
 			rim.append(p.move_toward(q, minf(cut, p.distance_to(q) * 0.27)))
 	var tone := _rng.randf_range(0.18, 0.85)
-	var top := _rng.randf_range(0.047, 0.055) if border else _rng.randf_range(0.020, 0.036)
+	var apron := absf(center.x) > _end
+	var top := _rng.randf_range(0.047, 0.055) if border or apron else _rng.randf_range(0.020, 0.036)
 	var deep := _rng.randf_range(0.29, 0.37) if border else 0.147 + 0.066 * tone
 	var layers: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array(), PackedVector3Array()]
 	for p in rim:
@@ -139,8 +166,10 @@ func _stone(poly: PackedVector2Array, border: bool) -> void:
 		layers[0].append(Vector3(q.x, y, q.y))
 		layers[1].append(Vector3(p.x, _height(p) - 0.005, p.y))
 		var base := p.lerp(center, _rng.randf_range(0.03, 0.09))
-		layers[2].append(Vector3(base.x, -deep + _rng.randf_range(-0.019, 0.019), base.y))
-	var middle := Vector3(center.x, top, center.y)
+		var bottom := (_height(base) if apron else 0.0) - deep + _rng.randf_range(-0.019, 0.019)
+		layers[2].append(Vector3(base.x, bottom, base.y))
+	var level := _height(center) if apron else 0.0
+	var middle := Vector3(center.x, level + top, center.y)
 	var mark := Color(tone, 0.0, float(border))
 	for i in rim.size():
 		var j := (i + 1) % rim.size()
@@ -156,7 +185,7 @@ func _stone(poly: PackedVector2Array, border: bool) -> void:
 			_put(layers[k][i], mark, inner)
 			_put(layers[k + 1][j], mark, outer)
 			_put(layers[k][j], mark, inner)
-		_put(Vector3(center.x, -deep, center.y), mark, 1.0)
+		_put(Vector3(center.x, level - deep, center.y), mark, 1.0)
 		_put(layers[2][j], mark, 1.0)
 		_put(layers[2][i], mark, 1.0)
 
