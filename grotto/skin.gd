@@ -7,6 +7,8 @@ const Built = preload("res://art/shared/season/built.gd")
 const Candles = preload("res://grotto/candles.gd")
 const Fringe = preload("res://art/shared/season/fringe.gd")
 const Footprint = preload("res://art/shared/footprint.gd")
+const Mountainside = preload("res://grotto/mountainside.gd")
+const Solids = preload("res://src/geo/solids.gd")
 const FLOOR = preload("res://grotto/floor.gdshader")
 
 
@@ -22,21 +24,18 @@ func _ready() -> void:
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		ink.trace(part, "boulder")
 	Pigments.paint(self)
-	if "bank_mesh" in piece and piece.bank_mesh:
-		transform = piece.place
+	if stage:
+		for row: Dictionary in stage.data.solids:
+			if row.id == piece.get_meta(&"id"):
+				transform = Solids.pose(row.at[0])
+				break
+	if stage and piece is Mountainside.Bank:
 		_bank = MeshInstance3D.new()
 		_bank.name = "Mountainside"
-		_bank.mesh = piece.bank_mesh
+		_bank.mesh = Mountainside.build(piece, stage.ground)
 		add_child(_bank)
 		_triangles = TriangleMesh.new()
 		_triangles.create_from_faces(_bank.mesh.get_faces())
-	elif stage:
-		for row: Dictionary in stage.data.solids:
-			if row.id == piece.get_meta(&"id"):
-				var at: Array = row.at[0]
-				position = Vector3(at[0], at[1], at[2])
-				rotation_degrees.y = at[3]
-				break
 	# A·D·G·H는 기도 자리가 문턱보다 앞쪽에 있다. 기존 상호작용 지점까지
 	# 돌을 이어 기도할 때 발밑에 풀이 비치지 않게 한다.
 	if stage:
@@ -50,7 +49,8 @@ func _ready() -> void:
 	Candles.cave(self, stage, stage.ground.height(back.x, back.z) - at.y if stage else 0.0)
 	if not stage:
 		return
-	await Built.settle(stage, self)
+	if not await Built.settle(stage, self):
+		return
 	if _bank:
 		Fringe.sow(stage, self, _tufts(stage))
 

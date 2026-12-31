@@ -1,7 +1,10 @@
 extends RefCounted
 ## 지은 것을 그 맵의 철에 들인다. 기도굴, 성황당, 서낭돌, 홍예다리가 함께 쓰고 다른 건물도 부를 수 있다.
 ##
-##     await Built.settle(stage, self)
+##     if not await Built.settle(stage, self):
+##         return
+##
+## 다 마치면 참을 준다. 기다리다 깨어났을 때 맵이나 건물이 트리에 없으면 거짓이고, 부른 쪽은 거기서 그친다.
 ##
 ## 골안개의 지도(vale)는 어느 맵에서나 넣는다. 눈이 남은 맵에서는 기와와 돌에 눈을 얹는다. 밤빛(firstlight)과
 ## 비(monsoon)는 그 뒤에 맵 전체를 제 사본으로 돌린다. 해질녘(dusk)과 한겨울(frost)은 제가 심은 산수만 돌리므로
@@ -28,33 +31,41 @@ const FALL := {
 static var _capped := {}  # 한낮의 셰이더 → 눈 얹은 사본. 맵을 건너가도 한 번만 만든다
 
 
-static func settle(stage: Node, root: Node) -> void:
+static func settle(stage: Node, root: Node) -> bool:
+	if not stage.is_inside_tree():  # root는 여기서 묻지 않는다. gwan/test_gate.gd는 트리에 넣지 않은 견본을 들인다
+		return false
 	if not stage.snapshot().playable:
 		await stage.playable
+		if _gone(stage, root):  # 같은 신호를 먼저 받은 쪽이 맵을 떠났다
+			return false
 	var skin := stage.get_node(^"Pieces/ground/Skin")
 	var grove := skin.get_node_or_null(^"SeasonStudy")
 	if grove:
 		while not grove.built:
 			await stage.get_tree().process_frame
-			if not is_instance_valid(grove):
-				return
-		if not is_instance_valid(root):
-			return  # 다른 맵에서 온 돌은 맵이 다 서기 전에 제자리로 돌아가 사라지기도 한다
+			if _gone(stage, root):  # 다른 맵에서 온 돌은 맵이 다 서기 전에 제자리로 돌아가 사라지기도 한다
+				return false
 		Vale.dress_tree(root, grove.vale)
 		if grove.climate > 0.0:
 			snow(root, grove.frost != null)
 		if grove.dusk or grove.frost:
 			turn(root, grove)
-		return
+		return true
 	var field := skin.get_node_or_null(^"Dressing")  # D는 한 물리 틱 뒤에 골안개를 넘긴다
 	if not field:
-		return
-	while not field.shader_land or not field.shader_land.get_shader_parameter("vale"):
-		await stage.get_tree().physics_frame
-		if not is_instance_valid(field):
-			return
+		return true
+	if not field.shader_land or not field.shader_land.get_shader_parameter("vale"):
+		await field.mist_settled  # 그 전에 떠난 맵은 알리지 않는다. 기다리던 건물도 맵과 함께 사라진다
+		if _gone(stage, root):
+			return false
 	Vale.dress_tree(root, {"map": field.shader_land.get_shader_parameter("vale"),
 			"bounds": field.shader_land.get_shader_parameter("vale_bounds")})
+	return true
+
+
+# 기다리는 사이에 맵이나 건물이 트리를 떠났는가. 해제된 노드도 받아야 해서 인자에 형을 적지 않는다.
+static func _gone(stage, root) -> bool:
+	return not (is_instance_valid(stage) and stage.is_inside_tree() and is_instance_valid(root) and root.is_inside_tree())
 
 
 ## 기와와 돌에 눈을 얹는다. 나무와 먹선은 그대로다. 메타 indoors를 붙인 그림은 지붕 밑에 있어 건너뛴다.

@@ -6,6 +6,7 @@ extends CanvasLayer
 ## 솟은 바위와 벽을 오를 길은 화면에 알리지 않는다.
 
 const Atlas := preload("res://src/view/atlas.gd")
+const MapData := preload("res://src/map_data.gd")
 const UIFont := preload("res://src/ui_font.gd")
 const INK := Atlas.INK
 const CHALK := Atlas.CHALK
@@ -131,7 +132,7 @@ static func _start_y(data: Dictionary, passed: Array = []) -> Variant:
 		if row["kind"] == "portal" and not row["to"] in passed:
 			doors.append(row)
 	for door in doors:
-		var beyond := Atlas.data_of(door["to"])
+		var beyond := MapData.of(door["to"])
 		for twin: Dictionary in beyond["props"]:
 			if twin["id"] != door["id"] or twin["to"] != data["map"]:
 				continue

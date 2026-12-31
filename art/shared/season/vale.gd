@@ -45,7 +45,7 @@ static func dress_tree(root: Node, vale: Dictionary) -> void:
 				dress(node.get_surface_override_material(i), vale)
 		elif node is MultiMeshInstance3D and node.multimesh:
 			mesh = node.multimesh.mesh
-		if mesh:
+		if mesh and not node.material_override:  # 덮개에 가린 재질은 그려지지 않고, 다른 맵도 함께 쓰는 원본일 수 있다
 			for i: int in mesh.get_surface_count():
 				dress(mesh.surface_get_material(i), vale)
 

@@ -84,20 +84,13 @@ static func fill(field,tables:Dictionary,state:PhysicsDirectSpaceState3D):
         var choice=rng.randf()
         var size=rng.randf_range(.58,1.15)*(.86+.13*ring)*smoothstep(.01,.61,extra+.25)
         var rot=rng.randf()*TAU
-        if field.winter:
-            if choice<.49:continue
-            k="silver" if extra>1.91 and choice>.95 else "grass"
-            size*=.54
-        elif extra<.62 and choice<.47:
+        if extra<.62 and choice<.47:
             k="reed"
             size*=.64
-        elif field.autumn and choice<.16 and ring>.4 and extra>1.3:
-            k="silver"
-            size*=.63
         elif choice<.28 and ring>-.21:
             k="fern"
             size*=.77
-        elif field.season=="spring" and choice>.848 and extra>1.58:
+        elif choice>.848 and extra>1.58:
             k="azalea"
             size*=.58
         elif choice>.87 and ring>.18:
@@ -107,6 +100,6 @@ static func fill(field,tables:Dictionary,state:PhysicsDirectSpaceState3D):
         size*=1.-.49*smoothstep(22.28,22.91,u)
         var pos=hit.position
         var variant=i%3
-        field.put(tables,k,0 if k=="silver" or k=="reed" else 1,variant,Vector2(pos.x,pos.z),pos.y-.039,size,rot)
+        field.put(tables,k,0 if k=="reed" else 1,variant,Vector2(pos.x,pos.z),pos.y-.039,size,rot)
         herbs+=1
     print("D HEADWATERS stones=",rocks.size()," herbs=",herbs)

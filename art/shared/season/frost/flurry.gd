@@ -48,6 +48,8 @@ func _ready() -> void:
 		return  # 심을 자리만 재는 도구에는 눈을 뿌리지 않는다
 	if not _stage.snapshot().playable:
 		await _stage.playable
+	if not is_inside_tree():
+		return  # 같은 신호를 먼저 받은 쪽이 맵을 떠났다
 	_grove = get_parent().get_node(^"SeasonStudy")
 	global_transform = Transform3D.IDENTITY
 	var map: String = _stage.data.map
