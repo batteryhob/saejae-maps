@@ -1,6 +1,6 @@
 #ifndef SS_SANSU
 #define SS_SANSU
-// 맑은 날의 채색. 햇빛은 온색, 그늘은 하늘빛, 먹이 앉던 자리는 쪽빛.
+// 맑은 날의 채색. 햇빛은 온색, 그늘은 하늘빛, 먹이 앉던 자리는 쪽빛. 물체의 외곽 먹선만 무채 먹색이다.
 // A clear morning in mineral colour. Light is a warm glaze, shade is filled by the
 // blue of the sky, and marks that were ink are indigo of the same darkness. So the
 // folds, dry strokes and washes keep their tone and only their hue has come alive.
@@ -163,14 +163,14 @@ vec3 ss_hold(vec3 own_,float line_){
 // 산, 벼랑, 큰 바위, 나무, 지은 것이 먼 배경과 갈리는 바깥 실루엣에만 서는 붓선. 표면의 셰이더는 테를 두르지 않는다.
 // 한 물체 안에서는 긋지 않는다. 몸통 앞에 내민 주먹처럼 앞뒤로 겹친 가지, 기둥, 바위턱은 깊이가 달라도 한 몸이다.
 // 풀, 꽃, 억새, 관목, 잔돌과 작은 바위, 걷는 땅, 물, 구름도 두르지 않는다.
-// 테를 둘러 닫지 않는다. 형태는 채색이 세우고, 선은 청먹의 여운만 남기며 군데군데 붓을 든다.
+// 테를 둘러 닫지 않는다. 형태는 채색이 세우고, 선은 무채 먹의 여운만 남기며 군데군데 붓을 든다.
 // ink.gd pulls each large form once more, a little larger. That pull is never painted as it stands,
 // it only tells where a brush may touch the page. ss_meok_at() looks at what is painted round the spot
 // and leaves a line just outside the edge of that form, where the land behind it falls away.
 // 그래서 발치, 벽과 벽의 이음새, 땅에 묻힌 덮개처럼 뒤가 비지 않은 자리에는 선이 서지 않는다.
 #ifdef SS_BACK
 uniform sampler2D page_depth : hint_depth_texture, filter_nearest, repeat_disable;
-const vec3 SS_MEOK = vec3(.085,.150,.245);
+const vec3 SS_MEOK = vec3(.143,.143,.143);
 float ss_seed(vec3 c_){
     vec3 a_=fract(c_*.1031);
     a_+=dot(a_,a_.zyx+31.32);
@@ -217,9 +217,9 @@ float ss_touch(vec3 at_,float metres_){
 float ss_limb(float metres_,float half_){
     return min(.8*ss_brush(metres_),.3+.3*half_)*smoothstep(2.5,7.,half_)*(1.-smoothstep(110.,170.,metres_));
 }
-// 먼 먹은 묽고 푸르다. The air takes its strength, whatever the weather behind it.
+// 먼 먹은 묽어질 뿐 푸르러지지 않는다. The air takes its strength, whatever the weather behind it.
 vec3 ss_sumi(float metres_){
-    return mix(vec3(.270,.400,.570),SS_MEOK,exp(-metres_/110.));
+    return mix(vec3(.385,.385,.385),SS_MEOK,exp(-metres_/110.));
 }
 float ss_load(float metres_){
     return .38+.34*exp(-metres_/80.);

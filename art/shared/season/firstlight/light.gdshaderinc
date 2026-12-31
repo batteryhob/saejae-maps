@@ -163,9 +163,8 @@ vec3 fl_far(vec3 c_,vec3 at_,vec3 lens_){
     vec3 pale_=mix(fl_three(vec3(.350,.470,.750),vec3(.660,.690,.840),vec3(.930,.860,.870)),fl_low(toward_),fl_one(.25,.45,.55));
     return mix(deep_,pale_,smoothstep(.48,.99,l_));
 }
-// 먹선. 한낮의 먼 먹은 밤 산보다 밝다. 시각에 맞춰 짙은 쪽빛으로 되돌린다.
+// 먹선. 한낮의 먼 먹은 밤 산보다 밝다. 시각에 맞춰 더 짙게 하되 색은 한낮과 같은 무채 먹색이다.
 vec3 fl_sumi(float metres_){
-    return mix(fl_three(vec3(.060,.105,.250),vec3(.170,.240,.430),vec3(.300,.350,.530)),
-        fl_three(vec3(.030,.055,.130),vec3(.060,.100,.195),vec3(.090,.125,.225)),exp(-metres_/110.));
+    return vec3(mix(fl_one(.106,.239,.352),fl_one(.055,.098,.125),exp(-metres_/110.)));
 }
 #endif
