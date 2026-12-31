@@ -9,7 +9,7 @@ const SITES := {
 	"f": {"at": Vector3(-222.2, 114.81, -337.76), "flow": Vector3.LEFT, "banks": ["f_rock8", "f_rock8"]},
 	"g": {"at": Vector3(-33.04, 5.3, 292.7), "flow": Vector3.BACK, "banks": ["g_mouth", "g_mouth_e"]},
 	"i": {"at": Vector3(56.8, 6.0, 236.99), "flow": Vector3.BACK, "banks": ["i_rock4", "i_rock3"],
-			"sweep": 0.62},  # 골이 휘는 곳이라 바깥 끝을 상류로 당겨 급사면에 묻는다.
+			"sweep": 0.62, "spur": 1.32},  # 골이 휘는 곳이라 바깥 끝을 상류로 당겨 급사면에 묻는다.
 	"j": {"at": Vector3(-208.2, 4.9, 299.63), "flow": Vector3.LEFT, "banks": ["j_mouth", "j_mouth_e"]},
 }
 # 수면 위 높이, 중심에서 안쪽 끝까지 거리, 비탈에 묻히는 거리, 흐르는 방향으로의 반폭
@@ -47,6 +47,7 @@ static func _rock(site: Dictionary, left: bool) -> PackedVector3Array:
 	var flow: Vector3 = site.flow
 	var rise: float = site.get("rise", 0.0)
 	var sweep: float = site.get("sweep", 0.0)
+	var spur: float = 0.0 if left else site.get("spur", 0.0)
 	var points := PackedVector3Array()
 	var across := Vector3.UP.cross(flow)
 	var side := -1.0 if left else 1.0
@@ -69,9 +70,12 @@ static func _rock(site: Dictionary, left: bool) -> PackedVector3Array:
 			Vector3(lerpf(near, far, .24), -.12, .94), Vector3(near + .27, .08, .53),
 			Vector3(near, .03, .17),
 		]:
-			var x := side * q.x + ridge
+			# 바깥 능선으로 넘어가는 비탈이 있으면 그쪽 끝만 지릉까지 올려 잇는다.
+			var extension := maxf(q.x - 2.85, 0.0) * spur
+			var x := side * (q.x + extension) + ridge
+			var y := h + q.y + lift + extension * smoothstep(-1.6, 3.8, h) * 0.84
 			var z := q.z * half + drift - maxf(q.x - 0.75, 0.0) * sweep
-			ring.append(at + across * x + Vector3.UP * (h + q.y + lift) + flow * z)
+			ring.append(at + across * x + Vector3.UP * y + flow * z)
 		if left:
 			ring.reverse()
 		# 밑면과 윗면을 부채꼴로 닫을 때 바깥 모서리를 기준으로 잡아 면이 뒤집히지 않게 한다.
