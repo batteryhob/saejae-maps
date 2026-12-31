@@ -9,6 +9,12 @@
 
 [관문](../../saejae-landmarks/features/gate.md)을 넓히면 앞마당, 석축이 닿는 양쪽 비탈, 문 안쪽의 평탄면, 건너편 경관 길을 나눠 맞춘다. [플레이어 경계](../../../../src/geo/pass_limit.gd)는 실제 지면과 충돌 상자 기준으로 검사한다. 진입 전후 길을 막는 땅을 덧대지 않는다. `gate_walk.gd`의 `peak`, `cover`, `crossfall`, `trail`, `limit`과 고정 시점을 대조한다.
 
+학둥지봉은 석축 끝에서만 높이를 재면 왼쪽에 얇은 벽만 남아도 통과한다. `gate_walk.gd`는 관문 중심에서 왼쪽 14~22 m에 걸쳐 석축 옆 비탈의 최저 높이(`shoulder`), 바깥 마루의 높이(`crest`), 학둥지턱 쪽 골의 깊이(`hollow`)를 함께 잰다. 아래 등반 벽 `o_w6`의 발판을 줄이면 돌 운반 경로가 끊길 수 있다. [두 번째 돌 운반](../../../../tests/winter/o/stone2.json)을 겨울 전용 실행기로 재생하고 관문 정면과 양쪽 사선, 문 너머를 확인한다. 기단에서 기도굴로 갈 때는 굴 입구를 경유해야 한다.
+
+```sh
+python3 -B tests/winter/run.py tests/winter/o/stone2.json --stage 5 --pad --partial --out "$run/work/stone2" --source "$project"
+```
+
 ## How to get to it (user POV)
 
 새 게임에서 `a_p1`을 떠나 `a_f1`을 따라 첫 마당로 내려간다. `a_f3`에서 다리 밑을 지나고, 낮은 끝에서 `a_l1`을 거슬러 올라 `a_f8`로 나간다. 기도 후 이어서 같은 다리를 내려온다. 돌아설 때 도착한 길과 옆길이 구별되는지 본다.

@@ -92,6 +92,8 @@ func _check_road(stage, boss: Area3D, stats: Dictionary) -> bool:
 	stats.crossfall = grade
 	stats.trail = worn
 	var ok := rise < 1.6 and cover > 2.5 and grade < 0.68 and worn > 0.44
+	if key == "o":
+		ok = _check_summit(stage.ground, boss, stats) and ok
 	# 기존 보스전 입구부터 길 건너편까지 몸과 카메라에 걸리는 막이가 없어야 한다.
 	for lane: float in [-0.25, 0.0, 0.25]:
 		var a := boss.to_global(Vector3(width * lane, 1.35, 0))
@@ -106,3 +108,19 @@ func _check_road(stage, boss: Area3D, stats: Dictionary) -> bool:
 	stats.limit = -boss.to_local(stop.position).z
 	ok = ok and stop.collider.collision_layer == 16 and stats.limit > 10.0 and stats.limit < 23.0
 	return ok
+
+
+# 석축 끝 한 점만 높고 곧바로 떨어지는 얇은 능선은 정면에서 빈 하늘로 보인다.
+# 문봉 왼쪽의 앞모서리부터 산등성이까지 이어져야 하며 아래 학둥지턱은 열어 둔다.
+func _check_summit(ground, boss: Area3D, stats: Dictionary) -> bool:
+	var shoulder := INF
+	for z in [0, 4, 7]:
+		for x in range(14, (18 if z == 7 else 22) + 1):
+			var p := boss.to_global(Vector3(-x, 0, z))
+			shoulder = minf(shoulder, ground.height(p.x, p.z) - p.y)
+	var crest := boss.to_global(Vector3(-25, 0, -5))
+	var hollow := boss.to_global(Vector3(-32, 0, 7))
+	stats.shoulder = shoulder
+	stats.crest = ground.height(crest.x, crest.z) - crest.y
+	stats.hollow = hollow.y - ground.height(hollow.x, hollow.z)
+	return shoulder > 2.5 and stats.crest > 15.0 and stats.hollow > 20.0
