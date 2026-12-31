@@ -15,6 +15,10 @@ const STONES = ["slab","stream","shard","gravel","bedrock","talus","tor"]
 const LOW = ["rockfern","clubmat","hosta","rhodo","daylily"]
 const SINK = {"talus":.023,"bedrock":.028,"gravel":.008,"tor":.048}
 
+# Built.settle() waits for this. A map that was left never sends it, so those
+# waits end together with the map.
+signal mist_settled
+
 var level
 var ground
 var player
@@ -123,6 +127,9 @@ func _ready():
 		push_error("D layout needs the D spring ground host")
 		return
 	if not level.snapshot().playable: await level.playable
+	# A scene change takes the map out of the tree at once and frees it only at
+	# the end of the frame. In between a wait still returns, without a world.
+	if not is_inside_tree():return
 	footprint=preload("res://art/shared/footprint.gd").new(level)
 	ground=level.ground
 	drift.shader=load("res://art/d/drift.gdshader")
@@ -135,6 +142,7 @@ func _ready():
 	paint()
 	_process(0.0)
 	await get_tree().physics_frame
+	if not is_inside_tree():return
 	highland.name="Rim"
 	scenery.add_child(highland)
 	water_fx.name="Nerukyeoul"
@@ -146,6 +154,7 @@ func _ready():
 	apply_style("light")
 	settle_mist()
 	print("D FIELD ", season," startup_ms=",Time.get_ticks_msec()-t, " tiles=", cells.size())
+	mist_settled.emit()
 
 # _ready attaches these across two awaits. If the stage is freed in between,
 # the ones still waiting have no parent to free them.

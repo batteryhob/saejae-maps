@@ -49,10 +49,8 @@ static func settle(stage: Node, root: Node) -> void:
 	var field := skin.get_node_or_null(^"Dressing")  # D는 한 물리 틱 뒤에 골안개를 넘긴다
 	if not field:
 		return
-	while not field.shader_land or not field.shader_land.get_shader_parameter("vale"):
-		await stage.get_tree().physics_frame
-		if not is_instance_valid(field):
-			return
+	if not field.shader_land or not field.shader_land.get_shader_parameter("vale"):
+		await field.mist_settled  # 그 전에 떠난 맵은 알리지 않는다. 기다리던 건물도 맵과 함께 사라진다
 	Vale.dress_tree(root, {"map": field.shader_land.get_shader_parameter("vale"),
 			"bounds": field.shader_land.get_shader_parameter("vale_bounds")})
 
