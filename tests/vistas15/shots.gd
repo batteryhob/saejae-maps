@@ -138,7 +138,24 @@ func installed(stage, key: String) -> Dictionary:
 		if row.kind == "stone":
 			seen[row.id] = has_mesh(stage.get_node_or_null("Pieces/ground/Skin/Shrines/" + row.id))
 	if key in ["b", "f"] or (mode == "game" and key == "a"):
-		seen["bridge"] = has_mesh(stage.piece(key + "_l1").get_node_or_null("Skin/Masonry"))
+		var bridge: Node = stage.piece(key + "_l1").get_node_or_null("Skin")
+		seen["bridge"] = bridge != null and has_mesh(bridge.get_node_or_null("Masonry"))
+		if mode == "game" and bridge:
+			var count := 0
+			for stone: MeshInstance3D in bridge.find_children("Stone", "MeshInstance3D", true, false):
+				if has_mesh(stone) and stone.get_parent().scene_file_path == "res://seokdeung/lantern.glb":
+					count += 1
+			seen["bridge_lamps"] = count
+			seen["bridge_lamps_present"] = count == 2
+			# 건물별 재질이 실제 골짜기의 눈 정보를 받는지 GL에서 읽는다. 머리 없는 렌더러에는 읽을 이미지가 없다.
+			if DisplayServer.get_name() != "headless":
+				var frost: float = preload("res://art/shared/season/grove.gd").FROST[key]
+				for part: String in ["Masonry/Arch", "Masonry/Deck"] + (["Toes/Stones"] if key != "a" else []):
+					var mesh := bridge.get_node_or_null(part) as MeshInstance3D
+					var coat := mesh.get_surface_override_material(0) as ShaderMaterial if mesh else null
+					var vale := coat.get_shader_parameter("vale") as Texture2D if coat else null
+					var field := vale.get_image() if vale else null
+					seen["climate/" + part] = field != null and absf(field.get_pixel(0, 0).b - frost) < 0.001
 	if key in GATE_ITEMS:
 		var skin: Node = stage.get_node_or_null("Props/BOSS/Skin")
 		for part in ["Tower", "Doors/Left", "Doors/Right"]:

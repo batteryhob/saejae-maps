@@ -26,6 +26,18 @@ SOURCES = {
     "b": "e0e8ee49dd46d41dcb8fcf621cfd2c8e19ec47a8ba0da1d1653c4b23f4b8dc9f",
 }
 
+# Half the deck's length, and the fall per metre of the tapered ends past it.
+ENDS = {"f": (12.042, 0.60), "b": (7.022, 0.64)}
+
+# Beside the low end people step onto the kerb from the map's toe, which falls 0.5 per metre from the
+# deck's edge at 1.70 (src/geo/solids.gd _toe()). How far along the deck that toe reaches, the width from
+# which the kerb falls with it, and the sides in Z where it does. That leaves the lip 7 cm over the foot.
+TOES = {"f": (-10.04, 1.73, (-1, 1)), "b": (-6.72, 1.75, (-1,))}
+TOE_GRADE = 0.5
+ROUND = 0.025  # half the width of the rounded arris
+RUNOUT = 0.45  # length over which the dressing dies out along the kerb
+KERB = 0.12  # depth of the kerb's face that takes up the change
+
 
 def read_sculpt(source: Path, expected_sha: str):
     b = source.read_bytes()
@@ -63,13 +75,17 @@ def norm(a):
     return a / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-10)
 
 
-def relief(v, f):
-    # Capture small hollows from the sculpt, relative to their neighbouring faces.
+def facing(v, f):
     cross = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     normals = np.zeros_like(v)
     for i in range(3):
         np.add.at(normals, f[:, i], cross)
-    n = norm(normals)
+    return norm(normals)
+
+
+def relief(v, f):
+    # Capture small hollows from the sculpt, relative to their neighbouring faces.
+    n = facing(v, f)
     edges = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
     diff = v[edges[:, 1]] - v[edges[:, 0]]
     r = np.linalg.norm(diff, axis=1)
@@ -93,6 +109,11 @@ def relief(v, f):
 def smooth(a, b, t):
     t = np.clip((t - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def recess(k, x):
+    deck, fall = ENDS[k]
+    return np.maximum(abs(x) - deck, 0.0) * fall
 
 
 def ffit(v):
@@ -136,7 +157,7 @@ def ffit(v):
     high = 0.012 + 0.024 * np.tanh(125 * d) + edge * 0.017 * smooth(0.0, 0.024, d)
     yy = high + (low - high) * smooth(0.011, 0.028, -d)
     # Recess both tapered ends in the actual stone approaches.
-    yy -= np.maximum(abs(xx) - 12.042, 0.0) * 0.60
+    yy -= recess("f", xx)
     # Seat the foot blocks in the walls.
     yy -= 0.88 * smooth(4.5, 7.8, -yy)
     zz = (z - 0.0012) * 13.84
@@ -183,7 +204,7 @@ def bfit(v):
         [-9.55, -6.22, -3.9, -1.74, -1.16, -0.71, -0.25, 0, 0.38],
     )(diff)
     yy = high + (low - high) * smooth(0.005, 0.017, -diff)
-    yy -= np.maximum(abs(xx) - 7.022, 0.0) * 0.64
+    yy -= recess("b", xx)
     zz = 18.0 * z
     zz += np.sign(z) * np.clip((abs(z) - 0.060) * 6, 0, 0.13) * smooth(-0.54, -0.11, yy)
     return np.c_[xx, yy, zz]
@@ -228,6 +249,69 @@ def clean_shell(f):
         if len(tetra) != 4 or len(np.unique(tetra)) != 4:
             raise ValueError("Unexpected detached fragment")
     return f[labels == main]
+
+
+def crease(f, columns, axis, at, near):
+    """Split the edges that cross a plane where near() accepts the crossing, so the shell can fold there.
+
+    Both faces of an edge share the new vertex, which keeps the shell closed. Also returns the parent of each face.
+    """
+    v = columns[0]
+    ends, ids = np.unique(
+        np.sort(f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1), axis=0, return_inverse=True
+    )
+    i, j = ends.T
+    g = v[:, axis] - at
+    crossing = (g[i] > 0) != (g[j] > 0)
+    w = g[i] / np.where(crossing, g[i] - g[j], 1.0)
+    cut = crossing & (w > 0.02) & (w < 0.98) & near(v[i] + (v[j] - v[i]) * w[:, None])
+    fresh = np.full(len(ends), -1)
+    fresh[cut] = len(v) + np.arange(cut.sum())
+    i, j, w = i[cut], j[cut], w[cut]
+    columns = [np.concatenate((a, a[i] + ((a[j] - a[i]).T * w).T)) for a in columns]
+
+    # Turn each face until its cut edges come first.
+    middle = fresh[ids].reshape(-1, 3)
+    count = (middle >= 0).sum(axis=1)
+    whole, one, two = (np.flatnonzero(count == k) for k in range(3))
+    first = np.where(count == 1, middle.argmax(axis=1), middle.argmin(axis=1) + 1)
+    turn = (first[:, None] + [0, 1, 2]) % 3
+    a, b, c = np.take_along_axis(f, turn, axis=1).T
+    p, q, _ = np.take_along_axis(middle, turn, axis=1).T
+    pieces = [np.c_[a, p, c][one], np.c_[p, b, c][one]]
+    pieces += [np.c_[p, b, q][two], np.c_[a, p, q][two], np.c_[a, q, c][two]]
+    return np.vstack([f[whole], *pieces]), np.concatenate((whole, one, one, two, two, two)), columns
+
+
+def dress_kerb(k, f, paved, data, n, uv, c):
+    """Bring the kerb's outer lip down beside the exposed toe. Paint and UV stay as they were on the stone."""
+    end, start, sides = TOES[k]
+
+    def beyond(z):
+        return np.max([side * z for side in sides], axis=0) - start
+
+    def near(p):
+        x, y, z = p.T
+        return (x < end + RUNOUT + 1e-6) & (y + recess(k, x) > -KERB) & (beyond(z) > -ROUND - 1e-6)
+
+    columns = [data, n, uv, c]
+    for axis, at in (
+        *((2, side * (start + r)) for side in sides for r in (-ROUND, ROUND)),
+        (0, end),
+        (0, end + RUNOUT / 2),
+        (0, end + RUNOUT),
+    ):
+        f, parent, columns = crease(f, columns, axis, at, near)
+        paved = paved[parent]
+    data, n, uv, c = columns
+    x, y, z = data.T
+    out = beyond(z)
+    drop = TOE_GRADE * np.where(out < ROUND, np.maximum(out + ROUND, 0.0) ** 2 / (4 * ROUND), out)
+    drop *= (1.0 - smooth(end, end + RUNOUT, x)) * smooth(-KERB, 0.0, y + recess(k, x))
+    moved = drop > 0.0
+    data[:, 1] -= drop
+    n[moved] = facing(data, f)[moved]
+    return f, paved, data, n, uv, c
 
 
 def check_granite(path, reference, data, n, uv, c):
@@ -315,6 +399,7 @@ def process(k, source, output):
     uv = np.c_[x + 0.50 * z, y + 0.91 * z] / [3.4, 4.5]
     f = clean_shell(f)
     paved = (y[f].mean(axis=1) > -0.07) & (n[f, 1].mean(axis=1) > 0.38)
+    f, paved, data, n, uv, c = dress_kerb(k, f, paved, data, n, uv, c)
     write_granite(
         output / (k + ".glb"),
         "Hongye",

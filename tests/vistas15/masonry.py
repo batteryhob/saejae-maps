@@ -1,7 +1,7 @@
 """Inspect the actual bridge exports without the original source sculpts.
 
-B and F form one closed shell apiece. A uses individual stones with visible
-faces and mortar behind them. Weld UV, paint and Arch/Deck seams by position
+B and F form one closed shell apiece. A uses the same stones as F, cut to the
+terrain on the approach and reseated on the slope. Weld UV, paint and Arch/Deck seams by position
 for inspection only. No repair, welding or rewriting of the game assets.
 """
 import argparse
@@ -64,6 +64,10 @@ if __name__ == "__main__":
     parser.add_argument("--negative", action="store_true")
     parser.add_argument("--directory", type=Path, default=ROOT / "hongye")
     args = parser.parse_args()
+    for asset in ("grotto/cave", "seokdeung/lantern"):
+        _, pigments = read_glb(ROOT / (asset + ".glb"))
+        require(pigments == {"Granite": PIGMENTS["Granite"]}, f"{asset} granite pigment")
+    print("granite reference: grotto and lantern")
     for key in "abf":
         check(args.directory / f"{key}.glb", key in "bf")
     if args.negative:
