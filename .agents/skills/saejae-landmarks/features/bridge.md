@@ -30,7 +30,7 @@ ramp=$(mktemp -d "$run/ramp-XXXXXX")
 python3 -B tools/hongye/lay.py "$ramp" && cmp hongye/a.glb "$ramp/a.glb"
 ```
 
-3. [접속부](../../../../hongye/bridge.gd)는 B·F의 드러난 발판을 덮는다. A는 [별도 어깨 충돌](../../../../pieces/a/a_l1.tscn)과 전용 상판을 함께 본다. [다리 끝 석등](../../../../seokdeung/bridgehead.gd)의 `spots`는 중앙 기준 x 종방향 거리, y 창의 회전각(도), z 횡방향 거리다. 양 끝 한 기씩 지면에 곧게 서고 [시작 상태](fire.md)는 꺼짐이다.
+3. [접속부](../../../../hongye/bridge.gd)는 B·F의 드러난 발판을 덮는다. A의 [충돌 조각](../../../../pieces/a/a_l1.tscn)은 [어깨 충돌](../../../../hongye/shoulder.gd)과 기존 상판을 함께 만든다. 그림의 경간을 바꿔도 어깨 단면이 자동으로 바뀌지 않는다. B·F에는 이 추가 충돌을 복제하지 않는다. [다리 끝 석등](../../../../seokdeung/bridgehead.gd)의 `spots`는 중앙 기준 x 종방향 거리, y 창의 회전각(도), z 횡방향 거리다. 양 끝 한 기씩 지면에 곧게 서고 [시작 상태](fire.md)는 꺼짐이다.
 4. 채택한 게임 파일로 다시 Launch한다. [메시 검사](../../../../tests/vistas15/masonry.py)는 NumPy로 `Arch/Deck` 분리, 화강암 안료, 면 중복과 모서리를 본다.
 
 ```bash

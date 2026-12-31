@@ -26,4 +26,5 @@ python3 "$qa" drive "$run" tests/hydro/continuity.gd '{output}/h.json' h
 ## Gotchas
 
 - `POOLS`와 `FALLS`는 각 4개 한도다. 새 맵에서 넘으면 그물 코드와 셰이더 배열을 함께 확장하고 마지막 낙차까지 찍는다. 초과 오류가 있는 결과는 반려한다.
-- D는 `field.gd`의 `d_water.gd.install`과 `settle_mist`를 따라간다. 별도 구현은 수로 6구간과 낙차 2개를 전제로 한다. D의 `check_water`는 `Yeoul`의 표시·면·재질 확인에서 끝나므로 상단과 착수점은 직접 확인한다. K의 `k_w5`는 마른 폭포다. 물가에 나무를 덧심을 때는 [기존 조망 보존 절차](../../../../tools/woodland/placement/infill/README.md)로 폭포가 가려지지 않는지 확인한다.
+- D의 `install`은 [구워 둔 수면](../../../../art/shared/hydro/d_water.res)을 읽는다. [D의 수계 원본](../../../../maps/d_water.gd)을 바꾸면 `bake(water, path)`로 새 경로에 후보를 만들고 수로 6구간, 낙차 2개, 소 2곳과 `channel, fall, spray, pearls` 면을 대조한다. 후보를 적용한 별도 사본에서 같은 구도로 다시 찍는다. 지형 단면이 맞아도 이전 수면이 남을 수 있다. D의 `check_water`는 `Yeoul`의 표시·면·재질 확인에서 끝나므로 상단과 착수점은 직접 확인한다.
+- K의 `k_w5`는 마른 폭포다. 물가에 나무를 덧심을 때는 [기존 조망 보존 절차](../../../../tools/woodland/placement/infill/README.md)로 폭포가 가려지지 않는지 확인한다.

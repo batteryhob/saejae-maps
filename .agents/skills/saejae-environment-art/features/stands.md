@@ -2,7 +2,7 @@
 
 ## Sub-features
 
-- [공통 숲](../../../../art/shared/season/grove.gd)의 `_reserve → _woodland → _outcrops`와 [D](../../../../art/d/field.gd)의 `paths`를 구분한다. 공통은 `art/<맵>/siting.json`의 `version=2`, `map`, `trees`, `stones`를 읽고 D는 `art/d/site/ledger.json`을 쓴다.
+- [공통 숲](../../../../art/shared/season/grove.gd)의 `_reserve → _woodland → _outcrops`와 [D](../../../../art/d/field.gd)의 `read_plan → layout.bank → tile`를 구분한다. 공통은 `art/<맵>/siting.json`의 `version=2`, `map`, `trees`, `stones`를 읽고 D는 `art/d/site/ledger.json`과 `silhouettes.json`을 쓴다. 채색은 공통의 `_paint`와 D의 `own`·`dressed`가 맵 안에서 복제한 재질에만 적용한다. [골안개](../../../../art/shared/season/vale.gd)를 입힐 때 `material_override`에 가려진 원본을 변경하지 않는다. [이탈 검사](seasons.md)로 공유 원본을 확인한다.
 - 모델 종류·수형, 거리별 파일, 심은 수, 실제 화면에 선 수를 따로 센다. K·L에서 탄 나무로 바뀐 수와 건물 자리를 양보한 수를 누락으로 세지 않는다.
 
 ## How to get to it (user POV)
@@ -12,7 +12,7 @@ G에서 물가와 안쪽 숲을 차례로 걷고 J의 억새벌, O 정상에서 
 ## Driving it with Godot
 
 1. **모델을 먼저 정한다.** `art/shared/plants/zelkova_0_2.res`의 가운데 숫자는 거리 0~2, 끝은 수형이다. 같은 수형의 뿌리·큰 갈림·수관 중심과 재질 슬롯을 맞추고 멀어지며 잔가지만 줄인다. 자작은 `art/d/birch/`를 읽는다. 새 수종은 같은 이름 규칙의 세 단계와 줄기·수관 재질을 준비하고 `_mesh`, `_tree_models`, 계절 교체, 배치 후보 및 조사기의 분류를 함께 연결한다. 뻗은 뿌리가 있으면 근·중경의 끝점을 재서 `root_fit.gd`의 `ROOT_ENDS`에 수종·수형별로 등록한다. 등록되지 않은 키는 접지 보정을 건너뛴다. 기존 성목·돌은 배포된 그물을 재사용한다. 식재 도구로 원형이 생성되지는 않는다.
-2. **바위는 역할을 가른다.** 장식은 `art/d/stone/`의 `gravel, shard, slab, talus, bedrock` 각 3형이다. `slab_2.res`의 2는 변형이다. 새 돌은 같은 원점·접지 깊이·재질로 만들고 분류를 늘릴 때 `STONE`, D, 조사기와 `footing.gd`까지 맞춘다. `_outcrops`는 경사 법선에 맞추고 크기 × 0.069 m만큼 낮춘다. 겨울 `berry`는 같은 묶음의 식생이다. 충돌·등반이 필요한 암반은 지형의 원래 조각을 보존한다.
+2. **바위는 역할을 가른다.** 공통 장식은 `art/d/stone/`의 `gravel, shard, slab, talus, bedrock` 각 3형이다. D는 `stream`·`tor`도 쓴다. [기도굴의 암반 판정](../../../../grotto/bank_rocks.tres)은 별도로 관리한다. `slab_2.res`의 2는 변형이다. 새 돌은 같은 원점·접지 깊이·재질로 만들고 분류를 늘릴 때 `STONE`, D, 조사기와 `footing.gd`까지 맞춘다. `_outcrops`는 경사 법선에 맞추고 크기 × 0.069 m만큼 낮춘다. 겨울 `berry`는 같은 묶음의 식생이다. 충돌·등반이 필요한 암반은 지형의 원래 조각을 보존한다.
 3. **빈 곳부터 예약한다.** [siting.gd](../../../../art/shared/siting.gd)의 `allow`와 `tree_scale`은 실제 세 단계 최대 반경·높이를 [Land.bars](../../../../src/geo/land.gd)에 묻는다. 통과한 배율을 쓴다. 80%까지 줄여도 안 맞으면 자리를 바꾼다. 여름은 같은 수종·수형의 9 m 이내 반복도 피한다. 고정 소나무는 임의 삭제하지 않는다. `grove_layout.gd`의 최종 위치, `clearance.gd`, `root_fit.gd`, `footprint.gd`와 바람에 흔들리는 실제 수관까지 확인한다.
 4. **범위에 맞게 다시 굽는다.** 다음 세 방법 중 하나를 고른다. [공통 절차](../SKILL.md)의 전후 사본을 쓴다. 아래 예시는 지형 일부만 바뀐 F다. A~C·F~I의 [refit](../../../../tools/woodland/placement/refit/README.md)은 배치를 마지막으로 맞췄던 판이 `before`일 때만 쓴다. 그 판과 지금의 차이에서 생긴 새 위반만 고친다.
 

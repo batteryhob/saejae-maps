@@ -15,10 +15,12 @@ BASE = ROOT / ".agents/skills"
 sys.path.insert(0, str(BASE / "saejae-integration-qa/scripts"))
 from verify import drive_inputs, shot_labels
 
-SKILLS = ("terrain", "environment-art", "landmarks", "integration-qa")
+FIELDS = ("terrain", "environment-art", "landmarks", "integration-qa")
+SKILLS = ("level-review", *FIELDS, "skill-maintenance")
 STEPS = ["Launch", "Doctor", "Drive", "Evidence", "Cleanup", "Helpers"]
 FEATURE = ["Sub-features", "How to get to it (user POV)", "Driving it with Godot", "Gotchas"]
 LINK = re.compile(r"\]\(([^) #]+)(?:#[^)]*)?\)")
+ANCHOR = re.compile(r"\]\(([^)# ]*)#([^)]+)\)")
 BLOCK = re.compile(r"^```(\w*)\n(.*?)^```[ \t]*$", re.S | re.M)
 INLINE_PY = re.compile(r"^.*?<<'PY'\s*$\n(.*?)^PY$", re.S | re.M)
 PATH = re.compile(r'(?<![\w.-])(?:\.agents/skills|docs|tests|tools|art|maps|pieces|src|grotto|jeongja|gwan|hongye|'
@@ -58,6 +60,16 @@ def audit():
         for link in LINK.findall(prose):
             if "://" not in link:
                 resource(file, file.parent / link)
+        # A link to the right file but the wrong procedure still strands a reader.
+        for link, heading in ANCHOR.findall(prose):
+            if "://" in link:
+                continue
+            target = (file.parent / link).resolve() if link else file
+            if ROOT not in target.parents or not target.is_file():
+                continue
+            titles = re.findall(r"^#{1,6} (.+)$", BLOCK.sub("", read(target)), re.M)
+            slugs = {re.sub(r"[^\w -]", "", t.lower()).replace(" ", "-") for t in titles}
+            verify(heading in slugs, file, f"missing heading {link}#{heading}")
         verify("```" not in prose, file, "unclosed or unsupported code fence")
         for lang, body in BLOCK.findall(data):
             if lang == "json":
@@ -88,6 +100,7 @@ def audit():
                     verify(False, file, str(exc))
                     continue
                 if cmd and cmd[0] in ("launch", "doctor", "cleanup"):
+                    verify(cmd[1:] == ["$run"] or cmd == ["cleanup", "$before"], file, f"invalid QA command: {line}")
                     continue
                 if len(cmd) < 3 or cmd[0] not in ("walk", "drive", "capture", "replay") or cmd[1] != "$run":
                     verify(False, file, f"invalid QA command: {line}")
@@ -125,28 +138,43 @@ def audit():
         return data
 
     catalog = document(BASE / "README.md")
-    for suffix in (*SKILLS, "skill-maintenance"):
+    adapters = ROOT / ".claude/skills"
+    expected = {"saejae-" + suffix for suffix in SKILLS}
+    for base in (BASE, adapters):
+        actual = {p.name for p in base.glob("saejae-*") if p.is_dir()}
+        verify(actual == expected, base, f"unregistered or missing skills: {sorted(actual ^ expected)}")
+    for suffix in SKILLS:
         name = "saejae-" + suffix
         folder = BASE / name
         skill = folder / "SKILL.md"
-        adapter = ROOT / ".claude/skills" / name / "SKILL.md"
-        maintenance = suffix == "skill-maintenance"
-        data = document(skill, ["Outcomes", "Edit scope", "Pass"] if maintenance else STEPS)
+        adapter = adapters / name / "SKILL.md"
+        review = suffix == "level-review"
+        expected = STEPS if suffix in FIELDS else ["Outcomes", "Edit scope", "Pass"]
+        data = document(skill, None if review else expected)
+        counts["skills"] += 1
         wrapper = document(adapter)
-        verify(f"]({name}/SKILL.md)" in catalog, skill, "missing from skill catalog")
+        verify(catalog.count(f"]({name}/SKILL.md)") == 1, skill, "list once in skill catalog")
+        verify("](../README.md#공통-절차)" in data, skill, "link shared workflow")
         header, _, body = data.partition("\n---\n")
         verify(re.fullmatch(r'---\nname: ' + re.escape(name) +
-                            r'\ndescription: "[^\n]+"\ndisable-model-invocation: true', header)
+                            r'\ndescription: "[^\n]+"' + ("" if review else r"\ndisable-model-invocation: true"), header)
                and body.lstrip().startswith("# "), skill, "invalid skill header")
         verify(wrapper.partition("\n---\n")[0] == header and
                f"](../../../.agents/skills/{name}/SKILL.md)" in wrapper, adapter, "adapter drift")
+        if review:
+            # The stage ledger has template/reference documents and importable modules.
+            for group in ("references", "templates"):
+                for guide in (folder / group).glob("*.md"):
+                    document(guide)
+                    verify(f"]({group}/{guide.name})" in data, skill, f"unlinked guide {guide.name}")
+            continue
         for script in (folder / "scripts").glob("*.py"):
             verify(script.stat().st_mode & 0o111 and script.name in data, skill,
                    f"document executable {script.name}")
         for guide in (folder / "references").glob("*.md"):
             document(guide)
             verify(f"](references/{guide.name})" in data, skill, f"unlinked guide {guide.name}")
-        if maintenance:
+        if suffix == "skill-maintenance":
             continue
         verify("](features/README.md)" in data, skill, "link feature index")
         index = folder / "features/README.md"
@@ -179,8 +207,8 @@ def main():
     errors, uses, counts = audit()
     if args.since:
         for path in sorted(changes(args.since)):
-            if not path.startswith((".agents/", ".claude/")):
-                print(path, "→", ", ".join(sorted(uses[path])) or "review indirect or missing references")
+            readers = uses.get(path, set())
+            print(path, "→", ", ".join(sorted(readers)) or "review indirect or missing references")
     for error in errors:
         print(error, file=sys.stderr)
     print("SKILLS", *[f"{k}={v}" for k, v in counts.items()], f"errors={len(errors)}")

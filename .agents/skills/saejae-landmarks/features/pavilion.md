@@ -33,4 +33,4 @@ python3 "$qa" capture "$run" tests/vistas15/summits.json jkm
 - 현 설치표에서는 `installed=true` 11곳과 `false` 4곳, 모두 `failures=0`이어야 한다. `landings.gd`는 G·H의 등반 종료 위치에서 출발해 길까지 달린다. `arrived=true`, `wall=0`, `air=0`을 확인하고 등반 자체는 별도로 플레이한다. `eaves.py`의 0°·−15°에서 `blocked=0`이어도 먹선은 실제 화면에서 다시 본다.
 - [처마 검사](../../../../tests/vistas15/eaves.py)의 실패는 서까래 끝, 기와·목재 경계, 재질 바인딩부터 추적한다. 같은 거리에서 정면과 아래쪽 사선으로 세 지붕의 기와 밑을 비교한다. 기와색이 목재에 쐐기처럼 파고들거나 서까래 끝이 떨어져 보이면 가공 단계로 돌아간다.
 - `jeongja/maps/d.tscn`의 I·B는 먹선과 붓칠 비교용이다. 공중 카메라 연출로 실제 마루 전망을 판정하지 않는다. [원지형 측정기](../../../../tests/vistas15/panorama.gd)는 정자가 들어간 작업 사본에서는 실행을 거부한다.
-- D에서 입장 직후 떠났을 때 뒤늦게 풀을 심는 오류는 [강둑 처리](../../../../jeongja/bank_d.gd)와 `leave_d.gd`로 확인한다. 관측한 글리치만 덮으려고 모든 맵의 식생을 비우지 않는다.
+- D의 [강둑 처리](../../../../jeongja/bank_d.gd)는 별도 경로다. [빠른 이탈 검사](../../../../tests/vistas15/leave_d.gd)에서 분리한 정자에 `detached=true children=0`, 0·1·4틱 이탈 각각에 `freed=true`가 있어야 한다. 4틱에는 `planted`가 양수여야 하며 세 번 모두 [D의 공용 재질](../../../../art/d/field.gd) 원본이 그대로여야 한다. 식생 수를 고정해 새 배치의 합격선으로 쓰지 않는다.

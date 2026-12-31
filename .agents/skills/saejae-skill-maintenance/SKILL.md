@@ -6,11 +6,11 @@ disable-model-invocation: true
 
 # 문경새재 제작 스킬 유지관리
 
-[brief.md](../../../brief.md)와 [제작 스킬 목록](../README.md)에서 대상과 상태의 소유자를 찾는다. 예를 들어 `/saejae-skill-maintenance saejae-landmarks`는 지물의 모든 기능 장을 대상으로 한다. 전체 점검이면 지형·환경 아트·지물·통합 검증 네 색인을 모두 읽는다. 원형은 [pstack 유지관리 스킬](https://github.com/cursor/plugins/blob/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/harness/pstack/claude-code/skills/maintain-verification-skill/SKILL.md)이다.
+[공통 절차](../README.md#공통-절차)와 [제작 스킬 목록](../README.md)에서 대상과 상태의 소유자를 찾는다. 예를 들어 `/saejae-skill-maintenance saejae-landmarks`는 지물의 모든 기능 장을 대상으로 한다. 전체 점검이면 지형·환경 아트·지물·통합 검증 네 색인을 모두 읽는다. 원형은 [pstack 유지관리 스킬](https://github.com/cursor/plugins/blob/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/harness/pstack/claude-code/skills/maintain-verification-skill/SKILL.md)이다.
 
 ## Outcomes
 
-대상 범위와 다음 중 한 결과를 보고한다.
+대상 범위와 다음 중 한 결과를 보고한다. 이 표시는 제작 절차의 유지관리 결과다. 게임의 인수 여부는 [판정표](../saejae-level-review/SKILL.md#판정표-실행)에 남긴다.
 
 - **clean**  대상 기능 전부를 소스와 실제 실행으로 확인했다. 고칠 절차가 없다.
 - **changed**  입증된 문서·색인·도구 차이를 고쳤고 변경한 절차를 다시 실행했다. 검토할 변경을 한 묶음으로 넘긴다.
@@ -31,9 +31,14 @@ python3 -B "$audit"
 python3 -B "$audit" --since main
 python3 -B .agents/skills/saejae-skill-maintenance/scripts/test_audit.py
 python3 -B -m unittest discover -s .agents/skills/saejae-level-review/scripts
+python3 -B .agents/skills/saejae-level-review/scripts/test_fixture.py
 ```
 
-   색인의 누락·중복, 깨진 상대 링크와 호출 연결, 명령의 대상 파일과 촬영 구도, Bash와 셸에 삽입한 Python 구문을 검사한다. `--since`의 영향 목록은 직접 연결된 파일을 찾는 출발점이다. 연결되지 않은 새 코드와 간접 참조, 삭제된 호출자도 직접 본다. 정적 검사만으로 clean을 선언할 수 없다.
+   전체 목록의 이름과 호출 경로는 `audit.py`의 `SKILLS`, 기능 색인을 갖는 분야는 `FIELDS`에 모은다. 신규 스킬을 등록할 때 이 두 목록의 해당 항목, [선택표](../README.md#용도별-선택) 한 행, 원본과 Claude Code 연결을 함께 갱신한다. 기존 분야의 기능이면 해당 색인과 장만 추가한다. 양쪽 엔트리의 이름과 설명은 같아야 한다. 공통 실행 예시는 [통합 검수](../saejae-integration-qa/SKILL.md)에 한 번만 두고 각 분야에서는 필요한 추가 조건을 쓴다.
+
+   검사는 등록 누락·중복, 깨진 상대 링크·절 제목·호출 경로, 명령의 대상 파일과 촬영 구도, Bash와 셸에 삽입한 Python 구문을 확인한다. `test_audit.py`는 실제 검수 사본을 만들어 식생 배치와 공간 측정 도구가 원본 저장소 없이 시작되는지도 본다. 임시 복사 공간이 필요하다. `--since`의 영향 목록은 직접 연결된 파일을 찾는 출발점이다. 연결되지 않은 새 코드와 간접 참조, 삭제된 호출자도 직접 본다. 정적 검사만으로 clean을 선언할 수 없다.
+
+   검사 범위는 [공통 기록](../saejae-level-review/templates/iteration.md#공통-기록)에 기능 장마다 한 줄씩 적는다. 조작 경로가 여러 장을 겸하면 하나의 로그에서 해당 증거 위치를 각각 가리킨다. 문서에 있는 예시 명령 수와 실제 실행한 기능 수를 섞지 않는다.
 
    새 맵 또는 계절 경로가 생기면 [전체 보행 검사](../saejae-integration-qa/SKILL.md)에서 요청한 맵의 기본·추가 경로를 모두 본다. 예를 들어 H만 지정해도 숲 안쪽 장면을 확인한다. `frames.json`·실제 PNG·로그를 대조하고, 정상 종료와 각 동작의 검증 상태를 따로 기록한다.
 

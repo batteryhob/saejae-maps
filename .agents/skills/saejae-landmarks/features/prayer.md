@@ -25,7 +25,7 @@ python3 -B tools/seokdeung/build.py "$originals/lantern.glb" "$run/sculpts"
 
 1. [성황당](../../../../seonghwang/shrines.gd)은 `Pieces/ground/Skin/Shrines/<stone id>`에 선다. +Z가 문이다. 네 주초를 지면에 맞추고 길과 `beats`의 `see` 양쪽에서 기둥에 가리면 `DOORS`의 방위를 조정한다. I `i_stone1`은 −55°, L `l_stone1`·`l_stone2`는 30°·60°다. `summits.json`의 L·O는 `stone1`만 찍으므로 두 번째 사당은 `l_b13`·`o_b17`의 시점과 근접 촬영을 추가한다. 새 돌상과 장식물은 두지 않는다.
 2. [돌 외형](../../../../seonghwang/stone.gd)의 `on_state`는 `state == "rest" and prop.journey.stone(prop.id).is_empty()`일 때만 선반 0.878 m와 반사광을 쓴다. [서낭돌](../../../../seonghwang/plinth.gd)은 `cairn` 재질의 고정 삼단 화강암을 지형에 2 cm 이상 묻고 `Stones/Wish1~4`를 스테이지 누적 수만큼 보인다. 잔돌로 둘러싸지 않는다.
-3. [공용 굴](../../../../grotto/cave.tscn)은 입구 −Z, 뒷산 +Z다. [충돌 조각](../../../../pieces/a/a_cave.tscn)이 쓰는 [접합 암반](../../../../grotto/bank.gd)의 `SITES·RIDGES`를 실제 지면에 맞춘다. 추가한 암반은 같은 삼각형을 표시·충돌에 쓰고 입구에서 서낭돌로 걷는 줄은 `LANE` 0.6 m 비운다.
+3. [공용 굴](../../../../grotto/cave.tscn)은 입구 −Z, 뒷산 +Z다. [충돌 조각](../../../../pieces/a/a_cave.tscn)이 쓰는 [접합 암반](../../../../grotto/bank.gd)의 `SITES·RIDGES`를 실제 지면에 맞춘다. 입구에서 서낭돌로 걷는 줄은 `LANE` 0.6 m 비운다. 능선과 바위의 위치는 여기서 한 번 정한다. 충돌은 재질 없는 [원형 네 종](../../../../grotto/bank_rocks.tres), 외형은 [산비탈 그림](../../../../grotto/mountainside.gd)의 `STONES`를 같은 순서로 읽는다. 재질·법선·먹선 변경은 그림에 한정한다. D의 너덜바위와 판암을 바꾸면 다른 14개 맵의 기도굴도 다시 확인한다.
 4. [돌바닥](../../../../grotto/skin.gd)의 `_floor`가 지면 위 1.5 cm를 따르게 하고 나무뿌리·풀·관목을 근중경에서 모두 확인한다. A·D·G·H는 기도 지점이 바깥이라 바닥이 길어진다. `prayer`의 빈 외형은 기본 표시를 숨긴다. 널판과 풀밭으로 접합부를 덮지 않는다. [초와 반사광](fire.md)을 대조한다.
 
 ```bash
@@ -38,6 +38,16 @@ python3 -B tests/vistas15/eaves.py --negative
 python3 "$qa" drive "$run" seonghwang/test_journey.gd 1 2 3 4 5
 python3 "$qa" drive "$run" grotto/test_prayer.gd
 ```
+
+접합부의 **충돌 원형까지 바꿀 때만** [원형 내보내기](../../../../tools/grotto/bake_bank.gd)를 사용한다. 새 후보를 실제 판정과 비교하고, 통로와 지형을 검토한 뒤 채택한다. 그림을 고칠 때 이 파일을 자동 갱신하지 않는다.
+
+```bash
+candidate=$(mktemp -d "$run/bank-XXXXXX")/bank_rocks.tres
+python3 "$qa" drive "$run" tools/grotto/bake_bank.gd "$candidate" &&
+cmp "$run/work/project/grotto/bank_rocks.tres" "$candidate"
+```
+
+`cmp`가 다르면 현재 판정과 후보의 차이를 확인한다. 후보를 반영했다면 새 사본에서 다섯 스테이지의 운반 검사를 다시 실행한다. 이때 [실제 충돌과 그림 비교](../../../../seonghwang/test_journey.gd)는 `Bank`의 충돌 삼각형과 월드 좌표로 옮긴 `Mountainside`의 면을 대조한다. 입구 장식의 개별 균열은 검사 대상이 아니다.
 
 ## Gotchas
 

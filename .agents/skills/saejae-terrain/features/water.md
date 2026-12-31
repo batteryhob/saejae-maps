@@ -35,5 +35,6 @@ python3 -B "$project/tests/spring/qa-travel/play.py" --source "$project" \
 
 ## Gotchas
 
+- [실제 물 그림](../../saejae-environment-art/features/water.md)과 하상 판정은 독립적으로 확인한다. D의 옛 물색 사이 63.29 m는 굴착할 구간을 뜻하지 않는다. [원측정 기준](../../../../brief.md)과 후보판의 물골·마른 길 중심·강변을 같은 단면에서 다시 측정한다. D의 [강변 검사](../../../../tests/hydro/banks.gd)는 `d_s3`~`d_s8`에 한정한다. 출력 JSON에서 `n > 0`과 빈 `sites`, `extra_breaks`를 확인해도 합류부까지 마른 길로 이어지는지 별도로 걷는다.
 - 현재 계획 파일은 A·D·F·G·H·I·J에 있다. 작업 시 `ls maps/*_water.gd`로 갱신한다. [M의 언 물길](../../../../maps/m_data.gd)은 정지한 흔적이다. 계획 파일이 없는 맵에 연속성 검사를 억지로 붙이지 않는다. 흐르는 물이 필요한데 계획이 없으면 수계 미완료로 남긴다.
 - [Land](../../../../src/geo/land.gd)는 물길이 하나라도 계획되면 미확정 하상 보호를 일괄 해제한다. `stream`과 계획 구간을 대조한다. 9 m 안에 물이 없거나 계획이 빠지면 `at`이 빈 사전을 줄 수 있다. 이를 마른 둑의 근거로 쓰지 않는다. D 합류부는 [수계 API](../../../../docs/hydro/api.md)처럼 `at`으로 보간한다. 단면 직결이 필요한 맵은 검사 끝에 `--raw`를 붙인다. 물빛·거품·안개로 단절을 덮지 않는다.

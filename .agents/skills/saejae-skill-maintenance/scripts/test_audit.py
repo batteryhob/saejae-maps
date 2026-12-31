@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Exercise the real catalog and controlled drift without changing the checkout."""
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -17,6 +20,7 @@ class CatalogTests(unittest.TestCase):
     def test_repository(self):
         issues, uses, counts = audit.audit()
         self.assertEqual(issues, [])
+        self.assertEqual(counts["skills"], len(audit.SKILLS))
         self.assertGreater(counts["features"], 0)
         self.assertTrue(uses["tests/vistas15/heads.json"])
 
@@ -24,6 +28,12 @@ class CatalogTests(unittest.TestCase):
         original = audit.read
         camera = QA / "features/camera.md"
         for file, target, replacement, expected in [
+            (audit.BASE / "README.md", "#공통-기록", "#삭제된-절", "missing heading"),
+            (audit.BASE / "README.md", "(saejae-level-review/SKILL.md)",
+             "(saejae-terrain/SKILL.md)", "list once"),
+            (audit.BASE / "saejae-level-review/SKILL.md", "(templates/iteration.md)",
+             "(templates/stage-plan.md)", "unlinked guide"),
+            (QA / "SKILL.md", 'doctor "$run"', 'doctor "$run" a', "invalid QA command"),
             (QA / "features/README.md", "(camera.md)", "(save.md)", "feature index"),
             (camera, "## Gotchas", "## Other", "sections"),
             (camera, "shots.gd)", "not-found.gd)", "missing or external"),
@@ -80,13 +90,23 @@ class ProofTests(unittest.TestCase):
                              ("tests/vistas15/bridge_walk.gd", ["a", "b"]),
                              ("hongye/test_bridges.gd", ["a", "b", "f", "--fine"]),
                              ("tools/woodland/shrubs/plant.gd", ["a"]),
-                             ("tests/terrain_spec.gd", [])]:
+                             ("tests/terrain_spec.gd", []),
+                             ("jeongja/test_placement.gd", ["da"]),
+                             ("seonghwang/test_journey.gd", ["1", "1"]),
+                             ("gwan/test_gate.gd", ["g"]),
+                             ("tests/vistas15/collision_digest.gd", ["--imediately"]),
+                             ("tests/vistas15/leave_d.gd", ["a"])]:
             with self.subTest(script=script, args=args), patch.dict("os.environ", QA_MAP="all"), \
                     self.assertRaises(ValueError):
                 verify.drive_inputs(audit.ROOT, Path(script), args)
 
     def test_no_empty_pass(self):
         for path, args, log in [
+                ("tests/highpass/contract/title.gd", [], "HIGHPASS checks=0 failures=0"),
+                ("tests/vistas15/leave_d.gd", [], "D_EXIT ticks=4 planted=476 freed=true originals=15"),
+                ("jeongja/test_placement.gd", ["d", "a"], "[jeongja] d installed=true failures=0"),
+                ("gwan/test_gate.gd", ["l"], "[gwan] PASS l, BOSS x, shut -> open, boss_reached x0"),
+                ("seonghwang/test_journey.gd", ["1"], '[seonghwang] stages=["1"] failures=0'),
                 ("tests/vistas15/bridge_walk.gd", ["a"], "[bridgehead] maps=a failures=0"),
                 ("tests/fire_sources.gd", ["af"], "[fire_sources] a sources=7 failures=0"),
                 ("grotto/test_prayer.gd", ["a"], "[prayer] maps=a failures=0"),
@@ -95,6 +115,25 @@ class ProofTests(unittest.TestCase):
                 ("tools/woodland/shrubs/plant.gd", ["e", "--check"], "")]:
             with self.subTest(path=path), self.assertRaises(ValueError):
                 verify.check_drive(path, args, log)
+
+    def test_collision_sequence_requires_all_maps_and_two_digests(self):
+        path = "tests/vistas15/collision_digest.gd"
+        rows = [f"SCENE {k} 10 {'a'*64} 20 {'b'*64}" for k in verify.FIELDS]
+        verify.check_drive(path, [], "\n".join(rows))
+        for bad in (rows[:-1], rows + rows[-1:], rows[::-1], [rows[0][:-1], *rows[1:]]):
+            with self.assertRaises(ValueError):
+                verify.check_drive(path, [], "\n".join(bad))
+
+    def test_exit_must_keep_originals_and_populate_after_four_ticks(self):
+        path = "tests/vistas15/leave_d.gd"
+        log = ("D_EXIT detached=true children=0\n"
+               "D_EXIT ticks=0 planted=0 freed=true originals=15\n"
+               "D_EXIT ticks=1 planted=0 freed=true originals=15\n"
+               "D_EXIT ticks=4 planted=42 freed=true originals=15")
+        verify.check_drive(path, [], log)
+        for bad in (log.replace("42", "0"), log.replace("15", "1", 1), log.replace("ticks=1", "ticks=5")):
+            with self.assertRaises(ValueError):
+                verify.check_drive(path, [], bad)
 
     def test_partial_walk_still_requires_forest_and_summit(self):
         import seasonal_play
@@ -131,6 +170,20 @@ class ProofTests(unittest.TestCase):
 
 
 class IsolationTests(unittest.TestCase):
+    def test_frozen_tools_import_without_the_checkout(self):
+        # A healthy first launch used to hide a broken placement tool in the QA copy.
+        with tempfile.TemporaryDirectory() as name:
+            project = Path(name)
+            digest = verify.fingerprint(project, copy=True)
+            self.assertEqual(digest, verify.fingerprint(project))
+            for tool in ("tools/woodland/placement/run.py", "tests/reaudit/space/run.py"):
+                result = subprocess.run([sys.executable, "-B", tool, "--help"], cwd=project,
+                                        env={**os.environ, "PYTHONPATH": ""}, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            sheet = project / verify.SHEETS / "gate-l.json"
+            self.assertEqual(sheet.read_bytes(), (audit.ROOT / verify.SHEETS / sheet.name).read_bytes())
+            self.assertFalse((project / ".git").exists())
+
     def test_added_file_in_copy(self):
         with tempfile.TemporaryDirectory() as name:
             project = Path(name)

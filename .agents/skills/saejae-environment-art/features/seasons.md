@@ -18,7 +18,7 @@
 
 ## Driving it with Godot
 
-1. [공통 경로](../../../../art/shared/season/grove.gd)는 `SeasonStudy`가 `stage.playable`을 기다린다. 새 ID는 잔설 `PHASE`, 공기 `FROST`, 해당할 때만 `AUTUMN`·`WINTER`·`SummerFloor.GRASS`·[수계 표](water.md)를 설정한다. D는 [Dressing](../../../../art/d/field.gd)의 `apply_style`과 `site/`를 확인한다. [배치 장부](stands.md) 누락이나 맵 이름 불일치, `Unsupported study host`는 실제 실패다.
+1. [공통 경로](../../../../art/shared/season/grove.gd)는 `SeasonStudy`가 `stage.playable`을 기다린다. 새 ID는 잔설 `PHASE`, 공기 `FROST`, 해당할 때만 `AUTUMN`·`WINTER`·`SummerFloor.GRASS`·[수계 표](water.md)를 설정한다. [Dressing](../../../../art/d/field.gd)은 D의 봄 전용이다. `read_plan → paint → 물리 틱 대기 → settle_mist` 뒤 `active_style="light"`와 `mist_settled`를 확인한다. 이때 `light`는 설치 완료 표시다. [배치 장부](stands.md) 누락이나 맵 이름 불일치, `Unsupported study host`는 실제 실패다.
 2. [turn.gd](../../../../art/shared/season/turn.gd)의 `relight`가 한낮 셰이더를 계절별로 복사한다. `BRUSH`, `WATER`, `LAND`, `PAINTS`가 찾는 include와 전처리기 줄바꿈을 지킨다. `_surfaces`부터 `Vale.dress_tree`까지 새 재질이 같은 빛을 받는지 점검한다.
 3. [nine.gd](../../../../tools/woodland/audit/nine.gd)의 `WALK`, `FOREST`, `HIGH`와 `SEASONS`, `scope`, `RIVERS`를 대조한다. 현재 A~O는 총 24경로다. 새 ID에는 입구 밖 보행과 다른 시야의 두 번째 경로를 등록한다. [집계기](../../../../tools/woodland/audit/census.py)의 `MAPS / PLAN`, [관목 검증](../../saejae-level-review/scripts/shrub_assets.py)의 `catalog / observed` 범위와 [보행 검증](../../saejae-level-review/scripts/seasonal_play.py)의 `GROUPS`·`walks` 예상 태그까지 늘린다. 공통 실행문에서 전체 `maps` 값과 관목 검사를 여는 조건도 함께 갱신한다. 새 맵이 실제 경로·장부·PNG에 모두 나오는지 확인한다.
 4. [계절 동작](../../../../tools/woodland/audit/season_clips.gd)은 한 번에 한 이름만 받는다. 첫 실행에 저장한 위치와 프레임 수를 같은 판정에 쓴다. 새 표본은 고유 이름으로 [촬영 목록](../../../../docs/seasons/checks/season-clips.json)의 `view` 형식에 맞춰 두 판에서 같은 입력으로 추가한다. 가을은 [탄 숲 조사](../../../../docs/nature/charcheck.md)도 실행한다.
@@ -57,6 +57,14 @@ PY
 python3 -B "$raw/tools/woodland/audit/charcheck.py" --out "$run/work/char" --game "$raw"
 cp "$run/work/char/charcheck.json" "$out/"
 ```
+
+5. D의 식생·먹선·안개 또는 건물 재질을 바꿀 때는 [빠른 이탈 검사](../../../../tests/vistas15/leave_d.gd)를 추가한다. [건축물](../../../../art/shared/season/built.gd)은 공통 숲의 `built` 또는 D의 `mist_settled`를 기다린다. `Built.settle`이 거짓이면 후속 식재와 채색을 멈춘다.
+
+```bash
+python3 "$qa" drive "$run" tests/vistas15/leave_d.gd
+```
+
+`D_EXIT detached=true children=0`과 0·1·4틱 각각의 `freed=true`를 확인한다. 4틱의 `planted`는 양수여야 한다. `originals`는 `SPRING + PAINTS`에서 읽은 공유 원본 수다. 재질의 셰이더·다음 패스·골안개·사이트·봄 설정이 달라지면 반려한다. 이 검사는 타이틀로 빠르게 복귀한다. D→E의 실제 색 번짐은 [게임 카메라](../../saejae-integration-qa/features/camera.md)로 두 맵을 같은 프로세스에서 연 뒤 확인한다.
 
 ## Gotchas
 

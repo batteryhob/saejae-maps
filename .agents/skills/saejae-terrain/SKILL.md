@@ -10,24 +10,16 @@ disable-model-invocation: true
 
 ## Launch
 
-저장소 루트에서 현재 작업본과 요청된 기준판을 구별한다. `main` 기준이면 해당 커밋과 미커밋 차이를 확인한다. 사용자의 작업본을 덮어쓰지 않는다. Godot 4.7.2와 Python 3.10 이상으로 [공통 검사 도구](../saejae-integration-qa/SKILL.md)의 격리 사본을 준비한다.
-
-```sh
-git status --short --branch
-git rev-parse HEAD
-qa=.agents/skills/saejae-integration-qa/scripts/verify.py
-run=$(mktemp -d)
-python3 "$qa" launch "$run"
-```
-
-`launch`는 임포트 후 [타이틀에서 A 시작점 진입](../../../tests/first_launch.gd)까지 실행한다. `FIRST_LAUNCH PASS res://main.tscn -> ui_accept -> a/start`와 `READY`를 확인한다. 수정 전후에는 각각 새 `run`을 쓴다. [맵 루트](../../../src/map_root.gd)는 재입장 때 `_recall()`로 계산을 재사용한다. 아래 `schema_spec / terrain_spec / cap_spec`은 실제 맵을 열지 않는다. 맵 자체를 처음 여는 주행 로그에서 `[load g]`처럼 대상 ID와 `새로 셈함`을 확인하고 `playable` 이후 첫 접지와 입력 응답까지 본다.
+[공통 절차](../README.md#공통-절차)에서 비교 기준과 사용자 변경을 구별한다. [통합 검증](../saejae-integration-qa/SKILL.md)의 Launch와 Doctor를 마친 셸에서 `qa`, `run`을 이어 쓴다. 후보마다 새 사본을 쓴다.
 
 ## Doctor
 
 ```sh
-python3 "$qa" doctor "$run"
 project="$run/work/project"
+godot --version
 ```
+
+[맵 루트](../../../src/map_root.gd)는 재입장 때 `_recall()`로 계산을 재사용한다. 아래 `schema_spec / terrain_spec / cap_spec`은 실제 맵을 열지 않는다. 첫 주행 로그의 대상 ID와 `새로 셈함`, 재입장 때의 캐시 사용 여부, `playable` 이후 첫 접지와 입력 응답을 확인한다.
 
 실패하면 검사를 중지하고 엔진·대상 사본·임포트 로그를 확인한다. [장면](../../../maps/a.tscn)의 `data_script`가 해당 [DATA](../../../maps/a_data.gd)를 읽는지, 지형·벽·지물 ID에 연결된 `pieces/` 교체가 있는지 확인한다. `Schema.check` 실패는 구조, `check_built` 실패는 생성된 지형과 배치, `_arrival` 실패는 도착 발판, `_dress` 실패는 표현 조립부터 조사한다.
 
@@ -54,19 +46,16 @@ QA_MAP="$m" python3 "$qa" drive "$run" tests/cap_spec.gd
 
 맵·요소 ID, 첫 실패 좌표와 틱, 원인, 변경 전후 같은 시점, 수정 후 결과와 미확인 범위를 적는다. 각 기능의 성공 수치와 함께 종료값 0, 엔진 오류 없음, 실제 결과 파일을 확인한다. 충돌 광선만 통과하면 물리 검사만 통과로 적는다. 통과한 카메라 한 곳으로 다른 경로나 맵을 승인하지 않는다.
 
+지형의 물리 계산은 외형을 불러오지 않는다. 공통 생성기·충돌 장면·표면 처리에 손댔다면 [모듈 경계 검사](../../../docs/vistas15/playthrough.md#지형과-그림의-경계)를 따른다. [의존성 검사](../../../tests/vistas15/architecture.py)는 게임 파일을 커밋한 개발 저장소에서 실행한다. `--isolated`는 지형 단독 로딩을, `--bare`는 빈 아트 장면을 넣은 검사 사본 생성을 맡는다. 원본과 이 사본의 [고정 충돌·상호작용 영역](../../../tests/vistas15/collision_digest.gd)이 맵별로 같아야 한다. 지형 자체를 고쳐 전판과 달라진 도형은 구간과 이유를 기록한다.
+
 맵 담당은 하상·수위 계획·접지·동선과 배치 금지 영역을 인계한다. [환경 아트](../saejae-environment-art/SKILL.md)에는 `playable` 뒤 [Land.of(world)](../../../src/geo/land.gd)를 맵마다 한 번 만들어 쓰는 방법, 젖은 경계와 보존할 시선을, [건축물](../saejae-landmarks/SKILL.md)에는 출입 방향·기초·상판·상호작용 ID를 넘긴다. [스테이지 검수](../saejae-level-review/SKILL.md)에 실패·잔여 위험을 반영하고 사용자 검수 상태를 구별한다.
 
 ## Cleanup
 
-실패한 실행도 로그를 먼저 보존한다. 별도 주행 도구가 출력한 폴더의 입력·로그·결과·화면을 증거로 옮긴 뒤 그 실행에서 만든 임시 게임과 프로필만 정리한다. 공통 도구는 `$run/work`만 지운다. 별도 검사에서 `$run/cliff`, `$run/cliff-view`, `$run/return`, `$run/ghi-main`, `$run/g-carry`, `$run/g-rim`, `$run/fords` 아래에 생성된 `project`와 `profile`은 증거를 보존한 뒤 해당 실행에서 만든 것만 별도로 정리한다.
-
-```sh
-python3 "$qa" cleanup "$run"
-find "$run/evidence" -type f
-```
+[통합 검증의 Cleanup](../saejae-integration-qa/SKILL.md#cleanup)을 따른다. 별도 검사에서 `$run/cliff`, `$run/cliff-view`, `$run/return`, `$run/ghi-main`, `$run/g-carry`, `$run/g-rim`, `$run/fords` 아래에 생긴 게임 사본과 프로필은 공통 정리 범위에 들지 않는다. 로그와 촬영 원본, 입력·결과를 보존한 뒤 해당 실행에서 만든 사본만 정리한다.
 
 ## Helpers
 
 - [공통 실행기](../saejae-integration-qa/scripts/verify.py)의 `drive`는 스크립트 뒤 인자를 그대로 받는다. `QA_MAP`은 환경변수다. `replay`는 저장소 상대 경로의 계획 JSON 하나를 받는다.
-- 별도 검사도 `doctor` 통과 뒤 `$project` 안의 검사기·계획·게임 소스를 함께 쓴다. 이 도구들은 PATH의 `godot`을 실행하므로 `godot --version`과 `READY`의 버전을 대조한다. 설계 문서는 원본에서 읽는다. 격리 사본에는 `docs/`와 `brief.md`가 없다.
+- 별도 검사도 `doctor` 통과 뒤 `$project` 안의 검사기·계획·게임 소스를 함께 쓴다. PATH의 `godot`과 `READY`가 같은 빌드인지 확인한다. 기준판은 Godot 4.7.2다. 설계 문서는 원본에서 읽는다. 격리 사본에는 `docs/`와 `brief.md`가 없다.
 - [제작 계약](../../../docs/contracts.md), [지형 결정 기록](../../../docs/terrain.md), [수계 API](../../../docs/hydro/api.md)는 설계 의도를 확인할 때 쓴다. 현재 맵 목록·상수·거부 조건은 해당 커밋의 코드로 대조한다.

@@ -6,24 +6,26 @@ disable-model-invocation: true
 
 # 문경새재 통합 검증
 
-[brief.md](../../../brief.md)와 [인수 검수 기준](../../../docs/acceptance.md)을 읽고 [기능 색인](features/README.md)에서 변경점과 맞닿은 모든 동선을 고른다. 저장소 루트의 Bash에서 실행한다.
+[공통 절차](../README.md#공통-절차)와 [인수 기준](../../../docs/acceptance.md)에 따라 [기능 색인](features/README.md)에서 변경점과 맞닿은 모든 동선을 고른다. 저장소 루트의 Bash에서 실행한다.
 
 1. 수정 전 사용자가 보거나 조작할 수 있는 문제 하나를 같은 맵·입력으로 재현한다. 커밋, 로컬 변경, 계절, 카메라와 기대한 상태 변화를 적는다.
 2. [지형](../saejae-terrain/SKILL.md), [환경 아트](../saejae-environment-art/SKILL.md), [지물](../saejae-landmarks/SKILL.md)의 해당 검사로 원인을 좁힌다. 공유 파일을 건드렸다면 설치 경로가 다른 맵과 미설치 맵도 대조한다.
-3. 수정판은 새 폴더에 동결한다. 실패한 입력부터 다시 돌리고 연결부 양쪽, 재진입, 세 맵 간 진행을 확인한다. 인계 때는 [기존 스테이지 판정표](../saejae-level-review/SKILL.md)까지 채운다.
+3. 수정판은 새 폴더에 동결한다. 화면·물리 연결이나 비동기 처리가 바뀌면 [이탈과 모듈 교체 검사](features/transition.md)를 추가한다. 실패한 입력부터 다시 돌리고 연결부 양쪽, 재진입, 세 맵 간 진행을 확인한다. 인계 때는 [기존 스테이지 판정표](../saejae-level-review/SKILL.md)까지 채운다.
 
 ## Launch
 
-Git 작업 사본, Python 3, PATH의 Godot 4(기준판 4.7.2)가 필요하다. 그래픽 검사는 추가로 Pillow와 OpenGL 3 호환 디스플레이가 필요하다. 예시는 Linux 기준이다.
+Git 작업 사본, Python 3.10 이상, PATH의 Godot 4.7.2가 기준이다. 그래픽 검사는 추가로 Pillow와 OpenGL 3 호환 디스플레이가 필요하다. 예시는 Linux 기준이다.
 
 ```bash
+set -euo pipefail
 qa=.agents/skills/saejae-integration-qa/scripts/verify.py
 run=$(mktemp -d)
+project="$run/work/project"
 echo "$run"
 python3 "$qa" launch "$run"
 ```
 
-[인계 도구의 RUNTIME](../saejae-level-review/scripts/stage.py)에 tests와 tools를 더해 추적 파일과 무시되지 않은 새 파일을 복사한다. 누락된 새 소스는 `git check-ignore -v 경로`로 확인한다. 새 프로필에 import하고 [첫 실행](features/title.md)을 통과하면 `FIRST_LAUNCH PASS` 뒤에 `READY`가 나온다. 매 드라이버는 종료하는 별도 프로세스다. 다음 명령으로 사용자의 세이브가 이어지지 않는다.
+[게임 파일 목록](../saejae-level-review/scripts/runtime_files.py)에 `tests/`, `tools/`, [공용 검수 모듈](../saejae-level-review/scripts)과 [보조 촬영표](references)를 더한다. 추적 파일과 무시되지 않은 새 파일을 복사한다. 검수 사본은 게임 배포에서 제외한다. 누락된 새 소스는 `git check-ignore -v 경로`로 확인한다. 새 프로필에 import하고 [첫 실행](features/title.md)을 통과하면 `FIRST_LAUNCH PASS` 뒤에 `READY`가 나온다. 매 드라이버는 종료하는 별도 프로세스다. 다음 명령으로 사용자의 세이브가 이어지지 않는다.
 
 ## Doctor
 
@@ -57,11 +59,11 @@ python3 "$qa" walk "$run" abcdefghijklmno all-maps
 
 ## Evidence
 
-`$run/evidence/sources.json`의 기반 커밋·작업 트리 변경·소스 해시와 각 명령의 결과를 연결한다. 같은 명령을 반복해도 다른 폴더에 쌓인다. 완료값 0, 엔진 오류 없음에 더해 해당 장의 횟수·상태·화면 등 **실제로 작동한 증거**를 본다. 입력과 도착, 저장 후 복귀, 고정 구도, 이동 중 시야, 사람의 미감 평가는 별도 항목이다. 건너뛴 항목과 이유를 명시한다.
+`$run/evidence/sources.json`의 기반 커밋·작업 트리 변경·소스 해시와 각 명령의 결과를 연결한다. [공통 기록](../saejae-level-review/templates/iteration.md#공통-기록)에 입력과 기대한 상태 변화를 연결한다. 같은 명령을 반복해도 다른 폴더에 쌓인다. 완료값 0, 엔진 오류 없음에 더해 해당 장의 횟수·상태·화면 등 **실제로 작동한 증거**를 본다. 입력과 도착, 저장 후 복귀, 고정 구도, 이동 중 시야, 사람의 미감 평가는 별도 항목이다. 건너뛴 항목과 이유를 명시한다.
 
 ## Cleanup
 
-성공과 실패 양쪽에서 사용한다. 동시 작업에는 별개 폴더를 쓰고 다른 프로세스가 쓰는 사본은 정리하지 않는다.
+성공과 실패 양쪽에서 사용한다. 명령 실패로 셸이 끝났으면 첫 출력에서 `run` 경로를 가져오고 `qa` 변수만 다시 설정한다. 동시 작업에는 별개 폴더를 쓰고 다른 프로세스가 쓰는 사본은 정리하지 않는다.
 
 ```bash
 python3 "$qa" cleanup "$run"

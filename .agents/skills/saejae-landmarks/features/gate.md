@@ -8,7 +8,7 @@
 |3스테이지 I 조곡관|`i_gate`|`i_f7`|`g_trace, h_trace, i_trace`|
 |4스테이지 L 조령관|`l_gwan`|`l_gate`|`l_help, j_story`|
 
-[진입 판정](../../../../src/props/gate.gd)은 `Props/BOSS`에 남는다. [문루와 문짝](../../../../gwan/gate.gd)은 `Skin`, [석축](../../../../gwan/wall.gd)은 별도 `piece`다. 좌우에 세 쌍씩 마주 보는 석등은 각 관문 총 6기, 처음에는 켜져 있다.
+[진입 판정](../../../../src/props/gate.gd)은 `Props/BOSS`에 남는다. [문루와 문짝](../../../../gwan/gate.gd)은 `Skin`, [석축](../../../../gwan/wall.gd)은 별도 `piece`다. 관문마다 석등 세 쌍, 총 6기를 마주 세운다. 처음에는 모두 켜져 있다.
 
 ## How to get to it (user POV)
 
@@ -24,7 +24,7 @@ python3 -B tools/gwan/doors.py "$run/gate"
 ```
 
 2. `*-clay.glb`는 비교용이다. 채택한 `gwan.glb`와 `doors.glb`를 게임 경로에 반영한 뒤 다시 Launch한다. [외형](../../../../art/f/BOSS.tscn)과 [석축 조각](../../../../pieces/f/f_gate.tscn)은 `wall.gd`의 `FIT`를 공유한다. `x/18`이 균등 배율, `y,z`는 높이와 앞뒤 보정이다. [빈 외형](../../../../art/f/f_gate.tscn)은 석축의 회색 중복 표시를 막는다.
-3. [석등 배치표](../../../../seokdeung/avenue.gd)의 `ROWS`는 관문에서 오른쪽 x, 다가오는 방향 z, 가까운 쌍부터 좌·우 순서다. I의 굽이와 L의 싸움터를 각각 피한다. 기단마다 실제 지면을 재고 석등은 수직으로 세운다. `FOOT` 반경 0.95 m의 낮은 식생과 [창의 촛불](fire.md)을 확인한다.
+3. [석등 배치표](../../../../seokdeung/avenue.gd)의 `ROWS`는 관문에서 오른쪽 x, 다가오는 방향 z, 가까운 쌍부터 좌·우 순서다. 각 쌍의 연결선이 굽은 길의 중심선을 순서대로 가로지르는지 [배치 검사](../../../../gwan/test_gate.gd)의 `_check_lamps`에서 본다. 좌우 거리와 `skew`는 굽이를 따라 배치를 비교할 관측값이다. 관문 축에 맞추려고 길 밖으로 밀지 않는다. 기단마다 실제 지면을 재고 석등은 수직으로 세운다. `FOOT` 반경 0.95 m의 낮은 식생과 [창의 촛불](fire.md)을 확인한다.
 
 ```bash
 python3 "$qa" drive "$run" gwan/test_gate.gd l
@@ -33,11 +33,12 @@ python3 "$qa" drive "$run" tests/vistas15/cross_sections.gd '{output}/width.json
 python3 "$qa" drive "$run" tests/vistas15/gate_walk.gd
 python3 "$qa" capture "$run" tests/vistas15/approaches.json fil
 python3 "$qa" capture "$run" tests/vistas15/gates.json fi
+python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/gate-l.json l
 python3 -B tests/vistas15/eaves.py --negative
 ```
 
 ## Gotchas
 
 - `gwan/test_gate.gd`의 세 맵 각각에서 `shut -> open, boss_reached x1`과 `lanterns 6`을 확인한다. 문짝 자체에는 충돌이 없다. 잠겼을 때의 안내와 진입은 홍예를 덮는 트리거가 맡는다. 석축은 몸과 카메라를 막아야 한다. [보행 검사](../../../../tests/vistas15/gate_walk.gd)의 `signals=1`, `wall=0`, `air=0`과 열린 각도를 확인한다. `Journey.mark`로 기록을 넣은 검사는 실제 퀘스트 완주나 저장 검증으로 보고하지 않는다.
-- `open`은 해금 상태다. 문짝 동작은 `BOSS` 원점과의 거리가 `APPROACH + _threshold()` 이내여야 시작한다. `approaches.json`의 여섯 장은 각 맵의 `approach`에서 `shut`·`left=0`, `entry`에서 `open`·`left=88`인지 맵별 JSON과 그림으로 대조한다. `gates.json`은 F·I만 복귀 구도가 있다. L의 복귀는 보행·진입 검사와 실제 입구에서 따로 확인한다.
+- `open`은 해금 상태다. 문짝 동작은 `BOSS` 원점과의 거리가 `APPROACH + _threshold()` 이내여야 시작한다. `approaches.json`의 여섯 장은 각 맵의 `approach`에서 `shut`·`left=0`, `entry`에서 `open`·`left=88`인지 맵별 JSON과 그림으로 대조한다. `gates.json`은 F·I만 복귀 구도가 있다. L은 [보조 구도](../../saejae-integration-qa/references/gate-l.json)의 `b17`과 `arch`로 표적에 가린 석축 하단을 확인한다. 복귀는 보행·진입 검사와 실제 입구에서 따로 확인한다.
 - 조령관이 묻히면 `l_sill`, `l_r_f16`, 열린 문짝 하단과 [통로 단면](../../../../tests/vistas15/cross_sections.gd)을 먼저 확인한다. `cross_sections.gd`는 단면을 기록한다. 접지 합격은 `test_gate.gd`의 `_check_yard`가 검사하는 석축 앞뒤 밑면, 문짝 하단과 지면 간격 0.2 m 이내, 마당 최소 폭 `half × 1.85` 이상까지 확인한다. 배율을 키우면 폭 13 m인 트리거 밖으로 틈이 생길 수 있다. `l_gate` 우측 폭·경사를 바꾸면 60 m 밖 물골도 달라진다. 지형과 수계를 함께 확인하기 전에는 마당을 임의로 넓히지 않는다.

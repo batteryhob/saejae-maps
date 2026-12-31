@@ -25,6 +25,7 @@ python3 -B "$project/tests/cliff/run.py" --source "$project" \
 
 ## Gotchas
 
+- [Wall.build](../../../../src/geo/wall.gd)가 정한 충돌과 [Surface.shell](../../../../src/view/surface.gd)이 그린 표면을 따로 확인한다. 겨울과 [K의 마른 폭포](../../../../art/shared/season/dusk/dusk.gd)에서 [계절 처리](../../../../art/shared/season/grove.gd)의 `_slick`은 메시 순서 대신 `body=slick` 메타데이터를 읽는다. 벽 그림을 갈아 끼울 때 이 표시를 보존한다. 물빛이 사라져도 붙지 못하는 면과 실제로 붙는 양옆의 경계를 다시 입력해 본다.
 - 기본 등반 경로는 `a_w2 / b_w1 / c_w1`을 본다. [입력 검증기](../../../../tests/play.py)는 직접 진입을 A~C로 제한한다. `--plan`은 `runs` 한 회만 받는다. A 폭포턱 등 별도 벽은 `<벽ID>_base_normal / <벽ID>_base_up`과 매달린 위치의 `_normal / _up`을 짝지어 `frame_id`에 넣는다. [정상 촬영](../../../../tests/cliff/cliff.gd)은 `<벽ID>_top`으로 자동 기록된다. D 이후는 아래 스테이지별 패드 주행기를 쓰고 동일한 사진·손발 검사까지 수행했는지 구분한다.
 - G 서쪽 턱은 [현행 운반](../../../../tests/summer/g/carry-wall-pad.json)과 [과거 실패 복구](../../../../tests/summer/recovery/g-west-rim.json)를 따로 본다. 복구 검사는 세 번째 발판에서 정면 180틱 뒤에도 바닥에 서 있다고 가정한다. 이미 재부착했다면 해당 틱의 상태와 이유를 남기고 [현재 경로](../../../../tests/summer/README.md)의 정상 도착·적층·기도 결과를 별도로 판정한다.
 

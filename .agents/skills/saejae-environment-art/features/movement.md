@@ -33,7 +33,7 @@ if int(sys.argv[3]): print("직접 검토 필요", sys.argv[1])
 PY
 ```
 
-4. [실제 카메라 입력](../../../../tools/woodland/weather/measure.gd)은 E 한 구간의 예다. 수정 전후 같은 ID를 지정한다. 경로 목록은 첫 실행에서 보존한다. [기본 검증](../../saejae-level-review/scripts/seasonal_play.py)의 `motion`은 `e-walk` 1초 15장, 접지 60틱·이동 2~6 m를 확인한다. 기본 입력은 유지하고 교체 거리를 넘나드는 입력은 `route.json`에 추가하고 `shots.json`에도 같은 이름과 프레임 번호를 넣는다.
+4. [실제 카메라 입력](../../../../tools/woodland/weather/measure.gd)은 E 한 구간의 예다. 수정 전후 같은 ID를 지정한다. 경로 목록은 첫 실행에서 보존한다. [기본 검증](../../saejae-level-review/scripts/seasonal_play.py)의 `motion`은 `e-walk` 1초 15장, 접지 60틱·이동 2~6 m를 확인한다. 기본 입력은 전후에 같은 파일을 쓴다. 경로마다 플레이어·카메라 기록과 발 디딤을 대조한다. 교체 거리를 넘나드는 입력은 `route.json`에 추가하고 `shots.json`에도 같은 이름과 프레임 번호를 넣는다.
 
 ```bash
 cases="$before/evidence/walk-input"
@@ -49,13 +49,17 @@ saejae_art_gl "$move.log" --resolution 768x432 \
   "$cases/route.json" record "$cases/shots.json"
 grep '^PRODUCTION CAMERA ' "$move.log"
 grep '^END ' "$move.log"
-python3 -B - "$cases/shots.json" "$id" "$move" "$shrubs" <<'PY'
+python3 -B - "$cases/shots.json" "$id" "$move" "$shrubs" "$before/evidence/before/motion" "$pass" <<'PY'
 from pathlib import Path
 import json, sys
 folder = Path(sys.argv[3])
 sys.path.insert(0, str(Path(sys.argv[4]).parent))
 from seasonal_play import motion
-motion(folder.parent, sys.argv[2])
+current = motion(folder.parent, sys.argv[2])
+if sys.argv[6] == "after":
+    baseline = motion(Path(sys.argv[5]), sys.argv[2])
+    if baseline[:2] != current[:2]:
+        raise SystemExit("보행 좌표·카메라·발 디딤 변화")
 route = {k:v for k,v in json.load(open(sys.argv[1])).items() if k.startswith(sys.argv[2])}
 for key, frames in route.items():
     if not frames or not (folder / (key+".steps")).is_file(): raise SystemExit(key)

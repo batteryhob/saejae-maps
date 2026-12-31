@@ -14,12 +14,17 @@ import tempfile
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / ".agents/skills/saejae-level-review/scripts"))
-from stage import RUNTIME
-
-SOURCES = (*RUNTIME, "tests", "tools")
-MARKER = ".saejae-qa.json"
+REVIEW = ".agents/skills/saejae-level-review/scripts"
 SHEETS = ".agents/skills/saejae-integration-qa/references/"
+sys.path.insert(0, str(ROOT / REVIEW))
+from runtime_files import RUNTIME
+from experience import KNOWN
+
+# The frozen test programs import the shared runtime rules and inspection helpers.
+# They belong in the QA project only, never in the game archive.
+SOURCES = (*RUNTIME, "tests", "tools", REVIEW, SHEETS)
+MARKER = ".saejae-qa.json"
+FIELDS = "".join("".join(stage) for stage in KNOWN.values())
 
 
 def check(ok, message):
@@ -204,9 +209,7 @@ def capture(run, target, keys):
     from seasonal_play import png
     sheet = target.as_posix()
     spec = run / "work/project" / target
-    if sheet.startswith(SHEETS):
-        spec = ROOT / target
-        check(spec.resolve() == spec, "use a regular shot list")
+    check(spec.resolve() == spec, "use a regular shot list")
     check(spec.is_file() and spec.suffix == ".json", f"missing shot list: {target}")
     cases = json.loads(spec.read_text(encoding="utf-8"))
     labels = shot_labels(cases, keys)
@@ -306,6 +309,15 @@ def replay(run, plan):
 def drive_inputs(project, target, args):
     check(all(arg.strip() for arg in args), "empty driver argument")
     path = target.as_posix()
+    if path in ("tests/vistas15/leave_d.gd", "tests/highpass/contract/title.gd"):
+        check(not args, f"{path} takes no arguments")
+    if path == "tests/vistas15/collision_digest.gd":
+        check(args in ([], ["--immediate"]), "use collision_digest.gd [--immediate]")
+    if path in ("gwan/test_gate.gd", "jeongja/test_placement.gd", "seonghwang/test_journey.gd"):
+        choices = {"gwan/test_gate.gd": "fil", "jeongja/test_placement.gd": FIELDS,
+                   "seonghwang/test_journey.gd": "".join(map(str, KNOWN))}
+        check(len(set(args)) == len(args) and all(k in set(choices[path]) for k in args),
+              f"use separate, distinct arguments from {choices[path]} for {path}")
     if path in ("tests/schema_spec.gd", "tests/terrain_spec.gd", "tests/cap_spec.gd"):
         key = os.environ.get("QA_MAP", "")
         if key == "all" and path == "tests/schema_spec.gd":  # A, B and C only
@@ -330,21 +342,44 @@ def drive_inputs(project, target, args):
 
 def check_drive(path, args, lines):
     """Some probes can finish without ever visiting the selected map."""
-    if path == "tests/vistas15/bridge_walk.gd":
+    if path == "tests/highpass/contract/title.gd":
+        check(re.search(r"^HIGHPASS checks=[1-9]\d* failures=0$", lines, re.M), "no title checks")
+    elif path == "tests/vistas15/leave_d.gd":
+        rows = re.findall(r"^D_EXIT ticks=(\d+) planted=(\d+) freed=true originals=([1-9]\d*)$", lines, re.M)
+        check(lines.splitlines().count("D_EXIT detached=true children=0") == 1
+              and [t for t, _, _ in rows] == ["0", "1", "4"] and int(rows[-1][1]) > 0
+              and len({n for _, _, n in rows}) == 1, "incomplete D exit or shared material evidence")
+    elif path == "tests/vistas15/collision_digest.gd":
+        rows = re.findall(r"^SCENE ([a-z]) [1-9]\d* [a-f0-9]{64} [1-9]\d* [a-f0-9]{64}$", lines, re.M)
+        check(rows == list(FIELDS), "missing or repeated collision snapshots")
+    elif path == "gwan/test_gate.gd":
+        visits = re.findall(r"^\[gwan\] PASS ([a-z]), BOSS .*, shut -> open, boss_reached x1$", lines, re.M)
+        check(visits == (args or list("fil")), "incomplete gate transitions")
+    elif path == "jeongja/test_placement.gd":
+        visits = re.findall(r"^\[jeongja\] ([a-z]) installed=(?:true|false) failures=0$", lines, re.M)
+        check(visits == (args or list(FIELDS)), "incomplete pavilion checks")
+    elif path == "seonghwang/test_journey.gd":
+        stages = args or list(map(str, KNOWN))
+        expected = [k for n in stages for k in KNOWN[int(n)]]
+        visits = re.findall(r"^\[seonghwang\] ([a-z]) homes=.* stacked=(\d+) outgoing=.*$", lines, re.M)
+        check([k for k, _ in visits] == expected and all(count == "4" for _, count in visits[2::3])
+              and f"[seonghwang] stages={json.dumps(stages)} failures=0" in lines.splitlines(),
+              "incomplete stone journey")
+    elif path == "tests/vistas15/bridge_walk.gd":
         keys = args[0] if args else "abf"
         visits = re.findall(r"^\[bridgehead\] ([a-z]) .* ticks=[1-9]\d* .* brushed=0 airborne=0$", lines, re.M)
         check(visits == [key for key in keys for _ in range(2)]
               and f"[bridgehead] maps={keys} failures=0" in lines.splitlines(),
               "missing outward or return bridge walk")
     elif path == "hongye/test_bridges.gd":
-        keys = args[0] if args else "abcdefghijklmno"
+        keys = args[0] if args else FIELDS
         check(re.search(r"^\[hongye\] links=\[.+\] failures=0$", lines, re.M), "no bridges checked")
         for key in set(keys) & set("abf"):
             check(f"[hongye] {key}_l1 deck samples=205 " in lines, f"missing deck on {key}")
             if "--fine" in args and key in "bf":
                 check(f"[hongye] {key}_l1 kerb samples=" in lines, f"missing kerb on {key}")
     elif path == "grotto/test_prayer.gd":
-        keys = args[0] if args else "abcdefghijklmno"
+        keys = args[0] if args else FIELDS
         visits = re.findall(r"^\[prayer\] ([a-z]) 걸은 틱=[1-9]\d* ", lines, re.M)
         check(sorted(visits) == sorted(keys) and f"[prayer] maps={keys} failures=0" in lines.splitlines(),
               f"incomplete prayer walks for {keys}")
