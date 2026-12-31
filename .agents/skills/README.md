@@ -13,6 +13,19 @@
 |실행·회귀|[saejae-integration-qa](saejae-integration-qa/SKILL.md)|동일 판본 격리, 실제 입력·저장·촬영과 모듈 교체 검사|[행동별 결과](saejae-integration-qa/features/README.md), 실패 재현점과 증거|
 |절차 유지관리|[saejae-skill-maintenance](saejae-skill-maintenance/SKILL.md)|코드와 절차의 차이, 호출·도구·색인 검사|고친 기능 장과 재실행 결과, 남은 제품 문제|
 
+## 호출 예시
+
+Codex에서는 아래처럼 부른다. Claude Code에서는 첫 글자 `$`를 `/`로 바꾼다. 한 요청이 여러 분야에 걸리면 문제를 처음 재현할 수 있는 스킬부터 열고 관련 기능 장을 연결한다.
+
+```text
+$saejae-level-review 3스테이지 세 맵의 역할과 아직 검증하지 않은 동선을 정리해
+$saejae-terrain D 서쪽 지류 합류점까지 마른 길과 도하 지점을 구분해
+$saejae-environment-art J에서 L로 가며 억새 군락과 탄 나무 비율이 어떻게 바뀌는지 비교해
+$saejae-landmarks L 관문 앞 석등 여섯 기의 위치와 문짝이 열릴 때의 통행 폭을 확인해
+$saejae-integration-qa A 홍예다리를 건너 기도한 뒤 게임을 다시 열어 반대편까지 돌아가 봐
+$saejae-skill-maintenance main에서 바뀐 기능의 검사 절차와 실제 명령이 맞는지 대조해
+```
+
 ## 공통 절차
 
 1. **범위를 정한다.** [역할](../../AGENTS.md)과 최신 사용자 지시를 확인한다. 한 번에 한 원인을 다룬다. [제작 지시](saejae-level-review/templates/claude.md)에 맵·입력·증상·보존 조건·자료를 적고, 실제 상태를 쓰는 모듈을 먼저 찾는다. 새 스테이지에서만 전체 판정표를 새로 시작한다. 부분 수정은 해당 판본의 영향받는 항목을 다시 연다.

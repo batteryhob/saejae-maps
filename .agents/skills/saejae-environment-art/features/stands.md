@@ -7,7 +7,7 @@
 
 ## How to get to it (user POV)
 
-G에서 물가와 안쪽 숲을 차례로 걷고 J의 억새벌, O 정상에서 뒤돈다. 낮고 완만한 곳의 느티나무, 물가 버드나무, 골의 서어나무, 마른 비탈의 솔과 참나무가 땅에 맞는지 본다. 나무가 도로처럼 줄 서거나 군락 사이 시선이 닫히는 곳, 똑같은 갈림줄기가 나란한 곳을 좌표로 적는다. 전투터·여우 단서·관문·정자 쪽도 돌아본다.
+B 정자에 올라 시야를 가린 나무를 찾고, D·E 기도굴의 접근로와 귀환로에서 소나무와 벚나무 밑동을 낮은 각도로 본다. G에서 물가와 안쪽 숲을 차례로 걷고 J의 억새벌, O 정상에서 뒤돈다. 낮고 완만한 곳의 느티나무, 물가 버드나무, 골의 서어나무, 마른 비탈의 솔과 참나무가 땅에 맞는지 본다. 나무가 도로처럼 줄 서거나 군락 사이 시선이 닫히는 곳, 똑같은 갈림줄기가 나란한 곳을 좌표로 적는다. 전투터·여우 단서·관문·정자 쪽도 돌아본다.
 
 ## Driving it with Godot
 
@@ -77,10 +77,26 @@ python3 "$qa" drive "$run" tools/woodland/shrubs/plant.gd "$maps" --check
 (cd "$project" && python3 -B "$shrubs")
 ```
 
+7. **작은 나무와 접지를 전수 검사한다.** [검사 기준](../../../../tools/woodland/audit/small_trees.md)을 읽고 전후 각 판의 [격리 사본](../../saejae-integration-qa/SKILL.md#launch)에서 실행한다. 아래 검사는 GL 없이도 된다. [수집기](../../../../tools/woodland/audit/small_trees.gd)는 군락 이동과 비탈 보정을 거쳐 실제 심은 생목과 별도 고정목을 읽는다. 고사목·관목·풀은 이 검사로 판정하지 않는다.
+
+```bash
+trees=$(mktemp -d "$run/evidence/trees-XXXXXX")
+echo "$trees"
+python3 "$qa" drive "$run" tools/woodland/audit/small_trees.gd abcdefghijklmno "$trees/raw"
+OPENBLAS_NUM_THREADS=1 python3 -B "$run/work/project/tools/woodland/audit/small_trees.py" \
+  "$trees/raw" --maps abcdefghijklmno --out "$trees/report"
+```
+
+[분석기](../../../../tools/woodland/audit/small_trees.py)의 종료값 2면 입력·누락부터 확인하고 1이면 `report/review.csv`의 `squeezed`·`buried`·`floating`을 재현한다. 0이어도 `focus=1`인 작은 나무는 길·지물 주변에서 직접 본다. `report/trees.csv`의 `x,y,z`가 실제 위치다. `seed_x,seed_z`는 모습 결정에 쓰므로 이동 전후 모델 대조에 사용한다. 이전 CSV를 `--baseline`으로 넘기면 새 경고만 실패하므로 최종 검사는 위처럼 기준표 없이 돌린다.
+
+8. **지지면을 확인한다.** [공통 뿌리 보정](../../../../art/shared/root_fit.gd)은 밑동이 격자보다 2 m 넘게 높으면 뿌리 끝마다 밑동 위아래 2 m 범위의 지형 충돌면을 찾는다. D 절벽 위 세 그루는 `field.gd`의 `highland` 묶음에서 지지면 조회를 지정한다. [별도 소나무 장면](../../../../art/d/d_pine1.tscn)과 구분한다. `Missing root support`는 오류다. `floor=solid`와 `crest`는 격자로 수관 파묻힘을 판정할 수 없으므로 [실제 카메라](movement.md)에서 근·중경을 오가며 뿌리와 암반 접점을 확인한다.
+
 ## Gotchas
+
+- 작은 나무라는 이유만으로 일괄 삭제하지 않는다. [비탈 보정](../../../../art/shared/clearance.gd)의 `YOUNG_STANDS`와 [군락 이동](../../../../art/shared/grove_layout.gd)의 `pose`를 거친 최종 자세부터 살핀다. 성목을 줄여 관목을 채우지 않는다. 식재를 바꾸면 5단계의 접지·음영과 [전후 식생 조사](movement.md)로 주변 공백과 가림도 확인한다.
 
 - J~O의 `CHECKED`가 나와도 `<맵>/shared-sight.txt`를 연다. [공간 검사기](../../../../tools/woodland/j_o/sight.cpp)는 `CROSS`만 `crossed`에 합산한다. `NEAR`는 카메라 근접 후보, `PINE`은 맵이 지정한 소나무라서 별도로 적는다. 각 행은 물체와 검사 종류의 조합이고 `at`는 검사선이 닿은 점이다. 걸어갈 발 위치로 그대로 쓰지 않는다. 예를 들어 K의 [고정 소나무](../../../../maps/k_data.gd) `k_pine2`는 `(-27, -213)` 쪽 마당의 몸통 여유와 `(100.5, 38.5)` 쪽 길의 카메라를 [직접 이동해 확인](movement.md)한다. 표식이 있으면 명령이 끝난 뒤에도 해당 행과 화면을 인계한다.
 
-- 새 맵은 `siting.json`과 `clearance.json`의 `trees, stones`, `art/shared/edge/<맵>.json`과 `groves/<맵>.json`까지 먼저 만든다. 이식이 없으면 `groves`는 `[]`로 두고 `edge`는 `herbs`와 빈 `young`을 둔다. `dense.py`는 `adults.json`과 기존 돌 장부가 있어야 한다. 새 ID를 받아 주는지 각 도구의 허용 맵과 생성 규칙부터 확인한다.
+- 새 맵은 `siting.json`과 `clearance.json`의 `trees, stones`, `art/shared/edge/<맵>.json`과 `groves/<맵>.json`까지 먼저 만든다. 이식이 없으면 `groves`는 `[]`로 두고 `edge`는 `herbs`와 빈 `young`을 둔다. `dense.py`는 `adults.json`과 기존 돌 장부가 있어야 한다. 새 ID를 넣을 때는 작은 나무 수집기의 허용 맵, 분석기의 `MAPS`, 7단계의 두 명령과 통합 QA 대상까지 함께 갱신한다.
 - 관목 생성기 자체가 먼저 맵을 연다. 첫 생성용 사본에만 `plant/<맵>.json`의 `rows`를 빈 배열로 준비하고 실제 생성 후 0그루면 반려한다. `looks.json.maps`와 `spots.json` 후보, `plant.gd`의 `_understory` 안 `stage_of` 표와 `TASTE`·`FAVOUR`까지 맞춘다. `--check`를 빼면 `plant/<맵>.json`과 `counts.json`을 다시 쓰므로 생성은 별도 사본에서만 한다. 몇 그루만 걸리면 해당 행만 고치고 다시 검사한다.
 - `refit`은 기존 위반을 자동으로 없애지 않는다. 충돌 검사로 정자 지붕·관문과 잎의 실제 접촉을 다 잡을 수 없다. [움직이며 확인](movement.md)하고 닿는 후보만 옮긴다. 예전 수량에 맞추려 승인된 숲 전체를 다시 뽑지 않는다.

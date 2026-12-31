@@ -23,6 +23,24 @@
 - 건물 발치에서 식생을 걷어내는 공통 코드를 고칠 때는 같은 입력으로 제거 수, 남은 위치와 순서, 원근 전환 경계를 대조한다. 원본 장부와 실제 맵에서 빠진 이유를 구분한다. 새 랜드마크가 시선 자동 선택을 바꾸면 이전 시점도 고정해 다시 찍는다.
 - GLB가 임포트 때 추출하는 그림은 원본과 분리한다. 깨끗한 사본에서 임포트한 뒤만 생기는 파일인지 확인하고 원본에 있던 설정과 라이선스를 보존한다. 게임 파일 목록과 내려받은 ZIP 안의 모든 파일 해시를 대조한다.
 
+### 검수한 게임과 인계본 대조
+
+[통합 검수](../../saejae-integration-qa/SKILL.md#launch)에서 사용한 `$run`의 `evidence/sources.json`을 쓴다. 검수 사본을 정리한 뒤에도 이 파일은 남는다. 배포 목록의 파일 수와 임포트 전 경로별 원본 지문을 대조한다. 도구까지 포함한 `sha256` 대신 게임만 담은 `runtime`을 쓴다. 아래 예시는 전달할 ZIP의 절대 경로를 `archive`에 지정한 상태다.
+
+```bash
+set -euo pipefail
+snapshot="$run/evidence/sources.json"
+delivery=$(mktemp -d)
+python3 -B tests/vistas15/inventory.py --qa "$snapshot" --copy "$delivery/game" > "$delivery/files.json"
+godot --headless --path "$delivery/game" --import
+python3 -B tests/vistas15/inventory.py --qa "$snapshot" --check-tree "$delivery/game" > "$delivery/imported.json"
+python3 -B tests/vistas15/inventory.py --qa "$snapshot" --zip "${archive:?ZIP 경로 필요}" > "$delivery/zip.json"
+cmp "$delivery/files.json" "$delivery/imported.json"
+cmp "$delivery/files.json" "$delivery/zip.json"
+```
+
+`QA MATCH`는 해당 검수와 게임 파일이 같다는 뜻이다. 기능 통과는 별도 로그로 판정한다. 게임만 남긴 사본에서 [실제 입력 시험](../../../../docs/vistas15/playthrough.md#입력-재생)을 다시 실행해 검수 전용 모델에 대한 의존도 확인한다. 검수 이후 게임을 고쳤으면 새 사본을 만들고 관련 동선을 재시험한다. 전체 측량 자료로 ZIP을 만들 때에도 [포장 도구](../scripts/runtime_zip.py)에 `--qa "$snapshot"`을 함께 준다.
+
 ### 기존 지형 측량 인계
 
 `runtime_zip.py`는 측량 시점의 `inputs` 및 `runtime`과 프로젝트를 대조한다. 이 목록에는 검수용 파일이 포함될 수 있다. 이 절차는 기존 측량판을 재현할 때 해당 커밋에서 실행한다.

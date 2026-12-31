@@ -29,6 +29,7 @@ class CatalogTests(unittest.TestCase):
         camera = QA / "features/camera.md"
         for file, target, replacement, expected in [
             (audit.BASE / "README.md", "#공통-기록", "#삭제된-절", "missing heading"),
+            (audit.BASE / "README.md", "$saejae-landmarks L", "$saejae-build L", "missing invocation example"),
             (audit.BASE / "README.md", "(saejae-level-review/SKILL.md)",
              "(saejae-terrain/SKILL.md)", "list once"),
             (audit.BASE / "saejae-level-review/SKILL.md", "(templates/iteration.md)",

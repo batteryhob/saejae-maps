@@ -155,6 +155,7 @@ def audit():
         counts["skills"] += 1
         wrapper = document(adapter)
         verify(catalog.count(f"]({name}/SKILL.md)") == 1, skill, "list once in skill catalog")
+        verify(re.search(rf"^\${re.escape(name)} +\S", catalog, re.M), skill, "missing invocation example")
         verify("](../README.md#공통-절차)" in data, skill, "link shared workflow")
         header, _, body = data.partition("\n---\n")
         verify(re.fullmatch(r'---\nname: ' + re.escape(name) +
