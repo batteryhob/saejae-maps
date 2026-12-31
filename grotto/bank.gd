@@ -29,11 +29,13 @@ const RIDGES := {
 	"j": Vector2(9.9, -.22), "k": Vector2(9.6, -.20), "l": Vector2(10.4, .12),
 	"m": Vector2(9.2, -.10), "n": Vector2(9.4, -.14), "o": Vector2(7.2, .10),
 }
+# 기슭에 묻는 바위의 형상. 15맵의 판정이 여기서 나오므로 굴이 따로 갖는다.
+# D의 장식 바위에서 재질과 UV를 빼고 옮겼다. 그쪽 그림을 고쳐도 판정은 그대로다.
 const TALUS := [
-	preload("res://art/d/stone/talus_0.res"),
-	preload("res://art/d/stone/bedrock_0.res"),
-	preload("res://art/d/stone/talus_2.res"),
-	preload("res://art/d/stone/bedrock_2.res"),
+	preload("res://grotto/talus_0.res"),
+	preload("res://grotto/bedrock_0.res"),
+	preload("res://grotto/talus_2.res"),
+	preload("res://grotto/bedrock_2.res"),
 ]
 # 좌우 경사면에서 천장으로 올라오는 단면. x는 폭에 대한 비율, y는 높이.
 const PROFILE := [
