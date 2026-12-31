@@ -1,6 +1,6 @@
 #ifndef SS_SANSU
 #define SS_SANSU
-// 맑은 날의 채색. 햇빛은 온색, 그늘은 하늘빛, 먹이 앉던 자리는 쪽빛. 물체의 외곽 먹선만 무채 먹색이다.
+// 맑은 날의 채색. 햇빛은 온색, 그늘은 하늘빛, 먹이 앉던 자리는 쪽빛. 물체의 외곽 먹선과 먼 산마루의 선만 무채 먹색이다.
 // A clear morning in mineral colour. Light is a warm glaze, shade is filled by the
 // blue of the sky, and marks that were ink are indigo of the same darkness. So the
 // folds, dry strokes and washes keep their tone and only their hue has come alive.
@@ -35,6 +35,7 @@ const vec3 SS_INK = vec3(.094,.148,.223);
 const vec3 SS_INK2 = vec3(.304,.394,.492);
 const vec3 SS_INK3 = vec3(.548,.647,.735);
 const vec3 SS_INK4 = vec3(.836,.811,.752);
+const vec3 SS_MEOK = vec3(.143,.143,.143); // 무채 먹. 물체의 외곽 먹선과 먼 산마루의 선이 함께 쓴다
 // Colour of the sun itself. Only what a cast shadow leaves open receives it.
 const vec3 SS_GLOW = vec3(1.46,1.26,.95);
 const vec3 SS_SUN = vec3(-.386,.734,.559);
@@ -148,6 +149,14 @@ float ss_contour(vec3 nrm_,vec3 eye_,float width_,float press_){
     float f_=abs(dot(nrm_,eye_));
     return ss_nibline(.5*f_/max(fwidth(f_),.0001),width_,press_);
 }
+// 경계 밖 네 줄 먼 산의 산마루 선. 한낮과 해질녘이 함께 쓴다. 네 줄 모두 SS_MEOK을 같은 농도로 싣고 뒤로 갈수록 붓만
+// 가늘어진다. 앞줄(tier_ .16까지)은 마른 붓이 군데군데 끊기고, 둘째 줄(.22부터)부터는 붓을 다 들지 않아(rest_) 이어진다.
+// across_: steps across the ridge, 0 on the crest. tier_: 0 the first belt, 1 the last. hand_: -1..1 from the paper.
+float ss_ridge(float across_,float tier_,float hand_){
+    float rest_=.32*smoothstep(.17,.21,tier_);
+    float press_=mix(rest_,1.,ss_crest(hand_-.55*smoothstep(0.,.40,tier_)));
+    return .32*ss_nibline(abs(across_)/max(fwidth(across_),.00001),1.45*(1.-.55*tier_),press_);
+}
 // Which long edge of a blade or a petal faces the sun: -1 the first, 1 the second.
 // across_ runs 0..1 over its width.
 float ss_sunny(vec3 at_,float across_){
@@ -170,7 +179,6 @@ vec3 ss_hold(vec3 own_,float line_){
 // 그래서 발치, 벽과 벽의 이음새, 땅에 묻힌 덮개처럼 뒤가 비지 않은 자리에는 선이 서지 않는다.
 #ifdef SS_BACK
 uniform sampler2D page_depth : hint_depth_texture, filter_nearest, repeat_disable;
-const vec3 SS_MEOK = vec3(.143,.143,.143);
 float ss_seed(vec3 c_){
     vec3 a_=fract(c_*.1031);
     a_+=dot(a_,a_.zyx+31.32);
