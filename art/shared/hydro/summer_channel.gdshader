@@ -1,5 +1,5 @@
 // A와 F에서 J까지의 물길. 측량한 수면은 움직이지 않는다. 끊어진 은빛 붓질만 물길을 따라 미터로 잰 자리를 흐른다. 그래서 굽이를 돌아도
-// 넓은 소에 들어도 붓의 크기가 같다. 물가는 그물의 변이 아니라 수심이 다하는 데서 풀린다.
+// 넓은 소에 들어도 붓의 크기가 같다. 물가는 그물의 변이 아니라 waterline()의 선에서 멎는다.
 shader_type spatial;
 render_mode cull_disabled, unshaded, fog_disabled, depth_draw_always;
 
@@ -67,10 +67,11 @@ void fragment() {
     ALBEDO = mon_river(ALBEDO, world, CAMERA_POSITION_WORLD, contact);
 #endif
 
-    // 물이 얇아지는 만큼 바닥이 비치고, 지류는 본류의 붓질에 풀린다.
-    float cover = max(ink.cover, clamp(ink.foam, 0., 1.) * smoothstep(.0, .06, note.x - abs(across)));
-    float alpha = cover * smoothstep(.0, .030, depth + .010 * ink.lap);
-    alpha *= 1. - smoothstep(.30, .72, note.w + .26 * ink.wave + .16 * ink.tooth);
+    // 물이 얇아지는 만큼 바닥이 비치고, 지류는 본류의 붓질에 풀린다. 낙수가 때리는 줄의 흰 물만 물가의 선을 넘어 바위 밑까지 찬다.
+    float reach = mix(ink.reach, smoothstep(.0, .06, note.x - abs(across)), smoothstep(.5, 1., impact));
+    float cover = max(ink.cover, clamp(ink.foam, 0., 1.) * reach);
+    float alpha = cover * smoothstep(.0, .030, depth);
+    alpha *= 1. - smoothstep(.30, .72, note.w + ink.hem);
     // 바위 속에 묻힌 마른 칸은 포말로 덮지 않는다.
     alpha = mix(alpha, spill.a * smoothstep(.0, .002, depth), lip);
     // 수면의 뒤는 그리지 않는다. 소에 선 사람을 올려다보면 카메라가 물에 잠기는데, 그때 뒷면은 사람과 폭포를 가리는 뚜껑이 된다.

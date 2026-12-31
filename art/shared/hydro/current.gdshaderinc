@@ -47,15 +47,64 @@ void foot_wash(vec3 world, float d, float tooth, float wave, float drift, inout 
 
 // 두 수면 그물의 차이는 좌표와 물가까지의 거리뿐이다. 수심으로 바탕을 놓고 흐르는 방향으로 갈필을 얹는다. 흰 물은 여울, 물목, 발치에서만
 // 부서진다. 봄의 여울은 거꾸로 비운다. 얕고 빠른 물은 종이에 가깝게 두고 먹 실선과 옥빛을 물살이 모이는 데만 대어, 깊은 소의 옥빛과
-// 갈라 보인다. 물가에 흰 테나 나란한 금을 두르지 않는다. 가장자리는 땅에 스미고 물가의 선은 땅의 붓이 긋는다(shoal.gdshaderinc).
+// 갈라 보인다. 물가에 흰 테나 나란한 금을 두르지 않는다. 젖은 흙은 땅의 붓이 칠하고(shoal.gdshaderinc) 물은 waterline()의 선에서 멎는다.
 struct WaterInk {
     vec3 paint;
     float foam;
     float tooth;
     float wave;
-    float lap;
-    float cover; // 바닥을 가리는 몫. 물가에서 0
+    float cover; // 바닥을 가리는 몫. 물가의 선에서 0
+    float reach; // 흰 물이 덮을 수 있는 몫. 같은 선에서 0
+    float hem; // 둑이 없는 쪽과 합류부에서 물을 지우는 선의 들고 남
 };
+
+// 수면에서 값 하나가 자라는 쪽, 길이 1. at: 그 자리(x, z).
+vec2 uphill(vec2 at, float value) {
+    vec2 px = 1000. * dFdx(at); // 눈앞의 화소에서도 곱이 0으로 떨어지지 않게 mm로 잰다
+    vec2 py = 1000. * dFdy(at);
+    vec2 way = dFdx(value) * vec2(py.y, -py.x) + dFdy(value) * vec2(-px.y, px.x);
+    return way * sign(px.x * py.y - px.y * py.x) / max(length(way), .000001);
+}
+
+// 물가의 선 하나. 물은 그물의 변까지 차지 않고 여기서 재는 만큼 물러선다. 폭을 이 자리가 아니라 곧장 나간 둑의 점에서 읽어 선이 물가를
+// 따라서만 들고 나게 한다. 자리마다 읽거나 물살의 획과 잔결을 섞으면 선이 물가를 가로질러 여러 번 서서, 흙 위에 물 조각이 떨어지고 물속에
+// 흙 구멍이 뚫리고 변이 점점이 부서진다.
+// 땅의 혀는 한두 걸음에 걸쳐 들어오고 붓끝은 하류로 눕는다. 더 짧은 결은 물가에 수직으로 선 빗살이 되므로 손가락 폭만 둔다.
+// run: 흐른 거리(m). 돌려주는 값은 x 물러선 거리(m), y 선이 풀리는 폭의 반(m), z 붓끝의 들고 남 -1..1.
+vec3 waterline(vec3 world, float shore, float span, float run, float white) {
+    vec2 own = -uphill(world.xz, shore);
+    vec2 down = uphill(world.xz, run);
+    float soft = max(.7 * fwidth(shore), .012); // 멀거나 비껴 보여도 한 화소보다 좁게 끊지 않는다
+    if (shore > 1.6) { return vec3(0., soft, 0.); } // 선은 물가에서 1 m 안에 선다
+
+    // 둑을 보는 쪽. 물가 지도의 값은 매끄럽게 이어지지만 좁은 도랑과 합류부에서는 다른 둑의 것이 섞인다. 거기서는 수면에서 잰 쪽을 쓴다.
+    vec2 away = sh_bank(world).zw;
+    float same = dot(away, own);
+    away = mix(own, away * sign(same), smoothstep(.70, .94, abs(same)));
+    away /= max(length(away), .000001);
+    vec2 along = vec2(-away.y, away.x);
+    float lean = shore * clamp(2. * dot(along, down), -1., 1.);
+    vec2 edge = world.xz + away * shore;
+
+    // 물러서는 폭은 자리마다 다르다. 어떤 데는 둑에 바짝 닿고 어떤 데는 반 걸음쯤 물러선다. 좁은 도랑에서도 가운데는 물로 남고, 부서지는
+    // 물은 둑까지 찬다.
+    float push = 1. - .55 * smoothstep(.45, .95, white);
+    float seep = mix(.04, .70, smoothstep(-.34, .50, sh_stain(edge + vec2(31., 7.), 19., 4.5)));
+    seep = push * max(min(seep, .46 * span), .02);
+    float lobe = 0.;
+    for (int i = 0; i < 5; i++) {
+        lobe += textureLod(paper, (edge + vec2(47., 13.) + along * (.45 * float(i) - .90 - lean)) / 7.5, 5.).r;
+    }
+    lobe = push * min(.42, .30 * span) * smoothstep(-.12, .62, clamp((lobe / 5. - .57) * 10., -1., 1.));
+    float tip = 0.;
+    for (int i = 0; i < 3; i++) {
+        tip += textureLod(paper, (edge + vec2(3., 29.) + along * (.45 * float(i) - .45 - 1.5 * lean)) / 9., 5.).r;
+    }
+    tip = clamp((tip / 3. - .57) * 8., -1., 1.);
+    float brim = .05 + lobe + seep * (.43 + .20 * tip) + .03 * tip + .014 * sh_stain(edge, 2.3, 4.5);
+    brim += (.008 + .03 * seep) * sin(1.2 * TIME + 5. * tip); // 물결이 닿을 때마다 손가락 폭만큼 선이 통째로 들고 난다
+    return vec3(max(brim, .03), max(soft, .012 + .08 * seep), tip);
+}
 
 // shore: 물가까지의 거리(m). span: 그쪽 물의 반폭(m). white: 물살이 부서지는 몫. open: 여울을 비우는 몫. 장마와 눈석임물은 0이다.
 WaterInk stream_ink(vec3 world, vec3 eye, vec2 st, float depth, float speed,
@@ -69,7 +118,6 @@ WaterInk stream_ink(vec3 world, vec3 eye, vec2 st, float depth, float speed,
     st.x += .13 * sin(st.y * .83) + .065 * tooth;
     float drift = ss_tide(st * vec2(.19, .12) - vec2(.0, .043) * TIME);
     float wave = ss_tide(st * vec2(.42, .27) - vec2(.0, .269) * TIME + .014 * drift);
-    float lap = .62 * wave + .38 * tooth;
     float tint = max(depth, 0.) + .026 * tooth + .018 * drift;
     vec3 paint = ss_water(tint, cold);
     vec3 hand = ss_galpil(st, TIME, d, rapid);
@@ -110,14 +158,10 @@ WaterInk stream_ink(vec3 world, vec3 eye, vec2 st, float depth, float speed,
     paint = mix(paint, mix(SS_DEEP, SS_DEEP_COLD, cold), .22 * ruffle.y);
     paint = mix(paint, SS_FOAM, .30 * ruffle.x);
 
-    // 물가. 풀리는 폭은 자리마다 다르다. 어떤 데는 붓이 딱 멎고 어떤 데는 반 걸음쯤 갈라진다. 고르게 번지지 않고 마른 붓의 끝으로
-    // 뜯겨, 젖은 흙이 붓자국 사이로 든다. 좁은 도랑에서도 가운데는 물로 남는다.
-    float seep = mix(.04, .70, smoothstep(-.34, .50, sh_stain(world.xz + vec2(31., 7.), 19., 4.5)));
-    seep = max(min(seep, .46 * span), .02);
-    // 단면을 이은 변은 곧다. 한두 걸음마다 땅이 혀처럼 조금씩 들어와 그 곧은 선을 끊는다. 손가락 깊이의 물이라 바닥이 그대로 비친다.
-    float lobe = min(.42, .30 * span) * smoothstep(-.12, .62, sh_stain(world.xz + vec2(47., 13.), 7.5, 4.));
-    float torn = .42 * wave + .38 * tooth + .34 * hand.z - .38 * hand.y;
-    float cover = smoothstep(.26, .60, (shore - lobe) / seep + .62 * torn) * smoothstep(.0, .05, shore);
+    // 물과 흰 물은 같은 선에서 멎는다. 흰 물이 따로 그물의 변까지 나가면 흙 위에 흰 조각이 남고 곧은 변이 드러난다.
+    vec3 margin = waterline(world, shore, span, st.y, white);
+    float inside = smoothstep(.0, .05, shore);
+    float cover = smoothstep(margin.x - margin.y, margin.x + margin.y, shore) * inside;
     cover *= mix(.90, 1., smoothstep(.02, .12, depth));
 
     foot_wash(world, d, tooth, wave, drift, paint, foam);
@@ -125,7 +169,9 @@ WaterInk stream_ink(vec3 world, vec3 eye, vec2 st, float depth, float speed,
     ink.foam = foam;
     ink.tooth = tooth;
     ink.wave = wave;
-    ink.lap = lap;
     ink.cover = cover;
+    ink.reach = smoothstep(margin.x - margin.y, margin.x + .3 * margin.y, shore) * inside;
+    // 물가의 선 가까이에서는 붓끝만 따르고, 물끼리 만나는 안쪽에서만 물결로 뜯어 이음을 감춘다.
+    ink.hem = mix(.22 * margin.z, .26 * wave + .16 * tooth, smoothstep(.10, .55, shore - margin.x));
     return ink;
 }

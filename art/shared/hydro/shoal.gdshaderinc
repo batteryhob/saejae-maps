@@ -81,18 +81,16 @@ void sh_shore(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,float metres_,float ao_,float
     vec3 silt_=mix(vec3(.640,.690,.690),vec3(.885,.840,.715),smoothstep(-.20,.12,tone_));
     silt_=mix(silt_,vec3(.955,.905,.785),.55*smoothstep(.26,.44,tone_)*smoothstep(.30,.68,dot(nrm_,SS_SUN)));
     float wade_=max(bank_.y,0.)+.45*max(bank_.x-.10,0.);
-    float soak_=1.-smoothstep(-.10,.10,wade_-min(.46*room_,.20+.34*mid_+.22*broad_)+.26*drag_+.10*tooth_);
+    float soak_=1.-smoothstep(-.10,.10,wade_-min(.62*room_,.34+.46*mid_+.30*broad_)+.26*drag_+.10*tooth_);
     float deep_=1.-smoothstep(-.06,.06,wade_-.10-.12*broad_+.15*drag_+.05*tooth_);
     soak_=max(soak_,inner_);
-    // 물이 다 덮지 못하는 가장자리까지 물 밑처럼 짙으면 물 양쪽에 나란한 띠가 서고 합류부에는 잿빛 쐐기가 남는다. 드러난 흙은 한 단만 적시고
-    // 짙은 먹은 붓이 멈춘 자리에만 고이게 한다. 물이 덮은 바닥은 제 빛에 남긴다.
-    float rim_=smoothstep(-1.50,-1.00,bank_.y+1.-smoothstep(.03,.08,-bank_.x)); // 1 드러난 흙. 거의 잠기지 않은 데는 1 m 더 안쪽까지다
-    float held_=smoothstep(.16,.50,sh_stain(g_+vec2(71.,9.),21.,4.5));
     // 젖으면 볕빛이 빠지고 제 밝기의 푸른 잿빛이 된다. 누런 흙에 푸른 물감을 그냥 곱하면 이끼 낀 풀빛이 돌아 장마의 붓이 잎으로 읽는다.
-    silt_=mix(silt_,dot(silt_,vec3(.30,.55,.15))*mix(vec3(.695,.750,.800),vec3(.780,.815,.850),rim_),.92*soak_);
-    silt_*=mix(vec3(1.),vec3(.720,.800,.860),max(deep_,inner_)*mix(1.,mix(.25,.55,held_),rim_));
-    // 붓이 멈춘 자리의 가는 먹선. 굵기는 미터로 재고, 짧게 그었다 뗀다. 흙의 끝을 두르지 않는다.
-    float line_=(off_+.30*drag_-.30-.16*mid_)*room_;
+    silt_=mix(silt_,dot(silt_,vec3(.30,.55,.15))*vec3(.695,.750,.800),.92*soak_);
+    silt_*=mix(vec3(1.),vec3(.720,.800,.860),max(deep_,inner_));
+    // 붓이 멈춘 자리의 가는 먹선. 굵기는 미터로 재고, 짧게 그었다 뗀다. 흙의 끝을 두르지 않는다. 자리를 잔결(drag_)로 밀면 선이 톱니로
+    // 꺾이고 고리를 지어 마른 흙에 금이 간 듯 보인다.
+    float line_=(off_-.30-.16*mid_)*room_;
+    float held_=smoothstep(.16,.50,sh_stain(g_+vec2(71.,9.),21.,4.5));
     float nib_=(1.-smoothstep(.006+.5*foot_,.014+1.5*foot_,abs(line_)))*held_*step(.0,bank_.y)*(1.-smoothstep(.020,.060,foot_));
     silt_=mix(silt_,silt_*vec3(.42,.50,.60),.80*nib_);
     // 물 밑으로 깊어질수록 옥빛에 잠긴다.

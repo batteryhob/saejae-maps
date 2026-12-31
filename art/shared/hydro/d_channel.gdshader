@@ -42,8 +42,8 @@ void fragment() {
         receiving_pool(pools[i], feet[i], jets[i], world, TIME, ink.tooth, ink.wave, ink.paint, ink.foam);
     }
     vec3 paint = mix(ink.paint, SS_FOAM, clamp(ink.foam, 0., 1.));
-    float alpha = max(ink.cover, clamp(ink.foam, 0., 1.) * smoothstep(.0, .06, shore)) * smoothstep(.0, .030, UV2.x + .010 * ink.lap);
-    alpha *= 1. - smoothstep(.30, .72, note.w + .26 * ink.wave + .16 * ink.tooth);
+    float alpha = max(ink.cover, clamp(ink.foam, 0., 1.) * ink.reach) * smoothstep(.0, .030, UV2.x);
+    alpha *= 1. - smoothstep(.30, .72, note.w + ink.hem);
     if (crest > 0.) {
         // 마루로 감기는 물. 낙수의 첫 칸과 같은 붓이다.
         float roll = clamp(crest + .52 * crest * (1. - crest) * ink.wave, 0., 1.);
