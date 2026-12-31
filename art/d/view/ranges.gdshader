@@ -1,6 +1,7 @@
-// Far ranges, ridge behind ridge. The first belts still carry strokes and one thin line. Each
-// belt behind gives some of that up, and the last is only a clean plane of pale blue. Every
-// ridge lets go on the way down and stands in low mist, so the crest before it reads.
+// Far ranges, ridge behind ridge. The first belts still carry strokes. Each belt behind gives
+// some of that up, and the last is a clean plane of pale blue. Every crest keeps one line of
+// ink, thinner and paler belt by belt. Every ridge lets go on the way down and stands in low
+// mist, so the crest before it reads.
 // Unshaded, so ALBEDO is the displayed colour.
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
@@ -81,10 +82,11 @@ void fragment(){
 
 	// 기준서 1, 산마루. These crests are creases, where a facing ratio never reaches zero, so
 	// the line is measured from the crest itself in pixels. Ink and pressure are the shared
-	// ones. 앞뒤가 갈리는 산줄기에는 끝줄까지 선이 선다. 뒤로 갈수록 가늘고 묽어지지만, 둘째 줄부터는
-	// 붓을 다 들지 않아(rest) 옅은 먹이 바림 속에 남는다. 안개에 잠기는 자리에서는 산과 함께 풀린다(body).
-	float reach=max(1.-smoothstep(.10,.55,tier),.62-.22*tier);
-	float rest=.36*smoothstep(.18,.26,tier);
+	// ones. 앞뒤가 갈리는 산줄기에는 끝줄까지 선이 선다. 뒤로 갈수록 가늘고 묽어지되 reach의 바닥만큼은
+	// 남는다. 앞줄(tier .16까지)은 마른 붓이 군데군데 끊기고, 둘째 줄(.22부터)부터는 붓을 다 들지
+	// 않아(rest) 옅은 먹이 바림 속에 이어진다. 안개에 잠기는 자리에서는 산과 함께 풀린다(body).
+	float reach=max(1.-smoothstep(.10,.55,tier),.74-.26*tier);
+	float rest=.32*smoothstep(.17,.21,tier);
 	float off=abs(UV2.x)/max(fwidth(UV2.x),.00001);
 	if(muk){
 		float line=ss_nibline(off,1.45*(1.-.55*tier),mix(rest,1.,ss_crest(wash+.6*jun-.55*smoothstep(0.,.40,tier))));

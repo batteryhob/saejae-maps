@@ -65,9 +65,9 @@ void fragment(){
 	vec3 col=mix(air,tone,body);
 	col=mix(col,dye*vec3(.64,.69,.86),.32*close*mix(1.,.45,sunny)*smoothstep(.55,1.02,lift)*body);
 
-	// 산마루 선. 끝줄까지 서고, 뒤로 갈수록 가늘고 묽어진다. 둘째 줄부터는 붓을 다 들지 않는다(rest).
-	float reach=max(1.-smoothstep(.10,.55,tier),.62-.22*tier);
-	float rest=.36*smoothstep(.18,.26,tier);
+	// 산마루 선. 한낮의 식과 값이 같다. 끝줄까지 서고 뒤로 갈수록 가늘고 묽어지며, 둘째 줄부터는 붓을 다 들지 않는다(rest).
+	float reach=max(1.-smoothstep(.10,.55,tier),.74-.26*tier);
+	float rest=.32*smoothstep(.17,.21,tier);
 	float off=abs(UV2.x)/max(fwidth(UV2.x),.00001);
 	col=ss_hold(col,.32*reach*body*ss_nibline(off,1.45*(1.-.55*tier),mix(rest,1.,ss_crest(wash+.6*jun-.55*smoothstep(0.,.40,tier)))));
 	ALBEDO=col;
