@@ -1,0 +1,46 @@
+# 작은 성황당에서 기도굴 앞 서낭돌까지
+
+## Sub-features
+
+- A~O에서 성황당은 원래 `stone` 자리 20곳, 기도굴은 `*_cave`마다 1곳이다. 줍는 곳은 성황당, 쌓는 곳은 기도굴 앞 `plinth`, 기도와 저장은 `prayer`다. 세 위치와 진행 기록을 각각 유지한다.
+- [원형·가공 기록](../../../../grotto/README.md)에 Higgsfield 작업 ID와 전용 명령이 있다. 재가공은 원본 해시를 확인하고 NumPy, SciPy, fast-simplification 0.2.0으로 수행한다. [사당](../../../../tools/seonghwang/build.py), [지붕](../../../../tools/seonghwang/shrine_roof.py), [서낭돌](../../../../tools/seonghwang/cairn.py), [굴](../../../../tools/grotto/build.py), [석등](../../../../tools/seokdeung/build.py)의 가공기는 서로 다르다.
+- 사당의 [가공 코드](../../../../tools/seonghwang/build.py)는 원형의 +X 입구를 +Z로 돌리고 네 다리만 연장한다. 목재는 단순화 후 가려지는 정도에 따라 안쪽과 인방 밑에 먹을 올린다. 기둥과 마루의 결 방향을 나누고 높이 1.49 m를 가로지르는 면은 교차점에서 잘라 UV·음영·법선을 보존한다. 그 위에 공용 안료의 기와를 얹는다. 잘린 틈이나 기와색 번짐을 셰이더로 숨기지 않는다.
+
+## How to get to it (user POV)
+
+A에서 `a_stone1` 사당이 보이는 길로 들어간다. 멀리서는 사당만 보여도 되지만 가까이에서 돌을 찾고 E로 집을 수 있어야 한다. 돌아보면 초와 빈 선반이 남는다. 달리기·점프에는 손에, 등반할 때는 허리에 차고 발도하면 바닥에 떨어진다. 내려놓기·다시 들기·맵 이동 뒤에도 사당이 따라오지 않아야 한다. 기도굴 안팎을 걷고 기도한 뒤 저장을 이어 한다. 굴 앞 서낭돌에 쌓고 다시 이어서 이전 단계의 돌과 새 돌이 정확히 남는지 본다.
+
+## Driving it with Godot
+
+원형을 다시 가공할 경우에만 아래 명령을 사용한다. `originals`는 기록과 해시가 일치하는 무채색 원본을 둔 프로젝트 밖의 폴더다. 기존 파일을 덮어쓰지 않고 별도 후보를 만든다. 채택한 파일을 게임에 반영한 뒤 새로 Launch한다.
+
+```bash
+: "${originals:?확인된 원본 폴더의 절대 경로를 originals에 먼저 지정한다}"
+mkdir -p "$run/sculpts"
+python3 -B tools/grotto/build.py "$originals/cave.glb" "$run/sculpts/cave.glb"
+python3 -B tools/seonghwang/build.py "$originals/shrine.glb" "$run/sculpts/shrine.glb"
+python3 -B tools/seonghwang/cairn.py "$originals/cairn.glb" "$run/sculpts/cairn.glb"
+python3 -B tools/seokdeung/build.py "$originals/lantern.glb" "$run/sculpts"
+```
+
+1. [성황당](../../../../seonghwang/shrines.gd)은 `Pieces/ground/Skin/Shrines/<stone id>`에 선다. +Z가 문이다. 네 주초를 지면에 맞추고 길과 `beats`의 `see` 양쪽에서 기둥에 가리면 `DOORS`의 방위를 조정한다. I `i_stone1`은 −55°다. 새 돌상과 장식물은 두지 않는다.
+2. [돌 외형](../../../../seonghwang/stone.gd)의 `on_state`는 `state == "rest" and prop.journey.stone(prop.id).is_empty()`일 때만 선반 0.878 m와 반사광을 쓴다. [서낭돌](../../../../seonghwang/plinth.gd)은 `cairn` 재질의 고정 삼단 화강암을 지형에 2 cm 이상 묻고 `Stones/Wish1~4`를 스테이지 누적 수만큼 보인다. 잔돌로 둘러싸지 않는다.
+3. [공용 굴](../../../../grotto/cave.tscn)은 입구 −Z, 뒷산 +Z다. [충돌 조각](../../../../pieces/a/a_cave.tscn)이 쓰는 [접합 암반](../../../../grotto/bank.gd)의 `SITES·RIDGES`를 실제 지면에 맞춘다. 추가한 암반은 같은 삼각형을 표시·충돌에 쓰고 입구에서 서낭돌로 걷는 줄은 `LANE` 0.6 m 비운다.
+4. [돌바닥](../../../../grotto/skin.gd)의 `_floor`가 지면 위 1.5 cm를 따르게 하고 나무뿌리·풀·관목을 근중경에서 모두 확인한다. A·D·G·H는 기도 지점이 바깥이라 바닥이 길어진다. `prayer`의 빈 외형은 기본 표시를 숨긴다. 널판과 풀밭으로 접합부를 덮지 않는다. [초와 반사광](fire.md)을 대조한다.
+
+```bash
+python3 "$qa" drive "$run" seonghwang/test_journey.gd 1
+python3 "$qa" drive "$run" grotto/test_prayer.gd abc
+python3 "$qa" replay "$run" tests/plans/stones-waterfall.json
+python3 "$qa" capture "$run" tests/vistas15/sites.json ai
+python3 "$qa" capture "$run" tests/vistas15/summits.json jn
+python3 -B tests/vistas15/eaves.py --negative
+python3 "$qa" drive "$run" seonghwang/test_journey.gd 1 2 3 4 5
+python3 "$qa" drive "$run" grotto/test_prayer.gd
+```
+
+## Gotchas
+
+- [1스테이지 입력 재생](../../../../tests/plans/stones-waterfall.json)의 끝에서 `c_plinth`가 4이고 소원돌 네 개가 `plinth`인지 확인한다. 기단은 세 겹으로 생겼어도 적층 수에서는 바탕 한 층이다. 저장은 스테이지별로 분리하고 소원돌을 보스 조건에 넣지 않는다.
+- 지면에 놓은 돌과 원위치의 돌은 모두 `rest`다. [돌의 refresh](../../../../src/props/stone.gd)가 복귀 시 같은 상태라도 외형을 갱신하는지 확인한다. [운반 검사](../../../../seonghwang/test_journey.gd)는 저장을 건너뛴다. [기도 검사](../../../../grotto/test_prayer.gd)는 실제 저장을 두 번 다시 읽으므로 격리된 새 프로필에서 실행한다.
+- 굴 옆면과 산 사이의 빛샘은 높은 능선과 뒤쪽에서 드러난다. 공용 원형 전체를 늘리기 전에 맵 방향과 접합 암반부터 고친다. 기도 판정·쌓는 판정이 가려지거나 새 보행 충돌이 추가되면 재검한다.

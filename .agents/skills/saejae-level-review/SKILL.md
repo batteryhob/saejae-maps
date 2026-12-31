@@ -9,6 +9,8 @@ description: 문경새재의 다음 탐험맵을 기획하거나 Godot 그레이
 
 ## 처음 시작할 때
 
+[제작 스킬 목록](../README.md)에서 이번 변경에 해당하는 장을 고른다. [지형·수계·등반](../saejae-terrain/SKILL.md), [자연물·채색](../saejae-environment-art/SKILL.md), [건축·점등·상호작용](../saejae-landmarks/SKILL.md)을 필요한 만큼 조합하고 [통합 검증](../saejae-integration-qa/SKILL.md)으로 플레이 결과를 남긴다. [스킬 유지관리](../saejae-skill-maintenance/SKILL.md)에서 변경된 재현 경로를 갱신한다. 이 문서는 스테이지 판정과 인계를 맡는다.
+
 - **새 맵**은 [다음 스테이지 제작 순서와 A~F의 실제 실패](references/next-stage.md)를 읽고 [작업 기록](templates/stage-plan.md)을 채운다. 새 세 맵의 ID를 정하고 아래 판정표를 초기화한다. 계류·낙차·여울이 있으면 [3스테이지에서 확인한 수계와 시야 오류](references/summer.md)를 적용한다.
 - **수정·검수**는 최신 작업 브랜치와 [건축 통합 기록](../../../docs/vistas15/README.md)을 기준으로 [지형·수계·배치 재검사](references/pre-art.md)를 적용한다. [A~F 기술 기록](../../../docs/final/README.md)은 과거 비교용이다. 공개 원화와 비공개 원화를 구분한다.
 - **자연물 통합·식생 변경·맵 확장**은 [식생 밀도와 군락 검수](references/vegetation.md)를 적용한다. 작업 전 비교 위치를 고정하고 통합 후에는 맵마다 과도한 가림과 과도한 공백을 함께 검사한다. [작업표](templates/iteration.md)에 면적 대비 수량, 지점별 편차, 원화와 실제 화면의 차이, 의도한 여백을 기록한다.

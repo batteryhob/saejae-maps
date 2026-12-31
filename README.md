@@ -151,3 +151,5 @@ python3 -B "$tool" status docs/final/stage2.json
 ```
 
 다음 단계에서는 Codex에 `$saejae-level-review`, Claude Code에 `/saejae-level-review`로 같은 절차를 지정할 수 있다. 저장소의 [검수 지침](AGENTS.md)과 [제작 지침](CLAUDE.md)에서도 스킬을 연결한다. 새 스테이지의 세 맵을 지정하고 빈 판정표로 시작한다. 이 단계의 수치와 판정을 이어받지 않는다.
+
+[제작 스킬 목록과 호출 예시](.agents/skills/README.md)에서 지형·동선, 환경 아트, 지물, 통합 검증, 스킬 유지관리를 선택한다. 각 제작 절차에 해당 기능의 구현 경로와 실제 게임에서 재현하는 방법이 있다.
