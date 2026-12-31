@@ -13,7 +13,7 @@
       "target_polycount": 60000
     },
     "raw_sha256": "1a34b489bf395de31fe937fe383ae0ebbd20503e123af9990be28a3c6a08bbcd",
-    "game_sha256": "a5e88e02c61117f786dd306bc0876c13206c5026e248625721726f5c51b4d257"
+    "game_sha256": "cc4ab1bc6835da72789b484087ee7ff55aea4d6910dcafac4460e6e305b11424"
   },
   "o": {
     "asset": "summit.glb",
@@ -29,6 +29,6 @@
       "target_polycount": 160000
     },
     "raw_sha256": "50c3503d90a44860f439efe466724c73f46a6fb5a45f19af112a80a41eac3223",
-    "game_sha256": "28698d57411d32c67524c6419e04f46711e8eb8e98c64dd9ad1815fac6aa17b8"
+    "game_sha256": "f0f759e864eddd5d25c1f03f0fc6d920982e45fca05352fa27790ad11becf2f6"
   }
 }

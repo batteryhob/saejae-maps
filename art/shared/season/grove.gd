@@ -116,7 +116,7 @@ func _ready():
 # Red is only the painted trail centre. Green protects high silhouettes,
 # Blue excludes herbs in clearings. Alpha keeps the axis of a dry gully low
 # without turning it into an ochre trail or changing its snow cover.
-func _stamp(a:Vector2,b:Vector2,radius:float,trail:bool,low:bool,walkable_gully:=false):
+func _stamp(a:Vector2,b:Vector2,radius:float,trail:bool,low:bool,walkable_gully:=false,passage:=Vector3.ZERO):
 	var start=Vector2i((a.min(b)-bounds.position-Vector2.ONE*radius).floor()).max(Vector2i.ZERO)
 	var end=Vector2i((a.max(b)-bounds.position+Vector2.ONE*radius).ceil()).min(mask.get_size())
 	var ab=b-a
@@ -128,6 +128,11 @@ func _stamp(a:Vector2,b:Vector2,radius:float,trail:bool,low:bool,walkable_gully:
 			if d>radius:continue
 			var c=mask.get_pixel(x,z)
 			if trail:c.r=maxf(c.r,1.-d/3.05)
+			if passage.z>0.:
+				# 문 아래서만 흙빛을 넓힌다. 굽은 길의 중심은 원래 바닥 점들을 따른다.
+				var along=(a+ab*clampf(q.dot(u),0.,1.)).distance_to(Vector2(passage.x,passage.y))
+				var weight=1.-smoothstep(passage.z*.8,passage.z*2.35,along)
+				c.r=maxf(c.r,weight*(1.-d/(passage.z*.94)))
 			if walkable_gully:c.a=maxf(c.a,1.-d/4.5)
 			c.g=1.
 			if low:c.b=1.
@@ -140,6 +145,19 @@ func _circle(at:Vector3,r:float,low:bool):
 func _reserve():
 	mask=Image.create(int(bounds.size.x),int(bounds.size.y),false,Image.FORMAT_RGBA8)
 	mask.fill(Color(0,0,0,0))
+	# 실제 문의 유효 폭을 마지막 주동선 한 줄에만 전달한다. 옆 샛길과 다른 맵은 그대로 둔다.
+	var approaches: Dictionary = {}
+	for gate in stage.props_of("gate"):
+		var skin=gate.get_node_or_null("Skin")
+		if not skin or not skin.has_method(&"passage_width"):continue
+		if "tracks" in skin:
+			var track:PackedVector2Array=skin.tracks
+			for i in range(1,track.size()):
+				_stamp(track[i-1],track[i],3.05,true,true)
+		for route in stage.data.routes:
+			if route.kind=="main" and route.via.size()>=2 and route.via[-1]==gate.row.id:
+				var at:Vector3=gate.global_position
+				approaches[route.via[-2]]=Vector3(at.x,at.z,skin.passage_width())
 	var walking_axes={}
 	if index=="c":
 		for route in stage.data.routes:
@@ -152,7 +170,7 @@ func _reserve():
 				var b=row.pts[i]
 				var width=maxf(maxf(a[3],a[4]),maxf(b[3],b[4]))
 				_stamp(Vector2(a[0],a[2]),Vector2(b[0],b[2]),maxf(7.7,width+3.),row.kind=="trail",false,
-					row.kind=="gully" and walking_axes.has(row.id))
+					row.kind=="gully" and walking_axes.has(row.id),approaches.get(row.id,Vector3.ZERO))
 		elif row.has("poly"):
 			var rect=Rect2(Vector2(row.poly[0][0],row.poly[0][1]),Vector2.ZERO)
 			for p in row.poly:rect=rect.expand(Vector2(p[0],p[1]))

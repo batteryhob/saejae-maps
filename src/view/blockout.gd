@@ -41,6 +41,8 @@ class Beyond:
 	var _girth: float
 	var _starts: PackedFloat32Array  # 북, 동, 남, 서쪽 변이 시작하는 s
 	var _mouth: float  # 골 입구의 s. 맵은 들머리에서 위로 오르므로 들머리에 가장 가까운 자리로 본다. H-07
+	var _pass: Transform3D
+	var _has_pass := false
 	var _mean := 0.0  # 둘레 능선 고도의 평균
 
 	# 가장자리 점마다 한 칸
@@ -107,6 +109,9 @@ class Beyond:
 		_broad = _blur(_sharp, MEND_FINE)
 
 		for prop: Dictionary in data["props"]:
+			if prop["kind"] == "gate":
+				_pass = Transform3D(Basis(Vector3.UP, deg_to_rad(prop.yaw)), prop.pos).affine_inverse()
+				_has_pass = true
 			if prop["id"] == data["default_entry"]:
 				_mouth = _along(Vector2(prop["pos"].x, prop["pos"].z))
 		for ridge: Dictionary in data["ridges"]:
@@ -160,11 +165,25 @@ class Beyond:
 					var close := maxf(SOFT - absf(y - top), 0.0)
 					y = maxf(y, top) + close * close / (4.0 * SOFT)
 				y += lerpf(_read(_broad, ways[n]), _read(_sharp, ways[n]), fine) * join
+				if _has_pass and gap > 0.0:
+					y = _through(spots[n], gap, y)
 				var sky := clampf(0.7 + 0.6 * (y - beds[n]) / maxf(_relief(ways[n], gap), 1.0), 0.7, 1.0)
 				sky = lerpf(sky, _read(_open, ways[n]), join)
 				points.append(Vector3(spots[n].x, y, spots[n].y))
 				colors.append(Color(sky, sky, sky, join))
 		return [points, colors]
+
+	## 관문 너머 골을 막는 바깥 지릉만 양옆으로 가른다. 경계의 꼭짓점과 낮은 골은 그대로 둔다.
+	func _through(at: Vector2, gap: float, y: float) -> float:
+		var local := _pass * Vector3(at.x, y, at.y)
+		var run := -local.z
+		if run <= 0.0 or absf(local.x) > run:
+			return y
+		var bend := 0.12 * run * sin(run * 0.027)
+		var flank := maxf(0.0, absf(local.x - bend) - 0.24 * run)
+		var top := -minf(0.32 * gap + 3.0, 52.0) + 1.15 * flank
+		var blend := smoothstep(0.0, 26.0, gap) * (1.0 - smoothstep(0.50, 0.95, absf(local.x) / run))
+		return y - blend * maxf(0.0, local.y - top)
 
 	## 이웃한 고리를 삼각형으로 꿰맨다. 두 고리가 점을 함께 쓰므로 틈이 없고, 간격이 0보다 크므로 세로로 선 면도 없다. H-01
 	func sew(sides: Array) -> Array:

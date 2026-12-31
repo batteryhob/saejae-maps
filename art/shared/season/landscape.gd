@@ -9,7 +9,11 @@ static func install(host, stage, trees: Array, thaw: float):
     var bounds: Rect2 = stage.data.bounds
     var center := bounds.get_center()
     var anchor := Vector3(center.x, stage.data.base_y - 2., center.y)
-    Ranges.new().build(host, thaw > .35)
+    var profile := Callable()
+    var gate: Node3D = stage.piece("BOSS")
+    if gate and name != "l":  # 조령관 서쪽 안부는 지는 해를 보이는 기존 높이를 유지한다.
+        profile = _skyline.bind(name, gate.global_position-anchor, -gate.global_basis.z)
+    Ranges.new().build(host, thaw > .35, profile)
     var ranges: Node3D = host.get_node("DistantSpurs")
     # Keep even the nearest foot outside the map's 300 m terrain apron.
     # Rotate layers independently to avoid the same saddle on every trail.
@@ -28,12 +32,26 @@ static func install(host, stage, trees: Array, thaw: float):
     var outer := (2000. - half_diagonal - 65.) / sqrt(maximum)
     for ridge in ranges.get_children():
         var scale_xz := lerpf(inner, outer, float(ridge.get_index()) / (ranges.get_child_count()-1))
-        var seed_angle := float(posmod(hash(name + str(ridge.name)), 360)) * PI / 180.
+        var seed_angle := _angle(name, ridge.get_index())
         var stretch := Vector3(scale_xz, sqrt(scale_xz), scale_xz)
         var basis := Basis(Vector3.UP, seed_angle).scaled(stretch)
         ridge.transform = Transform3D(basis, anchor - basis * Ranges.AXIS)
     if name in ["e", "f"]:
         _scatter(host, trees)
+
+static func _angle(key: String, layer: int) -> float:
+    return float(posmod(hash(key + "Crags" + str(layer + 1)), 360)) * PI / 180.
+
+# 높은 재에서 보면 맵 바닥 기준으로 놓은 먼 산이 발밑으로 사라진다.
+# 문 밖으로 보이는 방향에서만 네 산줄기의 마루를 차례로 높인다. 각 골의 바닥과
+# 카메라는 고정하고, 메시를 짓기 전에 적용해 붓결과 광원이 새 비탈을 따르게 한다.
+static func _skyline(layer: int, point: Vector3, key: String, at: Vector3, out: Vector3) -> float:
+    var axis := point.rotated(Vector3.UP, _angle(key, layer)) - at
+    axis.y = 0.0
+    var blend := smoothstep(0.59, 0.88, axis.normalized().dot(out))
+    var slope: float = [0.07, 0.13, 0.18, 0.235][layer]
+    var target := at.y + axis.length() * slope
+    return lerpf(1.0, maxf(1.0, target / Ranges.BELTS[layer].top), blend)
 
 # One folded, notched blossom petal. Instances share this small mesh, and so
 # does the blossom in the air (firstlight/blossom.gd).

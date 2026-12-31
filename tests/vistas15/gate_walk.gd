@@ -33,7 +33,7 @@ func run() -> void:
 		for i in 30:
 			await physics_frame
 		reached = 0
-		var ok := player.is_on_floor()
+		var ok := player.is_on_floor() and _check_road(stage, boss, stats)
 		if key == "c":
 			ok = ok and boss.state() == "shut"
 			journey.mark("lesson", "climb")
@@ -60,3 +60,49 @@ func run() -> void:
 		if not stats.ok:
 			errors += 1
 	quit(1 if errors else 0)
+
+
+# 문턱에서 26 m까지 다시 벽이 생기지 않아야 한다. 길 양쪽은 석축 외곽까지 산에 묻는다.
+# 등성이의 높이만 낮춰도 통과하는 검사가 되지 않게 길의 중심선과 홍예 폭, 양끝을 따로 잰다.
+func _check_road(stage, boss: Area3D, stats: Dictionary) -> bool:
+	var key: String = stats.key
+	var width: float = boss.get_node("Skin").passage_width()
+	var flank: float = {"c":8.0, "f":11.7, "i":15.4, "l":17.2, "o":13.7}[key]
+	var space := boss.get_world_3d().direct_space_state
+	var base := boss.global_position
+	var rise := 0.0
+	for n in range(53):
+		var center := boss.to_global(Vector3(0, 0, -0.5 * n))
+		rise = maxf(rise, stage.ground.height(center.x, center.z) - base.y)
+	var cover := INF
+	var grade := 0.0
+	var field = stage.piece("ground").get_node("Skin/SeasonStudy")
+	var worn := 1.0
+	for side: float in [-1.0, 1.0]:
+		var shoulder := boss.to_global(Vector3(side * flank, 0, 0))
+		cover = minf(cover, stage.ground.height(shoulder.x, shoulder.z) - base.y)
+		# 1 m 격자 위의 길빛. 예전 고정 반경(3.05 m)으로 돌아가면 이 자리까지 닿지 않는다.
+		var sample := boss.to_global(Vector3(side * width * 0.32, 0, 0))
+		worn = minf(worn, field._reserve_cell(Vector2(sample.x, sample.z)).r)
+		for step in range(1 if key == "c" else 10):
+			var p := boss.to_global(Vector3(side * width * 0.41, 0, -step))
+			grade = maxf(grade, absf(stage.ground.height(p.x, p.z) - base.y))
+	stats.peak = rise
+	stats.cover = cover
+	stats.crossfall = grade
+	stats.trail = worn
+	var ok := rise < 1.6 and cover > 2.5 and grade < 0.68 and worn > 0.44
+	# 기존 보스전 입구부터 길 건너편까지 몸과 카메라에 걸리는 막이가 없어야 한다.
+	for lane: float in [-0.25, 0.0, 0.25]:
+		var a := boss.to_global(Vector3(width * lane, 1.35, 0))
+		var b := boss.to_global(Vector3(width * lane, 1.35, -10.0))
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1 | 16)).is_empty():
+			return false
+	var near := boss.to_global(Vector3(0, 1.0, -9))
+	var far := boss.to_global(Vector3(0, 1.0, -24))
+	var stop := space.intersect_ray(PhysicsRayQueryParameters3D.create(near, far, 16))
+	if stop.is_empty() or stop.collider != stage.get_node_or_null("PassBoundary"):
+		return false
+	stats.limit = -boss.to_local(stop.position).z
+	ok = ok and stop.collider.collision_layer == 16 and stats.limit > 10.0 and stats.limit < 23.0
+	return ok

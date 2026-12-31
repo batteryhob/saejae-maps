@@ -13,6 +13,7 @@
 ```bash
 python3 "$qa" capture "$run" tests/vistas15/heads.json a
 python3 "$qa" capture "$run" tests/vistas15/endpoints.json co
+python3 "$qa" capture "$run" tests/vistas15/thresholds.json cfilo
 python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/gate-l.json l
 python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/pines-water.json dgi
 python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/outlets.json dfgij
@@ -20,6 +21,8 @@ python3 "$qa" walk "$run" h
 ```
 
 [heads.json](../../../../tests/vistas15/heads.json)은 A·B·F의 들목이다. `evidence/camera-*/`에서 a-from, a-to, a-turn PNG 세 장을 열고 `a.json`의 feet, eye, yaw, pitch, fov, assets와 연결한다. `on_floor`와 `ok`, 요청한 태그 전부와 `frames.json`의 픽셀 해시를 확인한다. A는 가상 정자를 추가하지 않아 `pavilion_absent`가 참이다. 해시로 채색 품질을 평가하지 않는다.
+
+[다섯 관문 촬영표](../../../../tests/vistas15/thresholds.json)는 `front`, `open`, `pass`, `view` 순서다. 각 맵을 처음부터 찍어야 한다. C는 문짝 없이 안개의 개방값이 0에서 1로 바뀐다. F·I·L·O에서는 석등 6기와 문짝 0°→88°를 확인한다. 마지막 `view`에서 길이 산과 계곡으로 이어져 보이는지, 새 비탈에 뿌리가 뜬 곳이 없는지 눈으로 본다.
 
 [양 끝 관문 촬영표](../../../../tests/vistas15/endpoints.json)로 C 세 장과 O 다섯 장을 확인한다. C는 등반 전이라 `shut`이고 일주문에는 문짝이 없다. O는 해금 조건이 없어 `open`이지만 `ridge`·`far`·`rise`는 0°, `entry`·`door`는 88°다. 눈에 가려 위아래 처마가 한 덩어리로 보이지 않는지 확인한다.
 
@@ -41,7 +44,7 @@ python3 "$qa" walk "$run" h
 
 다른 지점은 [sites.json](../../../../tests/vistas15/sites.json), [gates.json](../../../../tests/vistas15/gates.json)의 키를 먼저 확인한다. 없는 구도는 별도 계획 파일에 `{"a":[["approach",-228.85,-13.1,-78,-43]]}`처럼 맵별 고유 이름, 발 X·Z, yaw·pitch 각도로 기록하고 새 사본을 만든다. A의 예시 좌표는 다른 맵에 옮기지 않는다.
 
-`capture`는 선택한 입력만 `requested.json`에 저장한 뒤 그 파일로 촬영한다. `unlock`과 `return`은 F·I·L 관문에서 사용한다. `unlock`은 `gate=open`을 확인한다. [세 관문 접근](../../../../tests/vistas15/approaches.json)과 F·I의 `gates.json`에선 접근·근접 구도의 `shut`·0°, 해금 직후와 통과·복귀 구도의 `open`·88°도 확인한다. 멀리서 해금한 새 구도는 거리에 따라 왼짝이 닫혀 있을 수 있다. 좌우 시간차와 실제 통과는 [관문 보행 검사](../../saejae-landmarks/features/gate.md)에서 본다.
+`capture`는 선택한 입력만 `requested.json`에 저장한 뒤 그 파일로 촬영한다. F·I·L에서는 `unlock`과 `return`을 쓴다. C의 `unlock`은 `climb` 기록을 넣고 골안개가 걷힐 때까지 기다린다. O는 해금 조건이 없다. `unlock`은 `gate=open`을 확인한다. [세 관문 접근](../../../../tests/vistas15/approaches.json)과 F·I의 `gates.json`에선 접근·근접 구도의 `shut`·0°, 해금 직후와 통과·복귀 구도의 `open`·88°도 확인한다. 멀리서 해금한 새 구도는 거리에 따라 왼짝이 닫혀 있을 수 있다. 좌우 시간차와 실제 통과는 [관문 보행 검사](../../saejae-landmarks/features/gate.md)에서 본다.
 
 L의 기본 `approach`는 [전투 마당](../../../../maps/l_data.gd) 한가운데다. `l_dummy7`·`l_dummy8`은 적 후보 위치다. 장면에 표시되지 않는다. [추가 구도](../references/gate-l.json)의 `l-b17`은 같은 맵에서 기획된 관문 조망점이다. `l-arch`와 함께 보면 석축 하단과 홍예의 여유를 구분할 수 있다. 기본 정면 구도도 남긴다.
 

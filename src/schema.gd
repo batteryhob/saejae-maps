@@ -6,6 +6,7 @@ extends RefCounted
 ## check_stage  한 스테이지를 이루는 세 맵의 오류. 맵마다 check를 다시 돌리고 맵 사이를 대조한다
 ## report       계약서에 [가설]로 적힌 목표의 측정값. 합격을 판정하지 않으며 부팅을 막지 않는다
 
+const PassLimit := preload("res://src/geo/pass_limit.gd")
 const Ground := preload("res://src/geo/ground.gd")
 const Wall := preload("res://src/geo/wall.gd")
 const EPS := 0.01  # 데이터에 적은 소수의 반올림 여유
@@ -1229,6 +1230,25 @@ static func _reach(book: Book, plots: Dictionary, ground: Ground) -> Field:
 	for id: String in plots:
 		for plot: Plot in plots[id]:
 			_stamp(field, plot, Field.DECLARED | (Field.SEED if used.has(id) else 0))
+	# 실제로 설치하는 경계 상자 안에 중심이 들어간 칸만 막는다. 양끝을 돌아 나가면 그대로 검출한다.
+	if PassLimit.FRONT.has(book.map):
+		for prop: Dictionary in book.rows["props"]:
+			if prop.kind != "gate":
+				continue
+			var seat := PassLimit.seat(book.map, prop)
+			var corner := Vector2(seat.origin.x, seat.origin.z)
+			var span := ceili(PassLimit.SIZE.length() * 0.5 / ground.cell)
+			var inv := seat.affine_inverse()
+			var half := PassLimit.SIZE * 0.5
+			for i in range(-span, span + 1):
+				for j in range(-span, span + 1):
+					var cell := ((corner - ground.origin) / ground.cell).floor() + Vector2(i, j)
+					if cell.x < 0 or cell.y < 0 or cell.x >= field.wide or cell.y >= field.deep:
+						continue
+					var p := field.middle(int(cell.y) * field.wide + int(cell.x))
+					var local := (inv * Vector3(p.x, ground.height(p.x, p.y), p.y)).abs()
+					if local.x <= half.x and local.z <= half.z and local.y <= half.y:
+						field.mark(p, Field.ROCK)
 	field.flood()
 	return field
 

@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from common import X, Y, Z, beam, face, groups, np, path, random, rnd, stone, tube, vec, write
-from roof import cap, covers, shaped
+from roof import M as GATE_SCALE, PX as GATE_PITCH, cap, covers, shaped
 
 # Column centres and seat are set by the playable gap between the two cliffs.
 POST = 4.60
@@ -22,9 +22,11 @@ HEIGHTS = [
 PROFILE = np.poly1d(np.polyfit(KNOTS, HEIGHTS, 2))
 DEPTH = 3.20  # scan metres to world metres, drip at |z| = 1
 WIDTH = 1.825 * DEPTH  # gable boards sit just inside the scanned ±1.85
-ROWS, HALF = 8, 16
+ROWS = 8
 PITCH = DEPTH / ROWS
 SCALE = PITCH / 0.22
+# Match the ratio of tile pitch to end-cap diameter on the three pass gates.
+HALF = round(WIDTH / (SCALE * GATE_PITCH / GATE_SCALE))
 
 
 def frame():
@@ -106,7 +108,9 @@ def roof():
     for s in (-1, 1):
         covers(False, s, point=surface, underside=soffit, T=ROWS, L=HALF - ROWS, H=ROWS, M=SCALE)
         gable(s)
-    spine = [surface(False, 1, 0, u) for u in np.linspace(-HALF - 0.4, HALF + 0.4, 41)]
+    # Keep the ridge cap projection independent of the number of tile courses.
+    reach = HALF * 1.025
+    spine = [surface(False, 1, 0, u) for u in np.linspace(-reach, reach, 41)]
     for p in spine:
         p[1] += 0.155 * (p[0] / WIDTH) ** 8
     shaped(spine, 1.58, M=SCALE)

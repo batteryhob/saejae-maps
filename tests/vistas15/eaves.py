@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parents[2]
 # Number of nodes, tile caps, exposed rafter ends per X side and per Z side.
 ROOFS = {
     "jeongja/jeongja.glb": (24, 108, 13, 15),
-    "gwan/ilju.glb": (19, 62, 0, 16),
-    "gwan/summit.glb": (26, 296, 24, 52),
+    "gwan/ilju.glb": (19, 54, 0, 14),
+    "gwan/summit.glb": (26, 280, 24, 48),
     "gwan/gwan.glb": (26, 140, 12, 24),
     "seonghwang/shrine.glb": (15, 22, 0, 10),
 }

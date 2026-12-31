@@ -534,6 +534,8 @@ func _unfold(id: String, build: Callable) -> Node3D:
 
 func _build_props() -> void:
 	for row: Dictionary in data["props"]:
+		if row["kind"] == "gate":
+			preload("res://src/geo/pass_limit.gd").install(self, data.map, row)
 		if row["kind"] == "dummy":  # 적 후보는 맵 데이터와 anchor에만 남긴다
 			continue
 		if row["kind"] != "stone" or _is_here(row["id"]):

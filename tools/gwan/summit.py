@@ -17,32 +17,37 @@ HIGH = np.poly1d(np.polyfit(np.linspace(.32, 2.68, 14), [
      11.038682, 10.901398, 10.763055, 10.64015, 10.525748, 10.426834,
      10.306311, 10.202857, 10.083514, 9.923475, 9.827695, 9.657501,
      9.533176, 9.544844], 2))
-# Profile and post intervals follow the scan. The road and front pine
-# limit the depth; the lower roof ends at the upper storey's timber seat.
-T, L, START = 12, 16, 5
-EAVE_X = 20.25
-EAVE_Z = 8.07
-LIFT = 1.65
-SILL = 27.1
-SCALE = EAVE_X * (5.57 / 6.55) / ((roof.T + roof.L) * roof.PX)
-UPPER = SILL - (joinery.BASE - .103) * joinery.UNIT * SCALE
+# Use the same eave pitch, wall, hinges and door pair as the three pass gates.
+# Each tier is seated on its bearing course, with no second ridge under the deck.
+T, L, START = roof.T, roof.L, 5
+EAVE_X, EAVE_Z = (T + L) * roof.PX, T * roof.PZ
+SCALE = 5.57 / 6.55
+FIT = 15.75 / 18  # gwan/wall.gd
+BED = (joinery.BASE + joinery.BED) * joinery.UNIT
+# The beam centre is at 0.226; subtract its half-depth and the deck level.
+HEADROOM = (.226 - .014 - joinery.DECK) * joinery.UNIT
+LOW_SHIFT = 3.67 / FIT - HEADROOM
+HIGH_SHIFT = 3.30 / FIT - HEADROOM * SCALE
+SILL = 25.45 + LOW_SHIFT
+UPPER = SILL - BED * SCALE
 
 
 def skirt(side, s, t, u, dy=0):
     a = (t - START) / (T - START)
     # Match the upper ring to the timber frame, flaring towards the corners.
-    x = 11.95 + (EAVE_X - 11.95) * a
+    neck = 12.15 * SCALE
+    x = neck + (EAVE_X - neck) * a
     z = EAVE_Z * t / T
     edge = abs(u / (t if side else t + L))
     lift = (.20 * edge**2 + .98 * edge**6) * (.2 + .8 * a)
     fall = 3.24 * (LOW(2.2 + 1.34 * a) - LOW(3.54))
-    h = roof.point(False, 1, T, 0)[1] + LIFT + lift + fall + dy * roof.M
+    h = roof.point(False, 1, T, 0)[1] + LOW_SHIFT + lift + fall + dy * roof.M
     return vec(s * x, h, z * u / t) if side else vec(x * u / (t + L), h, s * z)
 
 
 def under(side, s, t, u):
     p = skirt(side, s, t, u)
-    p[1] = roof.underside(side, s, t, u * (t + roof.L) / (t + L) if not side else u)[1] + LIFT
+    p[1] = roof.underside(side, s, t, u)[1] + LOW_SHIFT
     return p
 
 
@@ -80,8 +85,9 @@ def crown(vertices, normals):
 
 
 def fit_storey(upper):
-    # Refit complete joints together. Extend shafts between the toned ends,
-    # leaving both stone seats, deck boards and rafter tips undistorted.
+    # Shorten only the shaft between the tinted ends. All framing and
+    # roofing above it follow as one assembly, without squashing the tiles.
+    shift = HIGH_SHIFT if upper else LOW_SHIFT
     offsets = {k: len(v) for k, v in groups.items()}
     joinery.joinery()
     if upper:
@@ -99,9 +105,9 @@ def fit_storey(upper):
                 # Tube segments are separate chunks. Use the storey datum.
                 y = (v[:, 1] - UPPER) / SCALE if upper else v[:, 1]
                 span = np.clip((y - 15.6) / 2.55, 0, 1)
-                v[:, 1] += span * LIFT
+                v[:, 1] += span * shift
             elif name != "Frame" or v[:, 1].mean() > (SILL + .75 if upper else 15.0):
-                v[:, 1] += LIFT
+                v[:, 1] += shift
 
 
 def build(output):
@@ -112,9 +118,9 @@ def build(output):
     fit_storey(False)
     lower_roof()
     # Hide the opening in the lower roof inside the bearing ring.
-    beam("Frame", "Pine", (0, 24.9, 0), (25.63, 4.4, 9.0), .68)
-    beam("Frame", "Celadon", (0, SILL - .2, 0), (26.85, .34, 10.32), .86)
-    beam("Frame", "Maru", (0, SILL - .02, 0), (27.17, .11, 10.50), .92)
+    beam("Frame", "Pine", (0, SILL - 2.2, 0), (25.63 * SCALE, 4.4, 9.0 * SCALE), .68)
+    beam("Frame", "Celadon", (0, SILL - .2, 0), (26.85 * SCALE, .34, 10.32 * SCALE), .86)
+    beam("Frame", "Maru", (0, SILL - .02, 0), (27.17 * SCALE, .11, 10.50 * SCALE), .92)
     fit_storey(True)
     output.mkdir(parents=True, exist_ok=True)
     for name, paint in (("summit", True), ("summit-clay", False)):

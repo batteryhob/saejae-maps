@@ -149,10 +149,15 @@ func _read_berries(grove: Node, rows: Array) -> void:
 	for row: Array in rows:
 		if row[0] == "berry":
 			var p := Vector2(row[1], row[2])
-			tables.berry.append(Transform3D(Basis.from_scale(Vector3.ONE * row[3]), Vector3(p.x, ground.height(p.x, p.y) - row[3] * 0.04, p.y)))
+			var root := Vector3(p.x, ground.height(p.x, p.y), p.y)
+			if grove and grove.footprint.takes(root):
+				continue
+			root.y -= row[3] * 0.04
+			tables.berry.append(Transform3D(Basis.from_scale(Vector3.ONE * row[3]), root))
 	if tables.berry.is_empty() or not grove:
 		return
-	grove.clearance.meadow(tables, {})
+	var removed: Dictionary = grove.clearance.meadow(tables, {})
+	grove.footprint.clear(tables, {}, removed)
 	var mesh: Mesh = load("res://art/d/looks/berry.res")
 	var far := []
 	for part in mesh.get_surface_count():

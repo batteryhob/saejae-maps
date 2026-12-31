@@ -4,11 +4,11 @@
 
 |맵과 관문|기둥·석축 조각|마당·진입로|해금에 필요한 기록|
 |---|---|---|---|
-|1스테이지 C 송곳니재 일주문|`c_posts`|`c_f13`|`climb`|
-|2스테이지 F 주흘관|`f_gate`|`f_f10`|`f_skirt`|
-|3스테이지 I 조곡관|`i_gate`|`i_f7`|`g_trace, h_trace, i_trace`|
-|4스테이지 L 조령관|`l_gwan`|`l_gate`|`l_help, j_story`|
-|5스테이지 O 학둥지봉 중층 문루|`o_gate`|`o_f22`|없음|
+|1스테이지 C 송곳니재 일주문|`c_posts`|`c_f13`·`c_f15`·`c_rear`|`climb`|
+|2스테이지 F 주흘관|`f_gate`|`f_f10`·`f_rear`|`f_skirt`|
+|3스테이지 I 조곡관|`i_gate`|`i_f7`·`i_rear`|`g_trace, h_trace, i_trace`|
+|4스테이지 L 조령관|`l_gwan`|`l_gate`·`l_rear`|`l_help, j_story`|
+|5스테이지 O 학둥지봉 중층 문루|`o_gate`|`o_f22`·`o_pass`|없음|
 
 [진입 판정](../../../../src/props/gate.gd)은 `Props/BOSS`에 남는다. [문루와 문짝](../../../../gwan/gate.gd)은 `Skin`, [석축](../../../../gwan/wall.gd)은 별도 `piece`다. F·I·L·O의 문루마다 석등 세 쌍, 총 6기를 마주 세운다. 처음에는 모두 켜져 있다.
 
@@ -37,6 +37,7 @@ python3 "$qa" drive "$run" gwan/test_gate.gd l
 python3 "$qa" drive "$run" gwan/test_gate.gd f i l o
 python3 "$qa" drive "$run" tests/vistas15/pass_mist.gd
 python3 "$qa" capture "$run" tests/vistas15/endpoints.json co
+python3 "$qa" capture "$run" tests/vistas15/thresholds.json cfilo
 python3 "$qa" drive "$run" tests/vistas15/cross_sections.gd '{output}/width.json' fil
 python3 "$qa" drive "$run" tests/vistas15/gate_walk.gd
 python3 "$qa" capture "$run" tests/vistas15/approaches.json fil
@@ -46,6 +47,9 @@ python3 -B tests/vistas15/eaves.py --negative
 ```
 
 ## Gotchas
+
+- [문 앞과 건너편](../../../../docs/vistas15/gallery/thresholds.jpg)을 같이 본다. 석축의 양끝은 산에 물리고 회전하는 문짝과 주초 사이는 평평해야 한다. 길 뒤가 트여야 하므로 [출구 경계](../../../../src/geo/pass_limit.gd)를 불투명한 바위로 대신하지 않는다.
+- 통로 폭을 바꾸면 `passage_width()`와 [길 채색](../../../../art/shared/season/grove.gd)을 대조한다. 주흘관 건너편은 넓은 터이므로 `art/f/BOSS.tscn`의 `tracks`로 길을 그린다. 학둥지봉은 홍예 10.80 m, 진입 판정 11 m, 아래·위층 가로보 밑까지 3.67 m와 3.30 m다.
 
 - `gwan/test_gate.gd`에서 F·I·L의 `shut -> open`과 O의 `open on approach`를 구분한다. 네 곳 모두 `boss_reached x1`과 `lanterns 6`을 확인한다. 문짝 자체에는 충돌이 없다. 잠겼을 때의 안내와 진입은 홍예를 덮는 트리거가 맡는다. 석축은 몸과 카메라를 막아야 한다. [보행 검사](../../../../tests/vistas15/gate_walk.gd)의 `signals=1`, `wall=0`, `air=0`과 열린 각도를 확인한다. `Journey.mark`로 기록을 넣은 검사는 실제 퀘스트 완주나 저장 검증으로 보고하지 않는다.
 - `open`은 해금 상태다. 문짝 동작은 `BOSS` 원점과의 거리가 `APPROACH + _threshold()` 이내여야 시작한다. `approaches.json`의 여섯 장은 각 맵의 `approach`에서 `shut`·`left=0`, `entry`에서 `open`·`left=88`인지 맵별 JSON과 그림으로 대조한다. `gates.json`은 F·I만 복귀 구도가 있다. L은 [보조 구도](../../saejae-integration-qa/references/gate-l.json)의 `b17`과 `arch`로 석축 하단과 홍예의 여유를 확인한다. 복귀는 보행·진입 검사와 실제 입구에서 따로 확인한다.

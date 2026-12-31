@@ -7,7 +7,7 @@ const Posts = preload("res://gwan/posts.gd")
 const MIST := preload("res://art/c/pass_mist.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
 # 골 안쪽부터 낮게 길 위를 쓸고 나오는 세 겹. 중심 높이, 깊이, 높이, 농도.
-const BANKS := [Vector4(2.7, -2.6, 10.2, 0.81), Vector4(1.7, -0.5, 6.7, 0.73), Vector4(0.7, 1.7, 3.2, 0.65)]
+const BANKS := [Vector4(3.9, -3.4, 12.6, 0.99), Vector4(2.5, -0.8, 8.8, 0.91), Vector4(0.9, 1.7, 4.1, 0.74)]
 
 var _paints: Array[ShaderMaterial] = []
 var _opening := -1.0
@@ -35,6 +35,10 @@ func _ready() -> void:
 		veil.material_override = wash
 		veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		$Veils.add_child(veil)
+
+
+func passage_width() -> float:
+	return 2.0 * (Posts.HALF - Posts.FOOT)
 
 
 func reserves_tree_root(world: Vector3) -> bool:

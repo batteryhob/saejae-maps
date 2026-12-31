@@ -80,7 +80,9 @@ func capture(stage, key: String, row: Array, folder: String) -> Dictionary:
 		at = stage._arrival("BOSS")
 	player.place(at)
 	player.camera.pitch = deg_to_rad(float(row[4]))
-	if action == "unlock":
+	if action == "unlock" and key == "c":
+		root.get_node("Journey").mark("lesson", "climb")
+	elif action == "unlock":
 		for item in GATE_ITEMS[key]:
 			root.get_node("Journey").mark("taken", item)
 	for n in (170 if action == "unlock" or key == "o" else 45):
@@ -105,6 +107,9 @@ func capture(stage, key: String, row: Array, folder: String) -> Dictionary:
 	var gate = stage.get_node_or_null("Props/BOSS")
 	if gate:
 		result["gate"] = gate.state()
+		if key == "c" and mode == "game":
+			var sheet: MeshInstance3D = gate.get_node("Skin/Veils").get_child(0)
+			result["mist"] = sheet.material_override.get_shader_parameter("opening")
 		var leaf = gate.get_node_or_null("Skin/Doors/Left")
 		if leaf:
 			result["left"] = snappedf(leaf.rotation_degrees.y, 0.01)

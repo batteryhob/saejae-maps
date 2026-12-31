@@ -6,6 +6,7 @@
 [node name="Gwan" type="Node3D"]
 script = ExtResource("1_gate")
 key = "f"
+tracks = PackedVector2Array(-253, -364.2, -261, -365.1, -267, -364.4, -274, -361.3, -280, -360.2, -287, -362, -293, -366.5, -296, -371)
 
 [node name="Seokdeung" type="Node3D" parent="."]
 script = ExtResource("2_lamps")

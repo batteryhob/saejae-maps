@@ -191,6 +191,7 @@ def shot_labels(cases, keys):
                   and isinstance(row[0], str) and re.fullmatch(r"[\w.-]+", row[0])
                   and all(type(n) in (int, float) and math.isfinite(n) for n in row[1:5])
                   and (len(row) == 5 or (key in "fil" and row[5] in ("unlock", "return"))
+                       or (key == "c" and row[5] == "unlock")
                        or (type(row[5]) in (int, float) and math.isfinite(row[5]))),
                   f"invalid shot in {key}: {row}")
         labels[key] = [key + "-" + row[0] for row in rows]
@@ -200,6 +201,17 @@ def shot_labels(cases, keys):
 
 def check_shot(sheet, shot, row):
     check(row["ok"] and row["on_floor"] and row["assets"] and all(row["assets"].values()), str(row))
+    if sheet == "tests/vistas15/thresholds.json":
+        key = row["tag"][0]
+        front = shot[0] == "front"
+        check(row.get("gate") == ("shut" if front and key != "o" else "open"),
+              f"incorrect pass state: {row['tag']}")
+        if key == "c":
+            check(row["assets"].get("ilju") and "left" not in row
+                  and row.get("mist") == (0 if front else 1), "wrong mist across the open frame")
+        else:
+            check(row["assets"].get("lantern_count") == 6 and row.get("left") == (0 if front else 88),
+                  f"unexpected door or lanterns: {row['tag']}")
     if sheet == "tests/vistas15/endpoints.json":
         if row["tag"].startswith("c-"):
             check(row["assets"].get("ilju") and row["gate"] == "shut" and "left" not in row,

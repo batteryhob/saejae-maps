@@ -30,7 +30,7 @@ func curve(a:float, harmonics:Array)->float:
 		sum+=h[0]*sin(a*h[1]+h[2])
 	return sum
 
-func massif(root,layer,snow):
+func massif(root,layer,snow,profile:Callable):
 	var belt:Dictionary=BELTS[layer]
 	var far:float=belt.r
 	var wide:float=belt.wide
@@ -79,6 +79,8 @@ func massif(root,layer,snow):
 				cap=high*(bulk+(wave+crag*dome)*smoothstep(0.,.34,bulk))
 				radius=far+skew*(2.*u-1.)+curve(u*TAU,[[11.,1.3,ph[6]],[5.,3.7,ph[7]]])
 			var way=Vector3(sin(a),0.,cos(a))
+			if profile.is_valid():
+				cap*=profile.call(layer,way*radius)
 			var s:float=a*far
 			for j in rows:
 				var v:float=DOWN[j]
@@ -123,8 +125,8 @@ func massif(root,layer,snow):
 	shape.name="Crags"+str(layer+1)
 	root.add_child(shape)
 
-func build(parent,snow:=false):
+func build(parent,snow:=false,profile:=Callable()):
 	var peak=Node3D.new()
 	peak.name="DistantSpurs"
 	parent.add_child(peak)
-	for i in BELTS.size():massif(peak,i,snow)
+	for i in BELTS.size():massif(peak,i,snow,profile)

@@ -6,7 +6,7 @@ const CASES := {
 	"f": {"yaw": 80.0, "w": 12.0, "items": ["f_skirt"], "road": "f_f10"},
 	"i": {"yaw": -90.0, "w": 12.0, "items": ["g_trace", "h_trace", "i_trace"], "road": "i_f7"},
 	"l": {"yaw": 90.0, "w": 13.0, "items": ["l_help", "j_story"], "road": "l_gate"},
-	"o": {"yaw": -115.0, "w": 9.0, "items": [], "road": "o_f22"},
+	"o": {"yaw": -115.0, "w": 11.0, "items": [], "road": "o_f22"},
 }
 const Review = preload("res://gwan/review/camera.gd")
 
@@ -401,28 +401,52 @@ func _check_art(tower: Node3D, look: Shader, key: String) -> String:
 		for part: String in PARTS[pigment]:
 			if not parts.has(part + "/" + pigment):
 				return "부재/재질 누락 " + part + "/" + pigment
-	if groups != 34 or triangles != (153570 if key == "o" else 84942):
+	if groups != 34 or triangles != (147202 if key == "o" else 84942):
 		return "관문 메시 변경 %s / %s" % [triangles, groups]
 	return _check_tiers(tower) if key == "o" else ""
 
 
-# 중앙에서 위쪽 처마와 아래쪽 처마가 분리되는지, 위 지붕이 양옆에서 물러났는지 확인한다.
+# 막새와 마루는 두 층이 각각 한 메시에 들어 있다. 부재별로 높이를 나눠 실제 양 끝을 잰다.
+func _tier_bounds(part: MeshInstance3D) -> Array[AABB]:
+	var split := part.get_aabb().get_center().y
+	var layers: Array[AABB] = [AABB(), AABB()]
+	for vertex: Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var i := 0 if vertex.y < split else 1
+		var point := part.transform * vertex
+		var box := layers[i]
+		layers[i] = AABB(point, Vector3.ZERO) if box == AABB() else box.expand(point)
+	return layers
+
+
 func _check_tiers(tower: Node3D) -> String:
-	var ends := tower.get_node(^"Maksae") as MeshInstance3D
-	var bounds := ends.get_aabb()
-	var split := bounds.get_center().y
-	var bottom := 0.0
-	var top := 0.0
-	var low_y := -INF
-	var high_y := INF
-	for vertex: Vector3 in ends.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-		if vertex.y < split:
-			bottom = maxf(bottom, absf(vertex.x))
-			low_y = maxf(low_y, vertex.y)
-		else:
-			top = maxf(top, absf(vertex.x))
-			high_y = minf(high_y, vertex.y)
-	if top <= 0.0 or top >= bottom or high_y - low_y < bounds.size.y * 0.25:
+	var eaves := _tier_bounds(tower.get_node(^"Maksae") as MeshInstance3D)
+	var bottom := eaves[0].size.x * tower.scale.x
+	var top := eaves[1].size.x * tower.scale.x
+	var gap := eaves[1].position.y - eaves[0].end.y
+	if top <= 0.0 or top >= bottom or gap < (eaves[1].end.y - eaves[0].position.y) * 0.25:
 		return "중층 문루의 아래·위 처마 분리 또는 폭 오류"
-	print("[gwan] o lower/upper eaves %.2f / %.2f m" % [2 * bottom * tower.scale.x, 2 * top * tower.scale.x])
+	if absf(bottom - 29.45) > 0.03 or absf(top - 25.00) > 0.05:
+		return "중층 막새 폭 %.2f / %.2f m" % [bottom, top]
+	var decks := _tier_bounds(tower.get_node(^"Maru") as MeshInstance3D)
+	if decks[1].size.x <= 0.0 or decks[1].size.x >= decks[0].size.x:
+		return "상층 마루가 없거나 하층보다 좁지 않음"
+	# 정면 양 끝의 소나무 가로보 밑면에서 마루 윗면까지의 유효 높이. 마루 밑 장선은 제외한다.
+	var frame := tower.get_node(^"Frame") as MeshInstance3D
+	var clear := [INF, INF]
+	for surface in frame.mesh.get_surface_count():
+		if frame.mesh.surface_get_material(surface).resource_name != "Pine":
+			continue
+		for vertex: Vector3 in frame.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+			var point := frame.transform * vertex
+			var i := 0 if point.y < decks[1].position.y else 1
+			var deck := decks[i]
+			var height := point.y - deck.end.y
+			if height > 1.0 and point.z > deck.end.z * 0.7 and absf(point.x) > deck.size.x * 0.4:
+				clear[i] = minf(clear[i], height * tower.scale.y)
+	var expected := [3.67, 3.30]
+	for i in 2:
+		if absf(clear[i] - expected[i]) > 0.02:
+			return "%d층 마루~가로보 높이 %.3f m (기준 %.2f ±0.02 m)" % [i + 1, clear[i], expected[i]]
+	print("[gwan] o lower/upper eaves %.2f / %.2f m" % [bottom, top])
+	print("[gwan] o lower/upper clearance %.3f / %.3f m" % clear)
 	return ""

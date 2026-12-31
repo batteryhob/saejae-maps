@@ -6,7 +6,8 @@ const Finish = preload("res://gwan/finish.gd")
 const Footprint = preload("res://art/shared/footprint.gd")
 const Built = preload("res://art/shared/season/built.gd")
 const MODEL = preload("res://gwan/gwan.glb")
-const FIT = preload("res://gwan/wall.gd").FIT
+const Wall = preload("res://gwan/wall.gd")
+const FIT = Wall.FIT
 # 회전축은 홍예 안쪽 문설주에 있다. 문짝의 +X가 왼짝 안쪽 끝이다.
 const DOORS = preload("res://gwan/doors.glb")
 const HINGE_X := 5.76
@@ -18,6 +19,8 @@ const DURATION := SWING + STAGGER
 const APPROACH := 27.0
 
 @export var key := ""
+# 골짜기가 넓은 평지로 열리면 그 위에 남은 흙길만 월드 XZ로 그린다.
+@export var tracks := PackedVector2Array()
 @export var model: PackedScene = MODEL
 var _left: MeshInstance3D
 var _right: MeshInstance3D
@@ -39,6 +42,10 @@ func _ready() -> void:
 	var prop := get_parent()
 	if "map" in prop and prop.map:  # 문루, 문짝, 석등을 그 맵의 철에 함께 들인다
 		Built.settle(prop.map, self)
+
+
+func passage_width() -> float:
+	return 2.0 * Wall.RADIUS * $Tower.scale.x
 
 
 # 회전·배율을 적용한 석축 안과 홍예 통로에는 나무가 자라지 않게 한다.
