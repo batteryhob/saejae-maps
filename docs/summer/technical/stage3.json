@@ -1,0 +1,346 @@
+{
+  "stage": 3,
+  "reviewer": "Codex",
+  "boundary": "greybox-to-art",
+  "runtime": "89d0a8b38a17799d05c2c69d74b93b63ca2b54ba96c2e7369732c8a4d8fb9d6b",
+  "fields": [
+    {
+      "id": "g",
+      "path": "maps/g_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "G 용추정과 새재 하류 암반의 서로 다른 높이를 지류의 유입면에 적용했다.",
+          "evidence": [
+            "docs/summer/g.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "물안개골 수로 9개, 단면 1384개. 최고 낙차 91.73m. 유입·발치·하류와 양안 대표 지점을 대조했다.",
+          "evidence": [
+            "docs/summer/technical/after/g-water.json",
+            "docs/summer/technical/after/shore/totals.json",
+            "docs/summer/technical/shots/g-relief.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "물안개골 32개 판정 일치. 원래 네 시점에서 여우길 굽이·꼬리·장인·윗길이 열린다. 꼬리는 정면 중앙에서 머리에 가려 좌우로 비켜 확인했다.",
+          "evidence": [
+            "docs/summer/technical/after/g-sight.json",
+            "docs/summer/technical/after/g-camera.json",
+            "docs/summer/technical/after/check.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "물안개골 3개 벽에서 정상 7개, 중간 발판 3개 목표에 도달했다. G 기도굴과 발원부 세 곳의 벽을 향한 직선은 충돌한다.",
+          "evidence": [
+            "docs/summer/technical/after/g-ground.json",
+            "docs/summer/technical/after/g-spill.json",
+            "docs/summer/technical/after/g-lanes.json",
+            "docs/summer/technical/after/hollows.json",
+            "docs/summer/technical/after/ford-crossings.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "물안개골 전투터 4개. 각 지점에서 시험 표적으로 물차기와 16방향 회피, 이탈과 복귀를 확인했다.",
+          "evidence": [
+            "docs/summer/technical/after/combat.json",
+            "docs/summer/technical/after/g-sites.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "물안개골 여우 발견을 carry-wall-pad.json, stone.json, west-pad.json에서 확인했다. 여우 없이도 네 돌을 바칠 수 있었다.",
+          "evidence": [
+            "docs/summer/technical/after/paths.json",
+            "docs/summer/technical/after/saves-nofox.json",
+            "docs/summer/technical/after/saves-all.json"
+          ]
+        },
+        "art": {
+          "verdict": "pass",
+          "observation": "물안개골 5580개 격자에서 금지 사유와 허용 충돌 0건. 수변·물차기 선과 외형 교체를 확인했다. 실제 식생 도입 시 재검한다.",
+          "evidence": [
+            "docs/summer/technical/after/g-sites.json",
+            "docs/summer/technical/after/assets.json",
+            "docs/summer/technical/after/shore/coast.csv"
+          ]
+        },
+        "space": {
+          "verdict": "pass",
+          "observation": "물안개골 보행 추정 62,352.0m². 주동선에서 6m 초과, 가장자리에서 6m 안쪽 m² 2,016→1,557, 선택 루트 수 16→14, 벽 수 4→3, 등반선 수 12→10 / 전판 대비 주동선에서 6m 초과, 가장자리에서 6m 안쪽 m² 1,590.75→1,557 / 동쪽과 서쪽 물가, 바위 뒤 여우길을 모두 보존했다. 물차기 갈림과 도하 갈림은 같은 본길에 돌아왔다. 돌을 들고 서벽을 오른 뒤 제단까지 갔고 동벽 진입부 양쪽 가장자리를 걸었다. 이전 G보다 넓은 내부의 일부가 줄었으나 검증한 선택의 손실은 없다.",
+          "evidence": [
+            "docs/summer/technical/after/space.json",
+            "docs/summer/technical/scale/g-comparison.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "pass",
+          "observation": "물안개골 주동선 밖 29,562.75m². 동쪽 첫 갈림에서 장인을 만나고 g_f2로 복귀. 146.86m · 24.60초. 직행 대비 +53.36m, +9.02초. 합류점은 (73, 40, 14). 직행과 선택 경로의 합류 위치 차이 0.124m. 별도 귀환 입력 g-return 재생 시 GH에서 출발해 1,082.24m · 181.08초 이동했다.",
+          "evidence": [
+            "docs/summer/technical/scale/g-input.json",
+            "docs/summer/technical/scale/SUMMARY.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "물안개골 단독 본길 패드 입력 1057.42m, 242.43초. 초행자의 체류 시간과 피로도는 미측정이다.",
+          "evidence": [
+            "docs/summer/technical/after/paths.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "h",
+      "path": "maps/h_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "H 용추정의 왼 절벽과 반대편 너럭의 대비를 아랫단에서 위로 돌아드는 길에 옮겼다.",
+          "evidence": [
+            "docs/summer/h.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "층층폭포 수로 4개, 단면 780개. 최고 낙차 88.94m. 유입·발치·하류와 양안 대표 지점을 대조했다.",
+          "evidence": [
+            "docs/summer/technical/after/h-water.json",
+            "docs/summer/technical/after/shore/totals.json",
+            "docs/summer/technical/shots/h-relief.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "층층폭포 22개 판정 일치. 첫 발판 둘은 기본 시야 위에 있다. 올려다보며 화면 진입을 확인했다.",
+          "evidence": [
+            "docs/summer/technical/after/h-sight.json",
+            "docs/summer/technical/after/h-camera.json",
+            "docs/summer/technical/after/check.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "층층폭포 4개 벽에서 정상 8개, 중간 발판 6개 목표에 도달했다. 지정한 지면 양방향 시험에서 미도달 지점이 없었다.",
+          "evidence": [
+            "docs/summer/technical/after/h-ground.json",
+            "docs/summer/technical/after/h-spill.json",
+            "docs/summer/technical/after/h-lanes.json",
+            "docs/summer/technical/after/hollows.json",
+            "docs/summer/technical/after/ford-crossings.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "층층폭포 전투터 5개. 각 지점에서 시험 표적으로 물차기와 16방향 회피, 이탈과 복귀를 확인했다.",
+          "evidence": [
+            "docs/summer/technical/after/combat.json",
+            "docs/summer/technical/after/h-sites.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "층층폭포 여우 발견을 fox.json, west.json에서 확인했다. 여우 없이도 네 돌을 바칠 수 있었다.",
+          "evidence": [
+            "docs/summer/technical/after/paths.json",
+            "docs/summer/technical/after/saves-nofox.json",
+            "docs/summer/technical/after/saves-all.json"
+          ]
+        },
+        "art": {
+          "verdict": "pass",
+          "observation": "층층폭포 5544개 격자에서 금지 사유와 허용 충돌 0건. 수변·물차기 선과 외형 교체를 확인했다. 실제 식생 도입 시 재검한다.",
+          "evidence": [
+            "docs/summer/technical/after/h-sites.json",
+            "docs/summer/technical/after/assets.json",
+            "docs/summer/technical/after/shore/coast.csv"
+          ]
+        },
+        "space": {
+          "verdict": "pass",
+          "observation": "층층폭포 보행 추정 62,302.5m². 주동선에서 6m 초과, 가장자리에서 6m 안쪽 m² 3,458.25→3,006, 벽 수 6→4, 등반선 수 16→14 / 두 폭포 옆 등반과 도보 우회가 모두 가능하다. 같은 갈림 구간에서 걷는 쪽이 350.72m 더 길지만 이번 패드 입력으로는 54.80초 빨랐다. 돌 두 경로와 여우 한 경로를 왕복했다. 지류 옆 저점 두 곳의 복귀는 점프가 더 필요하다.",
+          "evidence": [
+            "docs/summer/technical/after/space.json",
+            "docs/summer/technical/scale/h-comparison.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "pass",
+          "observation": "층층폭포 주동선 밖 26,595.0m². h_f10에서 서쪽 골짜기로 나가 돌을 회수하고 세 번째 전투터로 복귀. 1,049.34m · 176.02초. 직행 대비 +921.25m, +154.67초. 합류점은 (88, 119, -66). 직행과 선택 경로의 합류 위치 차이 0.209m. 별도 귀환 입력 h-reverse 재생 시 HI에서 출발해 1,392.93m · 233.32초 이동했다.",
+          "evidence": [
+            "docs/summer/technical/scale/h-input.json",
+            "docs/summer/technical/scale/SUMMARY.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "층층폭포 단독 본길 패드 입력 1043.27m, 290.38초. 초행자의 체류 시간과 피로도는 미측정이다.",
+          "evidence": [
+            "docs/summer/technical/after/paths.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "i",
+      "path": "maps/i_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "I 책바위 굽이와 북한산 암릉을 근거로 가려진 발판 및 첫 갈림을 설계했다.",
+          "evidence": [
+            "docs/summer/i.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "용추물목 수로 7개, 단면 1669개. 최고 낙차 117.39m. 유입·발치·하류와 양안 대표 지점을 대조했다.",
+          "evidence": [
+            "docs/summer/technical/after/i-water.json",
+            "docs/summer/technical/after/shore/totals.json",
+            "docs/summer/technical/shots/i-relief.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "용추물목 17개 판정 일치. 동쪽 절벽 윗선은 바닥에서 올려다볼 때 가리지 않는다.",
+          "evidence": [
+            "docs/summer/technical/after/i-sight.json",
+            "docs/summer/technical/after/i-camera.json",
+            "docs/summer/technical/after/check.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "용추물목 5개 벽에서 정상 10개, 중간 발판 3개 목표에 도달했다. 지정한 지면 양방향 시험에서 미도달 지점이 없었다.",
+          "evidence": [
+            "docs/summer/technical/after/i-ground.json",
+            "docs/summer/technical/after/i-spill.json",
+            "docs/summer/technical/after/i-lanes.json",
+            "docs/summer/technical/after/hollows.json",
+            "docs/summer/technical/after/ford-crossings.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "용추물목 전투터 3개. 각 지점에서 시험 표적으로 물차기와 16방향 회피, 이탈과 복귀를 확인했다.",
+          "evidence": [
+            "docs/summer/technical/after/combat.json",
+            "docs/summer/technical/after/i-sites.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "용추물목 여우 발견을 carry.json, fox.json에서 확인했다. 여우 없이도 네 돌을 바칠 수 있었다.",
+          "evidence": [
+            "docs/summer/technical/after/paths.json",
+            "docs/summer/technical/after/saves-nofox.json",
+            "docs/summer/technical/after/saves-all.json"
+          ]
+        },
+        "art": {
+          "verdict": "pass",
+          "observation": "용추물목 5589개 격자에서 금지 사유와 허용 충돌 0건. 수변·물차기 선과 외형 교체를 확인했다. 실제 식생 도입 시 재검한다.",
+          "evidence": [
+            "docs/summer/technical/after/i-sites.json",
+            "docs/summer/technical/after/assets.json",
+            "docs/summer/technical/after/shore/coast.csv"
+          ]
+        },
+        "space": {
+          "verdict": "pass",
+          "observation": "용추물목 보행 추정 65,997.0m². 주동선에서 6m 초과, 가장자리에서 6m 안쪽 m² 4,664.25→2,488.5, 선택 루트 수 9→6, 벽 수 6→5, 등반선 수 17→13 / 전판 대비 선형 바닥 길이 m 4,562.93→4,562.87, 주동선 밖 바닥 길이 m 3,500.94→3,500.88 / 넓은 무장애 면은 F보다 작다. 물가와 상단을 잇는 다섯 벽의 13개 경로를 모두 탔고 도보·서쪽·운반 갈림에서 다시 합류했다. 두 번째 돌은 위쪽에서 두 경로로 왕복했다. 여우와 돌을 건너뛰어도 관문까지 갔다.",
+          "evidence": [
+            "docs/summer/technical/after/space.json",
+            "docs/summer/technical/scale/i-comparison.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "pass",
+          "observation": "용추물목 주동선 밖 43,879.5m². 첫 갈림에서 여우와 서쪽 돌을 거쳐 i_w3를 올라 i_f4에 합류. 734.40m · 187.53초. 직행 대비 -55.67m, -37.05초. 합류점은 (-141, 167, -119). 직행과 선택 경로의 합류 위치 차이 0.085m. 별도 귀환 입력 i-reverse 재생 시 i_prayer에서 출발해 1,701.23m · 284.05초 이동했다.",
+          "evidence": [
+            "docs/summer/technical/scale/i-input.json",
+            "docs/summer/technical/scale/SUMMARY.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "용추물목 단독 본길 패드 입력 1367.94m, 323.03초. 초행자의 체류 시간과 피로도는 미측정이다.",
+          "evidence": [
+            "docs/summer/technical/after/paths.json"
+          ]
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "pass",
+      "observation": "I 기도굴→H→G→H→I 왕복 47,203틱, 4671.61m. 전환 4번.",
+      "evidence": [
+        "docs/summer/technical/after/paths.json"
+      ]
+    },
+    "optional": {
+      "verdict": "pass",
+      "observation": "두 본길 모두 세 흔적만 모아 관문에 도착했다. 여우·돌·제단·장비가 필요하지 않았다.",
+      "evidence": [
+        "docs/summer/technical/after/paths.json",
+        "docs/summer/technical/scale/SUMMARY.md"
+      ]
+    },
+    "persistence": {
+      "verdict": "pass",
+      "observation": "여우 발견과 생략 두 진행 모두 네 돌을 바치고 종료·복원했다. 지도 전환과 맵을 넘는 운반도 별도로 확인했다.",
+      "evidence": [
+        "docs/summer/technical/after/saves-all.json",
+        "docs/summer/technical/after/saves-nofox.json",
+        "docs/summer/technical/after/saves-cross.json",
+        "docs/summer/technical/after/contract.txt"
+      ]
+    },
+    "replacement": {
+      "verdict": "pass",
+      "observation": "세 맵에서 지면·물·암반의 시험 외형을 붙이고 제거했다. 원복 화소와 지형 판정, 비활성 충돌을 확인했다.",
+      "evidence": [
+        "docs/summer/technical/after/assets.json",
+        "docs/summer/technical/after/sha256.json"
+      ]
+    },
+    "clean_import": {
+      "verdict": "pass",
+      "observation": "공개 인계 ZIP을 다시 받아 게임 파일 전체를 대조했다. 새 프로필에서 Godot 임포트와 타이틀 진입 후 실제 이동을 확인했다.",
+      "evidence": [
+        "docs/summer/technical/after/import.json"
+      ]
+    },
+    "progression": {
+      "verdict": "pass",
+      "observation": "세 맵 모두 전 단계 동순번보다 넓어졌다. 벽·등반선과 길 가장자리에서 먼 선택 공간은 감소했다. 7개 갈림에서 다시 합류했고 6개 개별 왕복과 직행을 확인했다.",
+      "evidence": [
+        "docs/summer/technical/scale/SUMMARY.md",
+        "docs/summer/technical/after/space.json",
+        "docs/summer/technical/scale/scale_record.json"
+      ]
+    },
+    "first_play": {
+      "verdict": "open",
+      "observation": "실제 초행 참여자는 없다. 길 찾기와 카메라 피로, 탐험 동기의 주관적 평가는 사용자 검수에 남겨 둔다.",
+      "evidence": [
+        "docs/summer/technical/README.md"
+      ]
+    }
+  },
+  "unverified": [
+    "실제 초행 관찰과 최종 승인 대기. 계절 아트와 본편 적 AI는 이번 지형 검수 범위 밖이다."
+  ],
+  "playtest": "unmeasured",
+  "survey": "docs/summer/technical/after/space.json",
+  "scale_record": "docs/summer/technical/scale/scale_record.json",
+  "playtest_record": ""
+}

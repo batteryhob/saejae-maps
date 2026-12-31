@@ -1,0 +1,9 @@
+FAIL rework/d-fork[0] 37.58 s 202.86 m carry 0.0 end [-38.05, 18.98, 122.49]  step 5 no approach progress @ [-38.05, 18.98, 122.49] ground d_pool8
+     d_entry                    0.57 s     0.00 m [95.0, 5.77, 246.0] d_f1 yaw 38.0 st 100.0
+     d_ford                    26.00 s   150.60 m [8.1, 14.28, 142.05] d_s2 yaw 38.0 st 100.0
+     d_fork_south              32.93 s   190.20 m [-26.57, 19.36, 124.48] d_f1 yaw 38.0 st 100.0
+FAIL river/d-fork-y[0] 39.08 s 208.8 m carry 0.0 end [-43.96, 20.48, 120.7]  step 6 no approach progress @ [-43.96, 20.48, 120.7] ground
+     d_entry                    0.57 s     0.00 m [95.0, 5.77, 246.0] d_f1 yaw 38.0 st 100.0
+     d_ford                    26.00 s   150.60 m [8.1, 14.28, 142.05] d_s2 yaw 38.0 st 100.0
+     d_fork_south              32.93 s   190.20 m [-26.57, 19.36, 124.48] d_f1 yaw 38.0 st 100.0
+0/2 ok rework/d-fork river/d-fork-y

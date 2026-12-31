@@ -1,0 +1,11 @@
+[
+ {"id": "pool-in", "x": -2, "z": -112, "yaw_deg": 38, "pitch_deg": -4},
+ {"id": "pool-yard", "x": -10, "z": -126, "yaw_deg": 45, "pitch_deg": -8},
+ {"id": "pool-up", "x": -14, "z": -128, "yaw_deg": 40, "pitch_deg": 28},
+ {"id": "pool-edge", "x": -19, "z": -136, "yaw_deg": 60, "pitch_deg": -14},
+ {"id": "pool-inside", "x": -37, "z": -138, "yaw_deg": -78, "pitch_deg": -10},
+ {"id": "pool-out", "x": -27.5, "z": -141, "yaw_deg": 178, "pitch_deg": -10},
+ {"id": "lip-in", "x": -20, "z": -154, "y": 121.9, "yaw_deg": 92, "pitch_deg": -12},
+ {"id": "lip-down", "x": -28.6, "z": -147.6, "y": 121.6, "yaw_deg": 172, "pitch_deg": -45},
+ {"id": "lip-up", "x": -28.6, "z": -150, "y": 121.6, "yaw_deg": 22, "pitch_deg": -6}
+]

@@ -1,0 +1,114 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "d",
+      "entry": "start",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "d_entry"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.02,
+          "to": 0.549
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_ford"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.549,
+          "to": 0.687
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_fork_south"
+        },
+        {
+          "op": "go",
+          "at": [
+            -38,
+            19.72,
+            122.5
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            -52,
+            25.4,
+            119
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            -60,
+            26.8,
+            108
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "d_f5",
+          "from": 0.912,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -153,
+            84.1,
+            -46
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_arena2"
+        },
+        {
+          "op": "floor",
+          "id": "d_f5",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_fork_north"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.808,
+          "to": 0.549
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_ford_back"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "run": "20261229T140626Z-s4-9eifgv5x",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "535d74854e2bf94e6890b3b09eac13866929bcdf4e837530bf536f29ff2721a4",
+  "plan_sha256": "96eadd1d8e9dbc842d0eaaea2f94c53db6ae4b3e35acb24e29f3cb7219435dd6",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 17,
+      "ticks": 7427,
+      "climbs": [],
+      "unpaused_ticks": {
+        "l": 7422
+      },
+      "arrivals": [
+        [
+          "l",
+          "l_prayer"
+        ]
+      ],
+      "portals": [],
+      "metres": 728.12,
+      "floor_sequence": [
+        "l_refuge",
+        "l_south",
+        "l_p3",
+        "l_brow",
+        "l_cleft",
+        "l_brow",
+        "l_rimw",
+        "l_p3",
+        "l_south",
+        "l_refuge"
+      ],
+      "wall_ticks": {},
+      "min_stamina": 100.0,
+      "held_ticks": {
+        "l_stone2": 2955
+      },
+      "carry_metres": 292.13,
+      "waist_ticks": 0,
+      "run_carry_ticks": 2896,
+      "max_attachment_gap": 0.163795083761215,
+      "fox_audit": [],
+      "tail_framed": {
+        "l": 0
+      },
+      "actions": [
+        [
+          "l_stone2",
+          "carried",
+          0
+        ],
+        [
+          "l_plinth",
+          "1",
+          1
+        ],
+        [
+          "l_prayer",
+          "on",
+          1
+        ]
+      ],
+      "marks": [
+        [
+          "stones",
+          "l_stone2"
+        ],
+        [
+          "stones",
+          "l_stone2"
+        ]
+      ],
+      "saves": [
+        "l_prayer"
+      ],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "54db636928c84693347d0f616730b7fd0e49c516384e33886127c1ed089998aa",
+        "events.jsonl": "0e6c79d57dba3ffc360ce752a279136f4117f5422fec02de0a3d6dd029a5844a",
+        "run.json": "ee50bf75a14c63e7ac7e61f7b83b04c585d6d15bd76879f66edb8dae580df149"
+      }
+    }
+  ],
+  "compared_fields": "l",
+  "comment_only_differences": {}
+}

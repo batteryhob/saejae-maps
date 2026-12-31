@@ -1,0 +1,47 @@
+{
+  "source": "4c9351e02de4cd042538ea9b0829fffd60f8f579",
+  "runtime": "3509889683c78782f63754af26742b2e327b945d98993a8ffe62438349c39af3",
+  "git": "fd28bc101a10386ab6571547baf3f86df8bedb7d",
+  "download": "https://codeload.github.com/batteryhob/saejae-maps/zip/fd28bc101a10386ab6571547baf3f86df8bedb7d",
+  "http_status": 200,
+  "zip_bytes": 1252676,
+  "zip_sha256": "0ee3aee1352b1b3939a1bc04e761baf3609781ad3affead4c349397a958b32db",
+  "matched_files": 75,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "clean_import_and_smoke": [
+    {
+      "name": "field-4",
+      "exit": 0,
+      "errors": [],
+      "first_map": [
+        "[map j] 지면 35864 ms, 전체 47798 ms, 시작 start"
+      ]
+    },
+    {
+      "name": "field-5",
+      "exit": 0,
+      "errors": [],
+      "first_map": [
+        "[map m] 지면 14752 ms, 전체 24743 ms, 시작 start"
+      ]
+    },
+    {
+      "name": "import",
+      "exit": 0,
+      "errors": [],
+      "first_map": []
+    },
+    {
+      "name": "title-4",
+      "exit": 0,
+      "errors": [],
+      "first_map": []
+    },
+    {
+      "name": "title-5",
+      "exit": 0,
+      "errors": [],
+      "first_map": []
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "d",
+      "entry": "start",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "d_entry"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.02,
+          "to": 0.175
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_bend"
+        },
+        {
+          "op": "floor",
+          "id": "d_f12",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_neck"
+        },
+        {
+          "op": "floor",
+          "id": "d_s2",
+          "from": 0.941,
+          "to": 0.953
+        },
+        {
+          "op": "use",
+          "id": "d_loot3",
+          "run": false,
+          "r": 1.15
+        },
+        {
+          "op": "floor",
+          "id": "d_s2",
+          "from": 0.978,
+          "to": 0.709
+        },
+        {
+          "op": "floor",
+          "id": "d_f8",
+          "from": 0,
+          "to": 0.576
+        },
+        {
+          "op": "use",
+          "id": "d_fox1",
+          "run": false,
+          "r": 1.15,
+          "want": {
+            "pins": [
+              "d_midboss",
+              "d_stone1"
+            ]
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_fox"
+        },
+        {
+          "op": "floor",
+          "id": "d_f8",
+          "from": 0.576,
+          "to": 1
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_trib"
+        },
+        {
+          "op": "floor",
+          "id": "d_f5",
+          "from": 0.821,
+          "to": 1
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_fork_north"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.808,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -5,
+            28.9,
+            30
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": false
+    }
+  ]
+}

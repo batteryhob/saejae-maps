@@ -1,0 +1,137 @@
+{
+  "complete": true,
+  "partial": false,
+  "expected": 5,
+  "passed": [
+    {
+      "plan": "cross-gate-main",
+      "run": "20261230T072342Z-s2-yk9mqgx9",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-gate-main.review.json",
+      "frames": 47602,
+      "fields": [
+        "d",
+        "e",
+        "f"
+      ],
+      "gates": [
+        "shut",
+        "open"
+      ],
+      "transitions": [
+        "d>DE>e",
+        "e>EF>f"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-gate-walk",
+      "run": "20261230T073850Z-s2-spfhx7gb",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-gate-walk.review.json",
+      "frames": 37631,
+      "fields": [
+        "d",
+        "e",
+        "f"
+      ],
+      "gates": [
+        "shut",
+        "open"
+      ],
+      "transitions": [
+        "d>DE>e",
+        "e>EF>f"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-reverse",
+      "run": "20261230T075228Z-s2-dt5lsmg6",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-reverse.review.json",
+      "frames": 43419,
+      "fields": [
+        "d",
+        "e",
+        "f"
+      ],
+      "gates": [
+        "shut"
+      ],
+      "transitions": [
+        "f>EF>e",
+        "e>DE>d"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-stack-0",
+      "run": "20261230T080715Z-s2-fh0inatx",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-stack-0.review.json",
+      "frames": 53381,
+      "fields": [
+        "d",
+        "e",
+        "f"
+      ],
+      "gates": [
+        "open"
+      ],
+      "transitions": [
+        "d>DE>e",
+        "e>EF>f"
+      ],
+      "saves": [
+        "f_prayer"
+      ],
+      "resumes": 1,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-stack-3",
+      "run": "20261230T082230Z-s2-8atgwkyf",
+      "project_sha256": "29f1a3297a33d5c087ff96437fdcd038750ae9d9b88e4b1c04e3253390dffa33",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "review": "cross-stack-3.review.json",
+      "frames": 60688,
+      "fields": [
+        "d",
+        "e",
+        "f"
+      ],
+      "gates": [
+        "open"
+      ],
+      "transitions": [
+        "d>DE>e",
+        "e>EF>f"
+      ],
+      "saves": [
+        "f_prayer"
+      ],
+      "resumes": 1,
+      "foxes": 3,
+      "rock_cases": 0
+    }
+  ],
+  "failed": [],
+  "headless": true,
+  "pad": true,
+  "tail": true
+}

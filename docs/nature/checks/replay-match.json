@@ -1,0 +1,167 @@
+{
+  "s1": {
+    "manifests": 5,
+    "logs": 6,
+    "maps_with_art": [
+      "a",
+      "b",
+      "c"
+    ],
+    "runtime_files_verified": 535,
+    "preart_report_sha256": "ce8e7e178fad48b78aaae94e9577c3bee56209ce5ad6c9bc0f0b7af22436a5c3",
+    "after_report_sha256": "a514b3beb8b4199c3d09da7eb212199eb972d4f87e4ca9d181b5979ecf5d7e56",
+    "same_except_run_and_project_sha256": true
+  },
+  "s2": {
+    "manifests": 5,
+    "logs": 7,
+    "maps_with_art": [
+      "d",
+      "e",
+      "f"
+    ],
+    "runtime_files_verified": 535,
+    "preart_report_sha256": "07e3590dc2abc544f5bca2982cf26890b7c187c5ac0ab62d5fa4d5e1c16f3ccd",
+    "after_report_sha256": "9e1fb51bd05b404fa014b31d9fa86fb24aa7d328747daf55c339b7686aec65fe",
+    "same_except_run_and_project_sha256": true
+  },
+  "s3": {
+    "manifests": 4,
+    "logs": 8,
+    "maps_with_art": [
+      "g",
+      "h",
+      "i"
+    ],
+    "runtime_files_verified": 535,
+    "preart_report_sha256": "1ff2f82f956e0ae0cbc1155dfb03c308bb14eac28cfc04bfe662531df3ea497d",
+    "after_report_sha256": "c4d274d0ef7ee70ac52d516a7197381ebb6118abb43fabe049dd3fc07f487873",
+    "same_except_run_and_project_sha256": true
+  },
+  "s4": {
+    "manifests": 4,
+    "logs": 4,
+    "maps_with_art": [
+      "j",
+      "k",
+      "l"
+    ],
+    "runtime_files_verified": 535,
+    "preart_report_sha256": "7e1cacbc3d0d98fa159db4c3b3f22f15fdf8e3cfa4b519ada4f246c8965fbd95",
+    "after_report_sha256": "1950566bfb88b9bb08adf7a02d069cde9023c0109539912ddf0d0810137de445",
+    "same_except_run_and_project_sha256": true
+  },
+  "s5": {
+    "manifests": 2,
+    "logs": 2,
+    "maps_with_art": [
+      "m",
+      "n",
+      "o"
+    ],
+    "runtime_files_verified": 535,
+    "preart_report_sha256": "0283867f2f44578834ef97a3c29b762644c73fcc4878624432f3ff5147d21464",
+    "after_report_sha256": "c5c06131fb8b6e21afb868debfe803a99e32f685081a2c0c20ecf523d9a2a400",
+    "same_except_run_and_project_sha256": true
+  },
+  "extra1": {
+    "manifests": 2,
+    "logs": 2,
+    "maps_with_art": [
+      "a"
+    ],
+    "runtime_files_verified": 535
+  },
+  "extra2": {
+    "manifests": 3,
+    "logs": 3,
+    "maps_with_art": [
+      "d",
+      "f"
+    ],
+    "runtime_files_verified": 535
+  },
+  "extra3": {
+    "manifests": 6,
+    "logs": 6,
+    "maps_with_art": [
+      "g",
+      "h",
+      "i"
+    ],
+    "runtime_files_verified": 535
+  },
+  "extra4": {
+    "manifests": 8,
+    "logs": 8,
+    "maps_with_art": [
+      "j",
+      "k",
+      "l"
+    ],
+    "runtime_files_verified": 535
+  },
+  "extra5": {
+    "manifests": 3,
+    "logs": 9,
+    "maps_with_art": [
+      "m",
+      "n",
+      "o"
+    ],
+    "runtime_files_verified": 535
+  },
+  "links": {
+    "manifests": 2,
+    "logs": 2,
+    "maps_with_art": [
+      "k",
+      "l"
+    ],
+    "runtime_files_verified": 535
+  },
+  "nwall": {
+    "manifests": 1,
+    "logs": 2,
+    "maps_with_art": [
+      "n"
+    ],
+    "runtime_files_verified": 535
+  },
+  "owall": {
+    "manifests": 1,
+    "logs": 5,
+    "maps_with_art": [
+      "o"
+    ],
+    "runtime_files_verified": 535
+  },
+  "bridge": {
+    "manifests": 1,
+    "logs": 1,
+    "maps_with_art": [
+      "k"
+    ],
+    "runtime_files_verified": 535
+  },
+  "rock": {
+    "manifests": 8,
+    "logs": 8,
+    "maps_with_art": [
+      "d",
+      "e",
+      "f"
+    ],
+    "runtime_files_verified": 535
+  },
+  "fords": {
+    "manifests": 9,
+    "logs": 9,
+    "maps_with_art": [
+      "g",
+      "h",
+      "i"
+    ],
+    "runtime_files_verified": 535
+  }
+}

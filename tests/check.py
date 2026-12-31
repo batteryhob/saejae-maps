@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from play import game_tools
 
 TESTS = Path(__file__).resolve().parent
 CASES = {
@@ -18,15 +19,10 @@ CASES = {
 }
 
 
-def freeze(source, root):
+def freeze(source, root, *, load_scenes=True):
     game = root / 'game'
-    game.mkdir()
-    for name in ['project.godot', 'maps', 'src', 'main.tscn', 'fonts', 'pieces', 'art']:
-        path = source / name
-        if path.is_file():
-            shutil.copyfile(path, game / name)
-        elif path.is_dir():
-            shutil.copytree(path, game / name)
+    copy_project, import_copy = game_tools()
+    copy_project(source, game)
     for name in CASES:
         path = TESTS / (name + '_spec.gd')
         shutil.copyfile(path, root / path.name)
@@ -35,6 +31,8 @@ def freeze(source, root):
     info = {'godot': subprocess.check_output(['godot', '--version'], text=True).strip(),
             'utc': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'files': files}
     (root / 'manifest.json').write_text(json.dumps(info, indent=2))
+    if load_scenes:  # sight.py and ridge/see.py instantiate full maps.
+        import_copy(game, hashes=files)
     return game
 
 
@@ -68,7 +66,7 @@ def main():
     args = parser.parse_args()
     root = Path(tempfile.mkdtemp(prefix='saejae-checks-'))
     print(root, flush=True)
-    game = freeze(args.source.resolve(), root)
+    game = freeze(args.source.resolve(), root, load_scenes=False)
     results = {name + '-' + letter: run(root, game, name, letter)
                for name, letters in CASES.items() if not args.check or args.check == name
                for letter in letters}

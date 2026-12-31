@@ -170,8 +170,6 @@ func test_floor(row):
 		for q in w.ground.get_script().trace(row.pts, 1.0):
 			pts.append(Vector3(q[0], q[1], q[2]))
 	else:
-		if OS.get_environment("CLOSED") != "yes":
-			journey.mark("opened", row.id)
 		for k in 17:
 			pts.append(row.from.lerp(row.to, k / 16.0))
 	# 오르막 진행 방향에서 본 횡방향 거리다. 음수는 왼쪽, 양수는 오른쪽이다.
@@ -234,8 +232,6 @@ func go():
 		logf.close()
 		quit(1 if failed else 0)
 		return
-	if OS.get_environment("MODE") == "opened":
-		journey.mark("opened", "a_l1")
 	for row in w.data.floors + w.data.links:
 		if select != "" and not row.id in select.split(","):
 			continue
@@ -334,8 +330,6 @@ func junctions():
 	var drawn = {}
 	var pairs = {}
 	for row in w.data.links:
-		if OS.get_environment("CLOSED") != "yes":
-			journey.mark("opened", row.id)
 		paths[row.id] = [row.from, row.to]
 	for row in w.data.floors:
 		if row.get("kind") == "pad":
@@ -364,7 +358,7 @@ func junctions():
 		defs.append({"id": "qa_shoulder", "via": ["c_p6", "c_f7"]})
 	for row in w.data.props:
 		if (
-			row.kind not in ["loot", "stone", "fox", "prayer", "plinth", "fire", "npc", "lever"]
+			row.kind not in ["loot", "stone", "fox", "prayer", "plinth", "fire", "npc"]
 			or row.pos is String
 		):
 			continue
@@ -441,9 +435,8 @@ func junctions():
 				await walk(id + "~bend", bent, "+")
 				bent.reverse()
 				await walk(id + "~bend", bent, "-")
-			if id == "a_f8~a_f3":
-				if OS.get_environment("CLOSED") == "yes":
-					await walk(id, [first, second], "down")
+			if id == "a_f8~a_f3":  # 다리 옆 턱. 내려서기만 한다
+				await walk(id, [first, second], "down")
 				continue
 			if id == "a_l1~a_f3":
 				second = Vector3(-216, 1.8, -8)

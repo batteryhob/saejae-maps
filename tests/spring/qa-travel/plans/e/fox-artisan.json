@@ -1,0 +1,213 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "e",
+      "entry": "DE",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "de_in",
+          "want": {
+            "map": "e",
+            "entry": "DE",
+            "state": "ground",
+            "save": false
+          }
+        },
+        {
+          "op": "floor",
+          "id": "e_f1",
+          "from": 0.17,
+          "to": 0.398
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "fox_turn"
+        },
+        {
+          "op": "floor",
+          "id": "e_f7",
+          "to": 0.69
+        },
+        {
+          "op": "hold",
+          "ticks": 19,
+          "sample": "fox_search"
+        },
+        {
+          "op": "floor",
+          "id": "e_f7",
+          "from": 0.69,
+          "to": 0.83
+        },
+        {
+          "op": "go",
+          "at": "e_fox1",
+          "r": 1.15,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "fox_before",
+          "want": {
+            "focus": "e_fox1",
+            "hidden": [
+              "e_stone1",
+              "e_artisan"
+            ]
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 11,
+          "sample": "full_hidden"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 14,
+          "sample": "mini_hidden"
+        },
+        {
+          "op": "use",
+          "id": "e_fox1",
+          "run": false,
+          "r": 1.15,
+          "approach": false,
+          "want": {
+            "pins": [
+              "e_stone1",
+              "e_artisan"
+            ],
+            "marks": {
+              "found": [
+                "e_fox1"
+              ]
+            }
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 15,
+          "sample": "fox_found"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 11,
+          "sample": "full_found"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 14,
+          "sample": "mini_found"
+        },
+        {
+          "op": "floor",
+          "id": "e_f7",
+          "from": 0.9,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "e_f1",
+          "from": 0.398
+        },
+        {
+          "op": "go",
+          "at": [
+            10,
+            33.6,
+            134
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "hold",
+          "ticks": 18
+        },
+        {
+          "op": "floor",
+          "id": "e_f5"
+        },
+        {
+          "op": "go",
+          "at": [
+            -7,
+            48.3,
+            25.5
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "go",
+          "at": [
+            -19.5,
+            48.5,
+            25.5
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "hold",
+          "ticks": 15,
+          "sample": "artisan"
+        },
+        {
+          "op": "use",
+          "id": "e_artisan",
+          "run": false,
+          "r": 1.15,
+          "want": {
+            "marks": {
+              "met": [
+                "e_artisan"
+              ]
+            }
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 18,
+          "sample": "artisan_met"
+        }
+      ],
+      "no_prayer": true,
+      "no_collection": true,
+      "portals": [],
+      "minimum": {
+        "foxes": 1
+      }
+    }
+  ]
+}

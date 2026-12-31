@@ -1,0 +1,65 @@
+{
+  "tests/plans/gate-left.json": {
+    "godot": "4.7.2.stable.official.ed1daf0bf",
+    "stage": 1,
+    "render": false,
+    "pad": true,
+    "partial": false,
+    "plan_sha256": "7161542b8aa3a84d621acb149f95e37b581f44a599094122b672d4e6d4a7d840",
+    "prior": "1c3509e docs/cleanup/plays.json",
+    "same_as_prior": true,
+    "frames_sha256": "9dec1b17df0f8dea3fb578f311152f47c6b908687b09043e3c2f8a6ad999531b",
+    "events_sha256": "960c603b143158198f9f494514e53575f561cd2877e191b53119d039b97073c2",
+    "ticks": 34205,
+    "seconds": 570.083333333333,
+    "distance_m": 2828.01253520092,
+    "boss_events": 1,
+    "portals": [
+      "a>AB>b",
+      "b>BC>c"
+    ],
+    "error": ""
+  },
+  "tests/spring/qa-travel/plans/cross/gate-main.json": {
+    "godot": "4.7.2.stable.official.ed1daf0bf",
+    "stage": 2,
+    "render": false,
+    "pad": true,
+    "partial": false,
+    "plan_sha256": "8c0439641bb5e5a0c547e2fd2d2ec0b756ec475ab503d1f16b27113fc7ee3619",
+    "prior": "1c3509e docs/cleanup/plays.json",
+    "same_as_prior": true,
+    "frames_sha256": "dd3f0ec58868182fbb097fedc79235079df946513c862f07aee834991858db6a",
+    "events_sha256": "f5400bb274a2b7e422d6f598656d95c16396f3c6c9f769697bb74cb867924225",
+    "ticks": 47602,
+    "seconds": 793.366666666667,
+    "distance_m": 3315.93782606395,
+    "boss_events": 1,
+    "portals": [
+      "d>DE>e",
+      "e>EF>f"
+    ],
+    "error": ""
+  },
+  "final-story": {
+    "godot": "4.7.2.stable.official.ed1daf0bf",
+    "stage": 3,
+    "render": false,
+    "pad": true,
+    "partial": false,
+    "plan_sha256": "172915a47bacbaebfa7bca86db50c88865f04e987f9c4f169f31b7cedd75e267",
+    "prior": "1c3509e docs/cleanup/plays.json",
+    "same_as_prior": true,
+    "frames_sha256": "3ddc1e649dfba7b95b0fa13f72551bca2afc84a2a5190c84169ee60d9cbd42bc",
+    "events_sha256": "149897eaa22e31ac5fb664af280c826ad63865be240b8a911963f017cdebf6dc",
+    "ticks": 51659,
+    "seconds": 860.983333333333,
+    "distance_m": 3488.46733364416,
+    "boss_events": 1,
+    "portals": [
+      "g>GH>h",
+      "h>HI>i"
+    ],
+    "error": ""
+  }
+}

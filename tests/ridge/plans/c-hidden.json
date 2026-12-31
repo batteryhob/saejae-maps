@@ -1,0 +1,73 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "c",
+      "entry": "BC",
+      "portals": [],
+      "no_prayer": true,
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 25
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.052,
+          "to": 0.175
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.175,
+          "to": 0.63,
+          "view": "c-hidden-approach"
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.63,
+          "to": 0.698,
+          "view": "c-hidden-fork"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 11,
+          "view": "c-hidden-atlas"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 14,
+          "view": "c-hidden-closed"
+        },
+        {
+          "op": "hold",
+          "ticks": 13,
+          "hold": {
+            "look_left": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12,
+          "view": "c-hidden-left"
+        }
+      ]
+    }
+  ]
+}

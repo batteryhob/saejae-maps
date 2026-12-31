@@ -1,0 +1,334 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "e",
+      "entry": "DE",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "e_entry"
+        },
+        {
+          "op": "floor",
+          "id": "e_f1",
+          "from": 0.17,
+          "to": 0.82
+        },
+        {
+          "op": "floor",
+          "id": "e_f16",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "go",
+          "at": [
+            -108,
+            43.7,
+            171
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_basin"
+        },
+        {
+          "op": "go",
+          "at": [
+            -126.69,
+            44.0,
+            179.87
+          ],
+          "r": 0.1,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 16
+        },
+        {
+          "op": "hold",
+          "ticks": 31,
+          "hold": {
+            "look_left": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_w4_base"
+        },
+        {
+          "op": "hold",
+          "ticks": 37,
+          "hold": {
+            "look_up": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "e_w4_up"
+        },
+        {
+          "op": "hold",
+          "ticks": 36,
+          "hold": {
+            "look_down": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 23
+        },
+        {
+          "op": "climb",
+          "wall": "e_w4",
+          "steps": [
+            {
+              "name": "grip-p1",
+              "ticks": 170,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "climb"
+            },
+            {
+              "name": "p1",
+              "ticks": 1120,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "ground"
+            },
+            {
+              "name": "rest-p1",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "grip-rim",
+              "ticks": 170,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "climb"
+            },
+            {
+              "name": "rim",
+              "ticks": 1120,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "ground"
+            },
+            {
+              "name": "rest-rim",
+              "ticks": 181,
+              "expect": "ground"
+            }
+          ],
+          "limit": 12000
+        },
+        {
+          "op": "hold",
+          "ticks": 23,
+          "sample": "e_w4_rim",
+          "want": {
+            "state": "ground"
+          }
+        },
+        {
+          "op": "use",
+          "id": "e_loot6",
+          "run": false,
+          "r": 1.3
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_tier1"
+        },
+        {
+          "op": "go",
+          "at": [
+            -151.23,
+            60.4,
+            184.23
+          ],
+          "r": 0.1,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 16
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_w5_base"
+        },
+        {
+          "op": "hold",
+          "ticks": 37,
+          "hold": {
+            "look_up": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "e_w5_up"
+        },
+        {
+          "op": "hold",
+          "ticks": 36,
+          "hold": {
+            "look_down": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 23
+        },
+        {
+          "op": "climb",
+          "wall": "e_w5",
+          "steps": [
+            {
+              "name": "grip-p1",
+              "ticks": 170,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "climb"
+            },
+            {
+              "name": "p1",
+              "ticks": 1120,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "ground"
+            },
+            {
+              "name": "rest-p1",
+              "ticks": 181,
+              "expect": "ground"
+            }
+          ],
+          "limit": 12000
+        },
+        {
+          "op": "hold",
+          "ticks": 23,
+          "sample": "e_w5_p1",
+          "want": {
+            "state": "ground"
+          }
+        },
+        {
+          "op": "use",
+          "id": "e_loot7",
+          "run": false,
+          "r": 1.3
+        },
+        {
+          "op": "climb",
+          "wall": "e_w5",
+          "steps": [
+            {
+              "name": "grip-rim",
+              "ticks": 170,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "climb"
+            },
+            {
+              "name": "rim",
+              "ticks": 1120,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "ground"
+            },
+            {
+              "name": "rest-rim",
+              "ticks": 181,
+              "expect": "ground"
+            }
+          ],
+          "limit": 6000
+        },
+        {
+          "op": "hold",
+          "ticks": 23,
+          "sample": "e_w5_rim",
+          "want": {
+            "state": "ground"
+          }
+        },
+        {
+          "op": "go",
+          "at": [
+            -168,
+            76.6,
+            168
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_tier2"
+        },
+        {
+          "op": "floor",
+          "id": "e_f18",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_shelf_end"
+        },
+        {
+          "op": "floor",
+          "id": "e_f17",
+          "from": 0.8,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -108,
+            62,
+            22
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_arena2"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": false
+    }
+  ]
+}

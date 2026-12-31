@@ -1,0 +1,73 @@
+{
+  "scope": "Godot GL, L bend, frames 0 through 35 at 15 fps on each take. The extended measurement uses frames 0 through 89 of the new take. Pixels in the selected area with red > 105, red - blue > 48, and 1.3*(red - green) > 48 in at least one frame in each take. The set may differ between takes. Luma = .2126R + .7152G + .0722B in the recorded sRGB values, 0 to 255. Range is the difference of the brightest and darkest time samples for a given pixel. One-second differences compare n and n+15. Diagnostic only.",
+  "rectangle_xyxy_exclusive": [
+    690,
+    139,
+    960,
+    300
+  ],
+  "original": {
+    "frames": 36,
+    "bright_area": 4183,
+    "median_range": 10.05,
+    "p90_range": 29.08,
+    "mean_delta_1s": 6.02,
+    "above_20_in_1s_pct": 3.31,
+    "above_30_range_pct": 9.06,
+    "percentile95_frame_luma": 128.86,
+    "mean_luma_minmax": [
+      52.13,
+      63.2
+    ],
+    "whole_group_change_per_frame_max": 0.38,
+    "first36_rgb_digest": "7b32e7714f969f7071df60df766c2b846e1bf653dfd38dc28d76baab8e1cd05e"
+  },
+  "changed": {
+    "frames": 36,
+    "bright_area": 5628,
+    "median_range": 33.86,
+    "p90_range": 71.49,
+    "mean_delta_1s": 14.75,
+    "above_20_in_1s_pct": 25.13,
+    "above_30_range_pct": 58.87,
+    "percentile95_frame_luma": 127.21,
+    "mean_luma_minmax": [
+      43.72,
+      55.86
+    ],
+    "whole_group_change_per_frame_max": 2.19,
+    "first36_rgb_digest": "1c672625953856181f0fa5651f8c0a86896295d4f3f35383dd218762167f6863"
+  },
+  "extended": {
+    "frames": 90,
+    "bright_area": 6998,
+    "median_range": 47.61,
+    "p90_range": 91.5,
+    "mean_delta_1s": 15.69,
+    "above_20_in_1s_pct": 27.41,
+    "above_30_range_pct": 77.54,
+    "percentile95_frame_luma": 124.35,
+    "mean_luma_minmax": [
+      34.96,
+      55.84
+    ],
+    "whole_group_change_per_frame_max": 2.76,
+    "first36_rgb_digest": "1c672625953856181f0fa5651f8c0a86896295d4f3f35383dd218762167f6863"
+  },
+  "original_runtime_sha256": "cef650c3aba665cfd7903a01e124a28286bb9af8b8cc9778ea9f9628dd1c8ec0",
+  "changed_runtime_sha256": "abfbb802a527881700e381d5d08afcd9e5cba36bfff3e3b095c29bdcc62712d6",
+  "common_pixels": {
+    "description": "First 36 original frames per take. Same pixel coordinates in both versions, selected by intersecting the two warm masks. diff_1s averages absolute per-pixel luma differences. common_shift_1s averages the absolute difference of mean luma between paired frames. residual_1s subtracts the mean signed difference of each pair before averaging absolute per-pixel changes. This tests whether every pixel just shifts by the same amount. It cannot identify individual coals.",
+    "pixels": 4102,
+    "original": {
+      "diff_1s": 5.974,
+      "common_shift_1s": 5.014,
+      "residual_1s": 4.536
+    },
+    "changed": {
+      "diff_1s": 16.291,
+      "common_shift_1s": 4.15,
+      "residual_1s": 15.608
+    }
+  }
+}

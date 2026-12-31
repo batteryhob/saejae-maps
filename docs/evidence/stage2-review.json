@@ -1,0 +1,435 @@
+{
+  "stage": 2,
+  "reviewer": "Codex · 2026-12-26 · 아트 투입 보류",
+  "boundary": "greybox-to-art",
+  "runtime": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
+  "fields": [
+    {
+      "id": "d",
+      "path": "maps/d_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "m37의 물길과 드러난 바위, m12의 물가에 선 암벽을 각각 여울과 주벽으로 옮긴 근거와 고도 자료를 대조했다.",
+          "evidence": [
+            "docs/map-d.md",
+            "docs/spring/review.md",
+            "docs/spring/sources.md"
+          ]
+        },
+        "relief": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 물길과 산등의 굽이, 위에서 다시 보이는 첫 여울을 대조했다. 주행선 세 개의 하늘선 기준 충족률은 97·91·95%다. 입구에서 출구와 기도굴로 향한 고정·보정 직진 4회는 모두 도달하지 못했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/ground/d.json",
+            "docs/spring/ground/d.md",
+            "docs/spring/validation.json",
+            "docs/spring/views/d-network.svg",
+            "docs/spring/views/d-north.png",
+            "docs/spring/views/d-sides.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 36개 시선 일치. 첫 여울의 곶감과 벽 위 돌출부를 보며 주행했고 주 경로에서 여우 꼬리는 노출되지 않았다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/handoff.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/views/d-network.svg",
+            "docs/spring/views/d-north.png",
+            "docs/spring/views/d-ortho.json",
+            "docs/spring/views/d-relief.png",
+            "docs/spring/views/d-run-d_cave.png",
+            "docs/spring/views/d-run-d_entry.png",
+            "docs/spring/views/d-run-d_exit.png",
+            "docs/spring/views/d-run-d_ford1.png",
+            "docs/spring/views/d-run-d_ford2.png",
+            "docs/spring/views/d-run-d_w1_base.png",
+            "docs/spring/views/d-run-d_w1_hang_up.png",
+            "docs/spring/views/d-run-d_w1_rim.png",
+            "docs/spring/views/d-run.json",
+            "docs/spring/views/d-sides.png",
+            "docs/spring/views/d-sight.json",
+            "docs/spring/views/d-vista.json",
+            "docs/spring/views/d-vista.png"
+          ]
+        },
+        "traversal": {
+          "verdict": "hold",
+          "observation": "너럭여울의 구간 이동과 관문행은 별도 확인했다. 선택한 선 밖의 모든 귀로에 대한 연속 주행은 미확인이다.",
+          "evidence": [
+            "docs/reaudit/second.json",
+            "docs/reaudit/technical.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "hold",
+          "observation": "너럭여울의 전투터 진입은 입력에 따라 다르게 기록된다. 전투 개시 전후의 선택 유지가 미확인이다.",
+          "evidence": [
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md"
+          ]
+        },
+        "discovery": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 여우가 중간보스와 돌을 가리켰고 안개 203칸을 유지했다. 보급품 7개를 각각 줍고 돌을 발도 후 재수거했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/loot/README.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/travel/cross.json",
+            "docs/spring/travel/d.json",
+            "docs/spring/travel/d.md",
+            "docs/spring/validation.json"
+          ]
+        },
+        "art": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 바위 6개·수관 3개 대역. 교체·원복 501틱 동일, 여울과 주벽 앞의 보호 공간을 정했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/ground/d.json",
+            "docs/spring/ground/d.md",
+            "docs/spring/handoff.md",
+            "docs/spring/loot/views.json",
+            "docs/spring/views/d-vista.json"
+          ]
+        },
+        "space": {
+          "verdict": "hold",
+          "observation": "보행 추정치는 A보다 11.0% 크지만 벽 6→3개, 주동선 밖 14,904→14,253.75m²다.",
+          "evidence": [
+            "docs/reaudit/space.json",
+            "docs/reaudit/README.md"
+          ]
+        },
+        "exploration": {
+          "verdict": "hold",
+          "observation": "두 여울의 지류와 약초 갈림을 지나치기 전에 높이와 보상의 차이가 보이는지 확인한다.",
+          "evidence": [
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "hold",
+          "observation": "주벽 209.42초, 비등반 186.02초다. 재합류가 똑같은 고리의 중복 분량을 뺀다.",
+          "evidence": [
+            "docs/reaudit/second.json",
+            "docs/reaudit/README.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e",
+      "path": "maps/e_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "m62의 낮은 바위판과 m35·m52의 굽이 뒤 차폐를 확인했다. 권금성은 문경새재와 구분해 형태만 참고했다.",
+          "evidence": [
+            "docs/map-e.md",
+            "docs/spring/review.md",
+            "docs/spring/sources.md"
+          ]
+        },
+        "relief": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 두 굽이 안쪽에서 산자락 뒤로 길이 사라지고 주벽 뒤로 열렸다. 하늘선 기준 84%다. 입구에서 출구와 기도굴로 향한 고정·보정 직진 4회는 모두 도달하지 못했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/ground/e.json",
+            "docs/spring/ground/e.md",
+            "docs/spring/validation.json",
+            "docs/spring/views/e-network.svg",
+            "docs/spring/views/e-north.png",
+            "docs/spring/views/e-sides.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 22개 시선 일치. 윗굽이에서 기도굴을 가리고 −33.8°로 내리면 곁골의 돌 방향으로 세 각도의 시야가 통했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/handoff.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/views/e-angles.json",
+            "docs/spring/views/e-b6-cave-0.png",
+            "docs/spring/views/e-b6-stone-0-l.png",
+            "docs/spring/views/e-b6-stone-1.png",
+            "docs/spring/views/e-network.svg",
+            "docs/spring/views/e-north.png",
+            "docs/spring/views/e-ortho.json",
+            "docs/spring/views/e-relief.png",
+            "docs/spring/views/e-run-de_in.png",
+            "docs/spring/views/e-run-ef_mouth.png",
+            "docs/spring/views/e-run-ridge.png",
+            "docs/spring/views/e-run-turn_1.png",
+            "docs/spring/views/e-run-turn_2.png",
+            "docs/spring/views/e-run-w1_base.png",
+            "docs/spring/views/e-run-w1_base_up.png",
+            "docs/spring/views/e-run-w1_rim.png",
+            "docs/spring/views/e-run.json",
+            "docs/spring/views/e-sides.png",
+            "docs/spring/views/e-sight.json",
+            "docs/spring/views/e-vista.json",
+            "docs/spring/views/e-vista.png"
+          ]
+        },
+        "traversal": {
+          "verdict": "hold",
+          "observation": "겹굽이벼랑의 구간 이동과 관문행은 별도 확인했다. 선택한 선 밖의 모든 귀로에 대한 연속 주행은 미확인이다.",
+          "evidence": [
+            "docs/reaudit/second.json",
+            "docs/reaudit/technical.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "hold",
+          "observation": "겹굽이벼랑의 전투터 진입은 입력에 따라 다르게 기록된다. 전투 개시 전후의 선택 유지가 미확인이다.",
+          "evidence": [
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md"
+          ]
+        },
+        "discovery": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 여우가 장인과 돌을 표시하고 안개 82칸을 유지했다. 장인 접근과 일반 아이템 4개 회수를 확인했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/loot/README.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/travel/cross.json",
+            "docs/spring/travel/e.json",
+            "docs/spring/travel/e.md",
+            "docs/spring/validation.json"
+          ]
+        },
+        "art": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 바위 6개 대역. 교체·원복 501틱 동일. 수관 대역이 없어 나무 투입 직후 가림 검사가 남는다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/ground/e.json",
+            "docs/spring/ground/e.md",
+            "docs/spring/handoff.md",
+            "docs/spring/loot/views.json",
+            "docs/spring/views/e-vista.json"
+          ]
+        },
+        "space": {
+          "verdict": "hold",
+          "observation": "B보다 보행 영역 33.0% 축소, 바닥 선 길이 약 42.8% 감소다.",
+          "evidence": [
+            "docs/reaudit/space.json",
+            "docs/reaudit/README.md"
+          ]
+        },
+        "exploration": {
+          "verdict": "hold",
+          "observation": "벽 위의 산삼과 내려다보는 돌을 예상할 단서, 수목 대역을 둔 뒤의 가림이 미확인이다.",
+          "evidence": [
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "hold",
+          "observation": "실측한 벽 경로가 비등반보다 22.35m 길고 85.75초 더 걸린다. 지름길 가설은 이 입력에서 성립하지 않는다.",
+          "evidence": [
+            "docs/reaudit/second.json",
+            "docs/reaudit/README.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f",
+      "path": "maps/f_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "m39의 문루 뒤로 솟은 산과 옆 성벽, m11의 길, m12의 수문 옆 단차를 구분했다. 마지막 세 점의 높이만 바꾼 이유도 기록했다.",
+          "evidence": [
+            "docs/map-f.md",
+            "docs/spring/review.md",
+            "docs/spring/sources.md"
+          ]
+        },
+        "relief": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 정상 조망은 유지하고 관문 뒤 세 점을 올렸다. 능선 기준 충족이 33/43에서 35/43으로 바뀌었다. 입구에서 출구와 기도굴로 향한 고정·보정 직진 4회는 모두 도달하지 못했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/ground/f.json",
+            "docs/spring/ground/f.md",
+            "docs/spring/validation.json",
+            "docs/spring/views/f-network.svg",
+            "docs/spring/views/f-north.png",
+            "docs/spring/views/f-sides.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 22개 시선 일치. 여우 골 두 번째 굽이 전후를 분리했다. 벼랑에서 −65°로 내려다보면 돌 쪽이 열리고 내리막 오른쪽 12°에서 전투터 중심은 다시 가린다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/handoff.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/views/f-angles.json",
+            "docs/spring/views/f-f-b11-f-stone2-0.png",
+            "docs/spring/views/f-f-b11-f-stone2-1-l.png",
+            "docs/spring/views/f-f-b12-f-a2-1.png",
+            "docs/spring/views/f-network.svg",
+            "docs/spring/views/f-north.png",
+            "docs/spring/views/f-ortho.json",
+            "docs/spring/views/f-relief.png",
+            "docs/spring/views/f-run-f_bridge_start_2.png",
+            "docs/spring/views/f-run-f_entry.png",
+            "docs/spring/views/f-run-f_fork_approach.png",
+            "docs/spring/views/f-run-f_gate_open.png",
+            "docs/spring/views/f-run-f_gate_shut.png",
+            "docs/spring/views/f-run-f_pass.png",
+            "docs/spring/views/f-run-f_skirt_return.png",
+            "docs/spring/views/f-run-f_skirt_taken.png",
+            "docs/spring/views/f-run-f_w1_base.png",
+            "docs/spring/views/f-run-f_w1_hang_up.png",
+            "docs/spring/views/f-run-f_w1_rim.png",
+            "docs/spring/views/f-run-tick_00012571.png",
+            "docs/spring/views/f-run.json",
+            "docs/spring/views/f-sides.png",
+            "docs/spring/views/f-sight.json",
+            "docs/spring/views/f-vista.json",
+            "docs/spring/views/f-vista.png"
+          ]
+        },
+        "traversal": {
+          "verdict": "hold",
+          "observation": "감투바위재의 구간 이동과 관문행은 별도 확인했다. 선택한 선 밖의 모든 귀로에 대한 연속 주행은 미확인이다.",
+          "evidence": [
+            "docs/reaudit/second.json",
+            "docs/reaudit/technical.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "hold",
+          "observation": "감투바위재의 전투터 진입은 입력에 따라 다르게 기록된다. 전투 개시 전후의 선택 유지가 미확인이다.",
+          "evidence": [
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md"
+          ]
+        },
+        "discovery": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 여우가 돌 두 곳만 가리키고 안개 146칸을 유지했다. 일반 물건 6개와 두 방향에서 곶감·치마 순서로 줍기를 검사했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/loot/README.md",
+            "docs/spring/loot/records.json",
+            "docs/spring/travel/cross.json",
+            "docs/spring/travel/f.json",
+            "docs/spring/travel/f.md",
+            "docs/spring/validation.json"
+          ]
+        },
+        "art": {
+          "verdict": "hold",
+          "observation": "이전 기술 기록 · 바위 4개·수관 4개 대역. 교체·원복 501틱과 다리 지지면의 개폐 대조를 확인했다. 문 뒤 변경 전후 39개 구도를 비교했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "evidence": [
+            "docs/spring/ground/f.json",
+            "docs/spring/ground/f.md",
+            "docs/spring/handoff.md",
+            "docs/spring/loot/views.json",
+            "docs/spring/views/f-vista.json"
+          ]
+        },
+        "space": {
+          "verdict": "hold",
+          "observation": "C보다 보행 추정치 41.2%, 주동선 6m 바깥 약 60.9% 감소다.",
+          "evidence": [
+            "docs/reaudit/space.json",
+            "docs/reaudit/README.md"
+          ]
+        },
+        "exploration": {
+          "verdict": "hold",
+          "observation": "마른 골의 일방 낙차를 뛰기 전에 읽을 수 있는지, 수로 쪽 두 번째 돌을 스스로 찾는지 확인한다.",
+          "evidence": [
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md"
+          ]
+        },
+        "pacing": {
+          "verdict": "hold",
+          "observation": "치마를 지나쳐 되돌아오는 103.62초는 검사용이다. 네 돌 중 마지막 두 개를 모으는 길과 일반 통과를 나눠 본다.",
+          "evidence": [
+            "docs/reaudit/second.json",
+            "docs/reaudit/README.md"
+          ]
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "hold",
+      "observation": "F에서 E와 D로 역주행한 기록을 대조했다. 마지막 낙차를 읽고 스스로 복귀할 수 있는지 재시험한다.",
+      "evidence": [
+        "docs/spring/travel/cross.json"
+      ]
+    },
+    "optional": {
+      "verdict": "pass",
+      "observation": "치마만 가지고 주벽과 비등반 두 관문행이 성공했다.",
+      "evidence": [
+        "docs/reaudit/second.json"
+      ]
+    },
+    "persistence": {
+      "verdict": "hold",
+      "observation": "과거 기록 · 여우 0회와 3회 경로 모두 다른 맵의 기단을 사용해 네 돌을 쌓았다. 저장·종료·재개 후 관문이 열렸다. 단계별 저장 검사 89건이 통과했다. 최종 후보에서 다시 확인한다.",
+      "evidence": [
+        "docs/spring/handoff.md",
+        "docs/spring/travel/README.md",
+        "docs/spring/travel/cross.json",
+        "docs/spring/travel/cross.md",
+        "docs/spring/validation.json"
+      ]
+    },
+    "replacement": {
+      "verdict": "hold",
+      "observation": "과거 기록 · 정상 모델과 불량 물리·카메라·표현 조각의 채택·거부, 원복 후 주행과 다리 지지를 세 맵 사본으로 대조했다. 최종 후보에서 다시 확인한다.",
+      "evidence": [
+        "docs/spring/ground/d.json",
+        "docs/spring/ground/e.json",
+        "docs/spring/ground/f.json",
+        "docs/spring/ground/ridge.json",
+        "docs/spring/handoff.md",
+        "docs/spring/validation.json"
+      ]
+    },
+    "clean_import": {
+      "verdict": "hold",
+      "observation": "과거 기록 · 실행본 d6506a9의 공개 ZIP 578개 파일 일치. 빈 프로필에서 에디터 임포트와 D·E·F 진입을 확인했다. 1스테이지 구조·지면·윗면 7개 검사도 통과했다. 최종 후보에서 다시 확인한다.",
+      "evidence": [
+        "docs/spring/handoff.md",
+        "docs/spring/validation.json"
+      ]
+    },
+    "progression": {
+      "verdict": "hold",
+      "observation": "전판 및 이전 스테이지와의 차이를 실제 선택 결과로 설명하고 재검수해야 한다.",
+      "evidence": [
+        "docs/reaudit/README.md"
+      ]
+    },
+    "first_play": {
+      "verdict": "hold",
+      "observation": "세 맵 각각의 무안내 초행과 독립 자유 탐험을 관찰하지 못했다.",
+      "evidence": [
+        "docs/reaudit/README.md"
+      ]
+    }
+  },
+  "unverified": [
+    "세 맵 각각의 무안내 초행과 독립 자유 탐험을 관찰하지 못했다.",
+    "맵별 선택과 귀환, 전투를 포함한 체류 분량이 검증되지 않았다.",
+    "전판 및 이전 스테이지와의 차이를 실제 선택 결과로 설명하고 재검수해야 한다."
+  ],
+  "playtest": "unmeasured",
+  "survey": "docs/reaudit/space.json",
+  "scale_record": "",
+  "playtest_record": ""
+}

@@ -1,0 +1,57 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "n",
+   "entry": "NO",
+   "no_collection": true,
+   "no_prayer": true,
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20
+    },
+    {
+     "op": "floor",
+     "id": "n_f4",
+     "from": 0.5,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "n_f16",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "n_f15",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "n_f6",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "n_f3",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "n_f1",
+     "from": 1,
+     "to": 0.075
+    },
+    {
+     "op": "hold",
+     "ticks": 16
+    }
+   ]
+  }
+ ]
+}

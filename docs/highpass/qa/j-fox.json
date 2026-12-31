@@ -1,0 +1,125 @@
+{
+  "run": "20261229T134629Z-s4-08duwyay",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "8e90531e2b4bfc46a7ce4c0667978ac65de28fd1cb3a8cce2c7d98e13389c337",
+  "plan_sha256": "992f730bbe095790ba965a924179bd022549dfefa56044567b5448021cced0b8",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 42,
+      "ticks": 17937,
+      "climbs": [],
+      "unpaused_ticks": {
+        "j": 17932
+      },
+      "arrivals": [
+        [
+          "j",
+          "start"
+        ]
+      ],
+      "portals": [],
+      "metres": 1722.94,
+      "floor_sequence": [
+        "j_f1",
+        "j_nook",
+        "j_f1",
+        "j_p1",
+        "j_south",
+        "j_smith",
+        "j_f2b",
+        "j_p2",
+        "j_f2b",
+        "j_trav",
+        "j_d2",
+        "j_f3",
+        "j_p3",
+        "j_west",
+        "j_f4",
+        "j_p4"
+      ],
+      "wall_ticks": {},
+      "min_stamina": 100.0,
+      "held_ticks": {},
+      "carry_metres": 0.0,
+      "waist_ticks": 0,
+      "run_carry_ticks": 0,
+      "max_attachment_gap": 0.0,
+      "fox_audit": [
+        [
+          "j_fox1",
+          [
+            "j_artisan",
+            "j_stone1"
+          ],
+          82
+        ]
+      ],
+      "tail_framed": {
+        "j": 157
+      },
+      "actions": [
+        [
+          "j_fox1",
+          "found",
+          0
+        ],
+        [
+          "j_leaf1",
+          "out",
+          0
+        ],
+        [
+          "j_artisan",
+          "met",
+          0
+        ],
+        [
+          "j_leaf2",
+          "out",
+          0
+        ],
+        [
+          "j_leaf3",
+          "out",
+          0
+        ],
+        [
+          "j_leaf4",
+          "out",
+          0
+        ]
+      ],
+      "marks": [
+        [
+          "found",
+          "j_fox1"
+        ],
+        [
+          "met",
+          "j_artisan"
+        ]
+      ],
+      "saves": [],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "daeb863e654122536978a8372ab529d56f6d5da74b429948e69559770d219c64",
+        "events.jsonl": "e6f01a38a6acb5a6ba73b8b1556b689be735d1c337ca4744db5e410b273c05b4",
+        "run.json": "1d9d115d05a3680c77f04cb1cc101ba36f960ec68a507f3063588e6257e91de4"
+      }
+    }
+  ],
+  "compared_fields": "j",
+  "comment_only_differences": {}
+}

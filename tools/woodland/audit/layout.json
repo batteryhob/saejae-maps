@@ -1,0 +1,157 @@
+{
+  "maps": [
+    {
+      "m": "a",
+      "before": {
+        "rows": 147,
+        "groups": 195,
+        "neighbour_median": 4.46,
+        "neighbour_cv": 0.486,
+        "adults": 737,
+        "open_6m": 2859,
+        "plantable": 11745
+      },
+      "after": {
+        "rows": 61,
+        "groups": 237,
+        "neighbour_median": 3.698,
+        "neighbour_cv": 0.609,
+        "adults": 737,
+        "open_6m": 3040,
+        "plantable": 11745
+      },
+      "moved": 196,
+      "median": 5.59
+    },
+    {
+      "m": "b",
+      "before": {
+        "rows": 100,
+        "groups": 107,
+        "neighbour_median": 4.991,
+        "neighbour_cv": 0.482,
+        "adults": 739,
+        "open_6m": 4310,
+        "plantable": 11353
+      },
+      "after": {
+        "rows": 43,
+        "groups": 136,
+        "neighbour_median": 4.057,
+        "neighbour_cv": 0.587,
+        "adults": 739,
+        "open_6m": 4418,
+        "plantable": 11353
+      },
+      "moved": 159,
+      "median": 5.2
+    },
+    {
+      "m": "c",
+      "before": {
+        "rows": 605,
+        "groups": 538,
+        "neighbour_median": 4.32,
+        "neighbour_cv": 0.409,
+        "adults": 1713,
+        "open_6m": 1823,
+        "plantable": 18930
+      },
+      "after": {
+        "rows": 325,
+        "groups": 608,
+        "neighbour_median": 3.561,
+        "neighbour_cv": 0.515,
+        "adults": 1713,
+        "open_6m": 1986,
+        "plantable": 18930
+      },
+      "moved": 500,
+      "median": 4.36
+    },
+    {
+      "m": "d",
+      "before": {
+        "rows": 1696,
+        "groups": 2194,
+        "neighbour_median": 2.394,
+        "neighbour_cv": 0.508,
+        "adults": 2895,
+        "open_6m": 403,
+        "plantable": 13780
+      },
+      "after": {
+        "rows": 1434,
+        "groups": 2215,
+        "neighbour_median": 2.3,
+        "neighbour_cv": 0.522,
+        "adults": 2895,
+        "open_6m": 411,
+        "plantable": 13780
+      },
+      "moved": 563,
+      "median": 6.84
+    },
+    {
+      "m": "e",
+      "before": {
+        "rows": 527,
+        "groups": 459,
+        "neighbour_median": 4.252,
+        "neighbour_cv": 0.428,
+        "adults": 1211,
+        "open_6m": 841,
+        "plantable": 13091
+      },
+      "after": {
+        "rows": 314,
+        "groups": 514,
+        "neighbour_median": 3.407,
+        "neighbour_cv": 0.532,
+        "adults": 1211,
+        "open_6m": 995,
+        "plantable": 13091
+      },
+      "moved": 358,
+      "median": 3.84
+    },
+    {
+      "m": "f",
+      "before": {
+        "rows": 574,
+        "groups": 626,
+        "neighbour_median": 4.095,
+        "neighbour_cv": 0.482,
+        "adults": 1423,
+        "open_6m": 4142,
+        "plantable": 27212
+      },
+      "after": {
+        "rows": 392,
+        "groups": 656,
+        "neighbour_median": 3.453,
+        "neighbour_cv": 0.58,
+        "adults": 1423,
+        "open_6m": 4170,
+        "plantable": 27212
+      },
+      "moved": 414,
+      "median": 6.17
+    }
+  ],
+  "before": {
+    "adults": 8718,
+    "rows": 3649,
+    "groups": 4119,
+    "open_6m": 14378,
+    "plantable": 96111
+  },
+  "after": {
+    "adults": 8718,
+    "rows": 2569,
+    "groups": 4366,
+    "open_6m": 15020,
+    "plantable": 96111
+  },
+  "moved": 2190
+}

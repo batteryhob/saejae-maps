@@ -1,0 +1,22 @@
+{
+  "runs": [
+    {
+      "name": "o_w10-2",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w10",
+          "way": 2
+        },
+        {
+          "op": "way",
+          "wall": "o_w10",
+          "way": 2
+        }
+      ]
+    }
+  ]
+}

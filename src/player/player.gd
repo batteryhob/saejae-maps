@@ -229,7 +229,13 @@ var _last_team := 1
 var _stow := 0.0  # 돌을 지니는 자리. 0은 손, 1은 허리
 var _belt := Basis.IDENTITY  # 허리의 방향. 벽의 기울기를 부드럽게 따른다
 
-var _limbs: Array[Limb] = []
+# 순서는 snapshot()의 contacts와 같다. 대각선의 손과 발이 한 조(0, 1)다
+var _limbs: Array[Limb] = [
+	Limb.new("hand_l", -1.0, 0, SHOULDER, ARM, HAND_SPOTS),
+	Limb.new("hand_r", 1.0, 1, SHOULDER, ARM, HAND_SPOTS),
+	Limb.new("foot_l", -1.0, 1, HIP, LEG, FOOT_SPOTS),
+	Limb.new("foot_r", 1.0, 0, HIP, LEG, FOOT_SPOTS),
+]
 var _line := PhysicsRayQueryParameters3D.new()
 var _bump := KinematicCollision3D.new()
 var _blocked := false  # 마지막 _sweep()이 무언가에 닿아 멈췄는지
@@ -254,10 +260,6 @@ func _init() -> void:
 	camera.name = "Camera"
 	add_child(camera)
 	_line.collision_mask = LAYER_WORLD
-	for side: float in [-1.0, 1.0]:
-		_limbs.append(Limb.new("hand_l" if side < 0.0 else "hand_r", side, 0 if side < 0.0 else 1, SHOULDER, ARM, HAND_SPOTS))
-	for side: float in [-1.0, 1.0]:
-		_limbs.append(Limb.new("foot_l" if side < 0.0 else "foot_r", side, 1 if side < 0.0 else 0, HIP, LEG, FOOT_SPOTS))
 
 
 func _ready() -> void:
@@ -449,10 +451,8 @@ func _tick_ground(delta: float) -> void:
 
 
 func _walk(wish: Vector3, delta: float) -> void:
-	_drive(wish * (RUN if _running else WALK), GROUND_ACCEL, delta)
 	_turn(wish, delta)
-	move_and_slide()
-	_feel_floor(delta)
+	_drive(wish * (RUN if _running else WALK), GROUND_ACCEL * delta, delta)
 	if _off_floor > GRACE:
 		_go(State.AIR)
 		return
@@ -502,10 +502,7 @@ func _tick_air(delta: float) -> void:
 func _tick_dodge(delta: float) -> void:
 	_rest(delta)
 	var share := clampf((_clock - delta * 0.5) / DODGE_TIME, 0.0, 1.0)
-	var run := _dodge_way * DODGE_LENGTH / DODGE_TIME * lerpf(1.6, 0.4, share)
-	velocity = Vector3(run.x, _fall(delta), run.z)
-	move_and_slide()
-	_feel_floor(delta)
+	_drive(_dodge_way * DODGE_LENGTH / DODGE_TIME * lerpf(1.6, 0.4, share), INF, delta)
 	if _clock > DODGE_TIME - 0.001:
 		_go(_footing())
 
@@ -513,9 +510,7 @@ func _tick_dodge(delta: float) -> void:
 ## 발차기와 칼질. 발을 멈추고 STRIKE_AT에 한 번 닿는다.
 func _tick_act(delta: float) -> void:
 	_rest(delta)
-	_drive(Vector3.ZERO, GROUND_ACCEL, delta)
-	move_and_slide()
-	_feel_floor(delta)
+	_drive(Vector3.ZERO, GROUND_ACCEL * delta, delta)
 	if not _struck and _clock >= STRIKE_AT:
 		_struck = true
 		_strike()
@@ -523,27 +518,22 @@ func _tick_act(delta: float) -> void:
 		_go(_footing())
 
 
-## 발밑이 비어 있던 시간을 센다. 회피와 발차기 도중에도 세야 그동안 절벽을 벗어난 것을 안다.
-func _feel_floor(delta: float) -> void:
-	if is_on_floor():
-		_off_floor = 0.0
-		_peak = global_position.y
-	else:
-		_off_floor += delta
-
-
 ## 동작이 끝난 뒤의 상태. 공중에서 끝났으면 회피, 발차기, 점프를 이어 받는 땅으로 돌아가지 않는다.
 func _footing() -> State:
 	return State.GROUND if _off_floor <= GRACE else State.AIR
 
 
-func _drive(target: Vector3, accel: float, delta: float) -> void:
-	var flat := _flat(velocity).move_toward(target, accel * delta)
-	velocity = Vector3(flat.x, _fall(delta), flat.z)
-
-
-func _fall(delta: float) -> float:
-	return 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
+## 땅에서 한 틱 간다. 수평 속도는 target 쪽으로 change까지만 바뀐다. 발밑이 비어 있던 시간도 센다. 회피와 발차기
+## 도중에도 세야 그동안 절벽을 벗어난 것을 안다.
+func _drive(target: Vector3, change: float, delta: float) -> void:
+	var flat := _flat(velocity).move_toward(target, change)
+	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - GRAVITY * delta, flat.z)
+	move_and_slide()
+	if is_on_floor():
+		_off_floor = 0.0
+		_peak = global_position.y
+	else:
+		_off_floor += delta
 
 
 func _turn(way: Vector3, delta: float) -> void:
@@ -975,12 +965,12 @@ func _plan_up(eye: Vector3, inward: Vector3, lip: float, inset: float, brink: Ve
 
 
 ## 걸어서 가장자리를 넘으면 벽을 보고 돌아 붙는다. 아래에 붙을 벽이 없으면 그대로 걸어 나가 떨어진다.
-func _step_over_edge(way: Vector3) -> bool:
+func _step_over_edge(way: Vector3) -> void:
 	if _has_floor(global_position + way * RADIUS):
-		return false
+		return
 	var face := _face_below(way)
 	if face.is_empty():
-		return false
+		return
 	var normal := _limit_tilt(face["normal"])
 	var brow: Vector3 = face["position"]
 	var away := _flat(normal).normalized()
@@ -1005,8 +995,7 @@ func _step_over_edge(way: Vector3) -> bool:
 		_follow_path(beats, false)
 		_begin_wall(face, normal)
 		camera.swing_behind()
-		return true
-	return false
+		return
 
 
 ## 턱을 내려가는 박자. 두 발로 선 채 돌아서서 손으로 턱을 누르고, 한 발을 벽에 내려 디딘 다음 다른 조가 매달릴

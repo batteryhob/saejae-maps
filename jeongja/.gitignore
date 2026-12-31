@@ -1,0 +1,10 @@
+# Godot extracts these embedded textures when importing jeongja.glb.
+/jeongja_Celadon.jpg
+/jeongja_Giwa.jpg
+/jeongja_Granite.jpg
+/jeongja_Maru.jpg
+/jeongja_Pine.jpg
+
+# Default sidecars for these GLBs and their extracted pigments.
+/jeongja.glb.import
+/jeongja_*.jpg.import

@@ -1,0 +1,46 @@
+{
+ "sha256": "76e1e4de90490db2412a4d333a56740bb44d417d6a40b2878f2bd217b962b601",
+ "areas": {
+  "bend": {
+   "start": [
+    -47.64,
+    -169.04
+   ],
+   "end": [
+    -46.42,
+    -168.9
+   ],
+   "step_m": 0.02,
+   "size": 11270,
+   "grid_size": 17061,
+   "wet": 11270,
+   "connected": true,
+   "start_wet": true,
+   "end_wet": true
+  },
+  "lip": {
+   "start": [
+    -31.8,
+    -158.55
+   ],
+   "end": [
+    -29.15,
+    -156.1
+   ],
+   "step_m": 0.05,
+   "size": 40996,
+   "grid_size": 99441,
+   "wet": 40996,
+   "connected": true,
+   "start_wet": true,
+   "end_wet": true,
+   "fall": [
+    -28.15,
+    -145.65
+   ],
+   "fall_join": true,
+   "fall_wet": true,
+   "fall_size": 40996
+  }
+ }
+}

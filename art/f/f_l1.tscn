@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://hongye/bridge.gd" id="1_bridge"]
+[ext_resource type="PackedScene" path="res://hongye/f.glb" id="2_span"]
+[ext_resource type="Script" path="res://seokdeung/bridgehead.gd" id="3_lanterns"]
+
+[node name="Hongye" type="Node3D"]
+script = ExtResource("1_bridge")
+length_m = 24.083189
+
+[node name="Masonry" parent="." instance=ExtResource("2_span")]
+
+[node name="Seokdeung" type="Node3D" parent="."]
+script = ExtResource("3_lanterns")
+spots = PackedVector3Array(-10.88, -90, 2.91, 10.9, -90, -2.95)

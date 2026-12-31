@@ -1,0 +1,445 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "h",
+      "entry": "GH",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "gh_in",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f1",
+          "from": 0.26,
+          "to": 0.671
+        },
+        {
+          "op": "use",
+          "id": "h_trace",
+          "run": false,
+          "r": 1.2
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "trace",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f1",
+          "from": 0.725,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            34,
+            20,
+            218
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f2",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -11.5,
+            34,
+            112
+          ],
+          "r": 0.12,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 21,
+          "hold": {
+            "look_right": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "w1_base",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "climb",
+          "wall": "h_w1",
+          "steps": [
+            {
+              "name": "attach-p1",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "p1",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-p1",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-p2",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "move-p2",
+              "ticks": 280,
+              "hold": {
+                "move_left": 0.92,
+                "move_forward": 0.392
+              },
+              "expect": "climb"
+            },
+            {
+              "name": "p2",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-p2",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-p3",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "move-p3",
+              "ticks": 419,
+              "hold": {
+                "move_right": 0.92,
+                "move_forward": 0.392
+              },
+              "expect": "climb"
+            },
+            {
+              "name": "p3",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-p3",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-rim",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "rim",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-rim",
+              "ticks": 181,
+              "expect": "ground"
+            }
+          ],
+          "limit": 14500
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "w1_rim",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f10",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            88,
+            119,
+            -66
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f11",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            78,
+            121,
+            -113
+          ],
+          "r": 0.12,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "w2_base",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "climb",
+          "wall": "h_w2",
+          "steps": [
+            {
+              "name": "attach-p1",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "p1",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-p1",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-p2",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "move-p2",
+              "ticks": 373,
+              "hold": {
+                "move_right": 0.92,
+                "move_forward": 0.392
+              },
+              "expect": "climb"
+            },
+            {
+              "name": "p2",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-p2",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-p3",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "move-p3",
+              "ticks": 419,
+              "hold": {
+                "move_left": 0.92,
+                "move_forward": 0.392
+              },
+              "expect": "climb"
+            },
+            {
+              "name": "p3",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-p3",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-p4",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "move-p4",
+              "ticks": 326,
+              "hold": {
+                "move_right": 0.92,
+                "move_forward": 0.392
+              },
+              "expect": "climb"
+            },
+            {
+              "name": "p4",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-p4",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "attach-rim",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 200,
+              "until": "climb"
+            },
+            {
+              "name": "rim",
+              "hold": {
+                "move_forward": 1.0
+              },
+              "ticks": 1040,
+              "until": "ground"
+            },
+            {
+              "name": "rest-rim",
+              "ticks": 181,
+              "expect": "ground"
+            }
+          ],
+          "limit": 14500
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "w2_rim",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f21",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            32,
+            220,
+            -214
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f23",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -106,
+            236,
+            -294
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "prayer",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f24",
+          "from": 0,
+          "to": 0.61
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "hi_mouth",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        }
+      ],
+      "quest_only": true
+    }
+  ]
+}

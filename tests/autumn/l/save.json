@@ -1,0 +1,235 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "l",
+   "entry": "l_prayer",
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 24,
+     "sample": "l_entry"
+    },
+    {
+     "op": "go",
+     "at": [
+      -303,
+      285.45,
+      -2
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_south",
+     "from": 0.902,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      -208,
+      262.16,
+      -12
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_brow",
+     "from": 0.99,
+     "to": 0.198
+    },
+    {
+     "op": "floor",
+     "id": "l_cleft",
+     "from": 0.05,
+     "to": 0.93
+    },
+    {
+     "op": "use",
+     "id": "l_stone2",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "stones": {
+       "l_stone2": "carried"
+      }
+     }
+    },
+    {
+     "op": "hold",
+     "ticks": 12,
+     "sample": "l_stone2"
+    },
+    {
+     "op": "floor",
+     "id": "l_cleft",
+     "from": 0.93,
+     "to": 0.05
+    },
+    {
+     "op": "floor",
+     "id": "l_brow",
+     "from": 0.191,
+     "to": 0.02
+    },
+    {
+     "op": "floor",
+     "id": "l_rimw",
+     "from": 0.02,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      -226,
+      261.79,
+      5
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_south",
+     "from": 0.046,
+     "to": 1
+    },
+    {
+     "op": "use",
+     "id": "l_prayer",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "save": true
+     }
+    },
+    {
+     "op": "assert",
+     "want": {
+      "map": "l",
+      "stacked": 0,
+      "carried": "l_stone2",
+      "prayer": "l_prayer",
+      "save": true,
+      "stones": {
+       "l_stone2": "carried"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "start": "resume",
+   "steps": [
+    {
+     "op": "assert",
+     "want": {
+      "map": "l",
+      "entry": "l_prayer",
+      "stacked": 0,
+      "carried": "l_stone2",
+      "prayer": "l_prayer",
+      "save": true,
+      "stones": {
+       "l_stone2": "carried"
+      }
+     }
+    },
+    {
+     "op": "use",
+     "id": "l_plinth",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "stacked": 1
+     }
+    },
+    {
+     "op": "use",
+     "id": "l_prayer",
+     "r": 1.15,
+     "run": false,
+     "want": {
+      "save": true
+     }
+    },
+    {
+     "op": "assert",
+     "want": {
+      "map": "l",
+      "stacked": 1,
+      "carried": "",
+      "prayer": "l_prayer",
+      "save": true,
+      "stones": {
+       "l_stone2": "plinth"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "start": "resume",
+   "steps": [
+    {
+     "op": "assert",
+     "want": {
+      "map": "l",
+      "stacked": 1,
+      "carried": "",
+      "prayer": "l_prayer",
+      "save": true,
+      "stones": {
+       "l_stone2": "plinth"
+      },
+      "entry": "l_prayer"
+     }
+    },
+    {
+     "op": "go",
+     "at": [
+      -306,
+      285.6,
+      -14
+     ],
+     "r": 0.6,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -306,
+      285.6,
+      -26
+     ],
+     "r": 0.6,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -306,
+      285.5,
+      -38
+     ],
+     "r": 0.6,
+     "dy": 3
+    },
+    {
+     "op": "floor",
+     "id": "l_gate",
+     "from": 0.071,
+     "to": 0.499
+    },
+    {
+     "op": "gate",
+     "expect": "shut"
+    }
+   ]
+  }
+ ]
+}

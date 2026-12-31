@@ -1,0 +1,147 @@
+{
+ "paints": {
+  "snow": ["6d9fd3", "a8ccee", "edf5fb", "fffbf2"],
+  "withered": ["4c2c1e", "8b5733", "c18e56", "e8c48e"],
+
+  "wood_brown": ["34241f", "6d4c39", "ab815d", "dcba8c"],
+  "wood_red": ["3b2023", "7f4235", "bf714d", "eaad7a"],
+  "wood_grey": ["2f2e37", "646062", "9d968c", "d1cab6"],
+  "wood_moss": ["33362f", "6b6c53", "a6a377", "dad5a6"],
+  "wood_willow": ["36402b", "6c7a3e", "a5a953", "dcd88e"],
+  "wood_briar": ["2f3a2c", "6a7440", "aba856", "ded794"],
+  "wood_char": ["0c0b11", "1d1b23", "3c3942", "7d7a83"],
+
+  "leaf_lime": ["115f4a", "3fa648", "a3d943", "eef584"],
+  "leaf_fresh": ["126250", "38a854", "93d94f", "e4f283"],
+  "leaf_broad": ["155d42", "4fa742", "b2da46", "f2f596"],
+  "leaf_jade": ["0f5c50", "329c57", "84cf50", "dbef79"],
+  "leaf_ever": ["0a4147", "176d55", "47a254", "abd66b"],
+  "cold_ever": ["0a3340", "1b5850", "46845c", "9ab872"],
+  "leaf_willow": ["1d5c58", "4e9b70", "a0cd87", "e5f0bb"],
+  "leaf_briar": ["10574b", "389a4e", "92cc4e", "e3ef88"],
+  "leaf_azalea": ["0f5449", "2f8a4d", "76bd4f", "cfe47c"],
+
+  "wet_lime": ["0a4b43", "257f47", "72ba45", "cbe771"],
+  "wet_fresh": ["08463f", "1d7a4c", "5bb14c", "bbe06e"],
+  "wet_broad": ["0c4a3b", "31833f", "83bd43", "d5e878"],
+  "wet_jade": ["084344", "1a744d", "52a94c", "b0db66"],
+  "wet_ever": ["07363f", "11604d", "368f4e", "90c75f"],
+  "wet_willow": ["154c4b", "3c8462", "83b878", "d0e3a6"],
+
+  "fall_crimson": ["7a1230", "c92a30", "f05b38", "ff9560"],
+  "fall_scarlet": ["86241c", "d45024", "f78d32", "ffbd62"],
+  "fall_gold": ["a4660f", "e0a01a", "fbc92f", "ffe262"],
+  "fall_amber": ["8a3d18", "d27421", "f5a534", "ffcf68"],
+  "fall_straw": ["86691b", "c6a02c", "ecc947", "f8df7a"],
+  "fall_wine": ["662e26", "ab552c", "dc9040", "f3c26c"],
+  "fall_ever": ["1d4238", "3d6b42", "7e9c4c", "cfd37c"],
+
+  "bud_rust": ["46202a", "87402f", "b8643a", "d99a5c"],
+  "bloom_pink": ["a01a55", "dd3f7c", "f7709f", "ffbdd0"],
+  "bloom_magenta": ["8c2766", "c94b95", "ec8cbc", "ffd6e6"],
+  "bloom_white": ["d9a83a", "ece6d2", "fffbf1", "ffffff"],
+  "bloom_yellow": ["b9820f", "e9ba25", "fde055", "fff8b0"],
+
+  "fruit_red": ["6e1122", "c62b27", "f05d3d", "ffb792"],
+  "fruit_silver": ["72828b", "adb9b7", "e1e5da", "fcf9ec"]
+ },
+ "kinds": {
+  "ssari": {"wood": "wood_brown", "bloom": "bloom_magenta", "fruit": "fruit_red"},
+  "guksu": {"wood": "wood_red", "bloom": "bloom_white", "fruit": "fruit_red"},
+  "saenggang": {"wood": "wood_grey", "bloom": "bloom_yellow", "fruit": "fruit_red"},
+  "hwasal": {"wood": "wood_moss", "bloom": "bloom_white", "fruit": "fruit_red"},
+  "hoeyang": {"wood": "wood_grey", "bloom": "bloom_yellow", "fruit": "fruit_red"},
+  "beodeul": {"wood": "wood_willow", "bloom": "bloom_yellow", "fruit": "fruit_silver"},
+  "jjille": {"wood": "wood_briar", "bloom": "bloom_white", "fruit": "fruit_red"},
+  "cheoljjuk": {"wood": "wood_brown", "bloom": "bloom_pink", "fruit": "fruit_red"},
+  "tan": {"wood": "wood_char", "bloom": "bloom_white", "fruit": "fruit_red"}
+ },
+ "seasons": {
+  "thaw": {
+   "ssari": {"dress": "snow", "leaf": "leaf_lime"},
+   "guksu": {"dress": "snow", "leaf": "leaf_lime"},
+   "saenggang": {"dress": "snow", "leaf": "leaf_lime", "bloom_share": 1.0},
+   "hwasal": {"dress": "snow", "leaf": "leaf_lime", "fruit_share": 0.5},
+   "hoeyang": {"dress": "snow", "leaf": "cold_ever"},
+   "beodeul": {"dress": "snow", "leaf": "leaf_lime", "fruit_share": 1.0},
+   "jjille": {"dress": "snow", "leaf": "leaf_lime", "fruit_share": 0.7},
+   "cheoljjuk": {"dress": "snow", "leaf": "leaf_lime"}
+  },
+  "spring": {
+   "ssari": {"leaf": "leaf_fresh"},
+   "guksu": {"leaf": "leaf_lime", "bloom_share": 0.8},
+   "saenggang": {"leaf": "leaf_broad"},
+   "hwasal": {"leaf": "leaf_jade"},
+   "hoeyang": {"leaf": "leaf_ever"},
+   "beodeul": {"leaf": "leaf_willow"},
+   "jjille": {"leaf": "leaf_briar", "bloom_share": 1.0},
+   "cheoljjuk": {"leaf": "leaf_azalea", "leaf_size": 0.80, "bloom_share": 1.0}
+  },
+  "summer": {
+   "ssari": {"leaf": "wet_fresh", "bloom_share": 0.8},
+   "guksu": {"leaf": "wet_lime"},
+   "saenggang": {"leaf": "wet_broad"},
+   "hwasal": {"leaf": "wet_jade"},
+   "hoeyang": {"leaf": "wet_ever"},
+   "beodeul": {"leaf": "wet_willow"},
+   "jjille": {"leaf": "wet_lime"},
+   "cheoljjuk": {"leaf": "wet_jade"}
+  },
+  "autumn": {
+   "ssari": {"leaf": "fall_straw"},
+   "guksu": {"leaf": "fall_amber"},
+   "saenggang": {"leaf": "fall_gold"},
+   "hwasal": {"leaf": "fall_crimson", "fruit_share": 1.0},
+   "hoeyang": {"leaf": "fall_ever"},
+   "beodeul": {"leaf": "fall_straw"},
+   "jjille": {"leaf": "fall_wine", "leaf_share": 0.8, "fruit_share": 1.0},
+   "cheoljjuk": {"leaf": "fall_scarlet"},
+   "tan": {"leaf": "bud_rust", "leaf_share": 0.5, "uneven": 1.0}
+  },
+  "winter": {
+   "ssari": {"dress": "snow", "leaf": "leaf_lime"},
+   "guksu": {"dress": "snow", "leaf": "leaf_lime"},
+   "saenggang": {"dress": "snow", "leaf": "leaf_lime"},
+   "hwasal": {"dress": "snow", "leaf": "leaf_lime", "fruit_share": 0.7},
+   "hoeyang": {"dress": "snow", "leaf": "cold_ever"},
+   "beodeul": {"dress": "snow", "leaf": "leaf_lime"},
+   "jjille": {"dress": "snow", "leaf": "leaf_lime", "fruit_share": 1.0},
+   "cheoljjuk": {"dress": "snow", "leaf": "leaf_lime"}
+  }
+ },
+ "maps": {
+  "a": {"season": "thaw", "snow": 0.62},
+  "b": {"season": "thaw", "snow": 0.40},
+  "c": {"season": "thaw", "snow": 0.12, "kinds": {
+   "ssari": {"dress": "leaf", "leaf": "leaf_fresh", "leaf_share": 0.55, "leaf_size": 0.62},
+   "guksu": {"dress": "leaf", "leaf": "leaf_lime", "leaf_share": 0.62, "leaf_size": 0.58, "bloom_share": 0.0},
+   "hwasal": {"dress": "leaf", "leaf": "leaf_jade", "leaf_share": 0.50, "leaf_size": 0.60},
+   "hoeyang": {"leaf": "leaf_ever"},
+   "jjille": {"dress": "leaf", "leaf": "leaf_briar", "leaf_share": 0.60, "leaf_size": 0.62, "bloom_share": 0.0},
+   "cheoljjuk": {"dress": "leaf", "leaf": "leaf_azalea", "leaf_share": 0.30, "leaf_size": 0.55, "bloom_share": 1.0}
+  }},
+  "d": {"season": "spring"},
+  "e": {"season": "spring"},
+  "f": {"season": "spring"},
+  "g": {"season": "summer"},
+  "h": {"season": "summer"},
+  "i": {"season": "summer"},
+  "j": {"season": "autumn"},
+  "k": {"season": "autumn", "kinds": {
+   "ssari": {"leaf_share": 0.86},
+   "guksu": {"leaf_share": 0.86},
+   "saenggang": {"leaf_share": 0.80}
+  }},
+  "l": {"season": "autumn", "kinds": {
+   "ssari": {"leaf_share": 0.55},
+   "guksu": {"leaf": "fall_wine", "leaf_share": 0.60},
+   "saenggang": {"leaf": "fall_amber", "leaf_share": 0.55},
+   "hwasal": {"leaf_share": 0.65},
+   "jjille": {"leaf_share": 0.50},
+   "cheoljjuk": {"leaf_share": 0.65}
+  }},
+  "m": {"season": "winter", "snow": 1.0},
+  "n": {"season": "winter", "snow": 1.0},
+  "o": {"season": "winter", "snow": 1.0}
+ }
+}

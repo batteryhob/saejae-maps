@@ -1,0 +1,15 @@
+{
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "stage": 2,
+  "id": "e",
+  "kind": "input-replay",
+  "direct_m": 771.51,
+  "direct_s": 130.67,
+  "side_m": 296.9,
+  "side_s": 50.2,
+  "direct_plan": "first-walk",
+  "side_plan": "rework/e-west-walk",
+  "side": "E 갈림에서 두 번째 전투터, 서편 골",
+  "optional_skipped": true,
+  "rejoined": true
+}

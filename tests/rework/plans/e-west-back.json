@@ -1,0 +1,110 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "e",
+      "entry": "DE",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "e_entry"
+        },
+        {
+          "op": "floor",
+          "id": "e_f1",
+          "from": 0.17,
+          "to": 0.82
+        },
+        {
+          "op": "floor",
+          "id": "e_f1",
+          "from": 0.82,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            10,
+            33.6,
+            134
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "e_f2",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "go",
+          "at": [
+            -100,
+            61.65,
+            27
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_arena2"
+        },
+        {
+          "op": "go",
+          "at": [
+            -112,
+            62,
+            26
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "e_f17",
+          "from": 0.97,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -101,
+            43.6,
+            171
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_basin"
+        },
+        {
+          "op": "floor",
+          "id": "e_f16",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "e_f1",
+          "from": 0.8,
+          "to": 0.17
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_back_de"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true
+    }
+  ]
+}

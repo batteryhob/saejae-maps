@@ -1,0 +1,18 @@
+[
+ {"id": "yard-n", "x": 0, "z": -3, "yaw_deg": 0, "pitch_deg": -8},
+ {"id": "yard-w", "x": 0, "z": -3, "yaw_deg": 50, "pitch_deg": -8},
+ {"id": "yard-rim", "x": 4, "z": -3, "yaw_deg": -51, "pitch_deg": -18},
+ {"id": "bend-e", "x": -55, "z": -20, "yaw_deg": -62, "pitch_deg": -8},
+ {"id": "basin-e", "x": 20, "z": -41, "yaw_deg": -84, "pitch_deg": -8},
+ {"id": "outlet", "x": 31, "z": -42, "yaw_deg": -120, "pitch_deg": -12},
+ {"id": "rapids", "x": -89, "z": 2, "yaw_deg": -42, "pitch_deg": -8},
+ {"id": "arena-n", "x": -104, "z": 2, "yaw_deg": 0, "pitch_deg": -8},
+ {"id": "pool", "x": -222, "z": -18, "yaw_deg": 0, "pitch_deg": -8},
+ {"id": "pool-s", "x": -222, "z": -41, "yaw_deg": 176, "pitch_deg": -10},
+ {"id": "lip-n", "x": -219, "z": -60, "yaw_deg": 30, "pitch_deg": -14},
+ {"id": "lip-w", "x": -219, "z": -61, "yaw_deg": 80, "pitch_deg": -10},
+ {"id": "yard2-n", "x": -36, "z": -137, "yaw_deg": 10, "pitch_deg": -8},
+ {"id": "source", "x": -38, "z": -147, "yaw_deg": -42, "pitch_deg": -6},
+ {"id": "neck", "x": -150, "z": -174.3, "yaw_deg": 75, "pitch_deg": -8},
+ {"id": "herb", "x": -96, "z": -178.6, "yaw_deg": 88, "pitch_deg": -10}
+]

@@ -1,0 +1,97 @@
+{
+  "runtime": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
+  "size": [
+    1280,
+    720
+  ],
+  "fields": {
+    "a": {
+      "comparisons": 15,
+      "proxies": 3,
+      "changed": {
+        "a-west-check": {
+          "pixels": 378,
+          "bbox": [
+            363,
+            184,
+            927,
+            281
+          ],
+          "with_crown": "06ad52182decafa98f88afcece84a7466ecc0aacd30aea95b5f0c99c71a7cd6e",
+          "without_crown": "1dc164cbe53ead1e70e07d6b203fa500b7c6bae450eaea58df88713759cb8799"
+        },
+        "a-high-check": {
+          "pixels": 326,
+          "bbox": [
+            473,
+            603,
+            491,
+            630
+          ],
+          "with_crown": "9a30b4e4cdb76beb31be0899a96abebe0f87ff054600ef302082d9cba001bfa0",
+          "without_crown": "40e4434560e01a0ffc646bb27471ab7b4d29285ba4f2d52952cefea924b9bb89"
+        }
+      }
+    },
+    "b": {
+      "comparisons": 14,
+      "proxies": 3,
+      "changed": {}
+    },
+    "c": {
+      "comparisons": 8,
+      "proxies": 3,
+      "changed": {}
+    },
+    "d": {
+      "comparisons": 18,
+      "proxies": 1,
+      "changed": {
+        "d-east-south-check": {
+          "pixels": 101,
+          "bbox": [
+            525,
+            169,
+            543,
+            187
+          ],
+          "with_crown": "f13b80a51e27a87d6c7efaa6bce498cb8114dc04f4c9d2a3c9c80a66841c179c",
+          "without_crown": "797a2d980d47ff232b9758c76d8eb99b9529a45ca5f4800811624e87ab1f9eb8"
+        }
+      }
+    },
+    "e": {
+      "comparisons": 0,
+      "proxies": 0,
+      "changed": {}
+    },
+    "f": {
+      "comparisons": 18,
+      "proxies": 2,
+      "changed": {
+        "f-retreat": {
+          "pixels": 3274,
+          "bbox": [
+            532,
+            202,
+            661,
+            318
+          ],
+          "with_crown": "a142d9951fd2d1d3335a64878205b1cc0a6054ea30b7b85938ffea4ec6dc0c37",
+          "without_crown": "3186c9f039b5a8159e2bf1ef3d77f25aea73feed2b03f56806045009cde63b3b"
+        },
+        "f-return": {
+          "pixels": 14509,
+          "bbox": [
+            0,
+            130,
+            326,
+            348
+          ],
+          "with_crown": "33a40328e46143f1113c4a442d5a6baa76b2955092173ce827909eb767871320",
+          "without_crown": "444275d071e5f42ba03b1cf8caea7184adfa13167f430a9ab84716d33da0a6ad"
+        }
+      }
+    }
+  }
+}

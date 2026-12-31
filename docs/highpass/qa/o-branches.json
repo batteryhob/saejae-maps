@@ -1,0 +1,1687 @@
+{
+  "runtime": "3509889683c78782f63754af26742b2e327b945d98993a8ffe62438349c39af3",
+  "checked_runtime_files": 75,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "pad": true,
+  "hz": 60,
+  "scope": "stand positions the player at the wall. Only states after stand (step > 0) enter stamina, states, descent and landings. Ticks and hash cover the full run. Each descent is measured from the highest prior position, including deliberate downward climbing. Landings exclude walking to a ledge. rests_checked and not_seen only apply to automatic way commands.",
+  "passed_on_first_attempt": [
+    {
+      "name": "o_w1-1",
+      "ticks": 7080,
+      "error": "",
+      "max_descent_m": 0.033,
+      "min_stamina": 46.667,
+      "states": {
+        "ground": 1377,
+        "climb": 5224,
+        "mantle": 449
+      },
+      "landings": [
+        {
+          "t": 677,
+          "height": 58.08,
+          "prior": "mantle",
+          "left": 63.07
+        },
+        {
+          "t": 1529,
+          "height": 72.14,
+          "prior": "mantle",
+          "left": 54.0
+        },
+        {
+          "t": 2506,
+          "height": 87.15,
+          "prior": "mantle",
+          "left": 46.87
+        },
+        {
+          "t": 3481,
+          "height": 102.19,
+          "prior": "mantle",
+          "left": 47.53
+        },
+        {
+          "t": 4472,
+          "height": 117.12,
+          "prior": "mantle",
+          "left": 46.67
+        },
+        {
+          "t": 5448,
+          "height": 132.14,
+          "prior": "mantle",
+          "left": 47.6
+        },
+        {
+          "t": 6355,
+          "height": 147.15,
+          "prior": "mantle",
+          "left": 52.33
+        },
+        {
+          "t": 7080,
+          "height": 161.74,
+          "prior": "mantle",
+          "left": 63.73
+        }
+      ],
+      "rests_checked": [
+        "o_w1_p8",
+        "o_w1_p9",
+        "o_w1_p10",
+        "o_w1_p11",
+        "o_w1_p12",
+        "o_w1_p13",
+        "o_w1_p14"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 2.96155556232575e-05,
+        "cam_yaw": -7.8846185592443,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w1",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 7081,
+        "pos": [
+          -1.28713798522949,
+          161.740173339844,
+          112.989204406738
+        ],
+        "slope": 28.2908535705098,
+        "stamina": 63.7333333333354,
+        "state": "ground",
+        "step": 1,
+        "tick": 7080,
+        "vel": [
+          0.049781795591116,
+          0.124511711299419,
+          -0.359344452619553
+        ],
+        "wall": "",
+        "yaw": -7.88454156652552
+      },
+      "frames_sha256": "cc51d5f382d3817c5032f7ff0e6d9af6dc7e7d625fc8f063893595f06b0ed17d",
+      "events_sha256": "3cbac770c7399eaab25f43919208541b5675b8f4bbd412dc57e55e6a50a8825f"
+    },
+    {
+      "name": "o_w1-2",
+      "ticks": 7265,
+      "error": "",
+      "max_descent_m": 0.046,
+      "min_stamina": 44.4,
+      "states": {
+        "ground": 1414,
+        "climb": 5373,
+        "mantle": 448
+      },
+      "landings": [
+        {
+          "t": 726,
+          "height": 60.14,
+          "prior": "mantle",
+          "left": 60.6
+        },
+        {
+          "t": 1681,
+          "height": 75.16,
+          "prior": "mantle",
+          "left": 47.73
+        },
+        {
+          "t": 2693,
+          "height": 90.1,
+          "prior": "mantle",
+          "left": 45.07
+        },
+        {
+          "t": 3664,
+          "height": 105.16,
+          "prior": "mantle",
+          "left": 48.33
+        },
+        {
+          "t": 4686,
+          "height": 120.18,
+          "prior": "mantle",
+          "left": 44.4
+        },
+        {
+          "t": 5660,
+          "height": 135.14,
+          "prior": "mantle",
+          "left": 48.13
+        },
+        {
+          "t": 6579,
+          "height": 149.11,
+          "prior": "mantle",
+          "left": 51.2
+        },
+        {
+          "t": 7265,
+          "height": 162.68,
+          "prior": "mantle",
+          "left": 66.47
+        }
+      ],
+      "rests_checked": [
+        "o_w1_p15",
+        "o_w1_p16",
+        "o_w1_p17",
+        "o_w1_p18",
+        "o_w1_p19",
+        "o_w1_p20",
+        "o_w1_p21"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 0.000101321613631918,
+        "cam_yaw": 19.7278092161953,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w1",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 7266,
+        "pos": [
+          -51.7791442871094,
+          162.678863525391,
+          100.545677185059
+        ],
+        "slope": 30.0989053891024,
+        "stamina": 66.4666666666686,
+        "state": "ground",
+        "step": 1,
+        "tick": 7265,
+        "vel": [
+          -0.334167450666428,
+          0.471496552228928,
+          -0.932006776332855
+        ],
+        "wall": "",
+        "yaw": 19.7274868231334
+      },
+      "frames_sha256": "3288e93784bc43b491616fda1d4f9bb2c57fa902faddb1a611b3bdab644b71d7",
+      "events_sha256": "951299df473c0590e6f44bca5785e2d8228d8a79ade70f7372eb11fc95d1a1cb"
+    },
+    {
+      "name": "o_w1-4",
+      "ticks": 7177,
+      "error": "",
+      "max_descent_m": 0.054,
+      "min_stamina": 44.133,
+      "states": {
+        "ground": 1414,
+        "climb": 5285,
+        "mantle": 448
+      },
+      "landings": [
+        {
+          "t": 766,
+          "height": 60.17,
+          "prior": "mantle",
+          "left": 58.07
+        },
+        {
+          "t": 1637,
+          "height": 76.14,
+          "prior": "mantle",
+          "left": 53.33
+        },
+        {
+          "t": 2582,
+          "height": 91.14,
+          "prior": "mantle",
+          "left": 49.27
+        },
+        {
+          "t": 3607,
+          "height": 104.1,
+          "prior": "mantle",
+          "left": 44.13
+        },
+        {
+          "t": 4568,
+          "height": 119.03,
+          "prior": "mantle",
+          "left": 49.07
+        },
+        {
+          "t": 5506,
+          "height": 133.09,
+          "prior": "mantle",
+          "left": 50.0
+        },
+        {
+          "t": 6463,
+          "height": 148.15,
+          "prior": "mantle",
+          "left": 48.73
+        },
+        {
+          "t": 7177,
+          "height": 162.15,
+          "prior": "mantle",
+          "left": 65.2
+        }
+      ],
+      "rests_checked": [
+        "o_w1_p24",
+        "o_w1_p25",
+        "o_w1_p26",
+        "o_w1_p4",
+        "o_w1_p5",
+        "o_w1_p6",
+        "o_w1_p7"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 5.72999499989356e-05,
+        "cam_yaw": 18.0704297101706,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w1",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 7178,
+        "pos": [
+          33.3072052001953,
+          162.152938842773,
+          100.977699279785
+        ],
+        "slope": 24.1247626107876,
+        "stamina": 65.200000000002,
+        "state": "ground",
+        "step": 1,
+        "tick": 7177,
+        "vel": [
+          -0.299606293439865,
+          0.478820770978928,
+          -0.91781610250473
+        ],
+        "wall": "",
+        "yaw": 18.0702199682052
+      },
+      "frames_sha256": "a1e45683f977b111baa827017ca4ec4bd0e6892d5b75b516afbf14c589ac34ab",
+      "events_sha256": "af40eae9ace7f9c1d4493609142a8399af8aba2c2287ad9c6ade65768655bc61"
+    },
+    {
+      "name": "o_w2-2",
+      "ticks": 6029,
+      "error": "",
+      "max_descent_m": 0.03,
+      "min_stamina": 47.133,
+      "states": {
+        "ground": 1228,
+        "climb": 4379,
+        "mantle": 392
+      },
+      "landings": [
+        {
+          "t": 673,
+          "height": 196.13,
+          "prior": "mantle",
+          "left": 68.0
+        },
+        {
+          "t": 1532,
+          "height": 210.1,
+          "prior": "mantle",
+          "left": 53.07
+        },
+        {
+          "t": 2500,
+          "height": 225.08,
+          "prior": "mantle",
+          "left": 47.73
+        },
+        {
+          "t": 3478,
+          "height": 239.13,
+          "prior": "mantle",
+          "left": 47.13
+        },
+        {
+          "t": 4269,
+          "height": 254.12,
+          "prior": "mantle",
+          "left": 59.93
+        },
+        {
+          "t": 5157,
+          "height": 269.07,
+          "prior": "mantle",
+          "left": 52.27
+        },
+        {
+          "t": 6029,
+          "height": 287.79,
+          "prior": "mantle",
+          "left": 53.8
+        }
+      ],
+      "rests_checked": [
+        "o_w2_p14",
+        "o_w2_p15",
+        "o_w2_p16",
+        "o_w2_p17",
+        "o_w2_p10",
+        "o_w2_p18"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 3.39018619307648e-07,
+        "cam_yaw": -151.424396331355,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w2",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 6030,
+        "pos": [
+          -32.6535263061523,
+          287.787872314453,
+          -92.2683944702148
+        ],
+        "slope": 29.4180174911222,
+        "stamina": 53.8000000000015,
+        "state": "ground",
+        "step": 1,
+        "tick": 6029,
+        "vel": [
+          0.302352875471115,
+          0.291137665510178,
+          0.5548095703125
+        ],
+        "wall": "",
+        "yaw": -151.424392314212
+      },
+      "frames_sha256": "dc3a1eabacb1c40cb2debd65e63e3d2ccfcf0246cd0472b449c6258ce73e8d78",
+      "events_sha256": "745d80c20b0469d7a979a5e5f3885da2f7f910ba3307c0e87c4fbc33bd7dc0ab"
+    },
+    {
+      "name": "o_w2-3",
+      "ticks": 6841,
+      "error": "",
+      "max_descent_m": 0.035,
+      "min_stamina": 46.2,
+      "states": {
+        "ground": 1400,
+        "climb": 4963,
+        "mantle": 448
+      },
+      "landings": [
+        {
+          "t": 616,
+          "height": 193.16,
+          "prior": "mantle",
+          "left": 69.13
+        },
+        {
+          "t": 1516,
+          "height": 208.12,
+          "prior": "mantle",
+          "left": 50.67
+        },
+        {
+          "t": 2495,
+          "height": 222.03,
+          "prior": "mantle",
+          "left": 46.87
+        },
+        {
+          "t": 3468,
+          "height": 237.07,
+          "prior": "mantle",
+          "left": 47.87
+        },
+        {
+          "t": 4463,
+          "height": 252.11,
+          "prior": "mantle",
+          "left": 46.2
+        },
+        {
+          "t": 5335,
+          "height": 268.09,
+          "prior": "mantle",
+          "left": 55.0
+        },
+        {
+          "t": 6216,
+          "height": 281.14,
+          "prior": "mantle",
+          "left": 53.33
+        },
+        {
+          "t": 6841,
+          "height": 292.9,
+          "prior": "mantle",
+          "left": 70.2
+        }
+      ],
+      "rests_checked": [
+        "o_w2_p19",
+        "o_w2_p20",
+        "o_w2_p21",
+        "o_w2_p22",
+        "o_w2_p23",
+        "o_w2_p12",
+        "o_w2_p24"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 0.000543646789026455,
+        "cam_yaw": -108.489440935318,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w2",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 6842,
+        "pos": [
+          -54.1552467346191,
+          292.903839111328,
+          -57.9449882507324
+        ],
+        "slope": 27.1465509977225,
+        "stamina": 70.2000000000017,
+        "state": "ground",
+        "step": 1,
+        "tick": 6841,
+        "vel": [
+          1.2718962430954,
+          0.410156220197678,
+          0.425262421369553
+        ],
+        "wall": "",
+        "yaw": -108.48795171968
+      },
+      "frames_sha256": "3f007f8f643b53e3c6f0f4328085d320f04b8f96e74b67b7ca8ceebf47fb98f4",
+      "events_sha256": "7f304537fc25c22f63f8ab18e8fd87f5353934bdc38ad22214a3dde7ea659c59"
+    },
+    {
+      "name": "o_w3-1",
+      "ticks": 2987,
+      "error": "",
+      "max_descent_m": 0.03,
+      "min_stamina": 54.667,
+      "states": {
+        "ground": 668,
+        "climb": 2065,
+        "mantle": 224
+      },
+      "landings": [
+        {
+          "t": 681,
+          "height": 74.11,
+          "prior": "mantle",
+          "left": 67.0
+        },
+        {
+          "t": 1519,
+          "height": 88.08,
+          "prior": "mantle",
+          "left": 54.67
+        },
+        {
+          "t": 2377,
+          "height": 101.09,
+          "prior": "mantle",
+          "left": 54.73
+        },
+        {
+          "t": 2987,
+          "height": 112.52,
+          "prior": "mantle",
+          "left": 71.0
+        }
+      ],
+      "rests_checked": [
+        "o_w3_p4",
+        "o_w3_p5",
+        "o_w3_p6"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 0.000779224933842897,
+        "cam_yaw": 161.346780495747,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w3",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 2988,
+        "pos": [
+          -155.850982666016,
+          112.518264770508,
+          166.937393188477
+        ],
+        "slope": 27.3587752205186,
+        "stamina": 71.0000000000016,
+        "state": "ground",
+        "step": 1,
+        "tick": 2987,
+        "vel": [
+          -0.103454582393169,
+          0.156097397208214,
+          0.307617157697678
+        ],
+        "wall": "",
+        "yaw": 161.349176272618
+      },
+      "frames_sha256": "a2303d9e617aa4038d8e57a4f867da40c399764ad9f1cdf082baee31aed72d68",
+      "events_sha256": "0f443730110e0804e33cd662c9ed08863ceed5ba63059e7ea3275b6239810047"
+    },
+    {
+      "name": "o_w3-2",
+      "ticks": 2721,
+      "error": "",
+      "max_descent_m": 0.033,
+      "min_stamina": 59.467,
+      "states": {
+        "ground": 632,
+        "climb": 1835,
+        "mantle": 224
+      },
+      "landings": [
+        {
+          "t": 725,
+          "height": 77.16,
+          "prior": "mantle",
+          "left": 63.33
+        },
+        {
+          "t": 1498,
+          "height": 90.12,
+          "prior": "mantle",
+          "left": 59.47
+        },
+        {
+          "t": 2143,
+          "height": 101.05,
+          "prior": "mantle",
+          "left": 68.2
+        },
+        {
+          "t": 2721,
+          "height": 112.48,
+          "prior": "mantle",
+          "left": 71.73
+        }
+      ],
+      "rests_checked": [
+        "o_w3_p7",
+        "o_w3_p8",
+        "o_w3_p6"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 0.00108387704787977,
+        "cam_yaw": 163.040074851761,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w3",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 2722,
+        "pos": [
+          -155.445419311523,
+          112.479988098145,
+          167.075698852539
+        ],
+        "slope": 21.617161109855,
+        "stamina": 71.7333333333349,
+        "state": "ground",
+        "step": 1,
+        "tick": 2721,
+        "vel": [
+          -0.176696762442589,
+          0.298004120588303,
+          0.578613221645355
+        ],
+        "wall": "",
+        "yaw": 163.037380469391
+      },
+      "frames_sha256": "c01477a7635928588acc51b62c3c8ae294758a1f07e78815f71c1b54527d1e41",
+      "events_sha256": "2a617e8f14978a26bc9427f24354c3e54470f96d9a7191e0ebd9683a13559640"
+    },
+    {
+      "name": "o_w5-1",
+      "ticks": 2185,
+      "error": "",
+      "max_descent_m": 0.03,
+      "min_stamina": 57.933,
+      "states": {
+        "ground": 499,
+        "climb": 1488,
+        "mantle": 168
+      },
+      "landings": [
+        {
+          "t": 767,
+          "height": 146.08,
+          "prior": "mantle",
+          "left": 61.53
+        },
+        {
+          "t": 1563,
+          "height": 159.05,
+          "prior": "mantle",
+          "left": 57.93
+        },
+        {
+          "t": 2185,
+          "height": 171.43,
+          "prior": "mantle",
+          "left": 70.13
+        }
+      ],
+      "rests_checked": [
+        "o_w5_p3",
+        "o_w5_p4"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 0.000527579598238711,
+        "cam_yaw": 178.318670105548,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w5",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 2186,
+        "pos": [
+          86.3944396972656,
+          171.426666259766,
+          -171.552398681641
+        ],
+        "slope": 18.7755975094546,
+        "stamina": 70.133333333335,
+        "state": "ground",
+        "step": 1,
+        "tick": 2185,
+        "vel": [
+          -0.03387451171875,
+          0.55938720703125,
+          1.15173327922821
+        ],
+        "wall": "",
+        "yaw": 178.317592812599
+      },
+      "frames_sha256": "52fb3fc1b9d3595ff5196273bb947e53da14c7f00cbac7d37c7fc34ae99d40ef",
+      "events_sha256": "185155e89329d69a774d22b522c53fd1795845981f649ec8257eacbe428bd22c"
+    },
+    {
+      "name": "o_w6-1",
+      "ticks": 2354,
+      "error": "",
+      "max_descent_m": 0.034,
+      "min_stamina": 55.133,
+      "states": {
+        "ground": 480,
+        "climb": 1675,
+        "mantle": 169
+      },
+      "landings": [
+        {
+          "t": 692,
+          "height": 260.12,
+          "prior": "mantle",
+          "left": 64.93
+        },
+        {
+          "t": 1527,
+          "height": 273.12,
+          "prior": "mantle",
+          "left": 55.13
+        },
+        {
+          "t": 2354,
+          "height": 290.51,
+          "prior": "mantle",
+          "left": 57.0
+        }
+      ],
+      "rests_checked": [
+        "o_w6_p3",
+        "o_w6_p2"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 1.4744716925674e-06,
+        "cam_yaw": 104.311719247803,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w6",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 2355,
+        "pos": [
+          184.013961791992,
+          290.505126953125,
+          26.5538425445557
+        ],
+        "slope": 27.9939162189854,
+        "stamina": 57.0000000000017,
+        "state": "ground",
+        "step": 1,
+        "tick": 2354,
+        "vel": [
+          -0.302123993635178,
+          0.13916015625,
+          0.0771331712603569
+        ],
+        "wall": "",
+        "yaw": 104.311714513945
+      },
+      "frames_sha256": "f7fc747455f83fc3c208cd4418b68bbb3983ac63891d6fc68e053c5eb14a664c",
+      "events_sha256": "e4ee6237c45aad5be16da4b53e47249db5b047e9151a8ff44509c078d58bb7fe"
+    },
+    {
+      "name": "o_w8-1",
+      "ticks": 2219,
+      "error": "",
+      "max_descent_m": 0.034,
+      "min_stamina": 54.267,
+      "states": {
+        "ground": 442,
+        "climb": 1576,
+        "mantle": 171
+      },
+      "landings": [
+        {
+          "t": 657,
+          "height": 130.15,
+          "prior": "mantle",
+          "left": 64.73
+        },
+        {
+          "t": 1504,
+          "height": 145.15,
+          "prior": "mantle",
+          "left": 54.27
+        },
+        {
+          "t": 2219,
+          "height": 159.55,
+          "prior": "mantle",
+          "left": 64.53
+        }
+      ],
+      "rests_checked": [
+        "o_w8_p3",
+        "o_w8_p4"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 4.24488470033629e-05,
+        "cam_yaw": -9.41615422752391,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w8",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 2220,
+        "pos": [
+          -13.7092056274414,
+          159.553237915039,
+          -218.259170532227
+        ],
+        "slope": 28.3679954345432,
+        "stamina": 64.5333333333353,
+        "state": "ground",
+        "step": 1,
+        "tick": 2219,
+        "vel": [
+          0.035247802734375,
+          0.0842285081744194,
+          -0.212402328848839
+        ],
+        "wall": "",
+        "yaw": -9.41627466715071
+      },
+      "frames_sha256": "b3599c3ed1ae3f3e43929eea230405262d720d34d132d46f30e04b09c7630e45",
+      "events_sha256": "e295e4eece6afee26fd679d92c1b3f189a74eb6cf8bdfcb6b9fbf55561167445"
+    },
+    {
+      "name": "o_w8-2",
+      "ticks": 2174,
+      "error": "",
+      "max_descent_m": 0.04,
+      "min_stamina": 58.2,
+      "states": {
+        "ground": 442,
+        "climb": 1534,
+        "mantle": 168
+      },
+      "landings": [
+        {
+          "t": 743,
+          "height": 133.18,
+          "prior": "mantle",
+          "left": 59.13
+        },
+        {
+          "t": 1541,
+          "height": 147.09,
+          "prior": "mantle",
+          "left": 58.2
+        },
+        {
+          "t": 2174,
+          "height": 159.52,
+          "prior": "mantle",
+          "left": 69.2
+        }
+      ],
+      "rests_checked": [
+        "o_w8_p5",
+        "o_w8_p6"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 0.00034664449722205,
+        "cam_yaw": 21.7170906418131,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w8",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 2175,
+        "pos": [
+          -6.11579656600952,
+          159.515502929688,
+          -219.201156616211
+        ],
+        "slope": 25.2388245210246,
+        "stamina": 69.2000000000018,
+        "state": "ground",
+        "step": 1,
+        "tick": 2174,
+        "vel": [
+          -0.419454544782639,
+          0.50537109375,
+          -1.0528564453125
+        ],
+        "wall": "",
+        "yaw": 21.7160707867732
+      },
+      "frames_sha256": "b935d0eff5fc60f9bc298ed417d002f4ec5630248eced398538f2afece4eb278",
+      "events_sha256": "25c108c28fca1ec31c2d520fbbf63c2d4fa425947e63c4b760c48c2ff08907c8"
+    },
+    {
+      "name": "o_w10-1",
+      "ticks": 6831,
+      "error": "",
+      "max_descent_m": 0.036,
+      "min_stamina": 48.333,
+      "states": {
+        "ground": 1365,
+        "climb": 4988,
+        "mantle": 448
+      },
+      "landings": [
+        {
+          "t": 756,
+          "height": 191.07,
+          "prior": "mantle",
+          "left": 58.73
+        },
+        {
+          "t": 1614,
+          "height": 206.19,
+          "prior": "mantle",
+          "left": 54.2
+        },
+        {
+          "t": 2559,
+          "height": 221.12,
+          "prior": "mantle",
+          "left": 48.4
+        },
+        {
+          "t": 3521,
+          "height": 236.1,
+          "prior": "mantle",
+          "left": 48.33
+        },
+        {
+          "t": 4442,
+          "height": 250.17,
+          "prior": "mantle",
+          "left": 50.87
+        },
+        {
+          "t": 5389,
+          "height": 264.09,
+          "prior": "mantle",
+          "left": 49.4
+        },
+        {
+          "t": 6204,
+          "height": 277.06,
+          "prior": "mantle",
+          "left": 58.13
+        },
+        {
+          "t": 6831,
+          "height": 289.46,
+          "prior": "mantle",
+          "left": 69.53
+        }
+      ],
+      "rests_checked": [
+        "o_w10_p8",
+        "o_w10_p9",
+        "o_w10_p10",
+        "o_w10_p11",
+        "o_w10_p12",
+        "o_w10_p13",
+        "o_w10_p14"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 0.000402743446925907,
+        "cam_yaw": -6.6735881510922,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w10",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 6832,
+        "pos": [
+          102.772201538086,
+          289.461944580078,
+          21.6257553100586
+        ],
+        "slope": 26.8636838358883,
+        "stamina": 69.5333333333351,
+        "state": "ground",
+        "step": 1,
+        "tick": 6831,
+        "vel": [
+          0.150146469473839,
+          0.466918915510178,
+          -1.28540027141571
+        ],
+        "wall": "",
+        "yaw": -6.67269781435695
+      },
+      "frames_sha256": "1c98c7f818c6e5501dabac0b72b34969457fa79142e331e058a47ace0482a992",
+      "events_sha256": "ee88e88e4c8b51818092315897ec0ff934370e7e72638cd216e3bfe4d04eff22"
+    }
+  ],
+  "rejected_fixed_angle": [
+    {
+      "name": "o_w2-1",
+      "ticks": 6028,
+      "error": "no sideways progress toward p9",
+      "max_descent_m": 22.879,
+      "min_stamina": 0.0,
+      "states": {
+        "ground": 1069,
+        "climb": 4619,
+        "mantle": 218,
+        "air": 92
+      },
+      "landings": [
+        {
+          "t": 716,
+          "height": 200.18,
+          "prior": "mantle",
+          "left": 64.33
+        },
+        {
+          "t": 1586,
+          "height": 214.17,
+          "prior": "mantle",
+          "left": 53.6
+        },
+        {
+          "t": 2534,
+          "height": 228.14,
+          "prior": "mantle",
+          "left": 48.73
+        },
+        {
+          "t": 4317,
+          "height": 234.56,
+          "prior": "air",
+          "left": 0.0
+        },
+        {
+          "t": 4990,
+          "height": 239.11,
+          "prior": "mantle",
+          "left": 71.07
+        }
+      ],
+      "rests_checked": [],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 6.41500721694297e-10,
+        "cam_yaw": -157.858449808259,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w2",
+        "focus": "",
+        "hold": {
+          "move_forward": 0.392,
+          "move_right": 0.92
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 6029,
+        "pos": [
+          -26.4182872772217,
+          248.471740722656,
+          -98.0902404785156
+        ],
+        "slope": 84.8474717191606,
+        "stamina": 39.9333333333342,
+        "state": "climb",
+        "step": 1,
+        "tick": 6028,
+        "vel": [
+          -1.17244708538055,
+          0.625305116176605,
+          0.536956787109375
+        ],
+        "wall": "o_w2",
+        "yaw": -157.858444172743
+      },
+      "frames_sha256": "dbf6409bbf4495fde8c1189e5a0bdaf21d059f1bc7bf9d3c0f685ecb26f99252",
+      "events_sha256": "f6145707d4f1c10bde675a8d8a55afb00d5348c930dd0d712dabce68874e7d79"
+    },
+    {
+      "name": "o_w4-2",
+      "ticks": 7050,
+      "error": "",
+      "max_descent_m": 23.612,
+      "min_stamina": 0.0,
+      "states": {
+        "ground": 1290,
+        "climb": 5300,
+        "mantle": 336,
+        "air": 94
+      },
+      "landings": [
+        {
+          "t": 684,
+          "height": 93.16,
+          "prior": "mantle",
+          "left": 63.8
+        },
+        {
+          "t": 1552,
+          "height": 108.03,
+          "prior": "mantle",
+          "left": 53.53
+        },
+        {
+          "t": 2557,
+          "height": 122.03,
+          "prior": "mantle",
+          "left": 47.87
+        },
+        {
+          "t": 3428,
+          "height": 136.03,
+          "prior": "mantle",
+          "left": 54.67
+        },
+        {
+          "t": 5195,
+          "height": 141.58,
+          "prior": "air",
+          "left": 0.0
+        },
+        {
+          "t": 6187,
+          "height": 157.05,
+          "prior": "mantle",
+          "left": 49.8
+        },
+        {
+          "t": 7050,
+          "height": 175.49,
+          "prior": "mantle",
+          "left": 54.67
+        }
+      ],
+      "rests_checked": [
+        "o_w4_p11",
+        "o_w4_p12",
+        "o_w4_p13",
+        "o_w4_p14",
+        "o_w4_p9",
+        "o_w4_p10"
+      ],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 5.00723989486008e-07,
+        "cam_yaw": -100.93267406983,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w4",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 7051,
+        "pos": [
+          -137.379257202148,
+          175.487609863281,
+          -8.12922477722168
+        ],
+        "slope": 28.1754985056174,
+        "stamina": 54.6666666666682,
+        "state": "ground",
+        "step": 1,
+        "tick": 7050,
+        "vel": [
+          0.174865707755089,
+          0.0878906175494194,
+          0.0338172912597656
+        ],
+        "wall": "",
+        "yaw": -100.932669667378
+      },
+      "frames_sha256": "70ecd3802c25ac46fd38861957c9c25ed5f6dda3a6325cbd7086067bec25eff5",
+      "events_sha256": "ebf1dac044666f2ff0d9063f4d04ba3f135af0ed123723464bfbf5b93b7ec246"
+    },
+    {
+      "name": "o_w10-2",
+      "ticks": 5138,
+      "error": "o_w10: stands at [96.7465438842773, 264.093933105469, 21.3428020477295] instead of [31, 236, \"o_w10_p11\"]",
+      "max_descent_m": 0.03,
+      "min_stamina": 8.733,
+      "states": {
+        "ground": 916,
+        "climb": 3857,
+        "mantle": 335
+      },
+      "landings": [
+        {
+          "t": 756,
+          "height": 191.07,
+          "prior": "mantle",
+          "left": 58.73
+        },
+        {
+          "t": 1614,
+          "height": 206.19,
+          "prior": "mantle",
+          "left": 54.2
+        },
+        {
+          "t": 2341,
+          "height": 215.15,
+          "prior": "mantle",
+          "left": 62.93
+        },
+        {
+          "t": 2744,
+          "height": 218.57,
+          "prior": "mantle",
+          "left": 84.2
+        },
+        {
+          "t": 3587,
+          "height": 234.12,
+          "prior": "mantle",
+          "left": 51.73
+        },
+        {
+          "t": 5138,
+          "height": 264.09,
+          "prior": "mantle",
+          "left": 8.73
+        }
+      ],
+      "rests_checked": [],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": 5.28118593311432e-16,
+        "cam_yaw": -36.3267098279339,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w10",
+        "focus": "",
+        "hold": {
+          "move_forward": 1.0
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 5139,
+        "pos": [
+          96.7465438842773,
+          264.093933105469,
+          21.3428020477295
+        ],
+        "slope": 28.5923825167038,
+        "stamina": 8.73333333333387,
+        "state": "ground",
+        "step": 1,
+        "tick": 5138,
+        "vel": [
+          0.422058075666428,
+          0.263671875,
+          -0.573921144008636
+        ],
+        "wall": "",
+        "yaw": -36.3267094403605
+      },
+      "frames_sha256": "b48805df8477b9ae05fb376da82bb33ece90663b69c95b8d5928ce514fe135dc",
+      "events_sha256": "20631f2881d327fdce43de74438cd49de8739f724a5bd61222b6d0dca5994378"
+    }
+  ],
+  "passed_adjusted_input": [
+    {
+      "name": "o_w2-1",
+      "ticks": 8146,
+      "error": "",
+      "max_descent_m": 0.132,
+      "min_stamina": 49.2,
+      "states": {
+        "ground": 1527,
+        "climb": 5980,
+        "mantle": 609
+      },
+      "landings": [
+        {
+          "t": 716,
+          "height": 200.18,
+          "prior": "mantle",
+          "left": 64.33
+        },
+        {
+          "t": 1533,
+          "height": 214.01,
+          "prior": "mantle",
+          "left": 52.13
+        },
+        {
+          "t": 2396,
+          "height": 228.11,
+          "prior": "mantle",
+          "left": 49.2
+        },
+        {
+          "t": 3229,
+          "height": 234.2,
+          "prior": "mantle",
+          "left": 52.0
+        },
+        {
+          "t": 3768,
+          "height": 239.11,
+          "prior": "mantle",
+          "left": 72.13
+        },
+        {
+          "t": 4621,
+          "height": 247.01,
+          "prior": "mantle",
+          "left": 53.42
+        },
+        {
+          "t": 5197,
+          "height": 253.22,
+          "prior": "mantle",
+          "left": 69.27
+        },
+        {
+          "t": 6048,
+          "height": 261.06,
+          "prior": "mantle",
+          "left": 53.02
+        },
+        {
+          "t": 6612,
+          "height": 267.13,
+          "prior": "mantle",
+          "left": 70.33
+        },
+        {
+          "t": 7464,
+          "height": 281.13,
+          "prior": "mantle",
+          "left": 53.0
+        },
+        {
+          "t": 7993,
+          "height": 292.31,
+          "prior": "mantle",
+          "left": 71.93
+        }
+      ],
+      "rests_checked": [],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": -0.0,
+        "cam_yaw": -131.428298813236,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_f27",
+        "focus": "",
+        "hold": {
+          "move_forward": 0.961454153060913,
+          "move_right": 0.274965345859528
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 8147,
+        "pos": [
+          -43.2530632019043,
+          293.393981933594,
+          -65.3955307006836
+        ],
+        "slope": 0.803331098405463,
+        "stamina": 100.0,
+        "state": "ground",
+        "step": 26,
+        "tick": 8146,
+        "vel": [
+          2.15583801269531,
+          -0.0146484365686774,
+          3.36914038658142
+        ],
+        "wall": "",
+        "yaw": -147.388255948733
+      },
+      "frames_sha256": "ba2bfe40b44c57a8f0f33341d4d853bfc1954563147ba92f9f311cfb65867151",
+      "events_sha256": "4ba76c2f351c146ba27535c55f3e0e30bf48a2a511258c6a724e29e2e647b33d"
+    },
+    {
+      "name": "o_w4-2",
+      "ticks": 5585,
+      "error": "",
+      "max_descent_m": 0.03,
+      "min_stamina": 51.667,
+      "states": {
+        "ground": 881,
+        "climb": 4282,
+        "mantle": 392
+      },
+      "landings": [
+        {
+          "t": 683,
+          "height": 93.16,
+          "prior": "mantle",
+          "left": 63.87
+        },
+        {
+          "t": 1493,
+          "height": 108.01,
+          "prior": "mantle",
+          "left": 53.67
+        },
+        {
+          "t": 2297,
+          "height": 122.14,
+          "prior": "mantle",
+          "left": 54.13
+        },
+        {
+          "t": 3111,
+          "height": 136.06,
+          "prior": "mantle",
+          "left": 54.07
+        },
+        {
+          "t": 3881,
+          "height": 140.65,
+          "prior": "mantle",
+          "left": 56.2
+        },
+        {
+          "t": 4721,
+          "height": 157.02,
+          "prior": "mantle",
+          "left": 51.67
+        },
+        {
+          "t": 5505,
+          "height": 175.51,
+          "prior": "mantle",
+          "left": 54.8
+        }
+      ],
+      "rests_checked": [],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": -0.0,
+        "cam_yaw": -99.9718124038219,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_w4",
+        "focus": "",
+        "hold": {},
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 5586,
+        "pos": [
+          -133.511367797852,
+          176.079315185547,
+          -7.62513208389282
+        ],
+        "slope": 1.80210379104261,
+        "stamina": 100.0,
+        "state": "ground",
+        "step": 6,
+        "tick": 5585,
+        "vel": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wall": "",
+        "yaw": -99.9718123153192
+      },
+      "frames_sha256": "8b88a3f011ff9894ed13c06342a73eddfec81fb8bc7c857cc9a52d2e5d47d6f4",
+      "events_sha256": "e3a5ad2717757faf440c30daf48a466bd40a9a3a52586be8d4a2c2bbc0d61b2f"
+    },
+    {
+      "name": "o_w10-2",
+      "ticks": 7168,
+      "error": "",
+      "max_descent_m": 1.677,
+      "min_stamina": 46.0,
+      "states": {
+        "ground": 1297,
+        "climb": 5281,
+        "mantle": 560
+      },
+      "landings": [
+        {
+          "t": 756,
+          "height": 191.07,
+          "prior": "mantle",
+          "left": 58.73
+        },
+        {
+          "t": 1560,
+          "height": 206.05,
+          "prior": "mantle",
+          "left": 53.0
+        },
+        {
+          "t": 2222,
+          "height": 215.15,
+          "prior": "mantle",
+          "left": 63.07
+        },
+        {
+          "t": 2572,
+          "height": 218.61,
+          "prior": "mantle",
+          "left": 84.0
+        },
+        {
+          "t": 3513,
+          "height": 234.13,
+          "prior": "mantle",
+          "left": 46.0
+        },
+        {
+          "t": 3989,
+          "height": 235.5,
+          "prior": "mantle",
+          "left": 76.14
+        },
+        {
+          "t": 4844,
+          "height": 250.11,
+          "prior": "mantle",
+          "left": 50.13
+        },
+        {
+          "t": 5680,
+          "height": 264.06,
+          "prior": "mantle",
+          "left": 51.67
+        },
+        {
+          "t": 6410,
+          "height": 277.09,
+          "prior": "mantle",
+          "left": 58.33
+        },
+        {
+          "t": 6972,
+          "height": 289.46,
+          "prior": "mantle",
+          "left": 69.53
+        }
+      ],
+      "rests_checked": [],
+      "not_seen": [],
+      "last_frame": {
+        "armed": false,
+        "cam_pitch": -0.0,
+        "cam_yaw": -15.9593803873199,
+        "carried": "",
+        "carrying": false,
+        "floor": "o_f21",
+        "focus": "",
+        "hold": {
+          "move_forward": 0.889066100120544,
+          "move_left": 0.45777890086174
+        },
+        "map": "o",
+        "on_floor": true,
+        "paused": false,
+        "physics": 7169,
+        "pos": [
+          100.085624694824,
+          289.952606201172,
+          8.92912197113037
+        ],
+        "slope": 4.05535395648243,
+        "stamina": 100.0,
+        "state": "ground",
+        "step": 24,
+        "tick": 7168,
+        "vel": [
+          -0.782775819301605,
+          -0.0347900390625,
+          -3.92246222496033
+        ],
+        "wall": "",
+        "yaw": 11.284493622142
+      },
+      "frames_sha256": "875d8196de17dd8028a61b146142e4bdd067edcfeaeb99980742168bf9fe4673",
+      "events_sha256": "37b04140854370c8c9a61cb9c04479348e7571b5de2eff96ccc8411a470cdd4e"
+    }
+  ]
+}

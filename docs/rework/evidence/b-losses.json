@@ -1,0 +1,14 @@
+{
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "stage": 1,
+  "id": "b",
+  "kind": "comparison",
+  "losses": [
+    "floors_m",
+    "off_main_floors_m"
+  ],
+  "control": "기준판 B",
+  "candidate": "후보판 B",
+  "result": "바닥 길이 2,505.70 → 2,505.65, 주동선 밖 바닥 길이 937.12 → 937.07",
+  "verdict": "open"
+}

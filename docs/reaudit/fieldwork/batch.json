@@ -1,0 +1,978 @@
+{
+  "complete": true,
+  "passed": [
+    {
+      "plan": "d-carry-1-save",
+      "run": "20261226T230348Z-s2-elaw7hwi",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 13411,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [
+        "d_prayer"
+      ],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-carry-1",
+      "run": "20261226T230431Z-s2-e12pxth5",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 13990,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [
+        "d_prayer",
+        "d_prayer"
+      ],
+      "resumes": 2,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-carry-2-save",
+      "run": "20261226T230645Z-s2-1m9hh8m4",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 18797,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [
+        "d_prayer"
+      ],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-field-loot",
+      "run": "20261226T230754Z-s2-iovuo4tf",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 7097,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-fox-midboss",
+      "run": "20261226T230824Z-s2-o2dze4z4",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 6101,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 1,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-ledge-w1",
+      "run": "20261226T230917Z-s2-tkt6ysei",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 8772,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-ledge-w2",
+      "run": "20261226T231019Z-s2-rw95lugh",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 5183,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-main-look",
+      "run": "20261226T231113Z-s2-_74kf439",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 5193,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-main",
+      "run": "20261226T231206Z-s2-9hdo66li",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 12441,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-reverse-fox",
+      "run": "20261226T231330Z-s2-oj7_u58w",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 11734,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-reverse",
+      "run": "20261226T231452Z-s2-he4c_32s",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 10952,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-rock-1-far",
+      "run": "20261226T231621Z-s2-08kn1_oi",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 6415,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "d-rock-1",
+      "run": "20261226T231721Z-s2-u0t7h06v",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 6415,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "d-rock-2-far",
+      "run": "20261226T231819Z-s2-f8fmaa7f",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 8240,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "d-rock-2",
+      "run": "20261226T231927Z-s2-t7_p8et8",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 8239,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "d-rock-3-far",
+      "run": "20261226T232027Z-s2-f7ajtzx_",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 5025,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "d-rock-3",
+      "run": "20261226T232110Z-s2-gspk2_8u",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 5022,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "d-streams",
+      "run": "20261226T232159Z-s2-0baf8n3_",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 12292,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-walk",
+      "run": "20261226T232339Z-s2-izwc5g1n",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 11037,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-wall-2",
+      "run": "20261226T232526Z-s2-rpwetfn5",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 12593,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "d-wall-3",
+      "run": "20261226T232657Z-s2-m_8lulh2",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 10001,
+      "fields": [
+        "d"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "e-carry-1-save",
+      "run": "20261226T232847Z-s2-k9_colsp",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 7773,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [
+        "e_prayer"
+      ],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "e-carry-2-save",
+      "run": "20261226T232952Z-s2-mlvtzljz",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 16958,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [
+        "e_prayer"
+      ],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "e-fox-artisan",
+      "run": "20261226T233139Z-s2-a7qoj2vc",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 4437,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 1,
+      "rock_cases": 0
+    },
+    {
+      "plan": "e-fox-wall2-carry",
+      "run": "20261226T233236Z-s2-bjq4yw7i",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 13382,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [
+        "e_prayer",
+        "e_prayer"
+      ],
+      "resumes": 2,
+      "foxes": 1,
+      "rock_cases": 0
+    },
+    {
+      "plan": "e-main",
+      "run": "20261226T233527Z-s2-4ad3_g3d",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 12878,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "e-reverse",
+      "run": "20261226T233658Z-s2-8vc4745r",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 7796,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "e-rock-1-far",
+      "run": "20261226T233800Z-s2-gkvc8qg4",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 5117,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "e-rock-1",
+      "run": "20261226T233838Z-s2-hza6zgj2",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 5128,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "e-rock-2-far",
+      "run": "20261226T233918Z-s2-g9lc94rs",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 6995,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "e-rock-2",
+      "run": "20261226T234010Z-s2-sj7u325e",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 7004,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "e-rock-3-far",
+      "run": "20261226T234120Z-s2-bfncb1cn",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 6129,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "e-rock-3",
+      "run": "20261226T234211Z-s2-3hjyy8p_",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 6138,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "e-shop-west",
+      "run": "20261226T234250Z-s2-2e5q173p",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 4717,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "e-walk",
+      "run": "20261226T234337Z-s2-9bzijeyv",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 7733,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "e-wall-2",
+      "run": "20261226T234428Z-s2-b9kq33al",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 7561,
+      "fields": [
+        "e"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-carry-1-down",
+      "run": "20261226T234517Z-s2-w4rjvzkh",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 17283,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-carry-1-save",
+      "run": "20261226T234653Z-s2-an0zkf4d",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 14243,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [
+        "f_prayer"
+      ],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-carry-1",
+      "run": "20261226T234808Z-s2-qu28pqp_",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 15005,
+      "fields": [
+        "f"
+      ],
+      "gates": [
+        "open"
+      ],
+      "transitions": [],
+      "saves": [
+        "f_prayer"
+      ],
+      "resumes": 1,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-carry-2-up",
+      "run": "20261226T234944Z-s2-nwm6mwc1",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 18876,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-carry-2",
+      "run": "20261226T235031Z-s2-kqyik7gq",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 15104,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [
+        "f_prayer"
+      ],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-fox",
+      "run": "20261226T235135Z-s2-qcts0zh1",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 4169,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 1,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-gully",
+      "run": "20261226T235203Z-s2-6lfexjkw",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 16265,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-main",
+      "run": "20261226T235246Z-s2-2ysnj6h2",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 22044,
+      "fields": [
+        "f"
+      ],
+      "gates": [
+        "shut",
+        "open"
+      ],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-ravine",
+      "run": "20261226T235347Z-s2-azu4gz8b",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 12327,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-rock-1-far",
+      "run": "20261226T235422Z-s2-46h89_74",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 6256,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "f-rock-1",
+      "run": "20261226T235452Z-s2-9ha7l68d",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 6264,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "f-rock-2-far",
+      "run": "20261226T235513Z-s2-6qhi3yz4",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 14689,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "f-rock-2",
+      "run": "20261226T235551Z-s2-cs4giad_",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 14696,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 8
+    },
+    {
+      "plan": "f-walk",
+      "run": "20261226T235630Z-s2-mvp3c4kq",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 18613,
+      "fields": [
+        "f"
+      ],
+      "gates": [
+        "shut",
+        "open"
+      ],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "f-wall-left",
+      "run": "20261226T235727Z-s2-vqwbtbp4",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 12864,
+      "fields": [
+        "f"
+      ],
+      "gates": [],
+      "transitions": [],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-gate-main",
+      "run": "20261226T235817Z-s2-41tm29j4",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 47606,
+      "fields": [
+        "d",
+        "e",
+        "f"
+      ],
+      "gates": [
+        "shut",
+        "open"
+      ],
+      "transitions": [
+        "d>DE>e",
+        "e>EF>f"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-gate-walk",
+      "run": "20261227T000045Z-s2-dq_nrwfi",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 37626,
+      "fields": [
+        "d",
+        "e",
+        "f"
+      ],
+      "gates": [
+        "shut",
+        "open"
+      ],
+      "transitions": [
+        "d>DE>e",
+        "e>EF>f"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-reverse",
+      "run": "20261227T000259Z-s2-r9wh3nnf",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 43417,
+      "fields": [
+        "d",
+        "e",
+        "f"
+      ],
+      "gates": [
+        "shut"
+      ],
+      "transitions": [
+        "f>EF>e",
+        "e>DE>d"
+      ],
+      "saves": [],
+      "resumes": 0,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-stack-0",
+      "run": "20261227T000439Z-s2-_p8nsnbw",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 53427,
+      "fields": [
+        "d",
+        "e",
+        "f"
+      ],
+      "gates": [
+        "open"
+      ],
+      "transitions": [
+        "d>DE>e",
+        "e>EF>f"
+      ],
+      "saves": [
+        "f_prayer"
+      ],
+      "resumes": 1,
+      "foxes": 0,
+      "rock_cases": 0
+    },
+    {
+      "plan": "cross-stack-3",
+      "run": "20261227T000647Z-s2-ap5jpw16",
+      "project_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "frames": 60643,
+      "fields": [
+        "d",
+        "e",
+        "f"
+      ],
+      "gates": [
+        "open"
+      ],
+      "transitions": [
+        "d>DE>e",
+        "e>EF>f"
+      ],
+      "saves": [
+        "f_prayer"
+      ],
+      "resumes": 1,
+      "foxes": 3,
+      "rock_cases": 0
+    }
+  ],
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "frames": 770113,
+  "by_group": {
+    "d": 21,
+    "e": 15,
+    "f": 15,
+    "cross": 5
+  }
+}

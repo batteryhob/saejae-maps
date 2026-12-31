@@ -1,0 +1,132 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "d",
+      "entry": "start",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "d_entry"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.02,
+          "to": 0.549
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_ford"
+        },
+        {
+          "op": "floor",
+          "id": "d_s2",
+          "from": 0.48,
+          "to": 0.043
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_bank_mid"
+        },
+        {
+          "op": "floor",
+          "id": "d_f14",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_bank_top"
+        },
+        {
+          "op": "floor",
+          "id": "d_s1",
+          "from": 0.867,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -2,
+            48.97,
+            -122
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            -5,
+            49.6,
+            -136
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_foot"
+        },
+        {
+          "op": "go",
+          "at": [
+            -2,
+            48.97,
+            -122
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "d_s1",
+          "from": 0,
+          "to": 0.867
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_bank_back"
+        },
+        {
+          "op": "floor",
+          "id": "d_f14",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "d_s2",
+          "from": 0.043,
+          "to": 0.48
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_ford_back"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.549,
+          "to": 0.02
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_entry_back"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true
+    }
+  ]
+}

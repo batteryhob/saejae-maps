@@ -1,0 +1,388 @@
+{
+ "before": {
+  "cell_m": 1.5,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "runtime": "4ccda3bcc5a6fac1a6a955f45145a764c00c64fd7f6664a78f17ab0683bc2cdb",
+  "tools": {
+   "chart.py": "a3aa9a2d51f75fe5ec51598d4ff8e0aba2b64a6407943e38788409f8ceb8f545",
+   "grid.gd": "345eb43e395794e3ab1b6ac9ac9794d8fdd5c5820c484c767aa80ff83e0b5e76",
+   "run.py": "7a8d69f7cf8813fe25d4915b3cdc6054e15925a4ae500540209dc32c24e2e65c"
+  },
+  "fields": {
+   "a": {
+    "arena_radii_m": {
+     "a_a1": 14.0,
+     "a_a2": 14.0,
+     "a_a3": 14.0
+    },
+    "arenas": 3,
+    "bounds_m": [
+     561.0,
+     450.0
+    ],
+    "bounds_m2": 252450.0,
+    "cells": 14076,
+    "components": {
+     "all": {
+      "count": 2,
+      "largest_m2": 22261.5
+     },
+     "core3": {
+      "count": 99,
+      "largest_m2": 5292.0
+     },
+     "core6": {
+      "count": 55,
+      "largest_m2": 1093.5
+     }
+    },
+    "core3_m2": 15804.0,
+    "core6_m2": 5440.5,
+    "floor_kinds": {
+     "gully": 4,
+     "pad": 7,
+     "shelf": 8,
+     "stream": 2,
+     "trail": 14
+    },
+    "floors_m": 2999.3,
+    "grid_sha256": "1b467a85371b51e689d253671bd113b154addf993573d4da470cefe9021031d7",
+    "main_m": {
+     "a_main1": 925.84,
+     "a_main2": 591.53,
+     "a_main3": 564.93
+    },
+    "off_main_core6_m2": 850.5,
+    "off_main_declared_m2": 8050.5,
+    "off_main_floors_m": 1634.99,
+    "off_main_gt6_m2": 10680.75,
+    "off_main_m2": 16251.75,
+    "routes": {
+     "carry": 2,
+     "main": 3,
+     "return": 2,
+     "side": 14
+    },
+    "stage": 1,
+    "title": "감돌벼루",
+    "undeclared_m2": 8201.25,
+    "walkable_m2": 31671.0,
+    "walls": 6,
+    "ways": 15
+   },
+   "b": {
+    "arena_radii_m": {
+     "b_a1": 14.0,
+     "b_a2": 14.0
+    },
+    "arenas": 2,
+    "bounds_m": [
+     500.0,
+     620.0
+    ],
+    "bounds_m2": 310000.0,
+    "cells": 15009,
+    "components": {
+     "all": {
+      "count": 3,
+      "largest_m2": 33063.75
+     },
+     "core3": {
+      "count": 106,
+      "largest_m2": 5454.0
+     },
+     "core6": {
+      "count": 73,
+      "largest_m2": 2225.25
+     }
+    },
+    "core3_m2": 17012.25,
+    "core6_m2": 5751.0,
+    "floor_kinds": {
+     "gully": 4,
+     "pad": 14,
+     "shelf": 10,
+     "trail": 6
+    },
+    "floors_m": 2590.61,
+    "grid_sha256": "e5ae5a9fca44f1de372a00ea4eb158a99431f86171e2fa76ed6b7588ab83d955",
+    "main_m": {
+     "b_main": 823.74
+    },
+    "off_main_core6_m2": 1089.0,
+    "off_main_declared_m2": 11657.25,
+    "off_main_floors_m": 1022.03,
+    "off_main_gt6_m2": 11826.0,
+    "off_main_m2": 16200.0,
+    "routes": {
+     "carry": 2,
+     "main": 1,
+     "return": 1,
+     "side": 16
+    },
+    "stage": 1,
+    "title": "도래골",
+    "undeclared_m2": 4542.75,
+    "walkable_m2": 33770.25,
+    "walls": 7,
+    "ways": 22
+   },
+   "c": {
+    "arena_radii_m": {
+     "c_a1": 14,
+     "c_a2": 14,
+     "c_a3": 14
+    },
+    "arenas": 3,
+    "bounds_m": [
+     490.0,
+     680.0
+    ],
+    "bounds_m2": 333200.0,
+    "cells": 22344,
+    "components": {
+     "all": {
+      "count": 4,
+      "largest_m2": 50004.0
+     },
+     "core3": {
+      "count": 64,
+      "largest_m2": 23931.0
+     },
+     "core6": {
+      "count": 122,
+      "largest_m2": 2522.25
+     }
+    },
+    "core3_m2": 27852.75,
+    "core6_m2": 10953.0,
+    "floor_kinds": {
+     "gully": 12,
+     "pad": 12,
+     "shelf": 9,
+     "trail": 7
+    },
+    "floors_m": 3130.63,
+    "grid_sha256": "b04a35b6b8f398d920d76a8036710dae0c76870400edf00b65b24ed8e572005a",
+    "main_m": {
+     "c_main": 999.53
+    },
+    "off_main_core6_m2": 5969.25,
+    "off_main_declared_m2": 26595.0,
+    "off_main_floors_m": 2150.54,
+    "off_main_gt6_m2": 33338.25,
+    "off_main_m2": 36578.25,
+    "routes": {
+     "carry": 1,
+     "main": 1,
+     "return": 1,
+     "side": 14
+    },
+    "stage": 1,
+    "title": "송곳니재",
+    "undeclared_m2": 9983.25,
+    "walkable_m2": 50274.0,
+    "walls": 7,
+    "ways": 18
+   }
+  },
+  "inputs": {
+   "maps/a_data.gd": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+   "maps/b_data.gd": "8b6703d7dc9a45793fd1a88117a15ac653ec761da04ddc591f2750308a823b15",
+   "maps/c_data.gd": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39"
+  }
+ },
+ "after": {
+  "cell_m": 1.5,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "runtime": "0b7a240b6c3d2771fee8ed866391128def2ec7d1ac452c34bd67d382f9064e07",
+  "tools": {
+   "chart.py": "a3aa9a2d51f75fe5ec51598d4ff8e0aba2b64a6407943e38788409f8ceb8f545",
+   "grid.gd": "345eb43e395794e3ab1b6ac9ac9794d8fdd5c5820c484c767aa80ff83e0b5e76",
+   "run.py": "7a8d69f7cf8813fe25d4915b3cdc6054e15925a4ae500540209dc32c24e2e65c"
+  },
+  "fields": {
+   "a": {
+    "arena_radii_m": {
+     "a_a1": 14.0,
+     "a_a2": 14.0,
+     "a_a3": 14.0
+    },
+    "arenas": 3,
+    "bounds_m": [
+     561.0,
+     450.0
+    ],
+    "bounds_m2": 252450.0,
+    "cells": 14076,
+    "components": {
+     "all": {
+      "count": 2,
+      "largest_m2": 22261.5
+     },
+     "core3": {
+      "count": 99,
+      "largest_m2": 5292.0
+     },
+     "core6": {
+      "count": 55,
+      "largest_m2": 1093.5
+     }
+    },
+    "core3_m2": 15804.0,
+    "core6_m2": 5440.5,
+    "floor_kinds": {
+     "gully": 4,
+     "pad": 7,
+     "shelf": 8,
+     "stream": 2,
+     "trail": 14
+    },
+    "floors_m": 2999.3,
+    "grid_sha256": "1b467a85371b51e689d253671bd113b154addf993573d4da470cefe9021031d7",
+    "main_m": {
+     "a_main1": 925.84,
+     "a_main2": 591.53,
+     "a_main3": 564.93
+    },
+    "off_main_core6_m2": 850.5,
+    "off_main_declared_m2": 8050.5,
+    "off_main_floors_m": 1634.99,
+    "off_main_gt6_m2": 10680.75,
+    "off_main_m2": 16251.75,
+    "routes": {
+     "carry": 2,
+     "main": 3,
+     "return": 2,
+     "side": 14
+    },
+    "stage": 1,
+    "title": "감돌벼루",
+    "undeclared_m2": 8201.25,
+    "walkable_m2": 31671.0,
+    "walls": 6,
+    "ways": 15
+   },
+   "b": {
+    "arena_radii_m": {
+     "b_a1": 14.0,
+     "b_a2": 14.0
+    },
+    "arenas": 2,
+    "bounds_m": [
+     500.0,
+     620.0
+    ],
+    "bounds_m2": 310000.0,
+    "cells": 15016,
+    "components": {
+     "all": {
+      "count": 3,
+      "largest_m2": 33079.5
+     },
+     "core3": {
+      "count": 105,
+      "largest_m2": 5485.5
+     },
+     "core6": {
+      "count": 73,
+      "largest_m2": 2225.25
+     }
+    },
+    "core3_m2": 17041.5,
+    "core6_m2": 5782.5,
+    "floor_kinds": {
+     "gully": 4,
+     "pad": 14,
+     "shelf": 10,
+     "trail": 6
+    },
+    "floors_m": 2590.61,
+    "grid_sha256": "5d3912c6aae8ae8ec7216d845f1ca7ec306eb97cc7487758c3f57bf3957ba1ee",
+    "main_m": {
+     "b_main": 823.74
+    },
+    "off_main_core6_m2": 1113.75,
+    "off_main_declared_m2": 11675.25,
+    "off_main_floors_m": 1022.03,
+    "off_main_gt6_m2": 11844.0,
+    "off_main_m2": 16215.75,
+    "routes": {
+     "carry": 2,
+     "main": 1,
+     "return": 1,
+     "side": 16
+    },
+    "stage": 1,
+    "title": "도래골",
+    "undeclared_m2": 4540.5,
+    "walkable_m2": 33786.0,
+    "walls": 7,
+    "ways": 22
+   },
+   "c": {
+    "arena_radii_m": {
+     "c_a1": 14,
+     "c_a2": 14,
+     "c_a3": 14
+    },
+    "arenas": 3,
+    "bounds_m": [
+     490.0,
+     680.0
+    ],
+    "bounds_m2": 333200.0,
+    "cells": 22344,
+    "components": {
+     "all": {
+      "count": 4,
+      "largest_m2": 50004.0
+     },
+     "core3": {
+      "count": 64,
+      "largest_m2": 23931.0
+     },
+     "core6": {
+      "count": 122,
+      "largest_m2": 2522.25
+     }
+    },
+    "core3_m2": 27852.75,
+    "core6_m2": 10953.0,
+    "floor_kinds": {
+     "gully": 12,
+     "pad": 12,
+     "shelf": 9,
+     "trail": 7
+    },
+    "floors_m": 3130.63,
+    "grid_sha256": "b04a35b6b8f398d920d76a8036710dae0c76870400edf00b65b24ed8e572005a",
+    "main_m": {
+     "c_main": 999.53
+    },
+    "off_main_core6_m2": 5969.25,
+    "off_main_declared_m2": 26595.0,
+    "off_main_floors_m": 2150.54,
+    "off_main_gt6_m2": 33338.25,
+    "off_main_m2": 36578.25,
+    "routes": {
+     "carry": 1,
+     "main": 1,
+     "return": 1,
+     "side": 14
+    },
+    "stage": 1,
+    "title": "송곳니재",
+    "undeclared_m2": 9983.25,
+    "walkable_m2": 50274.0,
+    "walls": 7,
+    "ways": 18
+   }
+  },
+  "inputs": {
+   "maps/a_data.gd": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+   "maps/b_data.gd": "ea627828b7d754f7b432005b87a56ab57fea2b33f06725b78b67ef7b0c1f8812",
+   "maps/c_data.gd": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39"
+  }
+ }
+}

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://art/shared/ground.gd" id="1_base"]
+[ext_resource type="Script" path="res://art/shared/season/grove.gd" id="3_season"]
+[ext_resource type="Script" path="res://art/shared/season/frost/flurry.gd" id="4_flurry"]
+[ext_resource type="Script" path="res://seonghwang/shrines.gd" id="5_homes"]
+
+[node name="GroundArt" type="Node3D"]
+script = ExtResource("1_base")
+metadata/saejae_season = "winter"
+
+[node name="SeasonStudy" type="Node3D" parent="."]
+script = ExtResource("3_season")
+
+[node name="Flurry" type="Node3D" parent="."]
+script = ExtResource("4_flurry")
+
+[node name="Shrines" type="Node3D" parent="."]
+script = ExtResource("5_homes")

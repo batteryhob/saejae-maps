@@ -1,0 +1,99 @@
+{
+  "main": {
+    "frames_sha256": "e3b05ea2c5d1d1fde48c656773eebd8857b8ab17f67712c08e842d14287b89ea",
+    "rays": {
+      "g_f7": {
+        "clear": 1711,
+        "first": {
+          "distance_m": 89.2695159912109,
+          "foot": [
+            65.8480606079102,
+            153.391220092773,
+            -210.609680175781
+          ],
+          "tick": 12107
+        },
+        "first_wall": {},
+        "hit_target": 0,
+        "tested": 2159
+      },
+      "g_f7_bend": {
+        "clear": 0,
+        "first": {},
+        "first_wall": {},
+        "hit_target": 0,
+        "tested": 1425
+      }
+    }
+  },
+  "splash": {
+    "frames_sha256": "6f1053eb92efe7d11de7711ae094b906df2c9e97032e6ec45408b2697f9b5609",
+    "rays": {
+      "g_artisan": {
+        "clear": 877,
+        "first": {
+          "distance_m": 59.1075439453125,
+          "foot": [
+            97.1724090576172,
+            29.5098915100098,
+            83.1224670410156
+          ],
+          "tick": 3774
+        },
+        "first_wall": {},
+        "hit_target": 0,
+        "tested": 2524
+      }
+    }
+  },
+  "stone": {
+    "frames_sha256": "5c468f3e199f31f78fae38a38cac5aa6f0a384d329de7b70980523781336ce6b",
+    "rays": {
+      "g_fox": {
+        "clear": 1182,
+        "first": {
+          "distance_m": 27.4801216125488,
+          "foot": [
+            -108.376976013184,
+            16.5308856964111,
+            204.855514526367
+          ],
+          "tick": 1267
+        },
+        "first_wall": {},
+        "hit_target": 0,
+        "tested": 3732
+      },
+      "g_fox1": {
+        "clear": 490,
+        "first": {
+          "distance_m": 41.8281135559082,
+          "foot": [
+            -78.1425247192383,
+            11.5761470794678,
+            213.331802368164
+          ],
+          "tick": 923
+        },
+        "first_wall": {},
+        "hit_target": 0,
+        "tested": 3247
+      },
+      "g_fox_bend": {
+        "clear": 637,
+        "first": {
+          "distance_m": 30.8572044372559,
+          "foot": [
+            -98.253532409668,
+            8.9144344329834,
+            251.283126831055
+          ],
+          "tick": 396
+        },
+        "first_wall": {},
+        "hit_target": 0,
+        "tested": 2240
+      }
+    }
+  }
+}

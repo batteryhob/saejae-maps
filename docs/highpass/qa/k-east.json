@@ -1,0 +1,198 @@
+{
+  "run": "20261229T135408Z-s4-tvondqlg",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "ef33c01e91ca5bce7754f978a5520ff6b474129ab670b4672408fec3af8be63b",
+  "plan_sha256": "0267699b13581bcbb1a6964fa0aa4ffffb907773be9108e75f49143dbf4dde04",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 43,
+      "ticks": 26653,
+      "climbs": [
+        {
+          "wall": "k_w3",
+          "step": 13,
+          "climb_ticks": 2930,
+          "min_verified_contacts": 2,
+          "min_stamina": 46.40000000000117,
+          "first": [
+            32.94922637939453,
+            57.28406524658203,
+            -62.812217712402344
+          ],
+          "last": [
+            35.298797607421875,
+            118.63656616210938,
+            -51.18437576293945
+          ],
+          "topped_m": [],
+          "slipped": []
+        },
+        {
+          "wall": "k_w3",
+          "step": 16,
+          "climb_ticks": 776,
+          "min_verified_contacts": 2,
+          "min_stamina": 48.3333333333346,
+          "first": [
+            33.548439025878906,
+            120.62623596191406,
+            -52.10061264038086
+          ],
+          "last": [
+            34.62331008911133,
+            140.8285675048828,
+            -52.26022720336914
+          ],
+          "topped_m": [
+            84.89591217041016
+          ],
+          "slipped": []
+        },
+        {
+          "wall": "k_w5",
+          "step": 33,
+          "climb_ticks": 5077,
+          "min_verified_contacts": 2,
+          "min_stamina": 43.33333333333435,
+          "first": [
+            28.976707458496094,
+            149.89151000976562,
+            -183.0210723876953
+          ],
+          "last": [
+            34.10953903198242,
+            268.2186584472656,
+            -181.5677032470703
+          ],
+          "topped_m": [
+            119.67764282226562
+          ],
+          "slipped": []
+        }
+      ],
+      "unpaused_ticks": {
+        "k": 26648
+      },
+      "arrivals": [
+        [
+          "k",
+          "JK"
+        ]
+      ],
+      "portals": [],
+      "metres": 1677.14,
+      "floor_sequence": [
+        "k_f1",
+        "k_p1",
+        "k_fe",
+        "k_p2",
+        "k_foot3",
+        "k_w3",
+        "k_fc2",
+        "k_fc1",
+        "k_p3",
+        "k_tip",
+        "k_p3",
+        "k_tip",
+        "k_p3",
+        "k_fc1",
+        "k_fc2",
+        "k_p4",
+        "k_w5",
+        "k_p5",
+        "k_fu1",
+        "k_lobe",
+        "k_fu4",
+        "k_refuge"
+      ],
+      "wall_ticks": {
+        "k_w3": 3706,
+        "k_w5": 5077
+      },
+      "min_stamina": 39.5333333333342,
+      "held_ticks": {
+        "k_stone1": 12087
+      },
+      "carry_metres": 654.9,
+      "waist_ticks": 5393,
+      "run_carry_ticks": 4872,
+      "max_attachment_gap": 0.163249865174294,
+      "fox_audit": [],
+      "tail_framed": {
+        "k": 0
+      },
+      "actions": [
+        [
+          "k_midboss",
+          "met",
+          0
+        ],
+        [
+          "k_loot2",
+          "taken",
+          0
+        ],
+        [
+          "k_stone1",
+          "carried",
+          0
+        ],
+        [
+          "k_plinth",
+          "1",
+          1
+        ],
+        [
+          "k_prayer",
+          "on",
+          1
+        ]
+      ],
+      "marks": [
+        [
+          "met",
+          "k_midboss"
+        ],
+        [
+          "taken",
+          "k_loot2"
+        ],
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "stones",
+          "k_stone1"
+        ],
+        [
+          "stones",
+          "k_stone1"
+        ]
+      ],
+      "saves": [
+        "k_prayer"
+      ],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "ddeae0a0d555f0c68acf57d7be0ec35429f69b5a062111a49b392838c76b7daf",
+        "events.jsonl": "655c70c226036460b38fd7033a8707f209677a86ba942e0697047d29803c388c",
+        "run.json": "2554aba49512a397652f19f3bc37e2a21ff724b18479f01e3810c6202ce32db3"
+      }
+    }
+  ],
+  "compared_fields": "k",
+  "comment_only_differences": {}
+}

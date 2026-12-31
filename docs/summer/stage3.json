@@ -1,0 +1,322 @@
+{
+  "stage": 3,
+  "reviewer": "Codex",
+  "boundary": "greybox-to-art",
+  "runtime": "c7c22fcd119497e6b4f0e034fe2fa363778d3bfaf1c393dcdc2b11c1fc9ccb8c",
+  "fields": [
+    {
+      "id": "g",
+      "path": "maps/g_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "G 용추정과 새재 하류 암반의 서로 다른 높이를 지류의 유입면에 적용했다.",
+          "evidence": [
+            "docs/summer/g.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "물안개골 서쪽과 동쪽 지류가 다른 높이에서 떨어진다. 91.73 m 주폭포까지 세 낙수의 발치를 확인했다.",
+          "evidence": [
+            "docs/summer/qa/g-water.json",
+            "docs/summer/shots/g-relief.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "G 28/32. 여우길 중점, 꼬리 목표, 장인 및 윗길 중점이 각각 지정 위치에서 가렸다.",
+          "evidence": [
+            "docs/summer/qa/g-sight.json",
+            "docs/summer/qa/g-approach.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "물안개골에서 벽 3개에 패드 등반 기록이 있다. 모든 발판 조합, 비탈 이탈과 낙하 복귀 전수 검사는 남았다.",
+          "evidence": [
+            "docs/summer/qa/paths.json",
+            "docs/summer/g.md"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "물안개골의 전투터 4곳에서 일반 표적을 상대로 물차기를 확인했다. 모든 방향의 회피와 빗나간 발차기 뒤 복귀는 미측정이다.",
+          "evidence": [
+            "docs/summer/qa/paths.json",
+            "docs/summer/qa/g-sites.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "G 여우와 돌 회수, 장인 접근을 입력으로 확인했다. 꼬리의 발견 시점은 관찰이 필요하다.",
+          "evidence": [
+            "docs/summer/qa/paths.json",
+            "docs/summer/g.md"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "물안개골 8 m 격자에서 금지 사유와 배치 허용의 충돌은 0건이다. 실제 식생 및 물 효과 적용 후 재검사한다.",
+          "evidence": [
+            "docs/summer/qa/g-sites.json",
+            "docs/summer/shots/g-north.png"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "물안개골 보행 추정 61625.25 m², 벽 3개, 등반 경로 10개. 직전 스테이지보다 벽과 경로가 줄어 선택 영향 확인이 필요하다.",
+          "evidence": [
+            "docs/summer/qa/space.json",
+            "docs/summer/shots/scale.png"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "물안개골 본길 밖 보행 추정 28867.5 m². 우회와 복귀 입력은 있으나 모든 갈림의 별도 관찰은 없다.",
+          "evidence": [
+            "docs/summer/qa/space.json",
+            "docs/summer/qa/paths.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "물안개골 단독 본길 입력 242.78초. 초행자의 체류 시간과 피로도는 미측정이다.",
+          "evidence": [
+            "docs/summer/qa/paths.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "h",
+      "path": "maps/h_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "H 용추정의 왼 절벽과 반대편 너럭의 대비를 아랫단에서 위로 돌아드는 길에 옮겼다.",
+          "evidence": [
+            "docs/summer/h.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "층층폭포 상단에서 88.94 m, 하단에서 62.08 m 떨어진다. 두 소와 하류 물길을 조회했다.",
+          "evidence": [
+            "docs/summer/qa/h-water.json",
+            "docs/summer/shots/h-relief.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "H 22/22. h_b8·h_b10 첫 턱은 정면 구도 밖에 있어 올려다보기에 의한 발견을 확인해야 한다.",
+          "evidence": [
+            "docs/summer/qa/h-sight.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "층층폭포에서 벽 4개에 패드 등반 기록이 있다. 모든 발판 조합, 비탈 이탈과 낙하 복귀 전수 검사는 남았다.",
+          "evidence": [
+            "docs/summer/qa/paths.json",
+            "docs/summer/h.md"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "층층폭포의 전투터 5곳에서 일반 표적을 상대로 물차기를 확인했다. 모든 방향의 회피와 빗나간 발차기 뒤 복귀는 미측정이다.",
+          "evidence": [
+            "docs/summer/qa/paths.json",
+            "docs/summer/qa/h-sites.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "H 여우 조사와 중간보스 자리를 표식으로 알려준다. 스스로 서쪽으로 돌아 나가는 선택은 미관찰이다.",
+          "evidence": [
+            "docs/summer/qa/paths.json",
+            "docs/summer/h.md"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "층층폭포 8 m 격자에서 금지 사유와 배치 허용의 충돌은 0건이다. 실제 식생 및 물 효과 적용 후 재검사한다.",
+          "evidence": [
+            "docs/summer/qa/h-sites.json",
+            "docs/summer/shots/h-north.png"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "층층폭포 보행 추정 62187.75 m², 벽 4개, 등반 경로 14개. 직전 스테이지보다 벽과 경로가 줄어 선택 영향 확인이 필요하다.",
+          "evidence": [
+            "docs/summer/qa/space.json",
+            "docs/summer/shots/scale.png"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "층층폭포 본길 밖 보행 추정 26484.75 m². 우회와 복귀 입력은 있으나 모든 갈림의 별도 관찰은 없다.",
+          "evidence": [
+            "docs/summer/qa/space.json",
+            "docs/summer/qa/paths.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "층층폭포 단독 본길 입력 290.37초. 초행자의 체류 시간과 피로도는 미측정이다.",
+          "evidence": [
+            "docs/summer/qa/paths.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "i",
+      "path": "maps/i_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "I 책바위 굽이와 북한산 암릉을 근거로 가려진 발판 및 첫 갈림을 설계했다.",
+          "evidence": [
+            "docs/summer/i.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "용추물목 주폭포 낙차 117.39 m와 양편 물줄기가 소를 지나 합류한다.",
+          "evidence": [
+            "docs/summer/qa/i-water.json",
+            "docs/summer/shots/i-relief.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "I 16/17. i_b6에서 동벽 상단 5.76 m 전을 동벽이 가렸다.",
+          "evidence": [
+            "docs/summer/qa/i-sight.json",
+            "docs/summer/qa/i-approach.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "용추물목에서 벽 5개에 패드 등반 기록이 있다. 모든 발판 조합, 비탈 이탈과 낙하 복귀 전수 검사는 남았다.",
+          "evidence": [
+            "docs/summer/qa/paths.json",
+            "docs/summer/i.md"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "용추물목의 전투터 3곳에서 일반 표적을 상대로 물차기를 확인했다. 모든 방향의 회피와 빗나간 발차기 뒤 복귀는 미측정이다.",
+          "evidence": [
+            "docs/summer/qa/paths.json",
+            "docs/summer/qa/i-sites.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "I 여우가 두 돌을 가리키며 동쪽으로 돌을 운반한다. 두 선택길의 초행 접근 가치는 미측정이다.",
+          "evidence": [
+            "docs/summer/qa/paths.json",
+            "docs/summer/i.md"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "용추물목 8 m 격자에서 금지 사유와 배치 허용의 충돌은 0건이다. 실제 식생 및 물 효과 적용 후 재검사한다.",
+          "evidence": [
+            "docs/summer/qa/i-sites.json",
+            "docs/summer/shots/i-north.png"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "용추물목 보행 추정 65754.0 m², 벽 5개, 등반 경로 13개. 직전 스테이지보다 벽과 경로가 줄어 선택 영향 확인이 필요하다.",
+          "evidence": [
+            "docs/summer/qa/space.json",
+            "docs/summer/shots/scale.png"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "용추물목 본길 밖 보행 추정 43636.5 m². 우회와 복귀 입력은 있으나 모든 갈림의 별도 관찰은 없다.",
+          "evidence": [
+            "docs/summer/qa/space.json",
+            "docs/summer/qa/paths.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "용추물목 단독 본길 입력 322.92초. 초행자의 체류 시간과 피로도는 미측정이다.",
+          "evidence": [
+            "docs/summer/qa/paths.json"
+          ]
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "pass",
+      "observation": "I 기도굴에서 H와 G를 거쳐 H와 I에 재진입했다. 전환 4번, 47,197틱이다.",
+      "evidence": [
+        "docs/summer/qa/through.json"
+      ]
+    },
+    "optional": {
+      "verdict": "pass",
+      "observation": "본길과 H·I 도보 두 경로 모두 흔적 셋만 조사했고 여우·돌·기단 없이 2관을 한 번씩 열었다.",
+      "evidence": [
+        "docs/summer/qa/through.json"
+      ]
+    },
+    "persistence": {
+      "verdict": "open",
+      "observation": "저장 검증 164건 및 G·H 돌 적층 저장 확인. 여우 동행 여부별 네 돌 전체 적층과 종료·복원은 미측정이다.",
+      "evidence": [
+        "docs/summer/qa/through.json"
+      ]
+    },
+    "replacement": {
+      "verdict": "open",
+      "observation": "회색 지면과 폭포는 교체할 수 있다. 최종 아트의 배치와 가림은 재시험해야 한다.",
+      "evidence": [
+        "docs/summer/shots/h-water0.png",
+        "docs/summer/qa/h-sites.json"
+      ]
+    },
+    "clean_import": {
+      "verdict": "pass",
+      "observation": "공개 ZIP에서 60개 런타임 파일을 대조하고 제목과 G를 새 프로필로 열었다.",
+      "evidence": [
+        "docs/summer/qa/through.json",
+        "docs/summer/qa/shots.json"
+      ]
+    },
+    "progression": {
+      "verdict": "open",
+      "observation": "전체 보행 추정은 증가했으나 본길 밖 6 m 내부 면적은 10,138.5 → 7,074 m²로 줄었다.",
+      "evidence": [
+        "docs/summer/qa/space.json",
+        "docs/summer/shots/scale.png"
+      ]
+    },
+    "first_play": {
+      "verdict": "open",
+      "observation": "실제 초행 관찰이 없다. G·H·I의 길 찾기와 선택, 복귀를 별도 측정한다.",
+      "evidence": [
+        "docs/summer/README.md"
+      ]
+    }
+  },
+  "unverified": [
+    "G 고정 시야 네 개와 I 동벽 한 개의 시선 불일치. H 두 첫 턱의 올려다보기는 초행 관찰 필요.",
+    "전 단계 대비 본길 밖 6 m 내부 면적, 등반 벽과 오르는 길 감소. 분기별 재합류 시간과 선택의 가치는 미측정.",
+    "모든 턱 조합과 추락 후 회복, 실제 전투와 계절 아트 교체 후 재검사, 사용자 검수 대기."
+  ],
+  "playtest": "unmeasured",
+  "survey": "docs/summer/qa/space.json",
+  "scale_record": "",
+  "playtest_record": ""
+}

@@ -1,0 +1,296 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "d",
+      "entry": "start",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "d_entry"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.02,
+          "to": 0.175
+        },
+        {
+          "op": "floor",
+          "id": "d_f12",
+          "from": 0,
+          "to": 0.98
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_herb_near"
+        },
+        {
+          "op": "go",
+          "at": [
+            4.3,
+            6.19,
+            236.2
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            2.4,
+            6.72,
+            242.4
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_x1_herb"
+        },
+        {
+          "op": "go",
+          "at": [
+            4.3,
+            6.19,
+            236.2
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            4,
+            6.71,
+            231.5
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "d_s2",
+          "from": 0.942,
+          "to": 0.715
+        },
+        {
+          "op": "floor",
+          "id": "d_f8",
+          "from": 0,
+          "to": 0.073
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_x2_fox_mouth"
+        },
+        {
+          "op": "floor",
+          "id": "d_f8",
+          "from": 0.073,
+          "to": 1
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_x3_fox_head"
+        },
+        {
+          "op": "floor",
+          "id": "d_f5",
+          "from": 0.809,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.802,
+          "to": 0.549
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_x4_first"
+        },
+        {
+          "op": "floor",
+          "id": "d_s2",
+          "from": 0.48,
+          "to": 0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_x5_yard_south"
+        },
+        {
+          "op": "go",
+          "at": [
+            8,
+            29.29,
+            33
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            13,
+            29.1,
+            37
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "d_f6",
+          "from": 0,
+          "to": 0.201
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_x6_shelf"
+        },
+        {
+          "op": "floor",
+          "id": "d_f6",
+          "from": 0.201,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            8,
+            29.6,
+            26
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "d_s1",
+          "from": 1,
+          "to": 0.835
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_x7_yard_north"
+        },
+        {
+          "op": "floor",
+          "id": "d_s1",
+          "from": 0.835,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -10,
+            48.52,
+            -112
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            -15,
+            48.13,
+            -107
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "d_f13",
+          "from": 1,
+          "to": 0.889
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_x8_waist"
+        },
+        {
+          "op": "floor",
+          "id": "d_f13",
+          "from": 0.889,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -10,
+            48.52,
+            -112
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            -2,
+            48.29,
+            -109
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "d_s1",
+          "from": 0,
+          "to": 0.338
+        },
+        {
+          "op": "floor",
+          "id": "d_f2",
+          "from": 1,
+          "to": 0.729
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_x9_second"
+        },
+        {
+          "op": "floor",
+          "id": "d_f2",
+          "from": 0.729,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -5,
+            28.9,
+            30
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": false
+    }
+  ]
+}

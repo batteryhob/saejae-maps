@@ -1,0 +1,99 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "a",
+      "entry": "AB",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "a_entry"
+        },
+        {
+          "op": "floor",
+          "id": "a_f22",
+          "from": 0.62,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "a_f16",
+          "from": 0.98,
+          "to": 0.031
+        },
+        {
+          "op": "go",
+          "at": [
+            20,
+            36.5,
+            -141
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "a_arena3"
+        },
+        {
+          "op": "go",
+          "at": [
+            38,
+            37,
+            -141
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "a_f16",
+          "from": 0.031,
+          "to": 0.079
+        },
+        {
+          "op": "floor",
+          "id": "a_f27",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a_col"
+        },
+        {
+          "op": "floor",
+          "id": "a_f27",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a_hollow_foot"
+        },
+        {
+          "op": "go",
+          "at": [
+            20,
+            36.5,
+            -141
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "a_arena3"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true
+    }
+  ]
+}

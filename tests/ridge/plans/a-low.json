@@ -1,0 +1,16 @@
+{"runs":[{"start":"new","steps":[
+{"op":"hold","ticks":25},
+{"op":"floor","id":"a_f1","to":1,"views":[{"label":"a-low-neck","near":[-63.9,-3.1],"r":0.8}]},
+{"op":"go","at":[-95.5,-4.75,-3.0]},
+{"op":"kick","id":"a_fire1","want":{"marks":{"lesson":["fire"]}}},
+{"op":"hold","ticks":20,"view":"a-low-arena"},
+{"op":"floor","id":"a_f3","views":[{"label":"a-low-shelf","near":[-170,3],"r":0.8},{"label":"a-low-ford","near":[-223.3,-22.5],"r":0.8}]},
+{"op":"hold","ticks":20,"sample":"a_basin","view":"a-low-basin"},
+{"op":"floor","id":"a_f3","from":1,"to":0,"views":[{"label":"a-low-ford-back","near":[-222,-31],"r":0.8}]},
+{"op":"floor","id":"a_f1","from":1,"to":0.634},
+{"op":"floor","id":"a_f5","views":[{"label":"a-low-turn","near":[-55,-21],"r":0.8},{"label":"a-low-mouth","near":[-40,-29],"r":0.8}]},
+{"op":"hold","ticks":20,"sample":"a_foot","view":"a-low-foot"},
+{"op":"floor","id":"a_f5","from":1,"to":0,"views":[{"label":"a-low-foot-back","near":[22,-41.5],"r":0.8}]},
+{"op":"floor","id":"a_f1","from":0.634,"to":0},
+{"op":"hold","ticks":20,"sample":"a_home"}
+],"portals":[],"no_prayer":true,"no_collection":true}]}

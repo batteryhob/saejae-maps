@@ -1,0 +1,127 @@
+{
+  "runtime": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
+  "cases": {
+    "b_a2": {
+      "plan": "gate-left",
+      "arrivals": [
+        [
+          "a",
+          "start"
+        ],
+        [
+          "b",
+          "AB"
+        ],
+        [
+          "c",
+          "BC"
+        ]
+      ],
+      "actions": [
+        [
+          "a_fire1",
+          "out",
+          0
+        ],
+        [
+          "c_fire1",
+          "out",
+          0
+        ]
+      ],
+      "ticks": 34552,
+      "gate": [
+        "open"
+      ],
+      "arenas": {
+        "a_a1": {
+          "nearest_xz_m": 3.74,
+          "inside_ticks": 385,
+          "first_tick": 1118
+        },
+        "a_a2": {
+          "nearest_xz_m": 5.64,
+          "inside_ticks": 254,
+          "first_tick": 7214
+        },
+        "a_a3": {
+          "nearest_xz_m": 4.52,
+          "inside_ticks": 261,
+          "first_tick": 7879
+        },
+        "b_a1": {
+          "nearest_xz_m": 158.04,
+          "inside_ticks": 0,
+          "first_tick": null
+        },
+        "b_a2": {
+          "nearest_xz_m": 0.96,
+          "inside_ticks": 248,
+          "first_tick": 15972
+        },
+        "c_a1": {
+          "nearest_xz_m": 5.49,
+          "inside_ticks": 275,
+          "first_tick": 23530
+        },
+        "c_a2": {
+          "nearest_xz_m": 159.03,
+          "inside_ticks": 0,
+          "first_tick": null
+        },
+        "c_a3": {
+          "nearest_xz_m": 96.74,
+          "inside_ticks": 0,
+          "first_tick": null
+        }
+      },
+      "map_m": {
+        "a": 992.72,
+        "b": 907.35,
+        "c": 962.71
+      },
+      "frames_sha256": "1fb658358ef92f1152f8381a717d045bf9113e341ed608ea3b2a9afdaecaa81b",
+      "events_sha256": "0d4953a8f65cb536ef7149014733b00296ec6c2903476f6087ff76eb3a105aa7"
+    },
+    "c_a3": {
+      "plan": "reward-recovery-c",
+      "arrivals": [
+        [
+          "c",
+          "BC"
+        ]
+      ],
+      "actions": [
+        [
+          "c_loot2",
+          "taken",
+          0
+        ]
+      ],
+      "ticks": 11290,
+      "gate": [],
+      "arenas": {
+        "c_a1": {
+          "nearest_xz_m": 44.04,
+          "inside_ticks": 0,
+          "first_tick": null
+        },
+        "c_a2": {
+          "nearest_xz_m": 222.38,
+          "inside_ticks": 0,
+          "first_tick": null
+        },
+        "c_a3": {
+          "nearest_xz_m": 4.06,
+          "inside_ticks": 479,
+          "first_tick": 3963
+        }
+      },
+      "map_m": {
+        "c": 761.87
+      },
+      "frames_sha256": "ffab36241300f112b48bfcecc66f24d7f51bcaa7d19ddac75a2a4ab0b74ebb7c",
+      "events_sha256": "1975436d2eb0aa73cdf500cf099a26893ad8d04f6a99f5244235529e191e0908"
+    }
+  }
+}

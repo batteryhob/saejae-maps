@@ -1,0 +1,8 @@
+/shrine_*.jpg
+
+# Default sidecars for these GLBs and their extracted pigments.
+/shrine.glb.import
+/shrine_*.jpg.import
+/cairn.glb.import
+/cairn_*.jpg
+/cairn_*.jpg.import

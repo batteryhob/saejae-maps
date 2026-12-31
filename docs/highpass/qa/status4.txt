@@ -1,0 +1,9 @@
+runtime 3509889683c78782f63754af26742b2e327b945d98993a8ffe62438349c39af3
+ART HOLD
+j art, space, exploration, pacing
+k art, space, exploration, pacing
+l art, space, exploration, pacing
+shared replacement, first_play
+Human first play unmeasured
+실제 적·보스 전투와 완성 외형의 회귀는 이번 맵 설계 범위 밖이다.
+K 서쪽 선택 귀환의 여우 노출과 L의 독립 곁길 길이를 초행에서 확인한다.

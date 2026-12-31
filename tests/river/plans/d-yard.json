@@ -1,0 +1,269 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "d",
+      "entry": "start",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "d_entry"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.02,
+          "to": 1,
+          "eye": "ahead"
+        },
+        {
+          "op": "go",
+          "at": [
+            -13.2,
+            28.53,
+            45.2
+          ],
+          "r": 0.32,
+          "run": true,
+          "eye": "ahead"
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_in"
+        },
+        {
+          "op": "go",
+          "at": [
+            -10.88,
+            28.66,
+            42.88
+          ],
+          "r": 0.2,
+          "run": false,
+          "eye": "ahead"
+        },
+        {
+          "op": "hold",
+          "ticks": 18
+        },
+        {
+          "op": "kick",
+          "id": "d_kick1",
+          "approach": false
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_kick"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "dodge": 1.0,
+            "move_right": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 36
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "dodge": 1.0,
+            "move_left": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 36
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "dodge": 1.0,
+            "move_left": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 36
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "dodge": 1.0,
+            "move_back": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 36
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_dodge"
+        },
+        {
+          "op": "hold",
+          "ticks": 55,
+          "hold": {
+            "look_right": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_entry"
+        },
+        {
+          "op": "hold",
+          "ticks": 51,
+          "hold": {
+            "look_right": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_west"
+        },
+        {
+          "op": "hold",
+          "ticks": 26,
+          "hold": {
+            "look_right": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_north"
+        },
+        {
+          "op": "hold",
+          "ticks": 17,
+          "hold": {
+            "look_right": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_shelf"
+        },
+        {
+          "op": "hold",
+          "ticks": 11,
+          "hold": {
+            "look_right": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_south"
+        },
+        {
+          "op": "go",
+          "at": [
+            8,
+            29.6,
+            26
+          ],
+          "r": 0.32,
+          "run": true,
+          "eye": "ahead"
+        },
+        {
+          "op": "floor",
+          "id": "d_s1",
+          "from": 1,
+          "to": 0.727,
+          "eye": "ahead"
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_out"
+        },
+        {
+          "op": "floor",
+          "id": "d_s1",
+          "from": 0.727,
+          "to": 1,
+          "eye": "ahead"
+        },
+        {
+          "op": "go",
+          "at": [
+            -2,
+            29.23,
+            32
+          ],
+          "r": 0.32,
+          "run": true,
+          "eye": "ahead"
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_again"
+        },
+        {
+          "op": "go",
+          "at": [
+            -13,
+            28.54,
+            45
+          ],
+          "r": 0.32,
+          "run": true,
+          "eye": "ahead"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 1,
+          "to": 0.802,
+          "eye": "ahead"
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard_home"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true
+    }
+  ]
+}

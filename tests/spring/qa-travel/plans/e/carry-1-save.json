@@ -1,0 +1,155 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "e",
+      "entry": "EF",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "ef_in",
+          "want": {
+            "map": "e",
+            "entry": "EF",
+            "state": "ground",
+            "save": false
+          }
+        },
+        {
+          "op": "floor",
+          "id": "e_f8",
+          "from": 0.556,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -17.5,
+            178.6,
+            -194
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "e_f4"
+        },
+        {
+          "op": "go",
+          "at": [
+            68,
+            126,
+            -104
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "e_f6",
+          "from": 1,
+          "to": 0.28
+        },
+        {
+          "op": "floor",
+          "id": "e_f12",
+          "to": 0.84
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "stone_pocket"
+        },
+        {
+          "op": "use",
+          "id": "e_stone1",
+          "run": false,
+          "r": 1.15,
+          "want": {
+            "carried": "e_stone1",
+            "stacked": 0,
+            "hidden": [
+              "e_stone1"
+            ]
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 17,
+          "sample": "in_hand"
+        },
+        {
+          "op": "floor",
+          "id": "e_f12",
+          "from": 0.93,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "e_f6",
+          "from": 0.28
+        },
+        {
+          "op": "go",
+          "at": [
+            67,
+            126,
+            -103
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "e_f4",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -16,
+            178.5,
+            -194
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "go",
+          "at": [
+            -23.2,
+            178.5,
+            -193
+          ],
+          "r": 0.18,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 16
+        },
+        {
+          "op": "use",
+          "id": "e_prayer",
+          "run": false,
+          "r": 1.15,
+          "want": {
+            "save": true,
+            "prayer": "e_prayer",
+            "carried": "e_stone1",
+            "stacked": 0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 17,
+          "sample": "prayed"
+        }
+      ],
+      "portals": [],
+      "minimum": {
+        "run_carry_ticks": 120,
+        "hand_ticks": 120
+      }
+    }
+  ]
+}

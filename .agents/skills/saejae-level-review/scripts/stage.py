@@ -10,14 +10,25 @@ import subprocess
 import sys
 import tempfile
 
-from experience import ready, text
+from experience import KNOWN, ready, text
 
 HERE = Path(__file__).resolve().parent
 FIELD = ("sources", "relief", "wayfinding", "traversal", "encounters", "discovery", "art",
          "space", "exploration", "pacing")
 SHARED = ("return", "optional", "persistence", "replacement", "clean_import",
           "progression", "first_play")
-RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art")
+BUILDINGS = ("grotto", "gwan", "hongye", "jeongja", "seokdeung", "seonghwang")
+RUNTIME = ("project.godot", "main.tscn", "maps", "src", "fonts", "pieces", "art", *BUILDINGS)
+# Kick prop, gate conditions and the loot that satisfies them. Written apart from src/schema.gd on purpose:
+# a stage whose schema and maps drift together must still disagree with this table.
+RULES = {
+    1: {"kick": "fire", "requires": ["climb", "fire"], "quest": {}},
+    2: {"kick": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}},
+    3: {"kick": "splash", "requires": ["trace_g", "trace_h", "trace_i"],
+        "quest": {"g_trace": "trace_g", "h_trace": "trace_h", "i_trace": "trace_i"}},
+    4: {"kick": "leaf", "requires": ["help", "story"], "quest": {"j_story": "story", "l_help": "help"}},
+    5: {"kick": "snow", "requires": [], "quest": {}},
+}
 
 
 def require(ok, message):
@@ -38,9 +49,19 @@ def file(name, *, marker=False):
 
 def files(names):
     result = {}
+    if names == RUNTIME and (Path("art/a/a_cave.tscn").is_file() or any(Path(k).exists() for k in BUILDINGS)):
+        for name in ("pieces", *BUILDINGS):
+            require(Path(name).is_dir(), f"Missing runtime directory: {name}")
     for folder in map(Path, names):
         for p in ([folder] if folder.is_file() else sorted(folder.rglob("*"))):
-            if p.is_file() and p.suffix not in {".uid", ".import", ".pyc"} and "__pycache__" not in p.parts:
+            if folder.name in BUILDINGS:
+                model, _, material = p.stem.partition("_")
+                if p.name in {".gitignore", "README.md"} or (
+                        p.suffix == ".jpg" and material in ("Giwa", "Granite", "Pine", "Maru", "Celadon")
+                        and p.with_name(model + ".glb").is_file()):
+                    continue
+            if p.is_file() and "__pycache__" not in p.parts and (
+                    p.suffix not in {".uid", ".import", ".pyc"} or p.as_posix() == "jeongja/stroke.png.import"):
                 result[p.as_posix()] = sha(file(p, marker=True))
     return result
 
@@ -64,6 +85,7 @@ def new(stage, ids):
     require(stage in range(1, 6), "Set --stage 1..5")
     require(ids and len(ids) == 3 and len(set(ids)) == 3 and all(re.fullmatch("[a-z][a-z0-9]*", n) for n in ids),
             "Use three distinct field IDs without underscores in traversal order")
+    require(stage not in KNOWN or list(ids) == KNOWN[stage], "Wrong fields or traversal order for registered stage")
     return {"stage": stage, "reviewer": "", "boundary": "greybox-to-art", "runtime": "",
             "fields": [{"id": n, "path": f"maps/{n}_data.gd", "gates": blank(FIELD)} for n in ids],
             "common": blank(SHARED), "unverified": [], "playtest": "unmeasured",
@@ -132,6 +154,25 @@ def validate(ids, info):
     require(not doors.intersection(used), "Portal and prop share ID")
     require(len(doors) == 2 and len(stones) == 4 and sorted(combinations) ==
             [("artisan","stone"), ("midboss","stone"), ("stone","stone")], "Stage distribution")
+    for stage, known in KNOWN.items():
+        if ids == known:
+            gimmicks(ids, info, RULES[stage])
+
+
+def gimmicks(ids, info, rule):
+    """One kick prop per arena, a single gate at the last field, and every required item where it belongs."""
+    quest = {}
+    for n, m in zip(ids, info):
+        require(all(kind == rule["kick"] for _, kind, _ in m["kicks"]), f"{n} kick kind, expected {rule['kick']}")
+        require(len(m["grounds"]) == m["arenas"] and sorted(a for *_, a in m["kicks"]) == sorted(m["grounds"]),
+                n+" needs one kick prop in each arena")
+        require({k for k, *_ in m["kicks"]} | set(m["items"]) <= set(m["owned"]), n+" missing local kick or loot")
+        quest.update({k: item for k, item in m["items"].items()
+                      if k in rule["quest"] or item in rule["quest"].values()})
+        gates = {k: sorted(v) for k, v in m["gates"].items()}
+        require(gates == ({"BOSS": rule["requires"]} if n == ids[-1] else {}),
+                f"{n} gate conditions, expected {rule['requires']} at {ids[-1]} only")
+    require(quest == rule["quest"], f"Required quest items {quest}, expected {rule['quest']}")
 
 
 def evidence(spec, excluded=()):
@@ -214,9 +255,9 @@ def main():
     refs = evidence(spec, [*source, *tests, p, lock, *HERE.glob("*.py"), *HERE.glob("*.gd")])
     # The integrated build ships an independent Godot measurement. Recompute it before sealing.
     survey_tool = Path("tests/reaudit/space/run.py")
-    if survey_tool.is_file() and spec["stage"] in (1, 2):
+    if survey_tool.is_file() and spec["stage"] in KNOWN:
         subprocess.run([sys.executable, "-B", str(survey_tool), "--check", spec["survey"]],
-                       check=True, timeout=600)
+                       check=True, timeout=1500)
     record = {"review": sha(p), "runtime": source, "inventory": info,
               "tests": tests, "evidence": refs, "review_tool": {
                   t.name: sha(t) for t in HERE.iterdir() if t.suffix in (".gd", ".py", ".json")

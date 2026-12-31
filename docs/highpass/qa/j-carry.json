@@ -1,0 +1,130 @@
+{
+  "run": "20261229T134338Z-s4-lj3mm1qx",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "8e90531e2b4bfc46a7ce4c0667978ac65de28fd1cb3a8cce2c7d98e13389c337",
+  "plan_sha256": "93f06414b97672c23f2463a6258cb7d88451e0d7866603ae4bdf92af8876c706",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 33,
+      "ticks": 20609,
+      "climbs": [],
+      "unpaused_ticks": {
+        "j": 20604
+      },
+      "arrivals": [
+        [
+          "j",
+          "start"
+        ]
+      ],
+      "portals": [],
+      "metres": 2029.44,
+      "floor_sequence": [
+        "j_f1",
+        "j_nook",
+        "j_f1",
+        "j_p1",
+        "j_south",
+        "j_smith",
+        "j_f2b",
+        "j_p2",
+        "j_f2b",
+        "j_trav",
+        "j_d2",
+        "j_f3",
+        "j_gap",
+        "j_stone",
+        "j_gap",
+        "j_f3",
+        "j_p3",
+        "j_west",
+        "j_upper",
+        "j_west",
+        "j_upper",
+        "j_f4b",
+        "j_refuge"
+      ],
+      "wall_ticks": {},
+      "min_stamina": 100.0,
+      "held_ticks": {
+        "j_stone1": 7824
+      },
+      "carry_metres": 777.65,
+      "waist_ticks": 0,
+      "run_carry_ticks": 7737,
+      "max_attachment_gap": 0.17162998020649,
+      "fox_audit": [
+        [
+          "j_fox1",
+          [
+            "j_artisan",
+            "j_stone1"
+          ],
+          82
+        ]
+      ],
+      "tail_framed": {
+        "j": 157
+      },
+      "actions": [
+        [
+          "j_fox1",
+          "found",
+          0
+        ],
+        [
+          "j_stone1",
+          "carried",
+          0
+        ],
+        [
+          "j_plinth",
+          "1",
+          1
+        ],
+        [
+          "j_prayer",
+          "on",
+          1
+        ]
+      ],
+      "marks": [
+        [
+          "found",
+          "j_fox1"
+        ],
+        [
+          "stones",
+          "j_stone1"
+        ],
+        [
+          "stones",
+          "j_stone1"
+        ]
+      ],
+      "saves": [
+        "j_prayer"
+      ],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "cf054c08d296b2d5e6640ef9d697ab9a3182e978f186bbae9eea95757892ef90",
+        "events.jsonl": "061c591a4a7f42388fe2453de3765ddeb89f9ebc5f0efcf562cd92224d1740cd",
+        "run.json": "e9954847c37a64776242d79ebb2a8f8689ddcdbb3d3c16f2e9936c846420f056"
+      }
+    }
+  ],
+  "compared_fields": "j",
+  "comment_only_differences": {}
+}

@@ -1,0 +1,237 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "d",
+      "entry": "start",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "d_entry"
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.02,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -5,
+            28.9,
+            30
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_yard"
+        },
+        {
+          "op": "go",
+          "at": [
+            -17,
+            29.5,
+            22
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "d_f2",
+          "from": 0,
+          "to": 0.246
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_wall4_foot"
+        },
+        {
+          "op": "go",
+          "at": [
+            -41.51,
+            32.43,
+            -12.99
+          ],
+          "r": 0.1,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 16
+        },
+        {
+          "op": "hold",
+          "ticks": 18,
+          "hold": {
+            "look_left": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_w4_base"
+        },
+        {
+          "op": "climb",
+          "wall": "d_w4",
+          "steps": [
+            {
+              "name": "grip-p2",
+              "ticks": 170,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "climb"
+            },
+            {
+              "name": "p2",
+              "ticks": 1120,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "ground"
+            },
+            {
+              "name": "rest-p2",
+              "ticks": 181,
+              "expect": "ground"
+            },
+            {
+              "name": "grip-rim",
+              "ticks": 170,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "climb"
+            },
+            {
+              "name": "rim",
+              "ticks": 1120,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "ground"
+            },
+            {
+              "name": "rest-rim",
+              "ticks": 181,
+              "expect": "ground"
+            }
+          ],
+          "limit": 12000
+        },
+        {
+          "op": "hold",
+          "ticks": 23,
+          "sample": "d_w4_rim",
+          "want": {
+            "state": "ground"
+          }
+        },
+        {
+          "op": "go",
+          "at": [
+            -52,
+            52,
+            -19
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            -52,
+            52,
+            -25
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "d_f13",
+          "from": 0.142,
+          "to": 0.406
+        },
+        {
+          "op": "use",
+          "id": "d_loot8",
+          "run": false,
+          "r": 1.15
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_corner"
+        },
+        {
+          "op": "floor",
+          "id": "d_f13",
+          "from": 0.406,
+          "to": 0.51
+        },
+        {
+          "op": "go",
+          "at": [
+            -21.3,
+            50.7,
+            -63.8
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            -17,
+            50.4,
+            -70.5
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_round"
+        },
+        {
+          "op": "floor",
+          "id": "d_f13",
+          "from": 0.741,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -4,
+            48.4,
+            -113
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "d_pool"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": false
+    }
+  ]
+}

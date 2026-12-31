@@ -6,9 +6,10 @@ extends RefCounted
 ##
 ## 아트로 바꾸는 법: art/<map>/<id>.tscn을 넣으면 그 장면이 Skin이 된다. 하늘과 빛은 art/<map>/Sky.tscn이다.
 ## 지형(지면, 벽, 지물, 다리)의 원점은 맵의 원점이므로 맵 좌표로 만들고, 물건의 원점은 놓인 바닥이며 앞은 -Z다.
-## id, 판정, 충돌은 조각에 남아 있어 바뀌지 않는다. 아트 장면에 딸려 온 충돌은 끄고 카메라는 지운다. docs/replacement.md
+## id, 판정, 충돌은 조각에 남아 있어 바뀌지 않는다. 있어야 할 아트가 빠졌거나 쓰지 못할 장면이면 대역을 세우지 않고 멈춘다.
+## 아트가 꼭 있어야 하는 자리는 map_root의 NEEDED와, 충돌 장면을 넣은 지형이다. docs/replacement.md
 
-const POSE_PATH := "res://src/player/pose.gd"
+const Pose := preload("res://src/player/pose.gd")
 const LAYER_WORLD := 1 << 0
 
 # 면의 밝기(선형). 같은 빛에서 걷는 면, 잡히는 벽, 막힌 사면, 젖은 벽 순으로 밝다.
@@ -520,7 +521,7 @@ class Beyond:
 ## 놓인 물건의 대역. 조각이 알린 상태에 맞춰 보일 부분만 바꾼다. 판정과 시간은 조각이 갖는다.
 class Proxy extends Node3D:
 	var tail: Node3D  # 억새여우의 꼬리. 살랑거려서 억새와 구별된다
-	var embers: Node3D  # 모닥불을 찬 순간 튀는 불씨
+	var embers: Node3D  # 찬 순간 튀는 것. 모닥불의 불씨, 차는 돌의 부스러기
 	var _when: Dictionary = {}  # 부분 → 보이는 상태 목록. 여기에 없는 부분은 늘 보인다
 
 	func _ready() -> void:
@@ -572,37 +573,90 @@ class Target extends Proxy:
 		_tone.set_shader_parameter(&"body", _player.global_position)
 
 
-## map_root가 조각과 플레이어를 모두 세운 뒤 한 번 부른다. 이미 Skin이 있는 조각은 건드리지 않는다.
+## 차는 돌의 대역. 차이면 조각이 남긴 path를 그대로 굴러가 그 끝에 잠깐 남고, 다시 찰 수 있을 때 제자리에 돌아와 있다.
+## 판정은 찬 순간 조각이 이미 끝냈다. 양옆의 부스러기는 표적을 멈추는 폭이며, 막혀서 짧게 굴렀으면 거기까지만 보인다.
+## 눈덩이도 이 대역을 쓴다. 굴러간 만큼 커지는 것만 다르다.
+class Rock extends Proxy:
+	const RISE := 0.3  # 바닥에서 돌의 가운데까지
+	var rolling: Node3D  # 굴러가는 동안에만 보이는 돌
+	var swell := 0.0  # 1 m 굴러갈 때마다 커지는 비율
+	var _piece: Node3D
+
+	func _init(piece: Node3D) -> void:
+		_piece = piece
+
+	func on_state(state: String) -> void:
+		super(state)
+		if state != "out":
+			return
+		for chip: Node3D in embers.get_children():
+			chip.visible = -chip.position.z <= _piece.run
+		_roll(0.0)
+		rolling.show()
+		var roll := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		roll.tween_method(_roll, 0.0, _piece.path.size() - 1.0, 0.3)  # 부스러기가 퍼지는 시간과 같다
+		roll.tween_interval(0.9)
+		roll.tween_callback(rolling.hide)
+
+	## at은 path의 몇 번째 점까지 왔는가이다. 간 거리만큼 앞으로 구른다.
+	func _roll(at: float) -> void:
+		var path: PackedVector3Array = _piece.path
+		var n := int(at)
+		var spot := path[n].lerp(path[mini(n + 1, path.size() - 1)], at - n)
+		var grown: float = 1.0 + at * _piece.STEP * swell
+		rolling.scale = Vector3.ONE * grown
+		rolling.position = to_local(spot) + Vector3.UP * RISE * grown
+		rolling.rotation.x = -at * _piece.STEP / RISE / grown
+
+
+## 낙엽더미의 대역. 흩날린 잎은 찬 순간 조각이 정한 거리까지만 보인다. 막혀서 짧게 퍼졌으면 그 너머의 잎은 숨긴다.
+class Leaves extends Proxy:
+	var _piece: Node3D
+
+	func _init(piece: Node3D) -> void:
+		_piece = piece
+
+	func on_state(state: String) -> void:
+		super(state)
+		if state == "out":
+			for leaf: Node3D in embers.get_children():
+				leaf.visible = Vector2(leaf.position.x, leaf.position.z).length() <= _piece.run + 0.01
+
+
+## map_root가 조각과 플레이어를 모두 세운 뒤 한 번 부른다.
 static func dress(map: Node3D) -> void:
 	var tones := _tones()
 	for piece: Node3D in map.get_tree().get_nodes_in_group(&"piece"):
-		if map.is_ancestor_of(piece) and not piece.has_node(^"Skin"):
+		if map.is_ancestor_of(piece):
 			_wear(piece, _skin(map, piece, tones))
-	if not map.has_node(^"Sky"):
-		var sky := _art(map.data["map"], "Sky")
-		if sky == null:
-			sky = _sky(map.data, map.ground, tones["ground"])
+	var sky: Node3D
+	if map.is_swapped("art", "Sky", ""):
+		sky = map.open_swap("art", "Sky", _flaw)
+	else:
+		sky = _sky(map.data, map.ground, tones["ground"])
+	if sky != null:
 		sky.name = "Sky"
 		map.add_child(sky)
 	map.get_viewport().msaa_3d = Viewport.MSAA_4X  # 능선과 벽의 윤곽이 계단지지 않게 한다
 
 
+## 조각에 입힐 그림. 쓰지 못할 장면이면 map이 이미 멈췄고 null이다.
 static func _skin(map: Node3D, piece: Node3D, tones: Dictionary) -> Node3D:
 	var id: String = piece.get_meta(&"id")
 	var kind: String = piece.get_meta(&"kind")
-	var art := _art(map.data["map"], id)
-	if art != null:
-		return art
+	# 충돌 장면을 넣은 지형은 그 장면에 맞춰 그린 아트가 있어야 한다. 물건의 충돌 장면은 보이지 않는 판정이다
+	if map.is_swapped("art", id, kind) or (piece is not Area3D and piece.scene_file_path != ""):
+		return map.open_swap("art", id, _flaw)
 	if kind == "player":
-		return _body(tones)
+		return Pose.new()
 	if piece is Area3D:
 		return _stand_in(piece, kind, tones)
-	if kind == "ground" and piece.scene_file_path.is_empty():  # 충돌을 교체한 지면은 높이 격자와 어긋날 수 있다
-		return _terrain(piece, map.ground, tones["ground"])
 	return _shell(piece, tones)
 
 
 static func _wear(piece: Node3D, skin: Node3D) -> void:
+	if skin == null:
+		return
 	skin.name = "Skin"
 	piece.add_child(skin)
 	if skin.has_method(&"on_state") and piece.has_signal(&"state_changed"):
@@ -610,48 +664,20 @@ static func _wear(piece: Node3D, skin: Node3D) -> void:
 		piece.connect(&"state_changed", Callable(skin, &"on_state"))
 
 
-## 다른 맵에서 들고 온 돌은 id 앞글자의 맵에서 찾는다. 쓸 수 없는 장면은 이유를 알리고 null을 준다.
-static func _art(map_id: String, id: String) -> Node3D:
-	var home := id.get_slice("_", 0) if id.contains("_") else map_id
-	var path := "res://art/%s/%s.tscn" % [home, id]
-	if not ResourceLoader.exists(path):
-		return null
-	var scene := load(path) as PackedScene
-	var root: Node = scene.instantiate() if scene != null else null
-	# 카메라와 충돌 모양도 Node3D다. 충돌 모양이 루트면 조각의 바로 밑에 붙어 판정을 넓힌다
-	if not root is Node3D or root is Camera3D or root is CollisionShape3D or root is CollisionPolygon3D:
-		push_error("blockout: %s 아트를 쓰지 않는다. 루트는 그림을 담는 Node3D여야 한다(지금은 %s): %s" % [
-				id, root.get_class() if root != null else "열리지 않는 장면", path])
-		if root != null:
-			root.free()
-		return null
-	var cameras := _drop_cameras(root)
-	if cameras > 0:
-		push_warning("blockout: %s 아트에 든 카메라 %d개를 지웠다: %s" % [id, cameras, path])
-	# 모델에 딸려 온 충돌이 길과 벽을 바꾸면 그레이박스에서 검수한 플레이와 달라진다.
-	# CSG, GridMap, SoftBody3D는 CollisionObject3D가 아니면서 충돌을 만들므로 속성으로 찾는다
-	var bodies: Array = root.find_children("*", "", true, false)
-	bodies.append(root)
-	bodies = bodies.filter(func(node: Node) -> bool: return "collision_layer" in node)
-	for body: Node in bodies:
-		body.set(&"collision_layer", 0)
-		body.set(&"collision_mask", 0)
-	if not bodies.is_empty():
-		push_warning("blockout: %s 아트에 든 충돌을 껐다(노드 %d개). 충돌까지 바꾸려면 pieces/에 넣는다: %s" % [id, bodies.size(), path])
-	return root as Node3D
-
-
-## 딸려 온 카메라를 지우고 그 수를 준다. 꺼진 카메라도 남겨 두면 지금 카메라가 사라질 때 엔진이 대신 켠다.
-## SubViewport 안의 카메라는 제 화면만 그리므로 둔다.
-static func _drop_cameras(node: Node) -> int:
-	var count := 0
-	for child in node.get_children():
-		if child is Camera3D:
-			child.free()
-			count += 1
-		elif not child is Viewport:
-			count += _drop_cameras(child)
-	return count
+## 그림 장면을 쓰지 못할 까닭. 없으면 빈 문자열이다.
+## 딸려 온 충돌은 검수한 길과 벽을 바꾸고, 꺼진 카메라도 지금 카메라가 사라질 때 엔진이 대신 켠다.
+static func _flaw(root: Node) -> String:
+	var nodes: Array = root.find_children("*", "", true, false)
+	nodes.append(root)
+	var screens := root.find_children("*", "Viewport", true, false)  # 그 안의 카메라는 제 화면만 그리므로 둔다
+	for node: Node in nodes:
+		if node is Camera3D and not screens.any(func(screen: Node) -> bool: return screen.is_ancestor_of(node)):
+			return "카메라가 들어 있다(%s)" % node.name
+		# CSG, GridMap, SoftBody3D는 CollisionObject3D가 아니면서 충돌을 만들므로 속성으로 찾는다. 충돌을 끈 CSG는 그림이다
+		if node is CollisionShape3D or node is CollisionPolygon3D \
+				or ("collision_layer" in node and node.get(&"use_collision") != false):
+			return "충돌이 들어 있다(%s). 충돌은 pieces/에 둔다" % node.name
+	return "" if root is Node3D else "루트가 Node3D가 아니다"
 
 
 static func _tones() -> Dictionary:
@@ -716,10 +742,7 @@ static func _terrain(piece: Node3D, ground: RefCounted, tone: Material) -> Node3
 static func _shell(piece: Node3D, tones: Dictionary) -> Node3D:
 	var skin := Node3D.new()
 	for holder: CollisionShape3D in _holders(piece):
-		var shape := holder.shape as ConcavePolygonShape3D
-		if shape == null:
-			push_warning("blockout: 삼각면이 아닌 충돌은 그리지 않는다. art 장면을 함께 넣는다: %s" % piece.name)
-			continue
+		var shape: ConcavePolygonShape3D = holder.shape
 		var place := piece.global_transform.affine_inverse() * holder.global_transform
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -739,20 +762,18 @@ static func _holders(piece: Node3D) -> Array[Node]:
 
 # 대역 ---------------------------------------------------------------------
 
-## 몸은 PLAYER의 pose.gd가 실제 접점에 손발을 놓아 그린다. 그 파일을 쓸 수 없으면 캡슐만 한 기둥으로 자리를 보인다.
-static func _body(tones: Dictionary) -> Node3D:
-	var pose := load(POSE_PATH) as GDScript
-	if pose != null and pose.can_instantiate():
-		return pose.new()
-	push_error("blockout: 손발 없이 몸의 자리만 그린다. 쓸 수 없는 파일: %s" % POSE_PATH)
-	var skin := Proxy.new()
-	skin.put(_post(0.35, 0.35, 1.8, tones["chalk"]), Vector3(0.0, 0.9, 0.0))
-	return skin
-
-
 ## 물건이 무엇이고 지금 어떤 상태인지만 알린다. 앞은 -Z이고 원점은 바닥이다. start와 hint는 보이지 않는다.
 static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
-	var skin: Proxy = Target.new(piece.map.player, tones["target"]) if kind == "dummy" else Proxy.new()
+	var skin: Proxy
+	match kind:
+		"dummy":
+			skin = Target.new(piece.map.player, tones["target"])
+		"kickrock", "snow":
+			skin = Rock.new(piece)
+		"leaf":
+			skin = Leaves.new(piece)
+		_:
+			skin = Proxy.new()
 	var ink: Material = tones["ink"]
 	var chalk: Material = tones["chalk"]
 	match kind:
@@ -765,18 +786,6 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 			if kind == "gate":
 				skin.put(_slab(Vector3(half * 2.0 + 1.4, 0.4, 0.5), ink), Vector3(0.0, tall - 0.5, 0.0))
 				skin.put(_slab(Vector3(half * 2.0, 0.2, 0.16), chalk), Vector3(0.0, 1.2, 0.0), ["shut"])
-		"prayer":
-			skin.put(_slab(Vector3(1.0, 0.08, 0.8), ink), Vector3(0.0, 0.04, 0.0))
-			skin.put(_slab(Vector3(0.6, 1.1, 0.16), chalk), Vector3(0.0, 0.55, -1.0))
-			skin.put(_lamp(6.0, 0.7), Vector3(0.0, 1.5, -0.5))
-		"plinth":  # 깔린 기단 위로 쌓은 돌의 수만큼 층이 는다. 넷이면 모두 다섯 층이다
-			skin.put(_post(0.75, 0.68, 0.34, ink), Vector3(0.0, 0.1, 0.0))
-			for n: int in range(1, 5):
-				var seen: Array = ["1", "2", "3", "4"].slice(n - 1)
-				skin.put(_ball(1.16 - n * 0.16, 0.3, chalk), Vector3(0.0, 0.14 + n * 0.25, 0.0), seen)
-		"stone":
-			skin.put(_ball(0.6, 0.38, chalk), Vector3(0.0, 0.17, 0.0))
-			skin.put(_post(0.305, 0.305, 0.05, ink), Vector3(0.0, 0.17, 0.0))
 		"loot":
 			skin.put(_post(0.24, 0.2, 0.08, ink), Vector3(0.0, 0.04, 0.0))
 			_stand_in_item(skin, piece.row["item"], ink, chalk)
@@ -792,6 +801,14 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 				skin.put(_slab(Vector3(0.6, 0.4, 0.35), chalk), Vector3(0.0, 0.2, -0.8))
 		"fire":
 			_stand_in_fire(skin, piece, tones)
+		"splash":
+			_stand_in_splash(skin, piece, tones)
+		"leaf":
+			_stand_in_leaf(skin, piece, tones)
+		"snow":
+			_stand_in_snow(skin, piece, tones)
+		"kickrock":
+			_stand_in_rock(skin, piece, tones)
 		"dummy":  # 서 있으면 멀쩡하고, 멈춘 동안 뒤로 젖혀지며 머리 위에 고리가 뜬다
 			for lean: float in [0.0, 14.0]:
 				var post := Proxy.new()
@@ -801,13 +818,6 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 				if lean > 0.0:
 					post.put(_ring(0.42, tones["glow"]), Vector3(0.0, 2.1, 0.0))
 				skin.put(post, Vector3.ZERO, ["stunned"] if lean > 0.0 else ["idle"])
-		"lever":
-			skin.put(_slab(Vector3(0.24, 0.8, 0.24), ink), Vector3(0.0, 0.4, 0.0))
-			for lean: float in [-40.0, 40.0]:
-				var arm := Proxy.new()
-				arm.rotation_degrees = Vector3(lean, 0.0, 0.0)
-				arm.put(_post(0.04, 0.05, 0.7, chalk), Vector3(0.0, 0.35, 0.0))
-				skin.put(arm, Vector3(0.0, 0.75, 0.0), ["open"] if lean < 0.0 else ["shut"])
 	return skin
 
 
@@ -827,6 +837,30 @@ static func _stand_in_item(skin: Proxy, item: String, ink: Material, chalk: Mate
 				root.rotation_degrees = Vector3(16.0, turn, 0.0)
 				skin.put(root, Vector3(0.0, 0.24, 0.0))
 			skin.put(_ball(0.22, 0.1, ink), Vector3(0.0, 0.46, 0.0))
+		"trace_g", "trace_h", "trace_i":
+			# 얇은 비늘 세 장을 세워 필드 아이템과 구분한다.
+			for n: int in 3:
+				var scale_mark := _ball(0.48 - n * 0.06, 0.12, chalk)
+				scale_mark.rotation_degrees.x = 50.0
+				skin.put(scale_mark, Vector3(0, 0.25 + 0.3 * n, 0))
+			skin.put(_ring(0.36, ink), Vector3.UP * 0.11)
+		"story":  # 사연을 내려 적은 판. 본편의 인물이 들어올 자리라 사람을 세우지 않는다
+			for side: float in [-0.36, 0.36]:
+				skin.put(_post(0.05, 0.05, 1.5, ink), Vector3(side, 0.75, 0.0))
+			skin.put(_slab(Vector3(0.72, 0.9, 0.06), chalk), Vector3(0.0, 0.95, 0.0))
+			for line: float in [-0.2, 0.0, 0.2]:
+				skin.put(_slab(Vector3(0.06, 0.62, 0.1), ink), Vector3(line, 0.95, 0.0))
+		"help":  # 받침에 세운 둥근 증표
+			skin.put(_post(0.07, 0.05, 0.9, ink), Vector3(0.0, 0.45, 0.0))
+			var token := _ring(0.36, chalk)
+			token.rotation_degrees.x = 90.0
+			skin.put(token, Vector3(0.0, 1.22, 0.0))
+			skin.put(_ball(0.34, 0.34, chalk), Vector3(0.0, 1.22, 0.0))
+		"skirt":  # 횃대에 걸린 치마. 사람 키에 가까운 종 모양이라 발치에 놓인 먹을 것과 멀리서도 갈린다
+			skin.put(_post(0.04, 0.04, 1.5, ink), Vector3(0.0, 0.75, 0.0))
+			skin.put(_slab(Vector3(1.0, 0.06, 0.06), ink), Vector3(0.0, 1.46, 0.0))
+			skin.put(_post(0.5, 0.17, 0.95, chalk), Vector3(0.0, 0.85, 0.0))
+			skin.put(_post(0.2, 0.19, 0.12, ink), Vector3(0.0, 1.32, 0.0))
 
 
 ## 필드 중간보스가 설 자리. 바닥의 X는 지도의 표시와 같은 모양이고, 네 끝의 낮은 말뚝은 멀리서 자리를 알린다.
@@ -899,18 +933,111 @@ static func _stand_in_fire(skin: Proxy, piece: Node3D, tones: Dictionary) -> voi
 		skin.put(stick, Vector3(0.0, 0.08, 0.0))
 	skin.put(_post(0.3, 0.0, 0.9, tones["glow"]), Vector3(0.0, 0.55, 0.0), ["lit"])
 	skin.put(_lamp(8.0, 0.9), Vector3(0.0, 1.0, 0.0), ["lit"])
-	var rule: Dictionary = (piece.get_script() as GDScript).get_script_constant_map()
-	var reach: float = rule.get("REACH", 7.0)
-	var spread: float = rule.get("SPREAD_DEG", 35.0)
 	skin.embers = Node3D.new()
 	for far: float in [0.45, 0.72, 1.0]:
 		for side: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 			var ember := _ball(0.16, 0.16, tones["glow"])
-			var away := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(side * spread))
-			ember.position = away * reach * far
+			var away := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(side * piece.SPREAD_DEG))
+			ember.position = away * piece.REACH * far
 			skin.embers.add_child(ember)
 	skin.put(skin.embers, Vector3.UP * 0.12)  # 불씨가 바닥에서 뜨는 높이. 퍼지는 동안에도 줄지 않는다
 	skin.embers.hide()
+
+
+## 바닥에 고인 웅덩이. 고리는 찰 수 있을 때만 보이고, 튄 물은 실제로 표적을 멈추는 부채꼴 안에만 놓는다.
+static func _stand_in_splash(skin: Proxy, piece: Node3D, tones: Dictionary) -> void:
+	skin.put(_post(0.84, 0.72, 0.3, tones["ink"]), Vector3.DOWN * 0.1)
+	for radius: float in [0.35, 0.63]:
+		skin.put(_ring(radius, tones["chalk"]), Vector3.UP * 0.075, ["set"])
+	skin.embers = Node3D.new()
+	for n: int in range(1, 6):
+		var reach: float = piece.REACH * n / 5.0
+		for side: int in [-1, 0, 1]:
+			var chip := _ball(0.25, 0.4, tones["chalk"])
+			var off: float = side * piece.spread(reach) * 0.85
+			chip.position = Vector3(off, 0.0, -sqrt(reach * reach - off * off))
+			skin.embers.add_child(chip)
+	skin.put(skin.embers, Vector3.UP * 0.14)
+	skin.embers.hide()
+
+
+## 쌓인 낙엽. 봉긋한 더미와 잎은 찰 수 있을 때만 보이고, 납작한 자리는 남아 돌아올 곳을 알린다.
+## 흩날린 잎은 실제로 표적을 멈추는 부채꼴 안에만 놓는다.
+static func _stand_in_leaf(skin: Leaves, piece: Node3D, tones: Dictionary) -> void:
+	skin.put(_post(0.95, 0.8, 0.3, tones["ink"]), Vector3.DOWN * 0.1)
+	skin.put(_ball(1.5, 0.8, tones["ink"]), Vector3.UP * 0.05, ["set"])
+	for n: int in 11:
+		var turn := n * 137.5  # 황금각이라 잎이 줄을 서지 않는다
+		var out := 0.66 * sqrt(n / 11.0)
+		var leaf := _slab(Vector3(0.4, 0.03, 0.24), tones["chalk"])
+		leaf.rotation_degrees = Vector3(0.0, turn, -50.0 * out)  # 가장자리로 갈수록 더미를 따라 눕는다
+		skin.put(leaf, Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(turn)) * out + Vector3.UP * (0.47 - out * out * 0.5), ["set"])
+	skin.embers = Node3D.new()
+	for n: int in range(1, 6):
+		var along: float = piece.REACH * n / 5.0
+		for side: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			var chip := _slab(Vector3(0.34, 0.03, 0.2), tones["chalk"])
+			chip.rotation_degrees = Vector3(18.0, n * 47.0 + side * 80.0, 12.0)
+			chip.position = Vector3(side * piece.spread(along) * 0.9, 0.0, -along).limit_length(piece.REACH)
+			skin.embers.add_child(chip)
+	skin.put(skin.embers, Vector3.UP * 0.14)
+	skin.embers.hide()
+
+
+## 쌓인 눈. 봉긋한 더미는 찰 수 있을 때만 보이고, 차면 눈덩이가 굴러가며 커진다. 납작한 자리는 남아 돌아올 곳을 알린다.
+## 양옆에 떨어진 눈은 표적을 멈추는 폭의 양 끝이라 멀수록 벌어진다.
+static func _stand_in_snow(skin: Rock, piece: Node3D, tones: Dictionary) -> void:
+	skin.put(_post(0.95, 0.8, 0.3, tones["ink"]), Vector3.DOWN * 0.1)
+	skin.put(_ball(1.5, 1.1, tones["chalk"]), Vector3.UP * 0.08, ["set"])
+	skin.put(_ball(0.85, 0.7, tones["chalk"]), Vector3(0.18, 0.5, 0.1), ["set"])
+	skin.swell = 0.25  # 7 m를 가면 지름 0.6 m가 1.6 m 남짓이 된다
+	skin.rolling = Node3D.new()
+	skin.rolling.add_child(_ball(Rock.RISE * 2.0, Rock.RISE * 2.0, tones["chalk"]))
+	skin.rolling.add_child(_ring(Rock.RISE + 0.02, tones["ink"]))  # 구르는 것이 보이게 두른 띠
+	skin.put(skin.rolling, Vector3.UP * Rock.RISE)
+	skin.rolling.hide()
+	skin.embers = Node3D.new()
+	for n: int in range(1, 6):
+		var along: float = piece.REACH * n / 5.0
+		for side: float in [-1.0, 1.0]:
+			var chip := _ball(0.36, 0.22, tones["chalk"])
+			chip.position = Vector3(side * piece.spread(along), 0.0, -along)
+			skin.embers.add_child(chip)
+	skin.put(skin.embers, Vector3.UP * 0.06)
+	skin.embers.hide()
+
+
+## 차는 돌은 어둡고 모난 덩어리라 희고 둥근 소원성취돌과 갈린다. 넓은 받침은 돌이 나간 동안에도 남아 돌아올 자리를 알린다.
+## 받침은 기운 바닥에서 뜨지 않도록 아래로 묻힌다. 부스러기는 실제로 표적을 멈추는 폭의 양 끝에만 놓는다.
+static func _stand_in_rock(skin: Rock, piece: Node3D, tones: Dictionary) -> void:
+	skin.put(_post(0.6, 0.52, 0.3, tones["ink"]), Vector3(0.0, -0.09, 0.0))
+	skin.put(_lump(tones), Vector3.UP * Rock.RISE, ["set"])
+	skin.rolling = _lump(tones)
+	skin.put(skin.rolling, Vector3.UP * Rock.RISE)
+	skin.rolling.hide()
+	var reach: float = piece.REACH
+	var wide: float = piece.HALF_WIDTH
+	skin.embers = Node3D.new()
+	for n: int in range(1, 6):
+		for side: float in [-1.0, 1.0]:
+			var chip := _slab(Vector3(0.24, 0.1, 0.16), tones["chalk"])
+			chip.rotation_degrees = Vector3(0.0, n * 47.0 * side, 0.0)
+			chip.position = Vector3(wide * side, 0.0, reach * n / -5.0)
+			skin.embers.add_child(chip)
+	skin.put(skin.embers, Vector3.UP * 0.06)
+	skin.embers.hide()
+
+
+## 모난 돌 한 덩이. 먹빛 덩어리 밖으로 분필빛 모서리가 비어져 나온다. 원점은 가운데다.
+static func _lump(tones: Dictionary) -> Node3D:
+	var lump := Node3D.new()
+	for part: Array in [
+			[Vector3(0.66, 0.5, 0.56), Vector3(16.0, 24.0, 9.0), "ink"],
+			[Vector3(0.52, 0.5, 0.48), Vector3(-24.0, 66.0, 20.0), "chalk"]]:
+		var face := _slab(part[0], tones[part[2]])
+		face.rotation_degrees = part[1]
+		lump.add_child(face)
+	return lump
 
 
 static func _post(bottom: float, top: float, tall: float, tone: Material) -> MeshInstance3D:
@@ -1023,8 +1150,6 @@ static func _distance(data: Dictionary, ground: RefCounted, tone: Material) -> M
 static func _spread(count: int, work: Callable) -> Array:
 	var out := []
 	out.resize(count)
-	if count == 0:
-		return out
 	var lock := Mutex.new()
 	var one := func(n: int) -> void:
 		var made: Variant = work.call(n)

@@ -1,0 +1,220 @@
+{
+  "runs": [
+    {
+      "name": "o_w1-1",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w1",
+          "way": 1
+        },
+        {
+          "op": "way",
+          "wall": "o_w1",
+          "way": 1
+        }
+      ]
+    },
+    {
+      "name": "o_w1-2",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w1",
+          "way": 2
+        },
+        {
+          "op": "way",
+          "wall": "o_w1",
+          "way": 2
+        }
+      ]
+    },
+    {
+      "name": "o_w1-4",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w1",
+          "way": 4
+        },
+        {
+          "op": "way",
+          "wall": "o_w1",
+          "way": 4
+        }
+      ]
+    },
+    {
+      "name": "o_w2-2",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w2",
+          "way": 2
+        },
+        {
+          "op": "way",
+          "wall": "o_w2",
+          "way": 2
+        }
+      ]
+    },
+    {
+      "name": "o_w2-3",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w2",
+          "way": 3
+        },
+        {
+          "op": "way",
+          "wall": "o_w2",
+          "way": 3
+        }
+      ]
+    },
+    {
+      "name": "o_w3-1",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w3",
+          "way": 1
+        },
+        {
+          "op": "way",
+          "wall": "o_w3",
+          "way": 1
+        }
+      ]
+    },
+    {
+      "name": "o_w3-2",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w3",
+          "way": 2
+        },
+        {
+          "op": "way",
+          "wall": "o_w3",
+          "way": 2
+        }
+      ]
+    },
+    {
+      "name": "o_w5-1",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w5",
+          "way": 1
+        },
+        {
+          "op": "way",
+          "wall": "o_w5",
+          "way": 1
+        }
+      ]
+    },
+    {
+      "name": "o_w6-1",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w6",
+          "way": 1
+        },
+        {
+          "op": "way",
+          "wall": "o_w6",
+          "way": 1
+        }
+      ]
+    },
+    {
+      "name": "o_w8-1",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w8",
+          "way": 1
+        },
+        {
+          "op": "way",
+          "wall": "o_w8",
+          "way": 1
+        }
+      ]
+    },
+    {
+      "name": "o_w8-2",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w8",
+          "way": 2
+        },
+        {
+          "op": "way",
+          "wall": "o_w8",
+          "way": 2
+        }
+      ]
+    },
+    {
+      "name": "o_w10-1",
+      "start": "map",
+      "map": "o",
+      "entry": "NO",
+      "steps": [
+        {
+          "op": "stand",
+          "wall": "o_w10",
+          "way": 1
+        },
+        {
+          "op": "way",
+          "wall": "o_w10",
+          "way": 1
+        }
+      ]
+    }
+  ]
+}

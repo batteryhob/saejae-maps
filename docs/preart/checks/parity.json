@@ -1,0 +1,377 @@
+{
+  "a": {
+    "counts": {
+      "anchors": 114,
+      "colliders": 186,
+      "faces": 242532,
+      "indices": 828252,
+      "meshes": 346,
+      "multimesh_instances": 110,
+      "nodes3d": 843,
+      "pieces": 58,
+      "props": 39,
+      "shapes": 185,
+      "surfaces": 346,
+      "vertices": 206416
+    },
+    "entry": "start",
+    "sha256": {
+      "ids": "6d596e9d97494ead00207e893955eb21028c77e461d6663142787bc46d4cc069",
+      "meshes": "640f37343376209970793783758d27fa41144b0982cc7031486a1cfbd8a69944",
+      "physics": "88f7fe74c49c8fd9b31a4dbf43b58d2a76ba0e3b868cbd935a3ee84c6de64246",
+      "snapshot": "ab3817a78236f026e9ed3fa90f209fcb2ad3ffd4ae706c20b0fb32ece1d8f8fc",
+      "transforms": "25b3c7284bdeee888dbde6e60530e2e8f4cad485b0ebf3673bc519768c17610e"
+    },
+    "water_mesh": true
+  },
+  "b": {
+    "counts": {
+      "anchors": 106,
+      "colliders": 193,
+      "faces": 295653,
+      "indices": 958938,
+      "meshes": 313,
+      "multimesh_instances": 110,
+      "nodes3d": 790,
+      "pieces": 42,
+      "props": 22,
+      "shapes": 193,
+      "surfaces": 313,
+      "vertices": 230512
+    },
+    "entry": "AB",
+    "sha256": {
+      "ids": "e2f7e3de6407ab1499d664196a101eabec5d33a65ab94fa6a639eda014741904",
+      "meshes": "2b30596e5cb3e6c691267418c64fb606acabf9d728a0759d664e77fb993c387d",
+      "physics": "96e1d7928c4e3430e6389a54114213e24a2ab1d58bed88baec348c57a451461e",
+      "snapshot": "6d9daa76ffcde7f7700befcef68e36d0b0efd590eb8ccc3343a29b08d10c9b9a",
+      "transforms": "cbe379830e77525a150b95b37e8e8380254e397f01f316746771e7ed6126d99e"
+    },
+    "water_mesh": false
+  },
+  "c": {
+    "counts": {
+      "anchors": 110,
+      "colliders": 214,
+      "faces": 316114,
+      "indices": 1034088,
+      "meshes": 363,
+      "multimesh_instances": 110,
+      "nodes3d": 881,
+      "pieces": 40,
+      "props": 23,
+      "shapes": 214,
+      "surfaces": 363,
+      "vertices": 245052
+    },
+    "entry": "BC",
+    "sha256": {
+      "ids": "08124d8060eeb3cb83fb18ffea6daa88cca2234aa0c2b78610f45a417b482852",
+      "meshes": "613efb66f8644a75c2fc92246e8e3837637d9c75ed12b4f5d8049376e30e9499",
+      "physics": "14bb190c8392784c1276c8849c9f1c68b73cd6c6499c116572e37bb691506164",
+      "snapshot": "141a96e8fad1a968b0309db22aa198540be38867ba097772245cc3d7457c6b8d",
+      "transforms": "49049e0fb3f7dbe9492bb60e2b12e90a3c7344f2f44fc4e72a599aca629ffc36"
+    },
+    "water_mesh": false
+  },
+  "d": {
+    "counts": {
+      "anchors": 105,
+      "colliders": 210,
+      "faces": 320540,
+      "indices": 1076946,
+      "meshes": 348,
+      "multimesh_instances": 110,
+      "nodes3d": 868,
+      "pieces": 47,
+      "props": 27,
+      "shapes": 209,
+      "surfaces": 348,
+      "vertices": 239805
+    },
+    "entry": "start",
+    "sha256": {
+      "ids": "f5c4272671e080215c70c540020486ba89e984aa68e4a15473bb0b40c3ec7781",
+      "meshes": "3f3a7abb5de86da666ac2863e1b120f22b000982481e1f0e4ee867ce96dd2dc5",
+      "physics": "0ed37b33838011977427b91d9238f63fe770de6a475a357d70295a017fe2cb7e",
+      "snapshot": "64030060807467f73cfe99bc32b4925b0d1d38d5c0cf25a0991d4a3f01695afa",
+      "transforms": "b499193c35b7e7a1d4750e86b0e210411afd616080401e6f2422c8874eddd4ef"
+    },
+    "water_mesh": true
+  },
+  "e": {
+    "counts": {
+      "anchors": 103,
+      "colliders": 183,
+      "faces": 286390,
+      "indices": 930894,
+      "meshes": 330,
+      "multimesh_instances": 110,
+      "nodes3d": 793,
+      "pieces": 43,
+      "props": 26,
+      "shapes": 183,
+      "surfaces": 330,
+      "vertices": 213961
+    },
+    "entry": "DE",
+    "sha256": {
+      "ids": "de4efe26f627a226b877333def035898f72ffd1e3a61d7a17bc2ee980dc2eaf6",
+      "meshes": "bff54b091c5b1513794faec57512183dc894365e89287161e2b71930f9700686",
+      "physics": "01860a916a0d28e45126e4c7f0a08c30876fc9a30230e00ff91e169402d0b0b1",
+      "snapshot": "5c758a37ce9c496ad6da9c3b46b1ce5786a776239861e74b0dcfec09b9debd37",
+      "transforms": "413b663641de3559def1c62bfe2e4c15eeed680782cfdaca235bbd0ff2857f11"
+    },
+    "water_mesh": false
+  },
+  "f": {
+    "counts": {
+      "anchors": 118,
+      "colliders": 208,
+      "faces": 314341,
+      "indices": 1009638,
+      "meshes": 343,
+      "multimesh_instances": 110,
+      "nodes3d": 857,
+      "pieces": 47,
+      "props": 26,
+      "shapes": 208,
+      "surfaces": 343,
+      "vertices": 236941
+    },
+    "entry": "EF",
+    "sha256": {
+      "ids": "61de03392fe584e5e3fba6ba59a32024658bb5dac15e076f3aa9ecaf2ac6748b",
+      "meshes": "06bd4b4f70ae4443dd1da0e8f7c4eb51446e3be4fdc5c752e93f18bbd03120c7",
+      "physics": "a16770692bbfcb938f6c6416cf8aa363167a18d30578c392a0684f92973d2243",
+      "snapshot": "4a758e6848d819de3951c3dc7a6ce589902a4be15ed377bf58b0d9fd4021795c",
+      "transforms": "0ff9913edd61aaa4dc8fa21adac661ca3a76331f5a593090db9a560d9335894c"
+    },
+    "water_mesh": true
+  },
+  "g": {
+    "counts": {
+      "anchors": 111,
+      "colliders": 212,
+      "faces": 337123,
+      "indices": 1203612,
+      "meshes": 374,
+      "multimesh_instances": 110,
+      "nodes3d": 884,
+      "pieces": 44,
+      "props": 30,
+      "shapes": 211,
+      "surfaces": 374,
+      "vertices": 274007
+    },
+    "entry": "start",
+    "sha256": {
+      "ids": "90c0a15897bcea9542627c974ea1b862f139348f7e9800b5621cb999e09d5d45",
+      "meshes": "3b221eac19895200a07872969a4ccdd9d797fa34cfc504acf7a218369b6fc44b",
+      "physics": "f6fdc9029ef1445206e9aa3e7e740f802fe7afc6c55602f05af47c8bde0ebf2f",
+      "snapshot": "925c6d2dca2254acb8e333cdc81655f45dbc09cc5f0568c3ded9d9aef078a743",
+      "transforms": "af52270f09a4c688afc1cbfcdeb5ad305692de437a899e0e076818ea5aa0d45d"
+    },
+    "water_mesh": true
+  },
+  "h": {
+    "counts": {
+      "anchors": 121,
+      "colliders": 216,
+      "faces": 336925,
+      "indices": 1198062,
+      "meshes": 440,
+      "multimesh_instances": 110,
+      "nodes3d": 978,
+      "pieces": 50,
+      "props": 38,
+      "shapes": 216,
+      "surfaces": 440,
+      "vertices": 277932
+    },
+    "entry": "GH",
+    "sha256": {
+      "ids": "8bf8b886b45d0f37bc41078cd8ca7ff8e6e89dfcb870dc43ae1b01e1afd41c7b",
+      "meshes": "227de367dc0858b6af4e47cd534b3ff99855cbb3b9b59f23614259a9a5e57ba6",
+      "physics": "34317a5d0ef824059bfd6da537c3c4a7dcb932b52d42b38ac9822f29f46e81f8",
+      "snapshot": "fc1c572249479b7949538790b7dcc57e5592a5df6a5acfdea31288077cf72e2f",
+      "transforms": "0cae4a13754f5052eb17bba0df84beb7ce32aefce566347cd69b7fec2de33a63"
+    },
+    "water_mesh": true
+  },
+  "i": {
+    "counts": {
+      "anchors": 113,
+      "colliders": 213,
+      "faces": 348676,
+      "indices": 1223280,
+      "meshes": 357,
+      "multimesh_instances": 110,
+      "nodes3d": 861,
+      "pieces": 40,
+      "props": 26,
+      "shapes": 213,
+      "surfaces": 357,
+      "vertices": 309980
+    },
+    "entry": "HI",
+    "sha256": {
+      "ids": "dc2d40dd44f14e6583d50c30e7ebadf935315c4425ec79277d9d7d867d446c82",
+      "meshes": "d53bb86cd1e7b1b23f61b8b46d29cab54a5a05e6351bd96ab7b66a1efa0b3d03",
+      "physics": "732c8d599a51d1449b82da8b2d799af3a90593456424d575da1fd15614369132",
+      "snapshot": "7e370226d32986a85bb82d9050b8910e93ce78e6f7b35794e346b98d487d099d",
+      "transforms": "0b415efd88b13afac2ce4fecd945c631d91f3020c628b0145f1c12f4d5e8ba6c"
+    },
+    "water_mesh": true
+  },
+  "j": {
+    "counts": {
+      "anchors": 106,
+      "colliders": 215,
+      "faces": 336691,
+      "indices": 1081212,
+      "meshes": 459,
+      "multimesh_instances": 110,
+      "nodes3d": 975,
+      "pieces": 44,
+      "props": 30,
+      "shapes": 214,
+      "surfaces": 459,
+      "vertices": 257587
+    },
+    "entry": "start",
+    "sha256": {
+      "ids": "fb752a39f22237d9f0ecc755141049da6c76ce0b1233504de2e1d0ac7f7042a2",
+      "meshes": "8d70f534c87784368d5b42aba3881e3ba0178d28eacbff8092eebebaa45833d3",
+      "physics": "f50e38e669507525fb80f2300da1e4cc2cf49d95f2e37befc6a1eae692196c62",
+      "snapshot": "bfe960106f8dec2c5dd82bc265bc661a5ac65bcd37535b0f30695edaaecce7e8",
+      "transforms": "12e466d2c871b9207d330437b8d2d76d747581f4656497873c9fbe457cbb5289"
+    },
+    "water_mesh": true
+  },
+  "k": {
+    "counts": {
+      "anchors": 155,
+      "colliders": 225,
+      "faces": 353911,
+      "indices": 1107702,
+      "meshes": 547,
+      "multimesh_instances": 110,
+      "nodes3d": 1118,
+      "pieces": 58,
+      "props": 39,
+      "shapes": 225,
+      "surfaces": 547,
+      "vertices": 303637
+    },
+    "entry": "JK",
+    "sha256": {
+      "ids": "642d9b86e33a00a9dc5f6a0c0ebdbb744d86a6648d6295a53d22489ddc4989ae",
+      "meshes": "cef45695b944ad43d2a2d435b9ef74a26cd64cbe8f12fc42f72e6a5a79a56c5b",
+      "physics": "685acc9450efbf0b0de2583f1955319be3ef72ae82226d0666af3d473b126313",
+      "snapshot": "423ef895f0258a3398159151de297426faacb6fac7fef386df3314bc7ab5ff11",
+      "transforms": "60edb502d4e3a5ef3d0ad6b7282ef553bdb5c4b733114d33ea6777044090bcca"
+    },
+    "water_mesh": false
+  },
+  "l": {
+    "counts": {
+      "anchors": 142,
+      "colliders": 212,
+      "faces": 355674,
+      "indices": 1090146,
+      "meshes": 464,
+      "multimesh_instances": 110,
+      "nodes3d": 979,
+      "pieces": 47,
+      "props": 32,
+      "shapes": 212,
+      "surfaces": 464,
+      "vertices": 308478
+    },
+    "entry": "KL",
+    "sha256": {
+      "ids": "81fe85c0fa4b4399d70f4d2844d05c35c5a9e054a8f94d1fea415f70d95ff5e6",
+      "meshes": "5ac70360d8541ec4dad0038e02b84996296b421d089df4c54631e95b0d97360b",
+      "physics": "73f8b7671c54e345e455fdc5cf13c361efde14bab713f586b15b875b63f587fd",
+      "snapshot": "183b56ca47366f686ddf166861ec031ef258f61f82cb34eaddc135f142d5ac05",
+      "transforms": "ea7fc9c3b8a15be946664463e20b4acbf575b6eb6a774acf61b3f40fe8bf9a58"
+    },
+    "water_mesh": false
+  },
+  "m": {
+    "counts": {
+      "anchors": 143,
+      "colliders": 232,
+      "faces": 346038,
+      "indices": 1114098,
+      "meshes": 407,
+      "multimesh_instances": 110,
+      "nodes3d": 985,
+      "pieces": 56,
+      "props": 36,
+      "shapes": 231,
+      "surfaces": 407,
+      "vertices": 287475
+    },
+    "entry": "start",
+    "sha256": {
+      "ids": "64153c3a830256e9e1db3caab5444df6445f4a6b92bec88d64f359f87dede194",
+      "meshes": "b9bf0288c05efba644b2a85e68d83d9c36483a4ed0d70213d5a5bdbdb8995131",
+      "physics": "13aedaad663b65f3f9ccd0d8297bbbd18dd3fb6f35a9bdf8a54ed900cdc3f5fd",
+      "snapshot": "af3641949c25394915d902dcfdf6d6e9dfebb3b85eb0b37da2bf889402176c0e",
+      "transforms": "5c5f8d2ab9d35ee99a4817a59ca8fa62206ab2ac274f1c6531781445dbf8e10a"
+    },
+    "water_mesh": false
+  },
+  "n": {
+    "counts": {
+      "anchors": 190,
+      "colliders": 237,
+      "faces": 359497,
+      "indices": 1120758,
+      "meshes": 449,
+      "multimesh_instances": 110,
+      "nodes3d": 1047,
+      "pieces": 59,
+      "props": 39,
+      "shapes": 237,
+      "surfaces": 449,
+      "vertices": 337582
+    },
+    "entry": "MN",
+    "sha256": {
+      "ids": "d58dbcd0602fd8bce432c16aae368014a1c24cfe3123c784c79015690df32ded",
+      "meshes": "d2890111909727ab42ef33bbddc5e417d1223aee2690c55b0a533489074cd084",
+      "physics": "549ff146405e51403d05c614af7afe3a76e7656ae671df86c3f0909d0c0b740b",
+      "snapshot": "d7bf8337ae5076ff0bd28159aa03000421014ebaf034cf486476a65c45285593",
+      "transforms": "0d5ee85479952b83c0504bc9841f1c505a8557d28d00498e36a37403215cb199"
+    },
+    "water_mesh": false
+  },
+  "o": {
+    "counts": {
+      "anchors": 205,
+      "colliders": 236,
+      "faces": 370801,
+      "indices": 1134186,
+      "meshes": 443,
+      "multimesh_instances": 110,
+      "nodes3d": 1040,
+      "pieces": 59,
+      "props": 38,
+      "shapes": 236,
+      "surfaces": 443,
+      "vertices": 358730
+    },
+    "entry": "NO",
+    "sha256": {
+      "ids": "f713a74e4624771e69e351b51b345f1d4f7ec6c28aa3f1e8fd9629c42976e1f5",
+      "meshes": "7b38cf8c76eeebef5f4dfd6929abca38c92bf1ddb6d9ad93e99af7cf9aaa8894",
+      "physics": "eb61d84ce0eaa53a891569cd10df553a67b621c6ff375d7aaaccfb6ac3c1478b",
+      "snapshot": "9298c6b8e51bfd5d68458e25daf35869a972aa349ba21fb146e0ec8208732aaa",
+      "transforms": "0488ee1819d61ad45b8ad24d8825824a1f3fe6b8b65e839f5662f26bb6ad7a6e"
+    },
+    "water_mesh": false
+  }
+}

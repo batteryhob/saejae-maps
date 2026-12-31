@@ -1,0 +1,137 @@
+{
+  "check": {
+    "ok": true,
+    "finished": true,
+    "rc": 0,
+    "elapsed": 18.08,
+    "rows": 1,
+    "errors": [],
+    "bad": [],
+    "air_ticks": 0,
+    "metres": 0,
+    "overlaps": 0,
+    "markers": [
+      "QA_DONE e ok=true schema=[] built=[]"
+    ]
+  },
+  "straight": {
+    "ok": true,
+    "finished": true,
+    "rc": 0,
+    "elapsed": 121.93,
+    "rows": 4,
+    "errors": [],
+    "bad": [],
+    "air_ticks": 874,
+    "metres": 927.57,
+    "overlaps": 0,
+    "markers": [
+      "QA_DONE e straight rows=4"
+    ]
+  },
+  "walls": {
+    "ok": true,
+    "finished": true,
+    "rc": 0,
+    "elapsed": 27.07,
+    "rows": 16,
+    "errors": [],
+    "bad": [],
+    "air_ticks": 0,
+    "metres": 0,
+    "overlaps": 0,
+    "markers": [
+      "QA_DONE e walls rows=16"
+    ]
+  },
+  "floors": {
+    "ok": true,
+    "finished": true,
+    "rc": 0,
+    "elapsed": 255.77,
+    "rows": 70,
+    "errors": [],
+    "bad": [],
+    "air_ticks": 0,
+    "metres": 4691.68,
+    "overlaps": 0,
+    "markers": [
+      "QA_DONE e floors rows=70"
+    ]
+  },
+  "joins": {
+    "ok": true,
+    "finished": true,
+    "rc": 0,
+    "elapsed": 45.42,
+    "rows": 84,
+    "errors": [],
+    "bad": [],
+    "air_ticks": 0,
+    "metres": 1143.12,
+    "overlaps": 0,
+    "markers": [
+      "QA_DONE e joins rows=84"
+    ]
+  },
+  "slope": {
+    "ok": true,
+    "finished": true,
+    "rc": 0,
+    "elapsed": 153.09,
+    "rows": 10,
+    "errors": [],
+    "bad": [],
+    "air_ticks": 0,
+    "metres": 2958.37,
+    "overlaps": 0,
+    "markers": [
+      "QA_DONE e slope rows=10"
+    ]
+  },
+  "tops": {
+    "ok": true,
+    "finished": true,
+    "rc": 0,
+    "elapsed": 185.68,
+    "rows": 6,
+    "errors": [],
+    "bad": [],
+    "air_ticks": 0,
+    "metres": 0,
+    "overlaps": 0,
+    "markers": [
+      "QA_DONE e tops rows=6"
+    ]
+  },
+  "terrain": {
+    "ok": true,
+    "finished": true,
+    "rc": 0,
+    "elapsed": 17.47,
+    "rows": 0,
+    "errors": [],
+    "bad": [],
+    "air_ticks": 0,
+    "metres": 0,
+    "overlaps": 0,
+    "markers": [
+      "TERRAIN_UNIT rays=48862 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00125841518806 worst_at=(-119.9474, 143.1958, -17.80475) failures=0"
+    ]
+  },
+  "cap": {
+    "ok": true,
+    "finished": true,
+    "rc": 0,
+    "elapsed": 16.62,
+    "rows": 0,
+    "errors": [],
+    "bad": [],
+    "air_ticks": 0,
+    "metres": 0,
+    "overlaps": 0,
+    "markers": [
+      "CAP_UNIT rays=68913 missing=0 steps>0.125=0 max_dy=0.06097412109375 at=(-132.1634, 59.88509, 174.7851) bad_profiles=0 apron_drift=0 examples=[]"
+    ]
+  }
+}

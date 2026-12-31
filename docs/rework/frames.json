@@ -1,0 +1,2260 @@
+{
+ "baseline": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
+ "candidate": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+ "godot": "4.7.2.stable.official.ed1daf0bf",
+ "fields": {
+  "a": {
+   "play": {
+    "a-fork": {
+     "before": [
+      "a_f5@0.12"
+     ],
+     "after": [
+      "a_f5@0.12"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-west-rest": {
+     "before": [
+      "a_f5@0.12"
+     ],
+     "after": [
+      "a_f5@0.12"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-west-check": {
+     "before": [
+      "a_a1",
+      "a_f1@0.76",
+      "a_f5@0.12"
+     ],
+     "after": [
+      "a_a1",
+      "a_f1@0.76",
+      "a_f5@0.12"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-east-rest": {
+     "before": [
+      "a_f5@0.12"
+     ],
+     "after": [
+      "a_f5@0.12"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-east-check": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-stream": {
+     "before": [
+      "a_f5@0.25"
+     ],
+     "after": [
+      "a_f5@0.25"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-high-base": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-high-rim": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-high-rest": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-high-check": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-high-down": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-fork-control": {
+     "before": [
+      "a_f5@0.12"
+     ],
+     "after": [
+      "a_f5@0.12"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-arena-approach": {
+     "before": [
+      "a_a1",
+      "a_f1@0.76"
+     ],
+     "after": [
+      "a_a1",
+      "a_f1@0.76"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-arena": {
+     "before": [
+      "a_a1"
+     ],
+     "after": [
+      "a_a1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-low-rest": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-gotgam": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 6.842,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-gotgam-down": {
+     "before": [],
+     "after": [
+      "a_a2"
+     ],
+     "gained": [
+      "a_a2"
+     ],
+     "lost": [],
+     "camera_m": 6.842,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-ridge-gap": {
+     "before": [
+      "a_f15@0.68"
+     ],
+     "after": [
+      "a_f15@0.68"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.04,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-ridge-end": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.063,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   },
+   "fixed": {
+    "a-fork": {
+     "before": [
+      "a_f5@0.12"
+     ],
+     "after": [
+      "a_f5@0.12"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-west-rest": {
+     "before": [
+      "a_f5@0.12"
+     ],
+     "after": [
+      "a_f5@0.12"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-west-check": {
+     "before": [
+      "a_a1",
+      "a_f1@0.76",
+      "a_f5@0.12"
+     ],
+     "after": [
+      "a_a1",
+      "a_f1@0.76",
+      "a_f5@0.12"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-east-rest": {
+     "before": [
+      "a_f5@0.12"
+     ],
+     "after": [
+      "a_f5@0.12"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-east-check": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-stream": {
+     "before": [
+      "a_f5@0.25"
+     ],
+     "after": [
+      "a_f5@0.25"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-high-base": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-high-rim": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-high-rest": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-high-check": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-high-down": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-fork-control": {
+     "before": [
+      "a_f5@0.12"
+     ],
+     "after": [
+      "a_f5@0.12"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-arena-approach": {
+     "before": [
+      "a_a1",
+      "a_f1@0.76"
+     ],
+     "after": [
+      "a_a1",
+      "a_f1@0.76"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-arena": {
+     "before": [
+      "a_a1"
+     ],
+     "after": [
+      "a_a1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "a-low-rest": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   }
+  },
+  "b": {
+   "play": {
+    "b-second-stone": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.001,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-inner-entry": {
+     "before": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 1.992,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-crossing": {
+     "before": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.145,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-exit-rest": {
+     "before": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.088,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-exit-check": {
+     "before": [
+      "b_f4@0.405",
+      "b_f4@0.46"
+     ],
+     "after": [
+      "b_f4@0.405",
+      "b_f4@0.46"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.089,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-bend": {
+     "before": [
+      "b_f16@0.9",
+      "b_f4@0.405",
+      "b_f4@0.46",
+      "b_f4@0.61",
+      "b_f4@0.70",
+      "b_p10"
+     ],
+     "after": [
+      "b_f16@0.9",
+      "b_f4@0.405",
+      "b_f4@0.46",
+      "b_f4@0.61",
+      "b_f4@0.70",
+      "b_p10"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.072,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-return": {
+     "before": [
+      "b_f4@0.26",
+      "b_f4@0.34"
+     ],
+     "after": [
+      "b_f4@0.26",
+      "b_f4@0.34"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 2.716,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-rejoin": {
+     "before": [
+      "b_f4@0.26"
+     ],
+     "after": [
+      "b_f4@0.26"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.012,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-east-stone": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.01,
+     "yaw_deg": 0.01,
+     "pitch_deg": 0.0
+    },
+    "b-east-entry": {
+     "before": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 1.99,
+     "yaw_deg": 0.01,
+     "pitch_deg": 0.0
+    },
+    "b-east-crossing": {
+     "before": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.145,
+     "yaw_deg": 0.01,
+     "pitch_deg": 0.0
+    },
+    "b-east-bend": {
+     "before": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.037,
+     "yaw_deg": 0.01,
+     "pitch_deg": 0.0
+    },
+    "b-east-return": {
+     "before": [
+      "b_f4@0.85"
+     ],
+     "after": [
+      "b_f4@0.85"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.039,
+     "yaw_deg": 0.01,
+     "pitch_deg": 0.0
+    },
+    "b-east-rejoin": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.058,
+     "yaw_deg": 0.01,
+     "pitch_deg": 0.0
+    }
+   },
+   "fixed": {
+    "b-second-stone": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-inner-entry": {
+     "before": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-crossing": {
+     "before": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-exit-rest": {
+     "before": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-exit-check": {
+     "before": [
+      "b_f4@0.405",
+      "b_f4@0.46"
+     ],
+     "after": [
+      "b_f4@0.405",
+      "b_f4@0.46"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-bend": {
+     "before": [
+      "b_f16@0.9",
+      "b_f4@0.405",
+      "b_f4@0.46",
+      "b_f4@0.61",
+      "b_f4@0.70",
+      "b_p10"
+     ],
+     "after": [
+      "b_f16@0.9",
+      "b_f4@0.405",
+      "b_f4@0.46",
+      "b_f4@0.61",
+      "b_f4@0.70",
+      "b_p10"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-return": {
+     "before": [
+      "b_f4@0.26",
+      "b_f4@0.34"
+     ],
+     "after": [
+      "b_f4@0.26"
+     ],
+     "gained": [],
+     "lost": [
+      "b_f4@0.34"
+     ],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-rejoin": {
+     "before": [
+      "b_f4@0.26"
+     ],
+     "after": [
+      "b_f4@0.26"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-east-stone": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-east-entry": {
+     "before": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-east-crossing": {
+     "before": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f16@0.9",
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-east-bend": {
+     "before": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "after": [
+      "b_f4@0.61",
+      "b_f4@0.70"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-east-return": {
+     "before": [
+      "b_f4@0.85"
+     ],
+     "after": [
+      "b_f4@0.85"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "b-east-rejoin": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   }
+  },
+  "c": {
+   "play": {
+    "c-hidden-approach": {
+     "before": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-hidden-fork": {
+     "before": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-hidden-atlas": {
+     "before": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-hidden-closed": {
+     "before": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-hidden-left": {
+     "before": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-found-approach": {
+     "before": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-found-fork": {
+     "before": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-found-atlas": {
+     "before": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-found-closed": {
+     "before": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-found-left": {
+     "before": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   },
+   "fixed": {
+    "c-hidden-approach": {
+     "before": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-hidden-fork": {
+     "before": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-hidden-closed": {
+     "before": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-hidden-left": {
+     "before": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-found-approach": {
+     "before": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-found-fork": {
+     "before": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-found-closed": {
+     "before": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_a1",
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "c-found-left": {
+     "before": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "after": [
+      "c_f24@0.15",
+      "c_f24@0.4"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   }
+  },
+  "d": {
+   "play": {
+    "d-west-approach": {
+     "before": [
+      "d_f1@0.68"
+     ],
+     "after": [
+      "d_f1@0.68"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.002,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-south": {
+     "before": [
+      "d_f1@0.82"
+     ],
+     "after": [
+      "d_f1@0.82"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.029,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-south-rest": {
+     "before": [
+      "d_f1@0.82"
+     ],
+     "after": [
+      "d_f1@0.82"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.019,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-south-check": {
+     "before": [
+      "d_f1@0.82",
+      "d_f5@0.92"
+     ],
+     "after": [
+      "d_f1@0.82",
+      "d_f5@0.92"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.019,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-pad": {
+     "before": [
+      "d_f2@0.38"
+     ],
+     "after": [
+      "d_f2@0.38"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.019,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-north": {
+     "before": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "after": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.437,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-north-rest": {
+     "before": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "after": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.44,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-north-check": {
+     "before": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "after": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.44,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-rejoin": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.002,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-approach": {
+     "before": [
+      "d_f1@0.68"
+     ],
+     "after": [
+      "d_f1@0.68"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.002,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-south": {
+     "before": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "after": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.002,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-south-rest": {
+     "before": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "after": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.002,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-south-check": {
+     "before": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "after": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.002,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-pad": {
+     "before": [
+      "d_a1"
+     ],
+     "after": [
+      "d_a1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.002,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-north": {
+     "before": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "after": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 2.479,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-north-rest": {
+     "before": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "after": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 2.556,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-north-check": {
+     "before": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "after": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 2.557,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-rejoin": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.543,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   },
+   "fixed": {
+    "d-west-approach": {
+     "before": [
+      "d_f1@0.68"
+     ],
+     "after": [
+      "d_f1@0.68"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-south": {
+     "before": [
+      "d_f1@0.82"
+     ],
+     "after": [
+      "d_f1@0.82"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-south-rest": {
+     "before": [
+      "d_f1@0.82"
+     ],
+     "after": [
+      "d_f1@0.82"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-south-check": {
+     "before": [
+      "d_f1@0.82",
+      "d_f5@0.92"
+     ],
+     "after": [
+      "d_f1@0.82",
+      "d_f5@0.92"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-pad": {
+     "before": [
+      "d_f2@0.38"
+     ],
+     "after": [
+      "d_f2@0.38"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-north": {
+     "before": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "after": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-north-rest": {
+     "before": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "after": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-north-check": {
+     "before": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "after": [
+      "d_f2@0.38",
+      "d_f2@0.58"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-west-rejoin": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-approach": {
+     "before": [
+      "d_f1@0.68"
+     ],
+     "after": [
+      "d_f1@0.68"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-south": {
+     "before": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "after": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-south-rest": {
+     "before": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "after": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-south-check": {
+     "before": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "after": [
+      "d_s2@0.2",
+      "d_w1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-pad": {
+     "before": [
+      "d_a1"
+     ],
+     "after": [
+      "d_a1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-north": {
+     "before": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "after": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-north-rest": {
+     "before": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "after": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-north-check": {
+     "before": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "after": [
+      "d_loot6",
+      "d_s1@0.6"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "d-east-rejoin": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   }
+  },
+  "e": {
+   "play": {
+    "e-fork": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.022,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-wall-approach": {
+     "before": [
+      "e_a2",
+      "e_w1_p6"
+     ],
+     "after": [
+      "e_a2",
+      "e_w1_p6"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.007,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-base": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.007,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-look-up": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.007,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-rim": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.106,
+     "yaw_deg": 3.64,
+     "pitch_deg": 0.0
+    },
+    "e-shoulder": {
+     "before": [
+      "e_f3@0.44"
+     ],
+     "after": [
+      "e_f3@0.44"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.361,
+     "yaw_deg": 3.64,
+     "pitch_deg": 0.0
+    },
+    "e-overlook": {
+     "before": [
+      "e_f3@0.44"
+     ],
+     "after": [
+      "e_f3@0.44"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.348,
+     "yaw_deg": 3.64,
+     "pitch_deg": 0.0
+    },
+    "e-turn": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.331,
+     "yaw_deg": 3.64,
+     "pitch_deg": 0.0
+    },
+    "e-down": {
+     "before": [
+      "e_a3",
+      "e_stone1"
+     ],
+     "after": [
+      "e_a3",
+      "e_stone1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.301,
+     "yaw_deg": 3.64,
+     "pitch_deg": 0.0
+    },
+    "e-ginseng-up": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.006,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-hang": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.135,
+     "yaw_deg": 2.35,
+     "pitch_deg": 0.0
+    },
+    "e-hang-up": {
+     "before": [],
+     "after": [
+      "e_w1"
+     ],
+     "gained": [
+      "e_w1"
+     ],
+     "lost": [],
+     "camera_m": 0.281,
+     "yaw_deg": 2.35,
+     "pitch_deg": 0.0
+    },
+    "e-ledge6": {
+     "before": [
+      "e_w1_p6"
+     ],
+     "after": [
+      "e_w1_p6"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.04,
+     "yaw_deg": 0.02,
+     "pitch_deg": 0.0
+    },
+    "e-ledge7": {
+     "before": [
+      "e_w1_p7"
+     ],
+     "after": [
+      "e_w1_p7"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.019,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-ledge7-up": {
+     "before": [
+      "e_w1_p7"
+     ],
+     "after": [
+      "e_w1",
+      "e_w1_p7"
+     ],
+     "gained": [
+      "e_w1"
+     ],
+     "lost": [],
+     "camera_m": 0.019,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-ledge7-right": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.489,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-ginseng-ledge": {
+     "before": [
+      "e_loot1",
+      "e_w1_p16"
+     ],
+     "after": [
+      "e_loot1",
+      "e_w1_p16"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 2.189,
+     "yaw_deg": 19.14,
+     "pitch_deg": 0.0
+    },
+    "e-ginseng-taken": {
+     "before": [
+      "e_loot1",
+      "e_w1_p16"
+     ],
+     "after": [
+      "e_loot1",
+      "e_w1_p16"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 1.947,
+     "yaw_deg": 19.14,
+     "pitch_deg": 0.0
+    },
+    "e-walk-fork": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.022,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-walk-bend": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.012,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-walk-upper": {
+     "before": [
+      "e_a3"
+     ],
+     "after": [
+      "e_a3"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.011,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   },
+   "fixed": {
+    "e-fork": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-wall-approach": {
+     "before": [
+      "e_a2",
+      "e_w1_p6"
+     ],
+     "after": [
+      "e_a2",
+      "e_w1_p6"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-base": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-look-up": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-rim": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-shoulder": {
+     "before": [
+      "e_f3@0.44"
+     ],
+     "after": [
+      "e_f3@0.44"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-overlook": {
+     "before": [
+      "e_f3@0.44"
+     ],
+     "after": [
+      "e_f3@0.44"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-turn": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-down": {
+     "before": [
+      "e_a3",
+      "e_stone1"
+     ],
+     "after": [
+      "e_a3",
+      "e_stone1"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-ginseng-up": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-hang": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-hang-up": {
+     "before": [],
+     "after": [
+      "e_w1"
+     ],
+     "gained": [
+      "e_w1"
+     ],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-ledge6": {
+     "before": [
+      "e_w1_p6"
+     ],
+     "after": [
+      "e_w1_p6"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-ledge7": {
+     "before": [
+      "e_w1_p7"
+     ],
+     "after": [
+      "e_w1_p7"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-ledge7-up": {
+     "before": [
+      "e_w1_p7"
+     ],
+     "after": [
+      "e_w1",
+      "e_w1_p7"
+     ],
+     "gained": [
+      "e_w1"
+     ],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-ledge7-right": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-ginseng-ledge": {
+     "before": [
+      "e_loot1",
+      "e_w1_p16"
+     ],
+     "after": [
+      "e_loot1",
+      "e_w1_p16"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-ginseng-taken": {
+     "before": [
+      "e_loot1",
+      "e_w1_p16"
+     ],
+     "after": [
+      "e_loot1",
+      "e_w1_p16"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-walk-fork": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-walk-bend": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "e-walk-upper": {
+     "before": [
+      "e_a3"
+     ],
+     "after": [
+      "e_a3"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   }
+  },
+  "f": {
+   "play": {
+    "f-gully": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.001,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "f-fruit": {
+     "before": [
+      "f_gotgam2"
+     ],
+     "after": [
+      "f_gotgam2"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.053,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "f-fruit-taken": {
+     "before": [
+      "f_gotgam2"
+     ],
+     "after": [
+      "f_gotgam2"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.048,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "f-face-return": {
+     "before": [
+      "f_f11@0.62",
+      "f_gotgam2"
+     ],
+     "after": [
+      "f_f11@0.62",
+      "f_gotgam2"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.052,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "f-retreat": {
+     "before": [
+      "f_a2"
+     ],
+     "after": [
+      "f_a2"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.003,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "f-return": {
+     "before": [
+      "f_a2"
+     ],
+     "after": [
+      "f_a2"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.003,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   },
+   "fixed": {
+    "f-gully": {
+     "before": [],
+     "after": [],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "f-fruit": {
+     "before": [
+      "f_gotgam2"
+     ],
+     "after": [
+      "f_gotgam2"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "f-fruit-taken": {
+     "before": [
+      "f_gotgam2"
+     ],
+     "after": [
+      "f_gotgam2"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "f-face-return": {
+     "before": [
+      "f_f11@0.62",
+      "f_gotgam2"
+     ],
+     "after": [
+      "f_f11@0.62",
+      "f_gotgam2"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "f-retreat": {
+     "before": [
+      "f_a2"
+     ],
+     "after": [
+      "f_a2"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    },
+    "f-return": {
+     "before": [
+      "f_a2"
+     ],
+     "after": [
+      "f_a2"
+     ],
+     "gained": [],
+     "lost": [],
+     "camera_m": 0.0,
+     "yaw_deg": 0.0,
+     "pitch_deg": 0.0
+    }
+   }
+  }
+ }
+}

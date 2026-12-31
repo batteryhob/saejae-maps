@@ -1,0 +1,2706 @@
+{
+  "a": {
+    "entry": "docs/final/views/a.png",
+    "north": "docs/final/views/a-north.jpg",
+    "entry_sha256": "25983baeda9c2f1992cfd4702a867e2c7fcbd47b1a25efe5b66100502c7f1046",
+    "north_raw_sha256": "add18942392266c29c509a9c95b7ffa66cbac8c979187789837caf5f5f268bd7",
+    "north_sha256": "1518de9eabb421fac73ed8611bc2d9755bd2299e937e5728ca4326dad2edb99d",
+    "camera": {
+      "camera": [
+        4.1722412109375,
+        2.02436208724976,
+        0.500926494598389
+      ],
+      "camera_path": "/root/A/Player/Camera",
+      "distance_m": 0.0,
+      "fov": 65.0,
+      "frame": {
+        "armed": false,
+        "cam_pitch": -8.0,
+        "cam_yaw": 50.0000002530119,
+        "carried": "",
+        "carrying": false,
+        "floor": "a_p1",
+        "focus": "",
+        "hold": {},
+        "map": "a",
+        "on_floor": true,
+        "paused": false,
+        "physics": 246,
+        "pos": [
+          0.0,
+          -0.241089999675751,
+          -3.0
+        ],
+        "slope": 4.10800916545453,
+        "stamina": 100.0,
+        "state": "ground",
+        "step": 0,
+        "tick": 245,
+        "vel": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wall": "",
+        "yaw": 50.0000002530119
+      },
+      "name": "a_entry",
+      "pitch_deg": -7.99999993802907,
+      "size": [
+        1280,
+        720
+      ],
+      "yaw_deg": 49.9999968379173
+    },
+    "contract_total": 72,
+    "mismatches": 0,
+    "see": 37,
+    "default_missed": 9,
+    "still_missed": [],
+    "sweep": [
+      {
+        "label": "a_b1-a_w2",
+        "from": [
+          0.0,
+          -0.200000002980232,
+          -3.0
+        ],
+        "yaw": -20.9591776512878,
+        "to": [
+          18.8994789123535,
+          87.3196105957031,
+          -52.3398704528809
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 103.271896362305,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 25.2694153288814,
+            "first_tick": 21,
+            "longest": 26
+          }
+        }
+      },
+      {
+        "label": "a_b3-a_stone1",
+        "from": [
+          -167.0,
+          11.6000003814697,
+          28.0
+        ],
+        "yaw": 18.2863256580823,
+        "to": [
+          -197.600006103516,
+          65.2945022583008,
+          -64.5999984741211
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 115.100242614746,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -5.60969894057355,
+            "first_tick": 3,
+            "longest": 44
+          }
+        }
+      },
+      {
+        "label": "a_b4-a_w1",
+        "from": [
+          -222.0,
+          2.0,
+          -34.0
+        ],
+        "yaw": -2.70393429898566,
+        "to": [
+          -221.129333496094,
+          27.0,
+          -52.4355354309082
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 32.9877548217773,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 14.3180052731252,
+            "first_tick": 15,
+            "longest": 32
+          }
+        }
+      },
+      {
+        "label": "a_b7-a_w4",
+        "from": [
+          111.0,
+          61.5999984741211,
+          -165.0
+        ],
+        "yaw": -59.3958367884774,
+        "to": [
+          144.396621704102,
+          99.0,
+          -184.753982543945
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 56.5005950927734,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 7.1197335802025,
+            "first_tick": 11,
+            "longest": 36
+          }
+        }
+      },
+      {
+        "label": "a_b13-a_w3",
+        "from": [
+          -221.0,
+          26.0,
+          -60.0
+        ],
+        "yaw": -28.7300022338541,
+        "to": [
+          -204.084625244141,
+          65.5,
+          -90.8581924438477
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 55.1158790588379,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 12.5050382796511,
+            "first_tick": 14,
+            "longest": 33
+          }
+        }
+      },
+      {
+        "label": "a_b15-a_w4",
+        "from": [
+          97.0,
+          54.2000007629395,
+          -148.0
+        ],
+        "yaw": -52.2080055383234,
+        "to": [
+          144.396621704102,
+          99.0,
+          -184.753982543945
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 78.0351104736328,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 1.9018390584667,
+            "first_tick": 8,
+            "longest": 39
+          }
+        }
+      },
+      {
+        "label": "a_b22-a_w6",
+        "from": [
+          -62.5,
+          -8.5,
+          -11.0
+        ],
+        "yaw": -31.4706688350812,
+        "to": [
+          -34.5961112976074,
+          25.5809059143066,
+          -56.5873756408691
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 66.9398574829102,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -2.90429356045176,
+            "first_tick": 5,
+            "longest": 42
+          }
+        }
+      },
+      {
+        "label": "a_b24-a_a2",
+        "from": [
+          -10.3999996185303,
+          84.5999984741211,
+          -59.2000007629395
+        ],
+        "yaw": 18.2137311165639,
+        "to": [
+          -36.0,
+          31.2099990844727,
+          -137.0
+        ],
+        "in_frame": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 103.573959350586,
+          "gap": 99.8423233032227,
+          "pos": [
+            -9.68130302429199,
+            84.8602600097656,
+            -57.0158386230469
+          ]
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": -24.9029734559746,
+            "first_tick": 12,
+            "longest": 35
+          },
+          "look_up": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          }
+        }
+      },
+      {
+        "label": "a_b24-a_a3",
+        "from": [
+          -10.3999996185303,
+          84.5999984741211,
+          -59.2000007629395
+        ],
+        "yaw": -19.1464010440878,
+        "to": [
+          18.0,
+          37.4199981689453,
+          -141.0
+        ],
+        "in_frame": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 104.477439880371,
+          "gap": 99.8564529418945,
+          "pos": [
+            -10.851222038269,
+            84.6784973144531,
+            -57.9003524780273
+          ]
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": -21.3540193295104,
+            "first_tick": 10,
+            "longest": 24
+          },
+          "look_up": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          }
+        }
+      }
+    ]
+  },
+  "b": {
+    "entry": "docs/final/views/b.png",
+    "north": "docs/art-review/views/b-north.png",
+    "entry_sha256": "cce63b67b3d148370335b78ab0b17cb453a0af084a9a885894151504c9b87434",
+    "north_raw_sha256": "c4f0ffdd8173ecf4058ded581db969f15b3bdf58a9a23d4cf14305bda2ca814d",
+    "north_sha256": "c4f0ffdd8173ecf4058ded581db969f15b3bdf58a9a23d4cf14305bda2ca814d",
+    "camera": {
+      "camera": [
+        2.32451629638672,
+        9.03771495819092,
+        23.4606609344482
+      ],
+      "camera_path": "/root/MapB/Player/Camera",
+      "distance_m": 0.0,
+      "fov": 65.0,
+      "frame": {
+        "armed": false,
+        "cam_pitch": -8.0,
+        "cam_yaw": -12.9999989388019,
+        "carried": "",
+        "carrying": false,
+        "floor": "b_f1",
+        "focus": "",
+        "hold": {},
+        "map": "b",
+        "on_floor": true,
+        "paused": false,
+        "physics": 246,
+        "pos": [
+          3.54970622062683,
+          6.77226066589355,
+          18.1537799835205
+        ],
+        "slope": 1.75244394018668,
+        "stamina": 100.0,
+        "state": "ground",
+        "step": 0,
+        "tick": 245,
+        "vel": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wall": "",
+        "yaw": -12.9999997925755
+      },
+      "name": "b_entry",
+      "pitch_deg": -8.00000079180271,
+      "size": [
+        1280,
+        720
+      ],
+      "yaw_deg": -12.9999989388019
+    },
+    "contract_total": 82,
+    "mismatches": 0,
+    "see": 47,
+    "default_missed": 20,
+    "still_missed": [],
+    "sweep": [
+      {
+        "label": "b_b2-b_w1",
+        "from": [
+          -78.0,
+          15.1000003814697,
+          -243.0
+        ],
+        "yaw": -44.7247128444335,
+        "to": [
+          -45.5258140563965,
+          85.1686401367188,
+          -275.787750244141
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 85.2011184692383,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 21.6106592947636,
+            "first_tick": 19,
+            "longest": 28
+          }
+        }
+      },
+      {
+        "label": "b_b3-b_w1_p5",
+        "from": [
+          -48.0999984741211,
+          52.4000015258789,
+          -267.799987792969
+        ],
+        "yaw": 169.234443112507,
+        "to": [
+          -50.3947563171387,
+          66.9102020263672,
+          -255.731033325195
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 21.5486736297607,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 5.35401932951042,
+            "first_tick": 10,
+            "longest": 37
+          }
+        }
+      },
+      {
+        "label": "b_b6-b_p10",
+        "from": [
+          12.0,
+          74.0,
+          -216.199996948242
+        ],
+        "yaw": 14.1850470624235,
+        "to": [
+          4.5625,
+          37.5,
+          -245.625
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 52.7653007507324,
+          "gap": 49.0092926025391,
+          "pos": [
+            12.7102489471436,
+            73.5059967041016,
+            -213.390029907227
+          ]
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": -43.1002547929793,
+            "first_tick": 22,
+            "longest": 25
+          },
+          "look_up": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          }
+        }
+      },
+      {
+        "label": "b_b7-b_w1",
+        "from": [
+          -116.5,
+          32.5,
+          -231.5
+        ],
+        "yaw": -58.0359191520186,
+        "to": [
+          -45.5258140563965,
+          85.1686401367188,
+          -275.787750244141
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 100.71565246582,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -1.3740080330438,
+            "first_tick": 6,
+            "longest": 41
+          }
+        }
+      },
+      {
+        "label": "b_b10-b_w1",
+        "from": [
+          -90.0,
+          4.0,
+          -186.0
+        ],
+        "yaw": -26.3503996279823,
+        "to": [
+          -45.5258140563965,
+          85.1686401367188,
+          -275.787750244141
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 131.858383178711,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 5.35401932951042,
+            "first_tick": 10,
+            "longest": 37
+          }
+        }
+      },
+      {
+        "label": "b_b29-b_w4",
+        "from": [
+          10.0,
+          40.2000007629395,
+          -375.0
+        ],
+        "yaw": -57.4751092617766,
+        "to": [
+          89.9911499023438,
+          91.2571182250977,
+          -426.008850097656
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 111.553573608398,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -5.60969894057355,
+            "first_tick": 3,
+            "longest": 44
+          }
+        }
+      },
+      {
+        "label": "b_b11-b_w1_p1",
+        "from": [
+          -53.0,
+          17.3999996185303,
+          -268.700012207031
+        ],
+        "yaw": -141.413403706439,
+        "to": [
+          -48.3051643371582,
+          36.4374313354492,
+          -262.816070556641
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 21.2042827606201,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 28.9317405637275,
+            "first_tick": 23,
+            "longest": 24
+          }
+        }
+      },
+      {
+        "label": "b_b11-b_w1_p2",
+        "from": [
+          -53.0,
+          17.3999996185303,
+          -268.700012207031
+        ],
+        "yaw": -178.991475763203,
+        "to": [
+          -52.6941375732422,
+          35.4762268066406,
+          -251.325302124023
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 27.7652549743652,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 5.35401932951042,
+            "first_tick": 10,
+            "longest": 37
+          }
+        }
+      },
+      {
+        "label": "b_b11-b_w1_p8",
+        "from": [
+          -53.0,
+          17.3999996185303,
+          -268.700012207031
+        ],
+        "yaw": -7.27593470835551,
+        "to": [
+          -50.486572265625,
+          35.3792152404785,
+          -288.385986328125
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 29.7761726379395,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 1.9018390584667,
+            "first_tick": 8,
+            "longest": 39
+          }
+        }
+      },
+      {
+        "label": "b_b12-b_w1_p6",
+        "from": [
+          -47.4000015258789,
+          49.0,
+          -277.899993896484
+        ],
+        "yaw": 17.9126991612197,
+        "to": [
+          -51.7136650085449,
+          66.4869232177734,
+          -291.245239257812
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 23.9271106719971,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 10.6991966675852,
+            "first_tick": 13,
+            "longest": 34
+          }
+        }
+      },
+      {
+        "label": "b_b13-b_w2_p2",
+        "from": [
+          86.0,
+          59.9000015258789,
+          -246.0
+        ],
+        "yaw": -71.1476948786973,
+        "to": [
+          116.111557006836,
+          102.450775146484,
+          -256.281494140625
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 54.8778915405273,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 17.9584070948394,
+            "first_tick": 17,
+            "longest": 30
+          }
+        }
+      },
+      {
+        "label": "b_b13-b_w2_p4",
+        "from": [
+          86.0,
+          59.9000015258789,
+          -246.0
+        ],
+        "yaw": -92.5462952315961,
+        "to": [
+          110.502990722656,
+          91.5799407958984,
+          -244.910339355469
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 41.9956359863281,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 14.3180052731252,
+            "first_tick": 15,
+            "longest": 32
+          }
+        }
+      },
+      {
+        "label": "b_b13-b_w2_p6",
+        "from": [
+          86.0,
+          59.9000015258789,
+          -246.0
+        ],
+        "yaw": -115.428441429889,
+        "to": [
+          112.426620483398,
+          101.459915161133,
+          -233.435638427734
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 52.4279556274414,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 19.7834601080499,
+            "first_tick": 18,
+            "longest": 29
+          }
+        }
+      },
+      {
+        "label": "b_b14-b_w4_p1",
+        "from": [
+          84.1999969482422,
+          44.9000015258789,
+          -412.0
+        ],
+        "yaw": -62.8458705112096,
+        "to": [
+          96.1951904296875,
+          63.4507789611816,
+          -418.152557373047
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 24.9692363739014,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 12.5050382796511,
+            "first_tick": 14,
+            "longest": 33
+          }
+        }
+      },
+      {
+        "label": "b_b14-b_w4_p2",
+        "from": [
+          84.1999969482422,
+          44.9000015258789,
+          -412.0
+        ],
+        "yaw": -24.6844305150714,
+        "to": [
+          89.8603515625,
+          72.9530563354492,
+          -424.315307617188
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 32.0314254760742,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 27.1002547929793,
+            "first_tick": 22,
+            "longest": 25
+          }
+        }
+      },
+      {
+        "label": "b_b14-b_w4_p4",
+        "from": [
+          84.1999969482422,
+          44.9000015258789,
+          -412.0
+        ],
+        "yaw": -94.6400739294204,
+        "to": [
+          101.134262084961,
+          72.3640213012695,
+          -410.625579833984
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 33.7396049499512,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 19.7834601080499,
+            "first_tick": 18,
+            "longest": 29
+          }
+        }
+      },
+      {
+        "label": "b_b16-b_w5_p1",
+        "from": [
+          -43.0,
+          82.6999969482422,
+          -290.0
+        ],
+        "yaw": -51.8912279246178,
+        "to": [
+          -30.0351905822754,
+          103.905746459961,
+          -300.168914794922
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 28.9719848632812,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 12.5050382796511,
+            "first_tick": 14,
+            "longest": 33
+          }
+        }
+      },
+      {
+        "label": "b_b16-b_w5_p3",
+        "from": [
+          -43.0,
+          82.6999969482422,
+          -290.0
+        ],
+        "yaw": -117.390037903621,
+        "to": [
+          -26.6550521850586,
+          102.521263122559,
+          -281.531188964844
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 29.6187934875488,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 7.1197335802025,
+            "first_tick": 11,
+            "longest": 36
+          }
+        }
+      },
+      {
+        "label": "b_b16-b_w5_p4",
+        "from": [
+          -43.0,
+          82.6999969482422,
+          -290.0
+        ],
+        "yaw": -115.85020404538,
+        "to": [
+          -27.2215728759766,
+          122.949676513672,
+          -282.355346679688
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "collider": "b_w5",
+          "d": 44.3942413330078,
+          "gap": 2.55922269821167,
+          "pos": [
+            -28.4137210845947,
+            120.759979248047,
+            -282.932952880859
+          ]
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 28.9317405637275,
+            "first_tick": 23,
+            "longest": 24
+          }
+        }
+      },
+      {
+        "label": "b_b18-b_a2",
+        "from": [
+          -6.30000019073486,
+          135.600006103516,
+          -289.200012207031
+        ],
+        "yaw": -112.949393183843,
+        "to": [
+          91.0,
+          61.0999984741211,
+          -248.0
+        ],
+        "in_frame": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 135.04931640625,
+          "gap": 131.214828491211,
+          "pos": [
+            -8.41031742095947,
+            135.685836791992,
+            -290.093597412109
+          ]
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": -30.3180052731252,
+            "first_tick": 15,
+            "longest": 32
+          },
+          "look_up": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          }
+        }
+      }
+    ]
+  },
+  "c": {
+    "entry": "docs/final/views/c.png",
+    "north": "docs/final/views/c-north.jpg",
+    "entry_sha256": "5062b71f45460e72647a4c26b678e0d8ebb2db1b7bc2f0f67d5fe306aaef2379",
+    "north_raw_sha256": "5bdec5edacbf968ef730da0f07216180da7719f6cb1ff966758244cfe82e4501",
+    "north_sha256": "5c173f3f24e99976c406e8487baf9a3bcbef124fe27a9cd45a6b3366b0e435d3",
+    "camera": {
+      "camera": [
+        -9.67815481089929e-08,
+        1.8794938325882,
+        5.44647359848022
+      ],
+      "camera_path": "/root/C/Player/Camera",
+      "distance_m": 0.0,
+      "fov": 65.0,
+      "frame": {
+        "armed": false,
+        "cam_pitch": -8.0,
+        "cam_yaw": 1.00179122619507e-05,
+        "carried": "",
+        "carrying": false,
+        "floor": "c_f1",
+        "focus": "",
+        "hold": {},
+        "map": "c",
+        "on_floor": true,
+        "paused": false,
+        "physics": 246,
+        "pos": [
+          -1.04907326203829e-06,
+          -0.385958194732666,
+          0.0
+        ],
+        "slope": 4.40443339901756,
+        "stamina": 100.0,
+        "state": "ground",
+        "step": 0,
+        "tick": 245,
+        "vel": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wall": "",
+        "yaw": 1.00179122619507e-05
+      },
+      "name": "c_entry",
+      "pitch_deg": -8.00000079180271,
+      "size": [
+        1280,
+        720
+      ],
+      "yaw_deg": 1.00179122619507e-05
+    },
+    "contract_total": 85,
+    "mismatches": 0,
+    "see": 63,
+    "default_missed": 31,
+    "still_missed": [],
+    "sweep": [
+      {
+        "label": "c_b2-c_w1",
+        "from": [
+          44.0,
+          17.0,
+          -80.0
+        ],
+        "yaw": -10.2511533193561,
+        "to": [
+          76.9828338623047,
+          109.256271362305,
+          -262.376495361328
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 210.940521240234,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -6.69765469386402,
+            "first_tick": 2,
+            "longest": 45
+          }
+        }
+      },
+      {
+        "label": "c_b16-c_w1",
+        "from": [
+          18.0,
+          16.0,
+          -132.0
+        ],
+        "yaw": -24.3421809633845,
+        "to": [
+          76.9828338623047,
+          109.256271362305,
+          -262.376495361328
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 174.197463989258,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 0.234821895054957,
+            "first_tick": 7,
+            "longest": 40
+          }
+        }
+      },
+      {
+        "label": "c_b31-c_w1",
+        "from": [
+          25.0,
+          18.0,
+          -146.199996948242
+        ],
+        "yaw": -24.1059891866138,
+        "to": [
+          76.9828338623047,
+          109.256271362305,
+          -262.376495361328
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 159.795608520508,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 1.9018390584667,
+            "first_tick": 8,
+            "longest": 39
+          }
+        }
+      },
+      {
+        "label": "c_b35-c_w1",
+        "from": [
+          21.5,
+          16.8999996185303,
+          -138.100006103516
+        ],
+        "yaw": -24.0582175809302,
+        "to": [
+          76.9828338623047,
+          109.256271362305,
+          -262.376495361328
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 167.7841796875,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 0.234821895054957,
+            "first_tick": 7,
+            "longest": 40
+          }
+        }
+      },
+      {
+        "label": "c_b3-c_w1",
+        "from": [
+          44.0,
+          22.0,
+          -172.0
+        ],
+        "yaw": -20.0495159987996,
+        "to": [
+          76.9828338623047,
+          109.256271362305,
+          -262.376495361328
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 132.502304077148,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 8.90297345597459,
+            "first_tick": 12,
+            "longest": 35
+          }
+        }
+      },
+      {
+        "label": "c_b3-c_w1_p7",
+        "from": [
+          44.0,
+          22.0,
+          -172.0
+        ],
+        "yaw": -16.9204159564097,
+        "to": [
+          70.0613403320312,
+          97.3520736694336,
+          -257.668212890625
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 119.853904724121,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 7.1197335802025,
+            "first_tick": 11,
+            "longest": 36
+          }
+        }
+      },
+      {
+        "label": "c_b3-c_w1_p9",
+        "from": [
+          44.0,
+          22.0,
+          -172.0
+        ],
+        "yaw": -30.7645841927584,
+        "to": [
+          98.0082321166992,
+          80.4682388305664,
+          -262.727111816406
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 124.446182250977,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -4.32855491514727,
+            "first_tick": 4,
+            "longest": 43
+          }
+        }
+      },
+      {
+        "label": "c_b5-c_w2",
+        "from": [
+          -52.0,
+          47.0,
+          -250.0
+        ],
+        "yaw": 68.9071895506978,
+        "to": [
+          -85.023811340332,
+          112.009521484375,
+          -262.738067626953
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 74.8656997680664,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 27.1002547929793,
+            "first_tick": 22,
+            "longest": 25
+          }
+        }
+      },
+      {
+        "label": "c_b5-c_w2_p1",
+        "from": [
+          -52.0,
+          47.0,
+          -250.0
+        ],
+        "yaw": 98.0034626515001,
+        "to": [
+          -84.0339965820312,
+          67.503059387207,
+          -245.495941162109
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 41.9656410217285,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -5.60969894057355,
+            "first_tick": 3,
+            "longest": 44
+          }
+        }
+      },
+      {
+        "label": "c_b5-c_w2_p3",
+        "from": [
+          -52.0,
+          47.0,
+          -250.0
+        ],
+        "yaw": 69.8358010674524,
+        "to": [
+          -83.579231262207,
+          80.5475006103516,
+          -261.596496582031
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 50.064037322998,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 8.90297345597459,
+            "first_tick": 12,
+            "longest": 35
+          }
+        }
+      },
+      {
+        "label": "c_b6-c_w3",
+        "from": [
+          -29.0,
+          73.5,
+          -326.0
+        ],
+        "yaw": -100.131090823289,
+        "to": [
+          5.0142822265625,
+          110.407791137695,
+          -319.922088623047
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 52.91552734375,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 10.6991966675852,
+            "first_tick": 13,
+            "longest": 34
+          }
+        }
+      },
+      {
+        "label": "c_b7-c_fang_w",
+        "from": [
+          -21.0,
+          115.5,
+          -430.0
+        ],
+        "yaw": 11.7550627596995,
+        "to": [
+          -57.0,
+          223.0,
+          -603.0
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 210.365921020508,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -1.3740080330438,
+            "first_tick": 6,
+            "longest": 41
+          }
+        }
+      },
+      {
+        "label": "c_b7-c_fang_e",
+        "from": [
+          -21.0,
+          115.5,
+          -430.0
+        ],
+        "yaw": -6.63251461513846,
+        "to": [
+          -1.0,
+          241.0,
+          -602.0
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 216.994552612305,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 3.61196229278234,
+            "first_tick": 9,
+            "longest": 38
+          }
+        }
+      },
+      {
+        "label": "c_b8-c_fang_w",
+        "from": [
+          68.0,
+          113.199996948242,
+          -449.5
+        ],
+        "yaw": 39.1570372501872,
+        "to": [
+          -57.0,
+          223.0,
+          -603.0
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 230.080291748047,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -4.32855491514727,
+            "first_tick": 4,
+            "longest": 43
+          }
+        }
+      },
+      {
+        "label": "c_b8-c_fang_e",
+        "from": [
+          68.0,
+          113.199996948242,
+          -449.5
+        ],
+        "yaw": 24.3448027269616,
+        "to": [
+          -1.0,
+          241.0,
+          -602.0
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 213.609786987305,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 5.35401932951042,
+            "first_tick": 10,
+            "longest": 37
+          }
+        }
+      },
+      {
+        "label": "c_b26-c_f21",
+        "from": [
+          88.0,
+          103.099998474121,
+          -281.0
+        ],
+        "yaw": -4.76364169072618,
+        "to": [
+          91.0,
+          87.4000015258789,
+          -317.0
+        ],
+        "in_frame": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 45.2871704101562,
+          "gap": 40.0774688720703,
+          "pos": [
+            87.9448318481445,
+            103.298751831055,
+            -280.338043212891
+          ]
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": -11.6714450848527,
+            "first_tick": 4,
+            "longest": 29
+          },
+          "look_up": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          }
+        }
+      },
+      {
+        "label": "c_b11-c_w4",
+        "from": [
+          228.0,
+          52.0,
+          -280.0
+        ],
+        "yaw": 90.0,
+        "to": [
+          172.5,
+          109.75,
+          -280.0
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 82.4197006225586,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 12.5050382796511,
+            "first_tick": 14,
+            "longest": 33
+          }
+        }
+      },
+      {
+        "label": "c_b13-c_fang_w",
+        "from": [
+          14.0,
+          120.0,
+          -455.0
+        ],
+        "yaw": 25.6284188782175,
+        "to": [
+          -57.0,
+          223.0,
+          -603.0
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 197.256652832031,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -1.3740080330438,
+            "first_tick": 6,
+            "longest": 41
+          }
+        }
+      },
+      {
+        "label": "c_b13-c_fang_e",
+        "from": [
+          14.0,
+          120.0,
+          -455.0
+        ],
+        "yaw": 5.82634202955578,
+        "to": [
+          -1.0,
+          241.0,
+          -602.0
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 193.832748413086,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 7.1197335802025,
+            "first_tick": 11,
+            "longest": 36
+          }
+        }
+      },
+      {
+        "label": "c_b29-c_fang_e",
+        "from": [
+          36.0,
+          118.400001525879,
+          -352.0
+        ],
+        "yaw": 8.41866287779965,
+        "to": [
+          -1.0,
+          241.0,
+          -602.0
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 284.836730957031,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -6.69765469386402,
+            "first_tick": 2,
+            "longest": 45
+          }
+        }
+      },
+      {
+        "label": "c_b17-c_w1_p2",
+        "from": [
+          64.0,
+          23.8999996185303,
+          -208.0
+        ],
+        "yaw": 8.20334766749142,
+        "to": [
+          57.0334739685059,
+          62.5821342468262,
+          -256.324340820312
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 65.356330871582,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 3.61196229278234,
+            "first_tick": 9,
+            "longest": 38
+          }
+        }
+      },
+      {
+        "label": "c_b17-c_w1_p6",
+        "from": [
+          64.0,
+          23.8999996185303,
+          -208.0
+        ],
+        "yaw": -3.22391981595181,
+        "to": [
+          66.6920013427734,
+          79.5494079589844,
+          -255.791976928711
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 75.4470062255859,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 14.3180052731252,
+            "first_tick": 15,
+            "longest": 32
+          }
+        }
+      },
+      {
+        "label": "c_b17-c_w1_p7",
+        "from": [
+          64.0,
+          23.8999996185303,
+          -208.0
+        ],
+        "yaw": -6.95777824449385,
+        "to": [
+          70.0613403320312,
+          97.3520736694336,
+          -257.668212890625
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 90.2547454833984,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 21.6106592947636,
+            "first_tick": 19,
+            "longest": 28
+          }
+        }
+      },
+      {
+        "label": "c_b17-c_w1_p4",
+        "from": [
+          64.0,
+          23.8999996185303,
+          -208.0
+        ],
+        "yaw": -41.4427452122309,
+        "to": [
+          107.940139770508,
+          64.0659942626953,
+          -257.765411376953
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 81.2194976806641,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -4.32855491514727,
+            "first_tick": 4,
+            "longest": 43
+          }
+        }
+      },
+      {
+        "label": "c_b17-c_w1_p9",
+        "from": [
+          64.0,
+          23.8999996185303,
+          -208.0
+        ],
+        "yaw": -31.8574257901871,
+        "to": [
+          98.0082321166992,
+          80.4682388305664,
+          -262.727111816406
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 88.4982452392578,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 7.1197335802025,
+            "first_tick": 11,
+            "longest": 36
+          }
+        }
+      },
+      {
+        "label": "c_b17-c_w1_p8",
+        "from": [
+          64.0,
+          23.8999996185303,
+          -208.0
+        ],
+        "yaw": -22.7204036267311,
+        "to": [
+          87.9355926513672,
+          93.4301147460938,
+          -265.162689208984
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 95.2351760864258,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 14.3180052731252,
+            "first_tick": 15,
+            "longest": 32
+          }
+        }
+      },
+      {
+        "label": "c_b24-c_w1_p5",
+        "from": [
+          78.0,
+          35.0,
+          -242.0
+        ],
+        "yaw": -0.877998276056485,
+        "to": [
+          78.2976760864258,
+          51.1128349304199,
+          -261.424011230469
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 28.467601776123,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -1.3740080330438,
+            "first_tick": 6,
+            "longest": 41
+          }
+        }
+      },
+      {
+        "label": "c_b24-c_w1_p2",
+        "from": [
+          78.0,
+          35.0,
+          -242.0
+        ],
+        "yaw": 55.6590915743648,
+        "to": [
+          57.0334739685059,
+          62.5821342468262,
+          -256.324340820312
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 39.8996315002441,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 8.90297345597459,
+            "first_tick": 12,
+            "longest": 35
+          }
+        }
+      },
+      {
+        "label": "c_b24-c_w1_p4",
+        "from": [
+          78.0,
+          35.0,
+          -242.0
+        ],
+        "yaw": -62.2303066204055,
+        "to": [
+          107.940139770508,
+          64.0659942626953,
+          -257.765411376953
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 47.5550270080566,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 5.35401932951042,
+            "first_tick": 10,
+            "longest": 37
+          }
+        }
+      },
+      {
+        "label": "c_b18-c_w1_p2",
+        "from": [
+          45.2999992370605,
+          45.0,
+          -255.0
+        ],
+        "yaw": -83.5603590705428,
+        "to": [
+          57.0334739685059,
+          62.5821342468262,
+          -256.324340820312
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 23.0719909667969,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 17.9584070948394,
+            "first_tick": 17,
+            "longest": 30
+          }
+        }
+      },
+      {
+        "label": "c_b22-c_w1_p8",
+        "from": [
+          97.9000015258789,
+          79.0,
+          -262.600006103516
+        ],
+        "yaw": 75.5770342665003,
+        "to": [
+          87.9355926513672,
+          93.4301147460938,
+          -265.162689208984
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 18.7624397277832,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 12.5050382796511,
+            "first_tick": 14,
+            "longest": 33
+          }
+        }
+      }
+    ]
+  },
+  "d": {
+    "entry": "docs/final/views/d.png",
+    "north": "docs/hydro/trials/north.png",
+    "entry_sha256": "4313ca4c7ce22c72ee15f831f0830b6be1c96350d4ee096cedcb62f5fc0d8fce",
+    "north_raw_sha256": "febc8ca55a6b78023c0a86f00db78fbd2841e991752c959a77205375b0a67f34",
+    "north_sha256": "febc8ca55a6b78023c0a86f00db78fbd2841e991752c959a77205375b0a67f34",
+    "camera": {
+      "camera": [
+        98.3531875610352,
+        8.03888034820557,
+        250.291885375977
+      ],
+      "camera_path": "/root/D/Player/Camera",
+      "distance_m": 0.0,
+      "fov": 65.0,
+      "frame": {
+        "armed": false,
+        "cam_pitch": -8.0,
+        "cam_yaw": 37.9999999190815,
+        "carried": "",
+        "carrying": false,
+        "floor": "d_f1",
+        "focus": "",
+        "hold": {},
+        "map": "d",
+        "on_floor": true,
+        "paused": false,
+        "physics": 246,
+        "pos": [
+          95.0,
+          5.77342748641968,
+          246.0
+        ],
+        "slope": 1.77589528798021,
+        "stamina": 100.0,
+        "state": "ground",
+        "step": 0,
+        "tick": 245,
+        "vel": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wall": "",
+        "yaw": 37.9999999190815
+      },
+      "name": "d_entry",
+      "pitch_deg": -8.00000079180271,
+      "size": [
+        1280,
+        720
+      ],
+      "yaw_deg": 37.9999999190815
+    },
+    "contract_total": 50,
+    "mismatches": 0,
+    "see": 20,
+    "default_missed": 2,
+    "still_missed": [],
+    "sweep": [
+      {
+        "label": "d_b5-d_w1_p2",
+        "from": [
+          -2.0,
+          38.7999992370605,
+          -60.0
+        ],
+        "yaw": -2.71954812116826,
+        "to": [
+          2.18500375747681,
+          87.5329360961914,
+          -148.103958129883
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 104.544273376465,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -5.60969894057355,
+            "first_tick": 3,
+            "longest": 44
+          }
+        }
+      },
+      {
+        "label": "d_b6-d_w1_p11",
+        "from": [
+          0.0,
+          48.9000015258789,
+          -120.0
+        ],
+        "yaw": -20.3216532275491,
+        "to": [
+          10.1584997177124,
+          67.4530563354492,
+          -147.430130004883
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 38.3299407958984,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -6.69765469386402,
+            "first_tick": 2,
+            "longest": 45
+          }
+        }
+      }
+    ]
+  },
+  "e": {
+    "entry": "docs/final/views/e.png",
+    "north": "docs/final/views/e-north.jpg",
+    "entry_sha256": "13d3a3e64c670c80a8c9d2d97bdb13957bcb2a71234420bc7ed4fd5738d20260",
+    "north_raw_sha256": "2c0032a7a107cac335b4bf8b895947776a52673370d6eafab5fc1d50d8916ef6",
+    "north_sha256": "715453b19938acc99b17692e897e39f7d09c96b1f8de57746c3536f53032cfc3",
+    "camera": {
+      "camera": [
+        71.7401351928711,
+        9.93374538421631,
+        267.511260986328
+      ],
+      "camera_path": "/root/E/Player/Camera",
+      "distance_m": 0.00111103057861328,
+      "fov": 65.0,
+      "frame": {
+        "armed": false,
+        "cam_pitch": -8.0,
+        "cam_yaw": 28.0000070401777,
+        "carried": "",
+        "carrying": false,
+        "floor": "e_f1",
+        "focus": "",
+        "hold": {},
+        "map": "e",
+        "on_floor": true,
+        "paused": false,
+        "physics": 246,
+        "pos": [
+          69.1831665039062,
+          7.66829109191895,
+          262.702301025391
+        ],
+        "slope": 3.72562913562101,
+        "stamina": 100.0,
+        "state": "ground",
+        "step": 0,
+        "tick": 245,
+        "vel": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wall": "",
+        "yaw": 28.0000053326304
+      },
+      "name": "e_entry",
+      "pitch_deg": -7.99999993802907,
+      "size": [
+        1280,
+        720
+      ],
+      "yaw_deg": 28.0000053326304
+    },
+    "contract_total": 32,
+    "mismatches": 0,
+    "see": 14,
+    "default_missed": 2,
+    "still_missed": [],
+    "sweep": [
+      {
+        "label": "e_b6-e_stone1",
+        "from": [
+          -37.7999992370605,
+          163.300003051758,
+          -78.0
+        ],
+        "yaw": -129.13884092974,
+        "to": [
+          24.5,
+          110.418548583984,
+          -27.2999992370605
+        ],
+        "in_frame": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 101.968521118164,
+          "gap": 97.711181640625,
+          "pos": [
+            -39.2468948364258,
+            163.263000488281,
+            -79.1774826049805
+          ]
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": -21.3540193295104,
+            "first_tick": 10,
+            "longest": 37
+          },
+          "look_up": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          }
+        }
+      },
+      {
+        "label": "e_b11-e_a3",
+        "from": [
+          52.0,
+          137.399993896484,
+          -132.0
+        ],
+        "yaw": -152.032884493881,
+        "to": [
+          67.0,
+          127.0,
+          -103.75
+        ],
+        "in_frame": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 38.3777694702148,
+          "gap": 30.9530124664307,
+          "pos": [
+            53.2762107849121,
+            137.084976196289,
+            -129.596466064453
+          ]
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": -13.0957064395482,
+            "first_tick": 5,
+            "longest": 25
+          },
+          "look_up": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          }
+        }
+      }
+    ]
+  },
+  "f": {
+    "entry": "docs/final/views/f.png",
+    "north": "docs/final/views/f-north.jpg",
+    "entry_sha256": "4abcfac8382fe9105329a937d9956ec62bb647cd35f3afb20179bfb07cc8437c",
+    "north_raw_sha256": "144b78fd16e7ab08f1ce1056fa1966cdc88744c1daccf9ef5f6c5a0750c06a38",
+    "north_sha256": "d13d296a453917b7c8df3ddb32c19dd00b505f94f145082110de640687605177",
+    "camera": {
+      "camera": [
+        -49.7316474914551,
+        4.28833198547363,
+        93.5158767700195
+      ],
+      "camera_path": "/root/F/Player/Camera",
+      "distance_m": 0.0,
+      "fov": 65.0,
+      "frame": {
+        "armed": false,
+        "cam_pitch": -8.0,
+        "cam_yaw": -28.9999894233499,
+        "carried": "",
+        "carrying": false,
+        "floor": "f_f1",
+        "focus": "",
+        "hold": {},
+        "map": "f",
+        "on_floor": true,
+        "paused": false,
+        "physics": 246,
+        "pos": [
+          -47.0911445617676,
+          2.02287936210632,
+          88.7522811889648
+        ],
+        "slope": 2.93409750917186,
+        "stamina": 100.0,
+        "state": "ground",
+        "step": 0,
+        "tick": 245,
+        "vel": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wall": "",
+        "yaw": -28.9999894233499
+      },
+      "name": "f_entry",
+      "pitch_deg": -7.99999993802907,
+      "size": [
+        1280,
+        720
+      ],
+      "yaw_deg": -28.9999894233499
+    },
+    "contract_total": 36,
+    "mismatches": 0,
+    "see": 19,
+    "default_missed": 7,
+    "still_missed": [],
+    "sweep": [
+      {
+        "label": "f_b5-f_w1",
+        "from": [
+          0.0,
+          30.0,
+          -138.0
+        ],
+        "yaw": -20.1052995189548,
+        "to": [
+          33.3475570678711,
+          153.964874267578,
+          -229.100372314453
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 159.086441040039,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 19.7834601080499,
+            "first_tick": 18,
+            "longest": 29
+          }
+        }
+      },
+      {
+        "label": "f_b8-f_w3",
+        "from": [
+          143.0,
+          84.0,
+          -240.0
+        ],
+        "yaw": 26.9073526202336,
+        "to": [
+          131.081024169922,
+          134.0,
+          -263.486114501953
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 57.3480911254883,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 27.1002547929793,
+            "first_tick": 22,
+            "longest": 25
+          }
+        }
+      },
+      {
+        "label": "f_b11-f_stone2",
+        "from": [
+          -58.0,
+          162.0,
+          -346.899993896484
+        ],
+        "yaw": -30.4655336821344,
+        "to": [
+          -50.0,
+          123.742919921875,
+          -360.5
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": false,
+          "collider": "f_w2",
+          "d": 45.7446594238281,
+          "gap": 43.1844291687012,
+          "pos": [
+            -60.1591720581055,
+            161.997497558594,
+            -343.229400634766
+          ]
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": -59.5936064898635,
+            "first_tick": 31,
+            "longest": 16
+          },
+          "look_up": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          }
+        }
+      },
+      {
+        "label": "f_b12-f_a2",
+        "from": [
+          -134.0,
+          143.0,
+          -286.0
+        ],
+        "yaw": 87.5104470780009,
+        "to": [
+          -180.0,
+          127.800003051758,
+          -288.0
+        ],
+        "in_frame": true,
+        "observer": {
+          "clear": false,
+          "collider": "ground",
+          "d": 54.371452331543,
+          "gap": 46.5887870788574,
+          "pos": [
+            -135.921920776367,
+            142.765472412109,
+            -286.083557128906
+          ]
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": -17.9018390584667,
+            "first_tick": 8,
+            "longest": 21
+          },
+          "look_up": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          }
+        }
+      },
+      {
+        "label": "f_b16-f_w4",
+        "from": [
+          -74.0,
+          110.199996948242,
+          -266.0
+        ],
+        "yaw": 11.5269852128618,
+        "to": [
+          -77.1525497436523,
+          163.383209228516,
+          -281.4580078125
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 55.16357421875,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 38.0943050793937,
+            "first_tick": 28,
+            "longest": 19
+          }
+        }
+      },
+      {
+        "label": "f_b20-f_w5",
+        "from": [
+          91.0,
+          39.0,
+          -20.0
+        ],
+        "yaw": 4.74847547551401,
+        "to": [
+          87.1797409057617,
+          67.175163269043,
+          -65.9902038574219
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 57.7352981567383,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": -5.60969894057355,
+            "first_tick": 3,
+            "longest": 44
+          }
+        }
+      },
+      {
+        "label": "f_b22-f_w1",
+        "from": [
+          66.0,
+          66.0,
+          -103.0
+        ],
+        "yaw": 14.5173189567674,
+        "to": [
+          33.3475570678711,
+          153.964874267578,
+          -229.100372314453
+        ],
+        "in_frame": false,
+        "observer": {
+          "clear": true,
+          "d": 160.500625610352,
+          "gap": 0.0
+        },
+        "vertical": {
+          "look_down": {
+            "first_pitch_deg": null,
+            "first_tick": -1,
+            "longest": 0
+          },
+          "look_up": {
+            "first_pitch_deg": 0.234821895054957,
+            "first_tick": 7,
+            "longest": 40
+          }
+        }
+      }
+    ]
+  }
+}

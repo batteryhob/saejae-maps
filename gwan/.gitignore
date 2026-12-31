@@ -1,0 +1,15 @@
+# Godot extracts these embedded textures when importing gwan.glb.
+/gwan_Celadon.jpg
+/gwan_Giwa.jpg
+/gwan_Granite.jpg
+/gwan_Maru.jpg
+/gwan_Pine.jpg
+
+# Embedded pavilion pigments on the paired leaves.
+/doors_*.jpg
+
+# Default sidecars for these GLBs and their extracted pigments.
+/doors.glb.import
+/doors_*.jpg.import
+/gwan.glb.import
+/gwan_*.jpg.import

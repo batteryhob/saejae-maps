@@ -1,0 +1,126 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "f",
+      "entry": "EF",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "f_entry"
+        },
+        {
+          "op": "floor",
+          "id": "f_f1",
+          "from": 0.08,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            0,
+            30,
+            -138
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_arena1"
+        },
+        {
+          "op": "floor",
+          "id": "f_f5",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "floor",
+          "id": "f_f6",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_pass"
+        },
+        {
+          "op": "floor",
+          "id": "f_f4",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "go",
+          "at": [
+            -180,
+            126.8,
+            -288
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_arena2"
+        },
+        {
+          "op": "floor",
+          "id": "f_f11",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_ledge_in"
+        },
+        {
+          "op": "floor",
+          "id": "f_f19",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_ledge_end"
+        },
+        {
+          "op": "go",
+          "at": [
+            -41,
+            9.8,
+            38.5
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_landed"
+        },
+        {
+          "op": "floor",
+          "id": "f_f1",
+          "from": 0.29,
+          "to": 0.081
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_back_ef"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true
+    }
+  ]
+}

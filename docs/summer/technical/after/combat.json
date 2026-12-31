@@ -1,0 +1,4793 @@
+{
+  "profiles": {
+    "20261228T154848Z-s3-gbrm1qwm": {
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "ticks": 18860,
+      "status": "",
+      "plan_hash": "3dd43c3d871d71e175926e91eb32025638a0ce86aaf2eb62835012efea03ccca",
+      "events_hash": "3bc91425345be3ad50403177b7837be1ef4f7763bad8374951ab2dffb98740c3"
+    },
+    "20261228T155023Z-s3-3kr7y0nk": {
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "ticks": 16460,
+      "status": "",
+      "plan_hash": "87bb9285b44c7a361d6695b79f755ee6c715aa2b355f4dab627a464c72dcf80b",
+      "events_hash": "376ef8ef80004dbcfd50b457056c05e9c881774f2be1e537e522a733a215ae9d"
+    },
+    "20261228T155147Z-s3-xzbg01ui": {
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "ticks": 19202,
+      "status": "",
+      "plan_hash": "91845ac3e37de9606f8f1cc3d51402009fdb2e3aac70f968a9de172e5ac5a286",
+      "events_hash": "50e47012b99dd2123f13790b39a43275f6f3a009099cb6f0c036df1e1f977468"
+    },
+    "20261228T155331Z-s3-ulrs957d": {
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "ticks": 62802,
+      "status": "",
+      "plan_hash": "e64776826e466a8c7c6f817fbd23b349a25a17ca6262fee64f89fc1ebdcc944d",
+      "events_hash": "dbf844583b35d3054cceba2156b5597b0310e9d6fc4af02dbbcc95363e7feaa1"
+    },
+    "20261228T155720Z-s3-f7iac5dm": {
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "ticks": 21210,
+      "status": "",
+      "plan_hash": "ea254d969a5dabd375f8e33e8df41fd583d4621962c4eb83dbd93a68b88fe877",
+      "events_hash": "1dd915df326fa67d2a70aa9301a01704a1aee4c5ee9afd8a633b30e881af2d81"
+    },
+    "20261228T155840Z-s3-7nedwdqx": {
+      "engine": "4.7.2.stable.official.ed1daf0bf",
+      "ticks": 16239,
+      "status": "",
+      "plan_hash": "e84bf22987dfb89868067bf93ebdf8fdd261725ceb9d0799596d4d560f21c2b2",
+      "events_hash": "84429520d96d803623bc5fbdee93094d44a4d809122b8c411578ba4c95bce98f"
+    }
+  },
+  "incomplete": [],
+  "mismatches": [],
+  "maps": {
+    "g": {
+      "g_a3": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 2618,
+            "end": 2647
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 2765,
+            "end": 2794
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 2912,
+            "end": 2941
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 3073,
+            "end": 3568
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 3711,
+            "end": 4206
+          },
+          {
+            "case": "target_back",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 4338,
+            "end": 4833
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "g_dummy5",
+              "g_dummy6"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 5196,
+            "start": 4976,
+            "end": 5471
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "g_dummy5",
+              "g_dummy6"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 5471,
+            "end": 5966
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 6217,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6116,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000047683716,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 6318,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 4.00000047683716,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6217,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000429153442,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 6419,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6318,
+            "walls": 0
+          },
+          {
+            "advance": 4.00005149841309,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 6520,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 4.00005149841309,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6419,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 6621,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6520,
+            "walls": 0
+          },
+          {
+            "advance": 4.00005149841309,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 6722,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 4.00005149841309,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6621,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000429153442,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 6823,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6722,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000047683716,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 6924,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 4.00000047683716,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6823,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 7025,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6924,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000047683716,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 7126,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 4.00000047683716,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7025,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000429153442,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 7227,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7126,
+            "walls": 0
+          },
+          {
+            "advance": 4.00005197525024,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 7327,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 4.00005149841309,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7227,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 7428,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7327,
+            "walls": 0
+          },
+          {
+            "advance": 4.00005149841309,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 7529,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 4.00005149841309,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7428,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000381469727,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 7630,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7529,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000047683716,
+            "air": 0,
+            "arena": "g_a3",
+            "end": 7731,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 4.00000047683716,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7630,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "g_a3",
+            "beyond": 6.62576103210449,
+            "clear": 15,
+            "cross": 7951,
+            "end": 8276,
+            "exit": "g_f6",
+            "floor": "g_p3",
+            "meters": 21.6257610321045,
+            "pos": [
+              -66.4237670898438,
+              153.76416015625,
+              -185.998184204102
+            ],
+            "returned": true,
+            "slope": 3.52360046426508,
+            "start": 7731,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "g_a3",
+            "beyond": 8.24679374694824,
+            "clear": 15,
+            "cross": 8512,
+            "end": 8862,
+            "exit": "g_f7",
+            "floor": "g_f7",
+            "meters": 23.2467937469482,
+            "pos": [
+              -63.348445892334,
+              153.942718505859,
+              -214.875625610352
+            ],
+            "returned": true,
+            "slope": 1.53875827035166,
+            "start": 8276,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "g_a3",
+            "beyond": 6.86005020141602,
+            "clear": 15,
+            "cross": 9085,
+            "end": 9415,
+            "exit": "g_return",
+            "floor": "g_p3",
+            "meters": 21.860050201416,
+            "pos": [
+              -103.257667541504,
+              153.915145874023,
+              -195.903594970703
+            ],
+            "returned": true,
+            "slope": 1.10818741394228,
+            "start": 8862,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "g_a3",
+            "beyond": 12.17138671875,
+            "clear": 15,
+            "cross": 9692,
+            "end": 10102,
+            "exit": "g_upper",
+            "floor": "g_upper",
+            "meters": 27.17138671875,
+            "pos": [
+              -106.873245239258,
+              154.271194458008,
+              -211.936447143555
+            ],
+            "returned": true,
+            "slope": 7.38841028559414,
+            "start": 9415,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "g_dummy5",
+            "g_dummy6"
+          ]
+        ],
+        "source": "20261228T154848Z-s3-gbrm1qwm",
+        "summary": {
+          "ticks": 3986,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            4.0,
+            4.00005
+          ],
+          "beyond_m": [
+            6.62576,
+            12.17139
+          ],
+          "exit_id_diff": [
+            {
+              "air": 0,
+              "arena": "g_a3",
+              "beyond": 6.62576103210449,
+              "clear": 15,
+              "cross": 7951,
+              "end": 8276,
+              "exit": "g_f6",
+              "floor": "g_p3",
+              "meters": 21.6257610321045,
+              "pos": [
+                -66.4237670898438,
+                153.76416015625,
+                -185.998184204102
+              ],
+              "returned": true,
+              "slope": 3.52360046426508,
+              "start": 7731,
+              "walls": 0
+            },
+            {
+              "air": 0,
+              "arena": "g_a3",
+              "beyond": 6.86005020141602,
+              "clear": 15,
+              "cross": 9085,
+              "end": 9415,
+              "exit": "g_return",
+              "floor": "g_p3",
+              "meters": 21.860050201416,
+              "pos": [
+                -103.257667541504,
+                153.915145874023,
+                -195.903594970703
+              ],
+              "returned": true,
+              "slope": 1.10818741394228,
+              "start": 8862,
+              "walls": 0
+            }
+          ]
+        }
+      },
+      "g_a4": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 4824,
+            "end": 4853
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 4971,
+            "end": 5000
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 5118,
+            "end": 5147
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 5279,
+            "end": 5774
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 5917,
+            "end": 6412
+          },
+          {
+            "case": "target_back",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 6544,
+            "end": 7039
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "g_dummy7",
+              "g_dummy8"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 7402,
+            "start": 7182,
+            "end": 7677
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "g_dummy7",
+              "g_dummy8"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 7677,
+            "end": 8172
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 8423,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.00202445051927376,
+            "start": 8322,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000905990601,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 8524,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 4.00000905990601,
+            "returned": true,
+            "slope": 0.0,
+            "start": 8423,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000429153442,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 8625,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0,
+            "start": 8524,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000905990601,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 8726,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 4.00000905990601,
+            "returned": true,
+            "slope": 0.0,
+            "start": 8625,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 8827,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 8726,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000953674316,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 8928,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 4.00000905990601,
+            "returned": true,
+            "slope": 0.0,
+            "start": 8827,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000429153442,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 9029,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0,
+            "start": 8928,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000953674316,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 9129,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 4.00000905990601,
+            "returned": true,
+            "slope": 0.0,
+            "start": 9029,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 9230,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0325558832354542,
+            "start": 9129,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000905990601,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 9331,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 4.00000905990601,
+            "returned": true,
+            "slope": 0.0,
+            "start": 9230,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000429153442,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 9432,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0,
+            "start": 9331,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000953674316,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 9533,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 4.00000905990601,
+            "returned": true,
+            "slope": 0.0,
+            "start": 9432,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 9634,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 9533,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000905990601,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 9735,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 4.00000905990601,
+            "returned": true,
+            "slope": 0.0,
+            "start": 9634,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000381469727,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 9836,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0,
+            "start": 9735,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000953674316,
+            "air": 0,
+            "arena": "g_a4",
+            "end": 9937,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 4.00000905990601,
+            "returned": true,
+            "slope": 0.0,
+            "start": 9836,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "g_a4",
+            "beyond": 8.25741004943848,
+            "clear": 15,
+            "cross": 10174,
+            "end": 10526,
+            "exit": "g_west",
+            "floor": "g_west",
+            "meters": 23.2574100494385,
+            "pos": [
+              -76.3879776000977,
+              32.7670288085938,
+              66.8488693237305
+            ],
+            "returned": true,
+            "slope": 3.8965144922392,
+            "start": 9937,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "g_a4",
+            "beyond": 3.89057540893555,
+            "clear": 15,
+            "cross": 10720,
+            "end": 11008,
+            "exit": "g_wfoot",
+            "floor": "g_p4",
+            "meters": 18.8905754089355,
+            "pos": [
+              -106.529479980469,
+              32.9457931518555,
+              90.675895690918
+            ],
+            "returned": true,
+            "slope": 0.95831801579169,
+            "start": 10526,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "g_a4",
+            "beyond": 5.40733337402344,
+            "clear": 15,
+            "cross": 11216,
+            "end": 11524,
+            "exit": "g_fox",
+            "floor": "g_p4",
+            "meters": 20.4073333740234,
+            "pos": [
+              -87.4445114135742,
+              32.8551864624023,
+              107.399772644043
+            ],
+            "returned": true,
+            "slope": 1.41055732717781,
+            "start": 11008,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "g_a4",
+            "beyond": 10.0238018035889,
+            "clear": 15,
+            "cross": 11782,
+            "end": 12163,
+            "exit": "g_bank",
+            "floor": "g_bank",
+            "meters": 25.0238018035889,
+            "pos": [
+              -64.2972869873047,
+              32.1246490478516,
+              95.0232162475586
+            ],
+            "returned": true,
+            "slope": 17.0424250547328,
+            "start": 11524,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "g_a4",
+            "beyond": 7.44576644897461,
+            "clear": 15,
+            "cross": 12391,
+            "end": 12729,
+            "exit": "g_return",
+            "floor": "g_p4",
+            "meters": 22.4457664489746,
+            "pos": [
+              -105.795524597168,
+              32.9558448791504,
+              100.679611206055
+            ],
+            "returned": true,
+            "slope": 1.35281565498646,
+            "start": 12163,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "g_dummy7",
+            "g_dummy8"
+          ]
+        ],
+        "source": "20261228T155023Z-s3-3kr7y0nk",
+        "summary": {
+          "ticks": 4407,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            4.0,
+            4.00001
+          ],
+          "beyond_m": [
+            3.89058,
+            10.0238
+          ],
+          "exit_id_diff": [
+            {
+              "air": 0,
+              "arena": "g_a4",
+              "beyond": 3.89057540893555,
+              "clear": 15,
+              "cross": 10720,
+              "end": 11008,
+              "exit": "g_wfoot",
+              "floor": "g_p4",
+              "meters": 18.8905754089355,
+              "pos": [
+                -106.529479980469,
+                32.9457931518555,
+                90.675895690918
+              ],
+              "returned": true,
+              "slope": 0.95831801579169,
+              "start": 10526,
+              "walls": 0
+            },
+            {
+              "air": 0,
+              "arena": "g_a4",
+              "beyond": 5.40733337402344,
+              "clear": 15,
+              "cross": 11216,
+              "end": 11524,
+              "exit": "g_fox",
+              "floor": "g_p4",
+              "meters": 20.4073333740234,
+              "pos": [
+                -87.4445114135742,
+                32.8551864624023,
+                107.399772644043
+              ],
+              "returned": true,
+              "slope": 1.41055732717781,
+              "start": 11008,
+              "walls": 0
+            },
+            {
+              "air": 0,
+              "arena": "g_a4",
+              "beyond": 7.44576644897461,
+              "clear": 15,
+              "cross": 12391,
+              "end": 12729,
+              "exit": "g_return",
+              "floor": "g_p4",
+              "meters": 22.4457664489746,
+              "pos": [
+                -105.795524597168,
+                32.9558448791504,
+                100.679611206055
+              ],
+              "returned": true,
+              "slope": 1.35281565498646,
+              "start": 12163,
+              "walls": 0
+            }
+          ]
+        }
+      },
+      "g_a1": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 2346,
+            "end": 2375
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 2493,
+            "end": 2522
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 2640,
+            "end": 2669
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 2801,
+            "end": 3296
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 3439,
+            "end": 3934
+          },
+          {
+            "case": "target_back",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 4066,
+            "end": 4561
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "g_dummy1",
+              "g_dummy2"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 4924,
+            "start": 4704,
+            "end": 5199
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "g_dummy1",
+              "g_dummy2"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 5199,
+            "end": 5694
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 5946,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 5844,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000047683716,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 6047,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 4.00000047683716,
+            "returned": true,
+            "slope": 0.0,
+            "start": 5946,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000429153442,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 6148,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0249323699278818,
+            "start": 6047,
+            "walls": 0
+          },
+          {
+            "advance": 4.00005149841309,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 6249,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 4.00005149841309,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6148,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 6350,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6249,
+            "walls": 0
+          },
+          {
+            "advance": 4.00005149841309,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 6451,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 4.00005149841309,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6350,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000429153442,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 6552,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6451,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000047683716,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 6653,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 4.00000047683716,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6552,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 6754,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6653,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000047683716,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 6855,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 4.00000047683716,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6754,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000429153442,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 6956,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0254660885135481,
+            "start": 6855,
+            "walls": 0
+          },
+          {
+            "advance": 4.00005197525024,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 7057,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 4.00005149841309,
+            "returned": true,
+            "slope": 0.0,
+            "start": 6956,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 7158,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7057,
+            "walls": 0
+          },
+          {
+            "advance": 4.00005149841309,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 7258,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 4.00005149841309,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7158,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000381469727,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 7359,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 4.00000429153442,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7258,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000047683716,
+            "air": 0,
+            "arena": "g_a1",
+            "end": 7460,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 4.00000047683716,
+            "returned": true,
+            "slope": 0.0,
+            "start": 7359,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "g_a1",
+            "beyond": 5.04969596862793,
+            "clear": 15,
+            "cross": 7664,
+            "end": 7965,
+            "exit": "g_f1",
+            "floor": "g_p1",
+            "meters": 20.0496959686279,
+            "pos": [
+              64.7079696655273,
+              15.8917570114136,
+              217.209259033203
+            ],
+            "returned": true,
+            "slope": 1.11150176323703,
+            "start": 7460,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "g_a1",
+            "beyond": 5.67417144775391,
+            "clear": 15,
+            "cross": 8177,
+            "end": 8490,
+            "exit": "g_f2",
+            "floor": "g_p1",
+            "meters": 20.6741714477539,
+            "pos": [
+              78.9192123413086,
+              15.9088544845581,
+              188.732574462891
+            ],
+            "returned": true,
+            "slope": 1.33256040883767,
+            "start": 7965,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "g_dummy1",
+            "g_dummy2"
+          ]
+        ],
+        "source": "20261228T155147Z-s3-xzbg01ui",
+        "summary": {
+          "ticks": 2646,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            4.0,
+            4.00005
+          ],
+          "beyond_m": [
+            5.0497,
+            5.67417
+          ],
+          "exit_id_diff": [
+            {
+              "air": 0,
+              "arena": "g_a1",
+              "beyond": 5.04969596862793,
+              "clear": 15,
+              "cross": 7664,
+              "end": 7965,
+              "exit": "g_f1",
+              "floor": "g_p1",
+              "meters": 20.0496959686279,
+              "pos": [
+                64.7079696655273,
+                15.8917570114136,
+                217.209259033203
+              ],
+              "returned": true,
+              "slope": 1.11150176323703,
+              "start": 7460,
+              "walls": 0
+            },
+            {
+              "air": 0,
+              "arena": "g_a1",
+              "beyond": 5.67417144775391,
+              "clear": 15,
+              "cross": 8177,
+              "end": 8490,
+              "exit": "g_f2",
+              "floor": "g_p1",
+              "meters": 20.6741714477539,
+              "pos": [
+                78.9192123413086,
+                15.9088544845581,
+                188.732574462891
+              ],
+              "returned": true,
+              "slope": 1.33256040883767,
+              "start": 7965,
+              "walls": 0
+            }
+          ]
+        }
+      },
+      "g_a2": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 12608,
+            "end": 12637
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 12755,
+            "end": 12784
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 12902,
+            "end": 12931
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 13063,
+            "end": 13558
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 13701,
+            "end": 14196
+          },
+          {
+            "case": "target_back",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 14328,
+            "end": 14823
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "g_dummy3",
+              "g_dummy4"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 15186,
+            "start": 14966,
+            "end": 15461
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "g_dummy3",
+              "g_dummy4"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 15461,
+            "end": 15956
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 4.00000381469727,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 16207,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 4.00000381469727,
+            "returned": true,
+            "slope": 0.0,
+            "start": 16106,
+            "walls": 0
+          },
+          {
+            "advance": 4.00001287460327,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 16308,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 4.00001287460327,
+            "returned": true,
+            "slope": 0.0,
+            "start": 16207,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000143051147,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 16409,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 4.00000143051147,
+            "returned": true,
+            "slope": 0.0199620799554819,
+            "start": 16308,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000762939453,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 16510,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 4.00000762939453,
+            "returned": true,
+            "slope": 0.0,
+            "start": 16409,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 16611,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 16510,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000810623169,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 16712,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 4.00000762939453,
+            "returned": true,
+            "slope": 0.0,
+            "start": 16611,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000143051147,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 16813,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 4.00000143051147,
+            "returned": true,
+            "slope": 0.0,
+            "start": 16712,
+            "walls": 0
+          },
+          {
+            "advance": 4.0000057220459,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 16914,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 4.0000057220459,
+            "returned": true,
+            "slope": 0.0,
+            "start": 16813,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000381469727,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 17015,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 4.00000381469727,
+            "returned": true,
+            "slope": 0.0,
+            "start": 16914,
+            "walls": 0
+          },
+          {
+            "advance": 4.0000057220459,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 17116,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 4.0000057220459,
+            "returned": true,
+            "slope": 0.0180240087759108,
+            "start": 17015,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000143051147,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 17217,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 4.00000143051147,
+            "returned": true,
+            "slope": 0.0195230852213298,
+            "start": 17116,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000810623169,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 17318,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 4.00000762939453,
+            "returned": true,
+            "slope": 0.0,
+            "start": 17217,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 17419,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 0.0,
+            "start": 17318,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000905990601,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 17520,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 4.00000905990601,
+            "returned": true,
+            "slope": 0.0,
+            "start": 17419,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000143051147,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 17621,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 4.00000143051147,
+            "returned": true,
+            "slope": 0.0,
+            "start": 17520,
+            "walls": 0
+          },
+          {
+            "advance": 4.00001287460327,
+            "air": 0,
+            "arena": "g_a2",
+            "end": 17722,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 4.00001287460327,
+            "returned": true,
+            "slope": 0.0,
+            "start": 17621,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "g_a2",
+            "beyond": 6.1291332244873,
+            "clear": 15,
+            "cross": 17938,
+            "end": 18256,
+            "exit": "g_lip",
+            "floor": "g_p2",
+            "meters": 21.1291332244873,
+            "pos": [
+              58.9310073852539,
+              49.9043960571289,
+              -94.5120849609375
+            ],
+            "returned": true,
+            "slope": 1.04702893961864,
+            "start": 17722,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "g_a2",
+            "beyond": 8.50314331054688,
+            "clear": 15,
+            "cross": 18497,
+            "end": 18854,
+            "exit": "g_f2",
+            "floor": "g_f2",
+            "meters": 23.5031433105469,
+            "pos": [
+              67.0553436279297,
+              49.6749153137207,
+              -50.6962966918945
+            ],
+            "returned": true,
+            "slope": 5.24888298327844,
+            "start": 18256,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "g_dummy3",
+            "g_dummy4"
+          ]
+        ],
+        "source": "20261228T155147Z-s3-xzbg01ui",
+        "summary": {
+          "ticks": 2748,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            4.0,
+            4.00001
+          ],
+          "beyond_m": [
+            6.12913,
+            8.50314
+          ],
+          "exit_id_diff": [
+            {
+              "air": 0,
+              "arena": "g_a2",
+              "beyond": 6.1291332244873,
+              "clear": 15,
+              "cross": 17938,
+              "end": 18256,
+              "exit": "g_lip",
+              "floor": "g_p2",
+              "meters": 21.1291332244873,
+              "pos": [
+                58.9310073852539,
+                49.9043960571289,
+                -94.5120849609375
+              ],
+              "returned": true,
+              "slope": 1.04702893961864,
+              "start": 17722,
+              "walls": 0
+            }
+          ]
+        }
+      }
+    },
+    "h": {
+      "h_a1": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 4852,
+            "end": 4881
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 4999,
+            "end": 5028
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 5146,
+            "end": 5175
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 5307,
+            "end": 5802
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 5945,
+            "end": 6440
+          },
+          {
+            "case": "target_back",
+            "stunned": [
+              "h_dummy3"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 6572,
+            "end": 7067
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "h_dummy1",
+              "h_dummy2"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 7430,
+            "start": 7210,
+            "end": 7705
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "h_dummy1",
+              "h_dummy2"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 7705,
+            "end": 8200
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 4.00000381469727,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 8406,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 4.00000381469727,
+            "returned": true,
+            "slope": 1.83337410461022,
+            "start": 8305,
+            "walls": 0
+          },
+          {
+            "advance": 3.99970459938049,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 8507,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 3.99970483779907,
+            "returned": true,
+            "slope": 1.83337175673269,
+            "start": 8406,
+            "walls": 0
+          },
+          {
+            "advance": 3.99898481369019,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 8608,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 3.99898457527161,
+            "returned": true,
+            "slope": 1.8333792272521,
+            "start": 8507,
+            "walls": 0
+          },
+          {
+            "advance": 3.99827218055725,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 8709,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 3.99827218055725,
+            "returned": true,
+            "slope": 1.83317090648241,
+            "start": 8608,
+            "walls": 0
+          },
+          {
+            "advance": 3.99795532226562,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 8810,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 3.99795532226562,
+            "returned": true,
+            "slope": 2.1092725525003,
+            "start": 8709,
+            "walls": 0
+          },
+          {
+            "advance": 3.99824237823486,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 8911,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 3.99824261665344,
+            "returned": true,
+            "slope": 2.69468571838457,
+            "start": 8810,
+            "walls": 0
+          },
+          {
+            "advance": 3.99897646903992,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 9012,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 3.99897646903992,
+            "returned": true,
+            "slope": 1.83315511166996,
+            "start": 8911,
+            "walls": 0
+          },
+          {
+            "advance": 3.99971461296082,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 9113,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 3.99971461296082,
+            "returned": true,
+            "slope": 1.8327275845166,
+            "start": 9012,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000190734863,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 9214,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 4.00000190734863,
+            "returned": true,
+            "slope": 1.83272352909178,
+            "start": 9113,
+            "walls": 0
+          },
+          {
+            "advance": 3.99963402748108,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 9315,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 3.99963426589966,
+            "returned": true,
+            "slope": 2.00012570267668,
+            "start": 9214,
+            "walls": 0
+          },
+          {
+            "advance": 3.99903321266174,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 9416,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 3.99903345108032,
+            "returned": true,
+            "slope": 1.83316386284983,
+            "start": 9315,
+            "walls": 0
+          },
+          {
+            "advance": 3.99835848808289,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 9517,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 3.99835848808289,
+            "returned": true,
+            "slope": 1.83316855860489,
+            "start": 9416,
+            "walls": 0
+          },
+          {
+            "advance": 3.99801635742188,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 9618,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 3.99801635742188,
+            "returned": true,
+            "slope": 1.83315916709478,
+            "start": 9517,
+            "walls": 0
+          },
+          {
+            "advance": 3.99837255477905,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 9719,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 3.99837255477905,
+            "returned": true,
+            "slope": 2.69553415594553,
+            "start": 9618,
+            "walls": 0
+          },
+          {
+            "advance": 3.99903583526611,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 9819,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 3.99903607368469,
+            "returned": true,
+            "slope": 2.36586056150288,
+            "start": 9719,
+            "walls": 0
+          },
+          {
+            "advance": 3.99964714050293,
+            "air": 0,
+            "arena": "h_a1",
+            "end": 9920,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 3.99964714050293,
+            "returned": true,
+            "slope": 1.83272822484683,
+            "start": 9819,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "h_a1",
+            "beyond": 10.678897857666,
+            "clear": 16,
+            "cross": 10206,
+            "end": 10629,
+            "exit": "h_f1",
+            "floor": "h_f1",
+            "meters": 26.678897857666,
+            "pos": [
+              23.6212177276611,
+              18.3829002380371,
+              242.57731628418
+            ],
+            "returned": true,
+            "slope": 11.5424980416237,
+            "start": 9920,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a1",
+            "beyond": 6.76442337036133,
+            "clear": 16,
+            "cross": 10872,
+            "end": 11232,
+            "exit": "h_f2",
+            "floor": "h_f2",
+            "meters": 22.7644233703613,
+            "pos": [
+              23.9757747650146,
+              20.4911975860596,
+              197.561462402344
+            ],
+            "returned": true,
+            "slope": 3.00593338343723,
+            "start": 10629,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a1",
+            "beyond": 10.0395202636719,
+            "clear": 16,
+            "cross": 11496,
+            "end": 11887,
+            "exit": "h_f8",
+            "floor": "h_f8",
+            "meters": 26.0395202636719,
+            "pos": [
+              58.4496078491211,
+              20.1406669616699,
+              209.040466308594
+            ],
+            "returned": true,
+            "slope": 3.30745144401721,
+            "start": 11232,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "h_dummy1",
+            "h_dummy2"
+          ]
+        ],
+        "source": "20261228T155331Z-s3-ulrs957d",
+        "summary": {
+          "ticks": 3582,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            3.99796,
+            4.0
+          ],
+          "beyond_m": [
+            6.76442,
+            10.6789
+          ],
+          "exit_id_diff": []
+        }
+      },
+      "h_a2": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 14786,
+            "end": 14815
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 14935,
+            "end": 14964
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 15082,
+            "end": 15111
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 15243,
+            "end": 15738
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 15881,
+            "end": 16376
+          },
+          {
+            "case": "target_back",
+            "stunned": [
+              "h_dummy6"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 16508,
+            "end": 17003
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "h_dummy4",
+              "h_dummy5"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 17366,
+            "start": 17146,
+            "end": 17641
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "h_dummy4",
+              "h_dummy5"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 17641,
+            "end": 18136
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 18342,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 1.83301658689585,
+            "start": 18241,
+            "walls": 0
+          },
+          {
+            "advance": 3.99970889091492,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 18443,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 3.99970889091492,
+            "returned": true,
+            "slope": 1.83300868948962,
+            "start": 18342,
+            "walls": 0
+          },
+          {
+            "advance": 3.99897909164429,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 18544,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 3.99897909164429,
+            "returned": true,
+            "slope": 1.83301146425397,
+            "start": 18443,
+            "walls": 0
+          },
+          {
+            "advance": 3.9982750415802,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 18645,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 3.9982750415802,
+            "returned": true,
+            "slope": 2.06484302572302,
+            "start": 18544,
+            "walls": 0
+          },
+          {
+            "advance": 3.99797058105469,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 18746,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 3.99797058105469,
+            "returned": true,
+            "slope": 2.08537286682078,
+            "start": 18645,
+            "walls": 0
+          },
+          {
+            "advance": 3.99825406074524,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 18847,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 3.99825382232666,
+            "returned": true,
+            "slope": 1.99713258571633,
+            "start": 18746,
+            "walls": 0
+          },
+          {
+            "advance": 3.99898457527161,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 18948,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 3.99898457527161,
+            "returned": true,
+            "slope": 1.83349299259046,
+            "start": 18847,
+            "walls": 0
+          },
+          {
+            "advance": 3.99970364570618,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 19049,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 3.99970364570618,
+            "returned": true,
+            "slope": 1.83301530623538,
+            "start": 18948,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 19150,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 1.83300676849892,
+            "start": 19049,
+            "walls": 0
+          },
+          {
+            "advance": 3.99965643882751,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 19251,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 3.99965667724609,
+            "returned": true,
+            "slope": 1.83300719538574,
+            "start": 19150,
+            "walls": 0
+          },
+          {
+            "advance": 3.99897384643555,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 19352,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 3.99897384643555,
+            "returned": true,
+            "slope": 1.83301658689585,
+            "start": 19251,
+            "walls": 0
+          },
+          {
+            "advance": 3.99828243255615,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 19453,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 3.99828219413757,
+            "returned": true,
+            "slope": 1.83301253147103,
+            "start": 19352,
+            "walls": 0
+          },
+          {
+            "advance": 3.99798583984375,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 19553,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 3.99798583984375,
+            "returned": true,
+            "slope": 1.84840841819048,
+            "start": 19453,
+            "walls": 0
+          },
+          {
+            "advance": 3.99828338623047,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 19654,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 3.99828338623047,
+            "returned": true,
+            "slope": 1.8362293371267,
+            "start": 19553,
+            "walls": 0
+          },
+          {
+            "advance": 3.99895763397217,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 19755,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 3.99895763397217,
+            "returned": true,
+            "slope": 1.83300911637645,
+            "start": 19654,
+            "walls": 0
+          },
+          {
+            "advance": 3.99967312812805,
+            "air": 0,
+            "arena": "h_a2",
+            "end": 19856,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 3.99967312812805,
+            "returned": true,
+            "slope": 1.83302277675479,
+            "start": 19755,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "h_a2",
+            "beyond": 13.5233745574951,
+            "clear": 16,
+            "cross": 20160,
+            "end": 20609,
+            "exit": "h_f8",
+            "floor": "h_f8",
+            "meters": 29.5233745574951,
+            "pos": [
+              190.094329833984,
+              63.8679466247559,
+              121.750801086426
+            ],
+            "returned": true,
+            "slope": 18.4403205985716,
+            "start": 19856,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a2",
+            "beyond": 8.66460990905762,
+            "clear": 16,
+            "cross": 20862,
+            "end": 21236,
+            "exit": "h_f9",
+            "floor": "h_f9",
+            "meters": 24.6646099090576,
+            "pos": [
+              149.701934814453,
+              66.3501510620117,
+              92.7636108398438
+            ],
+            "returned": true,
+            "slope": 6.40269147184306,
+            "start": 20609,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "h_dummy4",
+            "h_dummy5"
+          ]
+        ],
+        "source": "20261228T155331Z-s3-ulrs957d",
+        "summary": {
+          "ticks": 2995,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            3.99797,
+            4.0
+          ],
+          "beyond_m": [
+            8.66461,
+            13.52337
+          ],
+          "exit_id_diff": []
+        }
+      },
+      "h_a3": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 24855,
+            "end": 24884
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 25004,
+            "end": 25033
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 25151,
+            "end": 25180
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 25312,
+            "end": 25807
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 25950,
+            "end": 26445
+          },
+          {
+            "case": "target_back",
+            "stunned": [
+              "h_dummy9"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 26577,
+            "end": 27072
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "h_dummy7",
+              "h_dummy8"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 27435,
+            "start": 27215,
+            "end": 27710
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "h_dummy7",
+              "h_dummy8"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 27710,
+            "end": 28205
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 28412,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 1.83271499135531,
+            "start": 28310,
+            "walls": 0
+          },
+          {
+            "advance": 3.99969482421875,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 28513,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 3.99969482421875,
+            "returned": true,
+            "slope": 1.8330027130741,
+            "start": 28412,
+            "walls": 0
+          },
+          {
+            "advance": 3.9989767074585,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 28614,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 3.99897646903992,
+            "returned": true,
+            "slope": 1.83300506095163,
+            "start": 28513,
+            "walls": 0
+          },
+          {
+            "advance": 3.99826860427856,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 28715,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 3.99826860427856,
+            "returned": true,
+            "slope": 1.83300335340434,
+            "start": 28614,
+            "walls": 0
+          },
+          {
+            "advance": 3.99797058105469,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 28816,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 3.99797058105469,
+            "returned": true,
+            "slope": 2.74621437303044,
+            "start": 28715,
+            "walls": 0
+          },
+          {
+            "advance": 3.99825477600098,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 28917,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 3.9982545375824,
+            "returned": true,
+            "slope": 1.83300484750822,
+            "start": 28816,
+            "walls": 0
+          },
+          {
+            "advance": 3.99897933006287,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 29017,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 3.99897933006287,
+            "returned": true,
+            "slope": 1.83300484750822,
+            "start": 28917,
+            "walls": 0
+          },
+          {
+            "advance": 3.99970364570618,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 29118,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 3.99970364570618,
+            "returned": true,
+            "slope": 1.83299951142293,
+            "start": 29017,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 29219,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 1.86280752417792,
+            "start": 29118,
+            "walls": 0
+          },
+          {
+            "advance": 3.999671459198,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 29320,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 3.99967193603516,
+            "returned": true,
+            "slope": 1.83299865764928,
+            "start": 29219,
+            "walls": 0
+          },
+          {
+            "advance": 3.99898481369019,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 29421,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 3.99898481369019,
+            "returned": true,
+            "slope": 1.8329952425547,
+            "start": 29320,
+            "walls": 0
+          },
+          {
+            "advance": 3.99826192855835,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 29522,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 3.99826169013977,
+            "returned": true,
+            "slope": 1.83299033335623,
+            "start": 29421,
+            "walls": 0
+          },
+          {
+            "advance": 3.99800872802734,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 29623,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 3.99800872802734,
+            "returned": true,
+            "slope": 1.83299438878105,
+            "start": 29522,
+            "walls": 0
+          },
+          {
+            "advance": 3.99827575683594,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 29724,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 3.99827575683594,
+            "returned": true,
+            "slope": 1.83299566944152,
+            "start": 29623,
+            "walls": 0
+          },
+          {
+            "advance": 3.99897933006287,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 29825,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 3.99897933006287,
+            "returned": true,
+            "slope": 1.83299737698881,
+            "start": 29724,
+            "walls": 0
+          },
+          {
+            "advance": 3.99966478347778,
+            "air": 0,
+            "arena": "h_a3",
+            "end": 29926,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 3.99966478347778,
+            "returned": true,
+            "slope": 1.83299246779035,
+            "start": 29825,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "h_a3",
+            "beyond": 13.9389915466309,
+            "clear": 16,
+            "cross": 30231,
+            "end": 30683,
+            "exit": "h_f10",
+            "floor": "h_f10",
+            "meters": 29.9389915466309,
+            "pos": [
+              71.1405334472656,
+              116.591804504395,
+              -41.2593116760254
+            ],
+            "returned": true,
+            "slope": 20.9668946574712,
+            "start": 29926,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a3",
+            "beyond": 5.53682899475098,
+            "clear": 16,
+            "cross": 30927,
+            "end": 31285,
+            "exit": "h_f11",
+            "floor": "h_f11",
+            "meters": 21.536828994751,
+            "pos": [
+              83.4779052734375,
+              119.575477600098,
+              -87.0567245483398
+            ],
+            "returned": true,
+            "slope": 2.3339484235967,
+            "start": 30683,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a3",
+            "beyond": 10.284517288208,
+            "clear": 16,
+            "cross": 31554,
+            "end": 31953,
+            "exit": "h_f15",
+            "floor": "h_f15",
+            "meters": 26.284517288208,
+            "pos": [
+              63.3915748596191,
+              118.706260681152,
+              -75.2358703613281
+            ],
+            "returned": true,
+            "slope": 3.70910946933968,
+            "start": 31285,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a3",
+            "beyond": 9.54388046264648,
+            "clear": 16,
+            "cross": 32216,
+            "end": 32606,
+            "exit": "h_f20",
+            "floor": "h_f20",
+            "meters": 25.5438804626465,
+            "pos": [
+              112.602645874023,
+              119.246971130371,
+              -59.1297950744629
+            ],
+            "returned": true,
+            "slope": 9.19242716993459,
+            "start": 31953,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "h_dummy7",
+            "h_dummy8"
+          ]
+        ],
+        "source": "20261228T155331Z-s3-ulrs957d",
+        "summary": {
+          "ticks": 4296,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            3.99797,
+            4.0
+          ],
+          "beyond_m": [
+            5.53683,
+            13.93899
+          ],
+          "exit_id_diff": []
+        }
+      },
+      "h_a4": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 35904,
+            "end": 35933
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 36051,
+            "end": 36080
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 36198,
+            "end": 36227
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 36359,
+            "end": 36854
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 36997,
+            "end": 37492
+          },
+          {
+            "case": "target_back",
+            "stunned": [
+              "h_dummy12"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 37624,
+            "end": 38119
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "h_dummy10",
+              "h_dummy11"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 38482,
+            "start": 38262,
+            "end": 38757
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "h_dummy10",
+              "h_dummy11"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 38757,
+            "end": 39252
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 39459,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 1.83300356684775,
+            "start": 39357,
+            "walls": 0
+          },
+          {
+            "advance": 3.99969553947449,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 39560,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 3.99969553947449,
+            "returned": true,
+            "slope": 1.83329235578359,
+            "start": 39459,
+            "walls": 0
+          },
+          {
+            "advance": 3.99898338317871,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 39661,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 3.99898338317871,
+            "returned": true,
+            "slope": 1.8332981187557,
+            "start": 39560,
+            "walls": 0
+          },
+          {
+            "advance": 3.99827742576599,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 39762,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 3.99827742576599,
+            "returned": true,
+            "slope": 2.59511799542847,
+            "start": 39661,
+            "walls": 0
+          },
+          {
+            "advance": 3.99795722961426,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 39863,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 3.99795722961426,
+            "returned": true,
+            "slope": 1.83329086167971,
+            "start": 39762,
+            "walls": 0
+          },
+          {
+            "advance": 3.99825644493103,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 39964,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 3.99825620651245,
+            "returned": true,
+            "slope": 1.83329406333088,
+            "start": 39863,
+            "walls": 0
+          },
+          {
+            "advance": 3.99897933006287,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 40065,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 3.99897933006287,
+            "returned": true,
+            "slope": 1.8332981187557,
+            "start": 39964,
+            "walls": 0
+          },
+          {
+            "advance": 3.99970579147339,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 40166,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 3.99970579147339,
+            "returned": true,
+            "slope": 1.83329406333088,
+            "start": 40065,
+            "walls": 0
+          },
+          {
+            "advance": 4.0,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 40267,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 4.0,
+            "returned": true,
+            "slope": 1.83299972486634,
+            "start": 40166,
+            "walls": 0
+          },
+          {
+            "advance": 3.99965786933899,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 40368,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 3.99965810775757,
+            "returned": true,
+            "slope": 1.87345344121644,
+            "start": 40267,
+            "walls": 0
+          },
+          {
+            "advance": 3.99898934364319,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 40469,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 3.99898934364319,
+            "returned": true,
+            "slope": 1.89371348984199,
+            "start": 40368,
+            "walls": 0
+          },
+          {
+            "advance": 3.99829626083374,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 40570,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 3.99829602241516,
+            "returned": true,
+            "slope": 1.83300100552681,
+            "start": 40469,
+            "walls": 0
+          },
+          {
+            "advance": 3.99797248840332,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 40670,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 3.99797248840332,
+            "returned": true,
+            "slope": 1.8329990845361,
+            "start": 40570,
+            "walls": 0
+          },
+          {
+            "advance": 3.99830269813538,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 40771,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 3.99830269813538,
+            "returned": true,
+            "slope": 1.83300100552681,
+            "start": 40670,
+            "walls": 0
+          },
+          {
+            "advance": 3.99898195266724,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 40872,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 3.99898195266724,
+            "returned": true,
+            "slope": 1.83300228618728,
+            "start": 40771,
+            "walls": 0
+          },
+          {
+            "advance": 3.999671459198,
+            "air": 0,
+            "arena": "h_a4",
+            "end": 40973,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 3.999671459198,
+            "returned": true,
+            "slope": 1.83300057863999,
+            "start": 40872,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "h_a4",
+            "beyond": 9.68453979492188,
+            "clear": 16,
+            "cross": 41235,
+            "end": 41622,
+            "exit": "h_f12",
+            "floor": "h_f12",
+            "meters": 25.6845397949219,
+            "pos": [
+              -101.103408813477,
+              102.085540771484,
+              37.9233627319336
+            ],
+            "returned": true,
+            "slope": 15.8686297251094,
+            "start": 40973,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a4",
+            "beyond": 9.99290084838867,
+            "clear": 16,
+            "cross": 41886,
+            "end": 42276,
+            "exit": "h_f13",
+            "floor": "h_f13",
+            "meters": 25.9929008483887,
+            "pos": [
+              -90.191650390625,
+              103.97386932373,
+              13.9080877304077
+            ],
+            "returned": true,
+            "slope": 3.31281399628932,
+            "start": 41622,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a4",
+            "beyond": 9.34902572631836,
+            "clear": 16,
+            "cross": 42534,
+            "end": 42915,
+            "exit": "h_f16",
+            "floor": "h_f16",
+            "meters": 25.3490257263184,
+            "pos": [
+              -132.432357788086,
+              104.356971740723,
+              -2.30157279968262
+            ],
+            "returned": true,
+            "slope": 1.83300804915939,
+            "start": 42276,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a4",
+            "beyond": 7.91546630859375,
+            "clear": 16,
+            "cross": 43164,
+            "end": 43532,
+            "exit": "h_f18",
+            "floor": "h_f18",
+            "meters": 23.9154663085938,
+            "pos": [
+              -135.625137329102,
+              103.976867675781,
+              30.6676082611084
+            ],
+            "returned": true,
+            "slope": 9.0297858516446,
+            "start": 42915,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "h_dummy10",
+            "h_dummy11"
+          ]
+        ],
+        "source": "20261228T155331Z-s3-ulrs957d",
+        "summary": {
+          "ticks": 4175,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            3.99796,
+            4.0
+          ],
+          "beyond_m": [
+            7.91547,
+            9.9929
+          ],
+          "exit_id_diff": []
+        }
+      },
+      "h_a5": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 51554,
+            "end": 51583
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 51700,
+            "end": 51729
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 51847,
+            "end": 51876
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 52008,
+            "end": 52503
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 52646,
+            "end": 53141
+          },
+          {
+            "case": "target_back",
+            "stunned": [
+              "h_dummy15"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 53273,
+            "end": 53768
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "h_dummy13",
+              "h_dummy14"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 54131,
+            "start": 53911,
+            "end": 54406
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "h_dummy13",
+              "h_dummy14"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 54406,
+            "end": 54901
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 4.00000381469727,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 55107,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 4.00000381469727,
+            "returned": true,
+            "slope": 1.83301018359351,
+            "start": 55006,
+            "walls": 0
+          },
+          {
+            "advance": 3.99972200393677,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 55208,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 3.99972224235535,
+            "returned": true,
+            "slope": 1.83300911637645,
+            "start": 55107,
+            "walls": 0
+          },
+          {
+            "advance": 3.99898338317871,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 55309,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 3.99898314476013,
+            "returned": true,
+            "slope": 1.83302192298114,
+            "start": 55208,
+            "walls": 0
+          },
+          {
+            "advance": 3.99831438064575,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 55409,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 3.99831461906433,
+            "returned": true,
+            "slope": 1.83301509279197,
+            "start": 55309,
+            "walls": 0
+          },
+          {
+            "advance": 3.99795532226562,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 55510,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 3.99795532226562,
+            "returned": true,
+            "slope": 1.83300356684775,
+            "start": 55409,
+            "walls": 0
+          },
+          {
+            "advance": 3.99827170372009,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 55611,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 3.99827146530151,
+            "returned": true,
+            "slope": 1.83300911637645,
+            "start": 55510,
+            "walls": 0
+          },
+          {
+            "advance": 3.99899387359619,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 55712,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 3.99899411201477,
+            "returned": true,
+            "slope": 1.83302213642455,
+            "start": 55611,
+            "walls": 0
+          },
+          {
+            "advance": 3.99971866607666,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 55813,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 3.99971866607666,
+            "returned": true,
+            "slope": 1.83302149609432,
+            "start": 55712,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000190734863,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 55914,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 4.00000190734863,
+            "returned": true,
+            "slope": 1.83243281916523,
+            "start": 55813,
+            "walls": 0
+          },
+          {
+            "advance": 3.9996337890625,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 56015,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 3.9996337890625,
+            "returned": true,
+            "slope": 1.95246293510104,
+            "start": 55914,
+            "walls": 0
+          },
+          {
+            "advance": 3.99899005889893,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 56116,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 3.99899005889893,
+            "returned": true,
+            "slope": 1.83417046197876,
+            "start": 56015,
+            "walls": 0
+          },
+          {
+            "advance": 3.99827075004578,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 56217,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 3.99827075004578,
+            "returned": true,
+            "slope": 1.83417430396017,
+            "start": 56116,
+            "walls": 0
+          },
+          {
+            "advance": 3.99801635742188,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 56318,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 3.99801635742188,
+            "returned": true,
+            "slope": 1.83417280985629,
+            "start": 56217,
+            "walls": 0
+          },
+          {
+            "advance": 3.99825358390808,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 56419,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 3.99825358390808,
+            "returned": true,
+            "slope": 1.83417729216793,
+            "start": 56318,
+            "walls": 0
+          },
+          {
+            "advance": 3.9989697933197,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 56520,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 3.99897003173828,
+            "returned": true,
+            "slope": 1.83417088886558,
+            "start": 56419,
+            "walls": 0
+          },
+          {
+            "advance": 3.99964213371277,
+            "air": 0,
+            "arena": "h_a5",
+            "end": 56621,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 3.99964213371277,
+            "returned": true,
+            "slope": 1.83418070726252,
+            "start": 56520,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "h_a5",
+            "beyond": 9.01928520202637,
+            "clear": 16,
+            "cross": 56877,
+            "end": 57255,
+            "exit": "h_f21",
+            "floor": "h_f21",
+            "meters": 25.0192852020264,
+            "pos": [
+              56.2330703735352,
+              219.231918334961,
+              -207.777221679688
+            ],
+            "returned": true,
+            "slope": 13.0937919502581,
+            "start": 56621,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a5",
+            "beyond": 6.93769264221191,
+            "clear": 16,
+            "cross": 57488,
+            "end": 57835,
+            "exit": "h_f22",
+            "floor": "h_f22",
+            "meters": 22.9376926422119,
+            "pos": [
+              25.8243408203125,
+              219.199340820312,
+              -191.909301757812
+            ],
+            "returned": true,
+            "slope": 4.92851509469311,
+            "start": 57255,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "h_a5",
+            "beyond": 9.3582878112793,
+            "clear": 16,
+            "cross": 58093,
+            "end": 58475,
+            "exit": "h_f23",
+            "floor": "h_f23",
+            "meters": 25.3582878112793,
+            "pos": [
+              7.66701126098633,
+              220.066665649414,
+              -221.137817382812
+            ],
+            "returned": true,
+            "slope": 4.36666970998338,
+            "start": 57835,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "h_dummy13",
+            "h_dummy14"
+          ]
+        ],
+        "source": "20261228T155331Z-s3-ulrs957d",
+        "summary": {
+          "ticks": 3469,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            3.99796,
+            4.0
+          ],
+          "beyond_m": [
+            6.93769,
+            9.35829
+          ],
+          "exit_id_diff": []
+        }
+      }
+    },
+    "i": {
+      "i_a1": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 3236,
+            "end": 3265
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 3383,
+            "end": 3412
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 3530,
+            "end": 3559
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 3691,
+            "end": 4186
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 4329,
+            "end": 4824
+          },
+          {
+            "case": "target_back",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 4956,
+            "end": 5451
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "i_dummy1",
+              "i_dummy2"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 5814,
+            "start": 5594,
+            "end": 6089
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "i_dummy1",
+              "i_dummy2"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 6089,
+            "end": 6584
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 3.99935913085938,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 6861,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 3.99935913085938,
+            "returned": true,
+            "slope": 1.34239086532232,
+            "start": 6759,
+            "walls": 0
+          },
+          {
+            "advance": 3.99973607063293,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 6962,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 3.99973607063293,
+            "returned": true,
+            "slope": 1.3424033517619,
+            "start": 6861,
+            "walls": 0
+          },
+          {
+            "advance": 3.99994492530823,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 7063,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 3.99994492530823,
+            "returned": true,
+            "slope": 1.34240463242237,
+            "start": 6962,
+            "walls": 0
+          },
+          {
+            "advance": 4.00003719329834,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 7164,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 4.00003671646118,
+            "returned": true,
+            "slope": 1.34239118548744,
+            "start": 7063,
+            "walls": 0
+          },
+          {
+            "advance": 3.99955749511719,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 7264,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 3.99955749511719,
+            "returned": true,
+            "slope": 1.34211819136405,
+            "start": 7164,
+            "walls": 0
+          },
+          {
+            "advance": 3.99911665916443,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 7365,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 3.99911665916443,
+            "returned": true,
+            "slope": 1.34239150565255,
+            "start": 7264,
+            "walls": 0
+          },
+          {
+            "advance": 3.99892807006836,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 7466,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 3.99892807006836,
+            "returned": true,
+            "slope": 1.34246226214349,
+            "start": 7365,
+            "walls": 0
+          },
+          {
+            "advance": 3.99900388717651,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 7567,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 3.99900388717651,
+            "returned": true,
+            "slope": 1.34274112596069,
+            "start": 7466,
+            "walls": 0
+          },
+          {
+            "advance": 3.99935531616211,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 7668,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 3.99935531616211,
+            "returned": true,
+            "slope": 1.3424033517619,
+            "start": 7567,
+            "walls": 0
+          },
+          {
+            "advance": 3.99977278709412,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 7769,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 3.99977278709412,
+            "returned": true,
+            "slope": 1.34263771262779,
+            "start": 7668,
+            "walls": 0
+          },
+          {
+            "advance": 3.99998807907104,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 7870,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 3.99998807907104,
+            "returned": true,
+            "slope": 1.34244838832174,
+            "start": 7769,
+            "walls": 0
+          },
+          {
+            "advance": 3.99985790252686,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 7971,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 3.99985790252686,
+            "returned": true,
+            "slope": 1.34239278631302,
+            "start": 7870,
+            "walls": 0
+          },
+          {
+            "advance": 3.99949645996094,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 8072,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 3.99949645996094,
+            "returned": true,
+            "slope": 1.59544094305654,
+            "start": 7971,
+            "walls": 0
+          },
+          {
+            "advance": 3.99916410446167,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 8173,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 3.99916410446167,
+            "returned": true,
+            "slope": 1.34239566779908,
+            "start": 8072,
+            "walls": 0
+          },
+          {
+            "advance": 3.99893069267273,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 8274,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 3.99893069267273,
+            "returned": true,
+            "slope": 1.34235148501289,
+            "start": 8173,
+            "walls": 0
+          },
+          {
+            "advance": 3.99900341033936,
+            "air": 0,
+            "arena": "i_a1",
+            "end": 8375,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 3.99900317192078,
+            "returned": true,
+            "slope": 1.34239673501614,
+            "start": 8274,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "i_a1",
+            "beyond": 8.87332916259766,
+            "clear": 18,
+            "cross": 8647,
+            "end": 9050,
+            "exit": "i_f1",
+            "floor": "i_f1",
+            "meters": 26.8733291625977,
+            "pos": [
+              -80.6260833740234,
+              17.2924308776855,
+              144.757873535156
+            ],
+            "returned": true,
+            "slope": 5.72605835482892,
+            "start": 8375,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "i_a1",
+            "beyond": 8.15168952941895,
+            "clear": 18,
+            "cross": 9315,
+            "end": 9708,
+            "exit": "i_f2",
+            "floor": "i_f2",
+            "meters": 26.1516895294189,
+            "pos": [
+              -33.1724395751953,
+              18.40553855896,
+              121.240165710449
+            ],
+            "returned": true,
+            "slope": 2.85956776560915,
+            "start": 9050,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "i_a1",
+            "beyond": 7.4422435760498,
+            "clear": 18,
+            "cross": 9966,
+            "end": 10348,
+            "exit": "i_f14",
+            "floor": "i_f14",
+            "meters": 25.4422435760498,
+            "pos": [
+              -80.5619506835938,
+              17.7105197906494,
+              127.365371704102
+            ],
+            "returned": true,
+            "slope": 1.67853328923921,
+            "start": 9708,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "i_a1",
+            "beyond": 4.17978286743164,
+            "clear": 18,
+            "cross": 10576,
+            "end": 10911,
+            "exit": "i_f23",
+            "floor": "i_f23",
+            "meters": 22.1797828674316,
+            "pos": [
+              -65.8878326416016,
+              18.1932010650635,
+              114.146194458008
+            ],
+            "returned": true,
+            "slope": 3.60372818818285,
+            "start": 10348,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "i_dummy1",
+            "i_dummy2"
+          ]
+        ],
+        "source": "20261228T155720Z-s3-f7iac5dm",
+        "summary": {
+          "ticks": 4152,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            3.99893,
+            4.00004
+          ],
+          "beyond_m": [
+            4.17978,
+            8.87333
+          ],
+          "exit_id_diff": []
+        }
+      },
+      "i_a2": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 13090,
+            "end": 13119
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 13237,
+            "end": 13266
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 13384,
+            "end": 13413
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 13545,
+            "end": 14040
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 14183,
+            "end": 14678
+          },
+          {
+            "case": "target_back",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 14810,
+            "end": 15305
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "i_dummy3",
+              "i_dummy4"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 15668,
+            "start": 15448,
+            "end": 15943
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "i_dummy3",
+              "i_dummy4"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 15943,
+            "end": 16438
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 3.999755859375,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 16715,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 3.999755859375,
+            "returned": true,
+            "slope": 1.28110219051762,
+            "start": 16613,
+            "walls": 0
+          },
+          {
+            "advance": 4.00000238418579,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 16816,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 4.00000190734863,
+            "returned": true,
+            "slope": 1.28110603249903,
+            "start": 16715,
+            "walls": 0
+          },
+          {
+            "advance": 3.99991250038147,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 16917,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 3.99991250038147,
+            "returned": true,
+            "slope": 1.2911620986697,
+            "start": 16816,
+            "walls": 0
+          },
+          {
+            "advance": 3.99957847595215,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 17018,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 3.99957847595215,
+            "returned": true,
+            "slope": 1.28112897766577,
+            "start": 16917,
+            "walls": 0
+          },
+          {
+            "advance": 3.99920654296875,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 17119,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 3.99920654296875,
+            "returned": true,
+            "slope": 1.28106056905237,
+            "start": 17018,
+            "walls": 0
+          },
+          {
+            "advance": 3.99903154373169,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 17219,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 3.99903154373169,
+            "returned": true,
+            "slope": 1.28113410030765,
+            "start": 17119,
+            "walls": 0
+          },
+          {
+            "advance": 3.99911403656006,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 17320,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 3.99911427497864,
+            "returned": true,
+            "slope": 1.28111200891455,
+            "start": 17219,
+            "walls": 0
+          },
+          {
+            "advance": 3.99944400787354,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 17421,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 3.99944424629211,
+            "returned": true,
+            "slope": 1.28111734499984,
+            "start": 17320,
+            "walls": 0
+          },
+          {
+            "advance": 3.99980163574219,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 17522,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 3.99980163574219,
+            "returned": true,
+            "slope": 1.28110539216879,
+            "start": 17421,
+            "walls": 0
+          },
+          {
+            "advance": 3.99999928474426,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 17623,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 3.99999928474426,
+            "returned": true,
+            "slope": 1.28110752660291,
+            "start": 17522,
+            "walls": 0
+          },
+          {
+            "advance": 3.99981546401978,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 17724,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 3.99981546401978,
+            "returned": true,
+            "slope": 1.28110998120214,
+            "start": 17623,
+            "walls": 0
+          },
+          {
+            "advance": 3.99953103065491,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 17825,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 3.99953103065491,
+            "returned": true,
+            "slope": 1.28103570289492,
+            "start": 17724,
+            "walls": 0
+          },
+          {
+            "advance": 3.99918365478516,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 17926,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 3.99918365478516,
+            "returned": true,
+            "slope": 1.28110453839515,
+            "start": 17825,
+            "walls": 0
+          },
+          {
+            "advance": 3.99900817871094,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 18027,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 3.99900817871094,
+            "returned": true,
+            "slope": 1.48497704066186,
+            "start": 17926,
+            "walls": 0
+          },
+          {
+            "advance": 3.99915194511414,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 18128,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 3.99915194511414,
+            "returned": true,
+            "slope": 1.28110464511685,
+            "start": 18027,
+            "walls": 0
+          },
+          {
+            "advance": 3.99940633773804,
+            "air": 0,
+            "arena": "i_a2",
+            "end": 18229,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 3.99940609931946,
+            "returned": true,
+            "slope": 1.2811018703525,
+            "start": 18128,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "i_a2",
+            "beyond": 5.56184959411621,
+            "clear": 20,
+            "cross": 18488,
+            "end": 18874,
+            "exit": "i_f2",
+            "floor": "i_f2",
+            "meters": 25.5618495941162,
+            "pos": [
+              60.515022277832,
+              28.5203590393066,
+              74.0190582275391
+            ],
+            "returned": true,
+            "slope": 4.46643657564247,
+            "start": 18229,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "i_a2",
+            "beyond": 6.00100517272949,
+            "clear": 20,
+            "cross": 19138,
+            "end": 19528,
+            "exit": "i_f3",
+            "floor": "i_f3",
+            "meters": 26.0010051727295,
+            "pos": [
+              69.0959625244141,
+              29.3229103088379,
+              56.2438430786133
+            ],
+            "returned": true,
+            "slope": 1.71075534697898,
+            "start": 18874,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "i_a2",
+            "beyond": 4.34112358093262,
+            "clear": 20,
+            "cross": 19775,
+            "end": 20143,
+            "exit": "i_f10",
+            "floor": "i_p2",
+            "meters": 24.3411235809326,
+            "pos": [
+              110.23762512207,
+              29.1145477294922,
+              73.7577133178711
+            ],
+            "returned": true,
+            "slope": 2.0716025651238,
+            "start": 19528,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "i_a2",
+            "beyond": 6.52596473693848,
+            "clear": 20,
+            "cross": 20415,
+            "end": 20818,
+            "exit": "i_f11",
+            "floor": "i_f11",
+            "meters": 26.5259647369385,
+            "pos": [
+              91.4170532226562,
+              29.4149131774902,
+              50.0330543518066
+            ],
+            "returned": true,
+            "slope": 2.90783585869998,
+            "start": 20143,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "i_dummy3",
+            "i_dummy4"
+          ]
+        ],
+        "source": "20261228T155720Z-s3-f7iac5dm",
+        "summary": {
+          "ticks": 4205,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            3.99901,
+            4.0
+          ],
+          "beyond_m": [
+            4.34112,
+            6.52596
+          ],
+          "exit_id_diff": [
+            {
+              "air": 0,
+              "arena": "i_a2",
+              "beyond": 4.34112358093262,
+              "clear": 20,
+              "cross": 19775,
+              "end": 20143,
+              "exit": "i_f10",
+              "floor": "i_p2",
+              "meters": 24.3411235809326,
+              "pos": [
+                110.23762512207,
+                29.1145477294922,
+                73.7577133178711
+              ],
+              "returned": true,
+              "slope": 2.0716025651238,
+              "start": 19528,
+              "walls": 0
+            }
+          ]
+        }
+      },
+      "i_a3": {
+        "cases": [
+          {
+            "case": "outside_left",
+            "stunned": [],
+            "start": 2239,
+            "end": 2268
+          },
+          {
+            "case": "outside_right",
+            "stunned": [],
+            "start": 2386,
+            "end": 2415
+          },
+          {
+            "case": "outside_back",
+            "stunned": [],
+            "start": 2533,
+            "end": 2562
+          },
+          {
+            "case": "target_left",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 2694,
+            "end": 3189
+          },
+          {
+            "case": "target_right",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 3332,
+            "end": 3827
+          },
+          {
+            "case": "target_back",
+            "stunned": [],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 3959,
+            "end": 4454
+          },
+          {
+            "case": "front",
+            "stunned": [
+              "i_dummy5",
+              "i_dummy6"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "retry_tick": 4817,
+            "start": 4597,
+            "end": 5092
+          },
+          {
+            "case": "reuse",
+            "stunned": [
+              "i_dummy5",
+              "i_dummy6"
+            ],
+            "reset_ticks": 481,
+            "run_m": 7.0,
+            "start": 5092,
+            "end": 5587
+          }
+        ],
+        "dodges": [
+          {
+            "advance": 3.99966144561768,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 5878,
+            "end_state": "ground",
+            "index": 0,
+            "meters": 3.99966144561768,
+            "returned": true,
+            "slope": 1.10081539867202,
+            "start": 5776,
+            "walls": 0
+          },
+          {
+            "advance": 3.99985861778259,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 5978,
+            "end_state": "ground",
+            "index": 1,
+            "meters": 3.99985861778259,
+            "returned": true,
+            "slope": 1.10082649772942,
+            "start": 5878,
+            "walls": 0
+          },
+          {
+            "advance": 3.99998736381531,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 6079,
+            "end_state": "ground",
+            "index": 2,
+            "meters": 3.99998736381531,
+            "returned": true,
+            "slope": 1.1008242565736,
+            "start": 5978,
+            "walls": 0
+          },
+          {
+            "advance": 3.99973893165588,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 6180,
+            "end_state": "ground",
+            "index": 3,
+            "meters": 3.99973893165588,
+            "returned": true,
+            "slope": 1.10163598186777,
+            "start": 6079,
+            "walls": 0
+          },
+          {
+            "advance": 3.99955749511719,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 6281,
+            "end_state": "ground",
+            "index": 4,
+            "meters": 3.99955749511719,
+            "returned": true,
+            "slope": 1.1008188137666,
+            "start": 6180,
+            "walls": 0
+          },
+          {
+            "advance": 3.9993302822113,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 6382,
+            "end_state": "ground",
+            "index": 5,
+            "meters": 3.9993302822113,
+            "returned": true,
+            "slope": 1.10126437688824,
+            "start": 6281,
+            "walls": 0
+          },
+          {
+            "advance": 3.99928522109985,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 6483,
+            "end_state": "ground",
+            "index": 6,
+            "meters": 3.99928545951843,
+            "returned": true,
+            "slope": 1.1016345944856,
+            "start": 6382,
+            "walls": 0
+          },
+          {
+            "advance": 3.99944448471069,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 6584,
+            "end_state": "ground",
+            "index": 7,
+            "meters": 3.99944472312927,
+            "returned": true,
+            "slope": 1.10163416759878,
+            "start": 6483,
+            "walls": 0
+          },
+          {
+            "advance": 3.99971294403076,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 6685,
+            "end_state": "ground",
+            "index": 8,
+            "meters": 3.99971294403076,
+            "returned": true,
+            "slope": 1.10163630203289,
+            "start": 6584,
+            "walls": 0
+          },
+          {
+            "advance": 3.99994540214539,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 6786,
+            "end_state": "ground",
+            "index": 9,
+            "meters": 3.99994540214539,
+            "returned": true,
+            "slope": 1.10081529195031,
+            "start": 6685,
+            "walls": 0
+          },
+          {
+            "advance": 3.99995899200439,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 6887,
+            "end_state": "ground",
+            "index": 10,
+            "meters": 3.99995923042297,
+            "returned": true,
+            "slope": 1.10163875663212,
+            "start": 6786,
+            "walls": 0
+          },
+          {
+            "advance": 3.99974679946899,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 6988,
+            "end_state": "ground",
+            "index": 11,
+            "meters": 3.99974679946899,
+            "returned": true,
+            "slope": 1.10127110035571,
+            "start": 6887,
+            "walls": 0
+          },
+          {
+            "advance": 3.99955749511719,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 7089,
+            "end_state": "ground",
+            "index": 12,
+            "meters": 3.99955749511719,
+            "returned": true,
+            "slope": 1.10081529195031,
+            "start": 6988,
+            "walls": 0
+          },
+          {
+            "advance": 3.99933099746704,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 7190,
+            "end_state": "ground",
+            "index": 13,
+            "meters": 3.99933099746704,
+            "returned": true,
+            "slope": 1.10081753310614,
+            "start": 7089,
+            "walls": 0
+          },
+          {
+            "advance": 3.99930143356323,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 7291,
+            "end_state": "ground",
+            "index": 14,
+            "meters": 3.99930167198181,
+            "returned": true,
+            "slope": 1.10117942641044,
+            "start": 7190,
+            "walls": 0
+          },
+          {
+            "advance": 3.9994204044342,
+            "air": 0,
+            "arena": "i_a3",
+            "end": 7392,
+            "end_state": "ground",
+            "index": 15,
+            "meters": 3.99942016601562,
+            "returned": true,
+            "slope": 1.10163630203289,
+            "start": 7291,
+            "walls": 0
+          }
+        ],
+        "exits": [
+          {
+            "air": 0,
+            "arena": "i_a3",
+            "beyond": 5.57548904418945,
+            "clear": 19,
+            "cross": 7641,
+            "end": 8011,
+            "exit": "i_f5",
+            "floor": "i_f5",
+            "meters": 24.5754890441895,
+            "pos": [
+              -14.5885448455811,
+              190.627075195312,
+              -233.105422973633
+            ],
+            "returned": true,
+            "slope": 1.88210921188555,
+            "start": 7392,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "i_a3",
+            "beyond": 6.18893432617188,
+            "clear": 19,
+            "cross": 8267,
+            "end": 8647,
+            "exit": "i_f6",
+            "floor": "i_f6",
+            "meters": 25.1889343261719,
+            "pos": [
+              31.802677154541,
+              191.017913818359,
+              -229.298583984375
+            ],
+            "returned": true,
+            "slope": 2.15917989099194,
+            "start": 8011,
+            "walls": 0
+          },
+          {
+            "air": 0,
+            "arena": "i_a3",
+            "beyond": 6.3460521697998,
+            "clear": 19,
+            "cross": 8904,
+            "end": 9287,
+            "exit": "i_f21",
+            "floor": "i_p3",
+            "meters": 25.3460521697998,
+            "pos": [
+              9.35493659973145,
+              191.407043457031,
+              -265.343566894531
+            ],
+            "returned": true,
+            "slope": 1.20275586531275,
+            "start": 8647,
+            "walls": 0
+          }
+        ],
+        "original_hits": [
+          [
+            "i_dummy5",
+            "i_dummy6"
+          ]
+        ],
+        "source": "20261228T155840Z-s3-7nedwdqx",
+        "summary": {
+          "ticks": 3511,
+          "air": 0,
+          "walls": 0,
+          "dodge_m": [
+            3.99929,
+            3.99999
+          ],
+          "beyond_m": [
+            5.57549,
+            6.34605
+          ],
+          "exit_id_diff": [
+            {
+              "air": 0,
+              "arena": "i_a3",
+              "beyond": 6.3460521697998,
+              "clear": 19,
+              "cross": 8904,
+              "end": 9287,
+              "exit": "i_f21",
+              "floor": "i_p3",
+              "meters": 25.3460521697998,
+              "pos": [
+                9.35493659973145,
+                191.407043457031,
+                -265.343566894531
+              ],
+              "returned": true,
+              "slope": 1.20275586531275,
+              "start": 8647,
+              "walls": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "sources": {
+    "7e733c62b4668797c7d75bfe9ed2ceb14a7007c8f526a0f0dcd5017e3d784320": {
+      "project/maps/g_data.gd": "5b5e10d80e573c7b7a7c15d19078ba6f048a2b14ada19dc92b81416bce017e1a",
+      "project/maps/h_data.gd": "cf4fff5cdf6cfa8700bef49df28110740b940d2e7575c7ffee242daa4db026d0",
+      "project/maps/i_data.gd": "682114b67b7ca8514ebe9ab054da194cbb5f2b2f03a8be1e9f743d6844f4c816",
+      "project/src/player/player.gd": "5ec72a39890bcd59835a4c10a8de936554b7001ce67112319bde4e669c1041a5",
+      "project/src/props/kickrock.gd": "21efd82b6991043907c385a25e0a07fe80bec1fab86881af9908872edd552919",
+      "project/src/props/splash.gd": "af775d470edf18853096ae102fdbd8fccd3f93741a16bf3600a528c6cd782c1f"
+    }
+  },
+  "totals": {
+    "cases": 96,
+    "dodges": 192,
+    "exits": 40,
+    "original_hits": 12,
+    "ticks": 44172,
+    "air": 0,
+    "walls": 0
+  },
+  "timing": {
+    "stun_ticks": [
+      181,
+      181
+    ],
+    "reset_ticks": [
+      481,
+      481
+    ],
+    "splash_range_m": [
+      7.0,
+      7.0
+    ],
+    "stun_events": 53,
+    "water_activations": 60,
+    "unique_stunned_targets": 29
+  },
+  "movement": {
+    "dodge_m": [
+      3.99796,
+      4.00005
+    ],
+    "advance_m": [
+      3.99796,
+      4.00005
+    ],
+    "outside_clear_m": [
+      3.89058,
+      13.93899
+    ],
+    "exit_slope_deg": [
+      0.95832,
+      20.96689
+    ],
+    "overlap_at_turn": [
+      [
+        "g_f6",
+        "g_p3"
+      ],
+      [
+        "g_return",
+        "g_p3"
+      ],
+      [
+        "g_wfoot",
+        "g_p4"
+      ],
+      [
+        "g_fox",
+        "g_p4"
+      ],
+      [
+        "g_return",
+        "g_p4"
+      ],
+      [
+        "g_f1",
+        "g_p1"
+      ],
+      [
+        "g_f2",
+        "g_p1"
+      ],
+      [
+        "g_lip",
+        "g_p2"
+      ],
+      [
+        "i_f10",
+        "i_p2"
+      ],
+      [
+        "i_f21",
+        "i_p3"
+      ]
+    ]
+  },
+  "pass": true
+}

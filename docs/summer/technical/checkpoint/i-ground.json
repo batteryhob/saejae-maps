@@ -1,0 +1,2353 @@
+{
+  "map": "i",
+  "map_sha256": "13e422fe9d7db83c566a4fc2bbe6a53d63afce93949b26edfafd07319eae0045",
+  "runs": {
+    "check": {
+      "ok": true,
+      "finished": true,
+      "rc": 0,
+      "elapsed": 23.1,
+      "rows": 1,
+      "errors": [],
+      "bad": [],
+      "air_ticks": 0,
+      "metres": 0,
+      "overlaps": 0,
+      "markers": [
+        "QA_DONE i ok=true schema=[] built=[]"
+      ]
+    },
+    "terrain": {
+      "ok": true,
+      "finished": true,
+      "rc": 0,
+      "elapsed": 14.01,
+      "rows": 0,
+      "errors": [],
+      "bad": [],
+      "air_ticks": 0,
+      "metres": 0,
+      "overlaps": 0,
+      "markers": [
+        "TERRAIN_UNIT rays=53602 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00121561686086 worst_at=(-13.11969, 87.40096, -66.60254) failures=0"
+      ]
+    },
+    "cap": {
+      "ok": true,
+      "finished": true,
+      "rc": 0,
+      "elapsed": 17.19,
+      "rows": 0,
+      "errors": [],
+      "bad": [],
+      "air_ticks": 0,
+      "metres": 0,
+      "overlaps": 0,
+      "markers": [
+        "CAP_UNIT rays=125643 missing=0 steps>0.125=0 max_dy=0.06475830078125 at=(-83.33023, 226.4502, -282.1605) bad_profiles=0 apron_drift=0 examples=[]"
+      ]
+    },
+    "floors": {
+      "ok": true,
+      "finished": true,
+      "rc": 0,
+      "elapsed": 276.8,
+      "rows": 76,
+      "errors": [],
+      "bad": [],
+      "air_ticks": 0,
+      "metres": 9618.85,
+      "overlaps": 0,
+      "markers": [
+        "QA_DONE i floors rows=76"
+      ]
+    },
+    "slope": {
+      "ok": true,
+      "finished": true,
+      "rc": 0,
+      "elapsed": 31.44,
+      "rows": 10,
+      "errors": [],
+      "bad": [],
+      "air_ticks": 0,
+      "metres": 294.7,
+      "overlaps": 0,
+      "markers": [
+        "QA_DONE i slope rows=10"
+      ]
+    },
+    "joins": {
+      "ok": true,
+      "finished": true,
+      "rc": 0,
+      "elapsed": 55.23,
+      "rows": 92,
+      "errors": [],
+      "bad": [],
+      "air_ticks": 0,
+      "metres": 969.7,
+      "overlaps": 0,
+      "markers": [
+        "QA_DONE i joins rows=92"
+      ]
+    },
+    "walls": {
+      "ok": true,
+      "finished": true,
+      "rc": 0,
+      "elapsed": 37.84,
+      "rows": 13,
+      "errors": [],
+      "bad": [],
+      "air_ticks": 0,
+      "metres": 0,
+      "overlaps": 0,
+      "markers": [
+        "QA_DONE i walls rows=13"
+      ]
+    },
+    "ledges": {
+      "ok": true,
+      "finished": true,
+      "rc": 0,
+      "elapsed": 171.91,
+      "rows": 5,
+      "errors": [],
+      "bad": [],
+      "air_ticks": 0,
+      "metres": 0,
+      "overlaps": 0,
+      "markers": [
+        "QA_DONE i ledges rows=5"
+      ]
+    }
+  },
+  "exceptions": [],
+  "walls": 5,
+  "routes": 13,
+  "summits": 10,
+  "intermediate": 3,
+  "rest_contacts": 35,
+  "climbs": {
+    "i_w1": [
+      {
+        "caught": true,
+        "initial": 58.0,
+        "initial_pos": "(-45.16956, 40.0, -56.21684)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(-40.69941, 157.3684, -58.74952)",
+        "rest": [
+          [
+            662,
+            58.122537612915,
+            56.1617546081543
+          ],
+          [
+            1593,
+            64.8341264724731,
+            73.1648712158203
+          ],
+          [
+            2539,
+            56.4674344062805,
+            89.1041793823242
+          ],
+          [
+            3495,
+            60.7745199203491,
+            108.124771118164
+          ],
+          [
+            4335,
+            54.3698544502258,
+            123.088432312012
+          ],
+          [
+            5303,
+            61.8498373031616,
+            141.155792236328
+          ]
+        ],
+        "rim": true,
+        "rise": 117.32795715332,
+        "stamina_low": 48.0666666785888,
+        "target": "(62.0, 158.0)",
+        "ticks": 6116,
+        "u": 62.3559150695801,
+        "way": 1,
+        "why": "landed"
+      },
+      {
+        "caught": true,
+        "initial": 26.0,
+        "initial_pos": "(-76.51925, 40.0, -59.14917)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(-81.75108, 157.3981, -60.74575)",
+        "rest": [
+          [
+            612,
+            26.0374202728271,
+            55.1813201904297
+          ],
+          [
+            1432,
+            19.0503330230713,
+            70.1908264160156
+          ],
+          [
+            2350,
+            27.9227733016014,
+            85.1356201171875
+          ],
+          [
+            3300,
+            23.068229675293,
+            104.173057556152
+          ],
+          [
+            4303,
+            29.8790874481201,
+            123.14892578125
+          ],
+          [
+            5272,
+            21.3438777923584,
+            140.109420776367
+          ]
+        ],
+        "rim": true,
+        "rise": 117.364654541016,
+        "stamina_low": 46.0000000079484,
+        "target": "(21.0, 158.0)",
+        "ticks": 6116,
+        "u": 21.0464191436768,
+        "way": 2,
+        "why": "landed"
+      },
+      {
+        "caught": true,
+        "initial": 82.0,
+        "initial_pos": "(-20.56181, 40.0, -57.20947)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(-19.53171, 87.09551, -58.73608)",
+        "rest": [
+          [
+            700,
+            81.8680286407471,
+            57.1525840759277
+          ],
+          [
+            1551,
+            90.7054328918457,
+            71.1350250244141
+          ]
+        ],
+        "rim": false,
+        "rise": 47.0647506713867,
+        "stamina_low": 52.3333333333348,
+        "target": "(83.0, 87.0)",
+        "ticks": 2463,
+        "u": 83.2865657806396,
+        "way": 3,
+        "why": "landed"
+      }
+    ],
+    "i_w2": [
+      {
+        "caught": true,
+        "initial": 25.0,
+        "initial_pos": "(141.3466, 51.0, -24.91372)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(144.3271, 125.3471, -29.48508)",
+        "rest": [
+          [
+            619,
+            24.8851737976074,
+            66.1457061767578
+          ],
+          [
+            1473,
+            17.1932983398438,
+            80.1684494018555
+          ],
+          [
+            2426,
+            25.5856103897095,
+            96.0938873291016
+          ],
+          [
+            3233,
+            21.1396331787109,
+            111.115699768066
+          ]
+        ],
+        "rim": true,
+        "rise": 74.3162994384766,
+        "stamina_low": 49.9333333373083,
+        "target": "(21.0, 126.0)",
+        "ticks": 3971,
+        "u": 20.9622535705566,
+        "way": 1,
+        "why": "landed"
+      },
+      {
+        "caught": true,
+        "initial": 35.0,
+        "initial_pos": "(142.8156, 51.0, -15.02178)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(147.3403, 125.3782, -11.47383)",
+        "rest": [
+          [
+            688,
+            34.9028644561768,
+            68.1604843139648
+          ],
+          [
+            1413,
+            39.7177448272705,
+            81.1488037109375
+          ],
+          [
+            2174,
+            33.3343467712402,
+            94.0779876708984
+          ],
+          [
+            3040,
+            38.8321132659912,
+            110.159080505371
+          ]
+        ],
+        "rim": true,
+        "rise": 74.3520202636719,
+        "stamina_low": 55.2000000000016,
+        "target": "(39.0, 126.0)",
+        "ticks": 3819,
+        "u": 39.2102317810059,
+        "way": 2,
+        "why": "landed"
+      },
+      {
+        "caught": true,
+        "initial": 12.0,
+        "initial_pos": "(138.969, 51.0, -37.58788)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(140.3628, 64.13537, -37.79319)",
+        "rest": [],
+        "rim": false,
+        "rise": 13.1164474487305,
+        "stamina_low": 65.8666666666686,
+        "target": "(12.0, 64.0)",
+        "ticks": 543,
+        "u": 12.0590972900391,
+        "way": 3,
+        "why": "landed"
+      }
+    ],
+    "i_w3": [
+      {
+        "caught": true,
+        "initial": 61.0,
+        "initial_pos": "(-183.4741, 79.0, -68.65542)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(-191.6563, 164.3596, -74.77224)",
+        "rest": [
+          [
+            690,
+            61.0581998825073,
+            96.1802673339844
+          ],
+          [
+            1598,
+            53.0938992500305,
+            113.181655883789
+          ],
+          [
+            2485,
+            58.7982330322266,
+            129.12451171875
+          ],
+          [
+            3450,
+            52.1561417579651,
+            147.155242919922
+          ]
+        ],
+        "rim": true,
+        "rise": 85.3830718994141,
+        "stamina_low": 48.7333333333346,
+        "target": "(52.0, 165.0)",
+        "ticks": 4294,
+        "u": 51.4052028656006,
+        "way": 1,
+        "why": "landed"
+      },
+      {
+        "caught": true,
+        "initial": 74.0,
+        "initial_pos": "(-169.67, 79.0, -66.97972)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(-164.4142, 164.6306, -71.16268)",
+        "rest": [
+          [
+            659,
+            73.896644115448,
+            95.1748046875
+          ],
+          [
+            1468,
+            79.9234142303467,
+            110.181503295898
+          ],
+          [
+            2331,
+            73.1397290229797,
+            125.175155639648
+          ],
+          [
+            3349,
+            78.8141460418701,
+            145.140579223633
+          ]
+        ],
+        "rim": true,
+        "rise": 85.617919921875,
+        "stamina_low": 45.2666666706414,
+        "target": "(79.0, 165.0)",
+        "ticks": 4278,
+        "u": 79.4403715133667,
+        "way": 2,
+        "why": "landed"
+      },
+      {
+        "caught": true,
+        "initial": 39.0,
+        "initial_pos": "(-203.6178, 78.69965, -72.0619)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(-198.0491, 108.1035, -73.5549)",
+        "rest": [
+          [
+            708,
+            38.8815975189209,
+            96.1769714355469
+          ]
+        ],
+        "rim": false,
+        "rise": 29.4001846313477,
+        "stamina_low": 54.8000000000016,
+        "target": "(45.0, 108.0)",
+        "ticks": 1413,
+        "u": 44.6771430969238,
+        "way": 3,
+        "why": "landed"
+      }
+    ],
+    "i_w4": [
+      {
+        "caught": true,
+        "initial": 21.0,
+        "initial_pos": "(-211.8745, 26.0, 116.1276)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(-211.6276, 55.43929, 113.0079)",
+        "rest": [
+          [
+            575,
+            21.270504117012,
+            40.2036247253418
+          ]
+        ],
+        "rim": true,
+        "rise": 29.3977546691895,
+        "stamina_low": 60.1333333333352,
+        "target": "(21.0, 56.0)",
+        "ticks": 1375,
+        "u": 21.2891358137131,
+        "way": 1,
+        "why": "landed"
+      },
+      {
+        "caught": true,
+        "initial": 36.0,
+        "initial_pos": "(-197.3191, 26.0, 117.3412)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(-197.4304, 55.20264, 114.2442)",
+        "rest": [
+          [
+            652,
+            36.048999786377,
+            42.1653938293457
+          ]
+        ],
+        "rim": true,
+        "rise": 29.2249946594238,
+        "stamina_low": 58.5333333333351,
+        "target": "(36.0, 56.0)",
+        "ticks": 1349,
+        "u": 35.5344858169556,
+        "way": 2,
+        "why": "landed"
+      }
+    ],
+    "i_w5": [
+      {
+        "caught": true,
+        "initial": 36.0,
+        "initial_pos": "(-49.68384, 193.0, -279.4481)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(-48.92121, 226.686, -282.3724)",
+        "rest": [
+          [
+            654,
+            35.8739824295044,
+            209.160278320312
+          ]
+        ],
+        "rim": true,
+        "rise": 33.7091217041016,
+        "stamina_low": 55.933333333335,
+        "target": "(36.0, 227.0)",
+        "ticks": 1513,
+        "u": 36.378002166748,
+        "way": 1,
+        "why": "landed"
+      },
+      {
+        "caught": true,
+        "initial": 18.0,
+        "initial_pos": "(-66.91351, 193.0, -281.1565)",
+        "landed": true,
+        "missed": [],
+        "offset": 0.0,
+        "pos": "(-67.00675, 226.2708, -284.1972)",
+        "rest": [
+          [
+            694,
+            17.9015159606934,
+            210.186172485352
+          ]
+        ],
+        "rim": true,
+        "rise": 33.2746734619141,
+        "stamina_low": 55.533333333335,
+        "target": "(18.0, 227.0)",
+        "ticks": 1510,
+        "u": 18.2684555053711,
+        "way": 2,
+        "why": "landed"
+      }
+    ]
+  },
+  "movement": {
+    "floors": [
+      {
+        "id": "i_f1",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1451,
+        "m": 144.75,
+        "air": 0,
+        "max_underfoot": 14.1737541410639,
+        "lost": false
+      },
+      {
+        "id": "i_f1",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1451,
+        "m": 144.76,
+        "air": 0,
+        "max_underfoot": 14.1737507259693,
+        "lost": false
+      },
+      {
+        "id": "i_p1",
+        "direction": "EW",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 2.30759307146715,
+        "lost": false
+      },
+      {
+        "id": "i_p1",
+        "direction": "WE",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.34273397560641,
+        "lost": false
+      },
+      {
+        "id": "i_p1",
+        "direction": "NS",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.34272063539318,
+        "lost": false
+      },
+      {
+        "id": "i_p1",
+        "direction": "SN",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.34271988834124,
+        "lost": false
+      },
+      {
+        "id": "i_f2",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1228,
+        "m": 122.45,
+        "air": 0,
+        "max_underfoot": 12.8683308208506,
+        "lost": false
+      },
+      {
+        "id": "i_f2",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1228,
+        "m": 122.46,
+        "air": 0,
+        "max_underfoot": 12.7765757670879,
+        "lost": false
+      },
+      {
+        "id": "i_p2",
+        "direction": "EW",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.28119920054818,
+        "lost": false
+      },
+      {
+        "id": "i_p2",
+        "direction": "WE",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.28119493167994,
+        "lost": false
+      },
+      {
+        "id": "i_p2",
+        "direction": "NS",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.28120539040711,
+        "lost": false
+      },
+      {
+        "id": "i_p2",
+        "direction": "SN",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.28120539040711,
+        "lost": false
+      },
+      {
+        "id": "i_f3",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1835,
+        "m": 183.15,
+        "air": 0,
+        "max_underfoot": 11.0393487413201,
+        "lost": false
+      },
+      {
+        "id": "i_f3",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1835,
+        "m": 183.16,
+        "air": 0,
+        "max_underfoot": 11.0393547177356,
+        "lost": false
+      },
+      {
+        "id": "i_f4",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1651,
+        "m": 164.75,
+        "air": 0,
+        "max_underfoot": 20.9803484225888,
+        "lost": false
+      },
+      {
+        "id": "i_f4",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1651,
+        "m": 164.77,
+        "air": 0,
+        "max_underfoot": 20.9802954886228,
+        "lost": false
+      },
+      {
+        "id": "i_f5",
+        "direction": "+",
+        "ok": true,
+        "ticks": 2151,
+        "m": 214.75,
+        "air": 0,
+        "max_underfoot": 12.6422874178163,
+        "lost": false
+      },
+      {
+        "id": "i_f5",
+        "direction": "-",
+        "ok": true,
+        "ticks": 2151,
+        "m": 214.77,
+        "air": 0,
+        "max_underfoot": 12.5965951598162,
+        "lost": false
+      },
+      {
+        "id": "i_p3",
+        "direction": "EW",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.1016309659476,
+        "lost": false
+      },
+      {
+        "id": "i_p3",
+        "direction": "WE",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.10162808446155,
+        "lost": false
+      },
+      {
+        "id": "i_p3",
+        "direction": "NS",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.10208282564988,
+        "lost": false
+      },
+      {
+        "id": "i_p3",
+        "direction": "SN",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 1.102083145815,
+        "lost": false
+      },
+      {
+        "id": "i_f6",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1632,
+        "m": 162.85,
+        "air": 0,
+        "max_underfoot": 13.850054400824,
+        "lost": false
+      },
+      {
+        "id": "i_f6",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1632,
+        "m": 162.86,
+        "air": 0,
+        "max_underfoot": 13.850030495162,
+        "lost": false
+      },
+      {
+        "id": "i_p4",
+        "direction": "EW",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 3.01695624154057,
+        "lost": false
+      },
+      {
+        "id": "i_p4",
+        "direction": "WE",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 3.016938312294,
+        "lost": false
+      },
+      {
+        "id": "i_p4",
+        "direction": "NS",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 4.1007226342706,
+        "lost": false
+      },
+      {
+        "id": "i_p4",
+        "direction": "SN",
+        "ok": true,
+        "ticks": 239,
+        "m": 23.55,
+        "air": 0,
+        "max_underfoot": 4.1007226342706,
+        "lost": false
+      },
+      {
+        "id": "i_f7",
+        "direction": "+",
+        "ok": true,
+        "ticks": 710,
+        "m": 70.65,
+        "air": 0,
+        "max_underfoot": 7.40087111196118,
+        "lost": false
+      },
+      {
+        "id": "i_f7",
+        "direction": "-",
+        "ok": true,
+        "ticks": 710,
+        "m": 70.65,
+        "air": 0,
+        "max_underfoot": 7.40083183837345,
+        "lost": false
+      },
+      {
+        "id": "i_f8",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1470,
+        "m": 146.65,
+        "air": 0,
+        "max_underfoot": 6.61077275802068,
+        "lost": false
+      },
+      {
+        "id": "i_f8",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1470,
+        "m": 146.66,
+        "air": 0,
+        "max_underfoot": 6.61076336651057,
+        "lost": false
+      },
+      {
+        "id": "i_f9",
+        "direction": "+",
+        "ok": true,
+        "ticks": 2085,
+        "m": 208.19,
+        "air": 0,
+        "max_underfoot": 19.028384518184,
+        "lost": false
+      },
+      {
+        "id": "i_f9",
+        "direction": "-",
+        "ok": true,
+        "ticks": 2086,
+        "m": 208.25,
+        "air": 0,
+        "max_underfoot": 19.0283981785624,
+        "lost": false
+      },
+      {
+        "id": "i_f10",
+        "direction": "+",
+        "ok": true,
+        "ticks": 4148,
+        "m": 414.61,
+        "air": 0,
+        "max_underfoot": 23.8509761854549,
+        "lost": false
+      },
+      {
+        "id": "i_f10",
+        "direction": "-",
+        "ok": true,
+        "ticks": 4150,
+        "m": 414.65,
+        "air": 0,
+        "max_underfoot": 23.8143629564091,
+        "lost": false
+      },
+      {
+        "id": "i_f11",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1149,
+        "m": 114.54,
+        "air": 0,
+        "max_underfoot": 27.3740099574623,
+        "lost": false
+      },
+      {
+        "id": "i_f11",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1148,
+        "m": 114.52,
+        "air": 0,
+        "max_underfoot": 27.373996297084,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "+",
+        "ok": true,
+        "ticks": 298,
+        "m": 29.43,
+        "air": 0,
+        "max_underfoot": 30.4697095289532,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "-",
+        "ok": true,
+        "ticks": 298,
+        "m": 29.5,
+        "air": 0,
+        "max_underfoot": 30.4696583025345,
+        "lost": false
+      },
+      {
+        "id": "i_f13",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1313,
+        "m": 130.95,
+        "air": 0,
+        "max_underfoot": 13.9629753570509,
+        "lost": false
+      },
+      {
+        "id": "i_f13",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1312,
+        "m": 130.86,
+        "air": 0,
+        "max_underfoot": 13.9628122862845,
+        "lost": false
+      },
+      {
+        "id": "i_f14",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1230,
+        "m": 122.66,
+        "air": 0,
+        "max_underfoot": 6.83079876439617,
+        "lost": false
+      },
+      {
+        "id": "i_f14",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1230,
+        "m": 122.65,
+        "air": 0,
+        "max_underfoot": 6.83080772901946,
+        "lost": false
+      },
+      {
+        "id": "i_f15",
+        "direction": "+",
+        "ok": true,
+        "ticks": 556,
+        "m": 55.25,
+        "air": 0,
+        "max_underfoot": 26.5688279845135,
+        "lost": false
+      },
+      {
+        "id": "i_f15",
+        "direction": "-",
+        "ok": true,
+        "ticks": 556,
+        "m": 55.27,
+        "air": 0,
+        "max_underfoot": 26.5686760128044,
+        "lost": false
+      },
+      {
+        "id": "i_f16",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1231,
+        "m": 122.75,
+        "air": 0,
+        "max_underfoot": 21.9804315510513,
+        "lost": false
+      },
+      {
+        "id": "i_f16",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1231,
+        "m": 122.75,
+        "air": 0,
+        "max_underfoot": 15.2216263956016,
+        "lost": false
+      },
+      {
+        "id": "i_f17",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1026,
+        "m": 102.23,
+        "air": 0,
+        "max_underfoot": 30.3474696333775,
+        "lost": false
+      },
+      {
+        "id": "i_f17",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1024,
+        "m": 102.2,
+        "air": 0,
+        "max_underfoot": 30.3473910862021,
+        "lost": false
+      },
+      {
+        "id": "i_f18",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1404,
+        "m": 140.06,
+        "air": 0,
+        "max_underfoot": 21.4964682521262,
+        "lost": false
+      },
+      {
+        "id": "i_f18",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1404,
+        "m": 140.09,
+        "air": 0,
+        "max_underfoot": 21.4965006955248,
+        "lost": false
+      },
+      {
+        "id": "i_f19",
+        "direction": "+",
+        "ok": true,
+        "ticks": 545,
+        "m": 54.15,
+        "air": 0,
+        "max_underfoot": 8.24366693666927,
+        "lost": false
+      },
+      {
+        "id": "i_f19",
+        "direction": "-",
+        "ok": true,
+        "ticks": 545,
+        "m": 54.15,
+        "air": 0,
+        "max_underfoot": 8.24372157818263,
+        "lost": false
+      },
+      {
+        "id": "i_f20",
+        "direction": "+",
+        "ok": true,
+        "ticks": 614,
+        "m": 61.05,
+        "air": 0,
+        "max_underfoot": 16.3417740043891,
+        "lost": false
+      },
+      {
+        "id": "i_f20",
+        "direction": "-",
+        "ok": true,
+        "ticks": 614,
+        "m": 61.06,
+        "air": 0,
+        "max_underfoot": 14.0548038353472,
+        "lost": false
+      },
+      {
+        "id": "i_f21",
+        "direction": "+",
+        "ok": true,
+        "ticks": 2376,
+        "m": 237.3,
+        "air": 0,
+        "max_underfoot": 17.7131171878295,
+        "lost": false
+      },
+      {
+        "id": "i_f21",
+        "direction": "-",
+        "ok": true,
+        "ticks": 2376,
+        "m": 237.25,
+        "air": 0,
+        "max_underfoot": 17.7131137727349,
+        "lost": false
+      },
+      {
+        "id": "i_f22",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1553,
+        "m": 154.95,
+        "air": 0,
+        "max_underfoot": 14.3439043985727,
+        "lost": false
+      },
+      {
+        "id": "i_f22",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1553,
+        "m": 154.97,
+        "air": 0,
+        "max_underfoot": 14.343889030647,
+        "lost": false
+      },
+      {
+        "id": "i_f23",
+        "direction": "+",
+        "ok": true,
+        "ticks": 708,
+        "m": 70.46,
+        "air": 0,
+        "max_underfoot": 15.3612610754461,
+        "lost": false
+      },
+      {
+        "id": "i_f23",
+        "direction": "-",
+        "ok": true,
+        "ticks": 708,
+        "m": 70.45,
+        "air": 0,
+        "max_underfoot": 15.3612713207298,
+        "lost": false
+      },
+      {
+        "id": "i_s1",
+        "direction": "+",
+        "ok": true,
+        "ticks": 3239,
+        "m": 323.69,
+        "air": 0,
+        "max_underfoot": 20.3460765656939,
+        "lost": false
+      },
+      {
+        "id": "i_s1",
+        "direction": "-",
+        "ok": true,
+        "ticks": 3241,
+        "m": 323.71,
+        "air": 0,
+        "max_underfoot": 20.3463258675986,
+        "lost": false
+      },
+      {
+        "id": "i_s2",
+        "direction": "+",
+        "ok": true,
+        "ticks": 3420,
+        "m": 341.7,
+        "air": 0,
+        "max_underfoot": 19.4415785195712,
+        "lost": false
+      },
+      {
+        "id": "i_s2",
+        "direction": "-",
+        "ok": true,
+        "ticks": 3421,
+        "m": 341.75,
+        "air": 0,
+        "max_underfoot": 19.4415870573077,
+        "lost": false
+      },
+      {
+        "id": "i_s3",
+        "direction": "+",
+        "ok": true,
+        "ticks": 257,
+        "m": 25.35,
+        "air": 0,
+        "max_underfoot": 13.7403094825612,
+        "lost": false
+      },
+      {
+        "id": "i_s3",
+        "direction": "-",
+        "ok": true,
+        "ticks": 257,
+        "m": 25.35,
+        "air": 0,
+        "max_underfoot": 12.6531371733129,
+        "lost": false
+      },
+      {
+        "id": "i_s4",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1200,
+        "m": 119.7,
+        "air": 0,
+        "max_underfoot": 22.5567834037844,
+        "lost": false
+      },
+      {
+        "id": "i_s4",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1201,
+        "m": 119.73,
+        "air": 0,
+        "max_underfoot": 23.3424634791056,
+        "lost": false
+      },
+      {
+        "id": "i_s5",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1361,
+        "m": 135.82,
+        "air": 0,
+        "max_underfoot": 27.443401264335,
+        "lost": false
+      },
+      {
+        "id": "i_s5",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1361,
+        "m": 135.74,
+        "air": 0,
+        "max_underfoot": 27.8744408424762,
+        "lost": false
+      },
+      {
+        "id": "i_s6",
+        "direction": "+",
+        "ok": true,
+        "ticks": 1280,
+        "m": 127.71,
+        "air": 0,
+        "max_underfoot": 20.3618560102239,
+        "lost": false
+      },
+      {
+        "id": "i_s6",
+        "direction": "-",
+        "ok": true,
+        "ticks": 1280,
+        "m": 127.64,
+        "air": 0,
+        "max_underfoot": 20.3617808781431,
+        "lost": false
+      },
+      {
+        "id": "i_s7",
+        "direction": "+",
+        "ok": true,
+        "ticks": 3187,
+        "m": 318.43,
+        "air": 0,
+        "max_underfoot": 22.3625738049243,
+        "lost": false
+      },
+      {
+        "id": "i_s7",
+        "direction": "-",
+        "ok": true,
+        "ticks": 3188,
+        "m": 318.44,
+        "air": 0,
+        "max_underfoot": 22.3627069936131,
+        "lost": false
+      }
+    ],
+    "joins": [
+      {
+        "id": "i_f1~i_p1",
+        "direction": "+",
+        "ok": true,
+        "ticks": 232,
+        "m": 22.85,
+        "air": 0,
+        "max_underfoot": 4.29351112689655,
+        "lost": false
+      },
+      {
+        "id": "i_f1~i_p1",
+        "direction": "-",
+        "ok": true,
+        "ticks": 232,
+        "m": 22.85,
+        "air": 0,
+        "max_underfoot": 4.27998393724534,
+        "lost": false
+      },
+      {
+        "id": "i_p1~i_f2",
+        "direction": "+",
+        "ok": true,
+        "ticks": 270,
+        "m": 26.65,
+        "air": 0,
+        "max_underfoot": 2.34585536431074,
+        "lost": false
+      },
+      {
+        "id": "i_p1~i_f2",
+        "direction": "-",
+        "ok": true,
+        "ticks": 270,
+        "m": 26.65,
+        "air": 0,
+        "max_underfoot": 2.3458491744518,
+        "lost": false
+      },
+      {
+        "id": "i_f2~i_p2",
+        "direction": "+",
+        "ok": true,
+        "ticks": 257,
+        "m": 25.35,
+        "air": 0,
+        "max_underfoot": 6.05708048474583,
+        "lost": false
+      },
+      {
+        "id": "i_f2~i_p2",
+        "direction": "-",
+        "ok": true,
+        "ticks": 257,
+        "m": 25.35,
+        "air": 0,
+        "max_underfoot": 6.05707536210395,
+        "lost": false
+      },
+      {
+        "id": "i_p2~i_f3",
+        "direction": "+",
+        "ok": true,
+        "ticks": 268,
+        "m": 26.45,
+        "air": 0,
+        "max_underfoot": 2.4089210622384,
+        "lost": false
+      },
+      {
+        "id": "i_p2~i_f3",
+        "direction": "-",
+        "ok": true,
+        "ticks": 268,
+        "m": 26.45,
+        "air": 0,
+        "max_underfoot": 2.40892447733299,
+        "lost": false
+      },
+      {
+        "id": "i_f4~i_f5",
+        "direction": "+",
+        "ok": true,
+        "ticks": 58,
+        "m": 5.42,
+        "air": 0,
+        "max_underfoot": 8.74902921826393,
+        "lost": false
+      },
+      {
+        "id": "i_f4~i_f5",
+        "direction": "-",
+        "ok": true,
+        "ticks": 57,
+        "m": 5.32,
+        "air": 0,
+        "max_underfoot": 8.74907190694624,
+        "lost": false
+      },
+      {
+        "id": "i_f5~i_p3",
+        "direction": "+",
+        "ok": true,
+        "ticks": 246,
+        "m": 24.25,
+        "air": 0,
+        "max_underfoot": 1.68508365409666,
+        "lost": false
+      },
+      {
+        "id": "i_f5~i_p3",
+        "direction": "-",
+        "ok": true,
+        "ticks": 246,
+        "m": 24.25,
+        "air": 0,
+        "max_underfoot": 1.68507725079432,
+        "lost": false
+      },
+      {
+        "id": "i_p3~i_f6",
+        "direction": "+",
+        "ok": true,
+        "ticks": 254,
+        "m": 25.05,
+        "air": 0,
+        "max_underfoot": 2.15916366929266,
+        "lost": false
+      },
+      {
+        "id": "i_p3~i_f6",
+        "direction": "-",
+        "ok": true,
+        "ticks": 254,
+        "m": 25.05,
+        "air": 0,
+        "max_underfoot": 2.15917967754853,
+        "lost": false
+      },
+      {
+        "id": "i_f6~i_p4",
+        "direction": "+",
+        "ok": true,
+        "ticks": 194,
+        "m": 19.05,
+        "air": 0,
+        "max_underfoot": 3.56278461920321,
+        "lost": false
+      },
+      {
+        "id": "i_f6~i_p4",
+        "direction": "-",
+        "ok": true,
+        "ticks": 194,
+        "m": 19.05,
+        "air": 0,
+        "max_underfoot": 3.01693511064283,
+        "lost": false
+      },
+      {
+        "id": "i_p4~i_f7",
+        "direction": "+",
+        "ok": true,
+        "ticks": 168,
+        "m": 16.43,
+        "air": 0,
+        "max_underfoot": 4.10075635832962,
+        "lost": false
+      },
+      {
+        "id": "i_p4~i_f7",
+        "direction": "-",
+        "ok": true,
+        "ticks": 168,
+        "m": 16.44,
+        "air": 0,
+        "max_underfoot": 4.10074739370634,
+        "lost": false
+      },
+      {
+        "id": "i_f4~i_f8",
+        "direction": "+",
+        "ok": true,
+        "ticks": 62,
+        "m": 5.82,
+        "air": 0,
+        "max_underfoot": 1.73361374897519,
+        "lost": false
+      },
+      {
+        "id": "i_f4~i_f8",
+        "direction": "-",
+        "ok": true,
+        "ticks": 62,
+        "m": 5.82,
+        "air": 0,
+        "max_underfoot": 1.73361172126278,
+        "lost": false
+      },
+      {
+        "id": "i_f8~i_f9",
+        "direction": "+",
+        "ok": true,
+        "ticks": 58,
+        "m": 5.45,
+        "air": 0,
+        "max_underfoot": 4.70802762366181,
+        "lost": false
+      },
+      {
+        "id": "i_f8~i_f9",
+        "direction": "-",
+        "ok": true,
+        "ticks": 58,
+        "m": 5.45,
+        "air": 0,
+        "max_underfoot": 4.70798023922444,
+        "lost": false
+      },
+      {
+        "id": "i_f9~i_f10",
+        "direction": "+",
+        "ok": true,
+        "ticks": 80,
+        "m": 7.59,
+        "air": 0,
+        "max_underfoot": 6.81696336245867,
+        "lost": false
+      },
+      {
+        "id": "i_f9~i_f10",
+        "direction": "-",
+        "ok": true,
+        "ticks": 79,
+        "m": 7.49,
+        "air": 0,
+        "max_underfoot": 5.84032187011454,
+        "lost": false
+      },
+      {
+        "id": "i_f10~i_p2",
+        "direction": "+",
+        "ok": true,
+        "ticks": 279,
+        "m": 27.55,
+        "air": 0,
+        "max_underfoot": 2.71566315031638,
+        "lost": false
+      },
+      {
+        "id": "i_f10~i_p2",
+        "direction": "-",
+        "ok": true,
+        "ticks": 279,
+        "m": 27.55,
+        "air": 0,
+        "max_underfoot": 2.71566464442026,
+        "lost": false
+      },
+      {
+        "id": "i_f16~i_f18",
+        "direction": "+",
+        "ok": true,
+        "ticks": 62,
+        "m": 5.51,
+        "air": 0,
+        "max_underfoot": 9.46648168019218,
+        "lost": false
+      },
+      {
+        "id": "i_f16~i_f18",
+        "direction": "-",
+        "ok": true,
+        "ticks": 60,
+        "m": 5.33,
+        "air": 0,
+        "max_underfoot": 9.46643472264163,
+        "lost": false
+      },
+      {
+        "id": "i_f19~i_f4",
+        "direction": "+",
+        "ok": true,
+        "ticks": 54,
+        "m": 5.0,
+        "air": 0,
+        "max_underfoot": 4.41164522500745,
+        "lost": false
+      },
+      {
+        "id": "i_f19~i_f4",
+        "direction": "-",
+        "ok": true,
+        "ticks": 53,
+        "m": 4.9,
+        "air": 0,
+        "max_underfoot": 4.41165845849896,
+        "lost": false
+      },
+      {
+        "id": "i_f16~i_f17",
+        "direction": "+",
+        "ok": true,
+        "ticks": 49,
+        "m": 4.55,
+        "air": 0,
+        "max_underfoot": 9.13691224613437,
+        "lost": false
+      },
+      {
+        "id": "i_f16~i_f17",
+        "direction": "-",
+        "ok": true,
+        "ticks": 49,
+        "m": 4.55,
+        "air": 0,
+        "max_underfoot": 9.13693700557011,
+        "lost": false
+      },
+      {
+        "id": "i_f17~i_f22",
+        "direction": "+",
+        "ok": true,
+        "ticks": 68,
+        "m": 6.07,
+        "air": 0,
+        "max_underfoot": 24.8881540712997,
+        "lost": false
+      },
+      {
+        "id": "i_f17~i_f22",
+        "direction": "-",
+        "ok": true,
+        "ticks": 68,
+        "m": 6.07,
+        "air": 0,
+        "max_underfoot": 17.9199831272216,
+        "lost": false
+      },
+      {
+        "id": "i_f22~i_f3",
+        "direction": "+",
+        "ok": true,
+        "ticks": 58,
+        "m": 5.33,
+        "air": 0,
+        "max_underfoot": 10.898081646264,
+        "lost": false
+      },
+      {
+        "id": "i_f22~i_f3",
+        "direction": "-",
+        "ok": true,
+        "ticks": 58,
+        "m": 5.34,
+        "air": 0,
+        "max_underfoot": 10.8980859151323,
+        "lost": false
+      },
+      {
+        "id": "i_f21~i_p3",
+        "direction": "+",
+        "ok": true,
+        "ticks": 290,
+        "m": 28.65,
+        "air": 0,
+        "max_underfoot": 1.30224834946627,
+        "lost": false
+      },
+      {
+        "id": "i_f21~i_p3",
+        "direction": "-",
+        "ok": true,
+        "ticks": 290,
+        "m": 28.65,
+        "air": 0,
+        "max_underfoot": 1.30223084710653,
+        "lost": false
+      },
+      {
+        "id": "i_f1~i_f13",
+        "direction": "+",
+        "ok": true,
+        "ticks": 69,
+        "m": 6.26,
+        "air": 0,
+        "max_underfoot": 10.9117770293236,
+        "lost": false
+      },
+      {
+        "id": "i_f1~i_f13",
+        "direction": "-",
+        "ok": true,
+        "ticks": 68,
+        "m": 6.16,
+        "air": 0,
+        "max_underfoot": 10.9117334868676,
+        "lost": false
+      },
+      {
+        "id": "i_f13~i_f14",
+        "direction": "+",
+        "ok": true,
+        "ticks": 59,
+        "m": 5.51,
+        "air": 0,
+        "max_underfoot": 6.31515832876112,
+        "lost": false
+      },
+      {
+        "id": "i_f13~i_f14",
+        "direction": "-",
+        "ok": true,
+        "ticks": 59,
+        "m": 5.51,
+        "air": 0,
+        "max_underfoot": 6.31515448677971,
+        "lost": false
+      },
+      {
+        "id": "i_f14~i_p1",
+        "direction": "+",
+        "ok": true,
+        "ticks": 237,
+        "m": 23.35,
+        "air": 0,
+        "max_underfoot": 1.69862311674404,
+        "lost": false
+      },
+      {
+        "id": "i_f14~i_p1",
+        "direction": "-",
+        "ok": true,
+        "ticks": 237,
+        "m": 23.35,
+        "air": 0,
+        "max_underfoot": 1.69860091862923,
+        "lost": false
+      },
+      {
+        "id": "i_f13~i_f15",
+        "direction": "+",
+        "ok": true,
+        "ticks": 59,
+        "m": 5.38,
+        "air": 0,
+        "max_underfoot": 21.3129086257294,
+        "lost": false
+      },
+      {
+        "id": "i_f13~i_f15",
+        "direction": "-",
+        "ok": true,
+        "ticks": 59,
+        "m": 5.38,
+        "air": 0,
+        "max_underfoot": 26.5685257486427,
+        "lost": false
+      },
+      {
+        "id": "i_f17~i_f14",
+        "direction": "+",
+        "ok": true,
+        "ticks": 73,
+        "m": 6.29,
+        "air": 0,
+        "max_underfoot": 2.44042061403003,
+        "lost": false
+      },
+      {
+        "id": "i_f17~i_f14",
+        "direction": "-",
+        "ok": true,
+        "ticks": 73,
+        "m": 6.29,
+        "air": 0,
+        "max_underfoot": 2.43027458146139,
+        "lost": false
+      },
+      {
+        "id": "i_p1~i_f23",
+        "direction": "+",
+        "ok": true,
+        "ticks": 242,
+        "m": 23.85,
+        "air": 0,
+        "max_underfoot": 3.60371794289909,
+        "lost": false
+      },
+      {
+        "id": "i_p1~i_f23",
+        "direction": "-",
+        "ok": true,
+        "ticks": 242,
+        "m": 23.85,
+        "air": 0,
+        "max_underfoot": 3.60370684384169,
+        "lost": false
+      },
+      {
+        "id": "i_f23~i_f22",
+        "direction": "+",
+        "ok": true,
+        "ticks": 70,
+        "m": 6.25,
+        "air": 0,
+        "max_underfoot": 7.11156436240013,
+        "lost": false
+      },
+      {
+        "id": "i_f23~i_f22",
+        "direction": "-",
+        "ok": true,
+        "ticks": 69,
+        "m": 6.15,
+        "air": 0,
+        "max_underfoot": 6.94753950391639,
+        "lost": false
+      },
+      {
+        "id": "i_p2~i_f11",
+        "direction": "+",
+        "ok": true,
+        "ticks": 243,
+        "m": 23.95,
+        "air": 0,
+        "max_underfoot": 2.90783393770928,
+        "lost": false
+      },
+      {
+        "id": "i_p2~i_f11",
+        "direction": "-",
+        "ok": true,
+        "ticks": 243,
+        "m": 23.95,
+        "air": 0,
+        "max_underfoot": 2.90783329737904,
+        "lost": false
+      },
+      {
+        "id": "i_f12~i_f9",
+        "direction": "+",
+        "ok": true,
+        "ticks": 67,
+        "m": 6.31,
+        "air": 0,
+        "max_underfoot": 5.84032229700136,
+        "lost": false
+      },
+      {
+        "id": "i_f12~i_f9",
+        "direction": "-",
+        "ok": true,
+        "ticks": 68,
+        "m": 6.41,
+        "air": 0,
+        "max_underfoot": 6.81696336245867,
+        "lost": false
+      },
+      {
+        "id": "i_f5~i_f20",
+        "direction": "+",
+        "ok": true,
+        "ticks": 66,
+        "m": 6.09,
+        "air": 0,
+        "max_underfoot": 8.66714037275735,
+        "lost": false
+      },
+      {
+        "id": "i_f5~i_f20",
+        "direction": "-",
+        "ok": true,
+        "ticks": 65,
+        "m": 6.0,
+        "air": 0,
+        "max_underfoot": 8.66710451426421,
+        "lost": false
+      },
+      {
+        "id": "i_f1~HI",
+        "direction": "+",
+        "ok": true,
+        "ticks": 30,
+        "m": 2.65,
+        "air": 0,
+        "max_underfoot": 1.6371990120947,
+        "lost": false
+      },
+      {
+        "id": "i_f1~HI",
+        "direction": "-",
+        "ok": true,
+        "ticks": 29,
+        "m": 2.55,
+        "air": 0,
+        "max_underfoot": 1.6372341235359,
+        "lost": false
+      },
+      {
+        "id": "i_f7~BOSS",
+        "direction": "+",
+        "ok": true,
+        "ticks": 30,
+        "m": 2.65,
+        "air": 0,
+        "max_underfoot": 4.7835076172928,
+        "lost": false
+      },
+      {
+        "id": "i_f7~BOSS",
+        "direction": "-",
+        "ok": true,
+        "ticks": 29,
+        "m": 2.55,
+        "air": 0,
+        "max_underfoot": 4.87824490240181,
+        "lost": false
+      },
+      {
+        "id": "i_p4~i_prayer",
+        "direction": "+",
+        "ok": true,
+        "ticks": 108,
+        "m": 10.44,
+        "air": 0,
+        "max_underfoot": 2.96712851744145,
+        "lost": false
+      },
+      {
+        "id": "i_p4~i_prayer",
+        "direction": "-",
+        "ok": true,
+        "ticks": 108,
+        "m": 10.44,
+        "air": 0,
+        "max_underfoot": 2.56137387272085,
+        "lost": false
+      },
+      {
+        "id": "i_p4~i_plinth",
+        "direction": "+",
+        "ok": true,
+        "ticks": 59,
+        "m": 5.55,
+        "air": 0,
+        "max_underfoot": 2.56131795054702,
+        "lost": false
+      },
+      {
+        "id": "i_p4~i_plinth",
+        "direction": "-",
+        "ok": true,
+        "ticks": 59,
+        "m": 5.55,
+        "air": 0,
+        "max_underfoot": 2.56130919936715,
+        "lost": false
+      },
+      {
+        "id": "i_f6~i_trace",
+        "direction": "+",
+        "ok": true,
+        "ticks": 26,
+        "m": 2.25,
+        "air": 0,
+        "max_underfoot": 6.82440101157799,
+        "lost": false
+      },
+      {
+        "id": "i_f6~i_trace",
+        "direction": "-",
+        "ok": true,
+        "ticks": 27,
+        "m": 2.35,
+        "air": 0,
+        "max_underfoot": 11.9698681006333,
+        "lost": false
+      },
+      {
+        "id": "i_f13~i_fox1",
+        "direction": "+",
+        "ok": true,
+        "ticks": 31,
+        "m": 2.75,
+        "air": 0,
+        "max_underfoot": 5.64089656804944,
+        "lost": false
+      },
+      {
+        "id": "i_f13~i_fox1",
+        "direction": "-",
+        "ok": true,
+        "ticks": 30,
+        "m": 2.65,
+        "air": 0,
+        "max_underfoot": 5.57221090509533,
+        "lost": false
+      },
+      {
+        "id": "i_f16~i_stone1",
+        "direction": "+",
+        "ok": true,
+        "ticks": 38,
+        "m": 3.33,
+        "air": 0,
+        "max_underfoot": 3.04614932382685,
+        "lost": false
+      },
+      {
+        "id": "i_f16~i_stone1",
+        "direction": "-",
+        "ok": true,
+        "ticks": 38,
+        "m": 3.3,
+        "air": 0,
+        "max_underfoot": 3.04613651722216,
+        "lost": false
+      },
+      {
+        "id": "i_f21~i_stone2",
+        "direction": "+",
+        "ok": true,
+        "ticks": 33,
+        "m": 2.72,
+        "air": 0,
+        "max_underfoot": 3.36438043041903,
+        "lost": false
+      },
+      {
+        "id": "i_f21~i_stone2",
+        "direction": "-",
+        "ok": true,
+        "ticks": 33,
+        "m": 2.68,
+        "air": 0,
+        "max_underfoot": 3.36439003537255,
+        "lost": false
+      },
+      {
+        "id": "i_p1~i_splash1",
+        "direction": "+",
+        "ok": true,
+        "ticks": 79,
+        "m": 7.55,
+        "air": 0,
+        "max_underfoot": 1.34237965954321,
+        "lost": false
+      },
+      {
+        "id": "i_p1~i_splash1",
+        "direction": "-",
+        "ok": true,
+        "ticks": 79,
+        "m": 7.55,
+        "air": 0,
+        "max_underfoot": 2.19819542563493,
+        "lost": false
+      },
+      {
+        "id": "i_p2~i_splash2",
+        "direction": "+",
+        "ok": true,
+        "ticks": 102,
+        "m": 9.85,
+        "air": 0,
+        "max_underfoot": 1.29025080202403,
+        "lost": false
+      },
+      {
+        "id": "i_p2~i_splash2",
+        "direction": "-",
+        "ok": true,
+        "ticks": 102,
+        "m": 9.85,
+        "air": 0,
+        "max_underfoot": 1.97481963835837,
+        "lost": false
+      },
+      {
+        "id": "i_p3~i_splash3",
+        "direction": "+",
+        "ok": true,
+        "ticks": 85,
+        "m": 8.15,
+        "air": 0,
+        "max_underfoot": 1.10162851134837,
+        "lost": false
+      },
+      {
+        "id": "i_p3~i_splash3",
+        "direction": "-",
+        "ok": true,
+        "ticks": 85,
+        "m": 8.15,
+        "air": 0,
+        "max_underfoot": 1.10163502137242,
+        "lost": false
+      },
+      {
+        "id": "i_f1~i_gotgam1",
+        "direction": "+",
+        "ok": true,
+        "ticks": 28,
+        "m": 2.42,
+        "air": 0,
+        "max_underfoot": 7.64837411559399,
+        "lost": false
+      },
+      {
+        "id": "i_f1~i_gotgam1",
+        "direction": "-",
+        "ok": true,
+        "ticks": 27,
+        "m": 2.19,
+        "air": 0,
+        "max_underfoot": 7.64840229012432,
+        "lost": false
+      },
+      {
+        "id": "i_f6~i_gotgam2",
+        "direction": "+",
+        "ok": true,
+        "ticks": 40,
+        "m": 3.28,
+        "air": 0,
+        "max_underfoot": 5.51919284232357,
+        "lost": false
+      },
+      {
+        "id": "i_f6~i_gotgam2",
+        "direction": "-",
+        "ok": true,
+        "ticks": 41,
+        "m": 3.33,
+        "air": 0,
+        "max_underfoot": 6.19949675912977,
+        "lost": false
+      },
+      {
+        "id": "i_f13~i_gotgam4",
+        "direction": "+",
+        "ok": true,
+        "ticks": 52,
+        "m": 4.56,
+        "air": 0,
+        "max_underfoot": 12.3014106055876,
+        "lost": false
+      },
+      {
+        "id": "i_f13~i_gotgam4",
+        "direction": "-",
+        "ok": true,
+        "ticks": 52,
+        "m": 4.53,
+        "air": 0,
+        "max_underfoot": 12.3015566008811,
+        "lost": false
+      },
+      {
+        "id": "i_f23~i_herb1",
+        "direction": "+",
+        "ok": true,
+        "ticks": 54,
+        "m": 4.95,
+        "air": 0,
+        "max_underfoot": 3.60369702544476,
+        "lost": false
+      },
+      {
+        "id": "i_f23~i_herb1",
+        "direction": "-",
+        "ok": true,
+        "ticks": 54,
+        "m": 4.89,
+        "air": 0,
+        "max_underfoot": 3.60371922355956,
+        "lost": false
+      },
+      {
+        "id": "i_f10~i_herb2",
+        "direction": "+",
+        "ok": true,
+        "ticks": 34,
+        "m": 3.04,
+        "air": 0,
+        "max_underfoot": 20.1604525146205,
+        "lost": false
+      },
+      {
+        "id": "i_f10~i_herb2",
+        "direction": "-",
+        "ok": true,
+        "ticks": 34,
+        "m": 3.0,
+        "air": 0,
+        "max_underfoot": 20.1604644674515,
+        "lost": false
+      },
+      {
+        "id": "i_f5~i_herb3",
+        "direction": "+",
+        "ok": true,
+        "ticks": 36,
+        "m": 3.09,
+        "air": 0,
+        "max_underfoot": 6.98028641900519,
+        "lost": false
+      },
+      {
+        "id": "i_f5~i_herb3",
+        "direction": "-",
+        "ok": true,
+        "ticks": 36,
+        "m": 3.04,
+        "air": 0,
+        "max_underfoot": 5.80937214855109,
+        "lost": false
+      }
+    ],
+    "slope": [
+      {
+        "id": "i_f12",
+        "direction": "-1.0 +",
+        "ok": true,
+        "ticks": 292,
+        "m": 28.84,
+        "air": 0,
+        "max_underfoot": 34.6367191491188,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "-1.0 -",
+        "ok": true,
+        "ticks": 291,
+        "m": 28.81,
+        "air": 0,
+        "max_underfoot": 34.6365518094842,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "-0.5 +",
+        "ok": true,
+        "ticks": 295,
+        "m": 29.14,
+        "air": 0,
+        "max_underfoot": 34.63650399816,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "-0.5 -",
+        "ok": true,
+        "ticks": 294,
+        "m": 29.1,
+        "air": 0,
+        "max_underfoot": 34.6362581113498,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "0.5 +",
+        "ok": true,
+        "ticks": 302,
+        "m": 29.84,
+        "air": 0,
+        "max_underfoot": 30.4695421893186,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "0.5 -",
+        "ok": true,
+        "ticks": 301,
+        "m": 29.8,
+        "air": 0,
+        "max_underfoot": 30.4697300195208,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "1.0 +",
+        "ok": true,
+        "ticks": 305,
+        "m": 30.14,
+        "air": 0,
+        "max_underfoot": 28.8165373724325,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "1.0 -",
+        "ok": true,
+        "ticks": 304,
+        "m": 30.1,
+        "air": 0,
+        "max_underfoot": 28.8165646931892,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "+",
+        "ok": true,
+        "ticks": 298,
+        "m": 29.43,
+        "air": 0,
+        "max_underfoot": 30.4697095289532,
+        "lost": false
+      },
+      {
+        "id": "i_f12",
+        "direction": "-",
+        "ok": true,
+        "ticks": 298,
+        "m": 29.5,
+        "air": 0,
+        "max_underfoot": 30.4696583025345,
+        "lost": false
+      }
+    ]
+  }
+}

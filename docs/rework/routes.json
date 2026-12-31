@@ -1,0 +1,3015 @@
+{
+ "inputs": 142,
+ "completed": 142,
+ "arenas_entered": {
+  "a_a1": [
+   "carry-climb",
+   "gate-left",
+   "gate-right",
+   "high-right",
+   "homeward",
+   "portals20",
+   "round-trip",
+   "stones-loop",
+   "stones-waterfall"
+  ],
+  "a_a2": [
+   "carry-climb",
+   "gate-left",
+   "gate-right",
+   "high-right",
+   "homeward",
+   "portals20",
+   "round-trip",
+   "stones-loop",
+   "stones-waterfall"
+  ],
+  "a_a3": [
+   "carry-climb",
+   "gate-left",
+   "gate-right",
+   "high-right",
+   "homeward",
+   "portals20",
+   "rework/a-hollow-artisan",
+   "rework/a-hollow-turn",
+   "rework/a-hollow-yard",
+   "round-trip",
+   "sight-a",
+   "stones-loop",
+   "stones-waterfall"
+  ],
+  "b_a1": [
+   "b-return",
+   "carry-climb",
+   "gate-left",
+   "gate-right",
+   "high-left",
+   "high-right",
+   "portals20",
+   "rework/b-yard-back",
+   "rework/b-yard-west",
+   "round-trip",
+   "stones-loop",
+   "stones-waterfall",
+   "west-fork"
+  ],
+  "b_a2": [
+   "rework/b-yard-east",
+   "stones-waterfall"
+  ],
+  "c_a1": [
+   "fork-c",
+   "gate-left",
+   "gate-right",
+   "high-left",
+   "high-right",
+   "stones-loop",
+   "stones-waterfall",
+   "summit-left",
+   "summit-right"
+  ],
+  "c_a2": [
+   "stones-loop",
+   "stones-waterfall"
+  ],
+  "c_a3": [
+   "reward-recovery-c",
+   "rework/c-gap-home",
+   "rework/c-gap-yard",
+   "rework/c-west-home",
+   "sight-c"
+  ],
+  "d_a1": [
+   "cross/gate-main",
+   "cross/stack-0",
+   "cross/stack-3",
+   "d/carry-1",
+   "d/carry-1-save",
+   "d/carry-2-save",
+   "d/field-loot",
+   "d/ledge-w1",
+   "d/ledge-w2",
+   "d/main",
+   "d/main-look",
+   "d/rock-1",
+   "d/rock-1-far",
+   "d/streams",
+   "d/wall-2",
+   "rework/d-neck-ford",
+   "rework/d-neck-fox",
+   "rework/d-shelf-down",
+   "rework/d-shelf-left",
+   "rework/d-shelf-right",
+   "sightline/fruit-shelf"
+  ],
+  "d_a2": [
+   "cross/gate-walk",
+   "cross/reverse",
+   "d/fox-midboss",
+   "d/reverse",
+   "d/reverse-fox",
+   "d/rock-2",
+   "d/rock-2-far",
+   "d/walk",
+   "d/wall-3",
+   "rework/d-fork"
+  ],
+  "d_a3": [
+   "cross/gate-main",
+   "cross/gate-walk",
+   "cross/reverse",
+   "cross/stack-0",
+   "cross/stack-3",
+   "d/carry-1",
+   "d/carry-1-save",
+   "d/carry-2-save",
+   "d/main",
+   "d/reverse",
+   "d/reverse-fox",
+   "d/rock-3",
+   "d/rock-3-far",
+   "d/streams",
+   "d/walk",
+   "d/wall-2"
+  ],
+  "e_a1": [
+   "cross/gate-main",
+   "cross/gate-walk",
+   "cross/reverse",
+   "cross/stack-0",
+   "cross/stack-3",
+   "e/fox-artisan",
+   "e/fox-wall2-carry",
+   "e/main",
+   "e/reverse",
+   "e/rock-1",
+   "e/rock-1-far",
+   "e/rock-2",
+   "e/rock-2-far",
+   "e/shop-west",
+   "e/walk",
+   "e/wall-2",
+   "rework/e-a3-up",
+   "rework/e-maru-a3",
+   "rework/e-maru-up",
+   "rework/e-tiers-down",
+   "rework/e-west-back",
+   "sightline/fruit-east",
+   "sightline/fruit-west",
+   "sightline/ginseng",
+   "sightline/herb"
+  ],
+  "e_a2": [
+   "cross/gate-main",
+   "cross/stack-0",
+   "e/carry-2-save",
+   "e/main",
+   "e/rock-2",
+   "e/rock-2-far",
+   "e/shop-west",
+   "rework/e-maru-a3",
+   "rework/e-maru-up",
+   "rework/e-tiers-down",
+   "rework/e-tiers-up",
+   "rework/e-west-back",
+   "rework/e-west-walk",
+   "sightline/ginseng"
+  ],
+  "e_a3": [
+   "cross/gate-walk",
+   "cross/reverse",
+   "cross/stack-0",
+   "cross/stack-3",
+   "e/carry-1-save",
+   "e/carry-2-save",
+   "e/fox-wall2-carry",
+   "e/reverse",
+   "e/rock-3",
+   "e/rock-3-far",
+   "e/walk",
+   "rework/e-a3-up",
+   "rework/e-carry-maru",
+   "rework/e-maru-a3",
+   "rework/e-maru-down"
+  ],
+  "e_a4": [
+   "rework/e-rock-4",
+   "rework/e-rock-4-far",
+   "rework/e-tiers-down",
+   "rework/e-tiers-up",
+   "rework/e-west-back",
+   "rework/e-west-walk"
+  ],
+  "f_a1": [
+   "cross/gate-main",
+   "cross/gate-walk",
+   "cross/reverse",
+   "cross/stack-0",
+   "cross/stack-3",
+   "f/carry-1",
+   "f/carry-1-down",
+   "f/carry-1-save",
+   "f/carry-2",
+   "f/carry-2-up",
+   "f/fox",
+   "f/gully",
+   "f/main",
+   "f/ravine",
+   "f/rock-1",
+   "f/rock-1-far",
+   "f/rock-2",
+   "f/rock-2-far",
+   "f/walk",
+   "f/wall-left",
+   "rework/f-ledge-drop",
+   "rework/f-ledge-regain",
+   "rework/f-ledge-turn",
+   "rework/f-lookout-in",
+   "rework/f-lookout-out",
+   "rework/f-lookout-right",
+   "rework/f-saddle",
+   "rework/f-slot-in",
+   "rework/f-slot-out",
+   "rework/f-sunny-down",
+   "rework/f-sunny-up",
+   "rework/f-valley-down",
+   "sightline/f-cliff-fruit",
+   "sightline/f-cliff-herb",
+   "sightline/f-north-gully",
+   "sightline/f-pass-main",
+   "sightline/f-pass-walk",
+   "sightline/f-sansam"
+  ],
+  "f_a2": [
+   "cross/gate-main",
+   "cross/gate-walk",
+   "cross/reverse",
+   "cross/stack-0",
+   "cross/stack-3",
+   "f/carry-1",
+   "f/carry-1-down",
+   "f/carry-1-save",
+   "f/carry-2",
+   "f/carry-2-up",
+   "f/gully",
+   "f/main",
+   "f/ravine",
+   "f/rock-2",
+   "f/rock-2-far",
+   "f/walk",
+   "rework/f-ledge-drop",
+   "rework/f-ledge-regain",
+   "rework/f-ledge-turn",
+   "rework/f-saddle",
+   "sightline/f-cliff-herb",
+   "sightline/f-north-gully"
+  ],
+  "f_a3": [
+   "rework/f-ledge-regain",
+   "rework/f-rock-3",
+   "rework/f-rock-3-far",
+   "rework/f-saddle",
+   "rework/f-slot-in",
+   "rework/f-slot-out",
+   "rework/f-valley-down",
+   "rework/f-valley-left",
+   "rework/f-valley-loot",
+   "rework/f-valley-right"
+  ]
+ },
+ "arenas_missed": [],
+ "windows": {
+  "A 등줄기길의 틈에서 갈림까지, 품길과 어깨 마당": {
+   "input": "rework/a-hollow-yard",
+   "metres": 259.2,
+   "seconds": 43.9,
+   "climb_s": 0.0,
+   "off_m": 2.32
+  },
+  "A 등줄기길의 틈에서 갈림까지, 등줄기길": {
+   "input": "high-left",
+   "metres": 144.6,
+   "seconds": 24.1,
+   "climb_s": 0.0,
+   "off_m": 0.35
+  },
+  "A 등줄기길의 틈에서 품길로 어깨 마당까지": {
+   "input": "rework/a-hollow-yard",
+   "metres": 123.6,
+   "seconds": 20.6,
+   "climb_s": 0.0
+  },
+  "A 어깨 마당에서 장인을 거쳐 마당으로": {
+   "input": "rework/a-hollow-artisan",
+   "metres": 151.1,
+   "seconds": 27.1,
+   "climb_s": 0.0
+  },
+  "B 둘째 돌을 기단까지, 벼랑턱·산삼·동쪽 오름": {
+   "input": "rework/b-yard-east",
+   "metres": 693.2,
+   "seconds": 141.2,
+   "climb_s": 0.0
+  },
+  "B 둘째 돌을 기단까지, 벼랑턱·산삼·서편": {
+   "input": "rework/b-yard-west",
+   "metres": 822.2,
+   "seconds": 162.6,
+   "climb_s": 0.0
+  },
+  "C 갈림에서 서쪽 싸움터, 등길과 빠진 이 자리": {
+   "input": "rework/c-gap-yard",
+   "metres": 167.5,
+   "seconds": 28.9,
+   "climb_s": 0.0
+  },
+  "C 갈림에서 서쪽 싸움터, 골바닥": {
+   "input": "rework/c-gap-home",
+   "metres": 162.2,
+   "seconds": 27.4,
+   "climb_s": 0.0
+  },
+  "C 갈림에서 고개, 등길과 서쪽 싸움터와 덧니벽": {
+   "input": "rework/c-gap-yard",
+   "metres": 584.5,
+   "seconds": 126.9,
+   "climb_s": 20.3
+  },
+  "C 관문에서 서쪽 골로 들머리까지": {
+   "input": "rework/c-west-home",
+   "metres": 873.5,
+   "seconds": 147.3,
+   "climb_s": 0.0
+  },
+  "D 들머리에서 첫 여울, 물굽이 목과 약초": {
+   "input": "rework/d-neck-ford",
+   "metres": 239.8,
+   "seconds": 42.1,
+   "climb_s": 0.0
+  },
+  "D 들머리에서 첫 여울, 본길": {
+   "input": "rework/d-fork",
+   "metres": 150.2,
+   "seconds": 25.6,
+   "climb_s": 0.0
+  },
+  "D 너럭에서 소, 허리벼랑과 허리길": {
+   "input": "rework/d-shelf-left",
+   "metres": 213.4,
+   "seconds": 57.4,
+   "climb_s": 11.0
+  },
+  "D 너럭에서 소, 동편 물길": {
+   "input": "d/streams",
+   "metres": 180.8,
+   "seconds": 30.5,
+   "climb_s": 0.0
+  },
+  "D 너럭에서 소, 서편 길": {
+   "input": "d/main",
+   "metres": 187.0,
+   "seconds": 31.5,
+   "climb_s": 0.0
+  },
+  "E 갈림에서 두 번째 전투터, 서편 골": {
+   "input": "rework/e-west-walk",
+   "metres": 296.9,
+   "seconds": 50.2,
+   "climb_s": 0.0
+  },
+  "E 갈림에서 두 번째 전투터, 층층 턱": {
+   "input": "rework/e-tiers-up",
+   "metres": 411.5,
+   "seconds": 108.8,
+   "climb_s": 16.5
+  },
+  "E 갈림에서 두 번째 전투터, 본길": {
+   "input": "rework/e-maru-a3",
+   "metres": 222.9,
+   "seconds": 37.2,
+   "climb_s": 0.0
+  },
+  "E 윗굽이에서 세 번째 전투터, 마루길": {
+   "input": "rework/e-maru-a3",
+   "metres": 172.4,
+   "seconds": 29.4,
+   "climb_s": 0.0
+  },
+  "E 윗굽이에서 기도굴, 마루 벽": {
+   "input": "rework/e-maru-up",
+   "metres": 201.1,
+   "seconds": 61.1,
+   "climb_s": 20.6
+  },
+  "E 윗굽이에서 기도굴, 본길": {
+   "input": "e/main",
+   "metres": 133.8,
+   "seconds": 22.3,
+   "climb_s": 0.0,
+   "off_m": 0.06
+  },
+  "E 기도굴에서 세 번째 전투터, 뒤골": {
+   "input": "e/reverse",
+   "metres": 220.8,
+   "seconds": 36.8,
+   "climb_s": 0.0
+  },
+  "E 세 번째 전투터에서 기도굴, 터벽과 마루 벽": {
+   "input": "rework/e-a3-up",
+   "metres": 213.2,
+   "seconds": 87.0,
+   "climb_s": 31.5
+  },
+  "E 세 번째 전투터에서 기도굴, 뒤골": {
+   "input": "e/walk",
+   "metres": 220.8,
+   "seconds": 36.8,
+   "climb_s": 0.0
+  },
+  "F 어귀에서 안골 품까지": {
+   "input": "rework/f-valley-left",
+   "metres": 142.5,
+   "seconds": 23.8,
+   "climb_s": 0.0
+  },
+  "F 품에서 골 머리까지": {
+   "input": "rework/f-valley-left",
+   "metres": 200.4,
+   "seconds": 33.5,
+   "climb_s": 0.0
+  },
+  "F 어귀에서 고갯목, 안골과 왼쪽 줄": {
+   "input": "rework/f-valley-left",
+   "metres": 483.0,
+   "seconds": 126.1,
+   "climb_s": 34.0
+  },
+  "F 어귀에서 고갯목, 안골과 오른쪽 줄": {
+   "input": "rework/f-valley-right",
+   "metres": 491.8,
+   "seconds": 127.4,
+   "climb_s": 32.6
+  },
+  "F 어귀에서 고갯목, 돌길": {
+   "input": "f/walk",
+   "metres": 750.1,
+   "seconds": 126.3,
+   "climb_s": 0.0,
+   "off_m": 0.02
+  },
+  "F 어귀에서 첫 터, 안골 품과 서쪽 틈": {
+   "input": "rework/f-slot-out",
+   "metres": 238.2,
+   "seconds": 40.1,
+   "climb_s": 0.0
+  },
+  "F 어귀에서 첫 터, 본길": {
+   "input": "f/walk",
+   "metres": 156.8,
+   "seconds": 26.5,
+   "climb_s": 0.0,
+   "off_m": 0.02
+  },
+  "F 첫 터에서 안골 품, 서쪽 틈": {
+   "input": "rework/f-slot-in",
+   "metres": 95.5,
+   "seconds": 16.3,
+   "climb_s": 0.0
+  },
+  "F 마른 골의 갈림에서 안부 턱까지": {
+   "input": "rework/f-saddle",
+   "metres": 42.4,
+   "seconds": 7.1,
+   "climb_s": 0.0
+  },
+  "F 마른 골의 갈림에서 들머리, 안부와 안골": {
+   "input": "rework/f-saddle",
+   "metres": 381.1,
+   "seconds": 64.7,
+   "climb_s": 0.0
+  },
+  "F 마른 골의 갈림에서 들머리, 바위턱": {
+   "input": "rework/f-ledge-drop",
+   "metres": 270.6,
+   "seconds": 45.7,
+   "climb_s": 0.0,
+   "off_m": 0.05
+  },
+  "F 여우 갈림과 고리의 첫 굽이 사이, 볕골": {
+   "input": "rework/f-sunny-down",
+   "metres": 303.7,
+   "seconds": 51.4,
+   "climb_s": 0.0,
+   "off_m": 0.45
+  },
+  "F 여우 갈림과 고리의 첫 굽이 사이, 첫 터": {
+   "input": "f/walk",
+   "metres": 230.3,
+   "seconds": 38.7,
+   "climb_s": 0.0,
+   "off_m": 0.06
+  },
+  "F 볕골 어귀에서 첫 터, 약초와 고개": {
+   "input": "rework/f-sunny-up",
+   "metres": 355.3,
+   "seconds": 60.9,
+   "climb_s": 0.0
+  },
+  "F 볕골 어귀에서 첫 터, 망바위": {
+   "input": "rework/f-lookout-in",
+   "metres": 309.5,
+   "seconds": 89.2,
+   "climb_s": 19.0
+  },
+  "F 턱 끝에서 골 끝으로 돌아서기": {
+   "input": "rework/f-ledge-turn",
+   "metres": 33.1,
+   "seconds": 5.6,
+   "climb_s": 0.0
+  },
+  "F 골 끝에서 두 번째 전투터로 되오르기": {
+   "input": "rework/f-ledge-turn",
+   "metres": 382.8,
+   "seconds": 64.1,
+   "climb_s": 0.0
+  },
+  "F 떨어진 자리에서 두 번째 전투터, 안골": {
+   "input": "rework/f-ledge-regain",
+   "metres": 764.4,
+   "seconds": 171.7,
+   "climb_s": 33.9
+  },
+  "F 두 번째 전투터에서 들머리, 바위턱": {
+   "input": "rework/f-ledge-drop",
+   "metres": 515.4,
+   "seconds": 86.5,
+   "climb_s": 0.0
+  }
+ },
+ "replays": {
+  "b-return": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 329.32,
+     "metres": 1935.57,
+     "carry_m": 1000.31,
+     "maps": "b",
+     "ticks": 19759,
+     "climb_s": 0.0,
+     "arenas": [
+      "b_a1"
+     ]
+    }
+   ]
+  },
+  "carry-climb": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 508.77,
+     "metres": 2456.96,
+     "carry_m": 1637.8,
+     "maps": "ab",
+     "ticks": 30526,
+     "climb_s": 66.2,
+     "arenas": [
+      "a_a1",
+      "a_a2",
+      "a_a3",
+      "b_a1"
+     ]
+    },
+    {
+     "seconds": 3.15,
+     "metres": 7.82,
+     "carry_m": 6.82,
+     "maps": "b",
+     "ticks": 189,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "cross/gate-main": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 793.4,
+     "metres": 3315.92,
+     "carry_m": 0.0,
+     "maps": "def",
+     "ticks": 47604,
+     "climb_s": 200.6,
+     "arenas": [
+      "d_a1",
+      "d_a3",
+      "e_a1",
+      "e_a2",
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "cross/gate-walk": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 627.13,
+     "metres": 3671.12,
+     "carry_m": 0.0,
+     "maps": "def",
+     "ticks": 37628,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a2",
+      "d_a3",
+      "e_a1",
+      "e_a3",
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "cross/reverse": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 723.67,
+     "metres": 4280.21,
+     "carry_m": 0.0,
+     "maps": "fed",
+     "ticks": 43420,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a2",
+      "e_a3",
+      "e_a1",
+      "d_a3",
+      "d_a2"
+     ]
+    }
+   ]
+  },
+  "cross/stack-0": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 877.6,
+     "metres": 4157.52,
+     "carry_m": 2391.66,
+     "maps": "def",
+     "ticks": 52656,
+     "climb_s": 137.6,
+     "arenas": [
+      "d_a1",
+      "d_a3",
+      "e_a1",
+      "e_a2",
+      "e_a3",
+      "f_a1",
+      "f_a2"
+     ]
+    },
+    {
+     "seconds": 12.7,
+     "metres": 62.8,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 762,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "cross/stack-3": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 998.07,
+     "metres": 5014.82,
+     "carry_m": 2770.4,
+     "maps": "def",
+     "ticks": 59884,
+     "climb_s": 113.7,
+     "arenas": [
+      "d_a1",
+      "d_a3",
+      "e_a1",
+      "e_a3",
+      "f_a1",
+      "f_a2"
+     ]
+    },
+    {
+     "seconds": 12.7,
+     "metres": 62.8,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 762,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "d/carry-1": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 223.52,
+     "metres": 1059.35,
+     "carry_m": 526.24,
+     "maps": "d",
+     "ticks": 13411,
+     "climb_s": 35.2,
+     "arenas": [
+      "d_a1",
+      "d_a3"
+     ]
+    },
+    {
+     "seconds": 8.65,
+     "metres": 22.93,
+     "carry_m": 13.65,
+     "maps": "d",
+     "ticks": 519,
+     "climb_s": 0.0,
+     "arenas": []
+    },
+    {
+     "seconds": 1.0,
+     "metres": 0.0,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 60,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "d/carry-1-save": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 223.52,
+     "metres": 1059.35,
+     "carry_m": 526.24,
+     "maps": "d",
+     "ticks": 13411,
+     "climb_s": 35.2,
+     "arenas": [
+      "d_a1",
+      "d_a3"
+     ]
+    }
+   ]
+  },
+  "d/carry-2-save": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 313.27,
+     "metres": 1358.24,
+     "carry_m": 801.06,
+     "maps": "d",
+     "ticks": 18796,
+     "climb_s": 72.8,
+     "arenas": [
+      "d_a3",
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "d/field-loot": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 118.32,
+     "metres": 694.89,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 7099,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "d/fox-midboss": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 101.68,
+     "metres": 573.9,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 6101,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a2"
+     ]
+    }
+   ]
+  },
+  "d/ledge-w1": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 146.2,
+     "metres": 571.87,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 8772,
+     "climb_s": 43.0,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "d/ledge-w2": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 86.38,
+     "metres": 428.59,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 5183,
+     "climb_s": 6.9,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "d/main": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 207.37,
+     "metres": 882.21,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 12442,
+     "climb_s": 49.7,
+     "arenas": [
+      "d_a1",
+      "d_a3"
+     ]
+    }
+   ]
+  },
+  "d/main-look": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 86.55,
+     "metres": 473.73,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 5193,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "d/reverse": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 182.53,
+     "metres": 1085.55,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 10952,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a3",
+      "d_a2"
+     ]
+    }
+   ]
+  },
+  "d/reverse-fox": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 195.57,
+     "metres": 1163.96,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 11734,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a3",
+      "d_a2"
+     ]
+    }
+   ]
+  },
+  "d/rock-1": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 106.92,
+     "metres": 341.37,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 6415,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "d/rock-1-far": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 106.92,
+     "metres": 341.37,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 6415,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "d/rock-2": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 137.32,
+     "metres": 523.33,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 8239,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a2"
+     ]
+    }
+   ]
+  },
+  "d/rock-2-far": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 137.35,
+     "metres": 523.5,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 8241,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a2"
+     ]
+    }
+   ]
+  },
+  "d/rock-3": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 83.7,
+     "metres": 204.43,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 5022,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a3"
+     ]
+    }
+   ]
+  },
+  "d/rock-3-far": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 83.75,
+     "metres": 204.66,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 5025,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a3"
+     ]
+    }
+   ]
+  },
+  "d/streams": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 204.92,
+     "metres": 867.1,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 12295,
+     "climb_s": 49.7,
+     "arenas": [
+      "d_a1",
+      "d_a3"
+     ]
+    }
+   ]
+  },
+  "d/walk": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 183.95,
+     "metres": 1086.47,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 11037,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a2",
+      "d_a3"
+     ]
+    }
+   ]
+  },
+  "d/wall-2": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 209.88,
+     "metres": 989.28,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 12593,
+     "climb_s": 35.2,
+     "arenas": [
+      "d_a1",
+      "d_a3"
+     ]
+    }
+   ]
+  },
+  "d/wall-3": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 166.7,
+     "metres": 804.43,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 10002,
+     "climb_s": 22.3,
+     "arenas": [
+      "d_a2"
+     ]
+    }
+   ]
+  },
+  "direct-b": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 98.32,
+     "metres": 493.66,
+     "carry_m": 0.0,
+     "maps": "b",
+     "ticks": 5899,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "e/carry-1-save": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 129.55,
+     "metres": 758.01,
+     "carry_m": 357.37,
+     "maps": "e",
+     "ticks": 7773,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a3"
+     ]
+    }
+   ]
+  },
+  "e/carry-2-save": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 282.73,
+     "metres": 1032.91,
+     "carry_m": 632.27,
+     "maps": "e",
+     "ticks": 16964,
+     "climb_s": 97.1,
+     "arenas": [
+      "e_a3",
+      "e_a2"
+     ]
+    }
+   ]
+  },
+  "e/fox-artisan": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 73.95,
+     "metres": 410.81,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 4437,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a1"
+     ]
+    }
+   ]
+  },
+  "e/fox-wall2-carry": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 214.57,
+     "metres": 940.1,
+     "carry_m": 357.42,
+     "maps": "e",
+     "ticks": 12874,
+     "climb_s": 39.6,
+     "arenas": [
+      "e_a1",
+      "e_a3"
+     ]
+    },
+    {
+     "seconds": 7.37,
+     "metres": 16.27,
+     "carry_m": 9.05,
+     "maps": "e",
+     "ticks": 442,
+     "climb_s": 0.0,
+     "arenas": []
+    },
+    {
+     "seconds": 1.1,
+     "metres": 0.0,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 66,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "e/main": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 214.5,
+     "metres": 788.09,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 12870,
+     "climb_s": 72.3,
+     "arenas": [
+      "e_a1",
+      "e_a2"
+     ]
+    }
+   ]
+  },
+  "e/reverse": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 129.92,
+     "metres": 773.81,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 7795,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a3",
+      "e_a1"
+     ]
+    }
+   ]
+  },
+  "e/rock-1": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 85.47,
+     "metres": 214.76,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 5128,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a1"
+     ]
+    }
+   ]
+  },
+  "e/rock-1-far": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 85.28,
+     "metres": 213.7,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 5117,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a1"
+     ]
+    }
+   ]
+  },
+  "e/rock-2": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 116.77,
+     "metres": 400.73,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 7006,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a1",
+      "e_a2"
+     ]
+    }
+   ]
+  },
+  "e/rock-2-far": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 116.58,
+     "metres": 399.66,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 6995,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a1",
+      "e_a2"
+     ]
+    }
+   ]
+  },
+  "e/rock-3": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 102.3,
+     "metres": 315.46,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 6138,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a3"
+     ]
+    }
+   ]
+  },
+  "e/rock-3-far": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 102.15,
+     "metres": 314.56,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 6129,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a3"
+     ]
+    }
+   ]
+  },
+  "e/shop-west": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 78.63,
+     "metres": 459.76,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 4718,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a1",
+      "e_a2"
+     ]
+    }
+   ]
+  },
+  "e/walk": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 128.88,
+     "metres": 765.66,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 7733,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a1",
+      "e_a3"
+     ]
+    }
+   ]
+  },
+  "e/wall-2": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 126.02,
+     "metres": 442.7,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 7561,
+     "climb_s": 39.6,
+     "arenas": [
+      "e_a1"
+     ]
+    }
+   ]
+  },
+  "f/carry-1": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 237.42,
+     "metres": 1141.63,
+     "carry_m": 533.52,
+     "maps": "f",
+     "ticks": 14245,
+     "climb_s": 30.1,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    },
+    {
+     "seconds": 12.7,
+     "metres": 62.8,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 762,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "f/carry-1-down": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 288.08,
+     "metres": 1316.58,
+     "carry_m": 718.36,
+     "maps": "f",
+     "ticks": 17285,
+     "climb_s": 50.0,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "f/carry-1-save": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 237.42,
+     "metres": 1141.63,
+     "carry_m": 533.52,
+     "maps": "f",
+     "ticks": 14245,
+     "climb_s": 30.1,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "f/carry-2": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 251.77,
+     "metres": 1462.62,
+     "carry_m": 198.77,
+     "maps": "f",
+     "ticks": 15106,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "f/carry-2-up": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 314.63,
+     "metres": 1618.94,
+     "carry_m": 364.97,
+     "maps": "f",
+     "ticks": 18878,
+     "climb_s": 28.1,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "f/fox": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 69.52,
+     "metres": 390.93,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 4171,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "f/gully": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 271.05,
+     "metres": 1606.33,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 16263,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "f/main": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 367.47,
+     "metres": 1633.72,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 22048,
+     "climb_s": 78.6,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "f/ravine": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 205.48,
+     "metres": 1088.8,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 12329,
+     "climb_s": 17.8,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "f/rock-1": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 104.43,
+     "metres": 324.35,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 6266,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "f/rock-1-far": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 104.27,
+     "metres": 323.42,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 6256,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "f/rock-2": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 244.98,
+     "metres": 1155.26,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 14699,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "f/rock-2-far": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 244.85,
+     "metres": 1154.5,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 14691,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "f/walk": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 310.25,
+     "metres": 1807.18,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 18615,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "f/wall-left": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 214.33,
+     "metres": 668.61,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 12860,
+     "climb_s": 87.5,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "fork-c": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 87.22,
+     "metres": 384.42,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 5233,
+     "climb_s": 0.0,
+     "arenas": [
+      "c_a1"
+     ]
+    }
+   ]
+  },
+  "fox-turns": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 36.95,
+     "metres": 193.37,
+     "carry_m": 0.0,
+     "maps": "a",
+     "ticks": 2217,
+     "climb_s": 0.0,
+     "arenas": []
+    },
+    {
+     "seconds": 50.42,
+     "metres": 267.42,
+     "carry_m": 0.0,
+     "maps": "b",
+     "ticks": 3025,
+     "climb_s": 0.0,
+     "arenas": []
+    },
+    {
+     "seconds": 37.45,
+     "metres": 199.77,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 2247,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "gate-left": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 570.0,
+     "metres": 2827.83,
+     "carry_m": 0.0,
+     "maps": "abc",
+     "ticks": 34200,
+     "climb_s": 80.7,
+     "arenas": [
+      "a_a1",
+      "a_a2",
+      "a_a3",
+      "b_a1",
+      "c_a1"
+     ]
+    }
+   ]
+  },
+  "gate-right": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 576.83,
+     "metres": 2878.53,
+     "carry_m": 0.0,
+     "maps": "abc",
+     "ticks": 34610,
+     "climb_s": 78.1,
+     "arenas": [
+      "a_a1",
+      "a_a2",
+      "a_a3",
+      "b_a1",
+      "c_a1"
+     ]
+    }
+   ]
+  },
+  "gravel-a": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 79.33,
+     "metres": 459.07,
+     "carry_m": 0.0,
+     "maps": "a",
+     "ticks": 4760,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "high-left": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 668.83,
+     "metres": 2702.66,
+     "carry_m": 0.0,
+     "maps": "abc",
+     "ticks": 40130,
+     "climb_s": 185.0,
+     "arenas": [
+      "b_a1",
+      "c_a1"
+     ]
+    }
+   ]
+  },
+  "high-right": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 660.58,
+     "metres": 3015.84,
+     "carry_m": 0.0,
+     "maps": "abc",
+     "ticks": 39635,
+     "climb_s": 127.4,
+     "arenas": [
+      "a_a1",
+      "a_a2",
+      "a_a3",
+      "b_a1",
+      "c_a1"
+     ]
+    }
+   ]
+  },
+  "high-wall": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 203.25,
+     "metres": 730.24,
+     "carry_m": 0.0,
+     "maps": "ab",
+     "ticks": 12195,
+     "climb_s": 71.8,
+     "arenas": []
+    }
+   ]
+  },
+  "homeward": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 179.3,
+     "metres": 1059.54,
+     "carry_m": 0.0,
+     "maps": "a",
+     "ticks": 10758,
+     "climb_s": 0.0,
+     "arenas": [
+      "a_a3",
+      "a_a2",
+      "a_a1"
+     ]
+    }
+   ]
+  },
+  "look-up": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 130.37,
+     "metres": 284.44,
+     "carry_m": 0.0,
+     "maps": "a",
+     "ticks": 7822,
+     "climb_s": 74.0,
+     "arenas": []
+    }
+   ]
+  },
+  "portals20": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 2051.5,
+     "metres": 12042.7,
+     "carry_m": 0.0,
+     "maps": "abc",
+     "ticks": 123090,
+     "climb_s": 16.9,
+     "arenas": [
+      "a_a1",
+      "a_a2",
+      "a_a3",
+      "b_a1"
+     ]
+    }
+   ]
+  },
+  "reward-recovery-b": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 84.48,
+     "metres": 429.18,
+     "carry_m": 0.0,
+     "maps": "b",
+     "ticks": 5069,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "reward-recovery-c": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 188.17,
+     "metres": 761.86,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 11290,
+     "climb_s": 37.8,
+     "arenas": [
+      "c_a3"
+     ]
+    }
+   ]
+  },
+  "rework/a-hollow-artisan": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 251.03,
+     "metres": 988.37,
+     "carry_m": 0.0,
+     "maps": "ab",
+     "ticks": 15062,
+     "climb_s": 71.8,
+     "arenas": [
+      "a_a3"
+     ]
+    }
+   ]
+  },
+  "rework/a-hollow-turn": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 106.62,
+     "metres": 627.51,
+     "carry_m": 0.0,
+     "maps": "a",
+     "ticks": 6397,
+     "climb_s": 0.0,
+     "arenas": [
+      "a_a3"
+     ]
+    }
+   ]
+  },
+  "rework/a-hollow-up": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 119.0,
+     "metres": 702.13,
+     "carry_m": 0.0,
+     "maps": "a",
+     "ticks": 7140,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "rework/a-hollow-yard": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 223.2,
+     "metres": 842.13,
+     "carry_m": 0.0,
+     "maps": "ab",
+     "ticks": 13392,
+     "climb_s": 71.8,
+     "arenas": [
+      "a_a3"
+     ]
+    }
+   ]
+  },
+  "rework/b-yard-back": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 143.63,
+     "metres": 748.2,
+     "carry_m": 0.0,
+     "maps": "b",
+     "ticks": 8618,
+     "climb_s": 0.0,
+     "arenas": [
+      "b_a1"
+     ]
+    }
+   ]
+  },
+  "rework/b-yard-east": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 234.98,
+     "metres": 1237.55,
+     "carry_m": 693.18,
+     "maps": "b",
+     "ticks": 14099,
+     "climb_s": 0.0,
+     "arenas": [
+      "b_a2"
+     ]
+    }
+   ]
+  },
+  "rework/b-yard-west": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 256.37,
+     "metres": 1366.56,
+     "carry_m": 822.19,
+     "maps": "b",
+     "ticks": 15382,
+     "climb_s": 0.0,
+     "arenas": [
+      "b_a1"
+     ]
+    }
+   ]
+  },
+  "rework/c-gap-home": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 120.78,
+     "metres": 710.35,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 7247,
+     "climb_s": 0.0,
+     "arenas": [
+      "c_a3"
+     ]
+    }
+   ]
+  },
+  "rework/c-gap-yard": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 159.93,
+     "metres": 776.96,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 9596,
+     "climb_s": 20.3,
+     "arenas": [
+      "c_a3"
+     ]
+    }
+   ]
+  },
+  "rework/c-west-home": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 293.82,
+     "metres": 1745.17,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 17629,
+     "climb_s": 0.0,
+     "arenas": [
+      "c_a3"
+     ]
+    }
+   ]
+  },
+  "rework/d-fork": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 135.62,
+     "metres": 800.37,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 8137,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a2"
+     ]
+    }
+   ]
+  },
+  "rework/d-neck-back": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 67.43,
+     "metres": 389.85,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 4046,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "rework/d-neck-ford": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 93.17,
+     "metres": 536.84,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 5590,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "rework/d-neck-fox": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 78.57,
+     "metres": 446.28,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 4714,
+     "climb_s": 0.0,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "rework/d-shelf-down": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 128.82,
+     "metres": 660.83,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 7729,
+     "climb_s": 8.8,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "rework/d-shelf-left": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 109.12,
+     "metres": 516.85,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 6547,
+     "climb_s": 11.0,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "rework/d-shelf-right": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 106.67,
+     "metres": 513.74,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 6400,
+     "climb_s": 10.4,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "rework/e-a3-up": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 179.23,
+     "metres": 758.59,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 10754,
+     "climb_s": 31.5,
+     "arenas": [
+      "e_a1",
+      "e_a3"
+     ]
+    }
+   ]
+  },
+  "rework/e-carry-maru": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 171.77,
+     "metres": 736.17,
+     "carry_m": 332.74,
+     "maps": "e",
+     "ticks": 10306,
+     "climb_s": 31.5,
+     "arenas": [
+      "e_a3"
+     ]
+    }
+   ]
+  },
+  "rework/e-maru-a3": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 213.48,
+     "metres": 774.87,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 12809,
+     "climb_s": 70.1,
+     "arenas": [
+      "e_a1",
+      "e_a2",
+      "e_a3"
+     ]
+    }
+   ]
+  },
+  "rework/e-maru-back": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 88.12,
+     "metres": 517.28,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 5287,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "rework/e-maru-down": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 84.63,
+     "metres": 269.93,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 5078,
+     "climb_s": 23.8,
+     "arenas": [
+      "e_a3"
+     ]
+    }
+   ]
+  },
+  "rework/e-maru-up": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 251.73,
+     "metres": 852.75,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 15104,
+     "climb_s": 90.6,
+     "arenas": [
+      "e_a1",
+      "e_a2"
+     ]
+    }
+   ]
+  },
+  "rework/e-rock-4": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 97.37,
+     "metres": 285.67,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 5842,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a4"
+     ]
+    }
+   ]
+  },
+  "rework/e-rock-4-far": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 97.45,
+     "metres": 286.17,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 5847,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a4"
+     ]
+    }
+   ]
+  },
+  "rework/e-tiers-down": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 180.53,
+     "metres": 878.7,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 10832,
+     "climb_s": 13.5,
+     "arenas": [
+      "e_a1",
+      "e_a2",
+      "e_a4"
+     ]
+    }
+   ]
+  },
+  "rework/e-tiers-up": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 130.05,
+     "metres": 533.42,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 7803,
+     "climb_s": 16.5,
+     "arenas": [
+      "e_a4",
+      "e_a2"
+     ]
+    }
+   ]
+  },
+  "rework/e-west-back": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 129.53,
+     "metres": 767.49,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 7772,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a1",
+      "e_a2",
+      "e_a4"
+     ]
+    }
+   ]
+  },
+  "rework/e-west-walk": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 71.45,
+     "metres": 418.78,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 4287,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a4",
+      "e_a2"
+     ]
+    }
+   ]
+  },
+  "rework/f-ledge-drop": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 269.82,
+     "metres": 1603.96,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 16189,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "rework/f-ledge-regain": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 431.47,
+     "metres": 2309.67,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 25888,
+     "climb_s": 33.9,
+     "arenas": [
+      "f_a1",
+      "f_a2",
+      "f_a3"
+     ]
+    }
+   ]
+  },
+  "rework/f-ledge-turn": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 332.02,
+     "metres": 1974.78,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 19921,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "rework/f-lookout-in": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 132.25,
+     "metres": 557.15,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 7935,
+     "climb_s": 19.0,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "rework/f-lookout-out": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 163.55,
+     "metres": 742.51,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 9813,
+     "climb_s": 21.1,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "rework/f-lookout-right": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 93.12,
+     "metres": 376.79,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 5587,
+     "climb_s": 19.6,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "rework/f-rock-3": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 98.58,
+     "metres": 293.3,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 5915,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a3"
+     ]
+    }
+   ]
+  },
+  "rework/f-rock-3-far": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 98.73,
+     "metres": 294.17,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 5924,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a3"
+     ]
+    }
+   ]
+  },
+  "rework/f-saddle": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 289.08,
+     "metres": 1714.45,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 17345,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a2",
+      "f_a3"
+     ]
+    }
+   ]
+  },
+  "rework/f-slot-in": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 103.65,
+     "metres": 610.49,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 6219,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a3"
+     ]
+    }
+   ]
+  },
+  "rework/f-slot-out": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 59.28,
+     "metres": 346.24,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 3557,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a3",
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "rework/f-sunny-down": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 137.55,
+     "metres": 813.16,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 8253,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "rework/f-sunny-up": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 103.97,
+     "metres": 602.96,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 6238,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "rework/f-valley-down": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 273.05,
+     "metres": 1452.14,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 16383,
+     "climb_s": 22.8,
+     "arenas": [
+      "f_a1",
+      "f_a3"
+     ]
+    }
+   ]
+  },
+  "rework/f-valley-left": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 153.05,
+     "metres": 635.14,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 9183,
+     "climb_s": 34.0,
+     "arenas": [
+      "f_a3"
+     ]
+    }
+   ]
+  },
+  "rework/f-valley-loot": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 133.88,
+     "metres": 637.43,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 8033,
+     "climb_s": 19.8,
+     "arenas": [
+      "f_a3"
+     ]
+    }
+   ]
+  },
+  "rework/f-valley-right": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 154.33,
+     "metres": 643.93,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 9260,
+     "climb_s": 32.6,
+     "arenas": [
+      "f_a3"
+     ]
+    }
+   ]
+  },
+  "round-trip": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 663.83,
+     "metres": 3818.08,
+     "carry_m": 0.0,
+     "maps": "abc",
+     "ticks": 39830,
+     "climb_s": 16.9,
+     "arenas": [
+      "a_a1",
+      "a_a2",
+      "a_a3",
+      "b_a1"
+     ]
+    }
+   ]
+  },
+  "side-b": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 104.83,
+     "metres": 501.38,
+     "carry_m": 0.0,
+     "maps": "b",
+     "ticks": 6290,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "sight-a": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 103.03,
+     "metres": 360.33,
+     "carry_m": 0.0,
+     "maps": "a",
+     "ticks": 6182,
+     "climb_s": 22.8,
+     "arenas": [
+      "a_a3"
+     ]
+    }
+   ]
+  },
+  "sight-b": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 98.7,
+     "metres": 495.99,
+     "carry_m": 0.0,
+     "maps": "b",
+     "ticks": 5922,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "sight-c": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 184.98,
+     "metres": 761.86,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 11099,
+     "climb_s": 37.8,
+     "arenas": [
+      "c_a3"
+     ]
+    }
+   ]
+  },
+  "sightline/f-cliff-fruit": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 111.7,
+     "metres": 557.92,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 6702,
+     "climb_s": 10.8,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "sightline/f-cliff-herb": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 233.9,
+     "metres": 1265.25,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 14034,
+     "climb_s": 13.8,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "sightline/f-north-gully": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 237.38,
+     "metres": 1375.85,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 14243,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1",
+      "f_a2"
+     ]
+    }
+   ]
+  },
+  "sightline/f-pass-main": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 210.85,
+     "metres": 728.75,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 12651,
+     "climb_s": 78.6,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "sightline/f-pass-walk": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 153.63,
+     "metres": 902.23,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 9218,
+     "climb_s": 0.0,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "sightline/f-sansam": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 126.57,
+     "metres": 462.91,
+     "carry_m": 0.0,
+     "maps": "f",
+     "ticks": 7594,
+     "climb_s": 41.6,
+     "arenas": [
+      "f_a1"
+     ]
+    }
+   ]
+  },
+  "sightline/fruit-east": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 62.28,
+     "metres": 364.58,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 3737,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a1"
+     ]
+    }
+   ]
+  },
+  "sightline/fruit-ford": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 25.32,
+     "metres": 144.5,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 1519,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "sightline/fruit-shelf": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 149.02,
+     "metres": 625.71,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 8941,
+     "climb_s": 35.2,
+     "arenas": [
+      "d_a1"
+     ]
+    }
+   ]
+  },
+  "sightline/fruit-stroll": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 37.3,
+     "metres": 144.27,
+     "carry_m": 0.0,
+     "maps": "d",
+     "ticks": 2238,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "sightline/fruit-west": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 41.47,
+     "metres": 239.66,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 2488,
+     "climb_s": 0.0,
+     "arenas": [
+      "e_a1"
+     ]
+    }
+   ]
+  },
+  "sightline/ginseng": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 121.12,
+     "metres": 453.36,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 7267,
+     "climb_s": 37.8,
+     "arenas": [
+      "e_a1",
+      "e_a2"
+     ]
+    }
+   ]
+  },
+  "sightline/herb": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 93.05,
+     "metres": 368.54,
+     "carry_m": 0.0,
+     "maps": "e",
+     "ticks": 5583,
+     "climb_s": 22.2,
+     "arenas": [
+      "e_a1"
+     ]
+    }
+   ]
+  },
+  "stones-loop": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 1042.42,
+     "metres": 5106.93,
+     "carry_m": 2411.97,
+     "maps": "abc",
+     "ticks": 62545,
+     "climb_s": 93.1,
+     "arenas": [
+      "a_a1",
+      "a_a2",
+      "a_a3",
+      "b_a1",
+      "c_a1",
+      "c_a2"
+     ]
+    },
+    {
+     "seconds": 1.17,
+     "metres": 0.0,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 70,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "stones-waterfall": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 985.73,
+     "metres": 5028.26,
+     "carry_m": 2171.57,
+     "maps": "abc",
+     "ticks": 59144,
+     "climb_s": 66.2,
+     "arenas": [
+      "a_a1",
+      "a_a2",
+      "a_a3",
+      "b_a1",
+      "b_a2",
+      "c_a1",
+      "c_a2"
+     ]
+    },
+    {
+     "seconds": 1.17,
+     "metres": 0.0,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 70,
+     "climb_s": 0.0,
+     "arenas": []
+    }
+   ]
+  },
+  "summit-left": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 234.87,
+     "metres": 962.71,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 14092,
+     "climb_s": 63.9,
+     "arenas": [
+      "c_a1"
+     ]
+    }
+   ]
+  },
+  "summit-right": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 241.7,
+     "metres": 1013.41,
+     "carry_m": 0.0,
+     "maps": "c",
+     "ticks": 14502,
+     "climb_s": 61.2,
+     "arenas": [
+      "c_a1"
+     ]
+    }
+   ]
+  },
+  "upper-wall": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 128.18,
+     "metres": 284.44,
+     "carry_m": 0.0,
+     "maps": "a",
+     "ticks": 7691,
+     "climb_s": 71.8,
+     "arenas": []
+    }
+   ]
+  },
+  "west-fork": {
+   "ok": true,
+   "phases": [
+    {
+     "seconds": 451.48,
+     "metres": 2693.83,
+     "carry_m": 1473.81,
+     "maps": "bc",
+     "ticks": 27089,
+     "climb_s": 0.0,
+     "arenas": [
+      "b_a1"
+     ]
+    }
+   ]
+  }
+ }
+}

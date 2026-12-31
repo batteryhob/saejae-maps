@@ -1,0 +1,221 @@
+{
+  "project_sha256": "659b1dd3cd57045c7693193f0d870d127aa7cf61728ed1bbbdc2253b01bc8116",
+  "baseline": "eca9902890d6ee915a4f0512663267a452cd7f8733274058b5d1b241d8c5a026",
+  "paired": {
+    "gate-left": [
+      {
+        "frames": "9dec1b17df0f8dea3fb578f311152f47c6b908687b09043e3c2f8a6ad999531b",
+        "events": "960c603b143158198f9f494514e53575f561cd2877e191b53119d039b97073c2"
+      }
+    ],
+    "gate-right": [
+      {
+        "frames": "ba39067a550487fb95611cf04d2df624469fd949d569806f3af0a89df63f5614",
+        "events": "81e838c40b2396663a798e9c574413bb741d0a15cb37ab745faff5fe7d9f1f91"
+      }
+    ],
+    "high-left": [
+      {
+        "frames": "54b80418b50ce9199cc8e4dbf49e0f9436675198d141c9f345738e1ad7fe5b8d",
+        "events": "1a75127b62d9b73dc78224380fb3b6d604024afccf499f0bca09b3a4c5fdab57"
+      }
+    ],
+    "round-trip": [
+      {
+        "frames": "52d0d79271af4242fabfc2ec5b41254260e9fd97441f622108e730f8b86f20b4",
+        "events": "7c67e56a0d6dd908e1141465cb75863d228602cc117adf8da9df6df4d8cfa540"
+      }
+    ],
+    "stones-loop": [
+      {
+        "frames": "7854494024b4ef56ca94132738524001e3b33ac82774e9ef9c7d630f1c09c6a7",
+        "events": "1f4ac079dee57c0f3747568dc723a429064e098c5e9f5bd1ffcfe849ff5d03cd"
+      },
+      {
+        "frames": "f0015fae9713adb5a595bd95fd04f6192d7d186b4de5349b97c4dc38958afc24",
+        "events": "a08b852c155de12e0173dcb9128826b087db6cdd2ed6b8a85eeffbffa672b524"
+      }
+    ],
+    "first-main": [
+      {
+        "events": "76dbb9ea897e749417587da853ab38ae9514c948b4e47e1a9cfb7dff140ea7e2",
+        "frames": "0f83bee4dd31d9046c9f0ecc65dd7f834d0d953d062ada28c75750366c0048e6"
+      }
+    ],
+    "first-walk": [
+      {
+        "events": "1b0b274b0dae00f6e5846e6e402bcaad0cc085f986f9159ea2f3493dfa3633cb",
+        "frames": "dd93ee932661992b621d0636b6095afe0e41cfe97a0af38d605a8afb4edfb139"
+      }
+    ],
+    "gate-main": [
+      {
+        "events": "f5400bb274a2b7e422d6f598656d95c16396f3c6c9f769697bb74cb867924225",
+        "frames": "dd3f0ec58868182fbb097fedc79235079df946513c862f07aee834991858db6a"
+      }
+    ],
+    "gate-walk": [
+      {
+        "events": "434de2fcc329fdefd7cf5c46d0ab53b982cd0afae32eae084040f655589a1800",
+        "frames": "c9d50d46c1eb6207b104650b02de9f4b62fadbc0f780503f77e57fc262dfa853"
+      }
+    ]
+  },
+  "previous_archive": {
+    "reverse": {
+      "plan": "aed9d8bc6fe02b54a04ea14061122c2f446a4d516efaf790c5c1432278cfedfd",
+      "traces": [
+        {
+          "frames": "e2a0ce05b7cbfd9ee6e71e64c28fe5504fa3b10129d756f5ca10ddc0bc26ea62",
+          "events": "1ac59cd586f5454853f2d2b07704358041e019bee6dd1b846393b365043b4861"
+        }
+      ],
+      "phases": [
+        {
+          "mode": "map",
+          "ticks": 43418,
+          "portals": [
+            "f>EF>e",
+            "e>DE>d"
+          ],
+          "metres": 4280.18,
+          "carry_metres": 0.0,
+          "run_carry_ticks": 0,
+          "waist_ticks": 0,
+          "fox_audit": [],
+          "saves": [],
+          "resume_checks": 0,
+          "gate": [
+            "shut"
+          ],
+          "boss_events": 0
+        }
+      ]
+    },
+    "stack-0": {
+      "plan": "ca0adf14a980c0eff40c9525e7f3e7223464111394e666fc76cd360705fc6aa9",
+      "traces": [
+        {
+          "frames": "5fd3d2b22d03fa01e1d612543e385d8bc43abb984cd9304c823647f42576f3a3",
+          "events": "e262cb2f5f4d9b6d15fd8b03a8328409398b3e87af32426778dbd260ab921ff3"
+        },
+        {
+          "frames": "db327b1380c108c208eb216d6c88190472b710dd1062048753b3ffc397932ac2",
+          "events": "473b93d316b1c0b5d7c47ab31732149b0f561074f0c8eb4d7288f654c3b0131b"
+        }
+      ],
+      "phases": [
+        {
+          "mode": "new",
+          "ticks": 52620,
+          "portals": [
+            "d>DE>e",
+            "e>EF>f"
+          ],
+          "metres": 4154.02,
+          "carry_metres": 2389.78,
+          "run_carry_ticks": 22235,
+          "waist_ticks": 4608,
+          "fox_audit": [],
+          "saves": [
+            "f_prayer"
+          ],
+          "resume_checks": 0,
+          "gate": [],
+          "boss_events": 0
+        },
+        {
+          "mode": "resume",
+          "ticks": 762,
+          "portals": [],
+          "metres": 62.8,
+          "carry_metres": 0.0,
+          "run_carry_ticks": 0,
+          "waist_ticks": 0,
+          "fox_audit": [],
+          "saves": [],
+          "resume_checks": 1,
+          "gate": [
+            "open"
+          ],
+          "boss_events": 1
+        }
+      ]
+    },
+    "stack-3": {
+      "plan": "9caf97d8cdfc633bf1109b812a42b6365e7f63b59cd558b9de49fefa08704e04",
+      "traces": [
+        {
+          "frames": "fb00007bed0f93253700a45013b06867fb3aec551ded34fcb9080bdcfb4c7679",
+          "events": "26bf464596d88b3844ffc2846b5bbd0642ca078205c31bd93c84fd066c19f4f3"
+        },
+        {
+          "frames": "db327b1380c108c208eb216d6c88190472b710dd1062048753b3ffc397932ac2",
+          "events": "16e4c8774815ee949acc8f428080dc906f79263bf1e749b9f2204ab52112b233"
+        }
+      ],
+      "phases": [
+        {
+          "mode": "new",
+          "ticks": 59926,
+          "portals": [
+            "d>DE>e",
+            "e>EF>f"
+          ],
+          "metres": 5018.05,
+          "carry_metres": 2768.37,
+          "run_carry_ticks": 25827,
+          "waist_ticks": 4984,
+          "fox_audit": [
+            [
+              "d_fox1",
+              [
+                "d_midboss",
+                "d_stone1"
+              ],
+              204
+            ],
+            [
+              "e_fox1",
+              [
+                "e_stone1",
+                "e_artisan"
+              ],
+              82
+            ],
+            [
+              "f_fox1",
+              [
+                "f_stone1",
+                "f_stone2"
+              ],
+              146
+            ]
+          ],
+          "saves": [
+            "f_prayer"
+          ],
+          "resume_checks": 0,
+          "gate": [],
+          "boss_events": 0
+        },
+        {
+          "mode": "resume",
+          "ticks": 762,
+          "portals": [],
+          "metres": 62.8,
+          "carry_metres": 0.0,
+          "run_carry_ticks": 0,
+          "waist_ticks": 0,
+          "fox_audit": [],
+          "saves": [],
+          "resume_checks": 1,
+          "gate": [
+            "open"
+          ],
+          "boss_events": 1
+        }
+      ]
+    }
+  }
+}

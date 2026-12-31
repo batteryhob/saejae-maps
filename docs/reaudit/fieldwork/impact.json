@@ -1,0 +1,138 @@
+{
+  "fall": {
+    "start": [
+      -66.2841262817383,
+      19.1346645355225,
+      10.4099655151367
+    ],
+    "end": [
+      -61.3876457214355,
+      12.3466472625732,
+      8.9855432510376
+    ],
+    "start_tick": 15512,
+    "end_tick": 15563,
+    "air_ticks": 50,
+    "drop_m": 6.7880172729493005,
+    "landing_floor": "f_f1"
+  },
+  "views": {
+    "f-lip-approach": {
+      "distance_to_takeoff": 22.225,
+      "pixel": [
+        1183,
+        638
+      ],
+      "pitch": -7.99999993802907,
+      "yaw": -28.9999894233499,
+      "live": "srgba(206,206,206,1)",
+      "static": "srgba(206,206,206,1)",
+      "control_ray_clear": false,
+      "control_ray_gap_m": 0.10419088963679012
+    },
+    "f-lip-approach-rest": {
+      "distance_to_takeoff": 21.928,
+      "pixel": [
+        1173,
+        634
+      ],
+      "pitch": -7.99999993802907,
+      "yaw": -28.9999894233499,
+      "live": "srgba(206,206,206,1)",
+      "static": "srgba(206,206,206,1)",
+      "control_ray_clear": false,
+      "control_ray_gap_m": 0.10419088963679012
+    },
+    "f-lip-approach-check": {
+      "distance_to_takeoff": 21.928,
+      "pixel": [
+        703,
+        522
+      ],
+      "pitch": -8.00000079180271,
+      "yaw": -74.807981563834,
+      "live": "srgba(206,206,206,1)",
+      "static": "srgba(206,206,206,1)",
+      "control_ray_clear": false,
+      "control_ray_gap_m": 0.10419088963679012
+    },
+    "f-lip": {
+      "distance_to_takeoff": 7.366,
+      "pixel": [
+        960,
+        661
+      ],
+      "pitch": -7.99999993802907,
+      "yaw": -28.9999894233499,
+      "live": "srgba(196,196,196,1)",
+      "static": "srgba(196,196,196,1)",
+      "control_ray_clear": false,
+      "control_ray_gap_m": 0.10419088963679012
+    },
+    "f-lip-ahead": {
+      "distance_to_takeoff": 7.366,
+      "pixel": [
+        635,
+        590
+      ],
+      "pitch": -8.00000079180271,
+      "yaw": -74.807981563834,
+      "live": "srgba(204,204,204,1)",
+      "static": "srgba(204,204,204,1)",
+      "control_ray_clear": false,
+      "control_ray_gap_m": 0.10419088963679012
+    },
+    "f-lip-down": {
+      "distance_to_takeoff": 7.366,
+      "pixel": [
+        635,
+        400
+      ],
+      "pitch": -32.1627119336189,
+      "yaw": -74.807981563834,
+      "live": "srgba(231,231,231,1)",
+      "static": "srgba(207,207,207,1)",
+      "control_ray_clear": false,
+      "control_ray_gap_m": 0.10419088963679012
+    },
+    "f-edge": {
+      "distance_to_takeoff": 1.243,
+      "pixel": [
+        635,
+        683
+      ],
+      "pitch": -8.00000079180271,
+      "yaw": -74.807981563834,
+      "live": "srgba(206,206,206,1)",
+      "static": "srgba(206,206,206,1)",
+      "control_ray_clear": false,
+      "control_ray_gap_m": 0.10419088963679012
+    },
+    "f-edge-down": {
+      "distance_to_takeoff": 1.243,
+      "pixel": [
+        636,
+        497
+      ],
+      "pitch": -32.1627119336189,
+      "yaw": -74.807981563834,
+      "live": "srgba(216,216,216,1)",
+      "static": "srgba(216,216,216,1)",
+      "control_ray_clear": false,
+      "control_ray_gap_m": 0.10419088963679012
+    },
+    "f-edge-deep": {
+      "distance_to_takeoff": 1.243,
+      "pixel": [
+        636,
+        337
+      ],
+      "pitch": -56.3254213678878,
+      "yaw": -74.807981563834,
+      "live": "srgba(255,255,255,1)",
+      "static": "srgba(217,217,217,1)",
+      "control_ray_clear": true,
+      "control_ray_gap_m": 0.10419088963679012
+    }
+  }
+}

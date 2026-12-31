@@ -1,0 +1,94 @@
+{
+  "1": {
+    "fields": "abc",
+    "tests": [
+      "gate-left",
+      "gate-right",
+      "high-left",
+      "round-trip",
+      "stones-loop"
+    ],
+    "frames": 211396,
+    "matches_runtime_for_stage": true,
+    "changed_exit_lists_only": [],
+    "other_maps_changed_after_play": [
+      "maps/g_data.gd",
+      "maps/h_data.gd",
+      "maps/i_data.gd",
+      "maps/k_data.gd",
+      "maps/l_data.gd"
+    ]
+  },
+  "2": {
+    "fields": "def",
+    "tests": [
+      "cross-gate-main",
+      "cross-gate-walk",
+      "cross-reverse",
+      "cross-stack-0",
+      "cross-stack-3"
+    ],
+    "frames": 242721,
+    "matches_runtime_for_stage": true,
+    "changed_exit_lists_only": [],
+    "other_maps_changed_after_play": [
+      "maps/k_data.gd",
+      "maps/l_data.gd"
+    ]
+  },
+  "3": {
+    "fields": "ghi",
+    "tests": [
+      "story",
+      "return",
+      "cross",
+      "all"
+    ],
+    "frames": 240365,
+    "matches_runtime_for_stage": true,
+    "changed_exit_lists_only": [],
+    "other_maps_changed_after_play": [
+      "maps/k_data.gd",
+      "maps/l_data.gd"
+    ]
+  },
+  "4": {
+    "fields": "jkl",
+    "tests": [
+      "cross-forward",
+      "cross-without-j_story",
+      "cross-without-l_help",
+      "cross-round"
+    ],
+    "frames": 322599,
+    "matches_runtime_for_stage": false,
+    "changed_exit_lists_only": [
+      "maps/k_data.gd",
+      "maps/l_data.gd"
+    ],
+    "other_maps_changed_after_play": [
+      "maps/g_data.gd",
+      "maps/h_data.gd",
+      "maps/i_data.gd"
+    ]
+  },
+  "5": {
+    "fields": "mno",
+    "tests": [
+      "cross-forward",
+      "cross-round"
+    ],
+    "frames": 176566,
+    "matches_runtime_for_stage": true,
+    "changed_exit_lists_only": [],
+    "other_maps_changed_after_play": [
+      "maps/b_data.gd",
+      "maps/c_data.gd",
+      "maps/g_data.gd",
+      "maps/h_data.gd",
+      "maps/i_data.gd",
+      "maps/k_data.gd",
+      "maps/l_data.gd"
+    ]
+  }
+}

@@ -1,0 +1,2605 @@
+{
+  "runtime_sha256": "1c9e3b245948530abe306dbc961390cc00e858f9e8c80532f21eecb96265a9a4",
+  "count": {
+    "clear": 53
+  },
+  "changes": {},
+  "targets": [
+    {
+      "map": "f",
+      "pair": "f_b1-f_w1",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 0.754,
+        "foot": [
+          -47.0,
+          2.04,
+          88.5
+        ],
+        "camera": [
+          -48.6,
+          2.05,
+          91.74
+        ],
+        "yaw_deg": -26.2,
+        "pitch_deg": 26.88,
+        "fov_deg": 66.17,
+        "pixel": [
+          535,
+          377
+        ],
+        "mark": [
+          33.35,
+          153.96,
+          -229.1
+        ],
+        "mark_by": "both",
+        "mark_r_m": 5.18,
+        "far_m": 364.3,
+        "terrain_px": [
+          195,
+          50
+        ],
+        "body_px": [
+          195,
+          50
+        ],
+        "art_px": [
+          147,
+          10
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b4-f_fox1",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          9.0,
+          24.39,
+          -15.0
+        ],
+        "camera": [
+          5.8,
+          26.66,
+          -19.4
+        ],
+        "yaw_deg": -143.97,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          300
+        ],
+        "mark": [
+          17.0,
+          26.03,
+          -4.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 19.1,
+        "terrain_px": [
+          0,
+          278
+        ],
+        "body_px": [
+          0,
+          278
+        ],
+        "art_px": [
+          0,
+          278
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b5-f_w1",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          0.0,
+          30.0,
+          -138.0
+        ],
+        "camera": [
+          -0.82,
+          30.05,
+          -135.77
+        ],
+        "yaw_deg": -20.11,
+        "pitch_deg": 42.19,
+        "fov_deg": 70.18,
+        "pixel": [
+          640,
+          278
+        ],
+        "mark": [
+          33.35,
+          153.96,
+          -229.1
+        ],
+        "mark_by": "both",
+        "mark_r_m": 2.45,
+        "far_m": 158.8,
+        "terrain_px": [
+          181,
+          349
+        ],
+        "body_px": [
+          181,
+          349
+        ],
+        "art_px": [
+          181,
+          349
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b7-f_stone1",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          95.0,
+          136.91,
+          -272.0
+        ],
+        "camera": [
+          92.33,
+          139.16,
+          -276.63
+        ],
+        "yaw_deg": -150.01,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          541,
+          372
+        ],
+        "mark": [
+          113.0,
+          134.04,
+          -252.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 32.6,
+        "terrain_px": [
+          0,
+          55
+        ],
+        "body_px": [
+          0,
+          55
+        ],
+        "art_px": [
+          0,
+          55
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b8-f_w3",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          143.0,
+          83.93,
+          -240.0
+        ],
+        "camera": [
+          144.6,
+          83.31,
+          -236.85
+        ],
+        "yaw_deg": 26.91,
+        "pitch_deg": 42.19,
+        "fov_deg": 68.95,
+        "pixel": [
+          640,
+          197
+        ],
+        "mark": [
+          131.08,
+          134.0,
+          -263.49
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 58.8,
+        "terrain_px": [
+          164,
+          402
+        ],
+        "body_px": [
+          164,
+          402
+        ],
+        "art_px": [
+          164,
+          402
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b10-BOSS",
+      "type": "props",
+      "window": "full",
+      "first": {
+        "keep": 0.667,
+        "foot": [
+          -86.0,
+          161.54,
+          -340.0
+        ],
+        "camera": [
+          -80.89,
+          163.8,
+          -338.13
+        ],
+        "yaw_deg": 69.87,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          526,
+          386
+        ],
+        "mark": [
+          -240.0,
+          134.08,
+          -362.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 2.27,
+        "far_m": 163.6,
+        "terrain_px": [
+          0,
+          192
+        ],
+        "body_px": [
+          0,
+          192
+        ],
+        "art_px": [
+          0,
+          128
+        ]
+      },
+      "verdict": "clear",
+      "crop": {
+        "pair": "f_b10-BOSS",
+        "kind": "props",
+        "verdict": "clear",
+        "behind_body": true,
+        "first": {
+          "keep": 0.684,
+          "foot": [
+            -86.0,
+            161.54,
+            -340.0
+          ],
+          "camera": [
+            -80.89,
+            163.8,
+            -338.13
+          ],
+          "yaw_deg": 69.87,
+          "pitch_deg": -8.0,
+          "fov_deg": 65.0,
+          "pixel": [
+            526,
+            386
+          ],
+          "mark": [
+            -240.0,
+            134.08,
+            -362.0
+          ],
+          "mark_by": "own",
+          "mark_r_m": 2.27,
+          "far_m": 163.6,
+          "terrain_px": [
+            0,
+            187
+          ],
+          "body_px": [
+            0,
+            187
+          ],
+          "art_px": [
+            0,
+            128
+          ]
+        }
+      }
+    },
+    {
+      "map": "f",
+      "pair": "f_b11-f_stone2",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -58.0,
+          161.4,
+          -346.9
+        ],
+        "camera": [
+          -59.57,
+          167.89,
+          -345.19
+        ],
+        "yaw_deg": -42.47,
+        "pitch_deg": -65.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          601,
+          390
+        ],
+        "mark": [
+          -50.0,
+          123.74,
+          -360.5
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 47.7,
+        "terrain_px": [
+          0,
+          37
+        ],
+        "body_px": [
+          0,
+          37
+        ],
+        "art_px": [
+          0,
+          37
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b12-f_a2",
+      "type": "arenas",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -134.0,
+          142.87,
+          -286.0
+        ],
+        "camera": [
+          -129.76,
+          147.86,
+          -285.82
+        ],
+        "yaw_deg": 87.51,
+        "pitch_deg": -39.48,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          179
+        ],
+        "mark": [
+          -180.0,
+          127.8,
+          -288.0
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 54.1,
+        "terrain_px": [
+          393,
+          0
+        ],
+        "body_px": [
+          393,
+          0
+        ],
+        "art_px": [
+          393,
+          0
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b14-BOSS",
+      "type": "props",
+      "window": "full",
+      "first": {
+        "keep": 0.526,
+        "foot": [
+          -188.0,
+          128.07,
+          -344.0
+        ],
+        "camera": [
+          -182.85,
+          130.33,
+          -342.22
+        ],
+        "yaw_deg": 70.91,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          245
+        ],
+        "mark": [
+          -240.0,
+          134.08,
+          -362.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 60.6,
+        "terrain_px": [
+          0,
+          1362
+        ],
+        "body_px": [
+          0,
+          1362
+        ],
+        "art_px": [
+          0,
+          716
+        ]
+      },
+      "verdict": "clear",
+      "crop": {
+        "pair": "f_b14-BOSS",
+        "kind": "props",
+        "verdict": "clear",
+        "first": {
+          "keep": 0.529,
+          "foot": [
+            -188.0,
+            128.07,
+            -344.0
+          ],
+          "camera": [
+            -182.85,
+            130.33,
+            -342.22
+          ],
+          "yaw_deg": 70.91,
+          "pitch_deg": -8.0,
+          "fov_deg": 65.0,
+          "pixel": [
+            640,
+            245
+          ],
+          "mark": [
+            -240.0,
+            134.08,
+            -362.0
+          ],
+          "mark_by": "own",
+          "mark_r_m": 1.0,
+          "far_m": 60.6,
+          "terrain_px": [
+            0,
+            1323
+          ],
+          "body_px": [
+            0,
+            1323
+          ],
+          "art_px": [
+            0,
+            700
+          ]
+        }
+      }
+    },
+    {
+      "map": "f",
+      "pair": "f_b14-f_plinth",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -188.0,
+          128.07,
+          -344.0
+        ],
+        "camera": [
+          -186.58,
+          130.33,
+          -338.74
+        ],
+        "yaw_deg": 15.07,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          308
+        ],
+        "mark": [
+          -191.5,
+          129.43,
+          -357.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 18.9,
+        "terrain_px": [
+          0,
+          492
+        ],
+        "body_px": [
+          0,
+          325
+        ],
+        "art_px": [
+          0,
+          492
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b15-f_gotgam3",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -76.0,
+          46.64,
+          -128.0
+        ],
+        "camera": [
+          -70.88,
+          48.9,
+          -129.86
+        ],
+        "yaw_deg": 109.92,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          205
+        ],
+        "mark": [
+          -103.6,
+          53.39,
+          -118.0
+        ],
+        "mark_by": "ball",
+        "mark_r_m": 1.0,
+        "far_m": 35.1,
+        "terrain_px": [
+          702,
+          0
+        ],
+        "body_px": [
+          702,
+          0
+        ],
+        "art_px": [
+          702,
+          0
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b16-f_w4",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -74.0,
+          110.2,
+          -266.0
+        ],
+        "camera": [
+          -73.68,
+          110.4,
+          -264.42
+        ],
+        "yaw_deg": 11.53,
+        "pitch_deg": 52.4,
+        "fov_deg": 71.77,
+        "pixel": [
+          640,
+          184
+        ],
+        "mark": [
+          -77.15,
+          163.38,
+          -281.46
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 55.8,
+        "terrain_px": [
+          280,
+          1303
+        ],
+        "body_px": [
+          280,
+          1303
+        ],
+        "art_px": [
+          280,
+          1303
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b17-f_a3",
+      "type": "arenas",
+      "window": "crop",
+      "first": {
+        "keep": 0.685,
+        "foot": [
+          -118.0,
+          58.52,
+          -109.5
+        ],
+        "camera": [
+          -123.33,
+          60.79,
+          -108.39
+        ],
+        "yaw_deg": -78.23,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          536,
+          426
+        ],
+        "mark": [
+          -76.0,
+          47.6,
+          -128.0
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 52.9,
+        "terrain_px": [
+          381,
+          0
+        ],
+        "body_px": [
+          381,
+          0
+        ],
+        "art_px": [
+          261,
+          0
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b18-f_w6",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          0.0,
+          30.0,
+          -138.0
+        ],
+        "camera": [
+          -5.13,
+          32.27,
+          -139.83
+        ],
+        "yaw_deg": -109.64,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          14
+        ],
+        "mark": [
+          70.63,
+          67.18,
+          -112.8
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.06,
+        "far_m": 87.7,
+        "terrain_px": [
+          233,
+          955
+        ],
+        "body_px": [
+          233,
+          955
+        ],
+        "art_px": [
+          233,
+          955
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b20-f_w5",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          91.0,
+          38.53,
+          -20.0
+        ],
+        "camera": [
+          91.49,
+          37.66,
+          -14.11
+        ],
+        "yaw_deg": 4.75,
+        "pitch_deg": 26.88,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          334
+        ],
+        "mark": [
+          87.18,
+          67.18,
+          -65.99
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 59.8,
+        "terrain_px": [
+          283,
+          1917
+        ],
+        "body_px": [
+          283,
+          1859
+        ],
+        "art_px": [
+          283,
+          1917
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b21-f_herb4",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          81.0,
+          61.57,
+          -47.0
+        ],
+        "camera": [
+          76.21,
+          63.84,
+          -49.59
+        ],
+        "yaw_deg": -118.45,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          537,
+          395
+        ],
+        "mark": [
+          116.9,
+          55.25,
+          -36.4
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 43.6,
+        "terrain_px": [
+          0,
+          16
+        ],
+        "body_px": [
+          0,
+          16
+        ],
+        "art_px": [
+          0,
+          16
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b22-f_w1",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 0.853,
+        "foot": [
+          66.0,
+          66.09,
+          -103.0
+        ],
+        "camera": [
+          66.68,
+          66.29,
+          -100.37
+        ],
+        "yaw_deg": 14.52,
+        "pitch_deg": 31.98,
+        "fov_deg": 67.78,
+        "pixel": [
+          640,
+          347
+        ],
+        "mark": [
+          33.35,
+          153.96,
+          -229.1
+        ],
+        "mark_by": "both",
+        "mark_r_m": 2.38,
+        "far_m": 159.3,
+        "terrain_px": [
+          191,
+          448
+        ],
+        "body_px": [
+          191,
+          448
+        ],
+        "art_px": [
+          163,
+          54
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b23-f_w5",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          119.6,
+          53.4,
+          -75.1
+        ],
+        "camera": [
+          124.84,
+          55.67,
+          -76.57
+        ],
+        "yaw_deg": 105.69,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          104
+        ],
+        "mark": [
+          87.18,
+          67.18,
+          -65.99
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 40.8,
+        "terrain_px": [
+          803,
+          6278
+        ],
+        "body_px": [
+          803,
+          6278
+        ],
+        "art_px": [
+          803,
+          6248
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "f",
+      "pair": "f_b24-f_f22",
+      "type": "floors",
+      "window": "crop",
+      "first": {
+        "keep": 0.752,
+        "foot": [
+          90.0,
+          44.96,
+          -128.0
+        ],
+        "camera": [
+          84.6,
+          47.23,
+          -128.68
+        ],
+        "yaw_deg": -97.13,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          156
+        ],
+        "mark": [
+          126.0,
+          56.0,
+          -123.5
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 42.6,
+        "terrain_px": [
+          658,
+          0
+        ],
+        "body_px": [
+          658,
+          0
+        ],
+        "art_px": [
+          495,
+          0
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b1-g_f1",
+      "type": "floors",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -132.0,
+          8.22,
+          258.0
+        ],
+        "camera": [
+          -137.31,
+          10.48,
+          259.19
+        ],
+        "yaw_deg": -77.37,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          280
+        ],
+        "mark": [
+          -16.0,
+          10.6,
+          232.0
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.74,
+        "far_m": 124.3,
+        "terrain_px": [
+          129,
+          0
+        ],
+        "body_px": [
+          129,
+          0
+        ],
+        "art_px": [
+          129,
+          0
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b2-g_fox",
+      "type": "floors",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -90.0,
+          9.03,
+          252.0
+        ],
+        "camera": [
+          -87.11,
+          11.3,
+          256.62
+        ],
+        "yaw_deg": 32.01,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          218
+        ],
+        "mark": [
+          -130.0,
+          20.0,
+          188.0
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.12,
+        "far_m": 81.4,
+        "terrain_px": [
+          153,
+          0
+        ],
+        "body_px": [
+          153,
+          0
+        ],
+        "art_px": [
+          153,
+          0
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b3-g_fox1",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -111.0,
+          21.74,
+          170.0
+        ],
+        "camera": [
+          -108.76,
+          24.0,
+          165.04
+        ],
+        "yaw_deg": 155.66,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          538,
+          358
+        ],
+        "mark": [
+          -118.0,
+          18.88,
+          202.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 38.4,
+        "terrain_px": [
+          0,
+          71
+        ],
+        "body_px": [
+          0,
+          71
+        ],
+        "art_px": [
+          0,
+          71
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b4-g_kick1",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          49.0,
+          15.69,
+          224.0
+        ],
+        "camera": [
+          43.89,
+          17.96,
+          225.89
+        ],
+        "yaw_deg": -69.72,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          296
+        ],
+        "mark": [
+          76.6,
+          17.0,
+          213.8
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 34.9,
+        "terrain_px": [
+          0,
+          55
+        ],
+        "body_px": [
+          0,
+          55
+        ],
+        "art_px": [
+          0,
+          55
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b5-g_trace",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          81.0,
+          15.9,
+          193.0
+        ],
+        "camera": [
+          82.91,
+          18.17,
+          198.1
+        ],
+        "yaw_deg": 20.56,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          310
+        ],
+        "mark": [
+          75.0,
+          17.01,
+          177.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 22.6,
+        "terrain_px": [
+          0,
+          233
+        ],
+        "body_px": [
+          0,
+          222
+        ],
+        "art_px": [
+          0,
+          233
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b6-g_w3_p3",
+      "type": "relief",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          109.0,
+          25.21,
+          109.0
+        ],
+        "camera": [
+          106.79,
+          25.72,
+          108.13
+        ],
+        "yaw_deg": -111.47,
+        "pitch_deg": 26.88,
+        "fov_deg": 66.9,
+        "pixel": [
+          544,
+          348
+        ],
+        "mark": [
+          149.48,
+          48.47,
+          115.75
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 49.0,
+        "terrain_px": [
+          382,
+          2342
+        ],
+        "body_px": [
+          382,
+          2342
+        ],
+        "art_px": [
+          382,
+          2340
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b7-g_artisan",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          121.0,
+          30.8,
+          50.0
+        ],
+        "camera": [
+          119.88,
+          33.07,
+          55.33
+        ],
+        "yaw_deg": -11.89,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          290
+        ],
+        "mark": [
+          125.0,
+          32.65,
+          31.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 24.9,
+        "terrain_px": [
+          0,
+          521
+        ],
+        "body_px": [
+          0,
+          521
+        ],
+        "art_px": [
+          0,
+          521
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b8-g_w1_p1",
+      "type": "relief",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          73.0,
+          48.7,
+          -35.0
+        ],
+        "camera": [
+          74.07,
+          50.96,
+          -29.66
+        ],
+        "yaw_deg": 11.32,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          168
+        ],
+        "mark": [
+          55.93,
+          68.53,
+          -120.25
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.26,
+        "far_m": 94.0,
+        "terrain_px": [
+          207,
+          740
+        ],
+        "body_px": [
+          207,
+          740
+        ],
+        "art_px": [
+          207,
+          740
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b8-g_w1_p2",
+      "type": "relief",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          73.0,
+          48.7,
+          -35.0
+        ],
+        "camera": [
+          74.49,
+          50.96,
+          -29.76
+        ],
+        "yaw_deg": 15.83,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          43
+        ],
+        "mark": [
+          48.9,
+          87.57,
+          -120.01
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.24,
+        "far_m": 100.7,
+        "terrain_px": [
+          219,
+          610
+        ],
+        "body_px": [
+          219,
+          610
+        ],
+        "art_px": [
+          219,
+          610
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b9-g_w1_p5",
+      "type": "relief",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          2.0,
+          50.0,
+          -109.0
+        ],
+        "camera": [
+          3.01,
+          50.2,
+          -107.44
+        ],
+        "yaw_deg": 32.73,
+        "pitch_deg": 47.29,
+        "fov_deg": 71.17,
+        "pixel": [
+          640,
+          211
+        ],
+        "mark": [
+          -2.2,
+          69.71,
+          -115.53
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 21.8,
+        "terrain_px": [
+          1796,
+          2398
+        ],
+        "body_px": [
+          1796,
+          2398
+        ],
+        "art_px": [
+          1796,
+          2398
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b10-g_w2_p1",
+      "type": "relief",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -102.0,
+          32.93,
+          91.0
+        ],
+        "camera": [
+          -96.55,
+          35.19,
+          91.09
+        ],
+        "yaw_deg": 89.02,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          27
+        ],
+        "mark": [
+          -140.78,
+          53.52,
+          90.34
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 47.9,
+        "terrain_px": [
+          674,
+          3062
+        ],
+        "body_px": [
+          674,
+          3062
+        ],
+        "art_px": [
+          674,
+          3062
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b11-g_f7",
+      "type": "floors",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -67.0,
+          153.9,
+          -212.0
+        ],
+        "camera": [
+          -71.13,
+          156.16,
+          -208.45
+        ],
+        "yaw_deg": -49.33,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          243
+        ],
+        "mark": [
+          -3.0,
+          162.0,
+          -267.0
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.25,
+        "far_m": 90.0,
+        "terrain_px": [
+          174,
+          0
+        ],
+        "body_px": [
+          174,
+          0
+        ],
+        "art_px": [
+          174,
+          0
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b12-g_prayer",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 0.874,
+        "foot": [
+          33.0,
+          172.27,
+          -308.0
+        ],
+        "camera": [
+          29.66,
+          174.54,
+          -303.7
+        ],
+        "yaw_deg": -37.87,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          291
+        ],
+        "mark": [
+          47.0,
+          174.0,
+          -326.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 28.3,
+        "terrain_px": [
+          0,
+          299
+        ],
+        "body_px": [
+          0,
+          299
+        ],
+        "art_px": [
+          0,
+          261
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "g",
+      "pair": "g_b13-GH",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 0.99,
+        "foot": [
+          82.0,
+          176.81,
+          -346.0
+        ],
+        "camera": [
+          76.59,
+          179.08,
+          -346.65
+        ],
+        "yaw_deg": -96.84,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          266
+        ],
+        "mark": [
+          107.0,
+          179.85,
+          -343.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 30.6,
+        "terrain_px": [
+          0,
+          612
+        ],
+        "body_px": [
+          0,
+          612
+        ],
+        "art_px": [
+          0,
+          606
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b2-h_trace",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          49.0,
+          12.7,
+          282.0
+        ],
+        "camera": [
+          52.74,
+          14.97,
+          285.96
+        ],
+        "yaw_deg": 43.36,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          263
+        ],
+        "mark": [
+          32.0,
+          15.91,
+          264.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 30.2,
+        "terrain_px": [
+          0,
+          107
+        ],
+        "body_px": [
+          0,
+          107
+        ],
+        "art_px": [
+          0,
+          107
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b3-h_kick1",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          22.0,
+          19.11,
+          238.0
+        ],
+        "camera": [
+          18.34,
+          21.38,
+          242.03
+        ],
+        "yaw_deg": -42.28,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          292
+        ],
+        "mark": [
+          36.03,
+          20.88,
+          222.57
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 26.3,
+        "terrain_px": [
+          0,
+          108
+        ],
+        "body_px": [
+          0,
+          108
+        ],
+        "art_px": [
+          0,
+          108
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b4-h_w1_p1",
+      "type": "relief",
+      "window": "crop",
+      "first": {
+        "keep": 0.998,
+        "foot": [
+          -12.0,
+          26.71,
+          150.0
+        ],
+        "camera": [
+          -12.02,
+          26.39,
+          154.49
+        ],
+        "yaw_deg": -0.29,
+        "pitch_deg": 26.88,
+        "fov_deg": 65.54,
+        "pixel": [
+          640,
+          361
+        ],
+        "mark": [
+          -11.78,
+          50.51,
+          106.72
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 53.5,
+        "terrain_px": [
+          333,
+          2075
+        ],
+        "body_px": [
+          333,
+          1639
+        ],
+        "art_px": [
+          332,
+          2071
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b8-h_w4_p1",
+      "type": "relief",
+      "window": "crop",
+      "first": {
+        "keep": 0.999,
+        "foot": [
+          -136.0,
+          105.99,
+          -26.0
+        ],
+        "camera": [
+          -134.37,
+          106.08,
+          -23.97
+        ],
+        "yaw_deg": 38.76,
+        "pitch_deg": 37.08,
+        "fov_deg": 68.98,
+        "pixel": [
+          640,
+          229
+        ],
+        "mark": [
+          -142.13,
+          121.46,
+          -33.64
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 19.8,
+        "terrain_px": [
+          1511,
+          9787
+        ],
+        "body_px": [
+          1511,
+          9787
+        ],
+        "art_px": [
+          1508,
+          9776
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b9-h_kick2",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          189.0,
+          65.15,
+          117.0
+        ],
+        "camera": [
+          192.23,
+          67.41,
+          121.39
+        ],
+        "yaw_deg": 36.34,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          291
+        ],
+        "mark": [
+          177.15,
+          66.93,
+          100.89
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 25.4,
+        "terrain_px": [
+          0,
+          51
+        ],
+        "body_px": [
+          0,
+          51
+        ],
+        "art_px": [
+          0,
+          51
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b10-h_w2_p1",
+      "type": "relief",
+      "window": "crop",
+      "first": {
+        "keep": 0.999,
+        "foot": [
+          78.0,
+          119.75,
+          -91.0
+        ],
+        "camera": [
+          77.95,
+          119.89,
+          -88.14
+        ],
+        "yaw_deg": -1.02,
+        "pitch_deg": 31.98,
+        "fov_deg": 67.68,
+        "pixel": [
+          640,
+          345
+        ],
+        "mark": [
+          78.48,
+          139.46,
+          -117.68
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 35.4,
+        "terrain_px": [
+          646,
+          4612
+        ],
+        "body_px": [
+          646,
+          4000
+        ],
+        "art_px": [
+          646,
+          4607
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b12-h_kick5",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          52.0,
+          219.83,
+          -210.0
+        ],
+        "camera": [
+          57.34,
+          222.1,
+          -208.95
+        ],
+        "yaw_deg": 78.92,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          312
+        ],
+        "mark": [
+          36.89,
+          220.95,
+          -212.96
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 20.9,
+        "terrain_px": [
+          0,
+          62
+        ],
+        "body_px": [
+          0,
+          51
+        ],
+        "art_px": [
+          0,
+          62
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b13-h_prayer",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 0.921,
+        "foot": [
+          -92.0,
+          235.65,
+          -291.0
+        ],
+        "camera": [
+          -87.31,
+          237.92,
+          -288.24
+        ],
+        "yaw_deg": 59.53,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          298
+        ],
+        "mark": [
+          -109.0,
+          237.15,
+          -301.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 25.2,
+        "terrain_px": [
+          0,
+          313
+        ],
+        "body_px": [
+          0,
+          313
+        ],
+        "art_px": [
+          0,
+          288
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b14-HI",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 0.997,
+        "foot": [
+          -121.0,
+          235.9,
+          -299.0
+        ],
+        "camera": [
+          -116.52,
+          238.17,
+          -295.91
+        ],
+        "yaw_deg": 55.41,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          273
+        ],
+        "mark": [
+          -150.0,
+          238.71,
+          -319.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 40.7,
+        "terrain_px": [
+          0,
+          397
+        ],
+        "body_px": [
+          0,
+          397
+        ],
+        "art_px": [
+          0,
+          396
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b15-h_f25",
+      "type": "floors",
+      "window": "crop",
+      "first": {
+        "keep": 0.985,
+        "foot": [
+          -145.0,
+          24.7,
+          253.0
+        ],
+        "camera": [
+          -143.48,
+          26.97,
+          247.77
+        ],
+        "yaw_deg": 163.81,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          272
+        ],
+        "mark": [
+          -149.5,
+          27.3,
+          268.5
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 21.6,
+        "terrain_px": [
+          2212,
+          0
+        ],
+        "body_px": [
+          2212,
+          0
+        ],
+        "art_px": [
+          2180,
+          0
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "h",
+      "pair": "h_b17-h_fox1",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -155.0,
+          26.73,
+          270.8
+        ],
+        "camera": [
+          -149.78,
+          28.99,
+          272.37
+        ],
+        "yaw_deg": 73.24,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          290
+        ],
+        "mark": [
+          -164.3,
+          28.75,
+          268.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 15.2,
+        "terrain_px": [
+          0,
+          428
+        ],
+        "body_px": [
+          0,
+          428
+        ],
+        "art_px": [
+          0,
+          428
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "i",
+      "pair": "i_b3-i_fox1",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 0.998,
+        "foot": [
+          -134.0,
+          15.6,
+          132.0
+        ],
+        "camera": [
+          -130.68,
+          17.86,
+          136.32
+        ],
+        "yaw_deg": 37.57,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          286
+        ],
+        "mark": [
+          -144.0,
+          17.67,
+          119.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 21.8,
+        "terrain_px": [
+          0,
+          211
+        ],
+        "body_px": [
+          0,
+          211
+        ],
+        "art_px": [
+          0,
+          210
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "i",
+      "pair": "i_b5-i_w1",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -44.0,
+          39.34,
+          -28.0
+        ],
+        "camera": [
+          -44.93,
+          39.5,
+          -26.63
+        ],
+        "yaw_deg": -34.19,
+        "pitch_deg": 52.4,
+        "fov_deg": 71.77,
+        "pixel": [
+          640,
+          192
+        ],
+        "mark": [
+          -21.94,
+          159.0,
+          -60.46
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.92,
+        "far_m": 126.3,
+        "terrain_px": [
+          161,
+          58
+        ],
+        "body_px": [
+          161,
+          58
+        ],
+        "art_px": [
+          161,
+          58
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "i",
+      "pair": "i_b6-i_w2",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          127.0,
+          50.88,
+          -33.0
+        ],
+        "camera": [
+          125.84,
+          51.0,
+          -34.61
+        ],
+        "yaw_deg": -144.23,
+        "pitch_deg": 47.29,
+        "fov_deg": 71.17,
+        "pixel": [
+          640,
+          201
+        ],
+        "mark": [
+          146.67,
+          126.67,
+          -5.7
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.27,
+        "far_m": 83.6,
+        "terrain_px": [
+          167,
+          654
+        ],
+        "body_px": [
+          167,
+          654
+        ],
+        "art_px": [
+          167,
+          653
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "i",
+      "pair": "i_b7-i_w3",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 1.0,
+        "foot": [
+          -184.0,
+          77.56,
+          -33.0
+        ],
+        "camera": [
+          -183.32,
+          77.57,
+          -30.99
+        ],
+        "yaw_deg": 18.7,
+        "pitch_deg": 47.29,
+        "fov_deg": 71.16,
+        "pixel": [
+          640,
+          230
+        ],
+        "mark": [
+          -198.51,
+          165.93,
+          -75.87
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.54,
+        "far_m": 100.3,
+        "terrain_px": [
+          174,
+          336
+        ],
+        "body_px": [
+          174,
+          336
+        ],
+        "art_px": [
+          174,
+          336
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "i",
+      "pair": "i_b8-i_stone1",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 0.955,
+        "foot": [
+          -232.0,
+          54.86,
+          75.0
+        ],
+        "camera": [
+          -234.73,
+          57.13,
+          79.71
+        ],
+        "yaw_deg": -30.07,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          284
+        ],
+        "mark": [
+          -221.0,
+          56.98,
+          56.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 27.4,
+        "terrain_px": [
+          0,
+          74
+        ],
+        "body_px": [
+          0,
+          74
+        ],
+        "art_px": [
+          0,
+          71
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "i",
+      "pair": "i_b9-i_w5",
+      "type": "walls",
+      "window": "crop",
+      "first": {
+        "keep": 0.997,
+        "foot": [
+          -65.0,
+          192.98,
+          -273.0
+        ],
+        "camera": [
+          -66.58,
+          193.06,
+          -271.72
+        ],
+        "yaw_deg": -50.99,
+        "pitch_deg": 47.29,
+        "fov_deg": 71.17,
+        "pixel": [
+          640,
+          209
+        ],
+        "mark": [
+          -53.31,
+          228.0,
+          -282.47
+        ],
+        "mark_by": "both",
+        "mark_r_m": 1.0,
+        "far_m": 38.9,
+        "terrain_px": [
+          572,
+          3189
+        ],
+        "body_px": [
+          572,
+          3189
+        ],
+        "art_px": [
+          568,
+          3181
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "i",
+      "pair": "i_b10-i_trace",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 0.994,
+        "foot": [
+          118.0,
+          195.74,
+          -205.0
+        ],
+        "camera": [
+          112.68,
+          198.01,
+          -203.82
+        ],
+        "yaw_deg": -77.47,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          263
+        ],
+        "mark": [
+          136.0,
+          198.74,
+          -209.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 23.9,
+        "terrain_px": [
+          0,
+          111
+        ],
+        "body_px": [
+          0,
+          111
+        ],
+        "art_px": [
+          0,
+          110
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "i",
+      "pair": "i_b11-i_plinth",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 0.909,
+        "foot": [
+          164.0,
+          202.77,
+          -238.0
+        ],
+        "camera": [
+          158.57,
+          205.04,
+          -237.61
+        ],
+        "yaw_deg": -85.91,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          308
+        ],
+        "mark": [
+          178.0,
+          204.11,
+          -239.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 19.5,
+        "terrain_px": [
+          0,
+          456
+        ],
+        "body_px": [
+          0,
+          368
+        ],
+        "art_px": [
+          0,
+          414
+        ]
+      },
+      "verdict": "clear"
+    },
+    {
+      "map": "i",
+      "pair": "i_b12-BOSS",
+      "type": "props",
+      "window": "crop",
+      "first": {
+        "keep": 0.815,
+        "foot": [
+          165.0,
+          206.7,
+          -284.0
+        ],
+        "camera": [
+          160.17,
+          208.96,
+          -281.49
+        ],
+        "yaw_deg": -62.53,
+        "pitch_deg": -8.0,
+        "fov_deg": 65.0,
+        "pixel": [
+          640,
+          272
+        ],
+        "mark": [
+          190.0,
+          209.46,
+          -297.0
+        ],
+        "mark_by": "own",
+        "mark_r_m": 1.0,
+        "far_m": 33.6,
+        "terrain_px": [
+          0,
+          4260
+        ],
+        "body_px": [
+          0,
+          4260
+        ],
+        "art_px": [
+          0,
+          3471
+        ]
+      },
+      "verdict": "clear"
+    }
+  ],
+  "combined": {
+    "count": {
+      "clear": 336,
+      "turn": 13
+    },
+    "changes": {
+      "n_b11-n_a5": [
+        "turn",
+        "clear"
+      ]
+    },
+    "original": "gl-sight.json",
+    "replaced_maps": "fghi"
+  }
+}

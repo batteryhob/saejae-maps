@@ -1,0 +1,4 @@
+floor-c 80 PASS
+joins-c 90 PASS
+walls-c 18 PASS
+tops-c 7 PASS

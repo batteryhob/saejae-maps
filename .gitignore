@@ -10,3 +10,11 @@ scratch/
 build/
 exports/
 .DS_Store
+
+# Path-based Godot sources. Generated sidecars and local Python caches.
+*.gd.uid
+*.gdshader.uid
+*.gdshaderinc.uid
+/fonts/NanumGothic-Bold.ttf.import
+__pycache__/
+*.pyc

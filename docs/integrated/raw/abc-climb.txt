@@ -1,0 +1,6 @@
+a 115 sections, 20 supported, 20 clear
+b 181 sections, 30 supported, 30 clear
+c 168 sections, 29 supported, 29 clear
+a_w2 4560 climb ticks [95.127] m 3 paired views
+b_w1 3088 climb ticks [66.656] m 3 paired views
+c_w1 3832 climb ticks [84.918] m 4 paired views

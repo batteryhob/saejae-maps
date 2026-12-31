@@ -1,0 +1,684 @@
+{
+  "default_size_radius_height_m": {
+    "low": [
+      0,
+      0.5
+    ],
+    "tree": [
+      3,
+      10
+    ],
+    "rock": [
+      2.5,
+      3
+    ]
+  },
+  "source": "tests/hydro/water.gd (spots), tests/spur/trial/e-heavy.json, first-main",
+  "e": {
+    "snapshot_unchanged": true,
+    "water_reaches": 0,
+    "observations": 14,
+    "exact_matches": 12,
+    "sites": [
+      {
+        "id": "e_try_p6_tree",
+        "avoid": "첫 턱 등반선",
+        "at": [
+          -117.5,
+          80,
+          -12.2
+        ],
+        "yaw": 10,
+        "kind": "tree",
+        "size": [
+          7,
+          6,
+          7
+        ],
+        "terrain_y": 63.05,
+        "path": "e_p2",
+        "flags": 32,
+        "default_bars": {
+          "low": [
+            "slope"
+          ],
+          "tree": [
+            "slope",
+            "wall"
+          ],
+          "rock": [
+            "slope",
+            "path",
+            "wall"
+          ]
+        }
+      },
+      {
+        "id": "e_try_top_rock",
+        "avoid": "정상 복귀 카메라",
+        "at": [
+          -107.8,
+          159.1,
+          -23.6
+        ],
+        "yaw": 60,
+        "kind": "rock",
+        "size": [
+          5,
+          3.6,
+          4.4
+        ],
+        "terrain_y": 63.098,
+        "path": "e_p2",
+        "flags": 32,
+        "default_bars": {
+          "low": [
+            "slope"
+          ],
+          "tree": [
+            "slope",
+            "wall"
+          ],
+          "rock": [
+            "slope",
+            "wall"
+          ]
+        }
+      },
+      {
+        "id": "e_try_rail_tree",
+        "avoid": "선돌과 하산로",
+        "at": [
+          -37.6,
+          163.2,
+          -82.5
+        ],
+        "yaw": 20,
+        "kind": "tree",
+        "size": [
+          8,
+          5,
+          8
+        ],
+        "terrain_y": 163.586,
+        "path": "e_f3",
+        "flags": 88,
+        "default_bars": {
+          "low": [
+            "path",
+            "brink"
+          ],
+          "tree": [
+            "path",
+            "brink"
+          ],
+          "rock": [
+            "path",
+            "brink",
+            "ahead",
+            "camera"
+          ]
+        }
+      },
+      {
+        "id": "e_try_rail_rock",
+        "avoid": "세 번째 전투터와 돌",
+        "at": [
+          -39.4,
+          162.8,
+          -73.8
+        ],
+        "yaw": 15,
+        "kind": "rock",
+        "size": [
+          4.4,
+          3,
+          3.6
+        ],
+        "terrain_y": 162.818,
+        "path": "e_f3",
+        "flags": 88,
+        "default_bars": {
+          "low": [
+            "path",
+            "brink"
+          ],
+          "tree": [
+            "path",
+            "brink",
+            "sight"
+          ],
+          "rock": [
+            "path",
+            "brink",
+            "camera"
+          ]
+        }
+      },
+      {
+        "id": "e_try_r6_tree",
+        "avoid": "약초와 곶감",
+        "at": [
+          -141.6,
+          60.4,
+          180.6
+        ],
+        "yaw": 0,
+        "kind": "tree",
+        "size": [
+          8,
+          5,
+          8
+        ],
+        "terrain_y": 60.4,
+        "path": "e_p8",
+        "flags": 8,
+        "default_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "wall"
+          ],
+          "rock": [
+            "path",
+            "wall"
+          ]
+        }
+      },
+      {
+        "id": "e_try_r6_rock",
+        "avoid": "산삼 턱과 벽마루",
+        "at": [
+          -144.4,
+          60.4,
+          184.2
+        ],
+        "yaw": 80,
+        "kind": "rock",
+        "size": [
+          5,
+          4,
+          4.4
+        ],
+        "terrain_y": 60.4,
+        "path": "e_p8",
+        "flags": 8,
+        "default_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "prop",
+            "wall"
+          ],
+          "rock": [
+            "path",
+            "prop",
+            "wall"
+          ]
+        }
+      },
+      {
+        "id": "e_try_r8_tree",
+        "avoid": "서편 골과 벽마루",
+        "at": [
+          -24.6,
+          31.6,
+          173.6
+        ],
+        "yaw": 0,
+        "kind": "tree",
+        "size": [
+          8,
+          5,
+          8
+        ],
+        "terrain_y": 31.344,
+        "path": "e_f16",
+        "flags": 16,
+        "default_bars": {
+          "low": [],
+          "tree": [
+            "path",
+            "sight"
+          ],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        }
+      },
+      {
+        "id": "e_try_r8_tree",
+        "avoid": "서편 골과 벽마루",
+        "at": [
+          -24,
+          31.8,
+          184.6
+        ],
+        "yaw": 50,
+        "kind": "tree",
+        "size": [
+          8,
+          5,
+          8
+        ],
+        "terrain_y": 32.058,
+        "path": "e_f16",
+        "flags": 0,
+        "default_bars": {
+          "low": [],
+          "tree": [
+            "slope"
+          ],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        }
+      },
+      {
+        "id": "e_try_r8_rock",
+        "avoid": "어깨바위",
+        "at": [
+          -37.8,
+          33.8,
+          173.6
+        ],
+        "yaw": 40,
+        "kind": "rock",
+        "size": [
+          5,
+          4.4,
+          4.4
+        ],
+        "terrain_y": 33.783,
+        "path": "e_f16",
+        "flags": 24,
+        "default_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "sight"
+          ],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        }
+      }
+    ],
+    "differences_vs_633f0f0": [
+      {
+        "xz": [
+          10.0,
+          134.0
+        ],
+        "changes": {
+          "normal": [
+            [
+              0.021966421976685524,
+              0.9986760020256042,
+              0.04651578515768051
+            ],
+            [
+              0.02002355456352234,
+              0.9988052845001221,
+              0.044576093554496765
+            ]
+          ],
+          "slope": [
+            2.9486906948831813,
+            2.801000117087713
+          ]
+        }
+      },
+      {
+        "xz": [
+          -100.0,
+          28.0
+        ],
+        "changes": {
+          "normal": [
+            [
+              0.009248861111700535,
+              0.9985722303390503,
+              0.05261083319783211
+            ],
+            [
+              0.012397841550409794,
+              0.9983677268028259,
+              0.05575093254446983
+            ]
+          ],
+          "slope": [
+            3.0620931017739004,
+            3.2741090972303684
+          ]
+        }
+      }
+    ]
+  },
+  "f": {
+    "snapshot_unchanged": true,
+    "water_reaches": 0,
+    "observations": 24,
+    "exact_matches": 22,
+    "sites": [
+      {
+        "id": "dry_lip_32",
+        "at": [
+          -80.08,
+          21.14,
+          6.38
+        ],
+        "terrain_y": 21.124,
+        "path": "f_f11",
+        "flags": 24,
+        "default_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "camera"
+          ],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        }
+      },
+      {
+        "id": "dry_in_down_32",
+        "at": [
+          -69.73,
+          18.47,
+          16.56
+        ],
+        "terrain_y": 18.466,
+        "path": "f_f19",
+        "flags": 24,
+        "default_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path"
+          ],
+          "rock": [
+            "path",
+            "ahead",
+            "camera"
+          ]
+        }
+      },
+      {
+        "id": "dry_mid_down_32",
+        "at": [
+          -63.45,
+          17.26,
+          27.52
+        ],
+        "terrain_y": 17.263,
+        "path": "f_f19",
+        "flags": 24,
+        "default_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path"
+          ],
+          "rock": [
+            "path",
+            "brink",
+            "ahead",
+            "camera"
+          ]
+        }
+      },
+      {
+        "id": "dry_end_down_32",
+        "at": [
+          -51.79,
+          16.37,
+          39.02
+        ],
+        "terrain_y": 16.369,
+        "path": "f_f19",
+        "flags": 24,
+        "default_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path"
+          ],
+          "rock": [
+            "path",
+            "brink",
+            "ahead",
+            "camera"
+          ]
+        }
+      },
+      {
+        "id": "saddle_lip_32",
+        "at": [
+          -119.72,
+          59.23,
+          -107.94
+        ],
+        "terrain_y": 59.21,
+        "path": "f_f17",
+        "flags": 24,
+        "default_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "camera"
+          ],
+          "rock": [
+            "path",
+            "sight",
+            "ahead",
+            "camera"
+          ]
+        }
+      },
+      {
+        "id": "f-dry-fall-ef",
+        "at": [
+          -62.14,
+          12.25,
+          15.51
+        ],
+        "terrain_y": 12.251,
+        "path": "f_f1",
+        "flags": 8,
+        "default_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "camera"
+          ],
+          "rock": [
+            "path",
+            "camera"
+          ]
+        }
+      },
+      {
+        "id": "f-saddle-fall",
+        "at": [
+          -112.04,
+          52.3,
+          -115.04
+        ],
+        "terrain_y": 52.302,
+        "path": "f_p6",
+        "flags": 24,
+        "default_bars": {
+          "low": [
+            "path"
+          ],
+          "tree": [
+            "path",
+            "sight",
+            "ahead"
+          ],
+          "rock": [
+            "path"
+          ]
+        }
+      },
+      {
+        "id": "f_rock8",
+        "at": [
+          -224.6,
+          114.2,
+          -333.6
+        ],
+        "terrain_y": 113.693,
+        "path": "f_f9",
+        "flags": 32,
+        "default_bars": {
+          "low": [
+            "slope",
+            "solid"
+          ],
+          "tree": [
+            "slope",
+            "solid"
+          ],
+          "rock": [
+            "slope",
+            "solid",
+            "brink"
+          ]
+        }
+      },
+      {
+        "id": "f_rock8",
+        "at": [
+          -226.3,
+          115,
+          -337.7
+        ],
+        "terrain_y": 115.637,
+        "path": "f_f9",
+        "flags": 32,
+        "default_bars": {
+          "low": [
+            "slope",
+            "solid"
+          ],
+          "tree": [
+            "slope",
+            "solid"
+          ],
+          "rock": [
+            "slope",
+            "solid",
+            "brink"
+          ]
+        }
+      }
+    ],
+    "first_main_bridge": {
+      "samples": 33,
+      "floor": "f_f24",
+      "min_above_ground": 10.232,
+      "max_above_ground": 10.681,
+      "tree_allowed_under_bridge": 27,
+      "rock_allowed_under_bridge": 0
+    },
+    "differences_vs_633f0f0": [
+      {
+        "xz": [
+          -4.0,
+          -21.0
+        ],
+        "changes": {
+          "normal": [
+            [
+              -0.12210925668478012,
+              0.992339015007019,
+              -0.018780993297696114
+            ],
+            [
+              -0.11054196208715439,
+              0.9938464760780334,
+              -0.007056730333715677
+            ]
+          ],
+          "slope": [
+            7.096718627895834,
+            6.359493561964755
+          ]
+        }
+      },
+      {
+        "xz": [
+          62.0,
+          0.5
+        ],
+        "changes": {
+          "normal": [
+            [
+              -0.1140342503786087,
+              0.9929820895195007,
+              0.031348876655101776
+            ],
+            [
+              -0.10803496837615967,
+              0.9938256740570068,
+              0.025279348716139793
+            ]
+          ],
+          "slope": [
+            6.791971523170842,
+            6.370244711995185
+          ]
+        }
+      }
+    ],
+    "bridge_center": {
+      "spot": {
+        "area": 16,
+        "edge": 1.1176631450653076,
+        "normal": [
+          -0.028413746505975723,
+          0.9516814351081848,
+          -0.305769681930542
+        ],
+        "path": "f_f9",
+        "pos": [
+          -187.0,
+          116.37056732177734,
+          -332.0
+        ],
+        "slope": 17.88376898499938,
+        "water": {}
+      },
+      "low": [],
+      "tree": [],
+      "rock": [
+        "path",
+        "ahead",
+        "camera"
+      ]
+    }
+  }
+}

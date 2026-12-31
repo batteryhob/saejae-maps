@@ -1,0 +1,303 @@
+{
+  "models": 153,
+  "forms": {
+    "beodeul": 6,
+    "cheoljjuk": 6,
+    "guksu": 6,
+    "hoeyang": 6,
+    "hwasal": 6,
+    "jjille": 6,
+    "saenggang": 6,
+    "ssari": 6,
+    "tan": 3
+  },
+  "maps": {
+    "a": {
+      "cheoljjuk": 10,
+      "guksu": 14,
+      "hoeyang": 19,
+      "hwasal": 15,
+      "jjille": 5,
+      "saenggang": 10,
+      "ssari": 9
+    },
+    "b": {
+      "cheoljjuk": 7,
+      "guksu": 14,
+      "hoeyang": 5,
+      "hwasal": 5,
+      "jjille": 3,
+      "saenggang": 11,
+      "ssari": 8
+    },
+    "c": {
+      "cheoljjuk": 33,
+      "guksu": 27,
+      "hoeyang": 41,
+      "hwasal": 34,
+      "jjille": 17,
+      "saenggang": 37,
+      "ssari": 21
+    },
+    "d": {
+      "beodeul": 6,
+      "cheoljjuk": 66,
+      "guksu": 52,
+      "hoeyang": 15,
+      "hwasal": 10,
+      "jjille": 3,
+      "saenggang": 12,
+      "ssari": 7
+    },
+    "e": {
+      "cheoljjuk": 49,
+      "guksu": 55,
+      "hoeyang": 32,
+      "hwasal": 8,
+      "jjille": 19,
+      "saenggang": 33,
+      "ssari": 10
+    },
+    "f": {
+      "cheoljjuk": 75,
+      "guksu": 69,
+      "hoeyang": 40,
+      "hwasal": 39,
+      "jjille": 25,
+      "saenggang": 38,
+      "ssari": 26
+    },
+    "g": {
+      "beodeul": 8,
+      "cheoljjuk": 24,
+      "guksu": 72,
+      "hoeyang": 78,
+      "hwasal": 34,
+      "jjille": 21,
+      "saenggang": 25,
+      "ssari": 92
+    },
+    "h": {
+      "beodeul": 7,
+      "cheoljjuk": 23,
+      "guksu": 57,
+      "hoeyang": 31,
+      "hwasal": 15,
+      "jjille": 18,
+      "saenggang": 21,
+      "ssari": 45
+    },
+    "i": {
+      "beodeul": 12,
+      "cheoljjuk": 48,
+      "guksu": 86,
+      "hoeyang": 31,
+      "hwasal": 40,
+      "jjille": 19,
+      "saenggang": 11,
+      "ssari": 68
+    },
+    "j": {
+      "beodeul": 7,
+      "cheoljjuk": 73,
+      "guksu": 70,
+      "hoeyang": 32,
+      "hwasal": 78,
+      "jjille": 25,
+      "saenggang": 49,
+      "ssari": 36
+    },
+    "k": {
+      "cheoljjuk": 41,
+      "guksu": 14,
+      "hoeyang": 19,
+      "hwasal": 40,
+      "jjille": 15,
+      "saenggang": 18,
+      "ssari": 31
+    },
+    "l": {
+      "cheoljjuk": 35,
+      "guksu": 19,
+      "hoeyang": 14,
+      "hwasal": 40,
+      "jjille": 17,
+      "saenggang": 19,
+      "ssari": 40
+    },
+    "m": {
+      "beodeul": 2,
+      "cheoljjuk": 18,
+      "guksu": 15,
+      "hoeyang": 33,
+      "hwasal": 14,
+      "jjille": 15,
+      "saenggang": 23,
+      "ssari": 9
+    },
+    "n": {
+      "cheoljjuk": 17,
+      "guksu": 21,
+      "hoeyang": 47,
+      "hwasal": 22,
+      "jjille": 9,
+      "saenggang": 13,
+      "ssari": 24
+    },
+    "o": {
+      "cheoljjuk": 5,
+      "guksu": 9,
+      "hoeyang": 15,
+      "hwasal": 3,
+      "jjille": 5,
+      "saenggang": 3,
+      "ssari": 18
+    }
+  },
+  "shrubs": 2992,
+  "runtime": {
+    "a": {
+      "cheoljjuk": 10,
+      "guksu": 14,
+      "hoeyang": 19,
+      "hwasal": 15,
+      "jjille": 5,
+      "saenggang": 10,
+      "ssari": 9
+    },
+    "b": {
+      "cheoljjuk": 7,
+      "guksu": 14,
+      "hoeyang": 5,
+      "hwasal": 5,
+      "jjille": 3,
+      "saenggang": 11,
+      "ssari": 8
+    },
+    "c": {
+      "cheoljjuk": 33,
+      "guksu": 27,
+      "hoeyang": 41,
+      "hwasal": 34,
+      "jjille": 17,
+      "saenggang": 37,
+      "ssari": 21
+    },
+    "d": {
+      "beodeul": 6,
+      "cheoljjuk": 66,
+      "guksu": 52,
+      "hoeyang": 15,
+      "hwasal": 10,
+      "jjille": 3,
+      "saenggang": 12,
+      "ssari": 7
+    },
+    "e": {
+      "cheoljjuk": 49,
+      "guksu": 55,
+      "hoeyang": 32,
+      "hwasal": 8,
+      "jjille": 19,
+      "saenggang": 33,
+      "ssari": 10
+    },
+    "f": {
+      "cheoljjuk": 75,
+      "guksu": 69,
+      "hoeyang": 40,
+      "hwasal": 39,
+      "jjille": 25,
+      "saenggang": 38,
+      "ssari": 26
+    },
+    "g": {
+      "beodeul": 8,
+      "cheoljjuk": 24,
+      "guksu": 72,
+      "hoeyang": 78,
+      "hwasal": 34,
+      "jjille": 21,
+      "saenggang": 25,
+      "ssari": 92
+    },
+    "h": {
+      "beodeul": 7,
+      "cheoljjuk": 23,
+      "guksu": 57,
+      "hoeyang": 31,
+      "hwasal": 15,
+      "jjille": 18,
+      "saenggang": 21,
+      "ssari": 45
+    },
+    "i": {
+      "beodeul": 12,
+      "cheoljjuk": 48,
+      "guksu": 86,
+      "hoeyang": 31,
+      "hwasal": 40,
+      "jjille": 19,
+      "saenggang": 11,
+      "ssari": 68
+    },
+    "j": {
+      "beodeul": 7,
+      "cheoljjuk": 73,
+      "guksu": 70,
+      "hoeyang": 32,
+      "hwasal": 78,
+      "jjille": 25,
+      "saenggang": 49,
+      "ssari": 36
+    },
+    "k": {
+      "cheoljjuk": 24,
+      "guksu": 2,
+      "hoeyang": 9,
+      "hwasal": 19,
+      "jjille": 7,
+      "saenggang": 12,
+      "ssari": 10,
+      "tan": 95
+    },
+    "l": {
+      "cheoljjuk": 26,
+      "guksu": 16,
+      "hoeyang": 11,
+      "hwasal": 29,
+      "jjille": 8,
+      "saenggang": 12,
+      "ssari": 22,
+      "tan": 60
+    },
+    "m": {
+      "beodeul": 2,
+      "cheoljjuk": 18,
+      "guksu": 15,
+      "hoeyang": 33,
+      "hwasal": 14,
+      "jjille": 15,
+      "saenggang": 23,
+      "ssari": 9
+    },
+    "n": {
+      "cheoljjuk": 17,
+      "guksu": 21,
+      "hoeyang": 47,
+      "hwasal": 22,
+      "jjille": 9,
+      "saenggang": 13,
+      "ssari": 24
+    },
+    "o": {
+      "cheoljjuk": 5,
+      "guksu": 9,
+      "hoeyang": 15,
+      "hwasal": 3,
+      "jjille": 5,
+      "saenggang": 3,
+      "ssari": 18
+    }
+  }
+}

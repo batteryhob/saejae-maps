@@ -1,0 +1,15 @@
+{
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "stage": 2,
+  "id": "f",
+  "kind": "input-replay",
+  "direct_m": 1204.59,
+  "direct_s": 206.5,
+  "side_m": 483.0,
+  "side_s": 126.1,
+  "direct_plan": "first-walk",
+  "side_plan": "rework/f-valley-left",
+  "side": "F 어귀에서 고갯목, 안골과 왼쪽 줄",
+  "optional_skipped": true,
+  "rejoined": true
+}

@@ -1,0 +1,9 @@
+runtime 3509889683c78782f63754af26742b2e327b945d98993a8ffe62438349c39af3
+ART HOLD
+m art, space, exploration, pacing
+n art, space, exploration, pacing
+o art, space, exploration, pacing
+shared replacement, first_play
+Human first play unmeasured
+실제 적·보스 전투와 완성 외형의 회귀는 이번 맵 설계 범위 밖이다.
+N의 길 옆 홈 두 곳은 점프가 필요하다. O의 시선 상하 전환을 초행에서 확인한다.

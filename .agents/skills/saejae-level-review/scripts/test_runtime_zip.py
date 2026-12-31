@@ -1,0 +1,85 @@
+"""Missing files, unreviewed content or a stale measurement must block a handoff ZIP."""
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from zipfile import ZipFile
+
+from runtime_zip import measured, write_package, verify_package
+from stage import RUNTIME, files, fingerprint
+
+
+class PackageTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.addCleanup(os.chdir, Path.cwd())
+        game = self.root / "game"
+        game.mkdir()
+        os.chdir(game)
+        for key in ["project.godot", "main.tscn", "src/map_root.gd", "fonts/NanumGothic-Bold.ttf",
+                    "fonts/OFL.txt", "docs/demo.png", "tests/check.gd", ".godot/temporary"]:
+            path = Path(key)
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_text(key)
+        self.survey = self.root / "space.json"
+        self.refresh()
+        self.inputs = measured(self.survey)
+        self.dest = self.root / "release.zip"
+
+    def refresh(self):
+        inputs = files(RUNTIME)
+        self.survey.write_text(json.dumps({"runtime": fingerprint(inputs), "inputs": inputs}))
+
+    def test_roundtrip(self):
+        self.assertEqual(len(self.inputs), 5)
+        write_package(self.dest, self.inputs)
+        verify_package(self.dest, self.inputs)
+        with self.assertRaises(FileExistsError):
+            write_package(self.dest, self.inputs)
+        with self.assertRaises(ValueError):
+            write_package(Path("inside.zip"), self.inputs)
+        with ZipFile(self.dest, "a") as z:
+            z.writestr("docs/unused.png", b"unreviewed")
+        with self.assertRaisesRegex(ValueError, "Unexpected"):
+            verify_package(self.dest, self.inputs)
+
+    def test_bad_archive(self):
+        for kind in ("missing", "changed", "traversal"):
+            with self.subTest(kind=kind):
+                with ZipFile(self.dest, "w") as z:
+                    for key in self.inputs:
+                        if key == "src/map_root.gd" and kind == "missing":
+                            continue
+                        value = "x" * len(key) if kind == "changed" else key
+                        z.writestr("repo/" + key, value)
+                    if kind == "traversal":
+                        z.writestr("repo/../private", b"x")
+                with self.assertRaises(ValueError):
+                    verify_package(self.dest, self.inputs)
+
+    def test_dirty_source(self):
+        Path("src/.env").write_text("fixture")
+        with self.assertRaisesRegex(ValueError, "differs"):
+            measured(self.survey)
+        self.refresh()
+        with self.assertRaisesRegex(ValueError, "unexpected"):
+            measured(self.survey)
+
+    def test_interim_survey(self):
+        record = json.loads(self.survey.read_text())
+        self.survey.write_text(json.dumps(record | {"partial": ["j"]}))
+        with self.assertRaisesRegex(ValueError, "interim"):
+            measured(self.survey)
+
+    def test_missing_license(self):
+        Path("fonts/OFL.txt").unlink()
+        self.refresh()
+        with self.assertRaisesRegex(ValueError, "license"):
+            measured(self.survey)
+
+
+if __name__ == "__main__":
+    unittest.main()

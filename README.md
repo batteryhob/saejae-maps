@@ -1,6 +1,44 @@
-# 문경새재 · 1스테이지 탐험맵
+# 문경새재 · 1~5스테이지 탐험맵
 
-**1스테이지 세 맵 모두 아트 투입 보류** · [여섯 맵 비교와 재검수 결과](https://github.com/batteryhob/saejae-maps/tree/stage-2/docs/reaudit) · [1스테이지 판정](docs/evidence/stage1-review.json)
+**15개 탐험맵 · 계절과 건축** · [Godot 4.7.2 프로젝트 ZIP · 103.3 MB](https://codeload.github.com/batteryhob/saejae-maps/zip/27d6c239759afddaa6794c429fe211b8002784f9) · [건축 1차 통합과 실측](docs/vistas15/README.md) · [게임 화면과 검증](docs/seasons/README.md) · [식생 전수 조사](docs/seasons/vegetation.md) · [15개 맵 규모와 상공도](docs/preart/checks/space.png)
+
+Godot 4.7.2에서 ZIP을 풀고 `project.godot`을 열어 실행한다. 타이틀에서 좌우로 스테이지를 바꾸고 **새로 시작**을 고른다. 가을은 4스테이지 3관, 겨울은 5스테이지 산신들의 놀이터다. 기존 1~3스테이지도 함께 들어 있다.
+
+달밤에서 새벽, 꽃잎 흩날리는 봄, 여름 장마, 노을과 산불 흔적, 깊어지는 눈을 구현했다. 관목은 뿌리에서 여러 줄기가 뻗는 전용 모델로 관리한다. [아트 파일 안내](art/WOODLAND.md) · [가을 설계](docs/autumn/README.md) · [겨울 설계](docs/winter/README.md) · [기존 지형 검수](docs/highpass/README.md)
+
+## 1~3스테이지의 이전 검수 기록
+
+**A~I 공통 코드 정리** · [정리 전후 비교와 검수](docs/cleanup/README.md) · [그림과 충돌 교체 규칙](docs/replacement.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/da502ca1cdee1723b30129cac823474de04dc44f)
+
+**3스테이지 G~I · 2관 여름 계곡** · [기술 재검사](docs/summer/technical/README.md) · [플레이 시점과 상공도](docs/summer/technical/screens.md) · [강변·낙차·배치 기준](docs/summer/technical/water.md)
+
+Godot 4.7.2에서 타이틀의 3스테이지를 골라 시작한다. 기술 검수와 별도로 처음 플레이하는 사람의 관찰과 최종 아트 착수 판단은 사용자에게 남아 있다.
+
+**A~F 기술 검수 완료 · 사용자 최종 승인 대기** · [최종 검사와 실제 화면](docs/final/README.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/9557ab2ac514a2445e801912d6d0b817f97d1f43) · [아트 배치 API](docs/hydro/api.md) · [이전 하상·동선 검수](docs/art-review/README.md)
+
+[공개 기준판의 검수](docs/reaudit/README.md) · [첫 수정판 기록 · 현재 판정에서 제외](docs/rework/README.md)
+
+[게임 화면과 상공도](docs/spring/screens.md) · [교체 조건과 남은 검증](docs/spring/handoff.md)
+
+타이틀에서 좌우로 2스테이지를 골라 새로 시작한다. [검수 현황](docs/spring/review.md) · [자료와 관찰 근거](docs/spring/sources.md) · [1스테이지 이전 기록](https://github.com/batteryhob/saejae-maps/tree/fe85634c6270efc00e156994a68b786be6372cda)
+
+|봄 1관|오르는 길|억새여우의 두 표시|
+|---|---|---|
+|[너럭여울](docs/map-d.md)|아랫골의 두 여울에서 물벼랑으로 오른다. 서쪽 지류로 걸어서 돌아올 수 있다.|장비 재료용 중간보스 자리와 소원성취돌|
+|[겹굽이벼랑](docs/map-e.md)|포개진 굽이에서 주벽과 보행로가 갈라진다. 위에서 돌아보면 곁골이 드러난다.|장인과 소원성취돌|
+|[감투바위재](docs/map-f.md)|바위산을 가로지르는 벽과 동쪽 고리가 고갯목에서 만난다. 치마를 주워 다리 너머 1관을 연다.|소원성취돌 두 개|
+
+Godot 4.7.2에서 저장소 루트의 프로젝트를 연다. 터미널에서 2스테이지를 미리 선택해 시작할 수도 있다.
+
+```sh
+godot --path . -- --stage=2
+```
+
+스테이지마다 세이브가 독립적이다. 기도굴 세 곳의 기단은 같은 스테이지에서만 적층 수를 공유한다. 1관을 여는 조건은 치마 하나다. 돌·여우·기도·장인 방문은 선택이다. 돌차기는 일반 표적을 이용해 검증하며, 마지막 문에서 성황신전으로 넘길 신호까지 구현한다. 실제 적, 보스 전투와 최종 미술은 포함하지 않는다.
+
+---
+
+## 1스테이지 탐험맵
 
 **[아트 투입 판정과 세 맵의 실제 화면](docs/art-handoff.md)** · [사계절 그림과 조망점 대조](docs/vistas.md) · [대표 절벽에서 위 보기](docs/cliff-review.md) · [다음 스테이지 검수 스킬](.agents/skills/saejae-level-review/SKILL.md)
 
@@ -94,7 +132,7 @@ godot --path . res://maps/c.tscn
 - [작업 범위](brief.md)와 [인수 검수 기준](docs/acceptance.md)
 - [게임과 산악 자료의 출처](docs/sources.md)와 각 맵 제작 부록의 결정별 근거
 - [지형](docs/terrain.md) · [암벽과 돌출부](docs/rock.md) · [카메라](docs/peek-check.md) · [조망과 능선](docs/horizon.md)
-- [저장 호환](docs/save-compat.md) · [불러오기](docs/load.md) · [검수 실행 결과](docs/evidence/routes.json)
+- [기도굴 저장](docs/save.md) · [불러오기](docs/load.md) · [검수 실행 결과](docs/evidence/routes.json)
 
 맵별 제작 부록은 바꾼 순서와 당시 가설을 담는다. 현행 좌표는 `maps/*_data.gd`, 검수 결과는 [탐험](docs/discovery.md)과 [동선](docs/polish.md)을 기준으로 본다.
 
@@ -104,7 +142,8 @@ godot --path . res://maps/c.tscn
 
 ```sh
 tool=.agents/skills/saejae-level-review/scripts/stage.py
-python3 -B "$tool" status docs/evidence/stage1-review.json
+python3 -B "$tool" status docs/final/stage1.json
+python3 -B "$tool" status docs/final/stage2.json
 ```
 
 다음 단계에서는 Codex에 `$saejae-level-review`, Claude Code에 `/saejae-level-review`로 같은 절차를 지정할 수 있다. 저장소의 [검수 지침](AGENTS.md)과 [제작 지침](CLAUDE.md)에서도 스킬을 연결한다. 새 스테이지의 세 맵을 지정하고 빈 판정표로 시작한다. 이 단계의 수치와 판정을 이어받지 않는다.

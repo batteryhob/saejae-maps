@@ -1,0 +1,204 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "f",
+      "entry": "EF",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "f_entry"
+        },
+        {
+          "op": "floor",
+          "id": "f_f1",
+          "from": 0.08,
+          "to": 0.59
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_fox_fork"
+        },
+        {
+          "op": "floor",
+          "id": "f_f7",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "use",
+          "id": "f_fox1",
+          "run": false,
+          "r": 1.15,
+          "want": {
+            "pins": [
+              "f_stone1",
+              "f_stone2"
+            ]
+          }
+        },
+        {
+          "op": "floor",
+          "id": "f_f20",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_sunny_mouth"
+        },
+        {
+          "op": "floor",
+          "id": "f_f21",
+          "from": 0.05,
+          "to": 0.165
+        },
+        {
+          "op": "go",
+          "at": [
+            85.5,
+            35.2,
+            -5.5
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            92,
+            37.2,
+            1.5
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            97,
+            39.8,
+            6.8
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "use",
+          "id": "f_herb4",
+          "run": false,
+          "r": 1.15
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_herb"
+        },
+        {
+          "op": "go",
+          "at": [
+            105.5,
+            43.8,
+            8
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            108,
+            44.5,
+            1
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            109,
+            44,
+            -14
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            106,
+            43.5,
+            -27
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            98,
+            42.5,
+            -33
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "go",
+          "at": [
+            93,
+            44.5,
+            -43
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "f_f21",
+          "from": 0.545,
+          "to": 1
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_sunny_pass"
+        },
+        {
+          "op": "floor",
+          "id": "f_f22",
+          "from": 0.0,
+          "to": 1.0
+        },
+        {
+          "op": "floor",
+          "id": "f_f5",
+          "from": 0.222,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            0,
+            30,
+            -138
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_arena1"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": false
+    }
+  ]
+}

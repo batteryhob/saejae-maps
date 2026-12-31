@@ -2,7 +2,7 @@
   "stage": 1,
   "reviewer": "Codex · 2026-12-26 · 아트 투입 보류",
   "boundary": "greybox-to-art",
-  "runtime": "db9d792f6725cf14021a9156800f0c12ad7dc530cc670943aae1e0b60a6239dc",
+  "runtime": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
   "fields": [
     {
       "id": "a",
@@ -54,29 +54,18 @@
         },
         "traversal": {
           "verdict": "hold",
-          "observation": "이전 기술 기록 · 경로 20개를 나눠 지상 이동 66건, 연결 89건, 등반 진입 15건을 확인했다. a_w2 상승 95.22 m. 정지한 손발 네 곳과 이동 중 두 곳 이상을 대조했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "observation": "감돌벼루의 구간 이동과 관문행은 별도 확인했다. 선택한 선 밖의 모든 귀로에 대한 연속 주행은 미확인이다.",
           "evidence": [
-            "docs/evidence/network.json",
-            "docs/evidence/cliff.json",
-            "docs/cliff-review.md",
-            "docs/views/cliff/a_w2_inspect1_normal.png",
-            "docs/views/cliff/a_w2_inspect1_up.png",
-            "docs/evidence/polish-checks.txt",
-            "docs/evidence/cliff-relief.json",
-            "docs/views/cliff/a_w2_base_normal.png",
-            "docs/views/cliff/a_w2_base_up.png",
-            "docs/views/cliff/a_w2_inspect3_normal.png",
-            "docs/views/cliff/a_w2_inspect3_up.png",
-            "docs/views/cliff/a_w2_top.png"
+            "docs/reaudit/first.json",
+            "docs/reaudit/technical.json"
           ]
         },
         "encounters": {
           "verdict": "hold",
-          "observation": "이전 기술 기록 · 전투터 3곳, 경계 왕복 11방향. 유효 발차기와 회피 9건, 거리·방향 실패 입력 6건. 유효 입력 직전 모닥불과 표적의 화면 진입과 지형 가림을 검사했다. 광선 누락 4점은 좌우 미세 이동과 몸통 횡단 8회로 대조했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "observation": "감돌벼루의 전투터 진입은 입력에 따라 다르게 기록된다. 전투 개시 전후의 선택 유지가 미확인이다.",
           "evidence": [
-            "docs/evidence/handoff.json",
-            "tests/handoff/README.md",
-            "docs/field-review.md"
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md"
           ]
         },
         "discovery": {
@@ -116,26 +105,26 @@
         },
         "space": {
           "verdict": "hold",
-          "observation": "통합판에서 점검할 사항 · 높은 벽으로 가면 이 경로에서 전투터 3곳을 모두 비켜 간다.",
+          "observation": "높은 벽으로 가면 이 경로에서 전투터 3곳을 모두 비켜 간다.",
           "evidence": [
-            "docs/acceptance.md",
-            "docs/art-handoff.md"
+            "docs/reaudit/space.json",
+            "docs/reaudit/README.md"
           ]
         },
         "exploration": {
           "verdict": "hold",
-          "observation": "통합판에서 점검할 사항 · 큰벼루에서 윗마당의 존재와 장인 쪽으로 되돌아갈 이유를 볼 수 있는지 확인한다.",
+          "observation": "큰벼루에서 윗마당의 존재와 장인 쪽으로 되돌아갈 이유를 볼 수 있는지 확인한다.",
           "evidence": [
-            "docs/acceptance.md",
-            "docs/art-handoff.md"
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md"
           ]
         },
         "pacing": {
           "verdict": "hold",
-          "observation": "통합판에서 점검할 사항 · 높은 벽 쪽이 262.48m 짧아도 15.08초 더 걸렸다. 전투 분량을 일괄 산입할 수 없다.",
+          "observation": "높은 벽 쪽이 262.48m 짧아도 15.08초 더 걸렸다. 전투 분량을 일괄 산입할 수 없다.",
           "evidence": [
-            "docs/acceptance.md",
-            "docs/art-handoff.md"
+            "docs/reaudit/first.json",
+            "docs/reaudit/README.md"
           ]
         }
       }
@@ -206,31 +195,19 @@
         },
         "traversal": {
           "verdict": "hold",
-          "observation": "이전 기술 기록 · 경로 18개를 나눠 지상 이동 69건, 연결 85건, 등반 진입 22건을 확인했다. b_w1 상승 66.66 m. 정지한 손발 네 곳과 이동 중 두 곳 이상을 대조했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "observation": "도래골의 구간 이동과 관문행은 별도 확인했다. 선택한 선 밖의 모든 귀로에 대한 연속 주행은 미확인이다.",
           "evidence": [
-            "docs/evidence/network.json",
-            "docs/evidence/cliff.json",
-            "docs/cliff-review.md",
-            "docs/views/cliff/b_w1_inspect1_normal.png",
-            "docs/views/cliff/b_w1_inspect1_up.png",
-            "docs/evidence/polish-checks.txt",
-            "docs/evidence/headings.json",
-            "docs/evidence/slope.json",
-            "docs/evidence/cliff-relief.json",
-            "docs/views/cliff/b_w1_base_normal.png",
-            "docs/views/cliff/b_w1_base_up.png",
-            "docs/views/cliff/b_w1_inspect3_normal.png",
-            "docs/views/cliff/b_w1_inspect3_up.png",
-            "docs/views/cliff/b_w1_top.png"
+            "docs/reaudit/first.json",
+            "docs/reaudit/technical.json"
           ]
         },
         "encounters": {
           "verdict": "hold",
-          "observation": "이전 기술 기록 · 전투터 2곳, 경계 왕복 8방향. 유효 발차기와 회피 6건, 거리·방향 실패 입력 4건. 유효 입력 직전 모닥불과 표적의 화면 진입과 지형 가림을 검사했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "observation": "도래골 b_a2는 확인한 최초 다섯 경로 바깥이다. b_f3을 이용한 추가 관문행에서 248틱 진입했다. 초행자의 자발적 선택과 전투 이후 복귀는 미검증이다.",
           "evidence": [
-            "docs/evidence/handoff.json",
-            "tests/handoff/README.md",
-            "docs/field-review.md"
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md",
+            "docs/reaudit/branches.json"
           ]
         },
         "discovery": {
@@ -270,26 +247,26 @@
         },
         "space": {
           "verdict": "hold",
-          "observation": "통합판에서 점검할 사항 · 두 돌을 모으는 경로가 전체 돌 수집 거리의 49.2%다. 전투터 b_a2는 확인한 다섯 경로 바깥이다.",
+          "observation": "두 돌을 모으는 경로가 전체 돌 수집 거리의 49.2%다. 전투터 b_a2는 확인한 다섯 경로 바깥이다.",
           "evidence": [
-            "docs/acceptance.md",
-            "docs/art-handoff.md"
+            "docs/reaudit/space.json",
+            "docs/reaudit/README.md"
           ]
         },
         "exploration": {
           "verdict": "hold",
-          "observation": "통합판에서 점검할 사항 · b_p10의 운반 귀로가 기능한다. 초행 때 두 고리의 용도를 구별하고 b_f20으로 돌아오는지 확인한다.",
+          "observation": "b_p10의 운반 귀로가 기능한다. 초행 때 두 고리의 용도를 구별하고 b_f20으로 돌아오는지 확인한다.",
           "evidence": [
-            "docs/acceptance.md",
-            "docs/art-handoff.md"
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md"
           ]
         },
         "pacing": {
           "verdict": "hold",
-          "observation": "통합판에서 점검할 사항 · 골짜기 146.67초와 벽 230.42초다. 두 번째 돌 운반으로 생기는 재통과를 분리한다.",
+          "observation": "골짜기 146.67초와 벽 230.42초다. 두 번째 돌 운반으로 생기는 재통과를 분리한다.",
           "evidence": [
-            "docs/acceptance.md",
-            "docs/art-handoff.md"
+            "docs/reaudit/first.json",
+            "docs/reaudit/README.md"
           ]
         }
       }
@@ -362,31 +339,19 @@
         },
         "traversal": {
           "verdict": "hold",
-          "observation": "이전 기술 기록 · 경로 16개를 나눠 지상 이동 76건, 연결 82건, 등반 진입 18건을 확인했다. c_w1 상승 84.92 m. 정지한 손발 네 곳과 이동 중 두 곳 이상을 대조했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "observation": "송곳니재의 구간 이동과 관문행은 별도 확인했다. 선택한 선 밖의 모든 귀로에 대한 연속 주행은 미확인이다.",
           "evidence": [
-            "docs/evidence/network.json",
-            "docs/evidence/cliff.json",
-            "docs/cliff-review.md",
-            "docs/views/cliff/c_w1_inspect1_normal.png",
-            "docs/views/cliff/c_w1_inspect1_up.png",
-            "docs/evidence/polish-checks.txt",
-            "docs/evidence/cliff-relief.json",
-            "docs/views/cliff/c_w1_base_normal.png",
-            "docs/views/cliff/c_w1_base_up.png",
-            "docs/views/cliff/c_w1_inspect2_normal.png",
-            "docs/views/cliff/c_w1_inspect2_up.png",
-            "docs/views/cliff/c_w1_inspect6_normal.png",
-            "docs/views/cliff/c_w1_inspect6_up.png",
-            "docs/views/cliff/c_w1_top.png"
+            "docs/reaudit/first.json",
+            "docs/reaudit/technical.json"
           ]
         },
         "encounters": {
           "verdict": "hold",
-          "observation": "이전 기술 기록 · 전투터 3곳, 경계 왕복 11방향. 유효 발차기와 회피 9건, 거리·방향 실패 입력 6건. 유효 입력 직전 모닥불과 표적의 화면 진입과 지형 가림을 검사했다. 현행 판정은 규모·선택·초행 검수와 함께 재확인한다.",
+          "observation": "송곳니재 c_a3은 서쪽 곶감 회수 입력에서 479틱 진입했다. 초행자의 자발적 선택과 전투 이후 복귀는 미검증이다.",
           "evidence": [
-            "docs/evidence/handoff.json",
-            "tests/handoff/README.md",
-            "docs/field-review.md"
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md",
+            "docs/reaudit/branches.json"
           ]
         },
         "discovery": {
@@ -426,26 +391,26 @@
         },
         "space": {
           "verdict": "hold",
-          "observation": "통합판에서 점검할 사항 · 주동선 6m 바깥 32,676.75m²로 편중됐다. 세 관문행이 모두 c_w1을 탄다.",
+          "observation": "주동선 6m 바깥 32,676.75m²로 편중됐다. 세 관문행이 모두 c_w1을 탄다.",
           "evidence": [
-            "docs/acceptance.md",
-            "docs/art-handoff.md"
+            "docs/reaudit/space.json",
+            "docs/reaudit/README.md"
           ]
         },
         "exploration": {
           "verdict": "hold",
-          "observation": "통합판에서 점검할 사항 · 여우가 알려 주는 두 목표가 동쪽에 있다. 안내 유무에 따라 서쪽 지형과 회귀로를 선택하는지 본다.",
+          "observation": "여우가 알려 주는 두 목표가 동쪽에 있다. 안내 유무에 따라 서쪽 지형과 회귀로를 선택하는지 본다.",
           "evidence": [
-            "docs/acceptance.md",
-            "docs/art-handoff.md"
+            "docs/reaudit/arenas.json",
+            "docs/reaudit/README.md"
           ]
         },
         "pacing": {
           "verdict": "hold",
-          "observation": "통합판에서 점검할 사항 · 세 관문행에서 c_a1만 통과했다. c_a3 접근과 관문에서 돌아오는 전체 귀로를 따로 확인한다.",
+          "observation": "세 관문행에서 c_a1만 통과했다. c_a3 접근과 관문에서 돌아오는 전체 귀로를 따로 확인한다.",
           "evidence": [
-            "docs/acceptance.md",
-            "docs/art-handoff.md"
+            "docs/reaudit/first.json",
+            "docs/reaudit/README.md"
           ]
         }
       }
@@ -454,20 +419,16 @@
   "common": {
     "return": {
       "verdict": "hold",
-      "observation": "과거 기록 · 감돌벼루→도래골→송곳니재를 거쳐 같은 문으로 역순 복귀했다. 세 기도굴과 마지막 산군전 입구의 신호를 확인했다. 최종 후보에서 다시 확인한다.",
+      "observation": "A에서 C 입구를 돌아 A로 귀환했다. C의 마지막 관문부터는 재현하지 않았다.",
       "evidence": [
-        "docs/evidence/routes.json",
-        "docs/evidence/source.json",
-        "docs/evidence/network.json"
+        "docs/reaudit/first.json"
       ]
     },
     "optional": {
-      "verdict": "hold",
-      "observation": "과거 기록 · high-left와 gate-right가 별도 수집 없이 관문에 도달했다. 장인·밑턱·서쪽 곁길로 새지 않았는지 바닥과 벽 기록을 대조했다. 최종 후보에서 다시 확인한다.",
+      "verdict": "pass",
+      "observation": "선택 항목 없이 세 관문행 성공, 선택 바닥 미사용을 대조했다.",
       "evidence": [
-        "docs/evidence/optional.json",
-        "docs/evidence/routes.json",
-        "docs/polish.md"
+        "docs/reaudit/first.json"
       ]
     },
     "persistence": {
@@ -507,25 +468,24 @@
       "verdict": "hold",
       "observation": "A 전투터 생략, B 운반 편중, C 서쪽 선택과 귀환을 재검수해야 한다.",
       "evidence": [
-        "docs/acceptance.md"
+        "docs/reaudit/README.md"
       ]
     },
     "first_play": {
       "verdict": "hold",
       "observation": "세 맵 각각의 무안내 초행과 독립 자유 탐험을 관찰하지 못했다.",
       "evidence": [
-        "docs/acceptance.md"
+        "docs/reaudit/README.md"
       ]
     }
   },
   "unverified": [
     "세 맵 각각의 무안내 초행과 독립 자유 탐험을 관찰하지 못했다.",
     "맵별 선택과 귀환, 전투를 포함한 체류 분량이 검증되지 않았다.",
-    "A 전투터 생략, B 운반 편중, C 서쪽 선택과 귀환을 재검수해야 한다.",
-    "통합판의 추가 측정은 별도 실행본이다. 이 브랜치의 기존 승인도 철회한다."
+    "A 전투터 생략, B 운반 편중, C 서쪽 선택과 귀환을 재검수해야 한다."
   ],
   "playtest": "unmeasured",
-  "survey": "",
+  "survey": "docs/reaudit/space.json",
   "scale_record": "",
   "playtest_record": ""
 }

@@ -1,0 +1,18 @@
+{
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "stage": 2,
+  "id": "e",
+  "kind": "comparison",
+  "losses": [
+    "core3_m2",
+    "floors_m",
+    "side",
+    "walkable_m2",
+    "walls",
+    "ways"
+  ],
+  "control": "후보판 B",
+  "candidate": "후보판 E",
+  "result": "3 m 안쪽 16,870.50 → 16,395.75, 바닥 길이 2,505.65 → 1,984.50, 곁길 15.00 → 9.00, 추정 보행 33,250.50 → 30,512.25, 벽 7.00 → 6.00, 오르는 줄 22.00 → 16.00",
+  "verdict": "open"
+}

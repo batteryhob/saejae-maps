@@ -1,0 +1,6 @@
+floor-a 72 PASS
+joins-a 94 PASS
+walls-a 15 PASS
+tops-a 3 PASS
+opened-a 2 PASS
+descent-a 1 PASS

@@ -1,0 +1,209 @@
+{
+  "run": "20261229T140445Z-s5-4yvr7p9d",
+  "stage": 5,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "0a32b6198144020c253323fa7b67eb4e33a7ba6085806ff271e5f82bbac81650",
+  "plan_sha256": "0f4600dacc668aee7d8b38b6f1c99c4f934a9fac1d82f885f68f4662bea3d6c5",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 22,
+      "ticks": 15166,
+      "climbs": [
+        {
+          "wall": "n_w8",
+          "step": 13,
+          "climb_ticks": 1641,
+          "min_verified_contacts": 2,
+          "min_stamina": 58.20000000000176,
+          "first": [
+            -42.39066696166992,
+            150.00103759765625,
+            -22.130207061767578
+          ],
+          "last": [
+            -37.926212310791016,
+            192.05038452148438,
+            -27.122509002685547
+          ],
+          "topped_m": [
+            43.438201904296875
+          ],
+          "slipped": []
+        }
+      ],
+      "unpaused_ticks": {
+        "n": 15161
+      },
+      "arrivals": [
+        [
+          "n",
+          "MN"
+        ]
+      ],
+      "portals": [],
+      "metres": 1305.95,
+      "floor_sequence": [
+        "n_f1",
+        "n_f7",
+        "n_f19",
+        "n_p11",
+        "n_f24",
+        "n_f9",
+        "n_f24",
+        "n_p4",
+        "n_w8",
+        "n_p8",
+        "n_f14",
+        "n_f13",
+        "n_f14",
+        "n_f13",
+        "n_p5",
+        "n_f15",
+        "n_p6",
+        "n_f16",
+        "n_p7"
+      ],
+      "wall_ticks": {
+        "n_w8": 1641
+      },
+      "min_stamina": 54.4000000000016,
+      "held_ticks": {
+        "n_stone1": 3940
+      },
+      "carry_metres": 393.2,
+      "waist_ticks": 0,
+      "run_carry_ticks": 3929,
+      "max_attachment_gap": 0.162803769111633,
+      "fox_audit": [
+        [
+          "n_fox1",
+          [
+            "n_midboss",
+            "n_stone1"
+          ],
+          147
+        ]
+      ],
+      "tail_framed": {
+        "n": 59
+      },
+      "actions": [
+        [
+          "n_fox1",
+          "found",
+          0
+        ],
+        [
+          "n_midboss",
+          "met",
+          0
+        ],
+        [
+          "n_stone1",
+          "carried",
+          0
+        ],
+        [
+          "n_plinth",
+          "1",
+          1
+        ],
+        [
+          "n_prayer",
+          "on",
+          1
+        ]
+      ],
+      "marks": [
+        [
+          "found",
+          "n_fox1"
+        ],
+        [
+          "met",
+          "n_midboss"
+        ],
+        [
+          "lesson",
+          "climb"
+        ],
+        [
+          "stones",
+          "n_stone1"
+        ],
+        [
+          "stones",
+          "n_stone1"
+        ]
+      ],
+      "saves": [
+        "n_prayer"
+      ],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "c7be4b4a524406ddec71bf37200d68e3326b5922c5f2be4dc7a1b9077a42286f",
+        "events.jsonl": "1fd0c44b32390049fda698b1af9f9f05727e67bf06ca3675fabc4a39061ad006",
+        "run.json": "bbca5d66d41ddfffe36f6f47c3e4a7f5ecd1ddec1935eef61e64620b6a82d815"
+      }
+    },
+    {
+      "mode": "resume",
+      "commands": 2,
+      "ticks": 680,
+      "climbs": [],
+      "unpaused_ticks": {
+        "n": 647
+      },
+      "arrivals": [
+        [
+          "n",
+          "n_prayer"
+        ]
+      ],
+      "portals": [],
+      "metres": 63.85,
+      "floor_sequence": [
+        "n_p7",
+        "n_f4"
+      ],
+      "wall_ticks": {},
+      "min_stamina": 100.0,
+      "held_ticks": {},
+      "carry_metres": 0.0,
+      "waist_ticks": 0,
+      "run_carry_ticks": 0,
+      "max_attachment_gap": 0.0,
+      "fox_audit": [],
+      "tail_framed": {},
+      "actions": [],
+      "marks": [],
+      "saves": [],
+      "resume_checks": 1,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "7ce390d5121078afb39a9eb3147979b2eb028124d6ee50e72a3895cc61972c9b",
+        "events.jsonl": "e5f581a08c33828c81f915cbaff2ea3f4ab8d33162d7e8820cf46df50da0aabf",
+        "run.json": "662f0eea29be5f38d4b32233ff582440d41b191cad8e26c5f6189ddb3ebcdc36"
+      }
+    }
+  ],
+  "compared_fields": "n",
+  "comment_only_differences": {}
+}

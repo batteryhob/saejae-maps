@@ -1,0 +1,1031 @@
+{
+ "ridge-b-east-in": {
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "sha256": {
+   "pad.gd": "a5629fb5c6422b8de75b635beb2e5713e0c666f759f4f22ad289b467e910869e",
+   "plan.json": "4f0deee0fa58db3b39b5796babeaecc608f0b56a15f6287a6161e581ec9e034f",
+   "project/maps/a_data.gd": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+   "project/maps/b_data.gd": "ea627828b7d754f7b432005b87a56ab57fea2b33f06725b78b67ef7b0c1f8812",
+   "project/maps/c_data.gd": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39",
+   "spring.gd": "a990d0f77643b23624d9cd3a8423bc905ae51917806c5c296ea82aee65df62fb"
+  },
+  "result": {
+   "boss_events": 0,
+   "carry_m": 698.67514391616,
+   "distance_m": 1376.43717281194,
+   "distance_xz": 1340.0916441083,
+   "error": "",
+   "last_frame": {
+    "armed": false,
+    "cam_pitch": -8.0,
+    "cam_yaw": -12.9999989388019,
+    "carried": "",
+    "carrying": false,
+    "floor": "b_p20",
+    "focus": "",
+    "hold": {},
+    "map": "b",
+    "on_floor": true,
+    "paused": false,
+    "physics": 14066,
+    "pos": [
+     145.731781005859,
+     93.500244140625,
+     -433.425354003906
+    ],
+    "slope": 5.71028744803537,
+    "stamina": 100.0,
+    "state": "ground",
+    "step": 18,
+    "tick": 14065,
+    "vel": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wall": "",
+    "yaw": -138.290539596925
+   },
+   "portals": [],
+   "saves": [],
+   "seconds": 234.416666666667,
+   "step": 18,
+   "ticks": 14065
+  },
+  "audit": {
+   "climb_carry_ticks": 0,
+   "closed_gate": 0,
+   "fields": [
+    "a",
+    "b",
+    "c"
+   ],
+   "floor_ticks": {
+    "b_f1": 1541,
+    "b_f17": 751,
+    "b_f21": 915,
+    "b_f3": 4383,
+    "b_f4": 758,
+    "b_f5": 2774,
+    "b_f8": 1306,
+    "b_f9": 16,
+    "b_p10": 345,
+    "b_p11": 303,
+    "b_p20": 99,
+    "b_p3": 78,
+    "b_p9": 791
+   },
+   "foxes": 0,
+   "hand_ticks": 7199,
+   "high": 93.5739669799805,
+   "kickrock": 0,
+   "low": -13.1143817901611,
+   "max_attachment_gap": 0.164456218481064,
+   "max_carry_ground_speed": 6.0010552406311,
+   "open_gate": 0,
+   "run_carry_ticks": 6767,
+   "waist_ticks": 0
+  },
+  "actions": [
+   {
+    "data": {
+     "carried": "b_stone1",
+     "id": "b_stone1",
+     "marks": {
+      "found": [],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": []
+     },
+     "pins": [
+      "b_w2",
+      "b_w3",
+      "b_w5",
+      "b_w6",
+      "AB"
+     ],
+     "stacked": 0,
+     "state": "carried"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 4,
+    "tick": 6863
+   },
+   {
+    "data": {
+     "carried": "b_stone1",
+     "id": "b_loot5",
+     "marks": {
+      "found": [],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": [
+       "b_loot5"
+      ]
+     },
+     "pins": [
+      "b_w2",
+      "b_w3",
+      "b_w5",
+      "b_w6",
+      "AB"
+     ],
+     "stacked": 0,
+     "state": "taken"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 10,
+    "tick": 10359
+   },
+   {
+    "data": {
+     "carried": "",
+     "id": "b_plinth",
+     "marks": {
+      "found": [],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": [
+       "b_loot5"
+      ]
+     },
+     "pins": [
+      "b_w2",
+      "b_w3",
+      "b_w4",
+      "b_w5",
+      "b_w6",
+      "AB",
+      "b_prayer",
+      "b_plinth"
+     ],
+     "stacked": 1,
+     "state": "1"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 18,
+    "tick": 14065
+   }
+  ],
+  "frames_sha256": "137d85ac281b154b81a65697ac4acd6c9f6865af29d9ae552c00da4e442ca51e",
+  "events_sha256": "3775ac7c4149aedf8fb51a5e8cc745b2b0de694a81ecc9e1f1fbda17b258295c",
+  "expected_end": 18,
+  "errors": [],
+  "carry_span": [
+   6859,
+   14060
+  ],
+  "carry_seconds": 120.03333333333333,
+  "carry_metres": 698.6459813825261,
+  "minimum_xz_to_b_trap_m": 5.478032033680902,
+  "nearest_frame": {
+   "armed": false,
+   "cam_pitch": -8.0,
+   "cam_yaw": -12.9999989388019,
+   "carried": "b_stone1",
+   "carrying": true,
+   "floor": "b_f4",
+   "focus": "",
+   "hold": {
+    "move_back": 0.437309563159943,
+    "move_left": 0.899311065673828,
+    "run": 1.0
+   },
+   "map": "b",
+   "on_floor": true,
+   "paused": false,
+   "physics": 9293,
+   "pos": [
+    70.6967163085938,
+    59.2927093505859,
+    -239.654281616211
+   ],
+   "slope": 2.32883133124789,
+   "stamina": 100.0,
+   "state": "ground",
+   "step": 7,
+   "tick": 9292,
+   "vel": [
+    -5.84335279464722,
+    -0.238494858145714,
+    1.34216296672821
+   ],
+   "wall": "",
+   "yaw": 102.932344150683
+  }
+ },
+ "ridge-b-gap-in": {
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "sha256": {
+   "pad.gd": "a5629fb5c6422b8de75b635beb2e5713e0c666f759f4f22ad289b467e910869e",
+   "plan.json": "1d3f1b43aa80487b6f15e03ad3be388fc19bd432ca82039f7bb5b15925fcf208",
+   "project/maps/a_data.gd": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+   "project/maps/b_data.gd": "ea627828b7d754f7b432005b87a56ab57fea2b33f06725b78b67ef7b0c1f8812",
+   "project/maps/c_data.gd": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39",
+   "spring.gd": "a990d0f77643b23624d9cd3a8423bc905ae51917806c5c296ea82aee65df62fb"
+  },
+  "result": {
+   "boss_events": 0,
+   "carry_m": 657.239330080338,
+   "distance_m": 1141.53125570109,
+   "distance_xz": 1105.43208280439,
+   "error": "",
+   "last_frame": {
+    "armed": false,
+    "cam_pitch": -8.0,
+    "cam_yaw": -12.9999989388019,
+    "carried": "",
+    "carrying": false,
+    "floor": "b_p20",
+    "focus": "",
+    "hold": {},
+    "map": "b",
+    "on_floor": true,
+    "paused": false,
+    "physics": 11683,
+    "pos": [
+     145.732177734375,
+     93.5002288818359,
+     -433.424865722656
+    ],
+    "slope": 5.71019524048157,
+    "stamina": 100.0,
+    "state": "ground",
+    "step": 18,
+    "tick": 11682,
+    "vel": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wall": "",
+    "yaw": -138.290730842221
+   },
+   "portals": [],
+   "saves": [],
+   "seconds": 194.7,
+   "step": 18,
+   "ticks": 11682
+  },
+  "audit": {
+   "climb_carry_ticks": 0,
+   "closed_gate": 0,
+   "fields": [
+    "a",
+    "b",
+    "c"
+   ],
+   "floor_ticks": {
+    "b_f1": 1541,
+    "b_f17": 751,
+    "b_f2": 2448,
+    "b_f21": 914,
+    "b_f3": 537,
+    "b_f4": 780,
+    "b_f6": 2485,
+    "b_f8": 1306,
+    "b_p10": 316,
+    "b_p14": 115,
+    "b_p20": 99,
+    "b_p3": 78,
+    "b_p5": 200,
+    "b_p9": 107
+   },
+   "foxes": 0,
+   "hand_ticks": 6782,
+   "high": 93.5739898681641,
+   "kickrock": 0,
+   "low": -13.5709629058838,
+   "max_attachment_gap": 0.171915233135223,
+   "max_carry_ground_speed": 6.00103044509888,
+   "open_gate": 0,
+   "run_carry_ticks": 6357,
+   "waist_ticks": 0
+  },
+  "actions": [
+   {
+    "data": {
+     "carried": "b_stone2",
+     "id": "b_stone2",
+     "marks": {
+      "found": [],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": []
+     },
+     "pins": [
+      "AB"
+     ],
+     "stacked": 0,
+     "state": "carried"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 4,
+    "tick": 4897
+   },
+   {
+    "data": {
+     "carried": "b_stone2",
+     "id": "b_loot5",
+     "marks": {
+      "found": [],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": [
+       "b_loot5"
+      ]
+     },
+     "pins": [
+      "AB"
+     ],
+     "stacked": 0,
+     "state": "taken"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 10,
+    "tick": 7976
+   },
+   {
+    "data": {
+     "carried": "",
+     "id": "b_plinth",
+     "marks": {
+      "found": [],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": [
+       "b_loot5"
+      ]
+     },
+     "pins": [
+      "b_w4",
+      "AB",
+      "b_prayer",
+      "b_plinth"
+     ],
+     "stacked": 1,
+     "state": "1"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 18,
+    "tick": 11682
+   }
+  ],
+  "frames_sha256": "fdfe42d43de2831ee8193fdbfef9a411b3b2b9f3cc8376c1bf00127654ae2aa0",
+  "events_sha256": "075e8dcb68adb300c15bc20c12ff80cd24f8260c2091a71350e1f858ab955a6c",
+  "expected_end": 18,
+  "errors": [],
+  "carry_span": [
+   4893,
+   11677
+  ],
+  "carry_seconds": 113.08333333333333,
+  "carry_metres": 657.2101690843392,
+  "minimum_xz_to_b_trap_m": 14.905944510608602,
+  "nearest_frame": {
+   "armed": false,
+   "cam_pitch": -8.0,
+   "cam_yaw": -12.9999989388019,
+   "carried": "b_stone2",
+   "carrying": true,
+   "floor": "b_f21",
+   "focus": "",
+   "hold": {
+    "move_forward": 0.135842993855476,
+    "move_right": 0.990730404853821,
+    "run": 1.0
+   },
+   "map": "b",
+   "on_floor": true,
+   "paused": false,
+   "physics": 8800,
+   "pos": [
+    70.8685455322266,
+    59.5254096984863,
+    -259.842987060547
+   ],
+   "slope": 1.10469942843223,
+   "stamina": 100.0,
+   "state": "ground",
+   "step": 12,
+   "tick": 8799,
+   "vel": [
+    5.97427320480347,
+    0.0746154710650444,
+    0.5438232421875
+   ],
+   "wall": "",
+   "yaw": -95.1926333304128
+  }
+ },
+ "ridge-b-home": {
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "sha256": {
+   "pad.gd": "a5629fb5c6422b8de75b635beb2e5713e0c666f759f4f22ad289b467e910869e",
+   "plan.json": "a5bbaf843f1d9aef3cfaaef0f6be47589547ac477de537e988f70ed773ddf3bc",
+   "project/maps/a_data.gd": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+   "project/maps/b_data.gd": "ea627828b7d754f7b432005b87a56ab57fea2b33f06725b78b67ef7b0c1f8812",
+   "project/maps/c_data.gd": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39",
+   "spring.gd": "a990d0f77643b23624d9cd3a8423bc905ae51917806c5c296ea82aee65df62fb"
+  },
+  "result": {
+   "boss_events": 0,
+   "carry_m": 0.0,
+   "distance_m": 909.9518435637,
+   "distance_xz": 886.36532949307,
+   "error": "",
+   "last_frame": {
+    "armed": false,
+    "cam_pitch": -8.0,
+    "cam_yaw": 151.999999676326,
+    "carried": "",
+    "carrying": false,
+    "floor": "b_f1",
+    "focus": "",
+    "hold": {},
+    "map": "b",
+    "on_floor": true,
+    "paused": false,
+    "physics": 9284,
+    "pos": [
+     3.7230818271637,
+     6.7853479385376,
+     17.6934261322021
+    ],
+    "slope": 1.75244468723862,
+    "stamina": 100.0,
+    "state": "ground",
+    "step": 15,
+    "tick": 9283,
+    "vel": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wall": "",
+    "yaw": 166.461736790912
+   },
+   "portals": [],
+   "saves": [],
+   "seconds": 154.716666666667,
+   "step": 15,
+   "ticks": 9283
+  },
+  "audit": {
+   "climb_carry_ticks": 0,
+   "closed_gate": 0,
+   "fields": [
+    "a",
+    "b",
+    "c"
+   ],
+   "floor_ticks": {
+    "b_f1": 1519,
+    "b_f17": 751,
+    "b_f2": 2448,
+    "b_f21": 887,
+    "b_f3": 557,
+    "b_f4": 799,
+    "b_f8": 1684,
+    "b_p10": 236,
+    "b_p3": 81,
+    "b_p5": 199,
+    "b_p9": 106,
+    "b_w4": 11
+   },
+   "foxes": 0,
+   "hand_ticks": 0,
+   "high": 98.7190933227539,
+   "kickrock": 0,
+   "low": -13.570894241333,
+   "max_attachment_gap": 0.0,
+   "max_carry_ground_speed": 0.0,
+   "open_gate": 0,
+   "run_carry_ticks": 0,
+   "waist_ticks": 0
+  },
+  "actions": [
+   {
+    "data": {
+     "carried": "",
+     "id": "b_loot5",
+     "marks": {
+      "found": [],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": [
+       "b_loot5"
+      ]
+     },
+     "pins": [
+      "b_w4",
+      "BC",
+      "b_prayer",
+      "b_plinth"
+     ],
+     "stacked": 0,
+     "state": "taken"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 7,
+    "tick": 3943
+   }
+  ],
+  "frames_sha256": "e82364c96a91e130c7dcb00b0cfce8bb295cf575bc172f7777e67068755a9044",
+  "events_sha256": "ee29226a2e969850dc0ac327abef58090452b66b9f3ced0f490418cddbfd17c2",
+  "expected_end": 15,
+  "errors": [],
+  "minimum_xz_to_b_trap_m": 14.906884100085847,
+  "nearest_frame": {
+   "armed": false,
+   "cam_pitch": -8.0,
+   "cam_yaw": 151.999999676326,
+   "carried": "",
+   "carrying": false,
+   "floor": "b_f21",
+   "focus": "",
+   "hold": {
+    "move_forward": 0.387500524520874,
+    "move_right": 0.921869456768036,
+    "run": 1.0
+   },
+   "map": "b",
+   "on_floor": true,
+   "paused": false,
+   "physics": 3179,
+   "pos": [
+    70.849853515625,
+    59.5257263183594,
+    -259.845642089844
+   ],
+   "slope": 1.10469419906865,
+   "stamina": 100.0,
+   "state": "ground",
+   "step": 6,
+   "tick": 3178,
+   "vel": [
+    -5.97473096847534,
+    -0.0746154710650444,
+    -0.5438232421875
+   ],
+   "wall": "",
+   "yaw": 84.7990661685128
+  }
+ },
+ "ridge-b-through": {
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "sha256": {
+   "pad.gd": "a5629fb5c6422b8de75b635beb2e5713e0c666f759f4f22ad289b467e910869e",
+   "plan.json": "71e21cd65d86177242c7af9bb0c5758418a6408b512aefcbfa2587f2f8f54a67",
+   "project/maps/a_data.gd": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+   "project/maps/b_data.gd": "ea627828b7d754f7b432005b87a56ab57fea2b33f06725b78b67ef7b0c1f8812",
+   "project/maps/c_data.gd": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39",
+   "spring.gd": "a990d0f77643b23624d9cd3a8423bc905ae51917806c5c296ea82aee65df62fb"
+  },
+  "result": {
+   "boss_events": 0,
+   "carry_m": 638.863998266868,
+   "distance_m": 1183.23391863238,
+   "distance_xz": 1148.55682182079,
+   "error": "",
+   "last_frame": {
+    "armed": false,
+    "cam_pitch": -8.0,
+    "cam_yaw": -12.9999989388019,
+    "carried": "",
+    "carrying": false,
+    "floor": "b_p20",
+    "focus": "",
+    "hold": {},
+    "map": "b",
+    "on_floor": true,
+    "paused": false,
+    "physics": 13531,
+    "pos": [
+     145.732040405273,
+     93.5002288818359,
+     -433.425018310547
+    ],
+    "slope": 5.71035233483248,
+    "stamina": 100.0,
+    "state": "ground",
+    "step": 27,
+    "tick": 13530,
+    "vel": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wall": "",
+    "yaw": -138.29066254033
+   },
+   "portals": [],
+   "saves": [],
+   "seconds": 225.5,
+   "step": 27,
+   "ticks": 13530
+  },
+  "audit": {
+   "climb_carry_ticks": 0,
+   "closed_gate": 0,
+   "fields": [
+    "a",
+    "b",
+    "c"
+   ],
+   "floor_ticks": {
+    "b_f1": 1693,
+    "b_f13": 631,
+    "b_f15": 1237,
+    "b_f16": 1644,
+    "b_f17": 751,
+    "b_f18": 574,
+    "b_f2": 2050,
+    "b_f21": 914,
+    "b_f3": 537,
+    "b_f6": 1244,
+    "b_f8": 1306,
+    "b_p10": 352,
+    "b_p14": 203,
+    "b_p20": 99,
+    "b_p3": 78,
+    "b_p9": 107
+   },
+   "foxes": 1,
+   "hand_ticks": 7904,
+   "high": 93.5739822387695,
+   "kickrock": 0,
+   "low": -13.5707063674927,
+   "max_attachment_gap": 0.163784623146057,
+   "max_carry_ground_speed": 6.00091981887817,
+   "open_gate": 0,
+   "run_carry_ticks": 3568,
+   "waist_ticks": 0
+  },
+  "actions": [
+   {
+    "data": {
+     "carried": "",
+     "id": "b_fox1",
+     "marks": {
+      "found": [
+       "b_fox1"
+      ],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": []
+     },
+     "pins": [
+      "AB",
+      "b_stone1",
+      "b_stone2"
+     ],
+     "stacked": 0,
+     "state": "found"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 5,
+    "tick": 1254
+   },
+   {
+    "data": {
+     "carried": "b_stone2",
+     "id": "b_stone2",
+     "marks": {
+      "found": [
+       "b_fox1"
+      ],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": []
+     },
+     "pins": [
+      "AB",
+      "b_stone1"
+     ],
+     "stacked": 0,
+     "state": "carried"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 12,
+    "tick": 5623
+   },
+   {
+    "data": {
+     "carried": "b_stone2",
+     "id": "b_loot5",
+     "marks": {
+      "found": [
+       "b_fox1"
+      ],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": [
+       "b_loot5"
+      ]
+     },
+     "pins": [
+      "b_w7",
+      "AB",
+      "b_stone1"
+     ],
+     "stacked": 0,
+     "state": "taken"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 19,
+    "tick": 9824
+   },
+   {
+    "data": {
+     "carried": "",
+     "id": "b_plinth",
+     "marks": {
+      "found": [
+       "b_fox1"
+      ],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": [
+       "b_loot5"
+      ]
+     },
+     "pins": [
+      "b_w4",
+      "b_w7",
+      "AB",
+      "b_prayer",
+      "b_plinth",
+      "b_stone1"
+     ],
+     "stacked": 1,
+     "state": "1"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 27,
+    "tick": 13530
+   }
+  ],
+  "frames_sha256": "5a74a32a5bbb435d72e700660819704878b251a59e28c599dfa607eb6c684409",
+  "events_sha256": "8c946112e06da6f72cb018298b8c715e871914e854896d31d790a2d96eea1cd6",
+  "expected_end": 27,
+  "errors": [],
+  "carry_span": [
+   5619,
+   13525
+  ],
+  "carry_seconds": 131.78333333333333,
+  "carry_metres": 638.8348377738216,
+  "minimum_xz_to_b_trap_m": 14.905664820493397,
+  "nearest_frame": {
+   "armed": false,
+   "cam_pitch": -8.0,
+   "cam_yaw": -12.9999989388019,
+   "carried": "b_stone2",
+   "carrying": true,
+   "floor": "b_f21",
+   "focus": "",
+   "hold": {
+    "move_forward": 0.136162221431732,
+    "move_right": 0.990686595439911,
+    "run": 1.0
+   },
+   "map": "b",
+   "on_floor": true,
+   "paused": false,
+   "physics": 10648,
+   "pos": [
+    70.8434219360352,
+    59.5251197814941,
+    -259.845001220703
+   ],
+   "slope": 1.10470689895163,
+   "stamina": 100.0,
+   "state": "ground",
+   "step": 21,
+   "tick": 10647,
+   "vel": [
+    5.97473096847534,
+    0.0743865892291069,
+    0.5419921875
+   ],
+   "wall": "",
+   "yaw": -95.1741713290863
+  }
+ },
+ "ridge-b-valley": {
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "sha256": {
+   "pad.gd": "a5629fb5c6422b8de75b635beb2e5713e0c666f759f4f22ad289b467e910869e",
+   "plan.json": "0965dc7d3171d0ad99095cb2c3962b1c8a4c1a50e1372724b8bf778bdd6b2d3f",
+   "project/maps/a_data.gd": "ebff7ec54e506651da199f1d30ad5210cd9a43198fa842ca5a8cfe802b186f83",
+   "project/maps/b_data.gd": "ea627828b7d754f7b432005b87a56ab57fea2b33f06725b78b67ef7b0c1f8812",
+   "project/maps/c_data.gd": "baf4906f11a73ee89fb0bff93d3e24ac151344c7ba82e2a6bf1a0e2b4d248d39",
+   "spring.gd": "a990d0f77643b23624d9cd3a8423bc905ae51917806c5c296ea82aee65df62fb"
+  },
+  "result": {
+   "boss_events": 0,
+   "carry_m": 614.940406007692,
+   "distance_m": 1099.23230885947,
+   "distance_xz": 1067.0541492519,
+   "error": "",
+   "last_frame": {
+    "armed": false,
+    "cam_pitch": -8.0,
+    "cam_yaw": -12.9999989388019,
+    "carried": "",
+    "carrying": false,
+    "floor": "b_p20",
+    "focus": "",
+    "hold": {},
+    "map": "b",
+    "on_floor": true,
+    "paused": false,
+    "physics": 11077,
+    "pos": [
+     145.770584106445,
+     93.4990310668945,
+     -433.381134033203
+    ],
+    "slope": 5.71027079944926,
+    "stamina": 100.0,
+    "state": "ground",
+    "step": 9,
+    "tick": 11076,
+    "vel": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wall": "",
+    "yaw": -138.249421858121
+   },
+   "portals": [],
+   "saves": [],
+   "seconds": 184.6,
+   "step": 9,
+   "ticks": 11076
+  },
+  "audit": {
+   "climb_carry_ticks": 0,
+   "closed_gate": 0,
+   "fields": [
+    "a",
+    "b",
+    "c"
+   ],
+   "floor_ticks": {
+    "b_f1": 1541,
+    "b_f2": 3869,
+    "b_f6": 2485,
+    "b_f8": 2185,
+    "b_p14": 115,
+    "b_p20": 100,
+    "b_p3": 78,
+    "b_p5": 423,
+    "b_p7": 275
+   },
+   "foxes": 0,
+   "hand_ticks": 6176,
+   "high": 93.5739440917969,
+   "kickrock": 0,
+   "low": -13.5709629058838,
+   "max_attachment_gap": 0.171915233135223,
+   "max_carry_ground_speed": 6.00075769424438,
+   "open_gate": 0,
+   "run_carry_ticks": 6110,
+   "waist_ticks": 0
+  },
+  "actions": [
+   {
+    "data": {
+     "carried": "b_stone2",
+     "id": "b_stone2",
+     "marks": {
+      "found": [],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": []
+     },
+     "pins": [
+      "AB"
+     ],
+     "stacked": 0,
+     "state": "carried"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 4,
+    "tick": 4897
+   },
+   {
+    "data": {
+     "carried": "",
+     "id": "b_plinth",
+     "marks": {
+      "found": [],
+      "hinted": [],
+      "lesson": [],
+      "met": [],
+      "opened": [],
+      "taken": []
+     },
+     "pins": [
+      "b_w4",
+      "b_w7",
+      "AB",
+      "b_prayer",
+      "b_plinth"
+     ],
+     "stacked": 1,
+     "state": "1"
+    },
+    "event": "after_action",
+    "map": "b",
+    "step": 9,
+    "tick": 11076
+   }
+  ],
+  "frames_sha256": "765da0e94783666842bdff8e46ed4c417da361e99fdeee81e80772d8229d62b1",
+  "events_sha256": "9dcc14fefa7527a17fca12b81abdc5d8f8915f77fd4a88063379dbcc7e6f77d9",
+  "expected_end": 9,
+  "errors": [],
+  "carry_span": [
+   4893,
+   11071
+  ],
+  "carry_seconds": 102.98333333333333,
+  "carry_metres": 614.9112343335082,
+  "minimum_xz_to_b_trap_m": 129.94114843610654,
+  "nearest_frame": {
+   "armed": false,
+   "cam_pitch": -8.0,
+   "cam_yaw": -12.9999989388019,
+   "carried": "b_stone2",
+   "carrying": true,
+   "floor": "b_f8",
+   "focus": "",
+   "hold": {
+    "move_back": 0.0604065880179405,
+    "move_right": 0.998173892498016,
+    "run": 1.0
+   },
+   "map": "b",
+   "on_floor": true,
+   "paused": false,
+   "physics": 9694,
+   "pos": [
+    106.298751831055,
+    59.8007202148438,
+    -369.621643066406
+   ],
+   "slope": 4.65858687246785,
+   "stamina": 100.0,
+   "state": "ground",
+   "step": 7,
+   "tick": 9693,
+   "vel": [
+    5.73532056808472,
+    0.482711762189865,
+    1.69555652141571
+   ],
+   "wall": "",
+   "yaw": -106.463148970418
+  }
+ }
+}

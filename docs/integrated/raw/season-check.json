@@ -1,0 +1,2677 @@
+{
+  "base": "c999ca317247564ad048f87db1ae87e5c8aed750",
+  "rev": "7ebf47a9685b2b9b1132b3897b60121bf5b9a399",
+  "shared": [],
+  "changed": [
+    "maps/a_data.gd",
+    "maps/b_data.gd",
+    "maps/c_data.gd",
+    "maps/d_data.gd",
+    "maps/e_data.gd",
+    "maps/f_data.gd",
+    "tests/spring/qa-ground/README.md",
+    "tests/spring/qa-ground/segments.gd"
+  ],
+  "maps": [
+    {
+      "id": "a",
+      "title": "감돌벼루",
+      "season": "늦겨울~초봄",
+      "bounds": [
+        -291,
+        -342,
+        561,
+        450
+      ],
+      "pines": [
+        "a_pine1",
+        "a_pine2",
+        "a_pine4"
+      ],
+      "slots": [
+        "ground",
+        "Sky",
+        "a_w1",
+        "a_w2",
+        "a_w6",
+        "a_w3",
+        "a_w4",
+        "a_w5",
+        "a_house",
+        "a_cave",
+        "a_pine1",
+        "a_rock1",
+        "a_rock2",
+        "a_rock3",
+        "a_rock4",
+        "a_rock5",
+        "a_pine2",
+        "a_pine4",
+        "start",
+        "AB",
+        "a_prayer",
+        "a_plinth",
+        "a_stone1",
+        "a_fox1",
+        "a_artisan",
+        "a_lever1",
+        "a_loot1",
+        "a_loot2",
+        "a_loot3",
+        "a_loot4",
+        "a_fire1",
+        "a_dummy10",
+        "a_dummy1",
+        "a_dummy2",
+        "a_dummy16",
+        "a_dummy11",
+        "a_dummy3",
+        "a_fire2",
+        "a_dummy12",
+        "a_dummy4",
+        "a_dummy13",
+        "a_dummy6",
+        "a_dummy5",
+        "a_fire3",
+        "a_dummy9",
+        "a_dummy14",
+        "a_dummy15",
+        "a_dummy8",
+        "a_dummy7",
+        "a_hint1",
+        "a_hint2",
+        "a_hint3",
+        "a_hint7",
+        "a_hint4",
+        "a_hint5",
+        "a_hint6",
+        "a_hint8"
+      ],
+      "portals": [
+        {
+          "key": "AB",
+          "to": "b"
+        }
+      ],
+      "views": {
+        "a_b1": {
+          "xyz": [
+            0,
+            -0.2,
+            -3
+          ],
+          "see": [
+            "a_w2"
+          ],
+          "hide": [
+            "AB",
+            "a_prayer",
+            "a_artisan",
+            "a_a1"
+          ]
+        },
+        "a_b2": {
+          "xyz": [
+            -107,
+            -4.31,
+            2
+          ],
+          "see": [
+            "AB",
+            "a_fire1"
+          ],
+          "hide": [
+            "a_artisan",
+            "a_a2",
+            "a_a3"
+          ]
+        },
+        "a_b3": {
+          "xyz": [
+            -167,
+            11.6,
+            28
+          ],
+          "see": [
+            "a_stone1",
+            "a_w1"
+          ],
+          "hide": [
+            "a_a2"
+          ]
+        },
+        "a_b4": {
+          "xyz": [
+            -222,
+            2,
+            -34
+          ],
+          "see": [
+            "a_w1"
+          ],
+          "hide": [
+            "AB",
+            "a_a2",
+            "a_stone1"
+          ]
+        },
+        "a_b5": {
+          "xyz": [
+            -114,
+            49,
+            -146
+          ],
+          "see": [
+            "a_a2",
+            "AB"
+          ],
+          "hide": [
+            "a_artisan",
+            "start"
+          ]
+        },
+        "a_b6": {
+          "xyz": [
+            -36.5,
+            24.6,
+            -58.5
+          ],
+          "see": [
+            "start",
+            "AB"
+          ],
+          "hide": [
+            "a_a2"
+          ]
+        },
+        "a_b7": {
+          "xyz": [
+            111,
+            61.6,
+            -165
+          ],
+          "see": [
+            "a_w4"
+          ],
+          "hide": [
+            "AB",
+            "start"
+          ]
+        },
+        "a_b8": {
+          "xyz": [
+            164,
+            102.6,
+            -224
+          ],
+          "see": [
+            "AB"
+          ],
+          "hide": [
+            "start"
+          ]
+        },
+        "a_b9": {
+          "xyz": [
+            219,
+            136.7,
+            -263.7
+          ],
+          "see": [
+            "a_a1"
+          ],
+          "hide": [
+            "start",
+            "a_artisan"
+          ]
+        },
+        "a_b10": {
+          "xyz": [
+            -36,
+            30.21,
+            -137
+          ],
+          "see": [
+            "AB"
+          ],
+          "hide": [
+            "a_artisan",
+            "a_a1"
+          ]
+        },
+        "a_b11": {
+          "xyz": [
+            18,
+            36.42,
+            -141
+          ],
+          "see": [
+            "AB"
+          ],
+          "hide": [
+            "start"
+          ]
+        },
+        "a_b12": {
+          "xyz": [
+            80,
+            45.8,
+            -137
+          ],
+          "see": [],
+          "hide": [
+            "AB"
+          ]
+        },
+        "a_b13": {
+          "xyz": [
+            -221,
+            26,
+            -60
+          ],
+          "see": [
+            "a_w3",
+            "a_f24"
+          ],
+          "hide": [
+            "a_stone1"
+          ]
+        },
+        "a_b14": {
+          "xyz": [
+            -79,
+            51.6,
+            -103
+          ],
+          "see": [
+            "a_a2",
+            "a_f21"
+          ],
+          "hide": []
+        },
+        "a_b15": {
+          "xyz": [
+            97,
+            54.2,
+            -148
+          ],
+          "see": [
+            "a_w4"
+          ],
+          "hide": [
+            "AB"
+          ]
+        },
+        "a_b16": {
+          "xyz": [
+            -136,
+            73.4,
+            -74.8
+          ],
+          "see": [
+            "AB"
+          ],
+          "hide": [
+            "a_a2"
+          ]
+        },
+        "a_b17": {
+          "xyz": [
+            194.3,
+            121.6,
+            -250.4
+          ],
+          "see": [
+            "AB",
+            "a_cave"
+          ],
+          "hide": []
+        },
+        "a_b18": {
+          "xyz": [
+            -59.5,
+            -7.45,
+            13.5
+          ],
+          "see": [
+            "a_fox1"
+          ],
+          "hide": []
+        },
+        "a_b19": {
+          "xyz": [
+            -57,
+            -8.3,
+            -10
+          ],
+          "see": [],
+          "hide": [
+            "a_fox1"
+          ]
+        },
+        "a_b20": {
+          "xyz": [
+            -62,
+            -8.2,
+            -5
+          ],
+          "see": [],
+          "hide": [
+            "a_fox1"
+          ]
+        },
+        "a_b21": {
+          "xyz": [
+            -76,
+            -7.2,
+            6.5
+          ],
+          "see": [],
+          "hide": [
+            "a_fox1"
+          ]
+        },
+        "a_b22": {
+          "xyz": [
+            -62.5,
+            -8.5,
+            -11
+          ],
+          "see": [
+            "a_w6",
+            "a_f23"
+          ],
+          "hide": [
+            "a_artisan"
+          ]
+        },
+        "a_b23": {
+          "xyz": [
+            -55,
+            -9.3,
+            -21
+          ],
+          "see": [
+            "a_f23",
+            "a_w6_p1",
+            "a_w6_p2",
+            "a_w2_p2",
+            "a_w2_p5"
+          ],
+          "hide": []
+        },
+        "a_b24": {
+          "xyz": [
+            -10.4,
+            84.6,
+            -59.2
+          ],
+          "see": [
+            "a_a2",
+            "a_a3"
+          ],
+          "hide": [
+            "a_artisan"
+          ]
+        },
+        "a_b25": {
+          "xyz": [
+            56.4,
+            85.2,
+            -76
+          ],
+          "see": [
+            "a_w4"
+          ],
+          "hide": [
+            "a_a3",
+            "a_artisan"
+          ]
+        },
+        "a_b26": {
+          "xyz": [
+            113,
+            61.3,
+            -163.6
+          ],
+          "see": [
+            "a_fire3"
+          ],
+          "hide": [
+            "AB"
+          ]
+        },
+        "a_b27": {
+          "xyz": [
+            87.4,
+            58.6,
+            -120.6
+          ],
+          "see": [
+            "a_a3",
+            "a_fire3"
+          ],
+          "hide": [
+            "a_artisan"
+          ]
+        }
+      },
+      "waterChanges": [
+        {
+          "id": "a_f3",
+          "from": "stream",
+          "to": "trail"
+        },
+        {
+          "id": "a_f5",
+          "from": "stream",
+          "to": "trail"
+        },
+        {
+          "id": "a_f28",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "a_f29",
+          "from": null,
+          "to": "stream"
+        }
+      ],
+      "counts": [
+        27,
+        37,
+        35
+      ],
+      "viewChanges": [
+        "a_b24",
+        "a_b25",
+        "a_b26",
+        "a_b27"
+      ],
+      "rebuild": true,
+      "artChanges": []
+    },
+    {
+      "id": "b",
+      "title": "도래골",
+      "season": "늦겨울~초봄",
+      "bounds": [
+        -250,
+        -560,
+        500,
+        620
+      ],
+      "pines": [
+        "b_pine1",
+        "b_pine2",
+        "b_pine4"
+      ],
+      "slots": [
+        "ground",
+        "Sky",
+        "b_w1",
+        "b_w2",
+        "b_w3",
+        "b_w4",
+        "b_w5",
+        "b_w6",
+        "b_w7",
+        "b_rock1",
+        "b_rock2",
+        "b_rock3",
+        "b_rock4",
+        "b_rock5",
+        "b_rock6",
+        "b_cave",
+        "b_pine1",
+        "b_pine2",
+        "b_pine4",
+        "b_l1",
+        "AB",
+        "BC",
+        "b_prayer",
+        "b_plinth",
+        "b_stone1",
+        "b_stone2",
+        "b_loot1",
+        "b_loot2",
+        "b_loot3",
+        "b_fire1",
+        "b_dummy1",
+        "b_dummy2",
+        "b_dummy3",
+        "b_dummy4",
+        "b_fire2",
+        "b_dummy5",
+        "b_dummy6",
+        "b_dummy7",
+        "b_dummy8",
+        "b_fox1",
+        "b_loot4",
+        "b_loot5"
+      ],
+      "portals": [
+        {
+          "key": "AB",
+          "to": "a"
+        },
+        {
+          "key": "BC",
+          "to": "c"
+        }
+      ],
+      "views": {
+        "b_b1": {
+          "xyz": [
+            3.5,
+            7,
+            18.2
+          ],
+          "see": [
+            "b_w2"
+          ],
+          "hide": [
+            "BC",
+            "b_prayer",
+            "b_stone1",
+            "b_fox1"
+          ]
+        },
+        "b_b32": {
+          "xyz": [
+            24.4,
+            14.2,
+            -33.8
+          ],
+          "see": [],
+          "hide": [
+            "b_fox1"
+          ]
+        },
+        "b_b33": {
+          "xyz": [
+            1.4,
+            11.1,
+            -40.4
+          ],
+          "see": [],
+          "hide": [
+            "b_fox1"
+          ]
+        },
+        "b_b34": {
+          "xyz": [
+            -11,
+            6.9,
+            -44.4
+          ],
+          "see": [],
+          "hide": [
+            "b_fox1"
+          ]
+        },
+        "b_b35": {
+          "xyz": [
+            -20.3,
+            0.9,
+            -54.2
+          ],
+          "see": [],
+          "hide": [
+            "b_fox1"
+          ]
+        },
+        "b_b30": {
+          "xyz": [
+            -18.5,
+            14.5,
+            -36.2
+          ],
+          "see": [
+            "b_fox1"
+          ],
+          "hide": []
+        },
+        "b_b2": {
+          "xyz": [
+            -78,
+            15.1,
+            -243
+          ],
+          "see": [
+            "b_w1"
+          ],
+          "hide": [
+            "b_stone2",
+            "b_prayer"
+          ]
+        },
+        "b_b3": {
+          "xyz": [
+            -48.1,
+            52.4,
+            -267.8
+          ],
+          "see": [
+            "b_stone2",
+            "b_rock2",
+            "b_l1",
+            "b_w1_p4",
+            "b_w1_p5"
+          ],
+          "hide": [
+            "b_f6",
+            "b_prayer"
+          ]
+        },
+        "b_b4": {
+          "xyz": [
+            75.5,
+            42.9,
+            -178
+          ],
+          "see": [],
+          "hide": [
+            "b_loot4",
+            "b_stone1"
+          ]
+        },
+        "b_b5": {
+          "xyz": [
+            104.4,
+            59.8,
+            -220.3
+          ],
+          "see": [
+            "b_loot4"
+          ],
+          "hide": [
+            "b_prayer"
+          ]
+        },
+        "b_b6": {
+          "xyz": [
+            12,
+            74,
+            -216.2
+          ],
+          "see": [
+            "b_p10"
+          ],
+          "hide": [
+            "b_stone2"
+          ]
+        },
+        "b_b31": {
+          "xyz": [
+            134.5,
+            92.4,
+            -438.6
+          ],
+          "see": [
+            "b_prayer",
+            "b_plinth"
+          ],
+          "hide": []
+        },
+        "b_b7": {
+          "xyz": [
+            -116.5,
+            32.5,
+            -231.5
+          ],
+          "see": [
+            "b_a1",
+            "b_w1"
+          ],
+          "hide": [
+            "b_prayer"
+          ]
+        },
+        "b_b8": {
+          "xyz": [
+            -17.1,
+            -5,
+            -67
+          ],
+          "see": [
+            "b_p3",
+            "b_w3"
+          ],
+          "hide": [
+            "b_a1"
+          ]
+        },
+        "b_b9": {
+          "xyz": [
+            -66,
+            -9,
+            -105
+          ],
+          "see": [],
+          "hide": [
+            "b_loot3"
+          ]
+        },
+        "b_b10": {
+          "xyz": [
+            -90,
+            4,
+            -186
+          ],
+          "see": [
+            "b_w1"
+          ],
+          "hide": [
+            "b_a1"
+          ]
+        },
+        "b_b20": {
+          "xyz": [
+            -88.9,
+            3.2,
+            -173.5
+          ],
+          "see": [
+            "b_l1"
+          ],
+          "hide": [
+            "b_a1"
+          ]
+        },
+        "b_b21": {
+          "xyz": [
+            -122.5,
+            37.7,
+            -242
+          ],
+          "see": [
+            "b_l1"
+          ],
+          "hide": [
+            "b_prayer"
+          ]
+        },
+        "b_b22": {
+          "xyz": [
+            -2,
+            39.2,
+            -223.6
+          ],
+          "see": [
+            "b_p10"
+          ],
+          "hide": []
+        },
+        "b_b36": {
+          "xyz": [
+            1,
+            38.2,
+            -225.8
+          ],
+          "see": [
+            "b_loot5"
+          ],
+          "hide": []
+        },
+        "b_b37": {
+          "xyz": [
+            -54,
+            14.8,
+            -233
+          ],
+          "see": [],
+          "hide": [
+            "b_loot5"
+          ]
+        },
+        "b_b38": {
+          "xyz": [
+            68,
+            59.6,
+            -239
+          ],
+          "see": [],
+          "hide": [
+            "b_loot5"
+          ]
+        },
+        "b_b39": {
+          "xyz": [
+            70,
+            59.9,
+            -260
+          ],
+          "see": [],
+          "hide": [
+            "b_loot5"
+          ]
+        },
+        "b_b26": {
+          "xyz": [
+            -91,
+            17.7,
+            -219.5
+          ],
+          "see": [
+            "b_a1"
+          ],
+          "hide": [
+            "b_prayer"
+          ]
+        },
+        "b_b23": {
+          "xyz": [
+            75.5,
+            59.4,
+            -311.5
+          ],
+          "see": [
+            "b_w4"
+          ],
+          "hide": [
+            "b_w4_p1",
+            "BC"
+          ]
+        },
+        "b_b24": {
+          "xyz": [
+            80.5,
+            64,
+            -352.5
+          ],
+          "see": [
+            "b_w4_p1",
+            "b_w4_p2",
+            "b_w4_p4",
+            "b_loot2"
+          ],
+          "hide": []
+        },
+        "b_b27": {
+          "xyz": [
+            103,
+            59.9,
+            -368.9
+          ],
+          "see": [
+            "b_w4",
+            "b_loot2"
+          ],
+          "hide": []
+        },
+        "b_b29": {
+          "xyz": [
+            10,
+            40.2,
+            -375
+          ],
+          "see": [
+            "b_w4"
+          ],
+          "hide": [
+            "b_w4_p1"
+          ]
+        },
+        "b_b28": {
+          "xyz": [
+            66,
+            46.9,
+            -388
+          ],
+          "see": [
+            "b_w4_p1"
+          ],
+          "hide": []
+        },
+        "b_b25": {
+          "xyz": [
+            147,
+            102,
+            -210.5
+          ],
+          "see": [
+            "b_loot1"
+          ],
+          "hide": [
+            "b_prayer"
+          ]
+        },
+        "b_b11": {
+          "xyz": [
+            -53,
+            17.4,
+            -268.7
+          ],
+          "see": [
+            "b_w1_p1",
+            "b_w1_p2",
+            "b_w1_p8"
+          ],
+          "hide": []
+        },
+        "b_b12": {
+          "xyz": [
+            -47.4,
+            49,
+            -277.9
+          ],
+          "see": [
+            "b_w1_p6"
+          ],
+          "hide": []
+        },
+        "b_b13": {
+          "xyz": [
+            86,
+            59.9,
+            -246
+          ],
+          "see": [
+            "b_w2_p2",
+            "b_w2_p4",
+            "b_w2_p6"
+          ],
+          "hide": []
+        },
+        "b_b19": {
+          "xyz": [
+            110.6,
+            90,
+            -244.9
+          ],
+          "see": [],
+          "hide": [
+            "b_w2_p2",
+            "b_w2_p6"
+          ]
+        },
+        "b_b14": {
+          "xyz": [
+            84.2,
+            44.9,
+            -412
+          ],
+          "see": [
+            "b_w4_p1",
+            "b_w4_p2",
+            "b_w4_p4"
+          ],
+          "hide": []
+        },
+        "b_b15": {
+          "xyz": [
+            95.7,
+            62,
+            -417.8
+          ],
+          "see": [],
+          "hide": [
+            "b_w4_p2",
+            "b_w4_p4"
+          ]
+        },
+        "b_b16": {
+          "xyz": [
+            -43,
+            82.7,
+            -290
+          ],
+          "see": [
+            "b_w5_p1",
+            "b_w5_p3",
+            "b_w5_p4"
+          ],
+          "hide": []
+        },
+        "b_b17": {
+          "xyz": [
+            -30.2,
+            116.5,
+            -299.4
+          ],
+          "see": [],
+          "hide": [
+            "b_w5_p4"
+          ]
+        },
+        "b_b18": {
+          "xyz": [
+            -6.3,
+            135.6,
+            -289.2
+          ],
+          "see": [
+            "b_a2",
+            "b_w4"
+          ],
+          "hide": []
+        }
+      },
+      "waterChanges": [],
+      "counts": [
+        39,
+        47,
+        35
+      ],
+      "viewChanges": [
+        "b_b36",
+        "b_b37",
+        "b_b38",
+        "b_b39"
+      ],
+      "rebuild": true,
+      "artChanges": []
+    },
+    {
+      "id": "c",
+      "title": "송곳니재",
+      "season": "늦겨울~초봄",
+      "bounds": [
+        -150,
+        -640,
+        490,
+        680
+      ],
+      "pines": [
+        "c_pine2",
+        "c_pine3",
+        "c_pine4"
+      ],
+      "slots": [
+        "ground",
+        "Sky",
+        "c_w0",
+        "c_w1",
+        "c_w2",
+        "c_w3",
+        "c_w4",
+        "c_w5",
+        "c_w6",
+        "c_cave",
+        "c_rock1",
+        "c_rock2",
+        "c_rock3",
+        "c_rock5",
+        "c_pine2",
+        "c_pine3",
+        "c_pine4",
+        "BC",
+        "BOSS",
+        "c_prayer",
+        "c_plinth",
+        "c_stone1",
+        "c_loot1",
+        "c_loot2",
+        "c_loot3",
+        "c_loot4",
+        "c_fox1",
+        "c_midboss",
+        "c_fire1",
+        "c_dummy1",
+        "c_dummy2",
+        "c_dummy3",
+        "c_fire2",
+        "c_dummy4",
+        "c_dummy5",
+        "c_dummy6",
+        "c_fire3",
+        "c_dummy7",
+        "c_dummy8",
+        "c_dummy9"
+      ],
+      "portals": [
+        {
+          "key": "BC",
+          "to": "b"
+        }
+      ],
+      "views": {
+        "c_b1": {
+          "xyz": [
+            0,
+            0,
+            0
+          ],
+          "see": [
+            "c_fang_w"
+          ],
+          "hide": [
+            "c_fang_e",
+            "c_fox1"
+          ]
+        },
+        "c_b2": {
+          "xyz": [
+            44,
+            17,
+            -80
+          ],
+          "see": [
+            "c_w1",
+            "c_w1_p7",
+            "c_w1_p8"
+          ],
+          "hide": [
+            "c_fang_w",
+            "c_fang_e",
+            "c_w1_p1",
+            "c_w1_p3"
+          ]
+        },
+        "c_b16": {
+          "xyz": [
+            18,
+            16,
+            -132
+          ],
+          "see": [
+            "c_loot4",
+            "c_w1",
+            "c_w1_p5",
+            "c_w1_p3"
+          ],
+          "hide": []
+        },
+        "c_b31": {
+          "xyz": [
+            25,
+            18,
+            -146.2
+          ],
+          "see": [
+            "c_f24",
+            "c_w1"
+          ],
+          "hide": []
+        },
+        "c_b35": {
+          "xyz": [
+            21.5,
+            16.9,
+            -138.1
+          ],
+          "see": [
+            "c_f24",
+            "c_w1"
+          ],
+          "hide": []
+        },
+        "c_b36": {
+          "xyz": [
+            16,
+            26.2,
+            -186.8
+          ],
+          "see": [
+            "c_w0"
+          ],
+          "hide": []
+        },
+        "c_b37": {
+          "xyz": [
+            25,
+            18,
+            -146.2
+          ],
+          "see": [
+            "c_f4"
+          ],
+          "hide": []
+        },
+        "c_b38": {
+          "xyz": [
+            31,
+            19.8,
+            -160
+          ],
+          "see": [
+            "c_f4",
+            "c_w2_p3"
+          ],
+          "hide": [
+            "c_a3"
+          ]
+        },
+        "c_b39": {
+          "xyz": [
+            8,
+            27.5,
+            -187
+          ],
+          "see": [
+            "c_w0",
+            "c_loot4"
+          ],
+          "hide": []
+        },
+        "c_b3": {
+          "xyz": [
+            44,
+            22,
+            -172
+          ],
+          "see": [
+            "c_w1",
+            "c_w1_p7",
+            "c_w1_p9"
+          ],
+          "hide": [
+            "c_fang_w",
+            "c_fang_e"
+          ]
+        },
+        "c_b4": {
+          "xyz": [
+            -8.5,
+            3,
+            -30
+          ],
+          "see": [],
+          "hide": [
+            "c_fox1"
+          ]
+        },
+        "c_b33": {
+          "xyz": [
+            -6.7,
+            4,
+            -37.4
+          ],
+          "see": [
+            "c_f25"
+          ],
+          "hide": [
+            "c_fox1"
+          ]
+        },
+        "c_b34": {
+          "xyz": [
+            5.4,
+            6.8,
+            -33
+          ],
+          "see": [
+            "c_fox1"
+          ],
+          "hide": []
+        },
+        "c_b5": {
+          "xyz": [
+            -52,
+            47,
+            -250
+          ],
+          "see": [
+            "c_w2",
+            "c_w2_p1",
+            "c_w2_p3"
+          ],
+          "hide": [
+            "c_fang_w",
+            "c_fang_e"
+          ]
+        },
+        "c_b6": {
+          "xyz": [
+            -29,
+            73.5,
+            -326
+          ],
+          "see": [
+            "c_w3"
+          ],
+          "hide": [
+            "c_fang_w",
+            "c_fang_e"
+          ]
+        },
+        "c_b32": {
+          "xyz": [
+            -6,
+            152.4,
+            -580
+          ],
+          "see": [
+            "c_prayer"
+          ],
+          "hide": []
+        },
+        "c_b7": {
+          "xyz": [
+            -21,
+            115.5,
+            -430
+          ],
+          "see": [
+            "c_fang_w",
+            "c_fang_e"
+          ],
+          "hide": []
+        },
+        "c_b8": {
+          "xyz": [
+            68,
+            113.2,
+            -449.5
+          ],
+          "see": [
+            "c_fang_w",
+            "c_fang_e"
+          ],
+          "hide": []
+        },
+        "c_b9": {
+          "xyz": [
+            68.5,
+            112.7,
+            -262.5
+          ],
+          "see": [
+            "c_fang_w",
+            "c_fang_e"
+          ],
+          "hide": [
+            "c_stone1"
+          ]
+        },
+        "c_b15": {
+          "xyz": [
+            88.4,
+            104.6,
+            -269
+          ],
+          "see": [
+            "c_fang_w",
+            "c_fang_e"
+          ],
+          "hide": []
+        },
+        "c_b26": {
+          "xyz": [
+            88,
+            103.1,
+            -281
+          ],
+          "see": [
+            "c_f21"
+          ],
+          "hide": []
+        },
+        "c_b10": {
+          "xyz": [
+            168.5,
+            109.4,
+            -288
+          ],
+          "see": [
+            "c_stone1"
+          ],
+          "hide": []
+        },
+        "c_b11": {
+          "xyz": [
+            228,
+            52,
+            -280
+          ],
+          "see": [
+            "c_w4",
+            "c_w4_p1",
+            "c_w4_p3"
+          ],
+          "hide": [
+            "c_stone1"
+          ]
+        },
+        "c_b12": {
+          "xyz": [
+            224,
+            68,
+            -352
+          ],
+          "see": [
+            "c_stone1"
+          ],
+          "hide": []
+        },
+        "c_b13": {
+          "xyz": [
+            14,
+            120,
+            -455
+          ],
+          "see": [
+            "c_fang_w",
+            "c_fang_e"
+          ],
+          "hide": [
+            "BOSS"
+          ]
+        },
+        "c_b27": {
+          "xyz": [
+            7.5,
+            146.5,
+            -551.5
+          ],
+          "see": [],
+          "hide": [
+            "BOSS"
+          ]
+        },
+        "c_b28": {
+          "xyz": [
+            25,
+            149.4,
+            -561
+          ],
+          "see": [],
+          "hide": [
+            "BOSS"
+          ]
+        },
+        "c_b30": {
+          "xyz": [
+            62,
+            110.4,
+            -291
+          ],
+          "see": [
+            "c_f5"
+          ],
+          "hide": []
+        },
+        "c_b29": {
+          "xyz": [
+            36,
+            118.4,
+            -352
+          ],
+          "see": [
+            "c_fang_w",
+            "c_fang_e"
+          ],
+          "hide": []
+        },
+        "c_b14": {
+          "xyz": [
+            -6,
+            152.4,
+            -580
+          ],
+          "see": [
+            "BOSS"
+          ],
+          "hide": []
+        },
+        "c_b17": {
+          "xyz": [
+            64,
+            23.9,
+            -208
+          ],
+          "see": [
+            "c_w1_p1",
+            "c_w1_p5",
+            "c_w1_p3",
+            "c_w1_p2",
+            "c_w1_p6",
+            "c_w1_p7",
+            "c_w1_p4",
+            "c_w1_p9",
+            "c_w1_p8"
+          ],
+          "hide": [
+            "c_rock1"
+          ]
+        },
+        "c_b24": {
+          "xyz": [
+            78,
+            35,
+            -242
+          ],
+          "see": [
+            "c_w1_p1",
+            "c_w1_p5",
+            "c_w1_p2",
+            "c_w1_p4"
+          ],
+          "hide": []
+        },
+        "c_b18": {
+          "xyz": [
+            45.3,
+            45,
+            -255
+          ],
+          "see": [
+            "c_w1_p2"
+          ],
+          "hide": []
+        },
+        "c_b22": {
+          "xyz": [
+            97.9,
+            79,
+            -262.6
+          ],
+          "see": [
+            "c_w1_p8"
+          ],
+          "hide": []
+        },
+        "c_b25": {
+          "xyz": [
+            224,
+            46.7,
+            -232
+          ],
+          "see": [],
+          "hide": [
+            "c_fire2"
+          ]
+        }
+      },
+      "waterChanges": [],
+      "counts": [
+        35,
+        63,
+        22
+      ],
+      "viewChanges": [
+        "c_b37",
+        "c_b38",
+        "c_b39"
+      ],
+      "rebuild": true,
+      "artChanges": []
+    },
+    {
+      "id": "d",
+      "title": "너럭여울",
+      "season": "봄",
+      "bounds": [
+        -240,
+        -432,
+        474,
+        726
+      ],
+      "pines": [
+        "d_pine1"
+      ],
+      "slots": [
+        "ground",
+        "Sky",
+        "d_w1",
+        "d_w2",
+        "d_w4",
+        "d_w3",
+        "d_cave",
+        "d_boulder1",
+        "d_boulder2",
+        "d_boulder3",
+        "d_boulder4",
+        "d_boulder5",
+        "d_boulder6",
+        "d_boulder7",
+        "d_boulder8",
+        "d_boulder9",
+        "d_boulder10",
+        "d_boulder11",
+        "d_boulder28",
+        "d_pine1",
+        "start",
+        "DE",
+        "d_prayer",
+        "d_plinth",
+        "d_stone1",
+        "d_fox1",
+        "d_midboss",
+        "d_loot1",
+        "d_loot2",
+        "d_loot3",
+        "d_loot4",
+        "d_loot5",
+        "d_loot6",
+        "d_loot8",
+        "d_loot7",
+        "d_kick1",
+        "d_dummy1",
+        "d_dummy2",
+        "d_kick2",
+        "d_dummy3",
+        "d_dummy4",
+        "d_dummy5",
+        "d_kick3",
+        "d_dummy6",
+        "d_dummy7",
+        "d_dummy8",
+        "d_hint1"
+      ],
+      "portals": [
+        {
+          "key": "DE",
+          "to": "e"
+        }
+      ],
+      "views": {
+        "d_b1": {
+          "xyz": [
+            95,
+            6.1,
+            246
+          ],
+          "see": [],
+          "hide": [
+            "DE",
+            "d_fox1",
+            "d_stone1",
+            "d_midboss",
+            "d_a1"
+          ]
+        },
+        "d_b2": {
+          "xyz": [
+            8,
+            14.6,
+            142
+          ],
+          "see": [
+            "d_s2"
+          ],
+          "hide": [
+            "d_fox1",
+            "d_a1"
+          ]
+        },
+        "d_b3": {
+          "xyz": [
+            -32,
+            27,
+            68
+          ],
+          "see": [
+            "d_kick1"
+          ],
+          "hide": [
+            "d_stone1"
+          ]
+        },
+        "d_b4": {
+          "xyz": [
+            15,
+            29.2,
+            37
+          ],
+          "see": [
+            "d_w2_p3"
+          ],
+          "hide": [
+            "d_stone1",
+            "d_midboss"
+          ]
+        },
+        "d_b5": {
+          "xyz": [
+            -2,
+            38.8,
+            -60
+          ],
+          "see": [
+            "d_w1_p1",
+            "d_w1_p2"
+          ],
+          "hide": [
+            "DE",
+            "d_midboss"
+          ]
+        },
+        "d_b6": {
+          "xyz": [
+            0,
+            48.9,
+            -120
+          ],
+          "see": [
+            "d_w1_p4",
+            "d_w1_p11"
+          ],
+          "hide": []
+        },
+        "d_b7": {
+          "xyz": [
+            6,
+            123.2,
+            -177
+          ],
+          "see": [],
+          "hide": [
+            "DE",
+            "d_a3",
+            "d_prayer"
+          ]
+        },
+        "d_b8": {
+          "xyz": [
+            1,
+            131.1,
+            -272
+          ],
+          "see": [],
+          "hide": [
+            "DE",
+            "d_prayer"
+          ]
+        },
+        "d_b9": {
+          "xyz": [
+            22,
+            138.5,
+            -342
+          ],
+          "see": [
+            "d_prayer"
+          ],
+          "hide": [
+            "DE"
+          ]
+        },
+        "d_b10": {
+          "xyz": [
+            48,
+            140,
+            -354
+          ],
+          "see": [
+            "DE"
+          ],
+          "hide": [
+            "d_a3"
+          ]
+        },
+        "d_b11": {
+          "xyz": [
+            -45,
+            22,
+            97
+          ],
+          "see": [],
+          "hide": [
+            "d_midboss",
+            "d_fox1"
+          ]
+        },
+        "d_b12": {
+          "xyz": [
+            -167,
+            91,
+            -85
+          ],
+          "see": [
+            "d_a2"
+          ],
+          "hide": [
+            "d_fox1"
+          ]
+        },
+        "d_b13": {
+          "xyz": [
+            -48,
+            12,
+            188
+          ],
+          "see": [],
+          "hide": [
+            "d_fox1"
+          ]
+        },
+        "d_b14": {
+          "xyz": [
+            -75,
+            15.6,
+            177
+          ],
+          "see": [
+            "d_fox1"
+          ],
+          "hide": []
+        },
+        "d_b15": {
+          "xyz": [
+            -84,
+            34.5,
+            104
+          ],
+          "see": [],
+          "hide": [
+            "d_fox1"
+          ]
+        },
+        "d_b16": {
+          "xyz": [
+            -74,
+            128.8,
+            -192
+          ],
+          "see": [],
+          "hide": [
+            "d_midboss"
+          ]
+        },
+        "d_b17": {
+          "xyz": [
+            16.2,
+            13.8,
+            145.9
+          ],
+          "see": [
+            "d_f5"
+          ],
+          "hide": [
+            "d_fox1"
+          ]
+        },
+        "d_b18": {
+          "xyz": [
+            -19,
+            28.1,
+            52
+          ],
+          "see": [
+            "d_loot6"
+          ],
+          "hide": [
+            "d_stone1"
+          ]
+        },
+        "d_b19": {
+          "xyz": [
+            14,
+            28.6,
+            48
+          ],
+          "see": [
+            "d_loot6",
+            "d_w4",
+            "d_w4_p1",
+            "d_w4_p2"
+          ],
+          "hide": [
+            "d_loot8"
+          ]
+        },
+        "d_b20": {
+          "xyz": [
+            -19,
+            50.4,
+            -71.5
+          ],
+          "see": [
+            "d_w1_p8",
+            "d_loot1"
+          ],
+          "hide": [
+            "DE"
+          ]
+        },
+        "d_b21": {
+          "xyz": [
+            68,
+            6.2,
+            221
+          ],
+          "see": [
+            "d_f12"
+          ],
+          "hide": [
+            "d_fox1"
+          ]
+        }
+      },
+      "waterChanges": [
+        {
+          "id": "d_s2",
+          "from": "stream",
+          "to": "trail"
+        },
+        {
+          "id": "d_s1",
+          "from": "stream",
+          "to": "trail"
+        },
+        {
+          "id": "d_f5",
+          "from": "stream",
+          "to": "trail"
+        },
+        {
+          "id": "d_s3",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "d_s4",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "d_s5",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "d_s6",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "d_s7",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "d_s8",
+          "from": null,
+          "to": "stream"
+        }
+      ],
+      "counts": [
+        21,
+        20,
+        30
+      ],
+      "viewChanges": [
+        "d_b17",
+        "d_b18",
+        "d_b19",
+        "d_b20",
+        "d_b21"
+      ],
+      "rebuild": true,
+      "artChanges": []
+    },
+    {
+      "id": "e",
+      "title": "겹굽이벼랑",
+      "season": "봄",
+      "bounds": [
+        -240,
+        -318,
+        480,
+        636
+      ],
+      "pines": [],
+      "slots": [
+        "ground",
+        "Sky",
+        "e_w1",
+        "e_w2",
+        "e_w6",
+        "e_w3",
+        "e_w4",
+        "e_w5",
+        "e_rock1",
+        "e_rock2",
+        "e_rock3",
+        "e_rock4",
+        "e_rock5",
+        "e_rock6",
+        "e_rock7",
+        "e_rock8",
+        "e_cave",
+        "DE",
+        "EF",
+        "e_prayer",
+        "e_plinth",
+        "e_stone1",
+        "e_artisan",
+        "e_fox1",
+        "e_kick1",
+        "e_dummy1",
+        "e_dummy2",
+        "e_kick2",
+        "e_dummy3",
+        "e_dummy4",
+        "e_kick3",
+        "e_dummy5",
+        "e_dummy6",
+        "e_kick4",
+        "e_dummy7",
+        "e_dummy8",
+        "e_loot1",
+        "e_loot2",
+        "e_loot3",
+        "e_loot4",
+        "e_loot5",
+        "e_loot6",
+        "e_loot7"
+      ],
+      "portals": [
+        {
+          "key": "DE",
+          "to": "d"
+        },
+        {
+          "key": "EF",
+          "to": "f"
+        }
+      ],
+      "views": {
+        "e_b1": {
+          "xyz": [
+            70,
+            7.8,
+            264
+          ],
+          "see": [],
+          "hide": [
+            "e_fox1",
+            "e_a1",
+            "e_artisan"
+          ]
+        },
+        "e_b2": {
+          "xyz": [
+            58,
+            11.7,
+            224
+          ],
+          "see": [],
+          "hide": [
+            "e_fox1"
+          ]
+        },
+        "e_b3": {
+          "xyz": [
+            30.4,
+            15.2,
+            247
+          ],
+          "see": [
+            "e_fox1"
+          ],
+          "hide": []
+        },
+        "e_b4": {
+          "xyz": [
+            10,
+            33.6,
+            134
+          ],
+          "see": [
+            "e_a1"
+          ],
+          "hide": [
+            "e_artisan",
+            "e_a2"
+          ]
+        },
+        "e_b5": {
+          "xyz": [
+            -100,
+            61.5,
+            28
+          ],
+          "see": [
+            "e_a2",
+            "e_w1_p6"
+          ],
+          "hide": [
+            "e_artisan",
+            "EF"
+          ]
+        },
+        "e_b6": {
+          "xyz": [
+            -37.8,
+            163.3,
+            -78
+          ],
+          "see": [
+            "e_stone1"
+          ],
+          "hide": [
+            "e_prayer",
+            "EF"
+          ]
+        },
+        "e_b7": {
+          "xyz": [
+            -10,
+            106.2,
+            -12
+          ],
+          "see": [],
+          "hide": [
+            "e_stone1"
+          ]
+        },
+        "e_b8": {
+          "xyz": [
+            -29,
+            176.7,
+            -174
+          ],
+          "see": [
+            "e_plinth"
+          ],
+          "hide": [
+            "EF",
+            "e_a3"
+          ]
+        },
+        "e_b9": {
+          "xyz": [
+            98,
+            104,
+            -28
+          ],
+          "see": [],
+          "hide": [
+            "e_artisan",
+            "e_a1",
+            "e_stone1"
+          ]
+        },
+        "e_b10": {
+          "xyz": [
+            -56,
+            161.2,
+            -54
+          ],
+          "see": [
+            "e_w3"
+          ],
+          "hide": [
+            "e_prayer"
+          ]
+        },
+        "e_b11": {
+          "xyz": [
+            52,
+            137.4,
+            -132
+          ],
+          "see": [
+            "e_a3"
+          ],
+          "hide": []
+        },
+        "e_b12": {
+          "xyz": [
+            20,
+            25,
+            170
+          ],
+          "see": [
+            "e_w4",
+            "e_w5"
+          ],
+          "hide": []
+        },
+        "e_b13": {
+          "xyz": [
+            -142.5,
+            72.4,
+            83
+          ],
+          "see": [
+            "e_a2",
+            "e_w1_p2"
+          ],
+          "hide": [
+            "e_artisan"
+          ]
+        },
+        "e_b14": {
+          "xyz": [
+            -37.8,
+            163.3,
+            -78
+          ],
+          "see": [
+            "e_a3",
+            "e_p6"
+          ],
+          "hide": []
+        }
+      },
+      "waterChanges": [],
+      "counts": [
+        14,
+        14,
+        18
+      ],
+      "viewChanges": [
+        "e_b10",
+        "e_b11",
+        "e_b12",
+        "e_b13",
+        "e_b14"
+      ],
+      "rebuild": true,
+      "artChanges": []
+    },
+    {
+      "id": "f",
+      "title": "감투바위재",
+      "season": "봄",
+      "bounds": [
+        -296,
+        -500,
+        520,
+        640
+      ],
+      "pines": [
+        "f_pine1",
+        "f_pine3",
+        "f_pine2"
+      ],
+      "slots": [
+        "ground",
+        "Sky",
+        "f_w1",
+        "f_w2",
+        "f_w3",
+        "f_w4",
+        "f_w5",
+        "f_w6",
+        "f_cave",
+        "f_rock1",
+        "f_rock2",
+        "f_rock3",
+        "f_rock4",
+        "f_rock8",
+        "f_rock5",
+        "f_rock6",
+        "f_rock7",
+        "f_pine1",
+        "f_pine3",
+        "f_pine2",
+        "f_l1",
+        "EF",
+        "BOSS",
+        "f_prayer",
+        "f_plinth",
+        "f_skirt",
+        "f_fox1",
+        "f_stone1",
+        "f_stone2",
+        "f_kickrock1",
+        "f_dummy1",
+        "f_dummy2",
+        "f_kickrock2",
+        "f_dummy3",
+        "f_dummy4",
+        "f_kickrock3",
+        "f_dummy5",
+        "f_dummy6",
+        "f_sansam1",
+        "f_herb1",
+        "f_herb2",
+        "f_gotgam1",
+        "f_loot6",
+        "f_gotgam2",
+        "f_gotgam3",
+        "f_herb3",
+        "f_herb4"
+      ],
+      "portals": [
+        {
+          "key": "EF",
+          "to": "e"
+        }
+      ],
+      "views": {
+        "f_b1": {
+          "xyz": [
+            -47,
+            2.3,
+            88.5
+          ],
+          "see": [
+            "f_w1"
+          ],
+          "hide": [
+            "BOSS",
+            "f_fox1",
+            "f_skirt"
+          ]
+        },
+        "f_b2": {
+          "xyz": [
+            -47,
+            16.9,
+            -17
+          ],
+          "see": [],
+          "hide": [
+            "f_fox1"
+          ]
+        },
+        "f_b3": {
+          "xyz": [
+            -4,
+            23.2,
+            -21
+          ],
+          "see": [],
+          "hide": [
+            "f_fox1"
+          ]
+        },
+        "f_b4": {
+          "xyz": [
+            9,
+            24.4,
+            -15
+          ],
+          "see": [
+            "f_fox1"
+          ],
+          "hide": []
+        },
+        "f_b5": {
+          "xyz": [
+            0,
+            30,
+            -138
+          ],
+          "see": [
+            "f_w1"
+          ],
+          "hide": [
+            "BOSS",
+            "f_stone1"
+          ]
+        },
+        "f_b6": {
+          "xyz": [
+            50,
+            152.7,
+            -241.5
+          ],
+          "see": [],
+          "hide": [
+            "f_stone1",
+            "BOSS"
+          ]
+        },
+        "f_b7": {
+          "xyz": [
+            95,
+            137,
+            -272
+          ],
+          "see": [
+            "f_stone1"
+          ],
+          "hide": []
+        },
+        "f_b8": {
+          "xyz": [
+            143,
+            84,
+            -240
+          ],
+          "see": [
+            "f_w3"
+          ],
+          "hide": [
+            "f_stone1"
+          ]
+        },
+        "f_b9": {
+          "xyz": [
+            -46,
+            161,
+            -325
+          ],
+          "see": [],
+          "hide": [
+            "BOSS"
+          ]
+        },
+        "f_b10": {
+          "xyz": [
+            -86,
+            162,
+            -340
+          ],
+          "see": [
+            "BOSS"
+          ],
+          "hide": []
+        },
+        "f_b11": {
+          "xyz": [
+            -58,
+            162,
+            -346.9
+          ],
+          "see": [
+            "f_stone2"
+          ],
+          "hide": []
+        },
+        "f_b12": {
+          "xyz": [
+            -134,
+            143,
+            -286
+          ],
+          "see": [
+            "f_a2"
+          ],
+          "hide": []
+        },
+        "f_b13": {
+          "xyz": [
+            -187,
+            127.05,
+            -332
+          ],
+          "see": [],
+          "hide": [
+            "f_stone2"
+          ]
+        },
+        "f_b14": {
+          "xyz": [
+            -188,
+            128.05,
+            -344
+          ],
+          "see": [
+            "BOSS",
+            "f_plinth"
+          ],
+          "hide": []
+        },
+        "f_b15": {
+          "xyz": [
+            -76,
+            46.6,
+            -128
+          ],
+          "see": [
+            "f_gotgam3"
+          ],
+          "hide": []
+        },
+        "f_b16": {
+          "xyz": [
+            -74,
+            110.2,
+            -266
+          ],
+          "see": [
+            "f_w4"
+          ],
+          "hide": []
+        },
+        "f_b17": {
+          "xyz": [
+            -118,
+            58.9,
+            -109.5
+          ],
+          "see": [
+            "f_a3"
+          ],
+          "hide": []
+        },
+        "f_b18": {
+          "xyz": [
+            0,
+            30,
+            -138
+          ],
+          "see": [
+            "f_w6"
+          ],
+          "hide": [
+            "f_herb4"
+          ]
+        },
+        "f_b19": {
+          "xyz": [
+            62,
+            31.8,
+            0.5
+          ],
+          "see": [],
+          "hide": [
+            "f_herb4"
+          ]
+        },
+        "f_b20": {
+          "xyz": [
+            91,
+            39,
+            -20
+          ],
+          "see": [
+            "f_w5"
+          ],
+          "hide": [
+            "f_herb4"
+          ]
+        },
+        "f_b21": {
+          "xyz": [
+            81,
+            61.5,
+            -47
+          ],
+          "see": [
+            "f_herb4"
+          ],
+          "hide": []
+        },
+        "f_b22": {
+          "xyz": [
+            66,
+            66,
+            -103
+          ],
+          "see": [
+            "f_w1"
+          ],
+          "hide": [
+            "f_herb4"
+          ]
+        },
+        "f_b23": {
+          "xyz": [
+            119.6,
+            53.8,
+            -75.1
+          ],
+          "see": [
+            "f_w5"
+          ],
+          "hide": [
+            "f_herb4"
+          ]
+        },
+        "f_b24": {
+          "xyz": [
+            90,
+            45,
+            -128
+          ],
+          "see": [
+            "f_f22"
+          ],
+          "hide": []
+        }
+      },
+      "waterChanges": [
+        {
+          "id": "f_f9",
+          "from": "stream",
+          "to": "gully"
+        },
+        {
+          "id": "f_f24",
+          "from": null,
+          "to": "stream"
+        },
+        {
+          "id": "f_f25",
+          "from": null,
+          "to": "stream"
+        }
+      ],
+      "counts": [
+        24,
+        19,
+        17
+      ],
+      "viewChanges": [
+        "f_b15",
+        "f_b16",
+        "f_b17",
+        "f_b18",
+        "f_b19",
+        "f_b20",
+        "f_b21",
+        "f_b22",
+        "f_b23",
+        "f_b24"
+      ],
+      "rebuild": true,
+      "artChanges": []
+    }
+  ],
+  "crossings": [
+    {
+      "key": "AB",
+      "from": "a",
+      "to": "b",
+      "recheck": true
+    },
+    {
+      "key": "BC",
+      "from": "b",
+      "to": "c",
+      "recheck": true
+    },
+    {
+      "key": "DE",
+      "from": "d",
+      "to": "e",
+      "recheck": true
+    },
+    {
+      "key": "EF",
+      "from": "e",
+      "to": "f",
+      "recheck": true
+    }
+  ]
+}

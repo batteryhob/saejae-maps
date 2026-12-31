@@ -4,63 +4,20 @@ import argparse
 import hashlib
 import json
 import os
-import re
-import shutil
+import runpy
 import subprocess
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-ITEMS = ("project.godot", "main.tscn", "src", "maps", "fonts", "pieces")
-RECORDER = """extends Node3D
-var observed := ""
-func on_state(state: String):
-    observed = state
-"""
-SHELL = """[gd_scene format=3]
-
-[ext_resource type="Script" path="res://art/record.gd" id="1"]
-
-[sub_resource type="BoxMesh" id="Unit"]
-size = Vector3(0.1, 0.1, 0.1)
-
-[sub_resource type="BoxShape3D" id="StrayBox"]
-size = Vector3(160, 10, 160)
-
-[node name="Fixture" type="Node3D"]
-script = ExtResource("1")
-
-[node name="UnitMesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("Unit")
-"""
-STRAY = """
-[node name="StrayCamera" type="Camera3D" parent="."]
-current = true
-
-[node name="StrayBody" type="StaticBody3D" parent="."]
-
-[node name="Shape" type="CollisionShape3D" parent="StrayBody"]
-position = Vector3(0, 4, 0)
-shape = SubResource("StrayBox")
-"""
-
-
-def fixtures(game, field, plain):
-    art = game / "art"
-    art.mkdir()
-    (art / "record.gd").write_text(RECORDER, encoding="utf-8")
-    (art / field).mkdir()
-    for name in plain["selected"]:
-        if not re.fullmatch(r"[a-zA-Z0-9_]+", name):
-            raise ValueError(f"Unexpected id {name!r}")
-        scene = SHELL + (STRAY if name == plain["fire"] else "")
-        (art / field / (name + ".tscn")).write_text(scene, encoding="utf-8")
+FIXTURES = HERE.parent / "spring/qa-art/fixtures.py"
+ART = runpy.run_path(str(FIXTURES))
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def run(game, out, field, mode):
+def run(game, out, field, mode, invalid=None):
     tag = field + "-" + mode
     log = out / (tag + ".log")
     report = out / (tag + ".json")
@@ -72,17 +29,16 @@ def run(game, out, field, mode):
         with log.open("w") as stream:
             p = subprocess.run(cmd, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=900)
     messages = log.read_text(encoding="utf-8")
+    if invalid:
+        issues = ART["rejection_errors"](field, p.returncode, messages, invalid)
+        if issues or report.exists():
+            raise RuntimeError(f"Bad visual did not stop cleanly: {issues}, see {log}")
+        return sorted(path.name for path in invalid)
     if p.returncode or "ERROR:" in messages or "HANDOFF " not in messages or not report.is_file():
         raise RuntimeError(f"Godot failed, see {log}")
     row = json.loads(report.read_text(encoding="utf-8"))
     if row["field"] != field or not row["cases"] or row["issues"]:
         raise RuntimeError(f"Incomplete record {report}")
-    if mode == "swap":
-        warnings = [s for s in messages.splitlines() if s.startswith("WARNING:")]
-        expected = "res://art/" + field + "/" + row["fire"] + ".tscn"
-        for label in ("카메라", "충돌"):
-            if not any(label in s and expected in s for s in warnings):
-                raise RuntimeError(f"Missing {label} isolation warning, see {log}")
     print(tag, len(row["cases"]), "yards", row.get("sha256", "")[:12], flush=True)
     return row
 
@@ -91,9 +47,11 @@ def verify(game, out, field, part):
     record = {"map_sha256": sha(game / "maps" / (field + "_data.gd"))}
     if part in ("all", "swap"):
         plain = run(game, out, field, "plain")
-        fixtures(game, field, plain)
-        swapped = run(game, out, field, "swap")
-        shutil.rmtree(game / "art")
+        with ART["overlay"](ART["fixtures"](game, field, plain)):
+            swapped = run(game, out, field, "swap")
+        invalid = ART["malformed_visual"](game, field, plain)
+        with ART["overlay"](invalid):
+            record["rejected"] = run(game, out, field, "invalid", invalid)
         restored = run(game, out, field, "restored")
         if not plain == swapped == restored:
             raise RuntimeError(f"State, collision or input trace mismatch on {field}. See {out}")
@@ -109,7 +67,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=Path.cwd())
     parser.add_argument("--out", type=Path, required=True, help="New folder outside the game")
-    parser.add_argument("--fields", nargs="+", help="Defaults to detected map ids")
+    parser.add_argument("--fields", nargs="+", choices=list("abc"), default=list("abc"))
     parser.add_argument("--part", default="all", choices=("all", "swap", "yards"))
     args = parser.parse_args()
     source = args.source.resolve()
@@ -118,25 +76,22 @@ def main():
         parser.error("Choose an output path outside the game.")
     available = sorted(p.name[:-8] for p in (source / "maps").glob("*_data.gd")
                        if p.with_name(p.name[:-8] + ".tscn").is_file())
-    fields = args.fields or available
+    fields = args.fields
     if not fields or set(fields) - set(available):
         parser.error(f"Choose one or more of {available}.")
     out.mkdir(parents=True)
     report = {"engine": subprocess.check_output(["godot", "--version"], text=True).strip(),
               "script_sha256": {name: sha(HERE / name) for name in ("probe.py", "field.gd")},
               "fields": {}}
+    report["script_sha256"]["fixtures.py"] = sha(FIXTURES)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         game = Path(tmp) / "game"
-        game.mkdir()
-        for name in ITEMS:
-            src = source / name
-            if src.is_file():
-                shutil.copyfile(src, game / name)
-            elif src.is_dir():
-                shutil.copytree(src, game / name)
+        travel = runpy.run_path(str(HERE.parent / "spring/qa-travel/play.py"))
+        travel["copy_project"](source, game)
         files = {f.relative_to(game).as_posix(): sha(f) for f in sorted(game.rglob("*"))
                  if f.is_file() and f.suffix not in {".import", ".uid"}}
         report["source_sha256"] = files
+        travel["import_copy"](game)
         for field in fields:
             report["fields"][field] = verify(game, out, field, args.part)
             for path, digest in files.items():

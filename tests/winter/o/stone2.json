@@ -1,0 +1,219 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "o",
+   "entry": "o_prayer",
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20
+    },
+    {
+     "op": "floor",
+     "id": "o_f21",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      20,
+      284,
+      -26
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "floor",
+     "id": "o_f15",
+     "from": 1,
+     "to": 0.105
+    },
+    {
+     "op": "floor",
+     "id": "o_f14",
+     "from": 1.0,
+     "to": 0.583
+    },
+    {
+     "op": "floor",
+     "id": "o_f23",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "op": "go",
+     "at": [
+      204,
+      246,
+      22
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "use",
+     "id": "o_stone2"
+    },
+    {
+     "at": [
+      188.2,
+      246.5,
+      29.6
+     ],
+     "dy": 3.0,
+     "op": "go",
+     "r": 0.25,
+     "run": false
+    },
+    {
+     "op": "hold",
+     "ticks": 16
+    },
+    {
+     "hold": {
+      "look_right": 1.0
+     },
+     "op": "hold",
+     "ticks": 18
+    },
+    {
+     "op": "hold",
+     "ticks": 16
+    },
+    {
+     "op": "climb",
+     "steps": [
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "attach-p1",
+       "ticks": 200,
+       "until": "climb"
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "p1",
+       "ticks": 1300,
+       "until": "ground"
+      },
+      {
+       "expect": "ground",
+       "name": "rest-p1",
+       "ticks": 49
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "attach-p2",
+       "ticks": 200,
+       "until": "climb"
+      },
+      {
+       "expect": "climb",
+       "hold": {
+        "move_forward": 0.392,
+        "move_right": 0.92
+       },
+       "name": "shift-p2",
+       "ticks": 265
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "p2",
+       "ticks": 1300,
+       "until": "ground"
+      },
+      {
+       "expect": "ground",
+       "name": "rest-p2",
+       "ticks": 71
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "attach-rim",
+       "ticks": 200,
+       "until": "climb"
+      },
+      {
+       "hold": {
+        "move_forward": 1.0
+       },
+       "name": "rim",
+       "ticks": 1300,
+       "until": "ground"
+      }
+     ],
+     "wall": "o_w6"
+    },
+    {
+     "op": "go",
+     "at": [
+      158,
+      291,
+      42
+     ],
+     "r": 0.5,
+     "dy": 2.5
+    },
+    {
+     "op": "use",
+     "id": "o_plinth"
+    },
+    {
+     "op": "use",
+     "id": "o_prayer"
+    },
+    {
+     "op": "assert",
+     "want": {
+      "stacked": 1,
+      "carried": "",
+      "prayer": "o_prayer",
+      "save": true,
+      "stones": {
+       "o_stone2": "plinth"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "start": "resume",
+   "steps": [
+    {
+     "op": "assert",
+     "want": {
+      "stacked": 1,
+      "carried": "",
+      "prayer": "o_prayer",
+      "save": true,
+      "stones": {
+       "o_stone2": "plinth"
+      }
+     }
+    },
+    {
+     "op": "floor",
+     "id": "o_f22",
+     "from": 0,
+     "to": 0.55
+    },
+    {
+     "op": "gate",
+     "expect": "open"
+    }
+   ]
+  }
+ ]
+}

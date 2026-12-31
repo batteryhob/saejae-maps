@@ -1,0 +1,120 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "d",
+      "entry": "DE",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "d_de_in",
+          "want": {
+            "map": "d",
+            "entry": "DE",
+            "state": "ground",
+            "save": false
+          }
+        },
+        {
+          "op": "floor",
+          "id": "d_f10",
+          "from": 0.56,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            40,
+            139.5,
+            -350
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "d_f9",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            6,
+            131,
+            -269
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "hold",
+          "ticks": 16,
+          "sample": "d_knoll"
+        },
+        {
+          "op": "floor",
+          "id": "d_f3",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "d_f4"
+        },
+        {
+          "op": "go",
+          "at": [
+            -154,
+            84,
+            -43
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "hold",
+          "ticks": 17,
+          "sample": "d_a2"
+        },
+        {
+          "op": "floor",
+          "id": "d_f5",
+          "to": 0.82
+        },
+        {
+          "op": "floor",
+          "id": "d_f8",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "d_s2",
+          "from": 0.709,
+          "to": 0.47
+        },
+        {
+          "op": "floor",
+          "id": "d_f1",
+          "from": 0.55,
+          "to": 0.025
+        },
+        {
+          "op": "go",
+          "at": "start",
+          "r": 0.26
+        },
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "d_return",
+          "want": {
+            "state": "ground"
+          }
+        }
+      ],
+      "no_collection": true,
+      "no_prayer": true,
+      "portals": []
+    }
+  ]
+}

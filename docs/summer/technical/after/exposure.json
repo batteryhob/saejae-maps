@@ -1,0 +1,86 @@
+[
+  {
+    "at": [
+      -118.0,
+      17.8825511932373,
+      202.0
+    ],
+    "camera": 0,
+    "eye": 0,
+    "floor": "g_f1",
+    "samples": 1931,
+    "target": "g_fox1"
+  },
+  {
+    "at": [
+      -118.0,
+      17.8825511932373,
+      202.0
+    ],
+    "camera": 0,
+    "eye": 0,
+    "floor": "g_f2",
+    "samples": 2707,
+    "target": "g_fox1"
+  },
+  {
+    "at": [
+      -118.0,
+      17.8825511932373,
+      202.0
+    ],
+    "camera": 0,
+    "eye": 0,
+    "floor": "g_f3",
+    "samples": 901,
+    "target": "g_fox1"
+  },
+  {
+    "at": [
+      -118.0,
+      17.8825511932373,
+      202.0
+    ],
+    "camera": 0,
+    "eye": 0,
+    "floor": "g_bank",
+    "samples": 1566,
+    "target": "g_fox1"
+  },
+  {
+    "at": [
+      -118.0,
+      17.8825511932373,
+      202.0
+    ],
+    "camera": 664,
+    "eye": 633,
+    "floor": "g_fox",
+    "samples": 1774,
+    "target": "g_fox1"
+  },
+  {
+    "at": [
+      125.0,
+      31.6492977142334,
+      31.0
+    ],
+    "camera": 49,
+    "eye": 41,
+    "floor": "g_f2",
+    "samples": 2707,
+    "target": "g_artisan"
+  },
+  {
+    "at": [
+      125.0,
+      31.6492977142334,
+      31.0
+    ],
+    "camera": 777,
+    "eye": 752,
+    "floor": "g_smith",
+    "samples": 1380,
+    "target": "g_artisan"
+  }
+]

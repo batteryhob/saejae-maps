@@ -1,0 +1,81 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "e",
+      "entry": "EF",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "ef_in",
+          "want": {
+            "map": "e",
+            "entry": "EF",
+            "state": "ground",
+            "save": false
+          }
+        },
+        {
+          "op": "floor",
+          "id": "e_f8",
+          "from": 0.556,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -17.5,
+            178.6,
+            -194
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "e_f4"
+        },
+        {
+          "op": "go",
+          "at": [
+            68,
+            126,
+            -104
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "e_f9"
+        },
+        {
+          "op": "go",
+          "at": [
+            11,
+            34.1,
+            119
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "e_f1",
+          "from": 1,
+          "to": 0.178
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "de_mouth",
+          "want": {
+            "map": "e",
+            "state": "ground"
+          }
+        }
+      ],
+      "no_collection": true,
+      "no_prayer": true,
+      "portals": []
+    }
+  ]
+}

@@ -1,0 +1,391 @@
+{
+  "engine": "Godot 4.7.2",
+  "input": "60 Hz",
+  "runtime": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
+  "inventory": [
+    {
+      "arenas": 3,
+      "beats": 16,
+      "foxes": [
+        "d_fox1"
+      ],
+      "id": "d",
+      "name": "너럭여울",
+      "npcs": {
+        "d_midboss": "midboss"
+      },
+      "owned": [
+        "d_prayer",
+        "d_plinth",
+        "d_stone1",
+        "d_fox1",
+        "d_midboss",
+        "d_loot1",
+        "d_loot2",
+        "d_loot3",
+        "d_loot4",
+        "d_loot5",
+        "d_loot6",
+        "d_loot7",
+        "d_kick1",
+        "d_dummy1",
+        "d_dummy2",
+        "d_kick2",
+        "d_dummy3",
+        "d_dummy4",
+        "d_dummy5",
+        "d_kick3",
+        "d_dummy6",
+        "d_dummy7",
+        "d_dummy8",
+        "d_hint1"
+      ],
+      "path": "maps/d_data.gd",
+      "plinths": [
+        "d_plinth"
+      ],
+      "portals": {
+        "DE": "e"
+      },
+      "prayers": [
+        "d_prayer"
+      ],
+      "routes": 18,
+      "special": [
+        "start"
+      ],
+      "stones": [
+        "d_stone1"
+      ],
+      "targets": [
+        [
+          "d_midboss",
+          "midboss"
+        ],
+        [
+          "d_stone1",
+          "stone"
+        ]
+      ],
+      "walls": 3
+    },
+    {
+      "arenas": 3,
+      "beats": 9,
+      "foxes": [
+        "e_fox1"
+      ],
+      "id": "e",
+      "name": "겹굽이벼랑",
+      "npcs": {
+        "e_artisan": "artisan"
+      },
+      "owned": [
+        "e_prayer",
+        "e_plinth",
+        "e_stone1",
+        "e_artisan",
+        "e_fox1",
+        "e_kick1",
+        "e_dummy1",
+        "e_dummy2",
+        "e_kick2",
+        "e_dummy3",
+        "e_dummy4",
+        "e_kick3",
+        "e_dummy5",
+        "e_dummy6",
+        "e_loot1",
+        "e_loot2",
+        "e_loot3",
+        "e_loot4"
+      ],
+      "path": "maps/e_data.gd",
+      "plinths": [
+        "e_plinth"
+      ],
+      "portals": {
+        "DE": "d",
+        "EF": "f"
+      },
+      "prayers": [
+        "e_prayer"
+      ],
+      "routes": 8,
+      "special": [],
+      "stones": [
+        "e_stone1"
+      ],
+      "targets": [
+        [
+          "e_stone1",
+          "stone"
+        ],
+        [
+          "e_artisan",
+          "artisan"
+        ]
+      ],
+      "walls": 2
+    },
+    {
+      "arenas": 2,
+      "beats": 14,
+      "foxes": [
+        "f_fox1"
+      ],
+      "id": "f",
+      "name": "감투바위재",
+      "npcs": {},
+      "owned": [
+        "f_prayer",
+        "f_plinth",
+        "f_skirt",
+        "f_fox1",
+        "f_stone1",
+        "f_stone2",
+        "f_kickrock1",
+        "f_dummy1",
+        "f_dummy2",
+        "f_kickrock2",
+        "f_dummy3",
+        "f_dummy4",
+        "f_sansam1",
+        "f_herb1",
+        "f_herb2",
+        "f_gotgam1",
+        "f_loot6",
+        "f_gotgam2"
+      ],
+      "path": "maps/f_data.gd",
+      "plinths": [
+        "f_plinth"
+      ],
+      "portals": {
+        "EF": "e"
+      },
+      "prayers": [
+        "f_prayer"
+      ],
+      "routes": 10,
+      "special": [
+        "BOSS"
+      ],
+      "stones": [
+        "f_stone1",
+        "f_stone2"
+      ],
+      "targets": [
+        [
+          "f_stone1",
+          "stone"
+        ],
+        [
+          "f_stone2",
+          "stone"
+        ]
+      ],
+      "walls": 3
+    }
+  ],
+  "source": {
+    "d": {
+      "sha256": "143438fde791a64b023d10dff305f31708964ad4bd94f4d44abbbdd056c0387c",
+      "result": {
+        "ground": 0,
+        "audit": 0,
+        "art": 0
+      },
+      "diagnostics": [
+        "d.걷는 면적: 34497 m²이고 floor 밖이 18.2%다 (목표 35% 이하)",
+        "d_w1.ways[0]: 쉬는 곳 사이가 최대 19.7 m다 (목표 22 m 이하)",
+        "d_w1.ways[1]: 쉬는 곳 사이가 최대 19.1 m다 (목표 22 m 이하)",
+        "d_w1.ways[2]: 쉬는 곳 사이가 최대 19.9 m다 (목표 22 m 이하)",
+        "d_w1.ways[3]: 쉬는 곳 사이가 최대 16.2 m다 (목표 22 m 이하)",
+        "d_w2.ways[0]: 쉬는 곳 사이가 최대 19.0 m다 (목표 22 m 이하)",
+        "d_w2.ways[1]: 쉬는 곳 사이가 최대 19.2 m다 (목표 22 m 이하)",
+        "d_w2.ways[2]: 쉬는 곳 사이가 최대 12.0 m다 (목표 22 m 이하)",
+        "d_w2.ways[3]: 쉬는 곳 사이가 최대 21.0 m다 (목표 22 m 이하)",
+        "d_w3.ways[0]: 쉬는 곳 사이가 최대 17.6 m다 (목표 22 m 이하)",
+        "d_w3.ways[1]: 쉬는 곳 사이가 최대 19.0 m다 (목표 22 m 이하)",
+        "d_main1.산속: 표본 38곳 중 97%가 높은 쪽 35도, 낮은 쪽 20도 이상이다 (목표 80%). 미달 (4, -157) 33/23",
+        "d_main1.길이: 벽을 뺀 선의 수평 길이가 745 m다",
+        "d_main2.산속: 표본 46곳 중 91%가 높은 쪽 35도, 낮은 쪽 20도 이상이다 (목표 80%). 미달 (2, 42) 31/29, (20, 38) 32/32, (103, 18) 53/11, (106, -2) 53/13",
+        "d_main2.길이: 벽을 뺀 선의 수평 길이가 906 m다",
+        "d_main3.산속: 표본 38곳 중 95%가 높은 쪽 35도, 낮은 쪽 20도 이상이다 (목표 80%). 미달 (15, 137) 49/18, (4, -157) 33/23",
+        "d_main3.길이: 벽을 뺀 선의 수평 길이가 731 m다"
+      ],
+      "rays": 36
+    },
+    "e": {
+      "sha256": "663037dbf75eee01184c129b1fdc2e700a34e26c1245cad98b872a21b2a21381",
+      "result": {
+        "ground": 0,
+        "audit": 0,
+        "art": 0
+      },
+      "diagnostics": [
+        "e.걷는 면적: 22120 m²이고 floor 밖이 15.3%다 (목표 35% 이하)",
+        "e_w1.ways[0]: 쉬는 곳 사이가 최대 18.9 m다 (목표 22 m 이하)",
+        "e_w1.ways[1]: 쉬는 곳 사이가 최대 18.8 m다 (목표 22 m 이하)",
+        "e_w1.ways[2]: 쉬는 곳 사이가 최대 20.6 m다 (목표 22 m 이하)",
+        "e_w1.ways[3]: 쉬는 곳 사이가 최대 18.8 m다 (목표 22 m 이하)",
+        "e_w1.ways[4]: 쉬는 곳 사이가 최대 17.3 m다 (목표 22 m 이하)",
+        "e_w2.ways[0]: 쉬는 곳 사이가 최대 17.7 m다 (목표 22 m 이하)",
+        "e_w2.ways[1]: 쉬는 곳 사이가 최대 17.7 m다 (목표 22 m 이하)",
+        "e_w2.ways[2]: 쉬는 곳 사이가 최대 16.7 m다 (목표 22 m 이하)",
+        "e_main.산속: 표본 32곳 중 84%가 높은 쪽 35도, 낮은 쪽 20도 이상이다 (목표 80%). 미달 (-91, -34) 61/-22, (-73, -42) 60/-16, (-44, -68) 47/7, (-40, -87) 48/10, (-54, -141) 51/7",
+        "e_main.길이: 벽을 뺀 선의 수평 길이가 603 m다"
+      ],
+      "rays": 22
+    },
+    "f": {
+      "sha256": "e9b1398c4519ea66ba0b36442238b4ce573788d303f4641209d3ba1ef3fae828",
+      "result": {
+        "ground": 0,
+        "audit": 0,
+        "art": 0
+      },
+      "diagnostics": [
+        "f.걷는 면적: 29018 m²이고 floor 밖이 13.7%다 (목표 35% 이하)",
+        "f_w1.ways[0]: 쉬는 곳 사이가 최대 17.2 m다 (목표 22 m 이하)",
+        "f_w1.ways[1]: 쉬는 곳 사이가 최대 21.0 m다 (목표 22 m 이하)",
+        "f_w1.ways[2]: 쉬는 곳 사이가 최대 20.9 m다 (목표 22 m 이하)",
+        "f_w1.ways[3]: 쉬는 곳 사이가 최대 21.0 m다 (목표 22 m 이하)",
+        "f_w1.ways[4]: 쉬는 곳 사이가 최대 21.3 m다 (목표 22 m 이하)",
+        "f_w2.ways[0]: 쉬는 곳 사이가 최대 17.4 m다 (목표 22 m 이하)",
+        "f_w2.ways[1]: 쉬는 곳 사이가 최대 18.9 m다 (목표 22 m 이하)",
+        "f_w3.ways[0]: 쉬는 곳 사이가 최대 17.5 m다 (목표 22 m 이하)",
+        "f_w3.ways[1]: 쉬는 곳 사이가 최대 19.4 m다 (목표 22 m 이하)",
+        "f_w3.ways[2]: 쉬는 곳 사이가 최대 17.4 m다 (목표 22 m 이하)",
+        "f_main.산속: 표본 43곳 중 81%가 높은 쪽 35도, 낮은 쪽 20도 이상이다 (목표 80%). 미달 (48, -241) 57/-14, (28, -237) 56/-10, (9, -242) 58/-8, (-7, -254) 60/-4, (-129, -310) 57/8, (-195, -319) 49/19, (-199, -339) 44/16, (-206, -355) 48/15",
+        "f_main.길이: 벽을 뺀 선의 수평 길이가 854 m다"
+      ],
+      "rays": 22
+    }
+  },
+  "control": [
+    "schema-all PASS SCHEMA_UNIT negative examples=93 faults=0",
+    "terrain-a PASS TERRAIN_UNIT rays=44938 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00056326792978 worst_at=(32.24173, -2.580627, -57.87131) failures=0",
+    "terrain-b PASS TERRAIN_UNIT rays=49378 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.00039883493446 worst_at=(69.8457, 22.80817, -154.5672) failures=0",
+    "terrain-c PASS TERRAIN_UNIT rays=52282 centre_bad=0 centre_miss=0 chunk_bad=0 chunk_miss=0 max_delta=0.0005235464011 worst_at=(167.4171, 89.81064, -293.8322) failures=0",
+    "cap-a PASS CAP_UNIT rays=52080 missing=0 steps>0.125=0 max_dy=0.07129669189453 at=(28.99186, 86.05298, -59.63386) bad_profiles=0 apron_drift=0 examples=[]",
+    "cap-b PASS CAP_UNIT rays=79422 missing=0 steps>0.125=0 max_dy=0.06370544433594 at=(-60.33868, 79.84082, -303.5271) bad_profiles=0 apron_drift=0 examples=[]",
+    "cap-c PASS CAP_UNIT rays=99696 missing=0 steps>0.125=0 max_dy=0.08791351318359 at=(68.57047, 111.0378, -268.1428) bad_profiles=0 apron_drift=0 examples=[]"
+  ],
+  "scenarios": [
+    "TITLE [1, 2, 1]",
+    "STAGE_QUEST 13 failures=0",
+    "STAGE_INTEGRITY 41 failures=0",
+    "STAGE_SLOTS 89 failures=0"
+  ],
+  "public_zip": [
+    "downloaded d6506a92a0008978904ea79b8d3f0383f2148d34 checked 578 archive f12cbaf97772ba255f759961912a63c092f57e924f8b99ef951016ba3dce3917",
+    "[map d] 지면 24961 ms, 전체 38700 ms, 시작 start",
+    "[map e] 지면 11140 ms, 전체 19302 ms, 시작 DE",
+    "[map f] 지면 24190 ms, 전체 32522 ms, 시작 EF"
+  ],
+  "first_F_capture": {
+    "id": "f_b11",
+    "authored_pos": [
+      -58,
+      162,
+      -346.9
+    ],
+    "settled_pos": [
+      -58,
+      161.401779,
+      -346.9
+    ],
+    "result": "0.598221m > 0.5m. Rejected stationary setup. Replayed all cameras at same XZ with measured foot Y. Original eye checks retained."
+  },
+  "D04_final_pickups": {
+    "wall-3": {
+      "plan": "tests/spring/qa-travel/plans/d/wall-3.json",
+      "hash": "1e4b023ef64906b2dd2a3b34193dd7276a90fa34c5269a8fbe1897ea9d9150cb",
+      "events": [
+        [
+          5079,
+          "d_midboss",
+          "met"
+        ],
+        [
+          7466,
+          "d_loot4",
+          "taken"
+        ]
+      ]
+    },
+    "fruit-shelf": {
+      "plan": "tests/spring/qa-sightline/fruit-shelf.json",
+      "hash": "52db1fac9ada067142f5ec98aab2a3e86b9137b5104262738e231680288d98a9",
+      "events": [
+        [
+          8929,
+          "d_loot5",
+          "taken"
+        ]
+      ]
+    },
+    "field-loot": {
+      "plan": "tests/spring/qa-travel/plans/d/field-loot.json",
+      "hash": "03cd46d171697d6470885cda12e38e7737660e1f7fc0a96d50a493f35d764970",
+      "events": [
+        [
+          2846,
+          "d_loot3",
+          "taken"
+        ],
+        [
+          5973,
+          "d_loot6",
+          "taken"
+        ]
+      ]
+    },
+    "fruit-ford": {
+      "plan": "tests/spring/qa-sightline/fruit-ford.json",
+      "hash": "1caa581b7f354c22cebc78c7d7c9901eed403b721897ace95cb8e45ec2c34c4d",
+      "events": [
+        [
+          1507,
+          "d_loot7",
+          "taken"
+        ]
+      ]
+    },
+    "fruit-stroll": {
+      "plan": "tests/spring/qa-sightline/fruit-stroll.json",
+      "hash": "c9c8d1246cbb6f8d00f694cf91f4e1d4bd4d10b7689dedc781c9da229204e82b",
+      "events": [
+        [
+          2226,
+          "d_loot7",
+          "taken"
+        ]
+      ]
+    },
+    "ledge-w1": {
+      "plan": "tests/spring/qa-travel/plans/d/ledge-w1.json",
+      "hash": "e83c4e331ead028e605b4c54ce0887f47563c2d804071d4af2ecf83546db0902",
+      "events": [
+        [
+          8772,
+          "d_loot1",
+          "taken"
+        ]
+      ]
+    },
+    "ledge-w2": {
+      "plan": "tests/spring/qa-travel/plans/d/ledge-w2.json",
+      "hash": "19c84c91c68b45518e170edaf90a20a4160a2e51d6a0a6f36f9d3f7779db5837",
+      "events": [
+        [
+          5183,
+          "d_loot2",
+          "taken"
+        ]
+      ]
+    }
+  }
+}

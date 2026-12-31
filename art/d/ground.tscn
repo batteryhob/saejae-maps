@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://art/shared/ground.gd" id="1_base"]
+[ext_resource type="Script" path="res://art/d/field.gd" id="2_d"]
+[ext_resource type="Script" path="res://art/shared/season/firstlight/blossom.gd" id="4_blossom"]
+[ext_resource type="Script" path="res://seonghwang/shrines.gd" id="5_homes"]
+
+[node name="GroundArt" type="Node3D"]
+script = ExtResource("1_base")
+metadata/saejae_season = "spring"
+
+[node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("2_d")
+
+[node name="Blossom" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("4_blossom")
+grove = NodePath("../Dressing")
+
+[node name="Shrines" type="Node3D" parent="."]
+script = ExtResource("5_homes")

@@ -1,0 +1,5 @@
+{"runs": [
+ {"name": "ice-a", "start": "map", "map": "m", "entry": "start", "steps": [{"op": "stand", "at": [221.25, 161.44, -35.25], "yaw": 209.6}, {"op": "hold", "ticks": 20}, {"op": "hold", "ticks": 150, "hold": {"move_forward": 1.0}}, {"op": "hold", "ticks": 60}, {"op": "go", "at": [221.2, 161.4, -35.2], "r": 1.2, "dy": 2.5}]},
+ {"name": "last", "start": "map", "map": "m", "entry": "start", "steps": [{"op": "stand", "at": [237.75, 186.85, -248.25], "yaw": 184.4}, {"op": "hold", "ticks": 20}, {"op": "hold", "ticks": 150, "hold": {"move_forward": 1.0}}, {"op": "hold", "ticks": 60}, {"op": "go", "at": [237.8, 186.8, -248.2], "r": 1.2, "dy": 2.5}]},
+ {"name": "f19", "start": "map", "map": "m", "entry": "start", "steps": [{"op": "stand", "at": [-68.2, 65.7, 144.8], "yaw": 180.0}, {"op": "hold", "ticks": 20}, {"op": "hold", "ticks": 90, "hold": {"move_forward": 1.0}}, {"op": "hold", "ticks": 60}, {"op": "go", "at": [-68.2, 65.7, 144.8], "r": 1.2, "dy": 2.5}]}
+]}

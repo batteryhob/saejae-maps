@@ -1,0 +1,327 @@
+{
+  "stage": 5,
+  "reviewer": "Codex",
+  "boundary": "greybox-to-art",
+  "runtime": "3509889683c78782f63754af26742b2e327b945d98993a8ffe62438349c39af3",
+  "fields": [
+    {
+      "id": "m",
+      "path": "maps/m_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "M 공깃돌골의 근거표에 말발굽형 분지의 암봉과 낮은 목의 출처와 적용 이유가 있다.",
+          "evidence": [
+            "docs/winter/m.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "M 공깃돌골 벽 7개, 최대 109.0 m. 정북과 사선에서 고저차를 대조했다.",
+          "evidence": [
+            "docs/highpass/space.json",
+            "docs/highpass/shots/m-sides.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "M 공깃돌골 설계 시선 25건과 표본 카메라를 대조했다. 광선 불일치 0건. 초행은 별도다.",
+          "evidence": [
+            "docs/highpass/qa/m-sight.json",
+            "docs/highpass/qa/m-cameras.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "M 공깃돌골의 관문행과 복귀, 최대 설계 경사 구간 5열 양방향에서 운반을 확인했다. 모든 등반선 조합은 미측정이다.",
+          "evidence": [
+            "docs/highpass/qa/s5-cross-forward.json",
+            "docs/highpass/qa/s5-cross-round.json",
+            "docs/highpass/qa/ground.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "M 공깃돌골 전투터 5곳에서 지물과 표적 대역을 확인했다. 몹 AI와 난도는 별도다.",
+          "evidence": [
+            "docs/highpass/qa/layout5.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "M 공깃돌골에서 여우의 두 핀과 안개 유지, 돌 운반을 따로 확인했다. 정방향 연속 입력에서 꼬리 노출 0틱.",
+          "evidence": [
+            "docs/highpass/qa/m-stone.json",
+            "docs/highpass/qa/s5-cross-forward.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "M 공깃돌골 배치 표본 5550칸의 보호 충돌은 0이다. 실제 아트를 올린 뒤 공깃돌과 큰 벽 발치를 확인해야 한다.",
+          "evidence": [
+            "docs/highpass/qa/m-sites.json",
+            "docs/highpass/screens.md"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "M 공깃돌골 연결 보행 추정 80,763.75 ㎡. 본길 6 m 밖 52,062.75 ㎡. 이전 순번과 비교했으며 초행·분기별 체감 분량은 보류한다.",
+          "evidence": [
+            "docs/highpass/scale.md",
+            "docs/highpass/space.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "M 공깃돌골의 m-stone 재생은 지형을 따라 기단까지 이동했다. 초행의 선택과 복귀 관찰은 없다.",
+          "evidence": [
+            "docs/highpass/qa/m-stone.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "M 공깃돌골의 재생은 위치를 알고 입력한 기록이다. 처음 온 사람의 피로도와 소요 시간은 측정하지 않았다.",
+          "evidence": [
+            "docs/highpass/README.md",
+            "docs/highpass/qa/s5-cross-forward.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "n",
+      "path": "maps/n_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "N 윷가락봉의 근거표에 네 봉우리 사이 길과 윷가락의 앞뒤의 출처와 적용 이유가 있다.",
+          "evidence": [
+            "docs/winter/n.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "N 윷가락봉 벽 9개, 최대 107.0 m. 정북과 사선에서 고저차를 대조했다.",
+          "evidence": [
+            "docs/highpass/space.json",
+            "docs/highpass/shots/n-sides.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "N 윷가락봉 설계 시선 36건과 표본 카메라를 대조했다. 광선 불일치 0건. 초행은 별도다.",
+          "evidence": [
+            "docs/highpass/qa/n-sight.json",
+            "docs/highpass/qa/n-cameras.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "N 윷가락봉의 관문행과 복귀, 최대 설계 경사 구간 5열 양방향에서 운반을 확인했다. 모든 등반선 조합은 미측정이다.",
+          "evidence": [
+            "docs/highpass/qa/s5-cross-forward.json",
+            "docs/highpass/qa/s5-cross-round.json",
+            "docs/highpass/qa/ground.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "N 윷가락봉 전투터 6곳에서 지물과 표적 대역을 확인했다. 몹 AI와 난도는 별도다.",
+          "evidence": [
+            "docs/highpass/qa/layout5.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "N 윷가락봉에서 여우의 두 핀과 안개 유지, 돌 운반을 따로 확인했다. 정방향 연속 입력에서 꼬리 노출 0틱.",
+          "evidence": [
+            "docs/highpass/qa/n-stone.json",
+            "docs/highpass/qa/s5-cross-forward.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "N 윷가락봉 배치 표본 5472칸의 보호 충돌은 0이다. 실제 아트를 올린 뒤 동쪽 길과 두 홈의 점프 탈출 방향을 확인해야 한다.",
+          "evidence": [
+            "docs/highpass/qa/n-sites.json",
+            "docs/highpass/screens.md"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "N 윷가락봉 연결 보행 추정 88,240.50 ㎡. 본길 6 m 밖 37,786.50 ㎡. 이전 순번과 비교했으며 초행·분기별 체감 분량은 보류한다.",
+          "evidence": [
+            "docs/highpass/scale.md",
+            "docs/highpass/space.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "N 윷가락봉의 n-stone 재생은 지형을 따라 기단까지 이동했다. 초행의 선택과 복귀 관찰은 없다.",
+          "evidence": [
+            "docs/highpass/qa/n-stone.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "N 윷가락봉의 재생은 위치를 알고 입력한 기록이다. 처음 온 사람의 피로도와 소요 시간은 측정하지 않았다.",
+          "evidence": [
+            "docs/highpass/README.md",
+            "docs/highpass/qa/s5-cross-forward.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "o",
+      "path": "maps/o_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "O 학둥지봉의 근거표에 겹친 봉우리의 바깥을 도는 능선의 출처와 적용 이유가 있다.",
+          "evidence": [
+            "docs/winter/o.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "O 학둥지봉 벽 8개, 최대 119.8 m. 정북과 사선에서 고저차를 대조했다.",
+          "evidence": [
+            "docs/highpass/space.json",
+            "docs/highpass/shots/o-sides.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "O 학둥지봉 설계 시선 59건과 표본 카메라를 대조했다. 광선 불일치 0건. 초행은 별도다.",
+          "evidence": [
+            "docs/highpass/qa/o-sight.json",
+            "docs/highpass/qa/o-cameras.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "O 학둥지봉의 관문행과 복귀, 최대 설계 경사 구간 5열 양방향에서 운반을 확인했다. 25개 갈래 중 10개는 길에서 이어 올랐고 15개는 벽 아래에서 등반만 따로 확인했다.",
+          "evidence": [
+            "docs/highpass/qa/s5-cross-forward.json",
+            "docs/highpass/qa/s5-cross-round.json",
+            "docs/highpass/qa/ground.json",
+            "docs/highpass/qa/o-branches.json",
+            "docs/highpass/verification.md"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "O 학둥지봉 전투터 6곳에서 지물과 표적 대역을 확인했다. 몹 AI와 난도는 별도다.",
+          "evidence": [
+            "docs/highpass/qa/layout5.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "O 학둥지봉에서 여우의 두 핀과 안개 유지, 돌 운반을 따로 확인했다. 정방향 연속 입력에서 꼬리 노출 0틱.",
+          "evidence": [
+            "docs/highpass/qa/o-stone2.json",
+            "docs/highpass/qa/s5-cross-forward.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "O 학둥지봉 배치 표본 5625칸의 보호 충돌은 0이다. 실제 아트를 올린 뒤 아래쪽 돌과 다음 벽의 실루엣을 확인해야 한다.",
+          "evidence": [
+            "docs/highpass/qa/o-sites.json",
+            "docs/highpass/screens.md"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "O 학둥지봉 연결 보행 추정 86,654.25 ㎡. 본길 6 m 밖 55,955.25 ㎡. 이전 순번과 비교했으며 초행·분기별 체감 분량은 보류한다.",
+          "evidence": [
+            "docs/highpass/scale.md",
+            "docs/highpass/space.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "O 학둥지봉의 o-stone2 재생은 지형을 따라 기단까지 이동했다. 초행의 선택과 복귀 관찰은 없다.",
+          "evidence": [
+            "docs/highpass/qa/o-stone2.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "O 학둥지봉의 재생은 위치를 알고 입력한 기록이다. 처음 온 사람의 피로도와 소요 시간은 측정하지 않았다.",
+          "evidence": [
+            "docs/highpass/README.md",
+            "docs/highpass/qa/s5-cross-forward.json"
+          ]
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "pass",
+      "observation": "O→N→M→N→O 출입구 4회를 지나 관문이 열렸다.",
+      "evidence": [
+        "docs/highpass/qa/s5-cross-round.json"
+      ]
+    },
+    "optional": {
+      "verdict": "pass",
+      "observation": "5스테이지는 여우·장인·돌·기도굴을 쓰지 않고도 관문까지 갔다.",
+      "evidence": [
+        "docs/highpass/qa/s5-cross-forward.json"
+      ]
+    },
+    "persistence": {
+      "verdict": "pass",
+      "observation": "5스테이지 저장 검사와 새 프로세스에서의 이어하기를 확인했다.",
+      "evidence": [
+        "docs/highpass/qa/integration.txt"
+      ]
+    },
+    "replacement": {
+      "verdict": "open",
+      "observation": "5스테이지에 아트를 합치지 않았다. 실제 대체 외형의 충돌과 시야 회귀는 보류한다.",
+      "evidence": [
+        "docs/highpass/screens.md"
+      ]
+    },
+    "clean_import": {
+      "verdict": "pass",
+      "observation": "배포한 75개 파일과 측량 지문 일치. 새 폴더의 Godot 4.7.2에서 5스테이지 제목과 첫 맵을 확인했다.",
+      "evidence": [
+        "docs/highpass/qa/package.json"
+      ]
+    },
+    "progression": {
+      "verdict": "pass",
+      "observation": "별도 퀘스트 없이 정상의 관문이 열린다.",
+      "evidence": [
+        "docs/highpass/qa/s5-cross-forward.json"
+      ]
+    },
+    "first_play": {
+      "verdict": "open",
+      "observation": "5스테이지의 무안내 초행 관찰과 최종 사용자 판정은 남아 있다.",
+      "evidence": [
+        "docs/highpass/README.md"
+      ]
+    }
+  },
+  "unverified": [
+    "실제 적·보스 전투와 완성 외형의 회귀는 이번 맵 설계 범위 밖이다.",
+    "N의 길 옆 홈 두 곳은 점프가 필요하다. O의 시선 상하 전환을 초행에서 확인한다."
+  ],
+  "playtest": "unmeasured",
+  "survey": "docs/highpass/space.json",
+  "scale_record": "",
+  "playtest_record": ""
+}

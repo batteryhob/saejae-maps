@@ -1,0 +1,673 @@
+{
+  "cases": {
+    "first-main": {
+      "arenas": {
+        "d_a1": {
+          "first_tick": 2938,
+          "inside_ticks": 198,
+          "nearest_xz_m": 10.38
+        },
+        "d_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 122.02
+        },
+        "d_a3": {
+          "first_tick": 10843,
+          "inside_ticks": 293,
+          "nearest_xz_m": 1.16
+        },
+        "e_a1": {
+          "first_tick": 14186,
+          "inside_ticks": 264,
+          "nearest_xz_m": 9.93
+        },
+        "e_a2": {
+          "first_tick": 16072,
+          "inside_ticks": 374,
+          "nearest_xz_m": 2.0
+        },
+        "e_a3": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 107.9
+        },
+        "f_a1": {
+          "first_tick": 28125,
+          "inside_ticks": 303,
+          "nearest_xz_m": 0.0
+        },
+        "f_a2": {
+          "first_tick": 39903,
+          "inside_ticks": 380,
+          "nearest_xz_m": 0.02
+        }
+      },
+      "events_sha256": "846e88dc34ff023048b18c3e76deae83e0dc894851c1ec89f1425c81d9222fcc",
+      "frames_sha256": "268397f1f2b90474609355610562bdeced8d624ae70789489303bd9dffddcf7b",
+      "map_m": {
+        "d": 888.12,
+        "e": 793.86,
+        "f": 1031.05
+      }
+    },
+    "first-walk": {
+      "arenas": {
+        "d_a1": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 73.66
+        },
+        "d_a2": {
+          "first_tick": 4789,
+          "inside_ticks": 294,
+          "nearest_xz_m": 1.99
+        },
+        "d_a3": {
+          "first_tick": 9439,
+          "inside_ticks": 293,
+          "nearest_xz_m": 1.16
+        },
+        "e_a1": {
+          "first_tick": 12782,
+          "inside_ticks": 215,
+          "nearest_xz_m": 12.23
+        },
+        "e_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 167.01
+        },
+        "e_a3": {
+          "first_tick": 16041,
+          "inside_ticks": 290,
+          "nearest_xz_m": 1.1
+        },
+        "f_a1": {
+          "first_tick": 21576,
+          "inside_ticks": 303,
+          "nearest_xz_m": 0.0
+        },
+        "f_a2": {
+          "first_tick": 29922,
+          "inside_ticks": 380,
+          "nearest_xz_m": 0.0
+        }
+      },
+      "events_sha256": "6ef9eb21fe4266a11439b801a0a593fd63b9a8813d4483ce11246f99ca389f45",
+      "frames_sha256": "3ab8ce4098ff5acba35eef06c5d0c1531e6c238f0dbbcd64066272599ddec418",
+      "map_m": {
+        "d": 1092.43,
+        "e": 771.51,
+        "f": 1204.4
+      }
+    },
+    "gate-left": {
+      "arenas": {
+        "a_a1": {
+          "first_tick": 1118,
+          "inside_ticks": 385,
+          "nearest_xz_m": 3.74
+        },
+        "a_a2": {
+          "first_tick": 7214,
+          "inside_ticks": 254,
+          "nearest_xz_m": 5.64
+        },
+        "a_a3": {
+          "first_tick": 7879,
+          "inside_ticks": 261,
+          "nearest_xz_m": 4.52
+        },
+        "b_a1": {
+          "first_tick": 15386,
+          "inside_ticks": 275,
+          "nearest_xz_m": 2.07
+        },
+        "b_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 122.41
+        },
+        "c_a1": {
+          "first_tick": 23178,
+          "inside_ticks": 275,
+          "nearest_xz_m": 5.49
+        },
+        "c_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 159.03
+        },
+        "c_a3": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 96.74
+        }
+      },
+      "events_sha256": "4bc259a9d7816f5110153e3e7123e422475d76b41071d4301efb4512494903e9",
+      "frames_sha256": "3dcd2ecc671c54986eeaba6f4ff1185dcd2bd056a91d08236478a06a916f25c4",
+      "map_m": {
+        "a": 992.72,
+        "b": 872.39,
+        "c": 962.71
+      }
+    },
+    "gate-right": {
+      "arenas": {
+        "a_a1": {
+          "first_tick": 1118,
+          "inside_ticks": 385,
+          "nearest_xz_m": 3.74
+        },
+        "a_a2": {
+          "first_tick": 7214,
+          "inside_ticks": 254,
+          "nearest_xz_m": 5.64
+        },
+        "a_a3": {
+          "first_tick": 7879,
+          "inside_ticks": 261,
+          "nearest_xz_m": 4.52
+        },
+        "b_a1": {
+          "first_tick": 15386,
+          "inside_ticks": 275,
+          "nearest_xz_m": 2.07
+        },
+        "b_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 122.41
+        },
+        "c_a1": {
+          "first_tick": 23178,
+          "inside_ticks": 120,
+          "nearest_xz_m": 5.49
+        },
+        "c_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 114.5
+        },
+        "c_a3": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 109.91
+        }
+      },
+      "events_sha256": "747a83021fb061dc070cc14a2e5602d08f0f166885d3acd91ee6a6e70538628b",
+      "frames_sha256": "2f4b32e01665e6f1f5bd8b28cd4f9205d6f15df67a192088333b0f7b49f26f9b",
+      "map_m": {
+        "a": 992.72,
+        "b": 872.39,
+        "c": 1013.41
+      }
+    },
+    "high-left": {
+      "arenas": {
+        "a_a1": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 41.64
+        },
+        "a_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 84.56
+        },
+        "a_a3": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 78.21
+        },
+        "b_a1": {
+          "first_tick": 16291,
+          "inside_ticks": 275,
+          "nearest_xz_m": 2.07
+        },
+        "b_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 47.79
+        },
+        "c_a1": {
+          "first_tick": 29108,
+          "inside_ticks": 275,
+          "nearest_xz_m": 5.49
+        },
+        "c_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 159.03
+        },
+        "c_a3": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 96.74
+        }
+      },
+      "events_sha256": "53943d14d3436809c31932060e7d7bf7e173c92cbdb00f4bc14206b912b43d57",
+      "frames_sha256": "8b84754995198aff69241eeaa10fcb224ff8b83aafa7502f2b1e94d11d472cf5",
+      "map_m": {
+        "a": 730.24,
+        "b": 1009.71,
+        "c": 962.71
+      }
+    },
+    "reverse": {
+      "arenas": {
+        "d_a1": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 73.59
+        },
+        "d_a2": {
+          "first_tick": 38419,
+          "inside_ticks": 295,
+          "nearest_xz_m": 1.99
+        },
+        "d_a3": {
+          "first_tick": 33815,
+          "inside_ticks": 265,
+          "nearest_xz_m": 4.96
+        },
+        "e_a1": {
+          "first_tick": 30479,
+          "inside_ticks": 313,
+          "nearest_xz_m": 0.79
+        },
+        "e_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 156.98
+        },
+        "e_a3": {
+          "first_tick": 27162,
+          "inside_ticks": 291,
+          "nearest_xz_m": 1.08
+        },
+        "f_a1": {
+          "first_tick": 2563,
+          "inside_ticks": 588,
+          "nearest_xz_m": 0.0
+        },
+        "f_a2": {
+          "first_tick": 10882,
+          "inside_ticks": 740,
+          "nearest_xz_m": 0.0
+        }
+      },
+      "events_sha256": "f87281d6f63b1441d38845fbf6c587d879d0b567830c4fc989f7da4890c0bc42",
+      "frames_sha256": "09181de5c0194dd4983ba2cff657814fd85a27cc5165d5e8db804dafb2b3ac7a",
+      "map_m": {
+        "d": 1085.58,
+        "e": 781.76,
+        "f": 2412.69
+      }
+    },
+    "round-trip": {
+      "arenas": {
+        "a_a1": {
+          "first_tick": 1090,
+          "inside_ticks": 653,
+          "nearest_xz_m": 1.49
+        },
+        "a_a2": {
+          "first_tick": 7186,
+          "inside_ticks": 507,
+          "nearest_xz_m": 5.53
+        },
+        "a_a3": {
+          "first_tick": 7851,
+          "inside_ticks": 520,
+          "nearest_xz_m": 4.52
+        },
+        "b_a1": {
+          "first_tick": 15358,
+          "inside_ticks": 550,
+          "nearest_xz_m": 2.07
+        },
+        "b_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 122.41
+        },
+        "c_a1": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 183.64
+        },
+        "c_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 336.91
+        },
+        "c_a3": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 216.03
+        }
+      },
+      "events_sha256": "981a8d9f562d35f411b45fd852d9e4d11a94c45f291722030d123507b3906ac7",
+      "frames_sha256": "86ac87f264993d7a5502648e19c0003192b0970e11f624c530d861be802c0d1f",
+      "map_m": {
+        "a": 1988.78,
+        "b": 1744.65,
+        "c": 84.66
+      }
+    },
+    "stack-0": {
+      "arenas": {
+        "d_a1": {
+          "first_tick": 2938,
+          "inside_ticks": 267,
+          "nearest_xz_m": 6.17
+        },
+        "d_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 165.19
+        },
+        "d_a3": {
+          "first_tick": 12082,
+          "inside_ticks": 294,
+          "nearest_xz_m": 1.16
+        },
+        "e_a1": {
+          "first_tick": 15425,
+          "inside_ticks": 264,
+          "nearest_xz_m": 9.93
+        },
+        "e_a2": {
+          "first_tick": 17311,
+          "inside_ticks": 374,
+          "nearest_xz_m": 2.0
+        },
+        "e_a3": {
+          "first_tick": 28372,
+          "inside_ticks": 610,
+          "nearest_xz_m": 0.2
+        },
+        "f_a1": {
+          "first_tick": 36709,
+          "inside_ticks": 303,
+          "nearest_xz_m": 0.0
+        },
+        "f_a2": {
+          "first_tick": 47131,
+          "inside_ticks": 472,
+          "nearest_xz_m": 0.01
+        }
+      },
+      "events_sha256": "af29b53c606f7d793a075f68ac85f272f5afdc76c3a1609b5ae4c2e6c53bb52f",
+      "frames_sha256": "17c266eecc2e03aa61b5adcd4ca03c33d8397ec53327a0758eb004f2e11d9437",
+      "map_m": {
+        "d": 1097.36,
+        "e": 1511.22,
+        "f": 1548.91
+      }
+    },
+    "stack-3": {
+      "arenas": {
+        "d_a1": {
+          "first_tick": 4834,
+          "inside_ticks": 268,
+          "nearest_xz_m": 6.17
+        },
+        "d_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 165.19
+        },
+        "d_a3": {
+          "first_tick": 13978,
+          "inside_ticks": 294,
+          "nearest_xz_m": 1.16
+        },
+        "e_a1": {
+          "first_tick": 18820,
+          "inside_ticks": 217,
+          "nearest_xz_m": 12.26
+        },
+        "e_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 110.34
+        },
+        "e_a3": {
+          "first_tick": 22081,
+          "inside_ticks": 609,
+          "nearest_xz_m": 0.16
+        },
+        "f_a1": {
+          "first_tick": 31674,
+          "inside_ticks": 303,
+          "nearest_xz_m": 0.0
+        },
+        "f_a2": {
+          "first_tick": 43451,
+          "inside_ticks": 1213,
+          "nearest_xz_m": 0.0
+        }
+      },
+      "events_sha256": "af1533fd42e071c2ba2abc352b4286f3f8008abaad06be2fbc96716d21ee68f8",
+      "frames_sha256": "cf0d4de92258a3ff828f09d68b4f5d8d43476e6d62b660ecd61d9680ca2ca6ad",
+      "map_m": {
+        "d": 1277.77,
+        "e": 1138.89,
+        "f": 2598.04
+      }
+    },
+    "stones-loop": {
+      "arenas": {
+        "a_a1": {
+          "first_tick": 1749,
+          "inside_ticks": 385,
+          "nearest_xz_m": 3.74
+        },
+        "a_a2": {
+          "first_tick": 11911,
+          "inside_ticks": 55,
+          "nearest_xz_m": 12.51
+        },
+        "a_a3": {
+          "first_tick": 13971,
+          "inside_ticks": 56,
+          "nearest_xz_m": 12.14
+        },
+        "b_a1": {
+          "first_tick": 22368,
+          "inside_ticks": 865,
+          "nearest_xz_m": 2.07
+        },
+        "b_a2": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 47.75
+        },
+        "c_a1": {
+          "first_tick": 52495,
+          "inside_ticks": 110,
+          "nearest_xz_m": 5.48
+        },
+        "c_a2": {
+          "first_tick": 55056,
+          "inside_ticks": 409,
+          "nearest_xz_m": 8.96
+        },
+        "c_a3": {
+          "first_tick": null,
+          "inside_ticks": 0,
+          "nearest_xz_m": 121.92
+        }
+      },
+      "events_sha256": "df344c4e6a9512b56f5047f9fdc693f3275c622ed8e3a21b6256070d4987b70d",
+      "frames_sha256": "c92c1baaa7f2b53652bcf933a1ab5bbd6f7bb249d2e49c8501347bb566ca5ce4",
+      "map_m": {
+        "a": 1258.75,
+        "b": 2512.8,
+        "c": 1333.58
+      }
+    }
+  },
+  "geometry": {
+    "a": {
+      "a_a1": {
+        "center": [
+          -104.0,
+          -4.26,
+          -3.0
+        ],
+        "floor": "a_p2",
+        "radius": 14.0
+      },
+      "a_a2": {
+        "center": [
+          -36.0,
+          30.21,
+          -137.0
+        ],
+        "floor": "a_p3",
+        "radius": 14.0
+      },
+      "a_a3": {
+        "center": [
+          18.0,
+          36.42,
+          -141.0
+        ],
+        "floor": "a_p4",
+        "radius": 14.0
+      }
+    },
+    "b": {
+      "b_a1": {
+        "center": [
+          -78.0,
+          15.1,
+          -243.0
+        ],
+        "floor": "b_p5",
+        "radius": 14.0
+      },
+      "b_a2": {
+        "center": [
+          91.0,
+          60.1,
+          -248.0
+        ],
+        "floor": "b_p9",
+        "radius": 14.0
+      }
+    },
+    "c": {
+      "c_a1": {
+        "center": [
+          64.0,
+          23.9,
+          -208.0
+        ],
+        "floor": "c_p1",
+        "radius": 14.0
+      },
+      "c_a2": {
+        "center": [
+          228.0,
+          52.0,
+          -280.0
+        ],
+        "floor": "c_p2",
+        "radius": 14.0
+      },
+      "c_a3": {
+        "center": [
+          -52.0,
+          47.0,
+          -250.0
+        ],
+        "floor": "c_p3",
+        "radius": 14.0
+      }
+    },
+    "d": {
+      "d_a1": {
+        "center": [
+          -4.0,
+          29.0,
+          36.0
+        ],
+        "floor": "d_p1",
+        "radius": 14.0
+      },
+      "d_a2": {
+        "center": [
+          -153.0,
+          84.1,
+          -46.0
+        ],
+        "floor": "d_p2",
+        "radius": 14.0
+      },
+      "d_a3": {
+        "center": [
+          1.0,
+          131.0,
+          -269.0
+        ],
+        "floor": "d_p3",
+        "radius": 14.0
+      }
+    },
+    "e": {
+      "e_a1": {
+        "center": [
+          10.0,
+          34.0,
+          119.0
+        ],
+        "floor": "e_p1",
+        "radius": 16.0
+      },
+      "e_a2": {
+        "center": [
+          -102.0,
+          62.05,
+          10.0
+        ],
+        "floor": "e_p2",
+        "radius": 18.0
+      },
+      "e_a3": {
+        "center": [
+          67.0,
+          126.0,
+          -103.75
+        ],
+        "floor": "e_p5",
+        "radius": 15.0
+      }
+    },
+    "f": {
+      "f_a1": {
+        "center": [
+          0.0,
+          30.0,
+          -138.0
+        ],
+        "floor": "f_p1",
+        "radius": 14.0
+      },
+      "f_a2": {
+        "center": [
+          -180.0,
+          126.8,
+          -288.0
+        ],
+        "floor": "f_p2",
+        "radius": 18.0
+      }
+    }
+  },
+  "runtime": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2"
+}

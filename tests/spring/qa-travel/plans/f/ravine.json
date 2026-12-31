@@ -1,0 +1,227 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "f",
+      "entry": "EF",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 24,
+          "sample": "f_entry",
+          "want": {
+            "map": "f",
+            "state": "ground",
+            "entry": "EF",
+            "save": false
+          }
+        },
+        {
+          "op": "floor",
+          "id": "f_f1",
+          "from": 0.08,
+          "to": 0.535
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_fork_approach"
+        },
+        {
+          "op": "floor",
+          "id": "f_f1",
+          "from": 0.535,
+          "to": 0.59
+        },
+        {
+          "op": "floor",
+          "id": "f_f1",
+          "from": 0.59
+        },
+        {
+          "op": "go",
+          "at": [
+            0,
+            30,
+            -138
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_arena1"
+        },
+        {
+          "op": "floor",
+          "id": "f_f5",
+          "to": 0.535
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_w3_turn"
+        },
+        {
+          "op": "floor",
+          "id": "f_f5",
+          "from": 0.535
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_north"
+        },
+        {
+          "op": "floor",
+          "id": "f_f6"
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_pass"
+        },
+        {
+          "op": "floor",
+          "id": "f_f4",
+          "to": 0.112
+        },
+        {
+          "op": "go",
+          "at": [
+            -64,
+            162,
+            -337
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "go",
+          "at": [
+            -64.3,
+            162,
+            -344.6
+          ],
+          "r": 0.1,
+          "run": false
+        },
+        {
+          "op": "hold",
+          "ticks": 19
+        },
+        {
+          "op": "hold",
+          "ticks": 10,
+          "hold": {
+            "look_left": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_w2_brow"
+        },
+        {
+          "op": "climb",
+          "wall": "f_w2",
+          "steps": [
+            {
+              "name": "turn-over",
+              "ticks": 190,
+              "hold": {
+                "move_forward": 1.0
+              },
+              "until": "climb"
+            },
+            {
+              "name": "settle",
+              "ticks": 52,
+              "expect": "climb"
+            },
+            {
+              "name": "down-p2",
+              "ticks": 1065,
+              "hold": {
+                "move_back": 1.0
+              },
+              "until": "ground"
+            },
+            {
+              "name": "recover",
+              "ticks": 183,
+              "expect": "ground"
+            },
+            {
+              "name": "over-p2",
+              "ticks": 180,
+              "hold": {
+                "move_back": 1.0
+              },
+              "until": "climb"
+            },
+            {
+              "name": "down-foot",
+              "ticks": 1390,
+              "hold": {
+                "move_back": 1.0
+              },
+              "until": "ground"
+            },
+            {
+              "name": "base",
+              "ticks": 180,
+              "expect": "ground"
+            }
+          ],
+          "limit": 4400
+        },
+        {
+          "op": "hold",
+          "ticks": 25,
+          "sample": "f_w2_below",
+          "want": {
+            "state": "ground"
+          }
+        },
+        {
+          "op": "go",
+          "at": [
+            -66,
+            122,
+            -355
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "f_f9",
+          "from": 0.092,
+          "to": 0.492
+        },
+        {
+          "op": "floor",
+          "id": "f_f12",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -180,
+            126.8,
+            -288
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "f_ravine_return"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true
+    }
+  ]
+}

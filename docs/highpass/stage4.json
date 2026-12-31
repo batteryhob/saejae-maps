@@ -1,0 +1,327 @@
+{
+  "stage": 4,
+  "reviewer": "Codex",
+  "boundary": "greybox-to-art",
+  "runtime": "3509889683c78782f63754af26742b2e327b945d98993a8ffe62438349c39af3",
+  "fields": [
+    {
+      "id": "j",
+      "path": "maps/j_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "J 억새너울의 근거표에 부봉의 층진 비탈과 첫 물길의 출처와 적용 이유가 있다.",
+          "evidence": [
+            "docs/autumn/j.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "J 억새너울 벽 5개, 최대 80.0 m. 정북과 사선에서 고저차를 대조했다.",
+          "evidence": [
+            "docs/highpass/space.json",
+            "docs/highpass/shots/j-sides.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "J 억새너울 설계 시선 30건과 표본 카메라를 대조했다. 광선 불일치 0건. 초행은 별도다.",
+          "evidence": [
+            "docs/highpass/qa/j-sight.json",
+            "docs/highpass/qa/j-cameras.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "J 억새너울의 관문행과 복귀, 최대 설계 경사 구간 5열 양방향에서 운반을 확인했다. 모든 등반선 조합은 미측정이다.",
+          "evidence": [
+            "docs/highpass/qa/s4-cross-forward.json",
+            "docs/highpass/qa/s4-cross-round.json",
+            "docs/highpass/qa/ground.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "J 억새너울 전투터 4곳에서 지물과 표적 대역을 확인했다. 몹 AI와 난도는 별도다.",
+          "evidence": [
+            "docs/highpass/qa/layout4.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "J 억새너울에서 여우의 두 핀과 안개 유지, 돌 운반을 따로 확인했다. 정방향 연속 입력에서 꼬리 노출 0틱.",
+          "evidence": [
+            "docs/highpass/qa/j-carry-climb.json",
+            "docs/highpass/qa/s4-cross-forward.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "J 억새너울 배치 표본 5494칸의 보호 충돌은 0이다. 실제 아트를 올린 뒤 도하선과 셋째 벽 첫 턱을 확인해야 한다.",
+          "evidence": [
+            "docs/highpass/qa/j-sites.json",
+            "docs/highpass/screens.md"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "J 억새너울 연결 보행 추정 76,268.25 ㎡. 본길 6 m 밖 31,380.75 ㎡. 이전 순번과 비교했으며 초행·분기별 체감 분량은 보류한다.",
+          "evidence": [
+            "docs/highpass/scale.md",
+            "docs/highpass/space.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "J 억새너울의 j-carry-climb 재생은 지형을 따라 기단까지 이동했다. 초행의 선택과 복귀 관찰은 없다.",
+          "evidence": [
+            "docs/highpass/qa/j-carry-climb.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "J 억새너울의 재생은 위치를 알고 입력한 기록이다. 처음 온 사람의 피로도와 소요 시간은 측정하지 않았다.",
+          "evidence": [
+            "docs/highpass/README.md",
+            "docs/highpass/qa/s4-cross-forward.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "k",
+      "path": "maps/k_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "K 가랑잎골의 근거표에 골 사이 칼등과 굽이 뒤의 여우 굴의 출처와 적용 이유가 있다.",
+          "evidence": [
+            "docs/autumn/k.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "K 가랑잎골 벽 8개, 최대 120.0 m. 정북과 사선에서 고저차를 대조했다.",
+          "evidence": [
+            "docs/highpass/space.json",
+            "docs/highpass/shots/k-sides.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "K 가랑잎골 설계 시선 50건과 표본 카메라를 대조했다. 광선 불일치 0건. 초행은 별도다.",
+          "evidence": [
+            "docs/highpass/qa/k-sight.json",
+            "docs/highpass/qa/k-cameras.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "K 가랑잎골의 관문행과 복귀, 최대 설계 경사 구간 5열 양방향에서 운반을 확인했다. 모든 등반선 조합은 미측정이다.",
+          "evidence": [
+            "docs/highpass/qa/s4-cross-forward.json",
+            "docs/highpass/qa/s4-cross-round.json",
+            "docs/highpass/qa/ground.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "K 가랑잎골 전투터 5곳에서 지물과 표적 대역을 확인했다. 몹 AI와 난도는 별도다.",
+          "evidence": [
+            "docs/highpass/qa/layout4.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "K 가랑잎골에서 여우의 두 핀과 안개 유지, 돌 운반을 따로 확인했다. 정방향 연속 입력에서 꼬리 노출 0틱.",
+          "evidence": [
+            "docs/highpass/qa/k-east.json",
+            "docs/highpass/qa/s4-cross-forward.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "K 가랑잎골 배치 표본 5580칸의 보호 충돌은 0이다. 실제 아트를 올린 뒤 다리 아래와 마른 폭포 벽을 확인해야 한다.",
+          "evidence": [
+            "docs/highpass/qa/k-sites.json",
+            "docs/highpass/screens.md"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "K 가랑잎골 연결 보행 추정 79,593.75 ㎡. 본길 6 m 밖 26,264.25 ㎡. 이전 순번과 비교했으며 초행·분기별 체감 분량은 보류한다.",
+          "evidence": [
+            "docs/highpass/scale.md",
+            "docs/highpass/space.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "K 가랑잎골의 k-east 재생은 지형을 따라 기단까지 이동했다. 초행의 선택과 복귀 관찰은 없다.",
+          "evidence": [
+            "docs/highpass/qa/k-east.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "K 가랑잎골의 재생은 위치를 알고 입력한 기록이다. 처음 온 사람의 피로도와 소요 시간은 측정하지 않았다.",
+          "evidence": [
+            "docs/highpass/README.md",
+            "docs/highpass/qa/s4-cross-forward.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "l",
+      "path": "maps/l_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "pass",
+          "observation": "L 노을고개의 근거표에 양달과 응달을 바꾸며 서쪽을 여는 관문의 출처와 적용 이유가 있다.",
+          "evidence": [
+            "docs/autumn/l.md"
+          ]
+        },
+        "relief": {
+          "verdict": "pass",
+          "observation": "L 노을고개 벽 7개, 최대 119.0 m. 정북과 사선에서 고저차를 대조했다.",
+          "evidence": [
+            "docs/highpass/space.json",
+            "docs/highpass/shots/l-sides.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "pass",
+          "observation": "L 노을고개 설계 시선 26건과 표본 카메라를 대조했다. 광선 불일치 0건. 초행은 별도다.",
+          "evidence": [
+            "docs/highpass/qa/l-sight.json",
+            "docs/highpass/qa/l-cameras.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "pass",
+          "observation": "L 노을고개의 관문행과 복귀, 최대 설계 경사 구간 5열 양방향에서 운반을 확인했다. 모든 등반선 조합은 미측정이다.",
+          "evidence": [
+            "docs/highpass/qa/s4-cross-forward.json",
+            "docs/highpass/qa/s4-cross-round.json",
+            "docs/highpass/qa/ground.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "pass",
+          "observation": "L 노을고개 전투터 4곳에서 지물과 표적 대역을 확인했다. 몹 AI와 난도는 별도다.",
+          "evidence": [
+            "docs/highpass/qa/layout4.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "discovery": {
+          "verdict": "pass",
+          "observation": "L 노을고개에서 여우의 두 핀과 안개 유지, 돌 운반을 따로 확인했다. 정방향 연속 입력에서 꼬리 노출 0틱.",
+          "evidence": [
+            "docs/highpass/qa/l-stone1climb.json",
+            "docs/highpass/qa/s4-cross-forward.json",
+            "docs/highpass/qa/integration.txt"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "L 노을고개 배치 표본 5568칸의 보호 충돌은 0이다. 실제 아트를 올린 뒤 서쪽 관문과 마른 못을 확인해야 한다.",
+          "evidence": [
+            "docs/highpass/qa/l-sites.json",
+            "docs/highpass/screens.md"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "L 노을고개 연결 보행 추정 86,202.00 ㎡. 본길 6 m 밖 14,595.75 ㎡. 이전 순번과 비교했으며 초행·분기별 체감 분량은 보류한다.",
+          "evidence": [
+            "docs/highpass/scale.md",
+            "docs/highpass/space.json"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "L 노을고개의 l-stone1climb 재생은 지형을 따라 기단까지 이동했다. 초행의 선택과 복귀 관찰은 없다.",
+          "evidence": [
+            "docs/highpass/qa/l-stone1climb.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "L 노을고개의 재생은 위치를 알고 입력한 기록이다. 처음 온 사람의 피로도와 소요 시간은 측정하지 않았다.",
+          "evidence": [
+            "docs/highpass/README.md",
+            "docs/highpass/qa/s4-cross-forward.json"
+          ]
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "pass",
+      "observation": "L→K→J→K→L 출입구 4회를 지나 관문이 열렸다.",
+      "evidence": [
+        "docs/highpass/qa/s4-cross-round.json"
+      ]
+    },
+    "optional": {
+      "verdict": "pass",
+      "observation": "4스테이지는 여우·장인·돌·기도굴을 쓰지 않고도 관문까지 갔다.",
+      "evidence": [
+        "docs/highpass/qa/s4-cross-forward.json"
+      ]
+    },
+    "persistence": {
+      "verdict": "pass",
+      "observation": "4스테이지 저장 검사와 새 프로세스에서의 이어하기를 확인했다.",
+      "evidence": [
+        "docs/highpass/qa/integration.txt"
+      ]
+    },
+    "replacement": {
+      "verdict": "open",
+      "observation": "4스테이지에 아트를 합치지 않았다. 실제 대체 외형의 충돌과 시야 회귀는 보류한다.",
+      "evidence": [
+        "docs/highpass/screens.md"
+      ]
+    },
+    "clean_import": {
+      "verdict": "pass",
+      "observation": "배포한 75개 파일과 측량 지문 일치. 새 폴더의 Godot 4.7.2에서 4스테이지 제목과 첫 맵을 확인했다.",
+      "evidence": [
+        "docs/highpass/qa/package.json"
+      ]
+    },
+    "progression": {
+      "verdict": "pass",
+      "observation": "사연·증표 중 하나라도 없으면 닫힘. 둘 다 있으면 열림.",
+      "evidence": [
+        "docs/highpass/qa/s4-cross-forward.json",
+        "docs/highpass/qa/s4-cross-without-j_story.json",
+        "docs/highpass/qa/s4-cross-without-l_help.json"
+      ]
+    },
+    "first_play": {
+      "verdict": "open",
+      "observation": "4스테이지의 무안내 초행 관찰과 최종 사용자 판정은 남아 있다.",
+      "evidence": [
+        "docs/highpass/README.md"
+      ]
+    }
+  },
+  "unverified": [
+    "실제 적·보스 전투와 완성 외형의 회귀는 이번 맵 설계 범위 밖이다.",
+    "K 서쪽 선택 귀환의 여우 노출과 L의 독립 곁길 길이를 초행에서 확인한다."
+  ],
+  "playtest": "unmeasured",
+  "survey": "docs/highpass/space.json",
+  "scale_record": "",
+  "playtest_record": ""
+}

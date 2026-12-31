@@ -1,0 +1,259 @@
+[
+  {
+    "air": 65,
+    "air_first": "(133.7372, 30.98239, 42.36608)",
+    "at": "(136.6868, 28.86685, 46.47568)",
+    "carried": "g_stone1",
+    "contacts": [
+      {
+        "body": "/root/G/Pieces/ground/ground_256_288",
+        "id": "ground",
+        "normal": "(0.675234, 0.73446, -0.068021)",
+        "position": "(136.446, 28.95998, 46.5)"
+      }
+    ],
+    "direction": "+",
+    "every_n_ticks": 5,
+    "field": "g",
+    "from": "(126.0, 32.0, 27.0)",
+    "goal": "(135.3142, 30.44503, 46.63361)",
+    "hit": 22,
+    "id": "g_f4",
+    "lost": false,
+    "m": 24.33,
+    "max_underfoot": 38.6847093079023,
+    "mode": "floors",
+    "ok": false,
+    "opened": true,
+    "sampled_floors": {
+      "g_f4": 69,
+      "g_smith": 6
+    },
+    "samples": 40,
+    "spawn": "(126.0, 32.0, 27.0)",
+    "start_offset_y": 0.0,
+    "steep_at": "(135.321, 29.76757, 44.92412)",
+    "ticks": 371,
+    "why": "blocked"
+  },
+  {
+    "air": 36,
+    "air_first": "(135.2742, 30.16043, 46.43056)",
+    "at": "(135.2349, 29.09996, 41.35551)",
+    "carried": "g_stone1",
+    "contacts": [
+      {
+        "body": "/root/G/Pieces/ground/ground_224_288",
+        "id": "ground",
+        "normal": "(0.79563, 0.594426, -0.116754)",
+        "position": "(134.9517, 29.24212, 41.39849)"
+      }
+    ],
+    "direction": "-",
+    "every_n_ticks": 5,
+    "field": "g",
+    "from": "(140.0, 28.0, 63.0)",
+    "goal": "(133.6138, 31.05723, 42.05128)",
+    "hit": 22,
+    "id": "g_f4",
+    "lost": false,
+    "m": 23.34,
+    "max_underfoot": 39.7550477621675,
+    "mode": "floors",
+    "ok": false,
+    "opened": true,
+    "sampled_floors": {
+      "g_f4": 75
+    },
+    "samples": 40,
+    "spawn": "(140.0, 28.0, 63.0)",
+    "start_offset_y": 0.0,
+    "steep_at": "(135.9263, 29.54468, 48.53345)",
+    "ticks": 372,
+    "why": "blocked"
+  },
+  {
+    "air": 0,
+    "air_first": null,
+    "at": "(49.14265, 173.0008, -328.1868)",
+    "carried": "g_stone1",
+    "contacts": [
+      {
+        "body": "/root/G/Pieces/g_cave/solid",
+        "id": "g_cave",
+        "normal": "(0.047459, 0.073287, 0.996181)",
+        "position": "(49.12606, 173.3252, -328.5369)"
+      }
+    ],
+    "direction": "NS",
+    "every_n_ticks": 5,
+    "field": "g",
+    "from": "(49.14286, 173.0, -312.0)",
+    "goal": "(49.14286, 172.9999, -329.0)",
+    "hit": 17,
+    "id": "g_refuge",
+    "lost": false,
+    "m": 16.19,
+    "max_underfoot": 1.19488279163385,
+    "mode": "floors",
+    "ok": false,
+    "opened": true,
+    "sampled_floors": {
+      "g_refuge": 64
+    },
+    "samples": 21,
+    "spawn": "(49.14286, 173.0, -312.0)",
+    "start_offset_y": 0.0,
+    "steep_at": "(49.14278, 172.9921, -319.5504)",
+    "ticks": 319,
+    "why": "blocked"
+  },
+  {
+    "air": 0,
+    "air_first": null,
+    "at": "(-29.00118, 169.318, -301.7857)",
+    "carried": "g_stone1",
+    "contacts": [
+      {
+        "body": "/root/G/Pieces/g_source/solid",
+        "id": "g_source",
+        "normal": "(0.789947, 0.0, 0.613175)",
+        "position": "(-29.27819, 170.2798, -302.0013)"
+      }
+    ],
+    "direction": "-",
+    "every_n_ticks": 5,
+    "field": "g",
+    "from": "(26.5, 142.0, -132.0)",
+    "goal": "(-29.40062, 169.8004, -302.2689)",
+    "hit": 200,
+    "id": "g_s1",
+    "lost": false,
+    "m": 196.32,
+    "max_underfoot": 23.0115271534401,
+    "mode": "floors",
+    "ok": false,
+    "opened": true,
+    "sampled_floors": {
+      "g_f7": 8,
+      "g_s1": 416
+    },
+    "samples": 202,
+    "spawn": "(26.5, 142.0, -132.0)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-19.43698, 165.7634, -290.054)",
+    "ticks": 2119,
+    "why": "blocked"
+  },
+  {
+    "air": 0,
+    "air_first": null,
+    "at": "(-32.44334, 5.030457, 290.5929)",
+    "carried": "g_stone1",
+    "contacts": [
+      {
+        "body": "/root/G/Pieces/g_mouth/solid",
+        "id": "g_mouth",
+        "normal": "(0.612144, -0.288069, -0.736407)",
+        "position": "(-32.65858, 6.58125, 290.8511)"
+      }
+    ],
+    "direction": "+",
+    "every_n_ticks": 5,
+    "field": "g",
+    "from": "(43.0, 19.0, 168.0)",
+    "goal": "(-33.0, 5.4, 291.0)",
+    "hit": 161,
+    "id": "g_s4",
+    "lost": false,
+    "m": 158.16,
+    "max_underfoot": 20.8163077692926,
+    "mode": "floors",
+    "ok": false,
+    "opened": true,
+    "sampled_floors": {
+      "g_f1": 1,
+      "g_f3": 2,
+      "g_s4": 344
+    },
+    "samples": 162,
+    "spawn": "(43.0, 19.0, 168.0)",
+    "start_offset_y": 0.0,
+    "steep_at": "(27.75969, 18.08882, 191.9434)",
+    "ticks": 1732,
+    "why": "blocked"
+  },
+  {
+    "air": 0,
+    "air_first": null,
+    "at": "(-173.3548, 102.6092, 44.64335)",
+    "carried": "g_stone1",
+    "contacts": [
+      {
+        "body": "/root/G/Pieces/g_source/solid",
+        "id": "g_source",
+        "normal": "(-0.365698, 0.0, 0.930733)",
+        "position": "(-173.2268, 103.2829, 44.31665)"
+      }
+    ],
+    "direction": "-",
+    "every_n_ticks": 5,
+    "field": "g",
+    "from": "(-152.0, 100.0, 67.0)",
+    "goal": "(-173.1652, 103.0, 43.83973)",
+    "hit": 41,
+    "id": "g_s6",
+    "lost": false,
+    "m": 37.71,
+    "max_underfoot": 10.1088088914395,
+    "mode": "floors",
+    "ok": false,
+    "opened": true,
+    "sampled_floors": {
+      "g_s6": 99,
+      "g_stone": 9
+    },
+    "samples": 43,
+    "spawn": "(-152.0, 100.0, 67.0)",
+    "start_offset_y": 0.0,
+    "steep_at": "(-173.9666, 102.5332, 49.54012)",
+    "ticks": 536,
+    "why": "blocked"
+  },
+  {
+    "air": 0,
+    "air_first": null,
+    "at": "(189.6589, 89.34719, 149.4362)",
+    "carried": "g_stone1",
+    "contacts": [
+      {
+        "body": "/root/G/Pieces/g_source/solid",
+        "id": "g_source",
+        "normal": "(-0.017306, 0.0, -0.99985)",
+        "position": "(189.6658, 90.29646, 149.7895)"
+      }
+    ],
+    "direction": "-",
+    "every_n_ticks": 5,
+    "field": "g",
+    "from": "(160.0, 78.0, 98.0)",
+    "goal": "(189.8088, 89.82404, 150.0596)",
+    "hit": 79,
+    "id": "g_s8",
+    "lost": false,
+    "m": 78.35,
+    "max_underfoot": 17.2214648034463,
+    "mode": "floors",
+    "ok": false,
+    "opened": true,
+    "sampled_floors": {
+      "g_s8": 188
+    },
+    "samples": 81,
+    "spawn": "(160.0, 78.0, 98.0)",
+    "start_offset_y": 0.0,
+    "steep_at": "(163.4986, 78.07779, 97.85487)",
+    "ticks": 939,
+    "why": "blocked"
+  }
+]

@@ -1,0 +1,117 @@
+{
+  "run": "20261229T135746Z-s4-a0pi_sex",
+  "stage": 4,
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "project_sha256": "535d74854e2bf94e6890b3b09eac13866929bcdf4e837530bf536f29ff2721a4",
+  "plan_sha256": "3e88f790f9b144c673947630705b47aae3632c25c777efc27c531a785ae9988e",
+  "pad": true,
+  "render": false,
+  "partial": false,
+  "phases": [
+    {
+      "mode": "map",
+      "commands": 45,
+      "ticks": 19651,
+      "climbs": [],
+      "unpaused_ticks": {
+        "l": 19646
+      },
+      "arrivals": [
+        [
+          "l",
+          "KL"
+        ]
+      ],
+      "portals": [],
+      "metres": 1926.68,
+      "floor_sequence": [
+        "l_p0",
+        "l_f1",
+        "l_fox",
+        "l_nook",
+        "l_fox",
+        "l_f1",
+        "l_p1",
+        "l_f2",
+        "l_m1",
+        "l_f3",
+        "l_p2",
+        "l_f4",
+        "l_f6",
+        "l_p3",
+        "l_south",
+        "l_refuge",
+        "l_p4"
+      ],
+      "wall_ticks": {},
+      "min_stamina": 100.0,
+      "held_ticks": {},
+      "carry_metres": 0.0,
+      "waist_ticks": 0,
+      "run_carry_ticks": 0,
+      "max_attachment_gap": 0.0,
+      "fox_audit": [
+        [
+          "l_fox1",
+          [
+            "l_stone1",
+            "l_stone2"
+          ],
+          148
+        ]
+      ],
+      "tail_framed": {
+        "l": 502
+      },
+      "actions": [
+        [
+          "l_fox1",
+          "found",
+          0
+        ],
+        [
+          "l_leaf1",
+          "out",
+          0
+        ],
+        [
+          "l_leaf2",
+          "out",
+          0
+        ],
+        [
+          "l_leaf3",
+          "out",
+          0
+        ],
+        [
+          "l_leaf4",
+          "out",
+          0
+        ]
+      ],
+      "marks": [
+        [
+          "found",
+          "l_fox1"
+        ]
+      ],
+      "saves": [],
+      "resume_checks": 0,
+      "gate": [],
+      "boss_events": 0,
+      "gate_feedback": [],
+      "quest": [],
+      "rock_suites": [],
+      "rock_cases": [],
+      "arenas": [],
+      "hashes": {
+        "frames.jsonl": "930e4e262e63f2531ae7ebf7e34ffaba1bc015f22b90f58cc9ff663f4b5ed5c0",
+        "events.jsonl": "f6b69b49d7614f3ea0e42b838649d9434c66c0c3ee38700d57b84fb4a022b07e",
+        "run.json": "40f82b12ab5e7c49387d551049ac55da3c0d3557dd1b311432e9ee559b5c4fc5"
+      }
+    }
+  ],
+  "compared_fields": "l",
+  "comment_only_differences": {}
+}

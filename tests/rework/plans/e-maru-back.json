@@ -1,0 +1,104 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "e",
+      "entry": "EF",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "e_top"
+        },
+        {
+          "op": "floor",
+          "id": "e_f8",
+          "from": 0.556,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -18,
+            178.5,
+            -192
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "floor",
+          "id": "e_f4",
+          "from": 0,
+          "to": 0.955
+        },
+        {
+          "op": "floor",
+          "id": "e_f14",
+          "from": 0.96,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            10,
+            147.8,
+            -113
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_maru"
+        },
+        {
+          "op": "floor",
+          "id": "e_f13",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -41,
+            164,
+            -88
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_overlook_back"
+        },
+        {
+          "op": "floor",
+          "id": "e_f3",
+          "from": 0.43,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -19,
+            178.5,
+            -192
+          ],
+          "r": 0.32,
+          "run": true
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "e_prayer_yard"
+        }
+      ],
+      "portals": [],
+      "no_prayer": true,
+      "no_collection": true
+    }
+  ]
+}

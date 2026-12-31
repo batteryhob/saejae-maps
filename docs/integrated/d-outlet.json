@@ -1,0 +1,69 @@
+{
+ "통합판": {
+  "ids": [
+   "d_boulder11",
+   "d_boulder28"
+  ],
+  "water": [
+   {
+    "depth": 0.05,
+    "wet_min": 0.5,
+    "pass_min": 0.5,
+    "pass_z": 273.4,
+    "wet_there": 0.5,
+    "level": 4.478,
+    "share_min": 1.0,
+    "shut": null,
+    "room_min": 1.28
+   },
+   {
+    "depth": 0.2,
+    "wet_min": 1.8,
+    "pass_min": 1.8,
+    "pass_z": 273.2,
+    "wet_there": 1.8,
+    "level": 4.864,
+    "share_min": 1.0,
+    "shut": null,
+    "room_min": 1.15
+   },
+   {
+    "depth": 0.25,
+    "wet_min": 1.8,
+    "pass_min": 1.8,
+    "pass_z": 273.8,
+    "wet_there": 1.8,
+    "level": 4.207,
+    "share_min": 1.0,
+    "shut": null,
+    "room_min": 1.29
+   },
+   {
+    "depth": 0.35,
+    "wet_min": 2.1,
+    "pass_min": 2.1,
+    "pass_z": 273.7,
+    "wet_there": 2.1,
+    "level": 4.424,
+    "share_min": 1.0,
+    "shut": null,
+    "room_min": 1.22
+   },
+   {
+    "depth": 0.6,
+    "wet_min": 2.5,
+    "pass_min": 2.5,
+    "pass_z": 274.4,
+    "wet_there": 2.5,
+    "level": 3.849,
+    "share_min": 1.0,
+    "shut": null,
+    "room_min": 0.97
+   }
+  ],
+  "lift": {
+   "0.35×1.8": 9.8,
+   "0.28×1.5": 9.8
+  }
+ }
+}

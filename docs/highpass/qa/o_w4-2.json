@@ -1,0 +1,43 @@
+{"runs": [
+ {"name": "o_w4-2", "start": "map", "map": "o", "entry": "NO", "steps": [
+  {"op": "stand", "wall": "o_w4", "way": 2},
+  {"op": "hold", "ticks": 16},
+  {"op": "hold", "ticks": 24, "hold": {"look_right": 1.0}},
+  {"op": "hold", "ticks": 16},
+  {"op": "climb", "wall": "o_w4", "steps": [
+   {"name": "attach-p11", "ticks": 200, "hold": {"move_forward": 1.0}, "until": "climb"},
+   {"name": "p11", "ticks": 1300, "hold": {"move_forward": 1.0}, "until": "ground"},
+   {"name": "rest-p11", "ticks": 80, "expect": "ground"},
+
+   {"name": "attach-p12", "ticks": 200, "hold": {"move_forward": 1.0}, "until": "climb"},
+   {"name": "shift-p12", "ticks": 223, "hold": {"move_left": 0.92, "move_forward": 0.392}, "expect": "climb"},
+   {"name": "p12", "ticks": 1300, "hold": {"move_forward": 1.0}, "until": "ground"},
+   {"name": "face-p12", "ticks": 15, "hold": {"look_right": 1.0}, "expect": "ground"},
+   {"name": "rest-p12", "ticks": 80, "expect": "ground"},
+
+   {"name": "attach-p13", "ticks": 200, "hold": {"move_forward": 1.0}, "until": "climb"},
+   {"name": "shift-p13", "ticks": 260, "hold": {"move_right": 0.92, "move_forward": 0.392}, "expect": "climb"},
+   {"name": "p13", "ticks": 1300, "hold": {"move_forward": 1.0}, "until": "ground"},
+   {"name": "rest-p13", "ticks": 90, "expect": "ground"},
+
+   {"name": "attach-p14", "ticks": 200, "hold": {"move_forward": 1.0}, "until": "climb"},
+   {"name": "shift-p14", "ticks": 274, "hold": {"move_left": 0.92, "move_forward": 0.392}, "expect": "climb"},
+   {"name": "p14", "ticks": 1300, "hold": {"move_forward": 1.0}, "until": "ground"},
+   {"name": "face-p14", "ticks": 11, "hold": {"look_left": 1.0}, "expect": "ground"},
+   {"name": "rest-p14", "ticks": 80, "expect": "ground"},
+
+   {"name": "attach-p9", "ticks": 200, "hold": {"move_forward": 1.0}, "until": "climb"},
+   {"name": "shift-p9", "ticks": 560, "hold": {"move_left": 0.993, "move_forward": 0.12}, "expect": "climb"},
+   {"name": "p9", "ticks": 1300, "hold": {"move_forward": 1.0}, "until": "ground"},
+   {"name": "rest-p9", "ticks": 90, "expect": "ground"},
+
+   {"name": "attach-p10", "ticks": 200, "hold": {"move_forward": 1.0}, "until": "climb"},
+   {"name": "shift-p10", "ticks": 180, "hold": {"move_right": 0.92, "move_forward": 0.392}, "expect": "climb"},
+   {"name": "p10", "ticks": 1300, "hold": {"move_forward": 1.0}, "until": "ground"},
+   {"name": "rest-p10", "ticks": 80, "expect": "ground"},
+
+   {"name": "attach-rim", "ticks": 200, "hold": {"move_forward": 1.0}, "until": "climb"},
+   {"name": "rim", "ticks": 1300, "hold": {"move_forward": 1.0}, "until": "ground"}]},
+  {"op": "hold", "ticks": 60, "hold": {"move_forward": 1.0}},
+  {"op": "hold", "ticks": 20}]}
+]}

@@ -1,0 +1,322 @@
+{
+  "stage": 1,
+  "reviewer": "",
+  "boundary": "greybox-to-art",
+  "runtime": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+  "fields": [
+    {
+      "id": "a",
+      "path": "maps/a_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "open",
+          "observation": "m60의 홀로 선 바위기둥과 m35의 비탈 끝에서 사라지는 길을 등줄기길 끝의 바위와 품길의 굽이에 옮겼다. 결정마다 본 자리와 달리한 점을 적었다.",
+          "evidence": [
+            "docs/map-a-rework.md"
+          ]
+        },
+        "relief": {
+          "verdict": "open",
+          "observation": "양옆이 산인 표본이 세 본길에서 94·87·83 %다. 높은 길만 90 %에서 내려왔다. 벽과 봉우리의 높이는 바꾸지 않았다.",
+          "evidence": [
+            "docs/map-a-rework.md",
+            "docs/rework/a-north.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "등줄기길의 틈에서 품길이, 갈림의 바위 뒤로 어깨 마당의 불이 보인다. 곶감을 집으려 26°를 숙이면 윗마당이, 32°면 두 마당이 든다. 정상에서 기본 시점으로 서 있기만 하면 마당은 보이지 않는다.",
+          "evidence": [
+            "docs/rework/a-play.png",
+            "docs/rework/seen.json",
+            "docs/rework/checks.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "바닥, 이음매, 벽, 정상 구간을 돌을 든 실제 모터로 왕복했다. 품길을 내려가고 거슬러 오르고 중간에서 돌아서는 입력이 완주했다.",
+          "evidence": [
+            "docs/rework/checks.json",
+            "docs/rework/routes.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "큰벼루를 오른 입력이 품길로 내려와 a_a3의 빈 원에 들었다. 등줄기길을 그대로 달리는 입력은 전투터를 하나도 밟지 않는다.",
+          "evidence": [
+            "docs/rework/routes.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "여우의 두 핀, 장인, 돌의 자리는 그대로다. 정상의 곶감만 7 m 옮겼고 종류와 수는 같다.",
+          "evidence": [
+            "docs/map-a-rework.md",
+            "docs/rework/checks.json"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "품길의 어귀와 홀로 선 바위 뒤 6 m 틈은 비워 두어야 단서가 남는다. 조각을 바꿔 끼우는 검사와 충돌 검사는 회색 상자에서 통과했다.",
+          "evidence": [
+            "docs/rework/checks.json",
+            "docs/map-a-rework.md"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "추정 보행 31,088 → 31,617 m², 주동선 밖 14,904 → 15,455 m², 6 m 밖 10,071 → 10,559 m².",
+          "evidence": [
+            "docs/rework/space.json",
+            "docs/rework/comparison.png"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "등줄기길의 틈에서 어깨 마당까지 123.6 m·20.6초. 장인에게 들렀다 마당으로 돌아오면 151.1 m·27.1초를 더 쓴다. 고르지 않아도 문에 닿는다.",
+          "evidence": [
+            "docs/rework/routes.json",
+            "docs/rework/a-play.png"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "낮은 길 992.7 m·188.6초(기준 992.7 m·188.6초), 높은 길 730.2 m·203.7초(기준 730.2 m·203.7초). 선택 수집은 모두 건너뛴 값이고 초행 시간이 아니다.",
+          "evidence": [
+            "docs/rework/gates.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "b",
+      "path": "maps/b_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "open",
+          "observation": "m53의 물길 안쪽에서 벌어지는 바위판, m62에서 사람들이 멈춰 선 통바위, m52의 끊기지 않는 흙길 바닥을 속마당의 품, 벼랑턱의 끝, 서편 길에 옮겼다.",
+          "evidence": [
+            "docs/map-b-rework.md"
+          ]
+        },
+        "relief": {
+          "verdict": "open",
+          "observation": "양옆이 산인 표본이 81 %로 기준과 같다. 능선과 맞틈은 건드리지 않았다.",
+          "evidence": [
+            "docs/map-b-rework.md",
+            "docs/rework/b-north.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "벼랑턱을 내려서는 너럭에서 산삼이 정면에 보이고 맞틈의 두 어귀에서는 가린다. 마당에서 이어져 보이는 서편 길은 3~4 m에서 9~12 m로 늘었다. 기본 시점을 고정하고 들어서면 서편은 왼쪽 뒤라 돌아서야 보인다.",
+          "evidence": [
+            "docs/rework/b-play.png",
+            "docs/rework/exit.json",
+            "docs/rework/seen.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "돌을 들고 모든 길과 이음매를 왕복했다. 다시 시작해야 나오던 구덩이 (98.8, -167.9)와 열여섯 방향 가운데 둘만 나오던 (133.3, -428.7)을 메웠다.",
+          "evidence": [
+            "docs/rework/checks.json",
+            "docs/map-b-rework.md"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "전투터 둘의 자리와 빈 원은 그대로다. 두 곳 모두 실제 입력이 밟았다.",
+          "evidence": [
+            "docs/rework/routes.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "속마당 안쪽에 산삼 한 자리를 더했다. 두 돌과 여우의 핀, 안개는 그대로다. 수량은 사용자가 정할 제안이다.",
+          "evidence": [
+            "docs/map-b-rework.md",
+            "docs/rework/checks.json"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "서편 첫 24 m의 바닥과 산삼 앞을 덮지 않아야 한다. 교체와 충돌 검사는 회색 상자에서 통과했다.",
+          "evidence": [
+            "docs/rework/checks.json",
+            "docs/rework/b-play.png"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "추정 보행 33,032 → 33,250 m², 주동선 밖 15,469 → 15,680 m², 6 m 밖 11,092 → 11,306 m².",
+          "evidence": [
+            "docs/rework/space.json",
+            "docs/rework/comparison.png"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "둘째 돌을 기단까지 산삼을 거쳐 동쪽 오름으로 693.2 m·141.2초, 서편으로 822.2 m·162.6초. 골길 614.8 m·103.6초가 가장 빠르다.",
+          "evidence": [
+            "docs/rework/routes.json",
+            "docs/rework/detours.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "낮은 길 872.4 m·146.7초(기준 872.4 m·146.7초), 높은 길 1,009.7 m·230.4초(기준 1,009.7 m·230.4초). 선택 수집은 모두 건너뛴 값이고 초행 시간이 아니다.",
+          "evidence": [
+            "docs/rework/gates.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c",
+      "path": "maps/c_data.gd",
+      "gates": {
+        "sources": {
+          "verdict": "open",
+          "observation": "m82의 두 바위 사이 안부, m62의 비스듬한 바위판, m35의 다음 길 한 토막을 빠진 이 자리와 어귀 비탈에 옮겼다.",
+          "evidence": [
+            "docs/map-c-rework.md"
+          ]
+        },
+        "relief": {
+          "verdict": "open",
+          "observation": "양옆이 산인 표본이 82 %에서 목표선인 80 %로 내려왔다. 어귀를 연 값이다. 선바위의 두 봉우리 81 m와 77 m는 그대로다.",
+          "evidence": [
+            "docs/map-c-rework.md",
+            "docs/rework/c-north.png"
+          ]
+        },
+        "wayfinding": {
+          "verdict": "open",
+          "observation": "같은 카메라의 갈림 기본 시점에 골 어귀의 비탈과 등길의 오르막이 들고, 왼쪽으로 31° 돌리면 덧니벽도 든다. 여우를 본 입력과 보지 않은 입력이 거의 같다. 핀은 여전히 모두 동쪽이다.",
+          "evidence": [
+            "docs/rework/c-play.png",
+            "docs/rework/seen.json"
+          ]
+        },
+        "traversal": {
+          "verdict": "open",
+          "observation": "등길에서 싸움터로 건너갔다가 되짚어 오르는 입력과, 관문에서 서쪽 골로 들머리까지 걸어 돌아오는 입력이 완주했다.",
+          "evidence": [
+            "docs/rework/checks.json",
+            "docs/rework/routes.json"
+          ]
+        },
+        "encounters": {
+          "verdict": "open",
+          "observation": "서쪽 전투터 c_a3에 골바닥으로도 등길로도 들어선다. 골바닥 162.2 m·27.4초, 등길 167.5 m·28.9초다.",
+          "evidence": [
+            "docs/rework/routes.json"
+          ]
+        },
+        "discovery": {
+          "verdict": "open",
+          "observation": "여우의 두 핀은 실물의 자리라 옮기지 않았다. 안개는 발길로만 걷힌다. 서쪽은 지형으로만 알린다.",
+          "evidence": [
+            "docs/rework/checks.json",
+            "docs/map-c-rework.md"
+          ]
+        },
+        "art": {
+          "verdict": "open",
+          "observation": "빠진 이 자리의 틈과 어귀 비탈의 왼쪽에 키 큰 나무나 바위를 세우면 서쪽 단서가 사라진다. 교체와 충돌 검사는 회색 상자에서 통과했다.",
+          "evidence": [
+            "docs/rework/checks.json",
+            "docs/rework/c-play.png"
+          ]
+        },
+        "space": {
+          "verdict": "open",
+          "observation": "추정 보행 49,367 → 50,206 m², 주동선 밖 35,678 → 36,511 m², 6 m 밖 32,677 → 33,273 m².",
+          "evidence": [
+            "docs/rework/space.json",
+            "docs/rework/comparison.png"
+          ]
+        },
+        "exploration": {
+          "verdict": "open",
+          "observation": "갈림에서 서쪽 싸움터와 덧니벽을 거쳐 고개에 닿는 입력이 584.5 m·126.9초다. 관문에서 서쪽 골로 들머리까지는 873.5 m·147.3초다.",
+          "evidence": [
+            "docs/rework/routes.json",
+            "docs/rework/detours.json"
+          ]
+        },
+        "pacing": {
+          "verdict": "open",
+          "observation": "낮은 길 962.7 m·234.7초(기준 962.7 m·234.7초), 높은 길 962.7 m·234.7초(기준 962.7 m·234.7초). 선택 수집은 모두 건너뛴 값이고 초행 시간이 아니다.",
+          "evidence": [
+            "docs/rework/gates.json"
+          ]
+        }
+      }
+    }
+  ],
+  "common": {
+    "return": {
+      "verdict": "open",
+      "observation": "되돌아오는 기존 입력 round-trip과 C 관문에서 들머리로 걸어 돌아오는 입력이 완주했다. 기도굴은 세 맵 모두 출구 앞에 있다.",
+      "evidence": [
+        "docs/rework/routes.json",
+        "docs/rework/gates.json"
+      ]
+    },
+    "optional": {
+      "verdict": "open",
+      "observation": "관문행 세 입력이 여우, 돌, 장인, 보상을 모두 건너뛰고 완주했다. 새 길은 어느 것도 거치지 않는다.",
+      "evidence": [
+        "docs/rework/gates.json",
+        "docs/rework/routes.json"
+      ]
+    },
+    "persistence": {
+      "verdict": "open",
+      "observation": "여우를 만난 입력과 건너뛴 입력이 각각 돌 네 개를 쌓고, 저장한 뒤 새 프로세스로 이어했다. 저장 형식은 바꾸지 않았다.",
+      "evidence": [
+        "docs/rework/routes.json",
+        "docs/rework/checks.json"
+      ]
+    },
+    "replacement": {
+      "verdict": "open",
+      "observation": "조각을 바꿔 끼운 앞뒤의 입력 기록이 같고 원복된다. 규격 밖의 조각을 넣은 선택 시험은 기준판처럼 1 mm 남짓 어긋나 실패로 남는다.",
+      "evidence": [
+        "docs/rework/checks.json"
+      ]
+    },
+    "clean_import": {
+      "verdict": "open",
+      "observation": "저장소 파일만 빈 폴더로 옮겨 새 프로필에서 임포트하고 제목 화면에서 a/start로 들어갔다. 오류 줄은 없다.",
+      "evidence": [
+        "docs/rework/checks.json"
+      ]
+    },
+    "progression": {
+      "verdict": "open",
+      "observation": "A와 B의 보행 면적은 비슷하고 C가 가장 넓다. 세 맵 모두 기준판보다 줄어든 넓이는 없다.",
+      "evidence": [
+        "docs/rework/space.json"
+      ]
+    },
+    "first_play": {
+      "verdict": "open",
+      "observation": "",
+      "evidence": []
+    }
+  },
+  "unverified": [
+    "세 맵 모두 초행 관찰 미측정",
+    "A 정상에서 기본 시점 그대로 서 있으면 윗마당과 어깨 마당이 보이지 않는다",
+    "B 서편 길은 기본 시점을 고정하고 들어서면 화면 밖이고, 돌아서도 9~12 m까지만 좁은 띠로 보인다",
+    "B 산삼 한 자리의 수량을 사용자가 정하지 않았다",
+    "C 양옆이 산인 표본이 목표선인 80 %에 걸쳐 있다"
+  ],
+  "playtest": "unmeasured",
+  "survey": "docs/rework/space.json",
+  "scale_record": "docs/rework/scale-1.json",
+  "playtest_record": ""
+}

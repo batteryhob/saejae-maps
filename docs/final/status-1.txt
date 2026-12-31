@@ -1,0 +1,9 @@
+runtime 815735638074aa75738fc0d1774e166b37c558f5b2c1509989f4f035b33ebf3d
+ART HOLD
+a wayfinding, pacing
+b wayfinding, pacing
+c wayfinding, pacing
+shared first_play
+Human first play unmeasured
+자동 입력과 시선·충돌 시험을 마쳤다. 실제 초행, 체감 분량과 사계절 키트 재적용은 미측정이다. 아트 착수 결정은 사용자에게 있다.
+C 정상에서 서쪽 입구의 바닥이 가려진다. 하상 보호만 적용한 A에서는 수면을 별도 설계한다.

@@ -1,0 +1,396 @@
+[
+  {
+    "arenas": 5,
+    "beats": 12,
+    "foxes": [
+      "m_fox1"
+    ],
+    "gates": {},
+    "grounds": [
+      "m_a1",
+      "m_a2",
+      "m_a3",
+      "m_a4",
+      "m_a5"
+    ],
+    "id": "m",
+    "items": {
+      "m_gotgam1": "gotgam",
+      "m_gotgam11": "gotgam",
+      "m_gotgam3": "gotgam",
+      "m_gotgam4": "gotgam",
+      "m_gotgam8": "gotgam",
+      "m_gotgam9": "gotgam",
+      "m_herb10": "herb",
+      "m_herb12": "herb",
+      "m_herb2": "herb",
+      "m_herb5": "herb",
+      "m_herb7": "herb",
+      "m_sansam6": "sansam"
+    },
+    "kicks": [
+      [
+        "m_snow1",
+        "snow",
+        "m_a1"
+      ],
+      [
+        "m_snow2",
+        "snow",
+        "m_a2"
+      ],
+      [
+        "m_snow3",
+        "snow",
+        "m_a3"
+      ],
+      [
+        "m_snow4",
+        "snow",
+        "m_a4"
+      ],
+      [
+        "m_snow5",
+        "snow",
+        "m_a5"
+      ]
+    ],
+    "name": "공깃돌골",
+    "npcs": {
+      "m_artisan": "artisan"
+    },
+    "owned": [
+      "m_snow1",
+      "m_dummy1",
+      "m_dummy2",
+      "m_snow2",
+      "m_dummy3",
+      "m_dummy4",
+      "m_snow3",
+      "m_dummy5",
+      "m_dummy6",
+      "m_snow4",
+      "m_dummy7",
+      "m_dummy8",
+      "m_snow5",
+      "m_dummy9",
+      "m_dummy10",
+      "m_prayer",
+      "m_plinth",
+      "m_fox1",
+      "m_stone1",
+      "m_artisan",
+      "m_hint1",
+      "m_hint2",
+      "m_gotgam1",
+      "m_herb2",
+      "m_gotgam3",
+      "m_gotgam4",
+      "m_herb5",
+      "m_sansam6",
+      "m_herb7",
+      "m_gotgam8",
+      "m_gotgam9",
+      "m_herb10",
+      "m_gotgam11",
+      "m_herb12"
+    ],
+    "path": "maps/m_data.gd",
+    "plinths": [
+      "m_plinth"
+    ],
+    "portals": {
+      "MN": "n"
+    },
+    "prayers": [
+      "m_prayer"
+    ],
+    "routes": 30,
+    "special": [
+      "start"
+    ],
+    "stones": [
+      "m_stone1"
+    ],
+    "targets": [
+      [
+        "m_artisan",
+        "artisan"
+      ],
+      [
+        "m_stone1",
+        "stone"
+      ]
+    ],
+    "walls": 7
+  },
+  {
+    "arenas": 6,
+    "beats": 12,
+    "foxes": [
+      "n_fox1"
+    ],
+    "gates": {},
+    "grounds": [
+      "n_a1",
+      "n_a2",
+      "n_a3",
+      "n_a4",
+      "n_a5",
+      "n_a6"
+    ],
+    "id": "n",
+    "items": {
+      "n_gotgam1": "gotgam",
+      "n_gotgam11": "gotgam",
+      "n_gotgam13": "gotgam",
+      "n_gotgam3": "gotgam",
+      "n_gotgam6": "gotgam",
+      "n_gotgam9": "gotgam",
+      "n_herb10": "herb",
+      "n_herb12": "herb",
+      "n_herb2": "herb",
+      "n_herb5": "herb",
+      "n_herb7": "herb",
+      "n_sansam4": "sansam",
+      "n_sansam8": "sansam"
+    },
+    "kicks": [
+      [
+        "n_snow1",
+        "snow",
+        "n_a1"
+      ],
+      [
+        "n_snow2",
+        "snow",
+        "n_a2"
+      ],
+      [
+        "n_snow3",
+        "snow",
+        "n_a3"
+      ],
+      [
+        "n_snow4",
+        "snow",
+        "n_a4"
+      ],
+      [
+        "n_snow5",
+        "snow",
+        "n_a5"
+      ],
+      [
+        "n_snow6",
+        "snow",
+        "n_a6"
+      ]
+    ],
+    "name": "윷가락봉",
+    "npcs": {
+      "n_midboss": "midboss"
+    },
+    "owned": [
+      "n_snow1",
+      "n_dummy1",
+      "n_dummy2",
+      "n_snow2",
+      "n_dummy3",
+      "n_dummy4",
+      "n_snow3",
+      "n_dummy5",
+      "n_dummy6",
+      "n_snow4",
+      "n_dummy7",
+      "n_dummy8",
+      "n_snow5",
+      "n_dummy9",
+      "n_dummy10",
+      "n_snow6",
+      "n_dummy11",
+      "n_dummy12",
+      "n_prayer",
+      "n_plinth",
+      "n_fox1",
+      "n_stone1",
+      "n_midboss",
+      "n_hint1",
+      "n_gotgam1",
+      "n_herb2",
+      "n_gotgam3",
+      "n_sansam4",
+      "n_herb5",
+      "n_gotgam6",
+      "n_herb7",
+      "n_sansam8",
+      "n_gotgam9",
+      "n_herb10",
+      "n_gotgam11",
+      "n_herb12",
+      "n_gotgam13"
+    ],
+    "path": "maps/n_data.gd",
+    "plinths": [
+      "n_plinth"
+    ],
+    "portals": {
+      "MN": "m",
+      "NO": "o"
+    },
+    "prayers": [
+      "n_prayer"
+    ],
+    "routes": 18,
+    "special": [],
+    "stones": [
+      "n_stone1"
+    ],
+    "targets": [
+      [
+        "n_midboss",
+        "midboss"
+      ],
+      [
+        "n_stone1",
+        "stone"
+      ]
+    ],
+    "walls": 9
+  },
+  {
+    "arenas": 6,
+    "beats": 20,
+    "foxes": [
+      "o_fox1"
+    ],
+    "gates": {
+      "BOSS": []
+    },
+    "grounds": [
+      "o_a1",
+      "o_a2",
+      "o_a3",
+      "o_a4",
+      "o_a5",
+      "o_a6"
+    ],
+    "id": "o",
+    "items": {
+      "o_gotgam1": "gotgam",
+      "o_gotgam11": "gotgam",
+      "o_gotgam13": "gotgam",
+      "o_gotgam4": "gotgam",
+      "o_gotgam8": "gotgam",
+      "o_gotgam9": "gotgam",
+      "o_herb10": "herb",
+      "o_herb12": "herb",
+      "o_herb2": "herb",
+      "o_herb3": "herb",
+      "o_herb7": "herb",
+      "o_sansam5": "sansam",
+      "o_sansam6": "sansam"
+    },
+    "kicks": [
+      [
+        "o_snow1",
+        "snow",
+        "o_a1"
+      ],
+      [
+        "o_snow2",
+        "snow",
+        "o_a2"
+      ],
+      [
+        "o_snow3",
+        "snow",
+        "o_a3"
+      ],
+      [
+        "o_snow4",
+        "snow",
+        "o_a4"
+      ],
+      [
+        "o_snow5",
+        "snow",
+        "o_a5"
+      ],
+      [
+        "o_snow6",
+        "snow",
+        "o_a6"
+      ]
+    ],
+    "name": "학둥지봉",
+    "npcs": {},
+    "owned": [
+      "o_snow1",
+      "o_dummy1",
+      "o_dummy2",
+      "o_snow2",
+      "o_dummy3",
+      "o_dummy4",
+      "o_snow3",
+      "o_dummy5",
+      "o_dummy6",
+      "o_snow4",
+      "o_dummy7",
+      "o_dummy8",
+      "o_snow5",
+      "o_dummy9",
+      "o_dummy10",
+      "o_snow6",
+      "o_dummy11",
+      "o_dummy12",
+      "o_prayer",
+      "o_plinth",
+      "o_fox1",
+      "o_stone1",
+      "o_stone2",
+      "o_gotgam1",
+      "o_herb2",
+      "o_herb3",
+      "o_gotgam4",
+      "o_sansam5",
+      "o_sansam6",
+      "o_herb7",
+      "o_gotgam8",
+      "o_gotgam9",
+      "o_herb10",
+      "o_gotgam11",
+      "o_herb12",
+      "o_gotgam13"
+    ],
+    "path": "maps/o_data.gd",
+    "plinths": [
+      "o_plinth"
+    ],
+    "portals": {
+      "NO": "n"
+    },
+    "prayers": [
+      "o_prayer"
+    ],
+    "routes": 18,
+    "special": [
+      "BOSS"
+    ],
+    "stones": [
+      "o_stone1",
+      "o_stone2"
+    ],
+    "targets": [
+      [
+        "o_stone1",
+        "stone"
+      ],
+      [
+        "o_stone2",
+        "stone"
+      ]
+    ],
+    "walls": 8
+  }
+]

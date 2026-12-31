@@ -1,0 +1,357 @@
+[
+  {
+    "arenas": 4,
+    "beats": 11,
+    "foxes": [
+      "j_fox1"
+    ],
+    "gates": {},
+    "grounds": [
+      "j_a1",
+      "j_a2",
+      "j_a3",
+      "j_a4"
+    ],
+    "id": "j",
+    "items": {
+      "j_loot1": "sansam",
+      "j_loot2": "gotgam",
+      "j_loot3": "herb",
+      "j_loot4": "gotgam",
+      "j_loot5": "herb",
+      "j_loot6": "sansam",
+      "j_loot7": "herb",
+      "j_loot8": "gotgam",
+      "j_story": "story"
+    },
+    "kicks": [
+      [
+        "j_leaf1",
+        "leaf",
+        "j_a1"
+      ],
+      [
+        "j_leaf2",
+        "leaf",
+        "j_a2"
+      ],
+      [
+        "j_leaf3",
+        "leaf",
+        "j_a3"
+      ],
+      [
+        "j_leaf4",
+        "leaf",
+        "j_a4"
+      ]
+    ],
+    "name": "억새너울",
+    "npcs": {
+      "j_artisan": "artisan"
+    },
+    "owned": [
+      "j_leaf1",
+      "j_dummy1",
+      "j_dummy2",
+      "j_leaf2",
+      "j_dummy3",
+      "j_dummy4",
+      "j_leaf3",
+      "j_dummy5",
+      "j_dummy6",
+      "j_leaf4",
+      "j_dummy7",
+      "j_dummy8",
+      "j_prayer",
+      "j_plinth",
+      "j_stone1",
+      "j_fox1",
+      "j_artisan",
+      "j_story",
+      "j_hint1",
+      "j_hint2",
+      "j_loot1",
+      "j_loot2",
+      "j_loot3",
+      "j_loot4",
+      "j_loot5",
+      "j_loot6",
+      "j_loot7",
+      "j_loot8"
+    ],
+    "path": "maps/j_data.gd",
+    "plinths": [
+      "j_plinth"
+    ],
+    "portals": {
+      "JK": "k"
+    },
+    "prayers": [
+      "j_prayer"
+    ],
+    "routes": 22,
+    "special": [
+      "start"
+    ],
+    "stones": [
+      "j_stone1"
+    ],
+    "targets": [
+      [
+        "j_artisan",
+        "artisan"
+      ],
+      [
+        "j_stone1",
+        "stone"
+      ]
+    ],
+    "walls": 5
+  },
+  {
+    "arenas": 5,
+    "beats": 21,
+    "foxes": [
+      "k_fox1"
+    ],
+    "gates": {},
+    "grounds": [
+      "k_a1",
+      "k_a2",
+      "k_a3",
+      "k_a4",
+      "k_a5"
+    ],
+    "id": "k",
+    "items": {
+      "k_loot1": "sansam",
+      "k_loot10": "herb",
+      "k_loot11": "gotgam",
+      "k_loot2": "sansam",
+      "k_loot3": "gotgam",
+      "k_loot4": "herb",
+      "k_loot5": "herb",
+      "k_loot6": "sansam",
+      "k_loot7": "gotgam",
+      "k_loot8": "herb",
+      "k_loot9": "gotgam"
+    },
+    "kicks": [
+      [
+        "k_leaf1",
+        "leaf",
+        "k_a1"
+      ],
+      [
+        "k_leaf2",
+        "leaf",
+        "k_a2"
+      ],
+      [
+        "k_leaf3",
+        "leaf",
+        "k_a3"
+      ],
+      [
+        "k_leaf4",
+        "leaf",
+        "k_a4"
+      ],
+      [
+        "k_leaf5",
+        "leaf",
+        "k_a5"
+      ]
+    ],
+    "name": "가랑잎골",
+    "npcs": {
+      "k_midboss": "midboss"
+    },
+    "owned": [
+      "k_leaf1",
+      "k_dummy1",
+      "k_dummy2",
+      "k_dummy3",
+      "k_leaf2",
+      "k_dummy4",
+      "k_dummy5",
+      "k_dummy6",
+      "k_leaf3",
+      "k_dummy7",
+      "k_dummy8",
+      "k_dummy9",
+      "k_leaf4",
+      "k_dummy10",
+      "k_dummy11",
+      "k_dummy12",
+      "k_leaf5",
+      "k_dummy13",
+      "k_dummy14",
+      "k_dummy15",
+      "k_prayer",
+      "k_plinth",
+      "k_fox1",
+      "k_stone1",
+      "k_midboss",
+      "k_hint1",
+      "k_loot1",
+      "k_loot2",
+      "k_loot3",
+      "k_loot4",
+      "k_loot5",
+      "k_loot6",
+      "k_loot7",
+      "k_loot8",
+      "k_loot9",
+      "k_loot11",
+      "k_loot10"
+    ],
+    "path": "maps/k_data.gd",
+    "plinths": [
+      "k_plinth"
+    ],
+    "portals": {
+      "JK": "j",
+      "KL": "l"
+    },
+    "prayers": [
+      "k_prayer"
+    ],
+    "routes": 19,
+    "special": [],
+    "stones": [
+      "k_stone1"
+    ],
+    "targets": [
+      [
+        "k_midboss",
+        "midboss"
+      ],
+      [
+        "k_stone1",
+        "stone"
+      ]
+    ],
+    "walls": 8
+  },
+  {
+    "arenas": 4,
+    "beats": 20,
+    "foxes": [
+      "l_fox1"
+    ],
+    "gates": {
+      "BOSS": [
+        "help",
+        "story"
+      ]
+    },
+    "grounds": [
+      "l_a1",
+      "l_a2",
+      "l_a3",
+      "l_a4"
+    ],
+    "id": "l",
+    "items": {
+      "l_help": "help",
+      "l_loot1": "sansam",
+      "l_loot10": "herb",
+      "l_loot11": "gotgam",
+      "l_loot2": "gotgam",
+      "l_loot3": "herb",
+      "l_loot4": "herb",
+      "l_loot5": "gotgam",
+      "l_loot6": "sansam",
+      "l_loot7": "gotgam",
+      "l_loot8": "herb",
+      "l_loot9": "gotgam"
+    },
+    "kicks": [
+      [
+        "l_leaf1",
+        "leaf",
+        "l_a1"
+      ],
+      [
+        "l_leaf2",
+        "leaf",
+        "l_a2"
+      ],
+      [
+        "l_leaf3",
+        "leaf",
+        "l_a3"
+      ],
+      [
+        "l_leaf4",
+        "leaf",
+        "l_a4"
+      ]
+    ],
+    "name": "노을고개",
+    "npcs": {},
+    "owned": [
+      "l_leaf1",
+      "l_dummy1",
+      "l_dummy2",
+      "l_leaf2",
+      "l_dummy3",
+      "l_dummy4",
+      "l_leaf3",
+      "l_dummy5",
+      "l_dummy6",
+      "l_leaf4",
+      "l_dummy7",
+      "l_dummy8",
+      "l_prayer",
+      "l_plinth",
+      "l_help",
+      "l_fox1",
+      "l_stone1",
+      "l_stone2",
+      "l_hint1",
+      "l_loot1",
+      "l_loot2",
+      "l_loot3",
+      "l_loot4",
+      "l_loot5",
+      "l_loot6",
+      "l_loot7",
+      "l_loot8",
+      "l_loot9",
+      "l_loot10",
+      "l_loot11"
+    ],
+    "path": "maps/l_data.gd",
+    "plinths": [
+      "l_plinth"
+    ],
+    "portals": {
+      "KL": "k"
+    },
+    "prayers": [
+      "l_prayer"
+    ],
+    "routes": 18,
+    "special": [
+      "BOSS"
+    ],
+    "stones": [
+      "l_stone1",
+      "l_stone2"
+    ],
+    "targets": [
+      [
+        "l_stone1",
+        "stone"
+      ],
+      [
+        "l_stone2",
+        "stone"
+      ]
+    ],
+    "walls": 7
+  }
+]

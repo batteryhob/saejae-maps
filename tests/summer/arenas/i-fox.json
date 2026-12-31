@@ -1,0 +1,138 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "i",
+      "entry": "HI",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "i_entry"
+        },
+        {
+          "op": "floor",
+          "id": "i_f1",
+          "from": 0.08,
+          "to": 0.23
+        },
+        {
+          "op": "floor",
+          "id": "i_f13",
+          "from": 0,
+          "to": 0.91
+        },
+        {
+          "op": "use",
+          "id": "i_fox1",
+          "run": false,
+          "r": 1.15
+        },
+        {
+          "op": "floor",
+          "id": "i_f13",
+          "from": 0.91,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "i_f14",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -60,
+            18,
+            147
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "rock_suite",
+          "id": "i_splash1",
+          "target": "i_dummy1"
+        },
+        {
+          "op": "go",
+          "at": [
+            -60,
+            18,
+            147
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "kick",
+          "id": "i_splash1",
+          "r": 1.1,
+          "run": false
+        },
+        {
+          "op": "assert",
+          "want": {
+            "pieces": {
+              "i_dummy1": "stunned",
+              "i_dummy2": "stunned"
+            }
+          }
+        },
+        {
+          "op": "floor",
+          "id": "i_f2",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            82,
+            29,
+            89
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "rock_suite",
+          "id": "i_splash2",
+          "target": "i_dummy3"
+        },
+        {
+          "op": "go",
+          "at": [
+            82,
+            29,
+            89
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "kick",
+          "id": "i_splash2",
+          "r": 1.1,
+          "run": false
+        },
+        {
+          "op": "assert",
+          "want": {
+            "pieces": {
+              "i_dummy3": "stunned",
+              "i_dummy4": "stunned"
+            }
+          }
+        },
+        {
+          "op": "go",
+          "at": [
+            86,
+            29,
+            76
+          ],
+          "r": 0.32
+        }
+      ],
+      "portals": []
+    }
+  ]
+}

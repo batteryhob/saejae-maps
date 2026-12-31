@@ -1,0 +1,121 @@
+{
+  "floor": "i_f12",
+  "origin": [
+    153.0,
+    126.03,
+    -21.0
+  ],
+  "returned": false,
+  "steps": [
+    {
+      "floor": "i_w2",
+      "from": [
+        153.0,
+        126.03,
+        -21.0
+      ],
+      "grounded": true,
+      "horizontal_error": 0.395403921604156,
+      "index": 0,
+      "pos": [
+        153.96,
+        126.03,
+        -10.39
+      ],
+      "reached": true,
+      "target": [
+        154.0,
+        -10.0
+      ],
+      "ticks": 110
+    },
+    {
+      "floor": "i_s4",
+      "from": [
+        153.96,
+        126.03,
+        -10.39
+      ],
+      "grounded": true,
+      "horizontal_error": 0.428150802850723,
+      "index": 1,
+      "pos": [
+        154.0,
+        125.12,
+        2.57
+      ],
+      "reached": true,
+      "target": [
+        154.0,
+        3.0
+      ],
+      "ticks": 130
+    },
+    {
+      "floor": "i_s4",
+      "from": [
+        154.0,
+        125.12,
+        2.57
+      ],
+      "grounded": true,
+      "horizontal_error": 0.401850908994675,
+      "index": 2,
+      "pos": [
+        169.82,
+        126.04,
+        2.38
+      ],
+      "reached": true,
+      "target": [
+        170.220001220703,
+        2.35999989509583
+      ],
+      "ticks": 164
+    },
+    {
+      "floor": "",
+      "from": [
+        169.82,
+        126.04,
+        2.38
+      ],
+      "grounded": true,
+      "horizontal_error": 0.0222832430154085,
+      "index": 3,
+      "pos": [
+        167.21,
+        119.26,
+        -5.18
+      ],
+      "reached": true,
+      "target": [
+        167.199996948242,
+        -5.19999980926514
+      ],
+      "ticks": 84
+    },
+    {
+      "floor": "",
+      "from": [
+        167.21,
+        119.26,
+        -5.18
+      ],
+      "grounded": true,
+      "horizontal_error": 6.64441919326782,
+      "index": 4,
+      "pos": [
+        166.64,
+        119.74,
+        -3.24
+      ],
+      "reached": false,
+      "target": [
+        170.220001220703,
+        2.35999989509583
+      ],
+      "ticks": 420
+    }
+  ]
+}

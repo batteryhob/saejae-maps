@@ -1,0 +1,779 @@
+--- a/project.godot
++++ b/project.godot
+@@ -5,14 +5,18 @@
+
+ [application]
+
+-config/name="문경새재"
+-run/main_scene="res://main.tscn"
++config/name="Saejae Woodland Walk"
++config/use_custom_user_dir=true
++config/custom_user_dir_name="Saejae-Woodland-Walk-f5d374a"
++run/main_scene="res://maps/a.tscn"
+ config/features=PackedStringArray("4.7", "GL Compatibility")
+
+ [autoload]
+
+ Journey="*res://src/journey.gd"
+ Veil="*res://src/view/veil.gd"
++
++Review="*res://review/review.gd"
+
+ [display]
+
+@@ -104,3 +108,80 @@
+
+ renderer/rendering_method="gl_compatibility"
+ renderer/rendering_method.mobile="gl_compatibility"
++
++[shader_globals]
++
++SJ_L={
++"type": "vec3",
++"value": Vector3(-0.7470406,0.2756374,0.6049416)
++}
++
++SJ_TINT={
++"type": "vec3",
++"value": Vector3(1.0,0.49,0.22)
++}
++
++SJ_SHADE={
++"type": "vec3",
++"value": Vector3(0.806,0.596,0.711)
++}
++
++SJ_FOG={
++"type": "vec3",
++"value": Vector3(0.973,0.593,0.406)
++}
++
++SJ_KEY={
++"type": "vec3",
++"value": Vector3(1.48,0.836,0.42)
++}
++
++SJ_EDGE={
++"type": "vec3",
++"value": Vector3(1.0,0.629,0.286)
++}
++
++SJ_SKY={
++"type": "vec3",
++"value": Vector3(0.262,0.222,0.478)
++}
++
++SJ_CLOUD={
++"type": "vec3",
++"value": Vector3(1.0,0.68,0.43)
++}
++
++SJ_DISC={
++"type": "vec3",
++"value": Vector3(1.0,0.97,0.76)
++}
++
++SJ_RIM={
++"type": "float",
++"value": 0.29
++}
++
++SJ_WEIGHT={
++"type": "float",
++"value": 0.6
++}
++
++SJ_STARS={
++"type": "float",
++"value": 0.03
++}
++
++SJ_MIX={
++"type": "float",
++"value": 1.0
++}
++
++SJ_BEND={
++"type": "float",
++"value": 0.68
++}
++
++SJ_WATER={
++"type": "float",
++"value": 0.62
++}
+--- a/art/d/birch/birch.gdshader
++++ b/art/d/birch/birch.gdshader
+@@ -28,6 +28,7 @@
+ }
+
+ #include "res://art/d/view/clear.gdshaderinc"
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
+     if(winter)discard;
+@@ -67,6 +68,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+ void light(){
+     DIFFUSE_LIGHT+=direct*.195*smoothstep(.28,.76,ATTENUATION);
+--- a/art/d/birch/birch_bark.gdshader
++++ b/art/d/birch/birch_bark.gdshader
+@@ -38,6 +38,7 @@
+ #endif
+ }
+ #include "res://art/d/view/clear.gdshaderinc"
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     float lift=0.;
+     if(PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72)lift=body_cover(VERTEX,VIEW_MATRIX,true);
+@@ -84,6 +85,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ #ifdef SS_BACK
+     }
+ #endif
+--- a/art/d/drift.gdshader
++++ b/art/d/drift.gdshader
+@@ -1,5 +1,7 @@
+ shader_type spatial;
+ render_mode cull_disabled, specular_disabled;
++#include "res://review/lighting.gdshaderinc"
++
+ uniform float wind=1.;
+ void vertex(){
+    if(UV.y>.0){
+@@ -10,9 +12,12 @@
+        VERTEX.xz+=wind*vec2(.65*sin(phase)+.42*cos(.52*phase),.32*sin(phase*.75));
+    }
+ }
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+    if(length(VERTEX)<1.9) discard;
+    ALBEDO=COLOR.rgb;
+    ROUGHNESS=1.;
+    EMISSION=COLOR.rgb*.052;
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+--- a/art/d/fall/fall.gdshader
++++ b/art/d/fall/fall.gdshader
+@@ -23,6 +23,7 @@
+     VERTEX+=vec3(.94174191,0.,-.336336397)*((UV.x-.5)*UV2.y*open);
+     world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+ }
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     float t=UV.y;
+     float a=UV.x;
+@@ -82,4 +83,6 @@
+     // The foot dissolves before it reaches the basin.
+     col=mix(col,vec3(.930,.980,.995),.70*smoothstep(.70,.98,t));
+     ALBEDO=mix(col,veil.rgb,.55*veil.a);
++
++    ALBEDO=mix(ALBEDO, sj_wash(ALBEDO,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX)), SJ_WATER);
+ }
+--- a/art/d/fall/frost.gdshader
++++ b/art/d/fall/frost.gdshader
+@@ -1,11 +1,14 @@
+ shader_type spatial;
+ render_mode unshaded, cull_disabled, fog_disabled;
++#include "res://review/lighting.gdshaderinc"
++
+ uniform sampler2D paper:filter_linear_mipmap,repeat_enable;
+ uniform int kind=0;
+ uniform bool winter=true;
+ #include "res://art/d/fall/sight.gdshaderinc"
+ varying vec3 world;
+ void vertex(){world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+     float light=dot(n,normalize(vec3(-.72,.80,.62)));
+@@ -37,4 +40,6 @@
+     col+=.034*brush+.02*dry;
+     float haze=.231*smoothstep(29.,101.,length(VERTEX))+.33*smoothstep(98.,185.,length(VERTEX));
+     ALBEDO=mix(col,vec3(.534,.777,.932),haze);
++
++    ALBEDO=mix(ALBEDO, sj_wash(ALBEDO,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX)), SJ_WATER);
+ }
+--- a/art/d/fall/pool.gdshader
++++ b/art/d/fall/pool.gdshader
+@@ -1,5 +1,7 @@
+ shader_type spatial;
+ render_mode cull_disabled, unshaded, fog_disabled;
++#include "res://review/lighting.gdshaderinc"
++
+ uniform sampler2D paper:filter_linear_mipmap, repeat_enable;
+ #include "res://art/d/fall/sight.gdshaderinc"
+ uniform bool winter=false;
+@@ -18,6 +20,7 @@
+     float limit=min(49.995,CAMERA_POSITION_WORLD.y-.128);
+     VERTEX.y=mix(min(VERTEX.y,limit),VERTEX.y,show);
+ }
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     float phase=UV2.x;
+     float t=TIME*(winter?.073:1.);
+@@ -43,4 +46,6 @@
+     if(r>.87 && crest<.41)discard;
+     col=mix(col,vec3(.657,.933,.969),.51*(1.-smoothstep(.45,.83,r)));
+     ALBEDO=col;
++
++    ALBEDO=mix(ALBEDO, sj_wash(ALBEDO,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX)), SJ_WATER);
+ }
+--- a/art/d/fall/source.gdshader
++++ b/art/d/fall/source.gdshader
+@@ -1,5 +1,7 @@
+ shader_type spatial;
+ render_mode cull_disabled, unshaded, fog_disabled, depth_draw_never;
++#include "res://review/lighting.gdshaderinc"
++
+ uniform sampler2D paper:filter_linear_mipmap,repeat_enable;
+ uniform int kind=0;
+ uniform bool winter=false;
+@@ -13,6 +15,7 @@
+     VERTEX.y+=.018*wave*(1.-smoothstep(-.32,0.,UV.y));
+     world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+ }
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     vec3 col=yeoul_runnel(world,UV.x,UV.y,TIME*(winter?.22:1.));
+     float haze=.115*smoothstep(33.,96.,length(VERTEX))+.35*smoothstep(96.,200.,length(VERTEX));
+@@ -27,4 +30,6 @@
+         show=max(eye*(1.-smoothstep(1.45,5.75,length(VERTEX))),body*smoothstep(.39,1.08,depth));
+     }
+     ALPHA=1.-.782*show;
++
++    ALBEDO=mix(ALBEDO, sj_wash(ALBEDO,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX)), SJ_WATER);
+ }
+--- a/art/d/fall/spray.gdshader
++++ b/art/d/fall/spray.gdshader
+@@ -1,5 +1,7 @@
+ shader_type spatial;
+ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
++#include "res://review/lighting.gdshaderinc"
++
+ uniform sampler2D paper:filter_linear_mipmap,repeat_enable;
+ #include "res://art/d/fall/sight.gdshaderinc"
+ uniform bool winter=false;
+@@ -52,6 +54,7 @@
+     VERTEX=p;
+     fade=smoothstep(.86,4.,length(p-CAMERA_POSITION_WORLD));
+ }
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     float radius=length(UV);
+     float cycle=sin(PI*age);
+@@ -92,4 +95,6 @@
+         float pressure=.23*haze+.27*rim+.5*wisp;
+         ALPHA=cycle*pressure*mist*(winter?.513:1.)*fade*(.143+.857*show)*(1.-smoothstep(.83,.995,radius));
+     }
++
++    ALBEDO=mix(ALBEDO, sj_wash(ALBEDO,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX)), SJ_WATER);
+ }
+--- a/art/d/looks/light/leaves.gdshader
++++ b/art/d/looks/light/leaves.gdshader
+@@ -37,6 +37,7 @@
+ #endif
+ }
+ #include "res://art/d/view/clear.gdshaderinc"
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
+     float d=length(VERTEX);
+@@ -45,7 +46,7 @@
+     float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,width,1.4*size,4.*size,ss_span(.8*size,d,PROJECTION_MATRIX),PROJECTION_MATRIX)*(1.-smoothstep(170.,235.,d));
+     if(ink<.04)discard;
+     // 꽃나무는 검게 두르지 않는다. 제 꽃빛을 머금은 묽은 먹이다.
+-    ALBEDO=species==1?mix(ss_sumi(d),vec3(.47,.13,.31),.7):ss_sumi(d);
++    ALBEDO=species==1?mix(ss_sumi(d),SJ_SHADE*vec3(.47,.13,.31),.7):ss_sumi(d);
+     ALPHA=ink*ss_load(d)*ss_near_gain(SS_TREE_INK,d);
+ #else
+     vec2 uv_px=fwidth(UV);
+@@ -186,6 +187,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ #endif
+ }
+ #ifndef SS_BACK
+--- a/art/d/looks/light/meadow.gdshaderinc
++++ b/art/d/looks/light/meadow.gdshaderinc
+@@ -133,6 +133,7 @@
+ // A tuft is one press of the brush: loaded with jade at the root, lifted into
+ // yellow light at the tip. The ground under it is the same green, so blades read as
+ // strokes on it and melt into it with distance instead of sparkling.
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     vec3 v=COLOR.rgb;
+     vec3 p=world_p;
+@@ -441,6 +442,8 @@
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
+     direct*=1.-.52*deep;
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+ void light(){
+     DIFFUSE_LIGHT+=direct*.195*band(ATTENUATION,.54,.27);
+--- a/art/d/looks/light/pigment.gdshader
++++ b/art/d/looks/light/pigment.gdshader
+@@ -37,6 +37,7 @@
+     figure_z = -foot.z;
+ }
+
++#include "res://review/wash.gdshaderinc"
+ void fragment() {
+     vec3 p = position_ws;
+     vec3 px = dFdx(p);
+@@ -101,6 +102,8 @@
+     ALBEDO = vec3(1.);
+     EMISSION = shade;
+     sunlight = ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+ void light() {
+     float open = ATTENUATION+.24*press*(1.-abs(2.*ATTENUATION-1.));
+--- a/art/d/looks/light/snow_pigment.gdshader
++++ b/art/d/looks/light/snow_pigment.gdshader
+@@ -5,6 +5,8 @@
+ // fog_disabled avoids applying the world's uniform fog twice over these washes.
+ shader_type spatial;
+ render_mode specular_disabled, ambient_light_disabled, fog_disabled;
++#include "res://review/lighting.gdshaderinc"
++
+
+ uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
+ uniform sampler2D paths : hint_default_black, filter_linear, repeat_disable;
+@@ -33,6 +35,7 @@
+ #include "res://art/shared/season/stone.gdshaderinc"
+ const int look_air = 1;
+ #include "res://art/shared/season/air.gdshaderinc"
++#include "res://review/wash.gdshaderinc"
+ void fragment() {
+     vec3 p = position_ws;
+     vec3 n = normalize(normal_ws);
+@@ -43,7 +46,7 @@
+     vec3 face = cross(dFdx(p),dFdy(p));
+     face *= sign(dot(face,n)) / max(length(face),.0000001);
+     vec3 normal = normalize(mix(n,face,.24*(1.-smoothstep(15.,58.,d))));
+-    float key = dot(normal,vec3(-.386,.734,.559));
++    float key = dot(normal,normalize(mix(vec3(-.386,.734,.559),SJ_L,SJ_BEND)));
+     // Keep fibre scale constant across the original mesh seams.
+     vec2 g = p.xz + p.y * vec2(.18,.31);
+     float wash = dab(g*.046);
+@@ -155,7 +158,9 @@
+     EMISSION = mix(shade,air,mist);
+     sunlight = max(col-shade,vec3(0.))*(1.-mist);
+     EMISSION=air_wash(EMISSION,(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX));
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+ void light() {
+-    DIFFUSE_LIGHT += sunlight * .165 * smoothstep(.30,.78,ATTENUATION);
++    DIFFUSE_LIGHT+=SJ_KEY*sunlight * .165 * smoothstep(.30,.78,ATTENUATION);
+ }
+--- a/art/d/looks/light/summer.gdshader
++++ b/art/d/looks/light/summer.gdshader
+@@ -7,6 +7,8 @@
+ // direction and cannot slide with the eye.
+ // Godot GL Compatibility, paper = hanji.png data texture (not source_color).
+ shader_type sky;
++#include "res://review/lighting.gdshaderinc"
++
+ uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
+ uniform float azimuth : hint_range(-3.142,3.142) = 0.0;
+ uniform float elevation : hint_range(-.15,.2) = 0.0;
+@@ -115,12 +117,33 @@
+     wisp(p,vec2( 3.06,.208),vec2(.19,.013),-.02,tooth,white);
+     col = mix(col,vec3(.990,.994,.992),white*smoothstep(.05,.16,y));
+
+-    // The sun stands where the key light of the paintings comes from, pale gold
+-    // with a little warm air round it.
+-    float disc = acos(clamp(dot(d,normalize(vec3(-.386,.734,.559))),-1.,1.));
+-    col = mix(col,vec3(1.,.940,.770),(.58-.16*frost)*exp(-9.*disc*disc));
+-    float seal = 1.-smoothstep(.050,.057,disc+.004*fibre);
+-    col = mix(col,vec3(1.,.985,.885),seal*(.95+.05*drag));
++    // The review hangs its own sun or moon at SJ_L, so the painted one is left out.
++    // Preserve the hand-brushed silhouettes and vary the bounced light in the banks.
++    float sj_base = max(d.y,0.);
++    float sj_wings = max(0.,dot(EYEDIR,SJ_L));
++    float sj_halo = pow(sj_wings,11.);
++    float sj_banks = white*smoothstep(.05,.16,y);
++    float sj_deg = distance(EYEDIR,SJ_L);
++    float sj_night = SJ_STARS;
++    vec3 sj_atmos = mix(SJ_EDGE,SJ_SKY, pow(smoothstep(-.04,.60,sj_base),.39));
++    sj_atmos += SJ_TINT*(.18*sj_halo+.28*pow(sj_wings,86.));
++    sj_atmos = mix(sj_atmos,SJ_CLOUD*(.44+.56*col.r)+sj_halo*SJ_TINT*.25, .79*sj_banks);
++    float sj_r = sj_night>.6?.035:.042;
++    vec3 sj_out = mix(col,sj_atmos,SJ_MIX);
++    sj_out+=vec3(.004*fibre+.003*drag);
++    sj_out+=SJ_DISC*.20*exp(-abs(sj_deg-sj_r)*34.);
++    float sj_disk=1.-smoothstep(sj_r-.002,sj_r+.002,sj_deg);
++    sj_out=mix(sj_out,SJ_DISC,sj_disk);
++    if(sj_night>.1 && sj_base>.04){
++        vec2 sj_sph=vec2(atan(d.x,-d.z),asin(clamp(d.y,-.999,.999)))*vec2(64.,60.);
++        vec2 sj_ij=floor(sj_sph);
++        vec3 sj_hash=fract(vec3(sj_ij.xyx)*vec3(.1031,.1030,.0973));
++        sj_hash+=dot(sj_hash,sj_hash.yzx+33.33);
++        vec3 sj_rand=fract((sj_hash.xxy+sj_hash.yzz)*sj_hash.zyx);
++        float sj_star = (1.-smoothstep(.028,.12+.065*sj_rand.y,length(fract(sj_sph)-.2-.60*sj_rand.xy)));
++        float sj_flux = smoothstep(.92,1.,sj_rand.z)*sj_star*sj_night*(1.-sj_banks*.8);
++        sj_out += mix(vec3(.59,.82,1.),vec3(1.,.88,.75),sj_rand.y)*sj_flux*smoothstep(.04,.25,sj_base);
++    }
++    COLOR=clamp(sj_out,vec3(.0),vec3(1.));
+
+-    COLOR = col+vec3(.004*fibre+.003*drag);
+ }
+--- a/art/d/looks/light/wood.gdshader
++++ b/art/d/looks/light/wood.gdshader
+@@ -33,6 +33,7 @@
+ #endif
+ }
+ #include "res://art/d/view/clear.gdshaderinc"
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     float lift=0.;
+     if(PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72)lift=body_cover(VERTEX,VIEW_MATRIX,true);
+@@ -80,6 +81,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ #ifdef SS_BACK
+     }
+ #endif
+--- a/art/d/mountain/grove.gdshader
++++ b/art/d/mountain/grove.gdshader
+@@ -38,6 +38,7 @@
+ }
+
+ #include "res://art/d/view/clear.gdshaderinc"
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
+     // Willow keeps its hanging strokes, winter its bare forks. Zelkova and
+@@ -156,6 +157,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ #endif
+ }
+ #ifndef SS_BACK
+--- a/art/d/mountain/weathered.gdshader
++++ b/art/d/mountain/weathered.gdshader
+@@ -34,6 +34,7 @@
+ #endif
+ }
+ #include "res://art/d/view/clear.gdshaderinc"
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     float lift=0.;
+     if(PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72)lift=body_cover(VERTEX,VIEW_MATRIX,true);
+@@ -85,6 +86,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ #ifdef SS_BACK
+     }
+ #endif
+--- a/art/d/pigment.gdshader
++++ b/art/d/pigment.gdshader
+@@ -5,6 +5,8 @@
+ // fog_disabled avoids applying the world's uniform fog twice over these washes.
+ shader_type spatial;
+ render_mode specular_disabled, ambient_light_disabled, fog_disabled;
++#include "res://review/lighting.gdshaderinc"
++
+
+ uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
+ uniform sampler2D paths : hint_default_black, filter_linear, repeat_disable;
+@@ -26,6 +28,7 @@
+     position_ws = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+     normal_ws = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+ }
++#include "res://review/wash.gdshaderinc"
+ void fragment() {
+     vec3 p = position_ws;
+     vec3 n = normalize(normal_ws);
+@@ -33,7 +36,7 @@
+     vec3 face = cross(dFdx(p),dFdy(p));
+     face *= sign(dot(face,n)) / max(length(face),.0000001);
+     vec3 normal = normalize(mix(n,face,.24*(1.-smoothstep(15.,58.,d))));
+-    float key = dot(normal,vec3(-.386,.734,.559));
++    float key = dot(normal,normalize(mix(vec3(-.386,.734,.559),SJ_L,SJ_BEND)));
+     // Keep fibre scale constant across the original mesh seams.
+     vec2 g = p.xz + p.y * vec2(.18,.31);
+     float wash = dab(g*.046);
+@@ -102,7 +105,9 @@
+     ALBEDO = vec3(1.);
+     EMISSION = mix(shade,air,mist);
+     sunlight = max(col-shade,vec3(0.))*(1.-mist);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+ void light() {
+-    DIFFUSE_LIGHT += sunlight * .195 * smoothstep(.30,.78,ATTENUATION);
++    DIFFUSE_LIGHT+=SJ_KEY*sunlight * .195 * smoothstep(.30,.78,ATTENUATION);
+ }
+--- a/art/d/reed/reed.gdshader
++++ b/art/d/reed/reed.gdshader
+@@ -26,6 +26,7 @@
+ vec3 lay3(vec3 a,vec3 b,vec3 c,float value){
+     return mix(mix(a,b,smoothstep(.28,.41,value)),c,smoothstep(.66,.79,value));
+ }
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     vec3 p=world_p;
+     float value=COLOR.r;
+@@ -59,6 +60,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+ void light(){
+     DIFFUSE_LIGHT+=direct*.195*smoothstep(.33,.79,ATTENUATION);
+--- a/art/d/snow/leaves.gdshader
++++ b/art/d/snow/leaves.gdshader
+@@ -29,6 +29,7 @@
+     VERTEX.xz+=wind*.44*rise*vec2(wave, .35*sin(phase+.33));
+ }
+ #include "res://art/d/view/clear.gdshaderinc"
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
+     float d=length(VERTEX);
+@@ -101,6 +102,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+ void light(){
+     DIFFUSE_LIGHT+=direct*.195*band(ATTENUATION,.48,.27);
+--- a/art/d/snow/pigment.gdshader
++++ b/art/d/snow/pigment.gdshader
+@@ -5,6 +5,8 @@
+ // fog_disabled avoids applying the world's uniform fog twice over these washes.
+ shader_type spatial;
+ render_mode specular_disabled, ambient_light_disabled, fog_disabled;
++#include "res://review/lighting.gdshaderinc"
++
+
+ uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
+ uniform sampler2D paths : hint_default_black, filter_linear, repeat_disable;
+@@ -25,6 +27,7 @@
+     position_ws = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+     normal_ws = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+ }
++#include "res://review/wash.gdshaderinc"
+ void fragment() {
+     vec3 p = position_ws;
+     vec3 n = normalize(normal_ws);
+@@ -32,7 +35,7 @@
+     vec3 face = cross(dFdx(p),dFdy(p));
+     face *= sign(dot(face,n)) / max(length(face),.0000001);
+     vec3 normal = normalize(mix(n,face,.24*(1.-smoothstep(15.,58.,d))));
+-    float key = dot(normal,vec3(-.386,.734,.559));
++    float key = dot(normal,normalize(mix(vec3(-.386,.734,.559),SJ_L,SJ_BEND)));
+     // Keep fibre scale constant across the original mesh seams.
+     vec2 g = p.xz + p.y * vec2(.18,.31);
+     float wash = dab(g*.046);
+@@ -92,7 +95,9 @@
+     ALBEDO = vec3(1.);
+     EMISSION = mix(shade,air,mist);
+     sunlight = max(col-shade,vec3(0.))*(1.-mist);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+ void light() {
+-    DIFFUSE_LIGHT += sunlight * .29 * smoothstep(.30,.78,ATTENUATION);
++    DIFFUSE_LIGHT+=SJ_KEY*sunlight * .29 * smoothstep(.30,.78,ATTENUATION);
+ }
+--- a/art/d/snow/wood.gdshader
++++ b/art/d/snow/wood.gdshader
+@@ -19,6 +19,7 @@
+     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+ }
+ #include "res://art/d/view/clear.gdshaderinc"
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
+     vec3 n=normalize(world_n);
+@@ -48,6 +49,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+ void light(){
+     float open=ATTENUATION+.2*press*(1.-abs(2.*ATTENUATION-1.));
+--- a/art/d/stone/stone.gdshader
++++ b/art/d/stone/stone.gdshader
+@@ -41,6 +41,7 @@
+ #endif
+ }
+ #include "res://art/d/view/clear.gdshaderinc"
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
+ #ifdef SS_BACK
+@@ -119,6 +120,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     sunlight=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ #endif
+ }
+ #ifndef SS_BACK
+--- a/art/d/view/ranges.gdshader
++++ b/art/d/view/ranges.gdshader
+@@ -34,6 +34,7 @@
+     wn=MODEL_NORMAL_MATRIX*NORMAL;
+ }
+
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     vec3 ax=dFdx(wp);
+     vec3 ay=dFdy(wp);
+@@ -85,4 +86,6 @@
+         col=ss_hold(col,.36*reach*line*body);
+     }
+     ALBEDO=col;
++
++	ALBEDO=sj_wash(ALBEDO,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+--- a/art/shared/hydro/af_water.gdshader
++++ b/art/shared/hydro/af_water.gdshader
+@@ -21,6 +21,7 @@
+     return clamp(.5+(texture(paper,p*.123).r-.57)*2.65,0.,1.);
+ }
+
++#include "res://review/wash.gdshaderinc"
+ void fragment() {
+     float depth = COLOR.r;
+     float air = COLOR.b;
+@@ -87,4 +88,6 @@
+     fade *= mix(1.,yeoul_visible(CAMERA_POSITION_WORLD,world),air);
+     float fall_fade = mix(.13,.96,smoothstep(.85,4.,dist));
+     ALPHA = fade * mix(min(1.,.76+.22*depth+.20*pool),fall_fade*(.80+.20*thread),air);
++
++	ALBEDO=mix(ALBEDO, sj_wash(ALBEDO,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX)), SJ_WATER);
+ }
+--- a/art/shared/hydro/d_channel.gdshader
++++ b/art/shared/hydro/d_channel.gdshader
+@@ -90,6 +90,7 @@
+     world = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+ }
+
++#include "res://review/wash.gdshaderinc"
+ void fragment() {
+     float depth = UV2.x;
+     float speed = UV2.y;
+@@ -185,4 +186,6 @@
+     paint = mix(paint,YR_SLATE,.34*brink);
+     vec4 veil = ss_veil(world,d);
+     ALBEDO = mix(paint,veil.rgb,veil.a);
++
++    ALBEDO=mix(ALBEDO, sj_wash(ALBEDO,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX)), SJ_WATER);
+ }
+--- a/art/shared/season/hills.gdshader
++++ b/art/shared/season/hills.gdshader
+@@ -33,6 +33,7 @@
+     figure_z=-foot.z;
+ }
+
++#include "res://review/wash.gdshaderinc"
+ void fragment(){
+     vec3 p=world_p;
+     vec3 px=dFdx(p);
+@@ -134,6 +135,8 @@
+     ALBEDO=vec3(1.);
+     EMISSION=shade;
+     direct=ss_direct(lit,shade);
++
++    EMISSION=sj_wash(EMISSION,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+ void light(){
+     // The edge of a cast shadow lifts and presses with the brush.
+--- a/art/shared/season/petals.gdshader
++++ b/art/shared/season/petals.gdshader
+@@ -1,5 +1,7 @@
+ shader_type spatial;
+ render_mode world_vertex_coords, cull_disabled, unshaded, fog_disabled;
++#include "res://review/lighting.gdshaderinc"
++
+
+ varying vec3 pigment;
+
+@@ -25,6 +27,9 @@
+     pigment *= .92 + .08 * smoothstep(-.012,.013,fold.y);
+ }
+
++#include "res://review/wash.gdshaderinc"
+ void fragment() {
+     ALBEDO = pigment;
++
++    ALBEDO=sj_wash(ALBEDO,VERTEX,normalize(mat3(INV_VIEW_MATRIX)*NORMAL),normalize(mat3(INV_VIEW_MATRIX)*VERTEX));
+ }
+--- a/art/shared/season/sansu.gdshaderinc
++++ b/art/shared/season/sansu.gdshaderinc
+@@ -1,5 +1,7 @@
+ #ifndef SS_SANSU
+ #define SS_SANSU
++#include "res://review/lighting.gdshaderinc"
++
+ // 맑은 날의 채색. 햇빛은 온색, 그늘은 하늘빛, 먹이 앉던 자리는 쪽빛.
+ // A clear morning in mineral colour. Light is a warm glaze, shade is filled by the
+ // blue of the sky, and marks that were ink are indigo of the same darkness. So the
+@@ -27,7 +29,11 @@
+ const vec3 SS_INK4 = vec3(.836,.811,.752);
+ // Colour of the sun itself. Only what a cast shadow leaves open receives it.
+ const vec3 SS_GLOW = vec3(1.46,1.26,.95);
++#ifdef SS_BACK
+ const vec3 SS_SUN = vec3(-.386,.734,.559);
++#else
++#define SS_SUN normalize(mix(vec3(-.386,.734,.559),SJ_L,SJ_BEND))
++#endif
+
+ // ---- the page -------------------------------------------------------------
+ // Octave of the brush. Zero from ten to twenty metres, one more per doubling.
+@@ -198,7 +204,7 @@
+ }
+ // 먼 먹은 묽고 푸르다. The air takes its strength, whatever the weather behind it.
+ vec3 ss_sumi(float metres_){
+-    return mix(vec3(.270,.400,.570),SS_MEOK,exp(-metres_/110.));
++    return SJ_SHADE*mix(vec3(.270,.400,.570),SS_MEOK,exp(-metres_/110.));
+ }
+ float ss_load(float metres_){
+     return .38+.34*exp(-metres_/80.);
+@@ -282,7 +288,7 @@
+ // The sun is added after display encoding. This is the inverse, so that a
+ // sunlit surface arrives on `lit_` and a shadowed one on `dark_`.
+ vec3 ss_direct(vec3 lit_,vec3 dark_){
+-    return 1.857*SS_GLOW*pow(max(lit_-dark_,vec3(0.)),vec3(1.64));
++    return 1.857*SJ_KEY*mix(SS_GLOW,vec3(1.),SJ_MIX)*pow(max(lit_-dark_,vec3(0.)),vec3(1.64));
+ }
+
+ // ---- space ----------------------------------------------------------------

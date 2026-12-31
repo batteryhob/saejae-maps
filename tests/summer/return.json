@@ -1,0 +1,475 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "i",
+      "entry": "i_prayer",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 18
+        },
+        {
+          "op": "go",
+          "at": [
+            170,
+            203,
+            -240
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "go",
+          "at": [
+            166,
+            203,
+            -236
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "i_f6",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            9,
+            191,
+            -240
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "i_f5",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "i_f4",
+          "from": 1,
+          "to": 0.1
+        },
+        {
+          "op": "floor",
+          "id": "i_f8",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "i_f9",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "i_f10",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            86,
+            29,
+            76
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "i_f2",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -56,
+            18,
+            134
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "i_f1",
+          "from": 1,
+          "to": 0.08
+        },
+        {
+          "op": "portal",
+          "id": "HI",
+          "to": "h"
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "hi_in",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f24",
+          "from": 0.535,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -106,
+            236,
+            -294
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f23",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            32,
+            220,
+            -214
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f21",
+          "from": 1,
+          "to": 0.31
+        },
+        {
+          "op": "floor",
+          "id": "h_f20",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            88,
+            119,
+            -66
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f10",
+          "from": 1,
+          "to": 0.672
+        },
+        {
+          "op": "floor",
+          "id": "h_f9",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            174,
+            66,
+            97
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f8",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            34,
+            20,
+            218
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f1",
+          "from": 1,
+          "to": 0.282
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "gh_mouth",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "portal",
+          "id": "GH",
+          "to": "g"
+        },
+        {
+          "op": "hold",
+          "sample": "g_descent",
+          "ticks": 20,
+          "want": {
+            "map": "g",
+            "entry": "GH",
+            "state": "ground",
+            "boss": 0,
+            "save": false
+          }
+        },
+        {
+          "op": "floor",
+          "id": "g_gate",
+          "from": 0.64,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            45,
+            173,
+            -319
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "g_gate",
+          "from": 0,
+          "to": 0.64
+        },
+        {
+          "op": "portal",
+          "id": "GH",
+          "to": "h"
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "gh_in",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f1",
+          "from": 0.26,
+          "to": 0.671
+        },
+        {
+          "op": "use",
+          "id": "h_trace",
+          "run": false,
+          "r": 1.2
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "trace",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f1",
+          "from": 0.725,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            34,
+            20,
+            218
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f8",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            174,
+            66,
+            97
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a2",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f9",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "h_f10",
+          "from": 0.687,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            88,
+            119,
+            -66
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a3",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f20",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "h_f21",
+          "from": 0.3,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            32,
+            220,
+            -214
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "a5",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f23",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            -106,
+            236,
+            -294
+          ]
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "prayer",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f24",
+          "from": 0,
+          "to": 0.61
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "hi_mouth",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "portal",
+          "id": "HI",
+          "to": "i"
+        },
+        {
+          "op": "hold",
+          "sample": "i_reentry",
+          "ticks": 20,
+          "want": {
+            "map": "i",
+            "entry": "HI",
+            "state": "ground",
+            "boss": 0,
+            "save": false
+          }
+        },
+        {
+          "op": "floor",
+          "id": "i_f1",
+          "from": 0.08,
+          "to": 0.25
+        },
+        {
+          "op": "hold",
+          "sample": "i_after_trip",
+          "ticks": 20,
+          "want": {
+            "map": "i",
+            "entry": "HI",
+            "state": "ground",
+            "boss": 0,
+            "save": false,
+            "carried": "",
+            "stacked": 0,
+            "marks": {
+              "taken": [
+                "h_trace"
+              ]
+            }
+          }
+        }
+      ],
+      "portals": [
+        "i>HI>h",
+        "h>GH>g",
+        "g>GH>h",
+        "h>HI>i"
+      ],
+      "quest_only": true,
+      "no_prayer": true
+    }
+  ]
+}

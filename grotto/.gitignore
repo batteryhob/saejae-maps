@@ -1,0 +1,5 @@
+/cave_Granite.jpg
+
+# Default sidecars for these GLBs and their extracted pigments.
+/cave.glb.import
+/cave_*.jpg.import

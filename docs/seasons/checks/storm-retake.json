@@ -1,0 +1,664 @@
+{
+  "revision": "fb4ae1263962a8d53529a9b99f7e2f980db47d5c",
+  "runtime_sha256": "18e366d1ed8578f5d1613c870f1bcf88b011a8b55393479ac3c22f01a8e07457",
+  "changed": [
+    "art/shared/season/monsoon/air.gdshaderinc",
+    "art/shared/season/monsoon/light.gdshaderinc",
+    "art/shared/season/monsoon/monsoon.gd",
+    "art/shared/season/monsoon/rain.gdshader",
+    "art/shared/season/monsoon/sky.gdshader",
+    "art/shared/season/monsoon/splash.gdshader",
+    "art/shared/season/monsoon/wet.gd"
+  ],
+  "maps": "ghi",
+  "walks": {
+    "g": {
+      "ticks": 120,
+      "distance": 3.95,
+      "foot": [
+        23.10417,
+        49.55307,
+        -98.82494
+      ],
+      "capture": "1920c36c0ff4b3c9b79c189055b26600c1cda43b4bcbf28db797cc3ab7033836",
+      "same_image": false
+    },
+    "g-forest": {
+      "ticks": 120,
+      "distance": 3.96,
+      "foot": [
+        -38.62935,
+        10.50463,
+        230.0637
+      ],
+      "capture": "4ed186824c5972f8eec66ad6d337e5bdb369c527c72eabf0e4c1cd4b3a9c9da4",
+      "same_image": false
+    },
+    "h": {
+      "ticks": 120,
+      "distance": 3.9,
+      "foot": [
+        -43.35051,
+        32.89705,
+        128.0892
+      ],
+      "capture": "a2939907b85f237709ee9a8e932aafcad132175e94736ae723c8d0cb4bf4dea7",
+      "same_image": false
+    },
+    "h-forest": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        -25.99956,
+        14.05887,
+        245.0
+      ],
+      "capture": "051d2563503f8fd019d5be5de733914e0e1b173715988e9df2bc899f4496eb5f",
+      "same_image": false
+    },
+    "i": {
+      "ticks": 120,
+      "distance": 3.97,
+      "foot": [
+        -59.06094,
+        157.9886,
+        -76.69489
+      ],
+      "capture": "8cde4fed924e7ae135ab6d5b722cce15eb58c806c0d2e99111813b02774fc148",
+      "same_image": false
+    },
+    "i-forest": {
+      "ticks": 120,
+      "distance": 3.94,
+      "foot": [
+        -49.08587,
+        33.25005,
+        8.528585
+      ],
+      "capture": "fb4bb2a3b20acbf5650a5813b21d37cddbbbeb634bf9d6157b11de61a7089296",
+      "same_image": false
+    }
+  },
+  "views": {
+    "g-clue": {
+      "camera": {
+        "id": "g-clue",
+        "field": "g",
+        "requested": [
+          82.0,
+          176.809997558594,
+          -346.0
+        ],
+        "player": [
+          82.0,
+          176.811950683594,
+          -346.0
+        ],
+        "drift_m": 0.001953125,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          76.5922927856445,
+          179.077407836914,
+          -346.648651123047
+        ],
+        "yaw_deg": -96.839999826139,
+        "pitch_deg": -7.99999993802907,
+        "fov": 65.0,
+        "targets": [
+          {
+            "id": "GH",
+            "xyz": [
+              107.0,
+              179.848251342773,
+              -343.0
+            ],
+            "distance_m": 30.6355266571045,
+            "in_frame": true,
+            "clear": true,
+            "gap_m": 0.0,
+            "uv": [
+              0.500017702579498,
+              0.369481563568115
+            ]
+          }
+        ]
+      },
+      "image_hash": [
+        "45ce22935bcaaec4815aa80742453f42a08acf34ff69fb62019da09d32494f5d",
+        "ac53efba1e734d7a91246cdec33d2218e56d60c8a029f6fe83159c3ab19651f5",
+        "6ccffbb87e708ec8e8359e86a94be93bc373ef381947374a4071a0125903ba56"
+      ]
+    },
+    "g-trail0": {
+      "camera": {
+        "id": "g-trail0",
+        "field": "g",
+        "requested": [
+          -166.5,
+          53.3085174560547,
+          128.5
+        ],
+        "player": [
+          -166.5,
+          53.3553924560547,
+          128.5
+        ],
+        "drift_m": 0.046875,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          -161.843673706055,
+          55.3347473144531,
+          131.387710571289
+        ],
+        "yaw_deg": 58.1939972002632,
+        "pitch_deg": -5.00000028143328,
+        "fov": 65.0,
+        "targets": []
+      },
+      "image_hash": [
+        "0bbe03fa7add800b656e5f9ad5cc4c554ab86727bb4aa66887ce0638a76a1ff8",
+        "ff25e83107f241bcb8eaa522c83288cbd240ae9b62f4d6c2f370848e59c11963",
+        "46a84cf93b0b953a5574989703ebd6127dcfe9f5533ea25821616d62342122f2"
+      ]
+    },
+    "h-clue": {
+      "camera": {
+        "id": "h-clue",
+        "field": "h",
+        "requested": [
+          -121.0,
+          235.899993896484,
+          -299.0
+        ],
+        "player": [
+          -121.0,
+          235.903900146484,
+          -299.0
+        ],
+        "drift_m": 0.00390625,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          -116.516273498535,
+          238.169357299805,
+          -295.908050537109
+        ],
+        "yaw_deg": 55.4099984341876,
+        "pitch_deg": -7.99999993802907,
+        "fov": 65.0,
+        "targets": [
+          {
+            "id": "HI",
+            "xyz": [
+              -150.0,
+              238.709396362305,
+              -319.0
+            ],
+            "distance_m": 40.6778755187988,
+            "in_frame": true,
+            "clear": true,
+            "gap_m": 0.0,
+            "uv": [
+              0.500015377998352,
+              0.379051387310028
+            ]
+          }
+        ]
+      },
+      "image_hash": [
+        "bb1d3407aa9214017d34315729be4f12f158abaa8b8ff9c136b435dbf62e1415",
+        "ade73c50552675e8587f7bfde14b6b681e5180531c947f52f7264915a95885be",
+        "40185b36a4a8200a849ebca8a4dd21f290fde2df23dc17df23e0238686a65566"
+      ]
+    },
+    "h-trail0": {
+      "camera": {
+        "id": "h-trail0",
+        "field": "h",
+        "requested": [
+          103.0,
+          27.7540321350098,
+          214.0
+        ],
+        "player": [
+          103.0,
+          27.7637977600098,
+          214.0
+        ],
+        "drift_m": 0.009765625,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          97.6633453369141,
+          29.7431545257568,
+          215.241088867188
+        ],
+        "yaw_deg": -76.9079983562353,
+        "pitch_deg": -4.99999985454646,
+        "fov": 65.0,
+        "targets": []
+      },
+      "image_hash": [
+        "9ce48e372529f016ba40f8775c3822d34dc355dc142f88f459f1ebd8328ffa9c",
+        "808a3402bc6b06ddcae2bbe3915c0702de3aad6e8c03dbafab5715eaff8c87a9",
+        "3d927fe94332cf82a80e42c632b2b17d1273694e649a73bd84994b902434f9d0"
+      ]
+    },
+    "i-clue": {
+      "camera": {
+        "id": "i-clue",
+        "field": "i",
+        "requested": [
+          -65.0,
+          192.979995727539,
+          -273.0
+        ],
+        "player": [
+          -65.0,
+          192.974975585938,
+          -273.0
+        ],
+        "drift_m": 0.0050201416015625,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          -66.577766418457,
+          193.055770874023,
+          -271.721893310547
+        ],
+        "yaw_deg": -50.9899986071648,
+        "pitch_deg": 47.2900065865934,
+        "fov": 71.1681213378906,
+        "targets": [
+          {
+            "id": "i_w5",
+            "xyz": [
+              -53.3057556152344,
+              228.0,
+              -282.474670410156
+            ],
+            "distance_m": 38.8955993652344,
+            "in_frame": true,
+            "clear": true,
+            "gap_m": 0.0,
+            "uv": [
+              0.499987900257111,
+              0.29088106751442
+            ]
+          }
+        ]
+      },
+      "image_hash": [
+        "09d4ac59414ab18ddbe47327187d7089a07a44b17ca4d2185e82be9b59317565",
+        "b7b9692415c918159aebc39432c3985d0a11145c0386f994ad7d6f93a4f10c2d",
+        "e26a4acab2eb85b868bcfb5f2b7e6d713285af96ed5f3e684d115de7debdf051"
+      ]
+    },
+    "i-trail0": {
+      "camera": {
+        "id": "i-trail0",
+        "field": "i",
+        "requested": [
+          150.0,
+          152.70051574707,
+          -117.0
+        ],
+        "player": [
+          150.0,
+          152.716720581055,
+          -117.0
+        ],
+        "drift_m": 0.016204833984375,
+        "on_floor": true,
+        "aspect": 1.77777779102325,
+        "camera": [
+          144.545608520508,
+          154.696105957031,
+          -116.480567932129
+        ],
+        "yaw_deg": -84.5600027173731,
+        "pitch_deg": -4.99999985454646,
+        "fov": 65.0,
+        "targets": []
+      },
+      "image_hash": [
+        "5af94c44668e77989e01784da93dbc59d1fc099355cc10d64bc422ff98636bd2",
+        "9b20d7f6ee87a4f58b1c92a9190b4209b6935c9c60af263ee01d0aba80e7f8a6",
+        "f89ea8fd923d6f1f9bd2f30c3d1ecdba6a036ec540c295e6ba8d418dc3c98332"
+      ]
+    }
+  },
+  "motion": {
+    "g": {
+      "samples": 15,
+      "recorded": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "images": [
+        "88247c333dda6f703b70231eec3fa8e30fb7785d0e42a838445c730b7af0d8a8",
+        "9920aeffdd634777c65d54c51b124f670f163865779c948318558efa3a9cefb5",
+        "758b82b975d11ce25a6e89ef65aa586618593e9045f9bd773961dd3d94a08b38",
+        "653f88715019762d93bd71d6d877b1a1918c0fdc05109874e7a53c3e3d19bc54",
+        "8c5d45be18e89b97cd5d706a95bbb3884e5447d3e4aabcb168ced1984828a43e",
+        "c9e68512978a6c8f5fa136c0456c5560b43a2004f246071758943f175b07dbb9",
+        "f82374c1adfa781988151c28e2c032f33791d7e9ec5a1af3966fc5e702360e94",
+        "670b440a26515a9a8d95074296f6566b6acee7f491617f915c1c214e1ad7e518",
+        "aa94266f50d7f4b47e0783dd27fc510eb2c1227de0a42b08e6d4d88e02d8285b",
+        "0b2787bd986c62f02328ac77252d59338290aba487b990d72b8ba82110210eaa",
+        "8f91c3f939804f3e07d9483fbf4208285cda1b1a425ada081db3c931eec014f7",
+        "3488100cc2f20625c45732cf5579f7f5c88494c88b419bec89c09d79c14ca818",
+        "4664bd78225f55cb596cbade2a201bc16ec66d31e26465f2b02f83b6c8f73222",
+        "9ecf12d6f46f7f80b199d53a6647a5b2da80801bcbb3db3706b242e6efc30f96",
+        "a2ee818dbbf33aa75728362b6e931512655d5c1e7eb4b8c42185e23b6778aa3a"
+      ]
+    },
+    "h": {
+      "samples": 15,
+      "recorded": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "images": [
+        "7103c7f52936aef6b790a2d1ed0625f0b1c4ad7c99f4f86695fb9a6b40641062",
+        "c9376b5dc8b435cccac30ecd2404c1fc419aa81f5b86edd4c1136dd62ac9d02f",
+        "7a680e2283ed2d796e140b312079b513001fbe42b31eeaddde8a6d1956f8b3c1",
+        "9d4191ea719119df4918c3f55c9ed6e589744bf7eb97eaf81a9162e9cd0e73ba",
+        "80db3e4e84c0cd5cf9141af8aeac8f84aa3c2feb13c22ba1d58440558e7255a5",
+        "e9c0e7cb445978fbd3797fb2f60234fdf9d2af4c806904a3b07a87eb4a6e1f9b",
+        "36023972b4222079e5152c09edf1521d22dd6058b28f1675fc96ef1f0cc2491a",
+        "a40c1aea2408f4c0760d134cf850a565759d9844841e2c30c58f247079775eb8",
+        "d86bda7b326d00ed28cad5cfcbd28c89d08ac093ee7cd127e0649e93d1a94835",
+        "90a05e8bd3a66a4e98a9546b702071f3bdd9c9197c4fcfabcc0cf2eeb5d7f8f1",
+        "aabedff0567142dca71899a8844a167d27fba4a8e6a701adb994a49da01b0c42",
+        "d1bbfa54e9098e445c98492253c8a6f3982075961bf6f892771f9f5ba2854190",
+        "8c2559c648f41437bae52a01c11bb41f480ed264bafe6500ed41c4beeb20d6b3",
+        "d97d7532dffaa22ca228c56a5c2430571f82a44c3ecf02118e098589d9ca52be",
+        "5689761c167704f86119417fca3623a9f0124fe6875ba7df497777eebbc17bcf"
+      ]
+    },
+    "i": {
+      "samples": 15,
+      "recorded": 15,
+      "step_times": [
+        0.183333333333333,
+        0.35,
+        0.516666666666667,
+        0.683333333333333,
+        0.85
+      ],
+      "images": [
+        "f6eb301e6b258d270be75caac8f0d8ccc98180697b4506ecf9e62f320930b802",
+        "8944ae67e8f7e9500a6d27b57596a0f59b4b5b11ae74e511accf95193d560974",
+        "47a5700e322bd09b993c257c292763b513c8237a38c15e873c2e5056b0c9d373",
+        "206b2dbba39d9055bdcb329e8be83478e65d8f6622767f46d8bd4869103ef3f7",
+        "f7bb36248de89b8db423b9f245a4bcf30f44e61c2870e40c8eeb5f699d303a6e",
+        "688486e2fc902c1698513bffc79e776a23d9b9d590b49fc46d5d431e0b257a3f",
+        "ad08aa0746aec9f7a963e306084919e0fd4ed50b7ac6bcd75d15fdcb4bb1dcd0",
+        "4b12f56db48aadecd5cca5f2b7d6d188dee21ffcdeb51b619873759070787ea4",
+        "2f9be85178bfa52e2e191968fe88d529da633253ac818751648be84e9a896763",
+        "72d7ff60c1bb36128fff7fbf89e74e1c497e0a3edfbf883e932d1e4b31178c65",
+        "e77c71646445bc8dddb2c86c0c2b04e9ac1abfb618d790499956f672aacbd942",
+        "172d59ab9d3cbdcfa5ec87ce3276ab9053d0ae1d53f75d2908104b768bc4453c",
+        "3b577c93b851b2bfdc3a418961babed9d1057434030611423a9883b15c8fed64",
+        "da53c3788e774fc6172d1ab87b0de707049bb351dcb0b9946b5bd57ca1bf8f2f",
+        "dbd2013f4a533bad9d110d4f02e81bd87a46ed6cc4230f087036680913d6b90c"
+      ]
+    }
+  },
+  "samples": [
+    {
+      "map": "g",
+      "shot": "walk",
+      "area": "water",
+      "rect": [
+        398,
+        85,
+        503,
+        337
+      ],
+      "pre": {
+        "luma": 252,
+        "median_rgb": [
+          248,
+          253,
+          253
+        ]
+      },
+      "post": {
+        "luma": 250,
+        "median_rgb": [
+          246,
+          251,
+          252
+        ]
+      }
+    },
+    {
+      "map": "g",
+      "shot": "walk",
+      "area": "rock",
+      "rect": [
+        708,
+        58,
+        867,
+        302
+      ],
+      "pre": {
+        "luma": 166,
+        "median_rgb": [
+          147,
+          170,
+          189
+        ]
+      },
+      "post": {
+        "luma": 101,
+        "median_rgb": [
+          87,
+          105,
+          121
+        ]
+      }
+    },
+    {
+      "map": "h",
+      "shot": "walk",
+      "area": "rock",
+      "rect": [
+        175,
+        121,
+        410,
+        331
+      ],
+      "pre": {
+        "luma": 119,
+        "median_rgb": [
+          93,
+          124,
+          164
+        ]
+      },
+      "post": {
+        "luma": 67,
+        "median_rgb": [
+          52,
+          70,
+          90
+        ]
+      }
+    },
+    {
+      "map": "h",
+      "shot": "walk",
+      "area": "water",
+      "rect": [
+        784,
+        100,
+        855,
+        380
+      ],
+      "pre": {
+        "luma": 250,
+        "median_rgb": [
+          246,
+          252,
+          252
+        ]
+      },
+      "post": {
+        "luma": 249,
+        "median_rgb": [
+          245,
+          250,
+          252
+        ]
+      }
+    },
+    {
+      "map": "i",
+      "shot": "walk",
+      "area": "sky",
+      "rect": [
+        300,
+        24,
+        862,
+        165
+      ],
+      "pre": {
+        "luma": 176,
+        "median_rgb": [
+          164,
+          180,
+          191
+        ]
+      },
+      "post": {
+        "luma": 116,
+        "median_rgb": [
+          102,
+          120,
+          135
+        ]
+      }
+    },
+    {
+      "map": "i",
+      "shot": "walk",
+      "area": "grass",
+      "rect": [
+        751,
+        500,
+        1186,
+        660
+      ],
+      "pre": {
+        "luma": 142,
+        "median_rgb": [
+          89,
+          178,
+          93
+        ]
+      },
+      "post": {
+        "luma": 84,
+        "median_rgb": [
+          48,
+          107,
+          63
+        ]
+      }
+    },
+    {
+      "map": "g",
+      "shot": "trail0",
+      "area": "footpath",
+      "rect": [
+        551,
+        565,
+        690,
+        668
+      ],
+      "pre": {
+        "luma": 152,
+        "median_rgb": [
+          175,
+          149,
+          103
+        ]
+      },
+      "post": {
+        "luma": 118,
+        "median_rgb": [
+          135,
+          116,
+          88
+        ]
+      }
+    },
+    {
+      "map": "i",
+      "shot": "trail0",
+      "area": "rock",
+      "rect": [
+        561,
+        78,
+        724,
+        260
+      ],
+      "pre": {
+        "luma": 181,
+        "median_rgb": [
+          169,
+          185,
+          193
+        ]
+      },
+      "post": {
+        "luma": 109,
+        "median_rgb": [
+          94,
+          113,
+          131
+        ]
+      }
+    },
+    {
+      "map": "h",
+      "shot": "trail0",
+      "area": "foliage",
+      "rect": [
+        902,
+        375,
+        1099,
+        640
+      ],
+      "pre": {
+        "luma": 60,
+        "median_rgb": [
+          20,
+          84,
+          46
+        ]
+      },
+      "post": {
+        "luma": 44,
+        "median_rgb": [
+          13,
+          62,
+          32
+        ]
+      }
+    }
+  ]
+}

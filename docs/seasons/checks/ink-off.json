@@ -1,0 +1,196 @@
+{
+  "stage": 4,
+  "map": "kl",
+  "before": "2323c0655b385bbac55644455ff71a5c6a756b0d",
+  "after": "50a71d992a600a8899080bb48382289f6d752299",
+  "render": "Godot 4.7.2 GL Compatibility",
+  "size": [
+    1600,
+    900
+  ],
+  "mode": "K/L terrain under identical camera poses, both ember branches disabled, vegetation hidden",
+  "shaders_and_ink_sha256": {
+    "art/shared/season/dusk/ink_l.res": [
+      "a11a2f3f3614feafd936d919e96a299b87b43d9f7ccd2b2b54de01e1c0b566fc",
+      "a11a2f3f3614feafd936d919e96a299b87b43d9f7ccd2b2b54de01e1c0b566fc"
+    ],
+    "art/shared/season/dusk/hills.gdshader": [
+      "60c2ad1e9ffadd5334c95ace5d31d9195b01cdf3f6e17a2faefbda15e1630e01",
+      "dcf8d70376751b1fbc22f3fc0cdec4d40c98f9df67a5b0d81fea895a815df1fe"
+    ],
+    "art/shared/season/dusk/cinnabar.gdshaderinc": [
+      "3bafc8c41ac5dc5c598fdeefad6aa58deeb149250f133b037ea594f8c8be0c98",
+      "3cb80c677d77f699f63d71133f658d88f051a7667387b38f07554d237d3a3608"
+    ]
+  },
+  "frames": [
+    {
+      "view": {
+        "name": "l-arena",
+        "at": [
+          194,
+          -104
+        ],
+        "yaw": -10,
+        "pitch": 3
+      },
+      "before_png_sha256": "ac789d685b77a8f6bddd72866b088953e86cb91f4f7ab40048584a404603a1a0",
+      "after_png_sha256": "ac789d685b77a8f6bddd72866b088953e86cb91f4f7ab40048584a404603a1a0",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "l-bend",
+        "at": [
+          -70,
+          -151
+        ],
+        "yaw": 80,
+        "pitch": 2
+      },
+      "before_png_sha256": "2bb0bb62caa19d36335bb152f666ad7192751449a3e4cb5aae45ec6c645ebd2c",
+      "after_png_sha256": "2bb0bb62caa19d36335bb152f666ad7192751449a3e4cb5aae45ec6c645ebd2c",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "l-dark1",
+        "at": [
+          80,
+          -160
+        ],
+        "yaw": 95,
+        "pitch": 0
+      },
+      "before_png_sha256": "9493da4bcf3f93ab6196edd6d08549e77c0b2f20995b338a68acb741a4bf7d43",
+      "after_png_sha256": "9493da4bcf3f93ab6196edd6d08549e77c0b2f20995b338a68acb741a4bf7d43",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "l-foot",
+        "at": [
+          -72,
+          -156
+        ],
+        "yaw": 40,
+        "pitch": -12
+      },
+      "before_png_sha256": "3d258553d2257a861d33c83f7b2ef64e4db29819a11da4601928a8e077ebccc0",
+      "after_png_sha256": "3d258553d2257a861d33c83f7b2ef64e4db29819a11da4601928a8e077ebccc0",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "l-front",
+        "at": [
+          -70,
+          -154
+        ],
+        "yaw": 8,
+        "pitch": 6
+      },
+      "before_png_sha256": "d1f519b30ddfbd6b473fd3fcf88f51db509d2418de01d15c3121e7fe09df28aa",
+      "after_png_sha256": "d1f519b30ddfbd6b473fd3fcf88f51db509d2418de01d15c3121e7fe09df28aa",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "l-graze",
+        "at": [
+          -58,
+          -158
+        ],
+        "yaw": 86,
+        "pitch": 4
+      },
+      "before_png_sha256": "3f0ed317f47f7da295cc30c4c39646f2281444cd4dbf4b93bc699b41474a21c8",
+      "after_png_sha256": "3f0ed317f47f7da295cc30c4c39646f2281444cd4dbf4b93bc699b41474a21c8",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "l-near",
+        "at": [
+          -72,
+          -156
+        ],
+        "yaw": 62,
+        "pitch": 6
+      },
+      "before_png_sha256": "d8a05f41445d7acbac0bcc017877494262824f282d2a3a6806f72ccff1e4d853",
+      "after_png_sha256": "d8a05f41445d7acbac0bcc017877494262824f282d2a3a6806f72ccff1e4d853",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "l-side",
+        "at": [
+          286,
+          66
+        ],
+        "yaw": -50,
+        "pitch": 4
+      },
+      "before_png_sha256": "b0bfda1024b0708c0be9c37003411060d570d53e3b0c9df33b7d5d03f24f5aa5",
+      "after_png_sha256": "b0bfda1024b0708c0be9c37003411060d570d53e3b0c9df33b7d5d03f24f5aa5",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "k-b14",
+        "at": [
+          -8,
+          -226
+        ],
+        "yaw": 60,
+        "pitch": -4
+      },
+      "before_png_sha256": "96dcebb6c5e50375eccc4fd6841f756d347a46e545dd75ae1d05ec51ddd3a4f6",
+      "after_png_sha256": "96dcebb6c5e50375eccc4fd6841f756d347a46e545dd75ae1d05ec51ddd3a4f6",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "k-b20",
+        "at": [
+          150.5,
+          -49
+        ],
+        "yaw": 60,
+        "pitch": -6
+      },
+      "before_png_sha256": "ba39bf20d0c3ec63893b17464fd8fd8aba85ca6b0fad3c40dd4ad469fa4ef45f",
+      "after_png_sha256": "ba39bf20d0c3ec63893b17464fd8fd8aba85ca6b0fad3c40dd4ad469fa4ef45f",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "k-fr1",
+        "at": [
+          -100,
+          107
+        ],
+        "yaw": 10,
+        "pitch": -4
+      },
+      "before_png_sha256": "c48d02ffc711f2b923d230d5d3bf6438857110440913bea24baa16414e1f5993",
+      "after_png_sha256": "c48d02ffc711f2b923d230d5d3bf6438857110440913bea24baa16414e1f5993",
+      "changed_pixels": 0
+    },
+    {
+      "view": {
+        "name": "k-kl",
+        "at": [
+          -120,
+          -274
+        ],
+        "yaw": 106,
+        "pitch": -5
+      },
+      "before_png_sha256": "6d4f6c8a794781a79b0c21ceb72e9e7233c65991b1e77d02381a35696a3f682c",
+      "after_png_sha256": "6d4f6c8a794781a79b0c21ceb72e9e7233c65991b1e77d02381a35696a3f682c",
+      "changed_pixels": 0
+    }
+  ]
+}

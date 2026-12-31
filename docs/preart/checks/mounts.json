@@ -1,0 +1,182 @@
+{
+  "a": {
+    "planned": true,
+    "water": {
+      "flip": "none",
+      "full": "embedded",
+      "parts": "standalone",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "b": {
+    "planned": false,
+    "water": {
+      "flip": "standalone",
+      "full": "embedded",
+      "parts": "none",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "c": {
+    "planned": false,
+    "water": {
+      "flip": "standalone",
+      "full": "embedded",
+      "parts": "none",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "d": {
+    "planned": true,
+    "water": {
+      "flip": "none",
+      "full": "embedded",
+      "parts": "standalone",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "e": {
+    "planned": false,
+    "water": {
+      "flip": "standalone",
+      "full": "embedded",
+      "parts": "none",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "f": {
+    "planned": true,
+    "water": {
+      "flip": "none",
+      "full": "embedded",
+      "parts": "standalone",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "g": {
+    "planned": true,
+    "water": {
+      "flip": "none",
+      "full": "embedded",
+      "parts": "standalone",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "h": {
+    "planned": true,
+    "water": {
+      "flip": "none",
+      "full": "embedded",
+      "parts": "standalone",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "i": {
+    "planned": true,
+    "water": {
+      "flip": "none",
+      "full": "embedded",
+      "parts": "standalone",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "j": {
+    "planned": true,
+    "water": {
+      "flip": "none",
+      "full": "embedded",
+      "parts": "standalone",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "k": {
+    "planned": false,
+    "water": {
+      "flip": "standalone",
+      "full": "embedded",
+      "parts": "none",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "l": {
+    "planned": false,
+    "water": {
+      "flip": "standalone",
+      "full": "embedded",
+      "parts": "none",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "m": {
+    "planned": false,
+    "water": {
+      "flip": "standalone",
+      "full": "embedded",
+      "parts": "none",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "n": {
+    "planned": false,
+    "water": {
+      "flip": "standalone",
+      "full": "embedded",
+      "parts": "none",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  },
+  "o": {
+    "planned": false,
+    "water": {
+      "flip": "standalone",
+      "full": "embedded",
+      "parts": "none",
+      "plain": "none",
+      "restored": "none",
+      "solid": "none"
+    },
+    "issues": []
+  }
+}

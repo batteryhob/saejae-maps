@@ -11,7 +11,7 @@ import sys
 here = Path(__file__).resolve().parent
 tests = here
 sys.path.insert(0,str(tests))
-from play import dump, validate
+from play import dump, game_tools, validate
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('plan', type=Path)
@@ -32,13 +32,11 @@ if len(set(shots)) != len(shots) or not selected or selected - set(shots):
 dest, source = args.out.resolve(), args.source.resolve()
 dest.mkdir(parents=True)
 project = dest/'project'
-project.mkdir()
+copy_project, import_copy = game_tools()
+copy_project(source, project)
+import_copy(project)
 profile = dest/'profile'
 profile.mkdir()
-for name in ['src','maps','main.tscn','project.godot','fonts','art','pieces']:
-    src = source/name
-    if src.is_file(): shutil.copyfile(src,project/name)
-    elif src.is_dir(): shutil.copytree(src,project/name,ignore=shutil.ignore_patterns('.git','.godot','*.tmp'))
 for script in [here/'walk_views.gd',tests/'transit.gd',tests/'adapter.gd']:
     shutil.copyfile(script,dest/script.name)
 field = run['map']

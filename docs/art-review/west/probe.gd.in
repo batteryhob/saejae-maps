@@ -1,0 +1,71 @@
+extends "segments.gd"
+
+# Observe segments.gd unchanged. t=-5..0 are the six settle ticks after place().
+var tracked := false
+var sim_tick := 0
+var rows := []
+var heading := ""
+var target_id := ""
+var obs
+var turn_point := Vector3.ZERO
+var nearest := 1.0e6
+var nearest_tick := -1
+
+func walk(id, points, direction, emit=true):
+	var regular = await observed_walk(id, points, direction, emit)
+	# Secondary test. Preserve the opposite direction's complete start and input.
+	# Immediately retrace the same waypoints, with no second place().
+	if (id == "d_s7" and direction == "+") or (id == "d_pool8" and direction == "1.0 -"):
+		var back = points.duplicate()
+		turn_point = back.pop_back()
+		back.reverse()
+		await observed_walk(id, points + back, "roundtrip " + direction, false)
+	return regular
+
+func observed_walk(id, points, direction, emit):
+	target_id = id
+	heading = direction
+	tracked = false
+	rows.clear()
+	nearest = 1.0e6
+	nearest_tick = -1
+	if not obs:
+		obs = FileAccess.open(OS.get_environment("OBSERVE"), FileAccess.WRITE)
+	var result = await super.walk(id, points, direction, emit)
+	tracked = false
+	var record_row = {"id":id, "dir":direction, "test":result, "trace":rows}
+	if heading.begins_with("roundtrip"):
+		record_row.merge({"turn":str(turn_point), "nearest_xz":nearest, "nearest_tick":nearest_tick})
+	obs.store_line(JSON.stringify(record_row))
+	obs.flush()
+	return result
+
+func put(p, axis):
+	sim_tick = -7
+	tracked = true
+	await super(p, axis)
+
+func tick(actions = {}):
+	await super(actions)
+	if not tracked:
+		return
+	sim_tick += 1
+	if sim_tick < -5:
+		return
+	var p = a.global_position
+	if heading.begins_with("roundtrip"):
+		var gap = Vector2(p.x-turn_point.x,p.z-turn_point.z).length()
+		if gap < nearest:
+			nearest = gap
+			nearest_tick = sim_tick
+		if gap > 1.0 and a.is_on_floor():
+			return
+	elif sim_tick > 18 and a.is_on_floor():
+		return
+	var coll = []
+	for i in a.get_slide_collision_count():
+		var hit = a.get_slide_collision(i)
+		coll.append(str(hit.get_collider().get_path()))
+	var y = w.ground.height(p.x,p.z)
+	var row = {"t":sim_tick, "p":[p.x,p.y,p.z], "floor_y":y, "on_floor":a.is_on_floor(), "walls":a.is_on_wall(), "vy":a.velocity.y, "state":a.snapshot().state,"hits":coll}
+	rows.append(row)

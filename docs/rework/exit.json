@@ -1,0 +1,112 @@
+{
+ "baseline": "bf70198fff906674b9e2018a4a27d536a5a01e4f1edc8061e0bff8935b2080d2",
+ "candidate": "fa840db0f7a103ed8d6a72e10d469d1a04175ccebf31042bfb7b26550e4aeba6",
+ "floor": "b_f4",
+ "road_m": 61,
+ "stations": [
+  {
+   "station": "벼랑턱 서쪽",
+   "at": [
+    -34,
+    -209.6
+   ],
+   "yaw_deg": -90,
+   "pitch_deg": -8,
+   "unbroken_m": [
+    29,
+    29
+   ]
+  },
+  {
+   "station": "벼랑턱 가운데",
+   "at": [
+    -22,
+    -211
+   ],
+   "yaw_deg": -72,
+   "pitch_deg": -8,
+   "unbroken_m": [
+    20,
+    23
+   ]
+  },
+  {
+   "station": "벼랑턱 끝",
+   "at": [
+    -10,
+    -217
+   ],
+   "yaw_deg": -50,
+   "pitch_deg": -8,
+   "unbroken_m": [
+    11,
+    8
+   ]
+  },
+  {
+   "station": "검수 b-exit-check",
+   "at": [
+    2.64,
+    -232.96
+   ],
+   "yaw_deg": 75.9,
+   "pitch_deg": 0,
+   "unbroken_m": [
+    3,
+    9
+   ]
+  },
+  {
+   "station": "마당 한가운데",
+   "at": [
+    2,
+    -238
+   ],
+   "yaw_deg": 85,
+   "pitch_deg": -8,
+   "unbroken_m": [
+    4,
+    12
+   ]
+  },
+  {
+   "station": "산삼 앞에서 돌아섬",
+   "at": [
+    4,
+    -249
+   ],
+   "yaw_deg": 180,
+   "pitch_deg": -8,
+   "unbroken_m": [
+    3,
+    12
+   ]
+  },
+  {
+   "station": "산삼 앞에서 서편으로 더 돌림",
+   "at": [
+    4,
+    -249
+   ],
+   "yaw_deg": 140,
+   "pitch_deg": -8,
+   "unbroken_m": [
+    3,
+    12
+   ]
+  },
+  {
+   "station": "서편 어귀",
+   "at": [
+    -4,
+    -236
+   ],
+   "yaw_deg": 100,
+   "pitch_deg": -8,
+   "unbroken_m": [
+    8,
+    16
+   ]
+  }
+ ]
+}

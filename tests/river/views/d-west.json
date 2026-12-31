@@ -1,0 +1,14 @@
+[
+ {"id": "ford-before", "x": 16.2, "z": 145.9, "yaw_deg": 38, "pitch_deg": -8},
+ {"id": "ford-after", "x": 0, "z": 138.6, "yaw_deg": 63, "pitch_deg": -8},
+ {"id": "mid-low", "x": -14, "z": 131.3, "yaw_deg": 63, "pitch_deg": -8},
+ {"id": "mid-bend", "x": -26, "z": 125, "yaw_deg": 34, "pitch_deg": -8},
+ {"id": "fork-near", "x": -33.5, "z": 114, "yaw_deg": 34, "pitch_deg": -8},
+ {"id": "fork-look", "x": -36, "z": 110, "yaw_deg": 70, "pitch_deg": -8},
+ {"id": "fork-north", "x": -44.5, "z": 97, "yaw_deg": -24, "pitch_deg": -8},
+ {"id": "back-tributary", "x": -84, "z": 104, "yaw_deg": -98, "pitch_deg": -8},
+ {"id": "back-junction", "x": -60, "z": 103.5, "yaw_deg": -118, "pitch_deg": -8},
+ {"id": "back-trail", "x": -36, "z": 76, "yaw_deg": 156, "pitch_deg": -8},
+ {"id": "back-fork", "x": -44, "z": 95, "yaw_deg": -146, "pitch_deg": -8},
+ {"id": "back-ford", "x": -14, "z": 131.3, "yaw_deg": -115, "pitch_deg": -8}
+]

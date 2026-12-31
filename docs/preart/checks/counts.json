@@ -1,0 +1,227 @@
+{
+  "a": {
+    "footprint": [
+      561.0,
+      450.0
+    ],
+    "walk_before": 31671.0,
+    "walk_after": 31671.0,
+    "delta": 0.0,
+    "walls": 6,
+    "arenas": 3,
+    "ways": 15,
+    "sites": 3920,
+    "signals": 72,
+    "kick": 16
+  },
+  "b": {
+    "footprint": [
+      500.0,
+      620.0
+    ],
+    "walk_before": 33786.0,
+    "walk_after": 33790.5,
+    "delta": 4.5,
+    "walls": 7,
+    "arenas": 2,
+    "ways": 22,
+    "sites": 4774,
+    "signals": 82,
+    "kick": 8
+  },
+  "c": {
+    "footprint": [
+      490.0,
+      680.0
+    ],
+    "walk_before": 50274.0,
+    "walk_after": 50260.5,
+    "delta": -13.5,
+    "walls": 7,
+    "arenas": 3,
+    "ways": 18,
+    "sites": 5185,
+    "signals": 85,
+    "kick": 9
+  },
+  "d": {
+    "footprint": [
+      474.0,
+      726.0
+    ],
+    "walk_before": 37876.5,
+    "walk_after": 37876.5,
+    "delta": 0.0,
+    "walls": 4,
+    "arenas": 3,
+    "ways": 12,
+    "sites": 5310,
+    "signals": 50,
+    "kick": 8
+  },
+  "e": {
+    "footprint": [
+      480.0,
+      636.0
+    ],
+    "walk_before": 30512.25,
+    "walk_after": 30512.25,
+    "delta": 0.0,
+    "walls": 6,
+    "arenas": 4,
+    "ways": 16,
+    "sites": 4740,
+    "signals": 32,
+    "kick": 8
+  },
+  "f": {
+    "footprint": [
+      520.0,
+      640.0
+    ],
+    "walk_before": 42846.75,
+    "walk_after": 42887.25,
+    "delta": 40.5,
+    "walls": 6,
+    "arenas": 3,
+    "ways": 17,
+    "sites": 5200,
+    "signals": 36,
+    "kick": 6
+  },
+  "g": {
+    "footprint": [
+      498.0,
+      720.0
+    ],
+    "walk_before": 62352.0,
+    "walk_after": 62658.0,
+    "delta": 306.0,
+    "walls": 3,
+    "arenas": 4,
+    "ways": 10,
+    "sites": 5580,
+    "signals": 32,
+    "kick": 8
+  },
+  "h": {
+    "footprint": [
+      504.0,
+      708.0
+    ],
+    "walk_before": 62302.5,
+    "walk_after": 62518.5,
+    "delta": 216.0,
+    "walls": 4,
+    "arenas": 5,
+    "ways": 14,
+    "sites": 5544,
+    "signals": 26,
+    "kick": 15
+  },
+  "i": {
+    "footprint": [
+      552.0,
+      651.0
+    ],
+    "walk_before": 65997.0,
+    "walk_after": 67000.5,
+    "delta": 1003.5,
+    "walls": 5,
+    "arenas": 3,
+    "ways": 13,
+    "sites": 5589,
+    "signals": 17,
+    "kick": 6
+  },
+  "j": {
+    "footprint": [
+      540.0,
+      660.0
+    ],
+    "walk_before": 76268.25,
+    "walk_after": 76268.25,
+    "delta": 0.0,
+    "walls": 5,
+    "arenas": 4,
+    "ways": 15,
+    "sites": 5494,
+    "signals": 30,
+    "kick": 8
+  },
+  "k": {
+    "footprint": [
+      500.0,
+      720.0
+    ],
+    "walk_before": 79593.75,
+    "walk_after": 79593.75,
+    "delta": 0.0,
+    "walls": 8,
+    "arenas": 5,
+    "ways": 24,
+    "sites": 5580,
+    "signals": 50,
+    "kick": 15
+  },
+  "l": {
+    "footprint": [
+      696.0,
+      516.0
+    ],
+    "walk_before": 86202.0,
+    "walk_after": 87655.5,
+    "delta": 1453.5,
+    "walls": 7,
+    "arenas": 4,
+    "ways": 23,
+    "sites": 5568,
+    "signals": 26,
+    "kick": 8
+  },
+  "m": {
+    "footprint": [
+      600.0,
+      595.0
+    ],
+    "walk_before": 80763.75,
+    "walk_after": 80961.75,
+    "delta": 198.0,
+    "walls": 7,
+    "arenas": 5,
+    "ways": 18,
+    "sites": 5550,
+    "signals": 25,
+    "kick": 10
+  },
+  "n": {
+    "footprint": [
+      580.0,
+      610.0
+    ],
+    "walk_before": 88240.5,
+    "walk_after": 88254.0,
+    "delta": 13.5,
+    "walls": 9,
+    "arenas": 6,
+    "ways": 28,
+    "sites": 5472,
+    "signals": 36,
+    "kick": 12
+  },
+  "o": {
+    "footprint": [
+      600.0,
+      600.0
+    ],
+    "walk_before": 86654.25,
+    "walk_after": 87023.25,
+    "delta": 369.0,
+    "walls": 8,
+    "arenas": 6,
+    "ways": 25,
+    "sites": 5625,
+    "signals": 59,
+    "kick": 12
+  }
+}

@@ -1,0 +1,24 @@
+--- plans.py
++++ plans.py
+@@ -114,0 +115,2 @@
++            s[4 if west else 10]['views']=[dict(label=prefix+'south-line',zone=97)]
++            s[19]['views']=[dict(label=prefix+'north-line',zone=-14)]
+--- live.gd
++++ live.gd
+@@ -45,0 +46,16 @@
++
++
++var recorded := {}
++
++
++func _pulse(actions: Dictionary, allow_cross := false) -> void:
++	await super(actions,allow_cross)
++	if failure or scene_id != "d" or step < 0 or step >= config.steps.size() or not last_frame.has("pos"):
++		return
++	var current: Dictionary = config.steps[step]
++	for goal: Dictionary in current.get("views",[]):
++		if not goal.has("zone") or recorded.has(goal.label):
++			continue
++		if absf(float(last_frame.pos[2]) - float(goal.zone)) <= 0.0501:
++			recorded[goal.label] = true
++			_capture(goal.label)

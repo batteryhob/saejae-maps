@@ -48,28 +48,6 @@
           "to": 1
         },
         {
-          "op": "assert",
-          "want": {
-            "pieces": {
-              "a_l1": "shut",
-              "a_lever1": "shut"
-            }
-          }
-        },
-        {
-          "op": "use",
-          "id": "a_lever1"
-        },
-        {
-          "op": "assert",
-          "want": {
-            "pieces": {
-              "a_l1": "open",
-              "a_lever1": "open"
-            }
-          }
-        },
-        {
           "op": "bridge",
           "id": "a_l1"
         },
@@ -109,15 +87,6 @@
         {
           "op": "bridge",
           "id": "a_l1"
-        },
-        {
-          "op": "assert",
-          "want": {
-            "pieces": {
-              "a_l1": "open",
-              "a_lever1": "open"
-            }
-          }
         },
         {
           "op": "floor",

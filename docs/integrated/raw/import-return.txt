@@ -1,0 +1,5 @@
+768 files copied
+PASS editor import exit 0
+PASS title exit 0
+PASS stage 1 from the title exit 0 FIRST_LAUNCH PASS res://main.tscn -> ui_accept -> a/start
+PASS stage 2 from the title exit 0 FIRST_LAUNCH PASS res://main.tscn -> ui_accept -> d/start

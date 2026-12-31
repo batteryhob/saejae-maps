@@ -1,0 +1,90 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "h",
+      "entry": "GH",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 20,
+          "sample": "gh_in",
+          "want": {
+            "state": "ground",
+            "map": "h"
+          }
+        },
+        {
+          "op": "floor",
+          "id": "h_f1",
+          "from": 0.26,
+          "to": 0.72
+        },
+        {
+          "op": "floor",
+          "id": "h_f3",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "floor",
+          "id": "h_f25",
+          "from": 0,
+          "to": 0.85
+        },
+        {
+          "op": "use",
+          "id": "h_fox1",
+          "run": false,
+          "r": 1.2
+        },
+        {
+          "op": "floor",
+          "id": "h_f25",
+          "from": 0.85,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "h_f3",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "op": "floor",
+          "id": "h_f1",
+          "from": 0.71,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            34,
+            20,
+            218
+          ]
+        },
+        {
+          "op": "floor",
+          "id": "h_f8",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "op": "go",
+          "at": [
+            174,
+            66,
+            97
+          ]
+        },
+        {
+          "op": "use",
+          "id": "h_midboss",
+          "run": false,
+          "r": 1.2
+        }
+      ]
+    }
+  ]
+}

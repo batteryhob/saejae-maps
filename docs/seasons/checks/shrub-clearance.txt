@@ -1,0 +1,15 @@
+CHECK a 82 shrubs, 0 refused
+CHECK b 53 shrubs, 0 refused
+CHECK c 210 shrubs, 0 refused
+CHECK d 171 shrubs, 0 refused
+CHECK e 206 shrubs, 0 refused
+CHECK f 312 shrubs, 0 refused
+CHECK g 354 shrubs, 0 refused
+CHECK h 217 shrubs, 0 refused
+CHECK i 315 shrubs, 0 refused
+CHECK j 370 shrubs, 0 refused
+CHECK k 178 shrubs, 0 refused
+CHECK l 184 shrubs, 0 refused
+CHECK m 129 shrubs, 0 refused
+CHECK n 153 shrubs, 0 refused
+CHECK o 58 shrubs, 0 refused

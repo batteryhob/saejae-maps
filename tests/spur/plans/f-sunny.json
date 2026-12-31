@@ -1,0 +1,141 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "f",
+   "entry": "EF",
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 24,
+     "sample": "f_entry"
+    },
+    {
+     "op": "floor",
+     "id": "f_f1",
+     "from": 0.08,
+     "to": 0.589,
+     "eye": "ahead"
+    },
+    {
+     "op": "floor",
+     "id": "f_f7",
+     "from": 0.0,
+     "to": 1.0,
+     "eye": "ahead"
+    },
+    {
+     "op": "use",
+     "id": "f_fox1",
+     "run": false,
+     "r": 1.15,
+     "want": {
+      "pins": [
+       "f_stone1",
+       "f_stone2"
+      ]
+     }
+    },
+    {
+     "op": "floor",
+     "id": "f_f20",
+     "from": 0.0,
+     "to": 1.0,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "f_sunny_mouth"
+    },
+    {
+     "op": "floor",
+     "id": "f_f21",
+     "from": 0.05,
+     "to": 0.424,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "f_neck"
+    },
+    {
+     "op": "floor",
+     "id": "f_f26",
+     "from": 0,
+     "to": 1,
+     "eye": "ahead"
+    },
+    {
+     "op": "use",
+     "id": "f_herb4",
+     "run": false,
+     "r": 1.15
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "f_herb"
+    },
+    {
+     "op": "floor",
+     "id": "f_f26",
+     "from": 1,
+     "to": 0,
+     "eye": "ahead"
+    },
+    {
+     "op": "floor",
+     "id": "f_f21",
+     "from": 0.424,
+     "to": 1,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "f_pass"
+    },
+    {
+     "op": "floor",
+     "id": "f_f22",
+     "from": 0.0,
+     "to": 1.0,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "f_join"
+    },
+    {
+     "op": "floor",
+     "id": "f_f5",
+     "from": 0.222,
+     "to": 0,
+     "eye": "ahead"
+    },
+    {
+     "op": "go",
+     "at": [
+      0,
+      30,
+      -138
+     ],
+     "r": 0.32,
+     "run": true,
+     "eye": "ahead"
+    },
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "f_home"
+    }
+   ],
+   "portals": [],
+   "no_prayer": true,
+   "no_collection": false
+  }
+ ]
+}

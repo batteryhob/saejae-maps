@@ -1,0 +1,576 @@
+{
+  "E": {
+    "e-tiers": {
+      "raw_results": [
+        {
+          "error": "",
+          "ticks": 15345,
+          "metres": 1061.73,
+          "max_veil": {
+            "body": 0,
+            "crown": 0,
+            "rock": 0
+          },
+          "watch_sha": "fba150870a86febb98b737ec43cf1285561e7c699aef2801a2a2a2e4faa8e0a2"
+        },
+        {
+          "error": "",
+          "ticks": 15345,
+          "metres": 1061.73,
+          "max_veil": {
+            "body": 0,
+            "crown": 0.215,
+            "rock": 0.194
+          },
+          "watch_sha": "3729897a61077f6501637172ca6cd0bd0b2d26ed7978e96f2c5348e75676574a"
+        }
+      ],
+      "paired_stops_matched": 28,
+      "seen_ticks": {
+        "서편 골": [
+          3433,
+          3432
+        ],
+        "층층 벽마루": [
+          3900,
+          3789
+        ],
+        "아래 턱에서 내려갈 자리": [
+          2290,
+          2131
+        ],
+        "약초": [
+          2282,
+          2073
+        ],
+        "턱 p7": [
+          1482,
+          1464
+        ],
+        "턱 p9": [
+          700,
+          699
+        ],
+        "산삼 턱 p16": [
+          1169,
+          1115
+        ],
+        "어깨바위": [
+          574,
+          126
+        ]
+      },
+      "evidence_sha": "eeaa553cbd65b9488de580103ce592403fcd36b1f69670a6f03d2e5c40d2de64"
+    },
+    "e-wall": {
+      "raw_results": [
+        {
+          "error": "",
+          "ticks": 21631,
+          "metres": 1188.23,
+          "max_veil": {
+            "body": 0,
+            "crown": 0,
+            "rock": 0
+          },
+          "watch_sha": "996648835479faa8c4923938a60e50305211e6f7d96aa7a976da050c4c0221df"
+        },
+        {
+          "error": "",
+          "ticks": 21636,
+          "metres": 1182.89,
+          "max_veil": {
+            "body": 0.19,
+            "crown": 0.165,
+            "rock": 0.368
+          },
+          "watch_sha": "509dc0ecb25675a764bc642ee8465c86032b29a2621dc01813535b1f109c7542"
+        }
+      ],
+      "paired_stops_matched": 30,
+      "seen_ticks": {
+        "큰 벽 꼭대기": [
+          1789,
+          1603
+        ],
+        "서편 골": [
+          708,
+          674
+        ],
+        "층층 벽마루": [
+          283,
+          280
+        ],
+        "아래 턱에서 내려갈 자리": [
+          112,
+          114
+        ],
+        "약초": [
+          224,
+          205
+        ],
+        "턱 p7": [
+          874,
+          859
+        ],
+        "두 번째 터": [
+          1192,
+          1194
+        ],
+        "산삼 턱 p16": [
+          392,
+          396
+        ],
+        "턱 p9": [
+          628,
+          644
+        ],
+        "턱 p10": [
+          349,
+          335
+        ],
+        "난간": [
+          2943,
+          2835
+        ],
+        "곶감": [
+          37,
+          0
+        ],
+        "다락터": [
+          26,
+          28
+        ],
+        "산허리길": [
+          324,
+          341
+        ],
+        "너럭길": [
+          2515,
+          2517
+        ],
+        "내려갈 길": [
+          2356,
+          2284
+        ],
+        "세 번째 터": [
+          1319,
+          1310
+        ],
+        "너럭": [
+          2063,
+          2014
+        ],
+        "선돌": [
+          1599,
+          1484
+        ],
+        "돌": [
+          81,
+          38
+        ]
+      },
+      "evidence_sha": "beab3442e4294d921c7750fe103361ddf54d8ec2f23e3a3a7742fea1cf1b4c23"
+    }
+  },
+  "F-23": {
+    "spur-f-dry-turn": {
+      "original_run": {
+        "error": "",
+        "ticks": 20410,
+        "metres": 1971.19,
+        "max_veil": {},
+        "watch_sha": "0a2b0505b1e73742a32572394f401cb1c5c8eb5c7e0d1aae3c62d6b2d7302732"
+      },
+      "matched_stops": 18,
+      "before_fall": {
+        "dry_lip": {
+          "pos": [
+            -80.08,
+            21.14,
+            6.38
+          ],
+          "pitch": -8.0,
+          "yaw": -95.99,
+          "tick": 14971,
+          "착지면": [
+            0,
+            14
+          ],
+          "다시 오를 길": [
+            0,
+            8
+          ]
+        },
+        "dry_lip_32": {
+          "pos": [
+            -80.08,
+            21.14,
+            6.38
+          ],
+          "pitch": -32.16,
+          "yaw": -95.99,
+          "tick": 15010,
+          "착지면": [
+            1,
+            14
+          ],
+          "다시 오를 길": [
+            0,
+            8
+          ]
+        },
+        "dry_in_down_8": {
+          "pos": [
+            -69.73,
+            18.47,
+            16.56
+          ],
+          "pitch": -8.0,
+          "yaw": -81.76,
+          "tick": 15249,
+          "착지면": [
+            1,
+            14
+          ],
+          "다시 오를 길": [
+            6,
+            8
+          ]
+        },
+        "dry_in_down_32": {
+          "pos": [
+            -69.73,
+            18.47,
+            16.56
+          ],
+          "pitch": -32.16,
+          "yaw": -81.76,
+          "tick": 15288,
+          "착지면": [
+            1,
+            14
+          ],
+          "다시 오를 길": [
+            8,
+            8
+          ]
+        },
+        "dry_mid_down_8": {
+          "pos": [
+            -63.45,
+            17.26,
+            27.52
+          ],
+          "pitch": -8.0,
+          "yaw": -86.31,
+          "tick": 15538,
+          "착지면": [
+            0,
+            14
+          ],
+          "다시 오를 길": [
+            0,
+            8
+          ]
+        },
+        "dry_mid_down_32": {
+          "pos": [
+            -63.45,
+            17.26,
+            27.52
+          ],
+          "pitch": -32.16,
+          "yaw": -86.31,
+          "tick": 15577,
+          "착지면": [
+            0,
+            14
+          ],
+          "다시 오를 길": [
+            0,
+            8
+          ]
+        },
+        "dry_end_down_8": {
+          "pos": [
+            -51.79,
+            16.37,
+            39.02
+          ],
+          "pitch": -8.0,
+          "yaw": -78.11,
+          "tick": 15870,
+          "착지면": [
+            0,
+            14
+          ],
+          "다시 오를 길": [
+            0,
+            8
+          ]
+        },
+        "dry_end_down_32": {
+          "pos": [
+            -51.79,
+            16.37,
+            39.02
+          ],
+          "pitch": -32.16,
+          "yaw": -78.11,
+          "tick": 15909,
+          "착지면": [
+            0,
+            14
+          ],
+          "다시 오를 길": [
+            0,
+            8
+          ]
+        }
+      }
+    },
+    "spur-f-dry-fall-main": {
+      "original_run": {
+        "error": "",
+        "ticks": 26915,
+        "metres": 2583.16,
+        "max_veil": {},
+        "watch_sha": "3e3dab9ee7f46bf010182e0e0d0587b472330bdf45f0c54ec63ac5c0f3f13cef"
+      },
+      "matched_stops": 20
+    },
+    "spur-f-dry-fall-inner": {
+      "original_run": {
+        "error": "",
+        "ticks": 26878,
+        "metres": 2335.45,
+        "max_veil": {},
+        "watch_sha": "9f8a2140ae577d9f95d76de62ece6c1e7b1e1524d9e32ed390881ceb7c4a437a"
+      },
+      "matched_stops": 19
+    },
+    "spur-f-dry-fall-ef": {
+      "original_run": {
+        "error": "no approach progress",
+        "ticks": 15661,
+        "metres": 1513.2,
+        "max_veil": {},
+        "watch_sha": "8fbe7a8e2064f8dbfe4a7e35e75b2dcb3d2cb0f7a393fb0a5137dc4989d51673"
+      },
+      "matched_stops": 10
+    },
+    "spur-f-saddle-fall": {
+      "original_run": {
+        "error": "unexpected transition at step 59",
+        "ticks": 18590,
+        "metres": 1775.59,
+        "max_veil": {},
+        "watch_sha": "c65b74d190139a83837df11c7356e2f3fe0e1146b5603cbd727a0767e3dbe2ea"
+      },
+      "matched_stops": 13,
+      "before_fall": {
+        "saddle_lip": {
+          "pos": [
+            -119.72,
+            59.23,
+            -107.94
+          ],
+          "pitch": -8.0,
+          "yaw": -49.89,
+          "tick": 13868,
+          "단": [
+            0,
+            5
+          ],
+          "품": [
+            2,
+            5
+          ]
+        },
+        "saddle_lip_32": {
+          "pos": [
+            -119.72,
+            59.23,
+            -107.94
+          ],
+          "pitch": -32.16,
+          "yaw": -49.89,
+          "tick": 13907,
+          "단": [
+            3,
+            5
+          ],
+          "품": [
+            3,
+            5
+          ]
+        }
+      }
+    },
+    "f-dry-fall-ef_approach": {
+      "camera_from_to": [
+        14971,
+        15438
+      ],
+      "matched_camera_ticks": 468,
+      "samples": 468,
+      "last_ground_tick": 15438,
+      "targets": 14,
+      "before_stepping_off": [
+        {
+          "ticks": [
+            15344,
+            15398
+          ],
+          "visible": 0
+        },
+        {
+          "ticks": [
+            15399,
+            15400
+          ],
+          "visible": 1
+        },
+        {
+          "ticks": [
+            15401,
+            15407
+          ],
+          "visible": 2
+        },
+        {
+          "ticks": [
+            15408,
+            15417
+          ],
+          "visible": 3
+        },
+        {
+          "ticks": [
+            15418,
+            15424
+          ],
+          "visible": 4
+        },
+        {
+          "ticks": [
+            15425,
+            15432
+          ],
+          "visible": 5
+        },
+        {
+          "ticks": [
+            15433,
+            15438
+          ],
+          "visible": 6
+        }
+      ],
+      "camera_record": "610c523d",
+      "recovery_record": "07443e6f"
+    }
+  },
+  "ground": {
+    "E": {
+      "sha": "3354fd6623a3851f7765bec0359325d7826a2b56cde905a811839bcdcab90fcc",
+      "passed": {
+        "check": 1,
+        "straight": 4,
+        "walls": 16,
+        "floors": 70,
+        "joins": 84,
+        "slope": 10,
+        "tops": 6,
+        "terrain": 0,
+        "cap": 0
+      }
+    },
+    "F": {
+      "sha": "949ea65c64943dd3d1eb6fad2d8773f5629c8ec7a8db13197058c11563a1d2aa",
+      "passed": {
+        "check": 1,
+        "straight": 4,
+        "walls": 17,
+        "floors": 86,
+        "joins": 100,
+        "slope": 20,
+        "tops": 6,
+        "terrain": 0,
+        "cap": 0
+      }
+    }
+  },
+  "recovery": {
+    "sha": "6140c2132eac569428f53a12ff4859120a205ba1e34f5bd15ad334c10d85e459",
+    "driver_hashes_match": 8,
+    "runs": {
+      "f-dry-fall-ef": {
+        "same_until": 15485,
+        "land": {
+          "tick": 15485,
+          "at": [
+            -62.14,
+            12.25,
+            15.51
+          ],
+          "floor": "f_f1"
+        },
+        "air": 46,
+        "drop_m": 5.74,
+        "home": {
+          "ticks": 922,
+          "seconds": 15.37,
+          "metres": 89.7,
+          "longest_step_m": 0.1,
+          "air_ticks": 0,
+          "unnamed_ticks": 0,
+          "floors": [
+            "f_p8",
+            "f_f1"
+          ]
+        },
+        "portal": [
+          "f>EF>e"
+        ],
+        "regained_control_m": 13.8,
+        "original_error": "no approach progress"
+      },
+      "f-saddle-fall": {
+        "same_until": 18456,
+        "land": {
+          "tick": 14095,
+          "at": [
+            -112.04,
+            52.3,
+            -115.04
+          ],
+          "floor": "f_p6"
+        },
+        "air": 44,
+        "drop_m": 5.25,
+        "home": {
+          "ticks": 3588,
+          "seconds": 59.8,
+          "metres": 348.0,
+          "longest_step_m": 0.1,
+          "air_ticks": 0,
+          "unnamed_ticks": 0,
+          "floors": [
+            "f_p6",
+            "f_f18",
+            "f_p5",
+            "f_f13",
+            "f_f1"
+          ]
+        },
+        "portal": [
+          "f>EF>e"
+        ],
+        "regained_control_m": 13.8,
+        "original_error": "unexpected transition at step 59"
+      }
+    }
+  }
+}

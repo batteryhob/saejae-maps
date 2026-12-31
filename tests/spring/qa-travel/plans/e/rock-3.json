@@ -1,0 +1,80 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "e",
+      "entry": "EF",
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 26,
+          "sample": "ef_in",
+          "want": {
+            "map": "e",
+            "entry": "EF",
+            "state": "ground",
+            "save": false
+          }
+        },
+        {
+          "op": "floor",
+          "id": "e_f8",
+          "from": 0.556,
+          "to": 0
+        },
+        {
+          "op": "go",
+          "at": [
+            -17.5,
+            178.6,
+            -194
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "floor",
+          "id": "e_f4"
+        },
+        {
+          "op": "go",
+          "at": [
+            70,
+            126.4,
+            -117
+          ],
+          "r": 0.32
+        },
+        {
+          "op": "hold",
+          "ticks": 18,
+          "sample": "turn_3"
+        },
+        {
+          "op": "rock_suite",
+          "id": "e_kick3",
+          "target": "e_dummy5",
+          "map": "e",
+          "limit": 6500
+        },
+        {
+          "op": "assert",
+          "want": {
+            "map": "e",
+            "state": "ground",
+            "pieces": {
+              "e_kick3": "set",
+              "e_dummy5": "idle",
+              "e_dummy6": "idle"
+            }
+          }
+        }
+      ],
+      "no_collection": true,
+      "no_prayer": true,
+      "portals": [],
+      "minimum": {
+        "kickrock": 5
+      }
+    }
+  ]
+}

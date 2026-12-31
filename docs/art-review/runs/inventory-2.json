@@ -1,0 +1,202 @@
+{
+  "runtime": "0b7a240b6c3d2771fee8ed866391128def2ec7d1ac452c34bd67d382f9064e07",
+  "maps": [
+    {
+      "arenas": 3,
+      "beats": 21,
+      "foxes": [
+        "d_fox1"
+      ],
+      "id": "d",
+      "name": "너럭여울",
+      "npcs": {
+        "d_midboss": "midboss"
+      },
+      "owned": [
+        "d_prayer",
+        "d_plinth",
+        "d_stone1",
+        "d_fox1",
+        "d_midboss",
+        "d_loot1",
+        "d_loot2",
+        "d_loot3",
+        "d_loot4",
+        "d_loot5",
+        "d_loot6",
+        "d_loot8",
+        "d_loot7",
+        "d_kick1",
+        "d_dummy1",
+        "d_dummy2",
+        "d_kick2",
+        "d_dummy3",
+        "d_dummy4",
+        "d_dummy5",
+        "d_kick3",
+        "d_dummy6",
+        "d_dummy7",
+        "d_dummy8",
+        "d_hint1"
+      ],
+      "path": "maps/d_data.gd",
+      "plinths": [
+        "d_plinth"
+      ],
+      "portals": {
+        "DE": "e"
+      },
+      "prayers": [
+        "d_prayer"
+      ],
+      "routes": 23,
+      "special": [
+        "start"
+      ],
+      "stones": [
+        "d_stone1"
+      ],
+      "targets": [
+        [
+          "d_midboss",
+          "midboss"
+        ],
+        [
+          "d_stone1",
+          "stone"
+        ]
+      ],
+      "walls": 4
+    },
+    {
+      "arenas": 4,
+      "beats": 14,
+      "foxes": [
+        "e_fox1"
+      ],
+      "id": "e",
+      "name": "겹굽이벼랑",
+      "npcs": {
+        "e_artisan": "artisan"
+      },
+      "owned": [
+        "e_prayer",
+        "e_plinth",
+        "e_stone1",
+        "e_artisan",
+        "e_fox1",
+        "e_kick1",
+        "e_dummy1",
+        "e_dummy2",
+        "e_kick2",
+        "e_dummy3",
+        "e_dummy4",
+        "e_kick3",
+        "e_dummy5",
+        "e_dummy6",
+        "e_kick4",
+        "e_dummy7",
+        "e_dummy8",
+        "e_loot1",
+        "e_loot2",
+        "e_loot3",
+        "e_loot4",
+        "e_loot5",
+        "e_loot6",
+        "e_loot7"
+      ],
+      "path": "maps/e_data.gd",
+      "plinths": [
+        "e_plinth"
+      ],
+      "portals": {
+        "DE": "d",
+        "EF": "f"
+      },
+      "prayers": [
+        "e_prayer"
+      ],
+      "routes": 13,
+      "special": [],
+      "stones": [
+        "e_stone1"
+      ],
+      "targets": [
+        [
+          "e_stone1",
+          "stone"
+        ],
+        [
+          "e_artisan",
+          "artisan"
+        ]
+      ],
+      "walls": 6
+    },
+    {
+      "arenas": 3,
+      "beats": 24,
+      "foxes": [
+        "f_fox1"
+      ],
+      "id": "f",
+      "name": "감투바위재",
+      "npcs": {},
+      "owned": [
+        "f_prayer",
+        "f_plinth",
+        "f_skirt",
+        "f_fox1",
+        "f_stone1",
+        "f_stone2",
+        "f_kickrock1",
+        "f_dummy1",
+        "f_dummy2",
+        "f_kickrock2",
+        "f_dummy3",
+        "f_dummy4",
+        "f_kickrock3",
+        "f_dummy5",
+        "f_dummy6",
+        "f_sansam1",
+        "f_herb1",
+        "f_herb2",
+        "f_gotgam1",
+        "f_loot6",
+        "f_gotgam2",
+        "f_gotgam3",
+        "f_herb3",
+        "f_herb4"
+      ],
+      "path": "maps/f_data.gd",
+      "plinths": [
+        "f_plinth"
+      ],
+      "portals": {
+        "EF": "e"
+      },
+      "prayers": [
+        "f_prayer"
+      ],
+      "routes": 15,
+      "special": [
+        "BOSS"
+      ],
+      "stones": [
+        "f_stone1",
+        "f_stone2"
+      ],
+      "targets": [
+        [
+          "f_stone1",
+          "stone"
+        ],
+        [
+          "f_stone2",
+          "stone"
+        ]
+      ],
+      "walls": 6
+    }
+  ]
+}

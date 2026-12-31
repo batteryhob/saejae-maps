@@ -1,0 +1,132 @@
+{
+  "runs": [
+    {
+      "start": "map",
+      "map": "c",
+      "entry": "BC",
+      "portals": [],
+      "no_prayer": true,
+      "steps": [
+        {
+          "op": "hold",
+          "ticks": 25
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.052,
+          "to": 0.175
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "hold": {
+            "look_right": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "floor",
+          "id": "c_f25",
+          "to": 0.84
+        },
+        {
+          "op": "assert",
+          "want": {
+            "hidden": [
+              "c_stone1",
+              "c_midboss"
+            ]
+          }
+        },
+        {
+          "op": "use",
+          "id": "c_fox1",
+          "run": false,
+          "r": 0.85,
+          "want": {
+            "pins": [
+              "c_stone1",
+              "c_midboss"
+            ],
+            "marks": {
+              "found": [
+                "c_fox1"
+              ]
+            }
+          }
+        },
+        {
+          "op": "floor",
+          "id": "c_f25",
+          "from": 0.84,
+          "to": 0
+        },
+        {
+          "op": "hold",
+          "ticks": 20,
+          "hold": {
+            "look_left": 1
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.175,
+          "to": 0.63,
+          "view": "c-found-approach"
+        },
+        {
+          "op": "floor",
+          "id": "c_f1",
+          "from": 0.63,
+          "to": 0.698,
+          "view": "c-found-fork"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 11,
+          "view": "c-found-atlas"
+        },
+        {
+          "op": "hold",
+          "ticks": 1,
+          "hold": {
+            "map": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 14,
+          "view": "c-found-closed"
+        },
+        {
+          "op": "hold",
+          "ticks": 13,
+          "hold": {
+            "look_left": 1.0
+          }
+        },
+        {
+          "op": "hold",
+          "ticks": 12,
+          "view": "c-found-left"
+        }
+      ]
+    }
+  ]
+}

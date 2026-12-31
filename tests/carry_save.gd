@@ -4,9 +4,8 @@ extends SceneTree
 
 func _initialize():
 	var journey = load("res://src/journey.gd")
-	var save = {"v": 1, "map": "b", "prayer": "b_prayer", "fog": {}, "marks": {}, "stones": {}}
-	for key in journey.MARKS:
-		save.marks[key] = []
+	var save = {"v": 1, "map": "b", "prayer": "b_prayer", "fog": {"a": [], "b": [], "c": []}, "stones": {},
+		"marks": {"lesson": [], "taken": [], "found": [], "met": [], "hinted": []}}
 	var tests = [
 		[{}, true],
 		[{"a_stone1": {"at": "ground", "map": "b", "pos": [4.0, 36.5, -246.0]}}, true],
@@ -27,5 +26,69 @@ func _initialize():
 				if decoded.stones[id].at != save.stones[id].at:
 					quit(1)
 					return
-	print("stone decode PASS ", tests.size())
+	save.stones = {}
+	for key in save.marks:
+		var cut = save.duplicate(true)
+		cut.marks.erase(key)
+		if not journey._unpack(JSON.stringify(cut)).is_empty():
+			push_error("accepted a save without marks." + key)
+			quit(1)
+			return
+	var wide = save.duplicate(true)
+	wide.marks["extra"] = []
+	if not journey._unpack(JSON.stringify(wide)).is_empty():
+		push_error("accepted a save with an extra marks key")
+		quit(1)
+		return
+	var ids := 0
+	for stage in journey.STAGES:
+		var count := _registered(journey, stage)
+		if count == 0:
+			quit(1)
+			return
+		ids += count
+	print("stone decode PASS ", tests.size(), ", missing marks refused ", save.marks.size(), ", extra marks key refused, registered ids kept ", ids)
 	quit()
+
+
+# Every id the current maps can record survives decoding. One missing map, or one id or map the game no longer has, refuses the save.
+# Returns the number of ids kept, 0 on failure.
+func _registered(journey, stage) -> int:
+	var kinds = {"loot": "taken", "fox": "found", "npc": "met", "hint": "hinted"}
+	var full = {"v": 1, "map": "", "prayer": "", "fog": {}, "stones": {},
+		"marks": {"lesson": ["climb", "fire"], "taken": [], "found": [], "met": [], "hinted": []}}
+	for map in journey.STAGES[stage]:
+		full.fog[map] = [10, 391]
+		for row in load("res://maps/%s_data.gd" % map).get_script_constant_map()["DATA"].props:
+			if kinds.has(row.kind):
+				full.marks[kinds[row.kind]].append(row.id)
+			elif row.kind == "prayer":
+				full.map = map
+				full.prayer = row.id
+	var decoded = journey._unpack(JSON.stringify(full), stage)
+	var count := 0
+	for key in full.marks:
+		if decoded.is_empty() or decoded.marks[key].keys() != full.marks[key]:
+			push_error("stage %d lost a registered id in marks.%s" % [stage, key])
+			return 0
+		count += full.marks[key].size()
+	var map = journey.STAGES[stage][0]
+	var broken = {}
+	for key in full.marks:
+		for id in [map + "_removed", "zz_" + key, "zz", ""] + (["climb", full.marks.found[0]] if key in ["taken", "met", "hinted"] else []):
+			var left = full.duplicate(true)
+			left.marks[key].append(id)
+			broken["marks.%s with '%s'" % [key, id]] = left
+	for gone in journey.STAGES[stage]:
+		var cut = full.duplicate(true)
+		cut.fog.erase(gone)
+		broken["fog without " + gone] = cut
+	for id in ["zz", map + "_removed", "../main", ""]:
+		var left = full.duplicate(true)
+		left.fog[id] = [1]
+		broken["fog with '%s'" % id] = left
+	for title in broken:
+		if not journey._unpack(JSON.stringify(broken[title]), stage).is_empty():
+			push_error("stage %d accepted %s" % [stage, title])
+			return 0
+	return count

@@ -1,6 +1,12 @@
 # 인수 검수 기준
 
-**1스테이지 세 맵 아트 투입 보류.** [전수 검수와 재시험](https://github.com/batteryhob/saejae-maps/tree/stage-2/docs/reaudit) · [1스테이지 현재 판정표](evidence/stage1-review.json)
+**3스테이지 G~I · 2관 여름 계곡** · [기술 재검사](summer/technical/README.md) · [플레이 시점과 상공도](summer/technical/screens.md) · [강변·낙차·배치 기준](summer/technical/water.md) · [A~I 게임 전용 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/907e09825fcce7c4e30352571ac1b485b639f8d9)
+
+Godot 4.7.2에서 타이틀의 3스테이지를 골라 시작한다. 기술 검수와 별도로 처음 플레이하는 사람의 관찰과 최종 아트 착수 판단은 사용자에게 남아 있다.
+
+**A~F 기술 검수 완료 · 사용자 최종 승인 대기** · [최종 검사와 실제 화면](final/README.md) · [게임 전용 Godot 프로젝트 ZIP](https://codeload.github.com/batteryhob/saejae-maps/zip/9557ab2ac514a2445e801912d6d0b817f97d1f43) · [아트 배치 API](hydro/api.md) · [이전 하상·동선 검수](art-review/README.md)
+
+[공개 기준판의 검수](reaudit/README.md) · [첫 수정판 기록 · 현재 판정에서 제외](rework/README.md)
 
 ## 1스테이지 과거 기술 기록
 

@@ -1,0 +1,437 @@
+{
+  "a": {
+    "source": {
+      "maps/a_data.gd": "f9b6c56f96c0cdd0abe5056b76e07085335bba637487010b6e8ed5d84c16d815",
+      "maps/a_water.gd": "acbcb907435d6f396b88e92628a5bcde8d3fc74e2553c947395ec317cc698388"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "water": 0,
+      "hide": 0
+    },
+    "cells": 3920,
+    "signal": 72,
+    "show": 37,
+    "hide": 35,
+    "needs_pitch": 9,
+    "kick": 16,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {},
+    "hydro": {
+      "reaches": 2,
+      "falls": 1,
+      "samples": 26964,
+      "vertical": 694,
+      "dry": 0,
+      "max_rise_plan_m": 0.0,
+      "max_rise_at_m": 0.0,
+      "fall_rise_m": 0.0,
+      "raw_matches": true
+    }
+  },
+  "b": {
+    "source": {
+      "maps/b_data.gd": "c5989aa5e80b1df071cd8917fe61e3b2015083237d57efb1a43ed3c58bae4235"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "hide": 0
+    },
+    "cells": 4774,
+    "signal": 82,
+    "show": 47,
+    "hide": 35,
+    "needs_pitch": 20,
+    "kick": 8,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {
+      "b_b20-b_a1": [
+        0,
+        4
+      ]
+    }
+  },
+  "c": {
+    "source": {
+      "maps/c_data.gd": "e7a2cdb659529de2485a72f54d673606939a070693f951600b1551a9dc137bed"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "hide": 0
+    },
+    "cells": 5185,
+    "signal": 85,
+    "show": 63,
+    "hide": 22,
+    "needs_pitch": 31,
+    "kick": 9,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {}
+  },
+  "d": {
+    "source": {
+      "maps/d_data.gd": "da5431bf2420564e2313ace201f11ee106f487d35832897018d13c10936757ff",
+      "maps/d_water.gd": "a80e69b1136dc572358076827dc074bdeea7cd163eece2bf79288b57d2c05f02"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "water": 0,
+      "hide": 0
+    },
+    "cells": 5310,
+    "signal": 50,
+    "show": 20,
+    "hide": 30,
+    "needs_pitch": 2,
+    "kick": 8,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {},
+    "hydro": {
+      "reaches": 6,
+      "falls": 2,
+      "samples": 42949,
+      "vertical": 1802,
+      "dry": 0,
+      "max_rise_plan_m": 0.0,
+      "max_rise_at_m": 3.890114805926714e-05,
+      "fall_rise_m": 0.0,
+      "raw_matches": false
+    }
+  },
+  "e": {
+    "source": {
+      "maps/e_data.gd": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "hide": 0
+    },
+    "cells": 4740,
+    "signal": 32,
+    "show": 14,
+    "hide": 18,
+    "needs_pitch": 2,
+    "kick": 8,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {}
+  },
+  "f": {
+    "source": {
+      "maps/f_data.gd": "907194a4857b5a3786fa49cb7c184e8d704e997d1c2c32bd0c427540e73482ce",
+      "maps/f_water.gd": "52dcd088e3577ea8e206df3720ffb1d6a88c9ec9061f9d180f1104c875df794c"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "water": 0,
+      "hide": 0
+    },
+    "cells": 5200,
+    "signal": 36,
+    "show": 19,
+    "hide": 17,
+    "needs_pitch": 7,
+    "kick": 6,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {},
+    "hydro": {
+      "reaches": 2,
+      "falls": 1,
+      "samples": 11602,
+      "vertical": 224,
+      "dry": 0,
+      "max_rise_plan_m": 0.0,
+      "max_rise_at_m": 0.0,
+      "fall_rise_m": 0.0,
+      "raw_matches": true
+    }
+  },
+  "g": {
+    "source": {
+      "maps/g_data.gd": "a157f57a0c8203d0fd323aecd14a3585388eaf849d63fd433fa97e619fb02775",
+      "maps/g_water.gd": "2b939a9073f1aac8afc5165e8962b2827527665efbd622fe654627eeb5efc0ad"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "water": 0,
+      "hide": 0
+    },
+    "cells": 5580,
+    "signal": 32,
+    "show": 14,
+    "hide": 18,
+    "needs_pitch": 1,
+    "kick": 8,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {
+      "g_b11-g_prayer": [
+        1,
+        0
+      ],
+      "g_b13-g_a3": [
+        0,
+        12
+      ]
+    },
+    "hydro": {
+      "reaches": 9,
+      "falls": 4,
+      "samples": 50952,
+      "vertical": 4781,
+      "dry": 0,
+      "max_rise_plan_m": 0.0,
+      "max_rise_at_m": 0.002232384410007171,
+      "fall_rise_m": 0.0,
+      "raw_matches": true
+    }
+  },
+  "h": {
+    "source": {
+      "maps/h_data.gd": "ab297236487b4225598033972be734376bda0f6fdff69367f70cdf66a563e4e0",
+      "maps/h_water.gd": "7628bc5e655f5f95acc14689ade7499b127dee62ecb04490ae1de0ab1114eff9"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "water": 0,
+      "hide": 0
+    },
+    "cells": 5544,
+    "signal": 26,
+    "show": 11,
+    "hide": 15,
+    "needs_pitch": 2,
+    "kick": 15,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {},
+    "hydro": {
+      "reaches": 4,
+      "falls": 3,
+      "samples": 30542,
+      "vertical": 3588,
+      "dry": 0,
+      "max_rise_plan_m": 0.0,
+      "max_rise_at_m": 3.504859839686958e-06,
+      "fall_rise_m": 0.0,
+      "raw_matches": true
+    }
+  },
+  "i": {
+    "source": {
+      "maps/i_data.gd": "93b3986e76032cf5c01e4ca0e058521a00146454b1e0be967b9b6e37dd92a9b2",
+      "maps/i_water.gd": "39083aa0a43c6f8ce33ad230013492df36bffe2bbb9b1f8724450820f0e3a6fc"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "water": 0,
+      "hide": 0
+    },
+    "cells": 5589,
+    "signal": 17,
+    "show": 9,
+    "hide": 8,
+    "needs_pitch": 4,
+    "kick": 6,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {},
+    "hydro": {
+      "reaches": 7,
+      "falls": 4,
+      "samples": 62893,
+      "vertical": 6404,
+      "dry": 0,
+      "max_rise_plan_m": 0.0,
+      "max_rise_at_m": 0.0009694528208612496,
+      "fall_rise_m": 0.0,
+      "raw_matches": true
+    }
+  },
+  "j": {
+    "source": {
+      "maps/j_data.gd": "77936ba92d53a6501f9e319689a216a68870a263d7efe6fc961d38478193be66",
+      "maps/j_water.gd": "3d7647569af0398e4d5256b9639ad001eedbc8285ed25ac66da96c08f6399e18"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "water": 0,
+      "hide": 0
+    },
+    "cells": 5494,
+    "signal": 30,
+    "show": 12,
+    "hide": 18,
+    "needs_pitch": 4,
+    "kick": 8,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {},
+    "hydro": {
+      "reaches": 2,
+      "falls": 1,
+      "samples": 18056,
+      "vertical": 109,
+      "dry": 0,
+      "max_rise_plan_m": 0.0,
+      "max_rise_at_m": 0.0,
+      "fall_rise_m": 0.0,
+      "raw_matches": true
+    }
+  },
+  "k": {
+    "source": {
+      "maps/k_data.gd": "381edb4b06e82d73cddd4386f3f05151d281209d0b5e1dc770109906172c00a4"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "hide": 0
+    },
+    "cells": 5580,
+    "signal": 50,
+    "show": 25,
+    "hide": 25,
+    "needs_pitch": 7,
+    "kick": 15,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {}
+  },
+  "l": {
+    "source": {
+      "maps/l_data.gd": "7a81e5fa7445a6a1118175c911cd79d09818e15ac685a490bcc601837d65e943"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "hide": 0
+    },
+    "cells": 5568,
+    "signal": 26,
+    "show": 15,
+    "hide": 11,
+    "needs_pitch": 8,
+    "kick": 8,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {}
+  },
+  "m": {
+    "source": {
+      "maps/m_data.gd": "7f869243785c96a07f828954916324c5714ca3c78d760f8161fc11d9f389ef0b"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "hide": 0
+    },
+    "cells": 5550,
+    "signal": 25,
+    "show": 13,
+    "hide": 12,
+    "needs_pitch": 7,
+    "kick": 10,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {}
+  },
+  "n": {
+    "source": {
+      "maps/n_data.gd": "6d71658815fda0e0abd46a5bb2a28151ff36d19a81005bcc90c181f0f4b9966e"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "hide": 0
+    },
+    "cells": 5472,
+    "signal": 36,
+    "show": 11,
+    "hide": 25,
+    "needs_pitch": 7,
+    "kick": 12,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {}
+  },
+  "o": {
+    "source": {
+      "maps/o_data.gd": "a58ce7dce5bdb9b82f56a3d62abe870d43dfc90b7fb22a88d5ca9d567e156c25"
+    },
+    "codes": {
+      "place": 0,
+      "sight": 0,
+      "hide": 0
+    },
+    "cells": 5625,
+    "signal": 59,
+    "show": 39,
+    "hide": 20,
+    "needs_pitch": 21,
+    "kick": 12,
+    "eyes_failed": [],
+    "show_failed": [],
+    "visible_at_mark": [],
+    "visible_at_foot": [],
+    "not_grounded": [],
+    "tilt_peeks": {}
+  }
+}

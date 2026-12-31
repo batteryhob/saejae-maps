@@ -1,0 +1,24 @@
+{"runs": [
+  {"start": "map", "map": "m", "entry": "start", "steps": [
+    {"op": "hold", "ticks": 20},
+    {"op": "floor", "id": "m_f1", "from": 0.015, "to": 1},
+    {"op": "floor", "id": "m_f17", "from": 0, "to": 0.549},
+    {"op": "use", "id": "m_gotgam4"},
+    {"op": "floor", "id": "m_f17", "from": 0.549, "to": 1},
+    {"op": "use", "id": "m_artisan"},
+    {"at": [-53, 31, 118.2], "dy": 3, "op": "go", "r": 0.25, "run": false},
+    {"op": "hold", "ticks": 16},
+    {"hold": {"look_left": 1}, "op": "hold", "ticks": 59},
+    {"op": "hold", "ticks": 16},
+    {"op": "climb", "wall": "m_w4", "steps": [
+      {"hold": {"move_forward": 1}, "name": "attach-p1", "ticks": 200, "until": "climb"},
+      {"hold": {"move_forward": 1}, "name": "p1", "ticks": 1300, "until": "ground"},
+      {"expect": "ground", "name": "rest-p1", "ticks": 56},
+      {"hold": {"move_forward": 1}, "name": "attach-p2", "ticks": 200, "until": "climb"},
+      {"expect": "climb", "hold": {"move_forward": 0.392, "move_left": 0.92}, "name": "shift-p2", "ticks": 279},
+      {"hold": {"move_forward": 1}, "name": "p2", "ticks": 1300, "until": "ground"},
+      {"expect": "ground", "name": "rest-p2", "ticks": 67},
+      {"hold": {"move_forward": 1}, "name": "attach-rim", "ticks": 200, "until": "climb"},
+      {"hold": {"move_forward": 1}, "name": "rim", "ticks": 1300, "until": "ground"}]},
+    {"op": "floor", "id": "m_f19", "from": 0.647, "to": 1}]}
+]}

@@ -1,0 +1,9 @@
+{"runs": [
+  {"start": "map", "map": "m", "entry": "start", "no_collection": true, "no_prayer": true, "steps": [
+    {"op": "hold", "ticks": 20},
+    {"op": "floor", "id": "m_f1", "from": 0.015, "to": 1},
+    {"op": "floor", "id": "m_f19", "from": 1, "to": 0.285},
+    {"op": "floor", "id": "m_f22", "from": 1, "to": 0},
+    {"op": "floor", "id": "m_f6", "from": 0, "to": 1},
+    {"op": "floor", "id": "m_f7", "from": 0, "to": 0.55}]}
+]}

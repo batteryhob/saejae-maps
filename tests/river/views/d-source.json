@@ -1,0 +1,11 @@
+[
+ {"id": "target-line", "x": -151, "z": -38, "yaw_deg": 180, "pitch_deg": -8},
+ {"id": "target-gate", "x": -150, "z": -30, "yaw_deg": 200, "pitch_deg": -8},
+ {"id": "spring-above", "x": -141, "z": -5, "yaw_deg": 176, "pitch_deg": -8},
+ {"id": "spring-side", "x": -143.5, "z": 8, "yaw_deg": 78, "pitch_deg": -8},
+ {"id": "spring-below", "x": -154.5, "z": 27.5, "yaw_deg": -28, "pitch_deg": -8},
+ {"id": "bend-up", "x": -165.3, "z": 50, "yaw_deg": -12, "pitch_deg": -8},
+ {"id": "bend-down", "x": -165.3, "z": 50, "yaw_deg": 205, "pitch_deg": -8},
+ {"id": "valley-up", "x": -118.5, "z": 85.4, "yaw_deg": 78, "pitch_deg": -8},
+ {"id": "valley-down", "x": -118.5, "z": 85.4, "yaw_deg": -118, "pitch_deg": -8}
+]

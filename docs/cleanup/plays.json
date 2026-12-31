@@ -1,0 +1,164 @@
+{
+  "tests/plans/gate-left.json": {
+    "stage": 1,
+    "plan_sha256": "7161542b8aa3a84d621acb149f95e37b581f44a599094122b672d4e6d4a7d840",
+    "phases": [
+      {
+        "ticks": 34205,
+        "start": "new",
+        "frames_sha256": "9dec1b17df0f8dea3fb578f311152f47c6b908687b09043e3c2f8a6ad999531b",
+        "events_sha256": "960c603b143158198f9f494514e53575f561cd2877e191b53119d039b97073c2"
+      }
+    ]
+  },
+  "tests/plans/round-trip.json": {
+    "stage": 1,
+    "plan_sha256": "db87622b98b4fb048e8efc21625000552d5c6d038abe5fa85f2f61d7feb5909a",
+    "phases": [
+      {
+        "ticks": 39827,
+        "start": "map",
+        "frames_sha256": "52d0d79271af4242fabfc2ec5b41254260e9fd97441f622108e730f8b86f20b4",
+        "events_sha256": "7c67e56a0d6dd908e1141465cb75863d228602cc117adf8da9df6df4d8cfa540"
+      }
+    ]
+  },
+  "tests/plans/stones-loop.json": {
+    "stage": 1,
+    "plan_sha256": "6205ed890e1653ee2ba5ccdad3169b92b229b97375ec13c21fe602f775a46743",
+    "phases": [
+      {
+        "ticks": 62556,
+        "start": "new",
+        "frames_sha256": "7854494024b4ef56ca94132738524001e3b33ac82774e9ef9c7d630f1c09c6a7",
+        "events_sha256": "1f4ac079dee57c0f3747568dc723a429064e098c5e9f5bd1ffcfe849ff5d03cd"
+      },
+      {
+        "ticks": 70,
+        "start": "resume",
+        "frames_sha256": "f0015fae9713adb5a595bd95fd04f6192d7d186b4de5349b97c4dc38958afc24",
+        "events_sha256": "a08b852c155de12e0173dcb9128826b087db6cdd2ed6b8a85eeffbffa672b524"
+      }
+    ]
+  },
+  "tests/reaudit/second/first-walk.json": {
+    "stage": 2,
+    "plan_sha256": "87026934342f3986ad49cf25560b0ddd35b9c501d6530afb260b2cceef5ae64d",
+    "phases": [
+      {
+        "ticks": 31414,
+        "start": "new",
+        "frames_sha256": "dd93ee932661992b621d0636b6095afe0e41cfe97a0af38d605a8afb4edfb139",
+        "events_sha256": "1b0b274b0dae00f6e5846e6e402bcaad0cc085f986f9159ea2f3493dfa3633cb"
+      }
+    ]
+  },
+  "tests/spring/qa-travel/plans/cross/gate-main.json": {
+    "stage": 2,
+    "plan_sha256": "8c0439641bb5e5a0c547e2fd2d2ec0b756ec475ab503d1f16b27113fc7ee3619",
+    "phases": [
+      {
+        "ticks": 47602,
+        "start": "new",
+        "frames_sha256": "dd3f0ec58868182fbb097fedc79235079df946513c862f07aee834991858db6a",
+        "events_sha256": "f5400bb274a2b7e422d6f598656d95c16396f3c6c9f769697bb74cb867924225"
+      }
+    ]
+  },
+  "final-story": {
+    "stage": 3,
+    "plan_sha256": "172915a47bacbaebfa7bca86db50c88865f04e987f9c4f169f31b7cedd75e267",
+    "phases": [
+      {
+        "ticks": 51659,
+        "start": "new",
+        "frames_sha256": "3ddc1e649dfba7b95b0fa13f72551bca2afc84a2a5190c84169ee60d9cbd42bc",
+        "events_sha256": "149897eaa22e31ac5fb664af280c826ad63865be240b8a911963f017cdebf6dc"
+      }
+    ]
+  },
+  "tests/summer/g/carry-wall-pad.json": {
+    "stage": 3,
+    "plan_sha256": "f4b3a0ac912a7f8d05e47353e70d2e7e69c2b0be79e435969b0a7a7d486d07f5",
+    "phases": [
+      {
+        "ticks": 20253,
+        "start": "map",
+        "frames_sha256": "1fe9ba83abd7db1ec9fe6c9975aca9f9e94bfef4eff95d2a32a7999e6232249b",
+        "events_sha256": "290455cbaa5adaf2981ca0bea293529aa8c7e85e5f7f9388c2bc5566a49c9a6e"
+      }
+    ]
+  },
+  "tests/summer/h/fox.json": {
+    "stage": 3,
+    "plan_sha256": "3976cb2484c7241b15f5f1b4a2a564ef2bfc433f3157c6ce5ace80e92fb36d7a",
+    "phases": [
+      {
+        "ticks": 7761,
+        "start": "map",
+        "frames_sha256": "892fad5420ddb26e1dc9628165d2279d797e67f3988e734f14903e4f0e8d94b6",
+        "events_sha256": "11d0a84fd6a66101e4e29cfaef47ddcf74a4d88d36c4f0739cdc6d7057b6fc42"
+      }
+    ]
+  },
+  "tests/summer/i/shallows.json": {
+    "stage": 3,
+    "plan_sha256": "a7971cfdf53ac7ce2ad0bc23c7b3a8eab370582430f47b7b491c696e4aadb190",
+    "phases": [
+      {
+        "ticks": 4300,
+        "start": "map",
+        "frames_sha256": "10013d2a5354e9c11b4cd64086112c8edf3b05f28d0aa46ab30844128f576889",
+        "events_sha256": "af64c897dca77ace6bb36b6f647bcf65aeb82e27fbe31c0eef9e67c852068cc2"
+      }
+    ]
+  },
+  "saves-all": {
+    "stage": 3,
+    "plan_sha256": "547378c28c600f8c2339563979e30a6394ccbe486b5d226c3ca61f5bdbc850ad",
+    "phases": [
+      {
+        "ticks": 68029,
+        "start": "new",
+        "frames_sha256": "c3eb10e19e54a6cc0c5b41eac8d3fa67c0b08b222cce6662f3f17dd30353727c",
+        "events_sha256": "7a2a261c98cfc087c12412698ce952d0218102537d16e34b939a34aaea9a912d"
+      },
+      {
+        "ticks": 8773,
+        "start": "resume",
+        "frames_sha256": "1e719c74d129d2faab64cf381000cbe339a869e8d639bec5bf9bd0fb7c631052",
+        "events_sha256": "6979b563d55159a0d89022dee1964e5030b11b31e23b1e77a75cb5d56d9db145"
+      },
+      {
+        "ticks": 47057,
+        "start": "resume",
+        "frames_sha256": "7a9f6c1bd5911f5fbdd7f5248ab045542bef2b0d09ed6d192c96a12cf8c42301",
+        "events_sha256": "3a946edce17c0b003a7feafb828cb2a3d74fb30a3fba33f2f09ab5e2e06cac23"
+      }
+    ]
+  },
+  "saves-cross": {
+    "stage": 3,
+    "plan_sha256": "354803e9f9188e31e2e5d11d62f926d98c18058729989a7f57d0f455ce831966",
+    "phases": [
+      {
+        "ticks": 12568,
+        "start": "new",
+        "frames_sha256": "7e147c1b8bebb61a3ac1d706c2073ae5c97bf54d2e0c07f6b5a2ea1c9112af49",
+        "events_sha256": "8a353cf332790ec28752d4ec30a93220833a43517b031b276ca9057abe7263ac"
+      },
+      {
+        "ticks": 2199,
+        "start": "resume",
+        "frames_sha256": "05eda9a2c7e13e7c2da02746ac84b691b36ed13ead5ab0f2a2fd6f0ba2cd3b3c",
+        "events_sha256": "17be7b768a96c0f1b4a3e28120493f93aae2a3e7e248c0f4a02a8a32670f116b"
+      },
+      {
+        "ticks": 2231,
+        "start": "resume",
+        "frames_sha256": "e7f50d8084d2f5cc2277d3f284e11964c3eb351b34ef8a701a0792a4980386d1",
+        "events_sha256": "0b5068f042b2412e577eaec26dba0b82a39c75ca7bd64d7a056870f2cbc8150c"
+      }
+    ]
+  }
+}

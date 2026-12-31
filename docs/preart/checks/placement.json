@@ -1,0 +1,374 @@
+{
+  "a": {
+    "allowed": {
+      "low": 1181,
+      "rock": 963,
+      "tree": 194
+    },
+    "cells": 3920,
+    "conflicts": 0,
+    "id": "a",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 16,
+      "samples": 80
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "f9b6c56f96c0cdd0abe5056b76e07085335bba637487010b6e8ed5d84c16d815",
+    "mismatches": 0,
+    "observations": 27,
+    "protected_samples": {
+      "a_l1": 147
+    },
+    "same": true,
+    "step_m": 8.0
+  },
+  "b": {
+    "allowed": {
+      "low": 1150,
+      "rock": 945,
+      "tree": 186
+    },
+    "cells": 4774,
+    "conflicts": 0,
+    "id": "b",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 8,
+      "samples": 40
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "c5989aa5e80b1df071cd8917fe61e3b2015083237d57efb1a43ed3c58bae4235",
+    "mismatches": 0,
+    "observations": 39,
+    "protected_samples": {
+      "b_l1": 174
+    },
+    "same": true,
+    "step_m": 8.0
+  },
+  "c": {
+    "allowed": {
+      "low": 2520,
+      "rock": 2223,
+      "tree": 297
+    },
+    "cells": 5185,
+    "conflicts": 0,
+    "id": "c",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 9,
+      "samples": 45
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "e7a2cdb659529de2485a72f54d673606939a070693f951600b1551a9dc137bed",
+    "mismatches": 0,
+    "observations": 35,
+    "protected_samples": {},
+    "same": true,
+    "step_m": 8.0
+  },
+  "d": {
+    "allowed": {
+      "low": 2181,
+      "rock": 1911,
+      "tree": 203
+    },
+    "cells": 5310,
+    "conflicts": 0,
+    "id": "d",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 8,
+      "samples": 40
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "da5431bf2420564e2313ace201f11ee106f487d35832897018d13c10936757ff",
+    "mismatches": 0,
+    "observations": 21,
+    "protected_samples": {},
+    "same": true,
+    "step_m": 8.0
+  },
+  "e": {
+    "allowed": {
+      "low": 1870,
+      "rock": 1660,
+      "tree": 192
+    },
+    "cells": 4740,
+    "conflicts": 0,
+    "id": "e",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 8,
+      "samples": 40
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "b0f214db72eaade2c9899efb13627ff8eedfe960785a0423d2610881ac054d3e",
+    "mismatches": 0,
+    "observations": 14,
+    "protected_samples": {},
+    "same": true,
+    "step_m": 8.0
+  },
+  "f": {
+    "allowed": {
+      "low": 1704,
+      "rock": 1421,
+      "tree": 423
+    },
+    "cells": 5200,
+    "conflicts": 0,
+    "id": "f",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 6,
+      "samples": 30
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "907194a4857b5a3786fa49cb7c184e8d704e997d1c2c32bd0c427540e73482ce",
+    "mismatches": 0,
+    "observations": 24,
+    "protected_samples": {
+      "f_l1": 294
+    },
+    "same": true,
+    "step_m": 8.0
+  },
+  "g": {
+    "allowed": {
+      "low": 2163,
+      "rock": 1764,
+      "tree": 298
+    },
+    "cells": 5580,
+    "conflicts": 0,
+    "id": "g",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 8,
+      "samples": 40
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "a157f57a0c8203d0fd323aecd14a3585388eaf849d63fd433fa97e619fb02775",
+    "mismatches": 0,
+    "observations": 13,
+    "protected_samples": {},
+    "same": true,
+    "step_m": 8.0
+  },
+  "h": {
+    "allowed": {
+      "low": 1767,
+      "rock": 1381,
+      "tree": 237
+    },
+    "cells": 5544,
+    "conflicts": 0,
+    "id": "h",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 15,
+      "samples": 75
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "ab297236487b4225598033972be734376bda0f6fdff69367f70cdf66a563e4e0",
+    "mismatches": 0,
+    "observations": 17,
+    "protected_samples": {},
+    "same": true,
+    "step_m": 8.0
+  },
+  "i": {
+    "allowed": {
+      "low": 1242,
+      "rock": 796,
+      "tree": 309
+    },
+    "cells": 5589,
+    "conflicts": 0,
+    "id": "i",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 6,
+      "samples": 30
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "93b3986e76032cf5c01e4ca0e058521a00146454b1e0be967b9b6e37dd92a9b2",
+    "mismatches": 0,
+    "observations": 12,
+    "protected_samples": {},
+    "same": true,
+    "step_m": 8.0
+  },
+  "j": {
+    "allowed": {
+      "low": 1834,
+      "rock": 1431,
+      "tree": 419
+    },
+    "cells": 5494,
+    "conflicts": 0,
+    "id": "j",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 8,
+      "samples": 40
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "77936ba92d53a6501f9e319689a216a68870a263d7efe6fc961d38478193be66",
+    "mismatches": 0,
+    "observations": 11,
+    "protected_samples": {},
+    "same": true,
+    "step_m": 8.0
+  },
+  "k": {
+    "allowed": {
+      "low": 1026,
+      "rock": 735,
+      "tree": 198
+    },
+    "cells": 5580,
+    "conflicts": 0,
+    "id": "k",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 15,
+      "samples": 75
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "381edb4b06e82d73cddd4386f3f05151d281209d0b5e1dc770109906172c00a4",
+    "mismatches": 0,
+    "observations": 21,
+    "protected_samples": {
+      "k_l1": 690,
+      "k_l2": 813
+    },
+    "same": true,
+    "step_m": 8.0
+  },
+  "l": {
+    "allowed": {
+      "low": 1150,
+      "rock": 810,
+      "tree": 318
+    },
+    "cells": 5568,
+    "conflicts": 0,
+    "id": "l",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 8,
+      "samples": 40
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "7a81e5fa7445a6a1118175c911cd79d09818e15ac685a490bcc601837d65e943",
+    "mismatches": 0,
+    "observations": 20,
+    "protected_samples": {},
+    "same": true,
+    "step_m": 8.0
+  },
+  "m": {
+    "allowed": {
+      "low": 1688,
+      "rock": 1204,
+      "tree": 235
+    },
+    "cells": 5550,
+    "conflicts": 0,
+    "id": "m",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 10,
+      "samples": 50
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "7f869243785c96a07f828954916324c5714ca3c78d760f8161fc11d9f389ef0b",
+    "mismatches": 0,
+    "observations": 12,
+    "protected_samples": {
+      "m_s1": 761,
+      "m_s2": 2044
+    },
+    "same": true,
+    "step_m": 8.0
+  },
+  "n": {
+    "allowed": {
+      "low": 1193,
+      "rock": 789,
+      "tree": 236
+    },
+    "cells": 5472,
+    "conflicts": 0,
+    "id": "n",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 12,
+      "samples": 60
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "6d71658815fda0e0abd46a5bb2a28151ff36d19a81005bcc90c181f0f4b9966e",
+    "mismatches": 0,
+    "observations": 12,
+    "protected_samples": {},
+    "same": true,
+    "step_m": 8.0
+  },
+  "o": {
+    "allowed": {
+      "low": 972,
+      "rock": 555,
+      "tree": 331
+    },
+    "cells": 5625,
+    "conflicts": 0,
+    "id": "o",
+    "invalid_accepted": 0,
+    "kick": {
+      "errors": 0,
+      "lines": 12,
+      "samples": 60
+    },
+    "land_sha256": "7c75773848cce5679007cf078664bc69dc398a9f628ee0bfef969d434c912900",
+    "leaks": 0,
+    "map_sha256": "a58ce7dce5bdb9b82f56a3d62abe870d43dfc90b7fb22a88d5ca9d567e156c25",
+    "mismatches": 0,
+    "observations": 20,
+    "protected_samples": {},
+    "same": true,
+    "step_m": 8.0
+  }
+}

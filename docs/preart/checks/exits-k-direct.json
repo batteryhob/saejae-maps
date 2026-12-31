@@ -1,0 +1,161 @@
+{
+ "runs": [
+  {
+   "start": "map",
+   "map": "k",
+   "entry": "k_prayer",
+   "no_prayer": true,
+   "no_collection": true,
+   "steps": [
+    {
+     "op": "hold",
+     "ticks": 20,
+     "sample": "k_prayer",
+     "want": {
+      "state": "ground",
+      "map": "k"
+     }
+    },
+    {
+     "op": "go",
+     "at": [
+      -120,
+      274.37,
+      -275
+     ]
+    },
+    {
+     "op": "floor",
+     "id": "k_fu4",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      -56,
+      272.0,
+      -282
+     ]
+    },
+    {
+     "op": "floor",
+     "id": "k_fu1",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      -2,
+      268.15,
+      -229
+     ]
+    },
+    {
+     "op": "floor",
+     "id": "k_fh",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "floor",
+     "id": "k_fr",
+     "from": 0.443,
+     "to": 1
+    },
+    {
+     "op": "floor",
+     "id": "k_fx0",
+     "from": 1,
+     "to": 0
+    },
+    {
+     "op": "go",
+     "at": [
+      0,
+      147.7,
+      -140
+     ]
+    },
+    {
+     "op": "go",
+     "at": [
+      -10,
+      147.6,
+      -133
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "on_k_p4",
+     "want": {
+      "state": "ground",
+      "map": "k"
+     }
+    },
+    {
+     "op": "go",
+     "at": [
+      -5.5,
+      147.4,
+      -121
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -6,
+      149,
+      -110
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "on_k_ft",
+     "want": {
+      "state": "ground",
+      "map": "k"
+     }
+    },
+    {
+     "op": "go",
+     "at": [
+      -5.5,
+      147.4,
+      -121
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "go",
+     "at": [
+      -10,
+      147.6,
+      -133
+     ],
+     "r": 0.5,
+     "dy": 3
+    },
+    {
+     "op": "hold",
+     "ticks": 10,
+     "sample": "back_on_k_p4",
+     "want": {
+      "state": "ground",
+      "map": "k"
+     }
+    }
+   ]
+  }
+ ]
+}

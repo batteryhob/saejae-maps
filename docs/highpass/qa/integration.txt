@@ -1,0 +1,15 @@
+Godot 4.7.2
+commit 4c9351e02de4cd042538ea9b0829fffd60f8f579
+runtime 3509889683c78782f63754af26742b2e327b945d98993a8ffe62438349c39af3
+python3 -B tests/highpass/contract/run.py --live 4 5
+통과  rules      723건   67.9초
+통과  quest       59건    4.1초
+통과  slots      241건    5.8초
+통과  title       44건   50.0초
+통과  kick4      550건  165.2초
+통과  kick5      489건  150.5초
+통과  travel4     98건  155.7초
+통과  resume4     22건   62.8초
+통과  travel5     83건  105.1초
+통과  resume5     22건   55.3초
+모두 통과

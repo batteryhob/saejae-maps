@@ -6,9 +6,9 @@ extends CanvasLayer
 ## 솟은 바위와 벽을 오를 길은 화면에 알리지 않는다.
 
 const Atlas := preload("res://src/view/atlas.gd")
-const FONT_PATH := "res://fonts/NanumGothic-Bold.ttf"
-const INK := Color(0.08, 0.08, 0.08)
-const CHALK := Color(0.96, 0.96, 0.96)
+const UIFont := preload("res://src/ui_font.gd")
+const INK := Atlas.INK
+const CHALK := Atlas.CHALK
 const TALK_WIDTH := 720.0  # 알림 한 줄의 폭
 const TALK_SIZE := 22
 const LOW_STAMINA := 0.25
@@ -28,6 +28,13 @@ const CHOICES := [  # [항목, 고르면 되묻는 말]
 const CONTROLS := [["{move_forward}", "걷기, 벽에서 옮겨 짚기"], ["{look_up}", "둘러보기"], ["{run}", "달리기"],
 	["{attack}", "칼, 든 돌은 떨어진다"], ["{jump}", "뛰기"], ["{dodge}", "피하기, 벽에서 손 놓기"], ["{kick}", "발차기"],
 	["{interact}", "살피기, 돌 들고 놓기"], ["{map}", "지도"], ["{menu}", "쉬기"]]
+const ENDINGS := {  # 관문이 있는 맵 → 조건을 채우고 관문에 섰을 때의 말. 보스 장면은 본편 몫이다
+	"c": "산군전 앞에 섰다. 1스테이지 탐험은 여기까지다.",
+	"f": "성황신의 치마를 들고 성황신전 앞에 섰다. 2스테이지 탐험은 여기까지다.",
+	"i": "왕꾸구리의 흔적을 따라 2관에 닿았다. 3스테이지 탐험은 여기까지다.",
+	"l": "강철이의 사연과 승천을 도울 증표를 안고 3관에 닿았다. 4스테이지 탐험은 여기까지다.",
+	"o": "산신들의 놀이터를 올라 학주전 앞에 섰다. 5스테이지 탐험은 여기까지다.",
+}
 const MAKERS := {  # 기기 이름에 들어 있는 말. 여기에 없으면 xbox로 본다
 	"sony": ["ps3", "ps4", "ps5", "playstation", "sony", "dualshock", "dualsense"],
 	"nintendo": ["nintendo", "switch", "joy-con"],
@@ -39,7 +46,7 @@ var _token := RegEx.new()
 var _pad := "xbox"  # PADS의 이름. 키보드와 마우스를 쓰면 ""
 
 var _root := Control.new()
-var _font := FontFile.new()
+var _font := UIFont.get_font()
 var _atlas: Atlas
 var _height: Label
 var _height_from := "이 맵 기준"  # 높이를 재는 곳. 출발점까지 이어지면 "출발점 기준"이다
@@ -73,7 +80,7 @@ func setup(map: Node3D) -> void:
 	_token.compile(TOKEN)
 	_pad = _known_pad()
 	var player: CharacterBody3D = map.player
-	_full = (player.get_script() as GDScript).get_script_constant_map().get("STAMINA", 100.0)
+	_full = player.STAMINA
 	var progress: Dictionary = _journey.snapshot()
 	_climbed = "climb" in progress["marks"]["lesson"]
 	var start_y: Variant = _start_y(map.data)
@@ -85,7 +92,7 @@ func setup(map: Node3D) -> void:
 
 	_journey.notice.connect(_say)
 	_journey.saved.connect(_say.bind("기도를 마쳤다. 여기까지 저장했다.").unbind(1))
-	_journey.boss_reached.connect(_say.bind("산군전 앞에 섰다. 1스테이지 탐험은 여기까지다."))
+	_journey.boss_reached.connect(_on_boss_reached)
 	_journey.map_entered.connect(_announce.unbind(2))
 	_journey.travel_started.connect(_turn_to.bind("").unbind(3))
 	_journey.changed.connect(_on_changed)
@@ -95,12 +102,12 @@ func setup(map: Node3D) -> void:
 
 ## 맵이 바뀌는 동안에는 다음 HUD가 이어받으므로 마우스를 그대로 둔다.
 func _exit_tree() -> void:
-	if _journey != null and not _journey.traveling:
+	if not _journey.traveling:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _process(_delta: float) -> void:
-	if _map == null or _page != "":
+	if _page != "":
 		return
 	var now: Dictionary = _map.player.snapshot()
 	var climbing: bool = now["state"] in ["climb", "mantle"]
@@ -118,14 +125,14 @@ func _process(_delta: float) -> void:
 ## 맵 데이터만 읽으므로 어느 맵을 먼저 열어도, 다시 들러도 같다. 출발점까지 이어지지 않으면 null이다.
 static func _start_y(data: Dictionary, passed: Array = []) -> Variant:
 	var doors: Array[Dictionary] = []
-	for row: Dictionary in data.get("props", []):
+	for row: Dictionary in data["props"]:
 		if row["kind"] == "start":
 			return row["pos"].y
 		if row["kind"] == "portal" and not row["to"] in passed:
 			doors.append(row)
 	for door in doors:
-		var beyond := _data_of(door["to"])
-		for twin: Dictionary in beyond.get("props", []):
+		var beyond := Atlas.data_of(door["to"])
+		for twin: Dictionary in beyond["props"]:
 			if twin["id"] != door["id"] or twin["to"] != data["map"]:
 				continue
 			var there: Variant = _start_y(beyond, passed + [data["map"]])
@@ -134,22 +141,13 @@ static func _start_y(data: Dictionary, passed: Array = []) -> Variant:
 	return null
 
 
-## 이웃 맵의 데이터. 그 맵이 없으면 비어 있다.
-static func _data_of(map_id: String) -> Dictionary:
-	var path := "res://maps/%s_data.gd" % map_id
-	if not ResourceLoader.exists(path):
-		return {}
-	var script := load(path) as Script
-	return script.get_script_constant_map().get("DATA", {}) if script != null else {}
-
-
 # 화면 아래 -----------------------------------------------------------------
 
 func _show_prompt(focus: String) -> void:
 	var prop: Node3D = _map.piece(focus)
 	var text: String = prop.prompt() if prop != null else ""
 	if text != "" and prop.get_meta(&"kind") == "plinth":
-		text += "  %d / 4" % _journey.stacked()
+		text += "  %d / %d" % [_journey.stacked(), _journey.STAGE_STONES]
 	_prompt.visible = text != ""
 	_prompt_text.text = text
 
@@ -219,6 +217,10 @@ func _announce() -> void:
 	life.tween_callback(title.queue_free)
 
 
+func _on_boss_reached() -> void:
+	_say(ENDINGS[_map.data["map"]])
+
+
 func _on_topped(_wall_id: String, gain: float) -> void:
 	if gain >= 10.0:
 		_say("%d m를 올랐다." % roundi(gain))
@@ -239,7 +241,7 @@ func _on_changed(key: String, id: String) -> void:
 # 지도와 쉬는 화면 ------------------------------------------------------------
 
 func _physics_process(_delta: float) -> void:
-	if _map == null or _journey.traveling:
+	if _journey.traveling:
 		return
 	if _page == "":
 		if _resting and not _held(PLAY_ACTIONS):
@@ -425,9 +427,6 @@ static func _coda(word: String) -> String:
 # 세우기 -------------------------------------------------------------------
 
 func _build() -> void:
-	var error := _font.load_dynamic_font(FONT_PATH)
-	if error != OK:
-		push_error("hud: 글꼴을 열 수 없다: %s" % error_string(error))
 	var theme := Theme.new()
 	theme.default_font = _font
 	theme.default_font_size = 20

@@ -1,0 +1,26 @@
+{"runs": [
+  {"start": "map", "map": "m", "name": "yards-1-2", "entry": "start", "steps": [
+    {"op": "hold", "ticks": 20},
+    {"op": "floor", "id": "m_f1", "from": 0.015, "to": 1},
+    {"op": "go", "at": [-130.32, 16, 75.57], "r": 0.5, "dy": 2},
+    {"op": "rock_suite", "id": "m_snow1", "target": "m_dummy1", "limit": 60000},
+    {"op": "floor", "id": "m_f2", "from": 0, "to": 1},
+    {"op": "go", "at": [-10.67, 36, 15.03], "r": 0.5, "dy": 2},
+    {"op": "rock_suite", "id": "m_snow2", "target": "m_dummy3", "limit": 60000}]},
+  {"start": "map", "map": "m", "name": "yard-3", "entry": "start", "steps": [
+    {"op": "hold", "ticks": 20},
+    {"op": "floor", "id": "m_f1", "from": 0.015, "to": 1},
+    {"op": "floor", "id": "m_f2", "from": 0, "to": 0.145},
+    {"op": "floor", "id": "m_f11", "from": 0, "to": 1},
+    {"op": "go", "at": [-142.43, 76, -147.81], "r": 0.5, "dy": 2},
+    {"op": "rock_suite", "id": "m_snow3", "target": "m_dummy5", "limit": 60000}]},
+  {"start": "map", "map": "m", "name": "yards-5-4", "entry": "MN", "steps": [
+    {"op": "hold", "ticks": 20},
+    {"op": "floor", "id": "m_f7", "from": 0.5, "to": 0},
+    {"op": "floor", "id": "m_f6", "from": 1, "to": 0},
+    {"op": "go", "at": [194.1, 176, -164.9], "r": 0.5, "dy": 2},
+    {"op": "rock_suite", "id": "m_snow5", "target": "m_dummy9", "limit": 60000},
+    {"op": "floor", "id": "m_f5", "from": 1, "to": 0},
+    {"op": "go", "at": [138.15, 152, 16.47], "r": 0.5, "dy": 2},
+    {"op": "rock_suite", "id": "m_snow4", "target": "m_dummy7", "limit": 60000}]}
+]}

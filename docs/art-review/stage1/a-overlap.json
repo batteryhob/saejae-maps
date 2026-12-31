@@ -1,0 +1,95 @@
+{
+ "labelled_now": 22,
+ "labelled_before": 22,
+ "same_ticks": true,
+ "largest_position_gap_m": 0.0,
+ "window": [
+  1102,
+  1293
+ ],
+ "airborne_ticks": 0,
+ "states": [
+  "ground"
+ ],
+ "focus": [
+  ""
+ ],
+ "inside": {
+  "ticks": [
+   1192,
+   1233
+  ],
+  "largest_rise_per_tick_m": -0.000924110412601209,
+  "largest_drop_per_tick_m": -0.0054864883423011435,
+  "slowest_step_m": 0.09985264654464907,
+  "fastest_step_m": 0.09999731389063138,
+  "steepest_deg": 4.42606332745852
+ },
+ "around": {
+  "largest_rise_per_tick_m": 0.002083778381400947,
+  "largest_drop_per_tick_m": -0.00789070129400038,
+  "steepest_deg": 8.19072528663886
+ },
+ "label_changes": [
+  {
+   "tick": 1192,
+   "was": "a_f5",
+   "now": "a_f23",
+   "at": [
+    -39.914,
+    -10.627,
+    -29.02
+   ]
+  },
+  {
+   "tick": 1195,
+   "was": "a_f23",
+   "now": "a_f5",
+   "at": [
+    -39.629,
+    -10.643,
+    -29.114
+   ]
+  },
+  {
+   "tick": 1206,
+   "was": "a_f5",
+   "now": "a_f23",
+   "at": [
+    -38.578,
+    -10.687,
+    -29.435
+   ]
+  },
+  {
+   "tick": 1218,
+   "was": "a_f23",
+   "now": "a_f5",
+   "at": [
+    -37.424,
+    -10.716,
+    -29.762
+   ]
+  },
+  {
+   "tick": 1227,
+   "was": "a_f5",
+   "now": "a_f23",
+   "at": [
+    -36.555,
+    -10.727,
+    -29.994
+   ]
+  },
+  {
+   "tick": 1234,
+   "was": "a_f23",
+   "now": "a_f5",
+   "at": [
+    -35.876,
+    -10.74,
+    -30.166
+   ]
+  }
+ ]
+}

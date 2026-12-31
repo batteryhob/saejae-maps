@@ -1,0 +1,1504 @@
+{
+  "engine": [
+    "4.7.2.stable.official.ed1daf0bf"
+  ],
+  "mode": "headless",
+  "physics_hz": 60,
+  "viewport": [
+    1280,
+    720
+  ],
+  "inputs": [
+    "InputEventJoypadMotion",
+    "InputEventJoypadButton"
+  ],
+  "area": "cross",
+  "title": "D·E·F 연결",
+  "maps": {
+    "D04": {
+      "file": "maps/d_data.gd",
+      "sha256": "143438fde791a64b023d10dff305f31708964ad4bd94f4d44abbbdd056c0387c"
+    },
+    "E03": {
+      "file": "maps/e_data.gd",
+      "sha256": "663037dbf75eee01184c129b1fdc2e700a34e26c1245cad98b872a21b2a21381"
+    },
+    "F15": {
+      "file": "maps/f_data.gd",
+      "sha256": "e9b1398c4519ea66ba0b36442238b4ce573788d303f4641209d3ba1ef3fae828"
+    }
+  },
+  "verified_profiles": 5,
+  "processes": 7,
+  "ticks_with_replays": 242719,
+  "metres_with_replays": 20564.36,
+  "rock_cases": 0,
+  "activations": 0,
+  "floor_ids": [
+    "d_f1",
+    "d_f10",
+    "d_f11",
+    "d_f2",
+    "d_f3",
+    "d_f4",
+    "d_f5",
+    "d_f6",
+    "d_f7",
+    "d_f8",
+    "d_f9",
+    "d_p1",
+    "d_p2",
+    "d_p3",
+    "d_p4",
+    "d_p5",
+    "d_s1",
+    "d_s2",
+    "d_w1",
+    "d_w2",
+    "e_f1",
+    "e_f12",
+    "e_f2",
+    "e_f3",
+    "e_f4",
+    "e_f6",
+    "e_f7",
+    "e_f8",
+    "e_f9",
+    "e_p1",
+    "e_p2",
+    "e_p4",
+    "e_p5",
+    "e_w1",
+    "f_f1",
+    "f_f10",
+    "f_f12",
+    "f_f2",
+    "f_f3",
+    "f_f4",
+    "f_f5",
+    "f_f6",
+    "f_f7",
+    "f_f8",
+    "f_f9",
+    "f_p1",
+    "f_p2",
+    "f_p3",
+    "f_p4",
+    "f_w1",
+    "f_w3"
+  ],
+  "verified": {
+    "gate-main": {
+      "plan": "plans/cross/gate-main.json",
+      "plan_sha256": "8c0439641bb5e5a0c547e2fd2d2ec0b756ec475ab503d1f16b27113fc7ee3619",
+      "game_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "revisions": [
+        "D04",
+        "E03",
+        "F15"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "new",
+          "arrivals": [
+            [
+              "d",
+              "start"
+            ],
+            [
+              "e",
+              "DE"
+            ],
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 47606,
+          "metres": 3315.61,
+          "commands": 138,
+          "floor_sequence": [
+            "d_f1",
+            "d_s2",
+            "d_f1",
+            "d_f5",
+            "d_f1",
+            "d_p1",
+            "d_f2",
+            "d_s1",
+            "d_p5",
+            "d_w1",
+            "d_f4",
+            "d_f3",
+            "d_p3",
+            "d_f9",
+            "d_p4",
+            "d_f10",
+            "e_f1",
+            "e_p1",
+            "e_f2",
+            "e_p2",
+            "e_w1",
+            "e_f3",
+            "e_p4",
+            "e_f8",
+            "f_f1",
+            "f_p1",
+            "f_f2",
+            "f_w1",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f10",
+            "f_p3",
+            "f_f9",
+            "f_p2",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f10"
+          ],
+          "wall_ticks": {
+            "d_w1": 2982,
+            "e_w1": 4343,
+            "f_w1": 4711
+          },
+          "tail_framed": {
+            "d": 0,
+            "e": 0,
+            "f": 0
+          },
+          "actions": [
+            [
+              "f_skirt",
+              "taken",
+              0
+            ]
+          ],
+          "portals": [
+            "d>DE>e",
+            "e>EF>f"
+          ],
+          "gate": [
+            "shut",
+            "open"
+          ],
+          "boss_events": 1,
+          "event_ticks": [
+            [
+              12565,
+              "crossed",
+              "d>DE>e"
+            ],
+            [
+              25550,
+              "crossed",
+              "e>EF>f"
+            ],
+            [
+              44406,
+              "f_skirt",
+              "taken"
+            ],
+            [
+              44406,
+              "picked",
+              "f_skirt"
+            ]
+          ],
+          "gate_ticks": [
+            [
+              41342,
+              "shut"
+            ],
+            [
+              47586,
+              "open"
+            ]
+          ],
+          "final": {
+            "facts": {
+              "armed": false,
+              "boss": 1,
+              "carried": "",
+              "entry": "EF",
+              "floor": "f_f10",
+              "focus": "",
+              "map": "f",
+              "paused": false,
+              "portals": [
+                "d>DE>e",
+                "e>EF>f"
+              ],
+              "prayer": "",
+              "save": false,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "marks": {
+              "found": [],
+              "hinted": [
+                "d_hint1"
+              ],
+              "lesson": [
+                "climb"
+              ],
+              "met": [],
+              "opened": [],
+              "taken": [
+                "f_skirt"
+              ]
+            },
+            "pins": [
+              "f_w1",
+              "f_w2",
+              "EF",
+              "BOSS",
+              "f_prayer",
+              "f_plinth"
+            ],
+            "stones": {}
+          },
+          "frames_sha256": "8d9ffc0e5ba16ca38bfc5b5ee98a56bc9a0d319d68536d32c3452f0ff6939345",
+          "events_sha256": "25a2164d877f3ee7a0838ea0b35dcc05f13e22abca03a6083c4d8008dfa1dff4",
+          "min_stamina": 35.133,
+          "contact": {
+            "d_w1": {
+              "verified_ticks": 2968,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                71.876
+              ],
+              "slips": []
+            },
+            "e_w1": {
+              "verified_ticks": 4343,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                95.507
+              ],
+              "slips": []
+            },
+            "f_w1": {
+              "verified_ticks": 4697,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                105.211
+              ],
+              "slips": []
+            }
+          }
+        }
+      ]
+    },
+    "gate-walk": {
+      "plan": "plans/cross/gate-walk.json",
+      "plan_sha256": "78fdfd1b58d1e65f8641499c69f377abbe6bae4371f509714324fb36d887536b",
+      "game_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "revisions": [
+        "D04",
+        "E03",
+        "F15"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "new",
+          "arrivals": [
+            [
+              "d",
+              "start"
+            ],
+            [
+              "e",
+              "DE"
+            ],
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 37626,
+          "metres": 3670.94,
+          "commands": 88,
+          "floor_sequence": [
+            "d_f1",
+            "d_s2",
+            "d_f1",
+            "d_f5",
+            "d_p2",
+            "d_f4",
+            "d_f11",
+            "d_f4",
+            "d_f3",
+            "d_p3",
+            "d_f9",
+            "d_p4",
+            "d_f10",
+            "e_f1",
+            "e_p1",
+            "e_f9",
+            "e_p5",
+            "e_f4",
+            "e_p4",
+            "e_f8",
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f10",
+            "f_p3",
+            "f_f9",
+            "f_p2",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f10"
+          ],
+          "tail_framed": {
+            "d": 0,
+            "e": 0,
+            "f": 0
+          },
+          "actions": [
+            [
+              "f_skirt",
+              "taken",
+              0
+            ]
+          ],
+          "portals": [
+            "d>DE>e",
+            "e>EF>f"
+          ],
+          "gate": [
+            "shut",
+            "open"
+          ],
+          "boss_events": 1,
+          "event_ticks": [
+            [
+              11161,
+              "crossed",
+              "d>DE>e"
+            ],
+            [
+              19001,
+              "crossed",
+              "e>EF>f"
+            ],
+            [
+              34426,
+              "f_skirt",
+              "taken"
+            ],
+            [
+              34426,
+              "picked",
+              "f_skirt"
+            ]
+          ],
+          "gate_ticks": [
+            [
+              31362,
+              "shut"
+            ],
+            [
+              37606,
+              "open"
+            ]
+          ],
+          "final": {
+            "facts": {
+              "armed": false,
+              "boss": 1,
+              "carried": "",
+              "entry": "EF",
+              "floor": "f_f10",
+              "focus": "",
+              "map": "f",
+              "paused": false,
+              "portals": [
+                "d>DE>e",
+                "e>EF>f"
+              ],
+              "prayer": "",
+              "save": false,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "marks": {
+              "found": [],
+              "hinted": [],
+              "lesson": [],
+              "met": [],
+              "opened": [],
+              "taken": [
+                "f_skirt"
+              ]
+            },
+            "pins": [
+              "f_w2",
+              "f_w3",
+              "EF",
+              "BOSS",
+              "f_prayer",
+              "f_plinth"
+            ],
+            "stones": {}
+          },
+          "frames_sha256": "0c75cab752062f1a8eeebb907758254ea10516dfdc829e245e97d443c85ca6e3",
+          "events_sha256": "4731619a520bc2b1839614d380f94e10a61c33f3c5b5703b2a32024b7a1170c0",
+          "min_stamina": 100.0
+        }
+      ]
+    },
+    "reverse": {
+      "plan": "plans/cross/reverse.json",
+      "plan_sha256": "aed9d8bc6fe02b54a04ea14061122c2f446a4d516efaf790c5c1432278cfedfd",
+      "game_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "revisions": [
+        "D04",
+        "E03",
+        "F15"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "map",
+          "arrivals": [
+            [
+              "f",
+              "EF"
+            ],
+            [
+              "e",
+              "EF"
+            ],
+            [
+              "d",
+              "DE"
+            ]
+          ],
+          "ticks": 43417,
+          "metres": 4280.02,
+          "commands": 71,
+          "floor_sequence": [
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f10",
+            "f_p3",
+            "f_f9",
+            "f_p2",
+            "f_f4",
+            "f_f3",
+            "f_f6",
+            "f_f5",
+            "f_f6",
+            "f_f5",
+            "f_p1",
+            "f_f1",
+            "e_f8",
+            "e_p4",
+            "e_f4",
+            "e_p5",
+            "e_f9",
+            "e_p1",
+            "e_f1",
+            "d_f10",
+            "d_p4",
+            "d_f9",
+            "d_p3",
+            "d_f3",
+            "d_f4",
+            "d_f11",
+            "d_f4",
+            "d_p2",
+            "d_f5",
+            "d_f1",
+            "d_f5",
+            "d_f1",
+            "d_s2",
+            "d_f1"
+          ],
+          "tail_framed": {
+            "d": 0,
+            "e": 0,
+            "f": 0
+          },
+          "portals": [
+            "f>EF>e",
+            "e>DE>d"
+          ],
+          "gate": [
+            "shut"
+          ],
+          "boss_events": 0,
+          "event_ticks": [
+            [
+              24530,
+              "crossed",
+              "f>EF>e"
+            ],
+            [
+              32453,
+              "crossed",
+              "e>DE>d"
+            ]
+          ],
+          "gate_ticks": [
+            [
+              12349,
+              "shut"
+            ]
+          ],
+          "final": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "",
+              "entry": "DE",
+              "floor": "d_f1",
+              "focus": "",
+              "map": "d",
+              "paused": false,
+              "portals": [
+                "f>EF>e",
+                "e>DE>d"
+              ],
+              "prayer": "",
+              "save": false,
+              "stacked": 0,
+              "state": "ground",
+              "wall": ""
+            },
+            "marks": {
+              "found": [],
+              "hinted": [],
+              "lesson": [],
+              "met": [],
+              "opened": [],
+              "taken": []
+            },
+            "pins": [
+              "d_w1",
+              "d_w3",
+              "DE",
+              "d_prayer",
+              "d_plinth",
+              "d_midboss"
+            ],
+            "stones": {}
+          },
+          "frames_sha256": "09181de5c0194dd4983ba2cff657814fd85a27cc5165d5e8db804dafb2b3ac7a",
+          "events_sha256": "f87281d6f63b1441d38845fbf6c587d879d0b567830c4fc989f7da4890c0bc42",
+          "min_stamina": 100.0
+        }
+      ]
+    },
+    "stack-0": {
+      "plan": "plans/cross/stack-0.json",
+      "plan_sha256": "ca0adf14a980c0eff40c9525e7f3e7223464111394e666fc76cd360705fc6aa9",
+      "game_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "revisions": [
+        "D04",
+        "E03",
+        "F15"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "new",
+          "arrivals": [
+            [
+              "d",
+              "start"
+            ],
+            [
+              "e",
+              "DE"
+            ],
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 52665,
+          "metres": 4157.49,
+          "commands": 166,
+          "floor_sequence": [
+            "d_f1",
+            "d_s2",
+            "d_f1",
+            "d_f5",
+            "d_f1",
+            "d_p1",
+            "d_f6",
+            "d_w2",
+            "d_f7",
+            "d_f3",
+            "d_p3",
+            "d_f9",
+            "d_p4",
+            "d_f10",
+            "e_f1",
+            "e_p1",
+            "e_f2",
+            "e_p2",
+            "e_w1",
+            "e_f3",
+            "e_p4",
+            "e_f4",
+            "e_p5",
+            "e_f6",
+            "e_f12",
+            "e_f6",
+            "e_p5",
+            "e_f4",
+            "e_p4",
+            "e_f8",
+            "f_f1",
+            "f_p1",
+            "f_f5",
+            "f_w3",
+            "f_p4",
+            "f_f8",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f9",
+            "f_p2",
+            "f_f12",
+            "f_f9",
+            "f_f12",
+            "f_p2",
+            "f_f9",
+            "f_p3"
+          ],
+          "wall_ticks": {
+            "d_w2": 2111,
+            "e_w1": 4343,
+            "f_w3": 1806
+          },
+          "held_ticks": {
+            "d_stone1": 18148,
+            "e_stone1": 3608,
+            "f_stone1": 5540,
+            "f_stone2": 2103
+          },
+          "carry_metres": 2391.62,
+          "run_carry_ticks": 22252,
+          "waist_ticks": 4613,
+          "tail_framed": {
+            "d": 0,
+            "e": 0,
+            "f": 0
+          },
+          "actions": [
+            [
+              "d_stone1",
+              "carried",
+              0
+            ],
+            [
+              "e_plinth",
+              "1",
+              1
+            ],
+            [
+              "e_stone1",
+              "carried",
+              1
+            ],
+            [
+              "e_plinth",
+              "2",
+              2
+            ],
+            [
+              "f_stone1",
+              "carried",
+              2
+            ],
+            [
+              "f_skirt",
+              "taken",
+              2
+            ],
+            [
+              "f_plinth",
+              "3",
+              3
+            ],
+            [
+              "f_stone2",
+              "carried",
+              3
+            ],
+            [
+              "f_plinth",
+              "4",
+              4
+            ],
+            [
+              "f_prayer",
+              "on",
+              4
+            ]
+          ],
+          "saves": [
+            "f_prayer"
+          ],
+          "portals": [
+            "d>DE>e",
+            "e>EF>f"
+          ],
+          "boss_events": 0,
+          "event_ticks": [
+            [
+              8050,
+              "d_stone1",
+              "carried"
+            ],
+            [
+              13804,
+              "crossed",
+              "d>DE>e"
+            ],
+            [
+              26225,
+              "e_plinth",
+              "1"
+            ],
+            [
+              29838,
+              "e_stone1",
+              "carried"
+            ],
+            [
+              33446,
+              "e_plinth",
+              "2"
+            ],
+            [
+              34134,
+              "crossed",
+              "e>EF>f"
+            ],
+            [
+              42575,
+              "f_stone1",
+              "carried"
+            ],
+            [
+              45406,
+              "f_skirt",
+              "taken"
+            ],
+            [
+              45406,
+              "picked",
+              "f_skirt"
+            ],
+            [
+              48115,
+              "f_plinth",
+              "3"
+            ],
+            [
+              50268,
+              "f_stone2",
+              "carried"
+            ],
+            [
+              52371,
+              "f_plinth",
+              "4"
+            ],
+            [
+              52620,
+              "f_prayer",
+              "on"
+            ]
+          ],
+          "gate_ticks": [],
+          "final": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "",
+              "entry": "EF",
+              "floor": "f_p3",
+              "focus": "f_prayer",
+              "map": "f",
+              "paused": false,
+              "portals": [
+                "d>DE>e",
+                "e>EF>f"
+              ],
+              "prayer": "f_prayer",
+              "save": true,
+              "stacked": 4,
+              "state": "ground",
+              "wall": ""
+            },
+            "marks": {
+              "found": [],
+              "hinted": [
+                "d_hint1"
+              ],
+              "lesson": [
+                "climb"
+              ],
+              "met": [],
+              "opened": [],
+              "taken": [
+                "f_skirt"
+              ]
+            },
+            "pins": [
+              "f_w1",
+              "f_w2",
+              "f_w3",
+              "EF",
+              "f_prayer",
+              "f_plinth"
+            ],
+            "stones": {
+              "d_stone1": {
+                "at": "plinth"
+              },
+              "e_stone1": {
+                "at": "plinth"
+              },
+              "f_stone1": {
+                "at": "plinth"
+              },
+              "f_stone2": {
+                "at": "plinth"
+              }
+            }
+          },
+          "frames_sha256": "17c266eecc2e03aa61b5adcd4ca03c33d8397ec53327a0758eb004f2e11d9437",
+          "events_sha256": "af29b53c606f7d793a075f68ac85f272f5afdc76c3a1609b5ae4c2e6c53bb52f",
+          "min_stamina": 35.933,
+          "max_attachment_gap_m": 0.172,
+          "contact": {
+            "d_w2": {
+              "verified_ticks": 2097,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                51.634
+              ],
+              "slips": []
+            },
+            "e_w1": {
+              "verified_ticks": 4343,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                95.507
+              ],
+              "slips": []
+            },
+            "f_w3": {
+              "verified_ticks": 1792,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                45.065
+              ],
+              "slips": []
+            }
+          }
+        },
+        {
+          "mode": "resume",
+          "arrivals": [
+            [
+              "f",
+              "f_prayer"
+            ]
+          ],
+          "ticks": 762,
+          "metres": 62.8,
+          "commands": 6,
+          "floor_sequence": [
+            "f_p3",
+            "f_f10"
+          ],
+          "tail_framed": {
+            "f": 0
+          },
+          "resume_checks": 1,
+          "gate": [
+            "open"
+          ],
+          "boss_events": 1,
+          "event_ticks": [],
+          "gate_ticks": [
+            [
+              742,
+              "open"
+            ]
+          ],
+          "final": {
+            "facts": {
+              "armed": false,
+              "boss": 1,
+              "carried": "",
+              "entry": "f_prayer",
+              "floor": "f_f10",
+              "focus": "",
+              "map": "f",
+              "paused": false,
+              "portals": [],
+              "prayer": "f_prayer",
+              "save": true,
+              "stacked": 4,
+              "state": "ground",
+              "wall": ""
+            },
+            "marks": {
+              "found": [],
+              "hinted": [
+                "d_hint1"
+              ],
+              "lesson": [
+                "climb"
+              ],
+              "met": [],
+              "opened": [],
+              "taken": [
+                "f_skirt"
+              ]
+            },
+            "pins": [
+              "f_w1",
+              "f_w2",
+              "f_w3",
+              "EF",
+              "BOSS",
+              "f_prayer",
+              "f_plinth"
+            ],
+            "stones": {
+              "d_stone1": {
+                "at": "plinth"
+              },
+              "e_stone1": {
+                "at": "plinth"
+              },
+              "f_stone1": {
+                "at": "plinth"
+              },
+              "f_stone2": {
+                "at": "plinth"
+              }
+            }
+          },
+          "frames_sha256": "871f02db6a7fa2fc9eb13819b6aa80906e5730232227d8d2f191d9b7b0290c46",
+          "events_sha256": "16b43266a5264db32950b3037a9448ba4206ee2ea4791d93c38e0c3bbe410426",
+          "min_stamina": 100.0
+        }
+      ]
+    },
+    "stack-3": {
+      "plan": "plans/cross/stack-3.json",
+      "plan_sha256": "9caf97d8cdfc633bf1109b812a42b6365e7f63b59cd558b9de49fefa08704e04",
+      "game_sha256": "886645bdc14e8a130bc3fe5c6a197331a9dd13545b2c474a870445d223a0545a",
+      "revisions": [
+        "D04",
+        "E03",
+        "F15"
+      ],
+      "tail_probe": true,
+      "partial": false,
+      "phases": [
+        {
+          "mode": "new",
+          "arrivals": [
+            [
+              "d",
+              "start"
+            ],
+            [
+              "e",
+              "DE"
+            ],
+            [
+              "f",
+              "EF"
+            ]
+          ],
+          "ticks": 59881,
+          "metres": 5014.7,
+          "commands": 224,
+          "floor_sequence": [
+            "d_f1",
+            "d_s2",
+            "d_f8",
+            "d_f5",
+            "d_f1",
+            "d_p1",
+            "d_f6",
+            "d_w2",
+            "d_f7",
+            "d_f3",
+            "d_p3",
+            "d_f9",
+            "d_p4",
+            "d_f10",
+            "e_f1",
+            "e_f7",
+            "e_f1",
+            "e_p1",
+            "e_f9",
+            "e_p5",
+            "e_f6",
+            "e_f12",
+            "e_f6",
+            "e_p5",
+            "e_f4",
+            "e_p4",
+            "e_f8",
+            "f_f1",
+            "f_f7",
+            "f_f1",
+            "f_p1",
+            "f_f2",
+            "f_w1",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f9",
+            "f_p2",
+            "f_f4",
+            "f_f3",
+            "f_f8",
+            "f_p4",
+            "f_f8",
+            "f_f3",
+            "f_f4",
+            "f_p2",
+            "f_f9",
+            "f_p3",
+            "f_f9",
+            "f_p2",
+            "f_f12",
+            "f_f9",
+            "f_f12",
+            "f_p2",
+            "f_f9",
+            "f_p3"
+          ],
+          "wall_ticks": {
+            "d_w2": 2111,
+            "f_w1": 4711
+          },
+          "held_ticks": {
+            "d_stone1": 5342,
+            "e_stone1": 20836,
+            "f_stone1": 5490,
+            "f_stone2": 2102
+          },
+          "carry_metres": 2770.28,
+          "run_carry_ticks": 25852,
+          "waist_ticks": 4981,
+          "fox_audit": [
+            [
+              "d_fox1",
+              [
+                "d_midboss",
+                "d_stone1"
+              ],
+              203
+            ],
+            [
+              "e_fox1",
+              [
+                "e_stone1",
+                "e_artisan"
+              ],
+              82
+            ],
+            [
+              "f_fox1",
+              [
+                "f_stone1",
+                "f_stone2"
+              ],
+              146
+            ]
+          ],
+          "tail_framed": {
+            "d": 682,
+            "e": 113,
+            "f": 95
+          },
+          "actions": [
+            [
+              "d_fox1",
+              "found",
+              0
+            ],
+            [
+              "d_stone1",
+              "carried",
+              0
+            ],
+            [
+              "d_plinth",
+              "1",
+              1
+            ],
+            [
+              "e_fox1",
+              "found",
+              1
+            ],
+            [
+              "e_stone1",
+              "carried",
+              1
+            ],
+            [
+              "f_fox1",
+              "found",
+              1
+            ],
+            [
+              "f_skirt",
+              "taken",
+              1
+            ],
+            [
+              "f_plinth",
+              "2",
+              2
+            ],
+            [
+              "f_stone1",
+              "carried",
+              2
+            ],
+            [
+              "f_plinth",
+              "3",
+              3
+            ],
+            [
+              "f_stone2",
+              "carried",
+              3
+            ],
+            [
+              "f_plinth",
+              "4",
+              4
+            ],
+            [
+              "f_prayer",
+              "on",
+              4
+            ]
+          ],
+          "saves": [
+            "f_prayer"
+          ],
+          "portals": [
+            "d>DE>e",
+            "e>EF>f"
+          ],
+          "boss_events": 0,
+          "event_ticks": [
+            [
+              3124,
+              "d_fox1",
+              "found"
+            ],
+            [
+              9946,
+              "d_stone1",
+              "carried"
+            ],
+            [
+              15288,
+              "d_plinth",
+              "1"
+            ],
+            [
+              15874,
+              "crossed",
+              "d>DE>e"
+            ],
+            [
+              17072,
+              "e_fox1",
+              "found"
+            ],
+            [
+              23547,
+              "e_stone1",
+              "carried"
+            ],
+            [
+              27652,
+              "crossed",
+              "e>EF>f"
+            ],
+            [
+              29882,
+              "f_fox1",
+              "found"
+            ],
+            [
+              41727,
+              "f_skirt",
+              "taken"
+            ],
+            [
+              41727,
+              "picked",
+              "f_skirt"
+            ],
+            [
+              44436,
+              "f_plinth",
+              "2"
+            ],
+            [
+              49842,
+              "f_stone1",
+              "carried"
+            ],
+            [
+              55332,
+              "f_plinth",
+              "3"
+            ],
+            [
+              57485,
+              "f_stone2",
+              "carried"
+            ],
+            [
+              59587,
+              "f_plinth",
+              "4"
+            ],
+            [
+              59836,
+              "f_prayer",
+              "on"
+            ]
+          ],
+          "gate_ticks": [],
+          "final": {
+            "facts": {
+              "armed": false,
+              "boss": 0,
+              "carried": "",
+              "entry": "EF",
+              "floor": "f_p3",
+              "focus": "f_prayer",
+              "map": "f",
+              "paused": false,
+              "portals": [
+                "d>DE>e",
+                "e>EF>f"
+              ],
+              "prayer": "f_prayer",
+              "save": true,
+              "stacked": 4,
+              "state": "ground",
+              "wall": ""
+            },
+            "marks": {
+              "found": [
+                "d_fox1",
+                "e_fox1",
+                "f_fox1"
+              ],
+              "hinted": [
+                "d_hint1"
+              ],
+              "lesson": [
+                "climb"
+              ],
+              "met": [],
+              "opened": [],
+              "taken": [
+                "f_skirt"
+              ]
+            },
+            "pins": [
+              "f_w1",
+              "f_w2",
+              "f_w3",
+              "EF",
+              "f_prayer",
+              "f_plinth"
+            ],
+            "stones": {
+              "d_stone1": {
+                "at": "plinth"
+              },
+              "e_stone1": {
+                "at": "plinth"
+              },
+              "f_stone1": {
+                "at": "plinth"
+              },
+              "f_stone2": {
+                "at": "plinth"
+              }
+            }
+          },
+          "frames_sha256": "cf0d4de92258a3ff828f09d68b4f5d8d43476e6d62b660ecd61d9680ca2ca6ad",
+          "events_sha256": "af1533fd42e071c2ba2abc352b4286f3f8008abaad06be2fbc96716d21ee68f8",
+          "min_stamina": 35.133,
+          "max_attachment_gap_m": 0.1719,
+          "contact": {
+            "d_w2": {
+              "verified_ticks": 2097,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                51.634
+              ],
+              "slips": []
+            },
+            "f_w1": {
+              "verified_ticks": 4697,
+              "min_verified_contacts": 2,
+              "topped_m": [
+                105.211
+              ],
+              "slips": []
+            }
+          }
+        },
+        {
+          "mode": "resume",
+          "arrivals": [
+            [
+              "f",
+              "f_prayer"
+            ]
+          ],
+          "ticks": 762,
+          "metres": 62.8,
+          "commands": 6,
+          "floor_sequence": [
+            "f_p3",
+            "f_f10"
+          ],
+          "resume_checks": 1,
+          "gate": [
+            "open"
+          ],
+          "boss_events": 1,
+          "event_ticks": [],
+          "gate_ticks": [
+            [
+              742,
+              "open"
+            ]
+          ],
+          "final": {
+            "facts": {
+              "armed": false,
+              "boss": 1,
+              "carried": "",
+              "entry": "f_prayer",
+              "floor": "f_f10",
+              "focus": "",
+              "map": "f",
+              "paused": false,
+              "portals": [],
+              "prayer": "f_prayer",
+              "save": true,
+              "stacked": 4,
+              "state": "ground",
+              "wall": ""
+            },
+            "marks": {
+              "found": [
+                "d_fox1",
+                "e_fox1",
+                "f_fox1"
+              ],
+              "hinted": [
+                "d_hint1"
+              ],
+              "lesson": [
+                "climb"
+              ],
+              "met": [],
+              "opened": [],
+              "taken": [
+                "f_skirt"
+              ]
+            },
+            "pins": [
+              "f_w1",
+              "f_w2",
+              "f_w3",
+              "EF",
+              "BOSS",
+              "f_prayer",
+              "f_plinth"
+            ],
+            "stones": {
+              "d_stone1": {
+                "at": "plinth"
+              },
+              "e_stone1": {
+                "at": "plinth"
+              },
+              "f_stone1": {
+                "at": "plinth"
+              },
+              "f_stone2": {
+                "at": "plinth"
+              }
+            }
+          },
+          "frames_sha256": "871f02db6a7fa2fc9eb13819b6aa80906e5730232227d8d2f191d9b7b0290c46",
+          "events_sha256": "8de4eae69f663ebeb84c7170b14609d13bb9c7429d15474c51efe3de82fd06db",
+          "min_stamina": 100.0
+        }
+      ]
+    }
+  },
+  "issues": []
+}
