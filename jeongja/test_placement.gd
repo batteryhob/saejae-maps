@@ -166,5 +166,12 @@ func _keep_stone(level: Node, house: Node3D) -> void:
 	if level:
 		var inside: Vector3 = _houses(level)[0].to_local(level.piece(id).global_position)
 		_check(level.piece(id).global_position.is_equal_approx(spot) and absf(inside.y - Body.FLOOR) < 0.06, "마루에 둔 소원돌이 옮겨짐 %s" % inside)
+		# 저장 후 발밑 구조물이 낮아진 경우에도 같은 수평 위치의 바닥으로 돌아온다.
+		journey.lift(id)
+		journey.set_down(level.data.map, spot + Vector3.UP * Body.FLOOR)
+		await physics_frame  # 지도의 지연 갱신이 끝난 뒤 현재 맵을 닫는다.
+		level = await _open(level.scene_file_path)
+		if level:
+			_check(level.piece(id).global_position.is_equal_approx(spot), "소원돌이 저장 당시 높이에 떠 있음")
 	journey.send_home(id)
 	await physics_frame  # 지도가 이 소식을 다음 틱에 읽는다

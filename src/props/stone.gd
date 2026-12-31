@@ -8,7 +8,14 @@ var _was_dropped := false
 var _home: Variant = null  # 이 맵이 데이터로 가진 돌이면 원래 자리(Vector3), 다른 맵에서 온 돌이면 null
 
 
-## 자리를 옮기는 일은 _apply()가 기록을 보고 한다. 여기서는 돌아갈 곳만 정한다.
+## 예전 마루가 사라졌어도 내려놓은 돌은 같은 지점의 현재 바닥에 닿아야 한다.
+func settle() -> void:
+	super()
+	if _was_dropped:
+		global_position = map.on_floor(id, global_position)
+
+
+## 원래 자리와 저장한 자리의 바닥을 확인한 뒤 첫 상태를 적용한다.
 func _place() -> void:
 	if row.has("pos"):
 		_home = map.on_floor(id, map.where(row))
