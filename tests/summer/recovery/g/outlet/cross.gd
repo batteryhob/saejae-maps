@@ -49,10 +49,10 @@ func _open(spot: Vector3) -> bool:
 	capsule.height = 1.84
 	var ask := PhysicsShapeQueryParameters3D.new()
 	ask.shape = capsule
-	ask.collision_mask = 1
+	ask.collision_mask = w.player.collision_mask
 	ask.transform.origin = spot + Vector3.UP * 0.92
 	for hit in w.get_world_3d().direct_space_state.intersect_shape(ask, 8):
-		if hit.collider.get_meta("kind", "") == "boulder":
+		if hit.collider.get_meta("kind", "") == "boulder" or hit.collider.collision_layer & Player.LAYER_BOUNDARY:
 			return false
 	# 바위 속 깊은 곳은 껍질에 닿지 않는다. 위로 쏜 빛이 바위의 안쪽 면을 먼저 만나면 속이다
 	var up := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.9, spot + Vector3.UP * 30.0, 1)
@@ -102,7 +102,7 @@ func _run() -> void:
 		if not seen.has(_key(spot)):
 			seen[_key(spot)] = [spot, -1, -1, 0, null, 0]
 			order.append(_key(spot))
-	print("출발점 ", order.size(), " 바위와 겹쳐 버린 출발점 ", shut)
+	print("출발점 ", order.size(), " 바위나 이동 경계와 겹친 출발점 ", shut)
 	var goal: Dictionary = job.goal
 	var far := {"z_min": INF, "z_max": -INF, "y_max": -INF}
 	var passed := 0

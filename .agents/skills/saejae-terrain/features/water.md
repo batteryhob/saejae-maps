@@ -28,6 +28,7 @@ python3 -B "$project/tests/spring/qa-travel/play.py" --source "$project" \
 ```
 
 - [강변 단위 검사](../../../../tests/summer/shore/bank_spec.gd)는 A~I의 `bank` 사용 여부·벽 중간점과 짧은 실개천을 확인한다. `BANK_UNIT failures=0`이어야 한다. J 이후에는 이 검사만으로 회귀를 판정할 수 없다.
+- 하류로 나가 돌아올 수 없는 자리는 [너럭여울 장면](../../../../maps/d.tscn)의 `OutletBoundary`처럼 양안 안쪽까지 이어진 단순한 충돌 상자로 처리한다. 플레이어 경계 레이어 5만 켜고 마스크는 비운다. 지형과 등반 레이어에 넣지 않는다. 물길과 시야는 열어 두고 몸은 낙차 전에 멈춰야 한다. 양쪽 비탈에서 점프·회피 후 상류로 돌아오고, 경계 앞에서 소원성취돌을 내려놓아도 다시 주울 수 있는지 본다.
 - [연속성 검사](../../../../tests/hydro/continuity.gd)는 결과 경로와 소문자 맵 ID 순서다. `passed_lines=true`, G~I는 `passed_raw_joins=true`도 요구한다. 하상 저점과 중앙선을 5 cm 이하로 따라가며 `dry=0`, 계획 수면 역상승 0, 실제 조회 역상승 0.003 m 이하를 확인한다. 지류의 `receiver.connected`와 `receiver.discharge.matched`가 참이고 유량 오차가 0.00001 m³/s 미만인지 본다. 모든 낙차의 `inlet.matched`, `outlet.matched`가 참이고 끝점 오차가 0.001 m 미만이어야 한다.
 - [유출부 시험](../../../../tests/summer/spill.gd)은 각 시도 첫 위치만 지정한다. 기본 10개와 `lanes` 11개에서 `down`이 참인 시도의 `reset`과 `back / walked_back / via_bank`를 함께 본다. 도달 불가, 초기화, 제 발로 돌아온 경우, 갇힘을 나눠 기록한다. 실패해도 종료값이 0일 수 있다.
 - 양안 검사기는 `fonts/`를 통째로 복사하면서 `.godot/imported`는 복사하지 않는다. 위 `shore`에는 [글꼴 로더](../../../../src/ui_font.gd)가 원본 TTF를 읽도록 임포트 메타데이터를 제외한다. 맵과 생성기는 같은 검증 사본을 사용한다.

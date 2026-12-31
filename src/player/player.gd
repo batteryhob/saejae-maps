@@ -25,6 +25,7 @@ enum State { GROUND, AIR, CLIMB, MANTLE, DODGE, KICK, SWING }
 const LAYER_WORLD := 1 << 0
 const LAYER_CLIMB := 1 << 1
 const LAYER_PLAYER := 1 << 2
+const LAYER_BOUNDARY := 1 << 4
 const TAPS: Array[StringName] = [&"attack", &"jump", &"dodge", &"kick", &"interact"]
 
 const RADIUS := 0.35
@@ -244,7 +245,8 @@ var _blocked := false  # 마지막 _sweep()이 무언가에 닿아 멈췄는지
 func _init() -> void:
 	add_to_group("player")
 	collision_layer = LAYER_PLAYER
-	collision_mask = LAYER_WORLD
+	# 물길 끝의 경계는 몸만 멈춘다. 카메라와 지면·등반 탐색은 원래 지형을 본다.
+	collision_mask = LAYER_WORLD | LAYER_BOUNDARY
 	floor_max_angle = FLOOR_LIMIT
 	floor_snap_length = 0.35
 	floor_constant_speed = true

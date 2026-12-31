@@ -26,7 +26,7 @@ func _run() -> void:
 	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
 	var out := FileAccess.open(path + ".out", FileAccess.WRITE)
 	_columns(world, space, job.columns, out)
-	_bodies(space, job.bodies, out)
+	_bodies(space, job.bodies, out, world.player.collision_mask)
 	out.close()
 	print("MOUTH_DONE")
 	quit()
@@ -66,8 +66,8 @@ func _faces(space: PhysicsDirectSpaceState3D, x: float, z: float, from: float, t
 	return found
 
 
-## 게임의 캡슐이 땅과 바위에 닿지 않는 발 자리. y가 가장 바깥, 그 안이 z, x다. 자리마다 0(닿음)이나 1(빔)
-func _bodies(space: PhysicsDirectSpaceState3D, job: Dictionary, out: FileAccess) -> void:
+## 캐릭터가 땅과 바위, 하류 이탈 경계에 닿지 않는 발 자리. y가 가장 바깥, 그 안이 z, x다. 자리마다 0(닿음)이나 1(빔)
+func _bodies(space: PhysicsDirectSpaceState3D, job: Dictionary, out: FileAccess, body_mask: int) -> void:
 	var box: Array = job.box
 	var step := float(job.step)
 	for size: Array in job.sizes:
@@ -76,7 +76,7 @@ func _bodies(space: PhysicsDirectSpaceState3D, job: Dictionary, out: FileAccess)
 		capsule.height = float(size[1])
 		var ask := PhysicsShapeQueryParameters3D.new()
 		ask.shape = capsule
-		ask.collision_mask = 1
+		ask.collision_mask = body_mask
 		var counts := [roundi((box[3] - box[0]) / step) + 1, roundi((box[4] - box[1]) / step) + 1, roundi((box[5] - box[2]) / step) + 1]
 		var free := PackedByteArray()
 		for n in counts[1]:

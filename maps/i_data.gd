@@ -364,11 +364,6 @@ const DATA := {
 		{"id": "i_cave", "why": "I-6", "kind": "cave", "size": Vector3(5, 4, 5), "at": [[183, 203, -244, 90]]},
 		{"id": "i_rock1", "why": "I-4", "kind": "boulder", "size": Vector3(4, 4, 5), "at": [[-158, 14, 144, 42], [-92, 16, 156, 78]]},
 		{"id": "i_rock2", "why": "I-5", "kind": "boulder", "size": Vector3(5, 5, 4), "at": [[-225, 56, 53, 15], [-69, 228, -321, -37]]},
-		# i_s2 끝에서 양안을 좁힌다. i_rock5는 동쪽으로 턱을 돌아 내려가는 길을 막는다.
-		# 아래 행은 원형이다. 실제 양안의 충돌과 그림은 pieces/i/의 교체 장면과 src/geo/outlet.gd를 따른다.
-		{"id": "i_rock3", "why": "I-2", "kind": "boulder", "size": Vector3(10.4, 3.1, 3), "at": [[59.7, 7.3, 234.2, -118]]},
-		{"id": "i_rock4", "why": "I-2", "kind": "boulder", "size": Vector3(12.3, 3.4, 3.1), "at": [[52.2, 7.6, 235.5, -18]]},
-		{"id": "i_rock5", "why": "I-2", "kind": "boulder", "size": Vector3(6, 2.5, 2.9), "at": [[60.8, 9, 229.6, 72]]},
 		{"id": "i_pine1", "why": "I-1", "kind": "pine", "size": Vector3(6, 10, 6), "at": [[-33, 18, 139, 112], [113, 29, 78, -22], [-144, 173, -153, 7], [155, 203, -238, 36]]},
 	],
 

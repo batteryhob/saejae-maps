@@ -1,8 +1,19 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/map_root.gd" id="1_root"]
 [ext_resource type="Script" path="res://maps/i_data.gd" id="2_data"]
 
+[sub_resource type="BoxShape3D" id="Box_outlet"]
+size = Vector3(38, 26, 1)
+
 [node name="I" type="Node3D"]
 script = ExtResource("1_root")
 data_script = ExtResource("2_data")
+
+[node name="OutletBoundary" type="StaticBody3D" parent="."]
+position = Vector3(57, 10, 236.25)
+collision_layer = 16
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OutletBoundary"]
+shape = SubResource("Box_outlet")

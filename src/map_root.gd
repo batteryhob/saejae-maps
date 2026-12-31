@@ -1,5 +1,5 @@
 extends Node3D
-## 맵 한 장을 데이터에서 세운다. 맵 장면은 이 스크립트와 data_script만 갖는다.
+## 맵 한 장을 데이터에서 세운다. 하류 이탈을 막는 맵은 장면에 플레이어 전용 OutletBoundary도 둔다.
 ##
 ## 트리는 Pieces/<id>(지면, 벽, 지물, 다리), Props/<id>, Player와 표현(조각의 Skin, Sky, Hud)이다.
 ## 조각은 그룹 "piece"와 meta id, kind로 찾는다. 표현은 조각을 읽기만 하므로 지워도 결과가 같다.
@@ -370,7 +370,8 @@ func drop_spot() -> Vector3:
 		if step != Vector3.ZERO:
 			var way := step.normalized()
 			var reach := step.length()
-			var block := _ray(chest, chest + way * (reach + DROP_CLEARANCE))
+			# 발은 경계 안에 있어도 손은 하류까지 뻗을 수 있다. 돌은 다시 주울 수 있는 쪽에 둔다.
+			var block := _ray(chest, chest + way * (reach + DROP_CLEARANCE), player.collision_mask)
 			if not block.is_empty():  # 막혔으면 벽 속으로 넣지 않고 그 앞에 놓는다
 				reach = maxf(chest.distance_to(block["position"]) - DROP_CLEARANCE, 0.0)
 			from += way * reach
@@ -413,8 +414,8 @@ func _is_floor(hit: Dictionary) -> bool:
 	return not hit.is_empty() and rad_to_deg(hit["normal"].angle_to(Vector3.UP)) <= FLOOR_LIMIT_DEG
 
 
-func _ray(from: Vector3, to: Vector3) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(from, to, LAYER_WORLD)
+func _ray(from: Vector3, to: Vector3, mask: int = LAYER_WORLD) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(from, to, mask)
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 

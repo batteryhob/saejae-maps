@@ -1,6 +1,6 @@
 """남쪽 어귀에서 물은 지나고 몸은 못 지나는지, 게임이 연 맵의 실제 충돌로 잰다.
 
-땅만 보면 물길은 열려 있고 바위만 보면 막혀 있다. 둘을 같은 자리에서 합쳐 수면 높이로 자른다(mouth.gd).
+물길은 지면과 암반으로 재고 캡슐은 실제 플레이어의 충돌 마스크로 잰다. 이동 경계는 물을 막지 않는다.
   수면      골바닥 + 수심. 하류로 갈수록 높아지지 않는다
   젖는 폭   맨땅이 수면보다 낮은 폭
   통과 폭   그 가운데 바위 속이 아니고, 북쪽 끝에서 남쪽 끝까지 이어진 폭
@@ -147,7 +147,7 @@ def report(name, mouth):
         print(f"   수심 {r['depth'] * 100:3.0f} cm  통과 폭 {r['pass_min']:.1f} m (z {r['pass_z']}, 수면 {r['level']:.3f}, 맨땅에서 젖는 폭 {r['wet_there']:.1f} m),"
               f" 지나는 비율 {r['share_min'] * 100:.0f} % 이상, 물 위로 빈 높이 {room}" + (f", 다 막힌 z {r['shut'][0]}~{r['shut'][1]}" if r['shut'] else ''))
     for size, y in lifts.items():
-        print(f'   캡슐 {size} m의 고개 {y} (골바닥 {mouth.bed[np.argmin(abs(mouth.zs - 271))]:.2f})')
+        print(f'   캡슐 {size} m의 고개 {y if y is not None else "검사 범위 내 통과 불가"} (골바닥 {mouth.bed[np.argmin(abs(mouth.zs - 271))]:.2f})')
     return dict(ids=mouth.ids, water=rows, lift=lifts)
 
 

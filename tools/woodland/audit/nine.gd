@@ -228,53 +228,43 @@ func check_rock_ink(stage: Node, layer: Node, id: String) -> void:
 			total += 1
 	check(total > 0, id + " no rock faces checked")
 
-# The mouth has to keep the stream and the slit above it open. Query the
-# collision triangles and their painted copies, including the two banks on F's single piece.
+# Sample the channel independently of the boundary's transform. A moving actor must
+# stop at the drop, but a camera looking back from below must still see upstream.
+const OUTLETS := {
+	"d": [Vector3(96.5, 5.1, 272.6), Vector3.BACK],
+	"f": [Vector3(-222.2, 114.81, -337.76), Vector3.LEFT],
+	"g": [Vector3(-33.04, 5.3, 292.7), Vector3.BACK],
+	"i": [Vector3(56.8, 6, 237), Vector3.BACK],
+	"j": [Vector3(-208.2, 4.9, 299.63), Vector3.LEFT],
+}
+
 func check_outlet(stage: Node, id: String) -> void:
-	var sites := preload("res://src/geo/outlet.gd").SITES
-	if not sites.has(id):
+	var wall := stage.get_node_or_null("OutletBoundary") as StaticBody3D
+	if not OUTLETS.has(id):
+		check(wall == null, id + " unexpected outlet boundary")
 		return
-	var site: Dictionary = sites[id]
-	var at: Vector3 = site.at
-	var flow: Vector3 = site.flow
-	var side := Vector3.UP.cross(flow) * 0.6
-	var seen := {}
-	for key: String in site.banks:
-		if seen.has(key):
-			continue
-		seen[key] = true
-		var piece: Node3D = stage.piece(key)
-		var body := piece.get_node_or_null("solid") as StaticBody3D
-		if not body or (body.collision_layer & 1) == 0 or body.get_child_count() != 1:
-			check(false, key + " missing outlet collision")
-			continue
-		var shape := body.get_child(0) as CollisionShape3D
-		if not shape or shape.disabled or not shape.shape is ConcavePolygonShape3D:
-			check(false, key + " missing outlet shape")
-			continue
-		var faces: PackedVector3Array = shape.global_transform * shape.shape.get_faces()
-		var matches := 0
-		for surface: MeshInstance3D in piece.get_node("Skin").find_children("*", "MeshInstance3D", true, false):
-			if surface.name != &"Meok" and surface.is_visible_in_tree() and surface.mesh:
-				# Mesh.get_faces() welds near vertices. Compare the submitted, unindexed stream.
-				var mesh := surface.mesh
-				if mesh.get_surface_count() != 1 or mesh.surface_get_array_index_len(0) != 0:
-					continue
-				var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-				if surface.global_transform * verts == faces:
-					matches += 1
-		check(matches == 1 and not faces.is_empty(), key + " visible bank differs from collision")
-		var low := INF
-		for i in range(0, faces.size(), 3):
-			var a := faces[i]
-			var b := faces[i+1]
-			var c := faces[i+2]
-			low = minf(low, a.y - stage.ground.height(a.x, a.z))
-			if Geometry3D.segment_intersects_triangle(at, at + Vector3.UP * 10, a, b, c) != null \
-					or Geometry3D.segment_intersects_triangle(at - side, at + side, a, b, c) != null:
-				check(false, key + " blocks water or covers the outlet")
-				break
-		check(low < 0.0, key + " floats above the bank")
+	if not wall:
+		check(false, id + " missing outlet boundary")
+		return
+	var actor = stage.player
+	var layer: int = actor.LAYER_BOUNDARY
+	check(wall.collision_layer == layer and wall.collision_mask == 0, id + " wrong outlet layer")
+	check((actor.collision_mask & layer) != 0, id + " actor ignores outlet")
+	check((actor.camera._ball.collision_mask | actor.camera._line.collision_mask | actor._line.collision_mask) & layer == 0,
+			id + " outlet obstructs camera or terrain probes")
+	check(wall.find_children("*", "VisualInstance3D", true, false).is_empty(), id + " painted outlet boundary")
+	var centre: Vector3 = OUTLETS[id][0]
+	var flow: Vector3 = OUTLETS[id][1]
+	var space := wall.get_world_3d().direct_space_state
+	for offset in [-2.0, 0.0, 2.0]:
+		for height in [0.5, 3.0]:
+			var p: Vector3 = centre + Vector3.UP.cross(flow) * offset + Vector3.UP * height
+			var ask := PhysicsRayQueryParameters3D.create(p - flow * 1.5, p + flow * 1.5, layer)
+			var hit := space.intersect_ray(ask)
+			check(hit.get("collider") == wall, id + " open outlet at " + str(p))
+			if offset == 0.0:
+				ask.collision_mask = actor.camera._line.collision_mask
+				check(space.intersect_ray(ask).is_empty(), id + " terrain across water at " + str(p))
 
 # Count submitted instances on visible streaming batches, including off-camera trees.
 func plants(layer: Node, actor: Vector3) -> Dictionary:
