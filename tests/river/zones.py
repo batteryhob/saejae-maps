@@ -3,7 +3,7 @@
 quick.py의 격자와 qa-art가 남긴 시선, 패드로 걸은 기록만 읽는다. 여기 놓는 것은 모두 충돌이 없는 장식이라고 본다.
 몸이나 카메라를 막아야 할 덩어리는 맵 자료(solids)에 두고 다시 시험한다.
 
-비움     길 바닥, 전투터, 돌을 차는 줄, 물건 곁, 벽 앞뒤
+비움     길 바닥, 마당, 물건 곁, 벽 앞뒤
 시선     관찰 지점에서 보여야 할 표적까지의 선(눈높이, 게임 카메라)
 앞길     모든 길을 양쪽으로 걸으며 게임 카메라에서 6~30 m 앞의 길바닥까지 긋는 선. 지형에 이미 막힌 선은 뺀다
 카메라   길 위의 몸 둘레를 도는 카메라가 덩어리 속에 드는 자리. 시선을 위로 10도, 평소 -8도, 아래로 -30도 둔다
@@ -234,7 +234,7 @@ def zones(site, land, sight, folders, tree, rock):
         # 규칙을 어긴 비교판(grove.py --bad)이 쓴다. 땅과 비탈은 맞지만 시선이나 카메라 때문에 비운 자리다
         out[name + ' 가림'] = (no['시선'] | no['앞길'] | no['카메라']) & ~no['길'] & ~no['물'] & (slope <= grade)
     no = keep(site, land, 0.0, 0.0)
-    shut = np.logical_or.reduce([no[k] for k in ('길', '전투터', '차는 줄', '물건 곁')]) | land.wet
+    shut = np.logical_or.reduce([no[k] for k in ('길', '마당', '물건 곁')]) | land.wet
     out['젖은 둔덕'] = ~shut & (shore <= 3.0) & (land.H - level <= 0.7) & (slope <= STEEP[2])
     out['닳은 바위'] = ~shut & (shore <= 4.0) & (slope > STEEP[2])
     r = round(4.0 / step)

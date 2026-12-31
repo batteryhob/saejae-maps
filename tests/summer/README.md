@@ -83,7 +83,7 @@ python3 tests/summer/assets/run.py --source "$src" --out "$out/swap"
 python3 tests/summer/assets/verify.py "$out/swap"
 ```
 
-`saves/all.json`은 여우 세 마리와 돌 네 개, 두 차례 이어하기와 맵 왕복을 포함한다. `nofox.json`은 여우를 생략한다. `cross.json`은 운반 중 저장, 다른 맵에서 발도, 저장과 재시작 뒤 회수를 검사한다. `python3 tests/summer/saves/evidence.py <실행폴더>`로 프로필 하나의 증거를 요약한다.
+`saves/all.json`은 여우 세 마리와 돌 네 개, 두 차례 이어하기와 맵 왕복을 포함한다. `nofox.json`은 여우를 생략한다. `cross.json`은 운반 중 저장, 다른 맵에서 돌 내려놓기, 저장과 재시작 뒤 회수를 검사한다. `python3 tests/summer/saves/evidence.py <실행폴더>`로 프로필 하나의 증거를 요약한다.
 
 6개 패드 계획으로 마당 12곳의 물웅덩이, 후보 지점, 16방향 회피, 출구 왕복을 확인한다.
 

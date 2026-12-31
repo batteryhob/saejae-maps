@@ -10,7 +10,7 @@ quick.py가 남긴 격자만 읽는다. 게임에는 물이 없으므로 수면�
 join    시작에서 표적마다. 마른 길로 닿는가, 목의 폭과 자리, 못 닿으면 건너는 자리와 물의 길이와 깊이
 over    물길이 아닌 길의 가운데가 젖는 구간. 여울이 아닌 자리가 나오면 물이 길로 넘친 것이다
 walk   패드로 걸은 기록(replay.py의 폴더)의 틱마다 발이 수면 아래였는지. 실제 발의 자리를 쓴다
-spots   물건, 관찰 지점, 전투터, 돌을 지물과 후보 사이이 땅에 붙었는지, 물에 잠기는지, 물까지 몇 m인지
+spots   물건, 관찰 지점, 마당, 지물과 적 후보 사이가 땅에 붙었는지, 물에 잠기는지, 물까지 몇 m인지
 plan    정북 평면. 젖은 땅(파랑), 마른 길(주황), 건너는 자리와 목
 
 ../river/tests/river/dry.py에서 가져왔다. 재는 법은 그대로다.
@@ -396,7 +396,7 @@ def spots(site, depths):
             rows[f'{land.depth:.2f}'] = dict(dry_m2=round(float((ring & land.dry).sum()) * land.step ** 2, 1), wet_m2=round(float((ring & land.wet).sum()) * land.step ** 2, 1),
                                              nearest_m=round(float(far[land.cell(x, z)]), 1))
         out['arenas'][name] = dict(clear=row['clear'], water=rows)
-    # 차는 돌에서 표적까지의 줄. 전투터끼리 멀어 표적은 가장 가까운 차는 돌에 딸린다
+    # 가장 가까운 계절 지물과 각 적 후보 위치 사이의 물 접근 거리.
     rocks = [k for k, p in site.info['props'].items() if p['kind'] == 'kickrock']
     for name, p in site.info['props'].items():
         if p['kind'] == 'dummy' and rocks:

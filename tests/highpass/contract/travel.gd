@@ -146,12 +146,14 @@ func _hud() -> void:
 ## 첫 맵의 탐험 안내는 한 번만 뜬다.
 func _teach() -> void:
 	var hint: Node3D = world.props_of("hint")[0]
+	# J의 첫 안내 반경에는 출발점도 포함된다. 맵 입장 때 이미 뜬 안내도 함께 센다.
 	for turn in 2:
-		notes.clear()
 		expect(await stand(hint.global_position, Vector3.FORWARD), "안내 자리에 선다")
 		await ticks(20)
-		expect((hint.row["text"] in notes) == (turn == 0), "탐험 안내 %d번째: %s" % [turn + 1, notes])
-		await stand(world._arrival("start").origin, Vector3.FORWARD)
+		expect(notes.count(hint.row["text"]) == 1 and hint.state() == "seen", "탐험 안내 %d번째: %s" % [turn + 1, notes])
+		if turn == 0:
+			expect(await stand(world.data.arenas[0].center, Vector3.FORWARD), "안내 범위에서 벗어난다")
+	await stand(world._arrival("start").origin, Vector3.FORWARD)
 
 
 ## 여우를 찾으면 두 곳이 안개 속에서도 뜨고, 안개는 발길로만 걷힌다.

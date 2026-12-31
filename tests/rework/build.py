@@ -393,7 +393,7 @@ def plans_f(book):
     r = first().floor('f_f5', 0, at.near('f_f5', 60, -124.5)).climb('f_w6', ['p2', 'p3'], look=False).hold('f_lookout')
     r.save('f-lookout-right')
 
-    # 안골 품의 차는 돌
+    # 안골 품의 계절 지물
     for target, name in (('f_dummy5', 'f-rock-3'), ('f_dummy6', 'f-rock-3-far')):
         r = start().floor('f_f1', .08, .475).floor('f_f13').go(-74.8, 45.4, -114).hold('f_basin_in', ticks=18)
         r.add(dict(op='clearing', id='f_kickrock3', target=target, map='f', limit=6500),
@@ -466,7 +466,7 @@ def plans_e(book):
     r.climb('e_w6', ['p1'], look=False).climb('e_w3', ['p1'], look=False).floor('e_f15', .22, 1).go(-18.5, 178.4, -187)
     r.use('e_plinth', carried='', stacked=1).hold('e_stacked').save('e-carry-maru', collect=True)
 
-    # 새 전투터의 차는 돌
+    # 새 마당의 계절 지물
     for target, name in (('e_dummy7', 'e-rock-4'), ('e_dummy8', 'e-rock-4-far')):
         r = low().floor('e_f16').go(-86.5, 43.4, 170.6).hold('e_basin_in', ticks=18)
         r.add(dict(op='clearing', id='e_kick4', target=target, map='e', limit=6500),

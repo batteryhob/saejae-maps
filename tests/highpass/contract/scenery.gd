@@ -29,7 +29,7 @@ func _field(map: String) -> void:
 		var prop: Node3D = here[0]
 		expect(prop.is_visible_in_tree() and prop.get_node("Skin").get_child_count() > 0, prop.id + " 지물 표시")
 		expect(prop.state() == "on" and prop.collision_layer == 0 and prop.collision_mask == 0, prop.id + " 비상호작용 지물")
-		expect(prop.global_position.is_equal_approx(world.where(prop.row)), prop.id + " 배치 위치")
+		expect(prop.global_position.is_equal_approx(world.on_floor(prop.id, world.where(prop.row))), prop.id + " 배치 위치")
 		var sites := props_in(world.data, "dummy").filter(func(row: Dictionary) -> bool: return row.arena == arena.id)
 		expect(sites.size() >= 2, arena.id + " 후보 지점")
 		for row: Dictionary in sites:
