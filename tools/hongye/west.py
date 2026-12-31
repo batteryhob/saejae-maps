@@ -115,6 +115,11 @@ def shoulders(rng):
                     break
                 if right-left < .15:
                     continue
+                # The course above the crown is rectangular at the centre.
+                # A cut from its top corner to the arc would expose a wedge
+                # of the uncarved backing just above the keystone.
+                if not i and high > SPRING + outer:
+                    left = 0.0
                 a = start if not i else left
                 poly = np.array([[left+.007, low+.006], [right-.007, low+.006],
                                  [right-.007, high-.006], [a+.007, high-.006]])

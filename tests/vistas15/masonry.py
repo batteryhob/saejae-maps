@@ -62,6 +62,12 @@ def check_west_vault(arch):
     require(np.all((-0.18 < delta) & (delta < 0.30)), "K west vault profile")
     require(np.mean(delta < 0.04) > 0.95, "K west exposed arch bedding")
 
+    # Look at both faces above the key, staying clear of the vertical joint.
+    for sign in (-1, 1):
+        faces = arch[:, :, [0, 2, 1]] * [1, sign, 1]
+        face = underside(faces, -2.2 + np.array([-.45, -.25, .25, .45]), np.array([-.65, -.55]))
+        require(np.all(face < -1.62), "K west gap over keystone")
+
 
 def check_soffit(arch, width, name):
     """Sample the underside at 1 cm spacing in the middle four metres.
