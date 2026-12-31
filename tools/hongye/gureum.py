@@ -184,6 +184,15 @@ def hangers():
     spacing = np.linspace(-ANCHOR, ANCHOR, 41)
     xs = np.linspace(-ANCHOR, ANCHOR, 161)
     crest = 1.12 - SAG
+    x = np.linspace(-ANCHOR, ANCHOR, 801)
+    u2 = (x / ANCHOR) ** 2
+    # Easing the deck onto the banks makes a pure parabola pinch the rails.
+    # This quartic keeps both end knots and the centre, with positive curvature.
+    y = crest + (CROWN - crest) * u2 + u2 * (1. - u2)
+    slope = np.gradient(y, x)
+    clearance = y - deck(x)
+    if np.min(clearance) < 1. or np.any(np.diff(slope) <= 0):
+        raise ValueError("Hand rope too low or kinked near the abutments")
     for side in SIDES:
         z = CABLE * side
         base = deck(xs)
@@ -191,24 +200,24 @@ def hangers():
                .107, .64, 10)
         c.tube("Beams", "Maru", np.column_stack((xs, base+.033, xs*0+1.682*side)),
                .06, .69, 8)
-        x = np.linspace(-ANCHOR, ANCHOR, 801)
-        y = crest + (CROWN - crest) * (x / ANCHOR) ** 2
         hawser(np.column_stack((x, y, x*0+z)), .072)
         # Match the lower hitch at both ends without kinking up at the first tie.
         rail = base + .54 + .10 * (xs/ANCHOR)**4 - .03 * (1 - np.cos(np.arange(len(xs)) * math.pi * .5))
+        if np.min(y[::5] - rail) < .40 or np.min(rail - base) < .45:
+            raise ValueError("Lower rope overlaps the walkway or hand line")
         c.tube("Ropes", "Maru", np.column_stack((xs, rail, xs*0+z)), .03, .70, 7)
-        for i, x in enumerate(spacing[1:-1], 1):
+        for i, pos in enumerate(spacing[1:-1], 1):
             top, mid, foot = y[i*20], rail[i*4], base[i*4]
-            c.tube("Ropes", "Maru", [[x, foot-.25, z], [x, top, z]], .026, .69, 7, up=X)
+            c.tube("Ropes", "Maru", [[pos, foot-.25, z], [pos, top, z]], .026, .69, 7, up=X)
             # Bind to the tilted handrail, lower rope and projecting crossbeam.
             for center, r in [(top,.083),(mid,.043),(foot-.21,.059)]:
-                slope = 2 * x * (CROWN-crest) / ANCHOR**2
-                tie = np.array([.056, slope*.056, 0])
-                point = np.array([x, center, z])
+                tilt = slope[i*20] if center == top else (base[i*4+1] - base[i*4-1]) / (xs[1]-xs[0]) * .5
+                tie = np.array([.056, tilt*.056, 0])
+                point = np.array([pos, center, z])
                 c.tube("Bindings", "Pine", [point-tie,point+tie], r, .52, 8)
-            c.tube("Bindings", "Maru", [[x, top-.164, z], [x, top-.057, z]], .043, .83, 8, up=X)
-    for x in spacing:
-        c.beam("Beams", "Pine", [x, deck(x)-.236, 0], [.174, .173, 3.78], c.rnd(.68, .84))
+            c.tube("Bindings", "Maru", [[pos, top-.164, z], [pos, top-.057, z]], .043, .83, 8, up=X)
+    for pos in spacing:
+        c.beam("Beams", "Pine", [pos, deck(pos)-.236, 0], [.174, .173, 3.78], c.rnd(.68, .84))
     for end in SIDES:
         c.tube("Beams", "Pine", [[end*ANCHOR, -.31, -2.01], [end*ANCHOR, -.31, 2.01]],
                .19, .8, 12, soft=False)
