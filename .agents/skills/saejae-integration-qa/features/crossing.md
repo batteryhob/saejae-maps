@@ -6,7 +6,7 @@
 
 ## How to get to it (user POV)
 
-A에서 XZ (-211, 1) 쪽의 굽이를 돌며 석등 사이로 들어간다. 다리와 반대편 길을 지나 (-234.5, -20.5)까지 걷고 방향을 바꿔 되돌아온다. B와 F는 WAYS의 같은 맵 출발·도착점을 쓴다. 꺾이는 곳에서 캐릭터와 카메라 사이를 확인한다.
+A에서 XZ (-211, 1) 쪽의 굽이를 돌며 석등 사이로 들어간다. 다리와 반대편 길을 지나 (-234.5, -20.5)까지 걷고 방향을 바꿔 되돌아온다. B·F는 WAYS의 같은 맵 출발·도착점을 쓴다. 꺾이는 곳에서 캐릭터와 카메라 사이를 확인한다.
 
 ## Driving it with Godot
 
@@ -16,6 +16,8 @@ python3 "$qa" drive "$run" tests/vistas15/bridge_walk.gd abf
 ```
 
 첫 위치만 세팅하고 이동 입력과 회전으로 각 방향을 돈다. `bridge_walk-*/godot.log`의 맵당 두 줄에서 양쪽 끝 도착, `brushed=0`, `airborne=0`, 석등 축과 최단 XZ 거리 `near > 1.5`m, 가림 `hidden / 60 ≤ 0.2`초를 확인한다. 마지막 `[bridgehead] maps=abf failures=0`까지 대조한다.
+
+K의 서쪽과 동쪽 구름다리에는 석등을 두지 않는다. `python3 "$qa" drive "$run" hongye/test_bridges.gd k --fine`으로 두 다리의 중앙 처짐(서쪽 4.75 m, 동쪽 5.60 m), 각 네 모서리와 양쪽 문지방, 상판과 밑길의 왕복을 확인한다. 서쪽 밑길 `k_fw`는 15 m 폭 전체를 검사한다.
 
 ## Gotchas
 

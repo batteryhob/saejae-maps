@@ -4,6 +4,7 @@ extends Node3D
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Built = preload("res://art/shared/season/built.gd")
+const Course = preload("res://hongye/paving.gd")
 const PAVING = preload("res://art/shared/season/stone_link.gdshader")
 
 const STONE := 0.65  # 자락에 앉히는 돌의 길이(m). 교대의 마름돌에 맞췄다
@@ -20,6 +21,8 @@ const CUTS: Array[Vector2] = [Vector2(0.02, 0.0), Vector2(0.0, 0.02), Vector2(0.
 
 
 func _ready() -> void:
+	Course.bed($Masonry/Deck, length_m, width_m)
+	Course.bed($Masonry/Arch, length_m, width_m)
 	var ink := Ink.new()
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		ink.trace(part, "boulder", false, self)
@@ -42,7 +45,7 @@ func _fit(link: Dictionary) -> void:
 	# 길의 경사를 따르면서 교대의 수직축은 세운다.
 	transform = Transform3D(Basis(span / length_m, Vector3.UP, across * link.w / width_m),
 			(link.from + link.to) * 0.5)
-	# 홍예교는 판석 줄눈을 생략하고 기존 길의 붓결, 이끼와 잔설을 잇는다.
+	# 박석 밑과 양쪽 들목에서는 기존 길의 가로 줄눈을 끈다.
 	var paving := ShaderMaterial.new()
 	paving.shader = PAVING
 	paving.set_shader_parameter("paper", Pigments.INK_PAPER)
@@ -50,6 +53,7 @@ func _fit(link: Dictionary) -> void:
 	paving.set_shader_parameter("width", link.w)
 	paving.set_shader_parameter("slab_joints", false)
 	$Masonry/Deck.set_surface_override_material(0, paving)
+	Course.new().lay(self, length_m, width_m, span.y)
 
 
 # 지도의 판정은 상판 끝의 앞과 곁을 자락으로 감싼다. 모형이 상판의 폭에서 멈춘 B와 F는 곁의 자락이 비어 허공을 딛게 된다.

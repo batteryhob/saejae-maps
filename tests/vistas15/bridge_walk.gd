@@ -32,10 +32,11 @@ func _run() -> void:
 		change_scene_to_file("res://maps/%s.tscn" % key)
 		await scene_changed
 		var stage := current_scene
-		await Signal(stage, &"playable")
+		if not stage.snapshot().playable:
+			await Signal(stage, &"playable")
 		var row := stage.piece(key + "_l1").get_node_or_null(^"Skin/Seokdeung") as Node3D
 		var lamps := row.get_children() if row else []
-		_check(lamps.size() == 2, key + " 다리 석등은 두 끝에 하나씩이다")
+		_check(lamps.size() == 4, key + " 다리 양 끝에 석등 한 쌍씩 필요")
 		var way: Array = WAYS[key].duplicate()
 		for _turn in 2:
 			await _walk(stage, lamps, way, key)

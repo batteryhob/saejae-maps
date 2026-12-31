@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://hongye/gureum.gd" id="1_bridge"]
+[ext_resource type="PackedScene" path="res://hongye/gureum_west.glb" id="2_span"]
+
+[node name="Gureum" type="Node3D"]
+script = ExtResource("1_bridge")
+
+[node name="Span" parent="." instance=ExtResource("2_span")]

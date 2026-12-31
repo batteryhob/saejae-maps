@@ -7,6 +7,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_dis
 #define SS_BACK
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform bool boulder = false;
+uniform float stroke_scale = 1.; // 붓의 굵기에 곱하는 몫. 홍예의 갓돌처럼 가는 붓으로 그을 조각에만 준다.
 uniform vec2 more = vec2(0.); // 먹을 더 싣는 몫. x는 가까이, y는 멀리. ink.gd가 조각의 종류마다 정한다.
 // 한 물체의 몸. 지은 것은 부품이 몇이든 한 채의 상자를 함께 쓴다. ink.gd가 재어 적는다.
 uniform mat4 whole = mat4(1.); // 세계 → 몸을 감싼 상자를 -1~1로 본 칸
@@ -29,7 +30,7 @@ void vertex(){
     lean=1.-smoothstep(.55,.90,n.y)*mix(1.,.30,smoothstep(20.,120.,metres));
     // 볕을 등진 쪽은 붓을 누르고 볕 드는 쪽은 든다.
     lean*=mix(1.12,.86,smoothstep(-.10,.60,dot(n,SS_SUN)));
-    POSITION=ss_swell(PROJECTION_MATRIX*vec4(seen,1.),mat3(VIEW_MATRIX)*n,1.7*ss_brush(metres)+1.5,PROJECTION_MATRIX,VIEWPORT_SIZE);
+    POSITION=ss_swell(PROJECTION_MATRIX*vec4(seen,1.),mat3(VIEW_MATRIX)*n,1.7*ss_brush(metres)*stroke_scale+1.5,PROJECTION_MATRIX,VIEWPORT_SIZE);
     if(PROJECTION_MATRIX[3][3]!=0.||ss_big(girth)<=0.)POSITION=vec4(2.,2.,2.,1.);
 }
 
@@ -58,11 +59,13 @@ void fragment(){
     }
     // 가까운 선도 굵어졌다 가늘어지고 군데군데 붓이 뜬다. 먼 선처럼 길게 비지는 않게 들린 자리를 조금 받친다.
     float hand=ss_touch(at,metres);
-    float width=ss_brush(metres)*mix(hand,max(hand,.16),near_face)*pressure;
+    float width=ss_brush(metres)*stroke_scale*mix(hand,max(hand,.16),near_face)*pressure;
     float ink=ss_meok_at(SCREEN_UV,VIEWPORT_SIZE,own,past,width,gap,.5+.10*metres,0.,PROJECTION_MATRIX,here);
     if(ink<.03)discard;
     ALBEDO=ss_sumi(metres);
     float weight=ss_load(metres)*(1.+mix(more.x,more.y,smoothstep(40.,80.,metres)));
     if(FRONT_FACING)weight*=.68*near_face;
-    ALPHA=min(.92,ink*weight*ss_near_gain(SS_ROCK_INK,metres));
+    // 누른 자리에는 먹이 1을 넘게 고이므로 다 곱한 뒤에 위를 막는다.
+    // 새벽의 원경 감쇠와 가는 선의 감쇠가 겹쳐도 먹 농도는 0에서 멈춘다.
+    ALPHA=clamp(ink*weight*ss_near_gain(SS_ROCK_INK,metres),0.,.92);
 }

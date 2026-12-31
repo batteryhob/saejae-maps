@@ -117,7 +117,7 @@ def audit(root, files, isolated=False, bare=None):
     sites = json.loads((root / "jeongja/sites.json").read_text())
     for pattern in ("art/?/annex.tscn", "pieces/?/annex.tscn"):
         require(fields(pattern) == set(sites), f"Sites and {pattern} disagree")
-    require(set(sites) == set("bdefghijklm"), f"Unexpected pavilion locations: {sorted(sites)}")
+    require(set(sites) == set("bdeghijlm"), f"Unexpected pavilion locations: {sorted(sites)}")
     for key in sites:
         path = f"pieces/{key}/annex.tscn"
         require(f'key = "{key}"' in (root / path).read_text(), f"Wrong site: {path}")
@@ -128,9 +128,16 @@ def audit(root, files, isolated=False, bare=None):
     require("res://art/c/pass_mist.gd" in (root / mist).read_text(), "C pass mist script missing")
     gates = fields("art/?/BOSS.tscn") - {"c"}
     require(gates == set("fil"), f"Gate skins: {sorted(gates)}")
-    arches = {key for key in FIELDS if f"art/{key}/{key}_l1.tscn" in files}
+    arches = {key for key in FIELDS if f"art/{key}/{key}_l1.tscn" in files
+              and "res://hongye/bridge.gd" in (root / f"art/{key}/{key}_l1.tscn").read_text()}
     require(arches == set("abf"), f"Arch bridges: {sorted(arches)}")
     require("pieces/a/a_l1.tscn" in files, "Missing pieces/a/a_l1.tscn")
+    suspension = {"k_l1": "gureum_west.glb", "k_l2": "gureum.glb"}
+    for link, model in suspension.items():
+        deck, skin = f"pieces/k/{link}.tscn", f"art/k/{link}.tscn"
+        require(deck in files, f"Missing suspension deck: {deck}")
+        require(skin in files, f"Missing suspension bridge: {skin}")
+        require(f"res://hongye/{model}" in (root / skin).read_text(), f"Wrong suspension model: {skin}")
     gate_walls = {"f": "f_gate", "i": "i_gate", "l": "l_gwan"}
     for key, name in gate_walls.items():
         for group in ("art", "pieces"):
@@ -155,7 +162,8 @@ def audit(root, files, isolated=False, bare=None):
     require("art/d/d_pine1.tscn" in files, "Missing art/d/d_pine1.tscn")
     for i in range(0, len(FIELDS), 3):
         require(sum(counts[k] for k in FIELDS[i:i+3]) == 4, f"Wrong stone count in stage {1+i//3}")
-    return {"gates": sorted(gates), "mist": ["c"], "arches": sorted(arches), "pavilions": sorted(sites), "stones": counts,
+    return {"gates": sorted(gates), "mist": ["c"], "arches": sorted(arches), "suspension": sorted(suspension),
+            "pavilions": sorted(sites), "stones": counts,
             "building_files": graph(root, files, isolated, bare)}
 
 
@@ -174,6 +182,8 @@ def negative_cases(files, sites):
     for missing in ("src/journey.gd", "src/map_data.gd", "maps/o.tscn", "art/g/contact.res", "art/shared/groves/a.json",
                     "src/view/surface.gd", "grotto/bank_rocks.tres", "grotto/mountainside.gd",
                     "pieces/a/a_l1.tscn", "art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
+                    "art/k/k_l1.tscn", "pieces/k/k_l1.tscn", "hongye/gureum_west.glb",
+                    "art/k/k_l2.tscn", "pieces/k/k_l2.tscn", "hongye/gureum.glb",
                     "art/a/a_fire1.tscn", "art/shared/campfire/campfire.gd", "art/o/ground.tscn",
                     "art/c/BOSS.tscn", "art/c/pass_mist.gd", "art/c/pass_mist.gdshader",
                     "art/d/d_pine1.tscn", "pieces/e/e_cave.tscn", "art/shared/hydro/d_water.res",

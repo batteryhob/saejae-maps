@@ -2,14 +2,14 @@
 
 ## Sub-features
 
-[점등 규약](../../../../grotto/README.md)에 따라 `playable` 뒤 `fire_sources` 그룹의 `set_lit(on)`과 `is_lit()`을 쓴다. A~O의 제어 지점은 합계 67곳이다. 초 개수나 한 장면의 개수와 구분한다.
+[점등 규약](../../../../grotto/README.md)에 따라 `playable` 뒤 `fire_sources` 그룹의 `set_lit(on)`과 `is_lit()`을 쓴다. A~O의 제어 지점은 합계 73곳이다. 초 개수나 한 장면의 개수와 구분한다.
 
 |종류|개수와 시작 상태|맵 루트 `level` 기준 제어 예|
 |---|---|---|
 |성황당|20곳 켜짐, 선반 좌우 두 초가 함께 작동|`level.get_node("Pieces/ground/Skin/Shrines/a_stone1/Candles")`|
 |기도굴|15곳 켜짐, 안쪽 받침돌 세 초가 함께 작동|`level.piece("a_cave").get_node("Skin/Candles")`|
 |관문 석등|F·I·L 합계 18기 켜짐|`level.get_node("Props/BOSS/Skin/Seokdeung/Left1/Candles")`|
-|다리 석등|A·B·F 합계 6기 꺼짐|`level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")`|
+|다리 석등|A·B·F 합계 12기 꺼짐|`level.piece("a_l1").get_node("Skin/Seokdeung/End1/Candles")`|
 |모닥불|A 3, B 2, C 3 모두 켜짐|`level.piece("a_fire3")`|
 
 ## How to get to it (user POV)
@@ -31,13 +31,15 @@ for source in level.get_tree().get_nodes_in_group(&"fire_sources"):
 
 ```bash
 python3 "$qa" drive "$run" grotto/test_candles.gd
-python3 "$qa" drive "$run" tests/fire_sources.gd af
+python3 "$qa" drive "$run" tests/fire_sources.gd abfk
 python3 "$qa" drive "$run" tests/campfire.gd
 python3 "$qa" replay "$run" tests/plans/carry-climb.json
 python3 "$qa" drive "$run" tests/fire_sources.gd abcdefghijklmno
 ```
 
 ## Gotchas
+
+- K에서는 성황당과 기도굴만 점등 대상이다. 두 구름다리에는 석등이 없어 `sources=2`여야 한다.
 
 - [촛농 검사](../../../../grotto/test_candles.gd)의 초마다 `contact=12/12`, 마지막에 `failures=0`을 확인한다. 촛농과 받침 간 허용 범위는 −5~+1 mm, 심지와 불꽃 사이는 1 mm 이하다. 석등은 불꽃 시작점에서 위로 12 cm 안에 윗돌이 없어야 한다.
 - [모닥불 판정](../../../../src/props/fire.gd)에서 `kick`만 7 m, 좌우 35° 부채꼴의 불씨와 8초 재점화를 유발한다. 1스테이지에서 표적을 멈추면 `Journey`의 `lesson/fire`도 확인한다. 재점화 전 `set_lit(false)`는 타이머와 불씨를 취소한다. `true`는 즉시 켠다. 수동 전환으로 표적이나 여정 기록이 바뀌면 반려한다. 맵을 다시 열면 시작 상태로 돌아간다.

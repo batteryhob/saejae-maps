@@ -39,11 +39,12 @@ const PROPS := {
 	"dummy": preload("res://src/props/dummy.gd"),
 	"hint": preload("res://src/props/hint.gd"),
 }
-# 교체 장면이 꼭 있어야 하는 자리. kind는 모든 맵, <맵>/<id>는 그 맵의 것이다. 적지 않은 자리는 비어 있어도 된다. A C N O에는 정자가 없다
+# 교체 장면이 꼭 있어야 하는 자리. kind는 모든 맵, <맵>/<id>는 그 맵의 것이다. 적지 않은 자리는 비어 있어도 된다.
 const NEEDED := {
-	"pieces": ["cave", "a/a_l1", "f/f_gate", "i/i_gate", "l/l_gwan", "b/annex", "d/annex", "e/annex", "f/annex", "g/annex",
-		"h/annex", "i/annex", "j/annex", "k/annex", "l/annex", "m/annex"],
-	"art": ["ground", "prayer", "plinth", "stone", "c/BOSS", "f/BOSS", "i/BOSS", "l/BOSS", "a/a_l1", "b/b_l1", "f/f_l1", "d/d_pine1"],
+	"pieces": ["cave", "a/a_l1", "k/k_l1", "k/k_l2", "f/f_gate", "i/i_gate", "l/l_gwan", "b/annex", "d/annex", "e/annex", "g/annex",
+		"h/annex", "i/annex", "j/annex", "l/annex", "m/annex"],
+	"art": ["ground", "prayer", "plinth", "stone", "c/BOSS", "f/BOSS", "i/BOSS", "l/BOSS",
+		"a/a_l1", "b/b_l1", "f/f_l1", "k/k_l1", "k/k_l2", "d/d_pine1"],
 }
 
 const KEPT := 3  # 셈해 둔 것을 남기는 맵의 수. 한 스테이지의 세 맵을 오가는 동안에는 버리지 않는다
@@ -220,6 +221,15 @@ func piece(id: String) -> Node3D:
 	return null
 
 
+## 다리의 시작점에서 끝점까지 수평 거리 비율로 구한 보행면의 중심선.
+func link_point(row: Dictionary, u: float) -> Vector3:
+	var pos: Vector3 = row.from.lerp(row.to, u)
+	var bridge := piece(row.id)
+	if bridge and bridge.has_method(&"deck_drop"):
+		pos.y -= bridge.deck_drop(u)
+	return pos
+
+
 ## 데이터 id가 가리키는 자리. 놓인 물건은 지금 있는 곳을 준다.
 func anchor(id: String) -> Vector3:
 	var prop := get_node_or_null("Props/%s" % id) as Node3D
@@ -240,7 +250,7 @@ func anchor(id: String) -> Vector3:
 		"solids":
 			return Vector3(row["at"][0][0], row["at"][0][1], row["at"][0][2])
 		"links":
-			return (row["from"] + row["to"]) * 0.5
+			return link_point(row, 0.5)
 	stop("anchor를 줄 수 없는 id: %s" % id)
 	return Vector3.ZERO
 

@@ -27,6 +27,45 @@ def inspect_mesh(triangles, closed):
         require(np.all(counts == 2), "open shell")
 
 
+def check_soffit(arch, width, name):
+    """Sample the underside at 1 cm spacing in the middle four metres.
+
+    Stay inside the edge stones. Compare across the span at the same X so
+    neither the arch profile nor the steep deck on A counts as a protrusion.
+    """
+    x = np.arange(-200, 201) / 100
+    half = round(width * 0.32 * 100)
+    z = np.arange(-half, half + 1) / 100
+    # Rasterize projected triangles locally, keeping the lowest hit from below.
+    height = np.full((len(x), len(z)), np.inf)
+    lo, hi = arch.min(axis=1), arch.max(axis=1)
+    left = x.searchsorted(lo[:, 0])
+    right = x.searchsorted(hi[:, 0], side="right")
+    front = z.searchsorted(lo[:, 2])
+    back = z.searchsorted(hi[:, 2], side="right")
+    for idx in np.flatnonzero((left < right) & (front < back)):
+        a, b, c = arch[idx]
+        u, v = b - a, c - a
+        det = u[0] * v[2] - u[2] * v[0]
+        if abs(det) < 1e-12:
+            continue
+        rows, cols = slice(left[idx], right[idx]), slice(front[idx], back[idx])
+        dx, dz = x[rows, None] - a[0], z[None, cols] - a[2]
+        i = (dx * v[2] - dz * v[0]) / det
+        j = (dz * u[0] - dx * u[2]) / det
+        hit = (i >= -1e-9) & (j >= -1e-9) & (i + j <= 1 + 1e-9)
+        patch = height[rows, cols]
+        np.minimum(patch, a[1] + i * u[1] + j * v[1], where=hit, out=patch)
+    require(np.isfinite(height).all(), f"{name} missing soffit")
+    # Both neighbours 20 cm away must be higher. A cross slope alone is fine.
+    step = 20
+    drop = np.minimum(height[:, :-2 * step], height[:, 2 * step:]) - height[:, step:-step]
+    row, col = np.unravel_index(drop.argmax(), drop.shape)
+    peak = drop[row, col]
+    require(peak <= 0.10, f"{name} soffit protrusion {peak:.3f} m at x={x[row]}, z={z[col + step]}")
+    return peak
+
+
 def check(path, closed):
     parts, pigments = read_glb(path)
     require(pigments == {"Granite": PIGMENTS["Granite"]}, "granite pigment")
@@ -34,7 +73,9 @@ def check(path, closed):
     require(all(set(p) == {"Granite"} for p in parts.values()), "granite binding")
     triangles = np.concatenate([p["Granite"] for p in parts.values()])
     inspect_mesh(triangles, closed)
-    print(path.name, len(triangles), "closed shell" if closed else "laid stone")
+    peak = check_soffit(parts["Arch"]["Granite"], 2.0 if path.stem == "a" else 3.4, path.name)
+    print(path.name, len(triangles), "closed shell" if closed else "laid stone",
+          f"soffit protrusion {peak * 1000:.1f} mm")
 
 
 def negative():
@@ -57,6 +98,19 @@ def negative():
         else:
             raise ValueError(f"accepted {reason}")
         print("rejected", reason)
+
+    # A slope is fine. Add a local 15 cm protrusion below it.
+    slope = np.array([[-2, 1, -1], [2, -1, -1], [2, -1, 1], [-2, 1, 1]], dtype=float)
+    arch = slope[[[0, 1, 2], [2, 3, 0]]]
+    check_soffit(arch, 2.0, "slope")
+    stone = [[[-0.1, 0.05, 0], [0, -0.15, 0.1], [0.1, -0.05, 0]]]
+    try:
+        check_soffit(np.concatenate([arch, stone]), 2.0, "test")
+    except ValueError as exc:
+        require(str(exc).startswith("test soffit protrusion 0.150 m"), str(exc))
+    else:
+        raise ValueError("accepted soffit protrusion")
+    print("rejected soffit protrusion")
 
 
 if __name__ == "__main__":

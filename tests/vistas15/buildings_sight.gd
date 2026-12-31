@@ -47,7 +47,8 @@ static func inspect(stage, refs: Dictionary) -> Dictionary:
 		roots["gate"] = gate if gate and gate.has_node("Tower") else null
 	for link: Dictionary in stage.data.links:
 		if ResourceLoader.exists("res://art/%s/%s.tscn" % [key, link.id]):
-			roots[link.id] = stage.get_node_or_null("Pieces/%s/Skin/Masonry" % link.id)
+			var model := "Span" if link.id in ["k_l1", "k_l2"] else "Masonry"
+			roots[link.id] = stage.get_node_or_null("Pieces/%s/Skin/%s" % [link.id, model])
 	if ResourceLoader.exists("res://pieces/%s/annex.tscn" % key):
 		roots["pavilion"] = null
 		for child in stage.get_children():

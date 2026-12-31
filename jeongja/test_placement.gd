@@ -3,6 +3,7 @@ extends SceneTree
 ## sites.json에 승인된 맵에만 정자가 한 채씩 서서 걸어 오르내릴 수 있다. 나머지 맵에는 충돌, 그림, 검수 장면이 모두 없다.
 ## 검수용 카메라와 화면 숨김은 검수 장면에만 있다.
 
+const MapRoot = preload("res://src/map_root.gd")
 const Overlook = preload("res://jeongja/overlook.gd")
 const Pavilion = preload("res://jeongja/pavilion.gd")
 const Body = preload("res://jeongja/body.gd")
@@ -34,6 +35,7 @@ func _run() -> void:
 	var kept := false  # 소원돌은 처음 만난 정자에서 한 번만 본다
 	for key: String in cases:
 		var approved := sites.has(key)
+		_check(("%s/annex" % key in MapRoot.NEEDED.pieces) == approved, key + " 정자 필수 목록과 설치표 불일치")
 		for path: String in ["res://pieces/%s/annex.tscn", "res://art/%s/annex.tscn", Overlook.SCENE]:
 			_check(ResourceLoader.exists(path % key) == approved, path % key + (" 없음" if approved else " 승인 없이 남음"))
 		var level := await _open("res://maps/%s.tscn" % key)
@@ -164,5 +166,12 @@ func _keep_stone(level: Node, house: Node3D) -> void:
 	if level:
 		var inside: Vector3 = _houses(level)[0].to_local(level.piece(id).global_position)
 		_check(level.piece(id).global_position.is_equal_approx(spot) and absf(inside.y - Body.FLOOR) < 0.06, "마루에 둔 소원돌이 옮겨짐 %s" % inside)
+		# 저장 후 발밑 구조물이 낮아진 경우에도 같은 수평 위치의 바닥으로 돌아온다.
+		journey.lift(id)
+		journey.set_down(level.data.map, spot + Vector3.UP * Body.FLOOR)
+		await physics_frame  # 지도의 지연 갱신이 끝난 뒤 현재 맵을 닫는다.
+		level = await _open(level.scene_file_path)
+		if level:
+			_check(level.piece(id).global_position.is_equal_approx(spot), "소원돌이 저장 당시 높이에 떠 있음")
 	journey.send_home(id)
 	await physics_frame  # 지도가 이 소식을 다음 틱에 읽는다

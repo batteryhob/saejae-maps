@@ -12,4 +12,4 @@ length_m = 24.083189
 
 [node name="Seokdeung" type="Node3D" parent="."]
 script = ExtResource("3_lanterns")
-spots = PackedVector3Array(-10.88, -90, 2.91, 10.9, -90, -2.95)
+spots = PackedVector3Array(-12.74, -90, 2.60, 11.94, -90, -2.90, -12.74, -90, -2.60, 11.94, -90, 2.90)

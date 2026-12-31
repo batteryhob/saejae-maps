@@ -50,7 +50,7 @@ for set in gates sites lower approaches crossing banks riverbank abutments heads
 done
 ```
 
-관문 폭을 잴 때는 석등의 돌을 포함하고 초·불꽃·바닥빛은 제외한다. F의 홍예다리 양 끝에 같은 모델을 쓴 석등 2기는 `hongye/test_bridges.gd`에서 별도로 검사한다. 촛불이 추가되기 전인 `original`과 문루·문짝 부재를 비교하는 기준은 유지한다.
+관문 폭을 잴 때는 석등의 돌을 포함하고 초·불꽃·바닥빛은 제외한다. F의 홍예다리 양 끝에 같은 모델을 쓴 석등 4기는 `hongye/test_bridges.gd`에서 별도로 검사한다. 촛불이 추가되기 전인 `original`과 문루·문짝 부재를 비교하는 기준은 유지한다.
 
 각 행은 장면 이름, 발밑 X·Z, 카메라 수평·수직 각도 순서다. `unlock`은 필요한 사건을 기록해 문이 열리는 장면을 찍는다. `return`은 복귀 위치를 쓴다. 이 화면으로 퀘스트 완료나 보행을 판정하지 않는다.
 
@@ -167,11 +167,11 @@ for phase in 000-new 001-resume; do
 done
 ```
 
-홍예의 상판 표본은 다리당 205개다. 지형 위로 드러난 접속부를 기본 20cm 간격으로 검사한다. 갓돌을 다듬은 뒤에는 아래 5cm 간격 검사까지 실행한다. B·F의 양 끝에서는 다리 축을 기준으로 갓돌 양쪽을 1cm 간격으로 따로 잰다. 실제 지면 바로 위의 발판까지 포함한 값이 `kerb`다. `landing`의 `holes`와 `excess`가 모두 0이어야 한다. `lamps=[1, 1]`은 다리 앞뒤 석등 수이며 `deck_gap`은 석등 기단의 외접원과 상판 사이의 최소 거리다. F의 관문 앞 석등은 이 수에 포함하지 않는다. `heads`의 양방향 진입 화면과 `lower`, `riverbank`의 밑길 화면도 함께 본다.
+홍예의 상판 표본은 다리당 205개다. 지형 위로 드러난 접속부를 기본 20cm 간격으로 검사한다. 갓돌을 다듬은 뒤에는 아래 5cm 간격 검사까지 실행한다. B·F의 양 끝에서는 다리 축을 기준으로 갓돌 양쪽을 1cm 간격으로 따로 잰다. 실제 지면 바로 위의 발판까지 포함한 값이 `kerb`다. `landing`의 `holes`와 `excess`가 모두 0이어야 한다. `lamps=[2, 2]`는 다리 앞뒤에 길을 사이에 두고 선 석등 한 쌍씩을 뜻한다. `deck_gap`은 석등 기단의 외접원과 상판 사이의 최소 거리다. F의 관문 앞 석등은 이 수에 포함하지 않는다. `heads`의 양방향 진입 화면과 `lower`, `riverbank`의 밑길 화면도 함께 본다.
 
 ```bash
 XDG_DATA_HOME="$out/abutment" godot --headless --path "$out/game" --fixed-fps 60 \
-  --script "$PWD/hongye/test_bridges.gd" -- abf --fine > "$out/abutment.log" 2>&1
+  --script "$PWD/hongye/test_bridges.gd" -- abfk --fine > "$out/abutment.log" 2>&1
 grep -E 'lamps=|landing samples=|kerb samples=|failures=' "$out/abutment.log"
 XDG_DATA_HOME="$out/lamps" godot --headless --path "$out/game" --fixed-fps 60 \
   --script "$PWD/$qa/bridge_walk.gd" > "$out/lamps.log" 2>&1

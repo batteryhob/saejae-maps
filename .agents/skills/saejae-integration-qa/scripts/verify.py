@@ -343,7 +343,7 @@ def drive_inputs(project, target, args):
                          "tools/woodland/shrubs/plant.gd", "grotto/test_prayer.gd"):
         keys = "".join(args) if path == "tests/fire_sources.gd" else args[0]
         if path == "hongye/test_bridges.gd":
-            check(args[1:] in ([], ["--fine"]), "use test_bridges.gd MAPS [--fine], e.g. abf --fine")
+            check(args[1:] in ([], ["--fine"]), "use test_bridges.gd MAPS [--fine], e.g. abfk --fine")
         if path in ("tests/vistas15/bridge_walk.gd", "grotto/test_prayer.gd"):
             check(len(args) == 1, "combine map letters in one argument")
         map_keys(keys)
@@ -401,6 +401,17 @@ def check_drive(path, args, lines):
             check(f"[hongye] {key}_l1 deck samples=205 " in lines, f"missing deck on {key}")
             if "--fine" in args and key in "bf":
                 check(f"[hongye] {key}_l1 kerb samples=" in lines, f"missing kerb on {key}")
+        if "k" in keys:
+            for link, floor, sag in (("k_l1", "k_fw", "4.75"), ("k_l2", "k_fe", "5.60")):
+                check(f"[hongye] {link} suspension sag_m={sag}" in lines.splitlines()
+                      and f"[hongye] {link} deck samples=205 " in lines
+                      and f"[hongye] {floor} min_clearance=" in lines
+                      and lines.count(f"[hongye] {floor} pass steps=") == 2, f"incomplete K crossing: {link}")
+                if "--fine" in args:
+                    check(f"[hongye] {link} thresholds buried=0 missing=0 " in lines
+                          and f"[hongye] {link} corners=4 " in lines, f"incomplete suspension sill checks: {link}")
+            check(re.search(r"^\[hongye\] k_fw min_clearance=\S+ width_m=15(?:\.0+)? samples=[1-9]\d*$", lines, re.M),
+                  "missing full-width west gully clearance")
     elif path == "grotto/test_prayer.gd":
         keys = args[0] if args else FIELDS
         visits = re.findall(r"^\[prayer\] ([a-z]) 걸은 틱=[1-9]\d* ", lines, re.M)
