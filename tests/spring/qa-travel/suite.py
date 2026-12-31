@@ -71,7 +71,7 @@ def execute(args, batch, group, path):
                 saves=[s for p in result['phases'] for s in p['saves']],
                 resumes=sum(p['resume_checks'] for p in result['phases']),
                 foxes=sum(len(p['fox_audit']) for p in result['phases']),
-                rock_cases=sum(len(p['rock_cases']) for p in result['phases']))
+                clearings=sum(len(p['clearings']) for p in result['phases']))
 
 
 def main():

@@ -83,7 +83,7 @@ func _look_over(state: String) -> void:
 		expect(world.piece(id) == node, "lookup " + id)
 		expect(node.find_children("Skin*", "", false, false).size() == 1, "one skin " + id)
 		skins[id] = node.get_node("Skin")
-		if node.get_meta("kind") in [feature, "dummy", "stone"]:
+		if node.get_meta("kind") in [feature, "stone"]:
 			watched.append(node)
 		var row := [id, node.get_meta("kind"), node.global_transform, node.process_mode]
 		for part: Node in [node] + node.find_children("*", "CollisionObject3D", true, false):
@@ -141,7 +141,7 @@ func _touch_map() -> Array:
 	return out
 
 
-## 첫 전투터에서 달리고 돌아보고 지물을 찬다. 첫 벽에 붙어 올려다본 뒤 놓고, 첫 돌을 들었다가 칼을 뽑아 떨어뜨린다.
+## 첫 마당에서 달리고 돌아보며 후보 지점과 계절 지물을 확인한다. 첫 벽에 붙어 올려다본 뒤 놓고, 첫 돌을 들었다가 칼을 뽑아 떨어뜨린다.
 func _play() -> void:
 	var arena: Dictionary = world.data.arenas[0]
 	await start(arena.center, Vector3.FORWARD)
@@ -150,20 +150,20 @@ func _play() -> void:
 	for _k in 26:
 		await step({"move_back": 1.0, "look_right": 0.55})
 	expect(air == 0, "lost ground in the yard")
-	var rock: Node3D = occupants(arena, feature)[0]
-	var target: Node3D = null
-	for dummy: Node3D in occupants(arena, "dummy"):
-		if target == null or dummy.global_position.distance_to(rock.global_position) < target.global_position.distance_to(rock.global_position):
-			target = dummy
-	var way: Vector3 = horizontal(target.global_position - rock.global_position).normalized()
-	await start(rock.global_position - way * 1.35, way)
-	await step({"kick": 1.0})
-	await still(35)
-	expect(rock.state() == "out" and target.state() == "stunned", "kick %s %s, %s %s" % [rock.id, rock.state(), target.id, target.state()])
+	var sites := []
+	for row: Dictionary in world.data.props:
+		if row.kind == "dummy" and row.arena == arena.id:
+			expect(not world.piece(row.id), "candidate is a map anchor")
+			sites.append(row.id)
+	expect(sites.size() >= 2, "clearing candidate sites")
+	if feature:
+		var marker: Node3D = occupants(arena, feature)[0]
+		expect(marker.state() == "on" and not marker.collision_layer, "static feature")
+		sites.append(marker.id)
 	var wall: Dictionary = await wall_approach(world.data.walls[0], 0)
 	await take_stone()
 	sample([world.snapshot(), journey.snapshot()])
-	facts.merge({"kick": rock.id, "wall": wall.tries[-1], "stone": out.stone, "events": events, "ticks": checks, "trace": checksum.finish().hex_encode()})
+	facts.merge({"clearing": sites, "wall": wall.tries[-1], "stone": out.stone, "events": events, "ticks": checks, "trace": checksum.finish().hex_encode()})
 
 
 static func _hash(data: Variant) -> String:

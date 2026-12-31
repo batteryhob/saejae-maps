@@ -11,7 +11,7 @@ import play
 # Loot a quest-only route may take, same as QUEST in transit.gd. S5 has none.
 QUEST = {1:(), 2:('f_skirt',), 3:('g_trace','h_trace','i_trace'), 4:('j_story','l_help'), 5:()}
 # Physical buttons from docs/contracts.md §7. Axes do not emit button records.
-BUTTONS = dict(attack=2, jump=3, dodge=1, kick=0, run=7, interact=10, map=4, menu=6)
+BUTTONS = dict(jump=3, dodge=1, run=7, interact=10, map=4, menu=6)
 AXES = {'move_left', 'move_right', 'move_forward', 'move_back',
         'look_left', 'look_right', 'look_up', 'look_down'}
 
@@ -100,8 +100,8 @@ def check_pad_launch(run, meta, argv, steps):
     ops = {step['op'] for step in steps}
     if 'climb' in ops:
         drivers.add('adapter.gd')
-    if 'rock_suite' in ops:
-        drivers.add('rock_audit.gd')
+    if 'clearing' in ops:
+        drivers.add('clearing.gd')
     for name in drivers:
         digest = hashlib.sha256((play.ROOT / name).read_bytes()).hexdigest()
         require(meta['sha256'].get(name) == digest, 'missing or different driver: ' + name)
@@ -172,7 +172,7 @@ def review(run, *, all_stages=False):
         require(not result['error'] and result['step']==len(phase['steps'])-1, 'last command missing')
         require(audit['fields']==fields,'stage mismatch')
         starts,ends,arrivals,trips,marks,fox,gate,actions = [],[],[],[],[],[],[],[]
-        rock_cases, rock_suites, gate_feedback, quest, space = [], [], [], [], []
+        visits, clearings, gate_feedback, quest, space = [], [], [], [], []
         counts = Counter()
         buttons = []
         for event in lines(folder / 'events.jsonl'):
@@ -196,31 +196,12 @@ def review(run, *, all_stages=False):
                 fox.append([v['id'],v['goals'],v['cells']])
             if k=='gate_checked':
                 gate.append(v['state'])
-            if k=='rock_case':
-                rock_cases.append({key:v[key] for key in ('id','target','case','angle_to_rock',
-                    'angle_to_dummy_from_rock','stunned','start','end')})
-                if 'reset_ticks' in v:
-                    rock_cases[-1]['reset_ticks']=v['reset_ticks']
-                    rock_cases[-1]['run_m']=v['run_m']
-                    by_id = {}
-                    for change in v['changes']:
-                        by_id.setdefault(change['id'],{})[change['state']]=change['tick']
-                    spans = {d:states['idle']-states['stunned'] for d,states in by_id.items()
-                             if 'stunned' in states}
-                    require(all(abs(span-180)<=1 for span in spans.values()),'wrong stun interval')
-                    rock_cases[-1]['stun_ticks']=spans
-            if k=='rock_suite':
-                require(v['accepted']==5 and len(v['cases'])==8, 'incomplete rock suite')
-                sample=rock_cases[-8:]
-                require([s['case'] for s in sample]==v['cases'] and
-                        all(s['id']==v['id'] and s['target']==v['target'] for s in sample),
-                        'missing or mismatched kickrock cases')
-                for s in sample:
-                    require((s['target'] in s['stunned'])==(s['case'] in ('front','reuse')),
-                            'incorrect rock target result')
-                    if not s['case'].startswith('outside_'):
-                        require(abs(s['reset_ticks']-480)<=1,'incorrect kickrock reset')
-                rock_suites.append(v)
+            if k in ('clearing', 'observe'):
+                require(v['meters'] <= 8.5 and v['arena'], 'missing nearby feature')
+                visits.append((k,v['id']))
+            if k=='clearing':
+                require(len(v['site']) == 3 and v['target'], 'missing candidate anchor')
+                clearings.append(v)
                 space.append([])
             if k in ('evasion','exit_roundtrip','exit_not_walked'):
                 space[-1].append((k,v))
@@ -237,8 +218,14 @@ def review(run, *, all_stages=False):
         require(len(fox)==audit['foxes'] and gate.count('open')==audit['open_gate'] and
                 gate.count('shut')==audit['closed_gate'],'interaction event count mismatch')
         require(counts['boss_reached']==result['boss_events'],'boss event count mismatch')
-        require(len(rock_suites)==sum(s['op']=='rock_suite' for s in phase['steps']),'unverified kickrock suite')
-        arenas = [arena_space(v['id'],own) for v,own in zip(rock_suites,space)] if stage>=3 else []
+        require(visits == [(s['op'], s['id']) for s in phase['steps'] if s['op'] in ('observe', 'clearing')],
+                'unverified seasonal feature')
+        require([v['target'] for v in clearings] == [s['target'] for s in phase['steps'] if s['op']=='clearing'],
+                'wrong clearing site')
+        if stage >= 2:
+            require(audit[('kickrock','splash','leaf','snow')[stage-2]] == len({v for _, v in visits}),
+                    'feature count mismatch')
+        arenas = [arena_space(v['id'],own) for v,own in zip(clearings,space)] if stage>=3 else []
         if stage in (2,4,5):
             require(len(gate)==len(gate_feedback)==sum(s['op']=='gate' for s in phase['steps']),
                     f'missing S{stage} gate checks')
@@ -294,7 +281,7 @@ def review(run, *, all_stages=False):
             run_carry_ticks=audit['run_carry_ticks'],max_attachment_gap=audit['max_attachment_gap'],
             fox_audit=fox,tail_framed={m:v['framed'] for m,v in tails.items()},actions=actions,marks=marks,
             saves=result['saves'],resume_checks=counts['resume_check'],gate=gate,boss_events=result['boss_events'],
-            gate_feedback=gate_feedback,quest=quest,rock_suites=rock_suites,rock_cases=rock_cases,arenas=arenas))
+            gate_feedback=gate_feedback,quest=quest,clearings=clearings,visits=visits,arenas=arenas))
     return dict(run=run.name,stage=stage,engine=meta['godot'],project_sha256=game.hexdigest(),
                 plan_sha256=meta['sha256']['plan.json'],pad=meta['pad'],render=meta['render'],partial=meta.get('partial',False),phases=observed)
 
@@ -318,7 +305,7 @@ def check_route(reports):
                 f'S{stage}: finish signal missing or repeated')
         needed = {('taken', k) for k in QUEST[stage]}
         if stage == 1:
-            needed = {('lesson', 'fire'), ('lesson', 'climb')}
+            needed = {('lesson', 'climb')}
         require(needed.issubset(map(tuple, phase['marks'])), f'S{stage}: missing progress')
 
 

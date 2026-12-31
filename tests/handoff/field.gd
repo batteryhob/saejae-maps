@@ -94,7 +94,7 @@ func contract():
         expect(world.piece(id) == node, "lookup " + id)
         if kind not in reps:
             reps[kind] = id
-        if kind in ["fire", "dummy", "stone"]:
+        if kind == "stone":
             watched.append(node)
     var selected = reps.values()
     for actor in watched:
@@ -109,7 +109,6 @@ func contract():
         if mode == "swap":
             expect(skin.has_node("UnitMesh"), "missing visual " + id)
             expect(skin.find_children("*", "Camera3D", true, false).is_empty(), "stray camera " + id)
-    out.fire = reps.fire
     var census = []
     for node in get_nodes_in_group("piece"):
         if not world.is_ancestor_of(node):
@@ -192,91 +191,16 @@ func survey(arena):
     return report
 
 
-func misses(arena, fire):
-    var inside = horizontal(arena.center - fire.global_position).normalized()
-    if inside.is_zero_approx():
-        inside = Vector3.FORWARD
-    var rows = []
-    for trial in ["far", "behind"]:
-        var reach = player.KICK_REACH + 0.7 if trial == "far" else 1.4
-        await start(fire.global_position + inside * reach, -inside if trial == "far" else inside)
-        var at = horizontal(fire.global_position - player.global_position)
-        var facing = at.normalized().dot(-player.global_basis.z)
-        await step({"kick": 1.0})
-        await still(10)
-        var active = player.snapshot().state == "kick"
-        await still(18)
-        expect(active and fire.state() == "lit" and air == 0, arena.id + " false kick " + trial)
-        for obj in occupants(arena, "dummy"):
-            expect(obj.state() == "idle", "unexpected stun " + obj.id)
-        rows.append({"test": trial, "reach_m": snappedf(at.length(), 0.01),
-                     "facing_dot": snappedf(facing, 0.01), "fire": fire.state()})
-        moving = false
-    return rows
-
-
-func visible_at(p):
-    var camera = player.camera
-    var ray = PhysicsRayQueryParameters3D.create(camera.global_position, p, 1)
-    var space = world.get_world_3d().direct_space_state
-    return camera.is_position_in_frustum(p) and space.intersect_ray(ray).is_empty()
-
-
-func kick_case(arena, fire, target, strafe):
-    var direction = horizontal(target.global_position - fire.global_position).normalized()
-    var start_point = fire.global_position - direction * 1.4
-    await start(start_point, direction)
-    var target_clear = visible_at(target.global_position + Vector3.UP)
-    var fire_clear = visible_at(fire.global_position + Vector3.UP * 0.35)
-    expect(target_clear and fire_clear, arena.id + " camera " + target.id)
-    var expected = []
-    var candidates = occupants(arena, "dummy")
-    direction = horizontal(fire.global_position - player.global_position).normalized()
-    for other in candidates:
-        var gap = horizontal(other.global_position - fire.global_position)
-        if gap.length() <= fire.REACH and gap.normalized().dot(direction) >= cos(deg_to_rad(fire.SPREAD_DEG)):
-            expected.append(other.id)
-    expect(fire.state() == "lit" and target.id in expected, arena.id + " firing line " + target.id)
-    await step({"kick": 1.0})
-    await still(28)
-    var hit = []
-    for other in candidates:
-        if other.state() == "stunned":
-            hit.append(other.id)
-    expect(hit == expected and fire.state() == "out", arena.id + " hit " + target.id)
-    var before = player.global_position
-    await step({"dodge": 1.0, strafe: 1.0})
-    var dodge_ticks = 0
-    for _i in 28:
-        if player.snapshot().state == "dodge":
-            dodge_ticks += 1
-        await step()
-    var travelled = horizontal(player.global_position - before).length()
-    expect(air == 0 and dodge_ticks > 0 and travelled >= 0.9 * player.DODGE_LENGTH,
-           arena.id + " dodge " + strafe)
-    var result = {"fire": fire.id, "aim": target.id, "hit": hit, "expected": expected,
-                  "strafe": strafe, "travel_xz_m": snappedf(travelled, 0.001), "air_ticks": air,
-                  "dodge_ticks": dodge_ticks, "target_clear": target_clear, "fire_clear": fire_clear}
-    moving = false
-    return result
-
-
-func exercise(arena):
-    var fire = occupants(arena, "fire")[0]
-    var targets = occupants(arena, "dummy")
-    var rows = []
-    for i in 3:
-        var target = targets[floori(i * targets.size() / 3.0)]
-        var report = await kick_case(arena, fire, target, ["move_left", "move_right", "move_forward"][i])
-        var n = 0
-        while fire.state() != "lit" and n < 510:
-            n += 1
-            await step()
-        expect(fire.state() == "lit", "relight " + arena.id)
-        for obj in targets:
-            expect(obj.state() == "idle", "recover " + obj.id)
-        rows.append(report)
-    return rows
+func candidates(arena):
+    var sites = []
+    for row in world.data.props:
+        if row.kind == "dummy" and row.arena == arena.id:
+            var at = world.anchor(row.id)
+            expect(not world.piece(row.id) and at.is_equal_approx(world.where(row)), row.id + " data only")
+            expect(horizontal(at - arena.center).length() <= arena.clear, row.id + " inside clearing")
+            sites.append(row.id)
+    expect(sites.size() >= 2, arena.id + " candidate anchors")
+    return sites
 
 
 func cross(arena):
@@ -313,7 +237,7 @@ func take_stone():
     await still(6)
     expect(journey.carried() == stone.id and stone.state() == "carried", "lift " + stone.id)
     sample([world.snapshot(), journey.snapshot()])
-    await step({"attack": 1.0})
+    await step({"interact": 1.0})
     await still(30)
     expect(journey.carried().is_empty() and stone.state() == "rest", "drop " + stone.id)
     out.stone = stone.id
@@ -335,16 +259,13 @@ func run():
     if mode == "yards":
         for arena in world.data.arenas:
             var metrics = await survey(arena)
-            metrics.controls = await misses(arena, occupants(arena, "fire")[0])
-            metrics.kicks = await exercise(arena)
+            metrics.sites = candidates(arena)
             metrics.radii = await cross(arena)
             out.cases[arena.id] = metrics
     else:
         contract()
         for arena in world.data.arenas:
-            var fire = occupants(arena, "fire")[0]
-            var target = occupants(arena, "dummy")[0]
-            out.cases[arena.id] = await kick_case(arena, fire, target, "move_left")
+            out.cases[arena.id] = candidates(arena)
         await take_stone()
         sample([world.snapshot(), journey.snapshot()])
         out.sha256 = checksum.finish().hex_encode()

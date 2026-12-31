@@ -50,7 +50,7 @@
           "r": 0.32
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "g_kick4",
           "target": "g_dummy7"
         },
@@ -64,7 +64,7 @@
           "r": 0.32
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "g_kick4",
           "r": 1.2,
           "run": false

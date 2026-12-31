@@ -362,7 +362,7 @@ func junctions():
 		defs.append({"id": "qa_shoulder", "via": ["c_p6", "c_f7"]})
 	for row in w.data.props:
 		if (
-			row.kind not in ["loot", "stone", "fox", "prayer", "plinth", "fire", "npc"]
+			row.kind not in ["loot", "stone", "fox", "prayer", "plinth", "npc"]
 			or row.pos is String
 		):
 			continue

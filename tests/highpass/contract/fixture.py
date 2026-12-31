@@ -7,9 +7,9 @@ import re
 
 SOURCE = "ghi"
 STAGES = {
-    4: {"maps": "jkl", "doors": {"GH": "JK", "HI": "KL"}, "kick": "leaf", "requires": '["help", "story"]',
+    4: {"maps": "jkl", "doors": {"GH": "JK", "HI": "KL"}, "scenery": "leaf", "requires": '["help", "story"]',
         "quest": {"g": ("j_story", "story"), "i": ("l_help", "help")}},
-    5: {"maps": "mno", "doors": {"GH": "MN", "HI": "NO"}, "kick": "snow", "requires": "[]", "quest": {}},
+    5: {"maps": "mno", "doors": {"GH": "MN", "HI": "NO"}, "scenery": "snow", "requires": "[]", "quest": {}},
 }
 
 
@@ -21,8 +21,8 @@ def convert(text, stage):
     for old, new in letter.items():
         id_, item = rule["quest"].get(old, (new + "_find", "herb"))  # 부탁이 없는 맵에서는 평범한 약초다
         text = text.replace(f'"{old}_trace"', f'"{id_}"').replace(f'"trace_{old}"', f'"{item}"')
-    text = text.replace('"kind": "splash"', f'"kind": "{rule["kick"]}"')
-    text = re.sub(r'"([ghi])_(?:kick|splash)(\d+)"', lambda m: f'"{letter[m[1]]}_{rule["kick"]}{m[2]}"', text)
+    text = text.replace('"kind": "splash"', f'"kind": "{rule["scenery"]}"')
+    text = re.sub(r'"([ghi])_(?:kick|splash)(\d+)"', lambda m: f'"{letter[m[1]]}_{rule["scenery"]}{m[2]}"', text)
     text = re.sub(r'"([ghi])_', lambda m: f'"{letter[m[1]]}_', text)
     text = re.sub(r'"(map|to)": "([ghi])"', lambda m: f'"{m[1]}": "{letter[m[2]]}"', text)
     for old, new in rule["doors"].items():

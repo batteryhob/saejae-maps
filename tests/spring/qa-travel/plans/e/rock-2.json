@@ -54,7 +54,7 @@
           "sample": "turn_2"
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "e_kick2",
           "target": "e_dummy3",
           "map": "e",
@@ -66,9 +66,7 @@
             "map": "e",
             "state": "ground",
             "pieces": {
-              "e_kick2": "set",
-              "e_dummy3": "idle",
-              "e_dummy4": "idle"
+              "e_kick2": "on"
             }
           }
         }
@@ -77,7 +75,7 @@
       "no_prayer": true,
       "portals": [],
       "minimum": {
-        "kickrock": 5
+        "kickrock": 1
       }
     }
   ]

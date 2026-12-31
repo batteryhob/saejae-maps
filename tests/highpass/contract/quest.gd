@@ -17,7 +17,7 @@ func _test() -> void:
 		var items := {"story": _put(Loot, {"id": "j_story", "kind": "loot", "item": "story"}),
 			"help": _put(Loot, {"id": "l_help", "kind": "loot", "item": "help"})}
 		# 다른 스테이지의 배움과 평범한 물건은 조건을 채우지 않는다
-		for row: Array in [["lesson", "climb"], ["lesson", "fire"], ["taken", "l_gotgam1"], ["met", "j_artisan"], ["found", "l_fox1"]]:
+		for row: Array in [["lesson", "climb"], ["taken", "l_gotgam1"], ["met", "j_artisan"], ["found", "l_fox1"]]:
 			journey.mark(row[0], row[1])
 		var held := 0
 		for item: String in order:

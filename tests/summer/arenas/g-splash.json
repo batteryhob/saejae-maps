@@ -25,7 +25,7 @@
           "r": 0.32
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "g_kick1",
           "target": "g_dummy1"
         },
@@ -39,7 +39,7 @@
           "r": 0.32
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "g_kick1",
           "r": 1.2,
           "run": false
@@ -113,7 +113,7 @@
           "r": 0.32
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "g_kick2",
           "target": "g_dummy3"
         },
@@ -127,7 +127,7 @@
           "r": 0.32
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "g_kick2",
           "r": 1.2,
           "run": false

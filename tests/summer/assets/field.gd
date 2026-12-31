@@ -105,7 +105,7 @@ func contract():
         expect(world.piece(id) == node, "lookup " + id)
         if kind not in reps:
             reps[kind] = id
-        if kind in [feature, "dummy", "stone"] or (kind=="loot" and node.id==field+"_trace"):
+        if kind in [feature, "stone"] or (kind=="loot" and node.id==field+"_trace"):
             watched.append(node)
     var selected = reps.values()
     for actor in watched:
@@ -151,7 +151,7 @@ func take_stone():
     await still(6)
     expect(journey.carried() == stone.id and stone.state() == "carried", "lift " + stone.id)
     sample([world.snapshot(), journey.snapshot()])
-    await step({"attack": 1.0})
+    await step({"interact": 1.0})
     await still(30)
     expect(journey.carried().is_empty() and stone.state() == "rest", "drop " + stone.id)
     out.stone = stone.id
@@ -242,7 +242,7 @@ func swap_cases():
     var wall=world.data.walls[0]
     var approach=await wall_approach(wall,0)
     out.cases[wall.id]=approach
-    await kick_and_trace(arena)
+    await feature_and_trace(arena)
     await take_stone()
     sample([world.snapshot(), journey.snapshot()])
     out.events=events
@@ -318,15 +318,11 @@ func photo():
         var img=root.get_texture().get_image()
         expect(img.save_png(OS.get_environment("IMAGE"))==OK,"photo save")
 
-func kick_and_trace(arena):
+func feature_and_trace(arena):
     var splash = occupants(arena,"splash")[0]
-    var dummy = occupants(arena,"dummy")[0]
-    var dir = horizontal(dummy.global_position-splash.global_position).normalized()
-    await start(splash.global_position-dir*1.35,dir)
-    await step({"kick":1.0})
-    await still(35)
-    expect(splash.state()=="out" and dummy.state()=="stunned","splash")
-    out.kick=[splash.id,splash.state(),dummy.id,dummy.state()]
+    await start(splash.global_position,Vector3.FORWARD)
+    expect(splash.state()=="on" and not splash.collision_layer,"splash")
+    out.feature_state=[splash.id,splash.state()]
     var trace=world.piece(field+"_trace")
     await start(trace.global_position,Vector3.FORWARD)
     expect(trace.state()=="there","trace already taken")

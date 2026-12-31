@@ -164,7 +164,6 @@
     {
      "op": "drop",
      "want": {
-      "armed": true,
       "carried": "",
       "stones": {
        "j_stone1": "ground"
@@ -182,7 +181,6 @@
      "r": 1.15,
      "run": false,
      "want": {
-      "armed": false,
       "carried": "j_stone1",
       "stones": {
        "j_stone1": "carried"
@@ -230,7 +228,6 @@
     {
      "op": "drop",
      "want": {
-      "armed": true,
       "carried": "",
       "stones": {
        "j_stone1": "ground"
@@ -248,7 +245,6 @@
      "r": 1.15,
      "run": false,
      "want": {
-      "armed": false,
       "carried": "j_stone1",
       "stones": {
        "j_stone1": "carried"

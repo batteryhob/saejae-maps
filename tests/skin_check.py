@@ -27,13 +27,13 @@ def rejected(source, root):
     _, import_copy = game_tools()
     import_copy(source)
     for reason, extra in (("카메라", CAMERA), ("충돌", BODY)):
-        (source / "art/a/a_fire1.tscn").write_text(EMPTY + extra)
+        (source / "art/a/a_plinth.tscn").write_text(EMPTY + extra)
         cmd = ["godot", "--headless", "--path", str(source), "--fixed-fps", "60",
                "--quit-after", "600", "res://maps/a.tscn"]
         result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                 env=dict(os.environ, XDG_DATA_HOME=str(root / "data")), timeout=300)
         (root / (reason + ".log")).write_text(result.stdout)
-        if result.returncode != 2 or not any("a_fire1" in line and reason in line and "ERROR:" in line
+        if result.returncode != 2 or not any("a_plinth" in line and reason in line and "ERROR:" in line
                                               for line in result.stdout.splitlines()):
             raise RuntimeError(f"No {reason} rejection in {root}")
     print("SKIN_CHECK camera and collision rejected separately")
@@ -78,11 +78,11 @@ def main():
         return
     base = trial(source, "plain", folder)
     for name in "abc":
-        (source / "art" / name / f"{name}_fire1.tscn").write_text(EMPTY)
+        (source / "art" / name / f"{name}_plinth.tscn").write_text(EMPTY)
     modified = trial(source, "probe", folder)
     log = (modified / "engine.log").read_text(errors="replace")
     for name in "abc":
-        marker = f"art/{name}/{name}_fire1.tscn"
+        marker = f"art/{name}/{name}_plinth.tscn"
         lines = [s for s in log.splitlines() if marker in s]
         expected = 1 if name == "c" else 2
         if lines.count("SKIN_LOADED res://" + marker) != expected:

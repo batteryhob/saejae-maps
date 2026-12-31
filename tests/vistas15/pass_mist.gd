@@ -42,11 +42,10 @@ func _run() -> void:
 		push_error("C의 닫힌 골안개가 없다")
 		quit(1)
 		return
-	journey.mark("lesson", "climb")
 	gate.presence(false)
 	gate.presence(true)
 	ok = ok and reached == 0 and _matches(gate, "shut", 0.0)
-	journey.mark("lesson", "fire")
+	journey.mark("lesson", "climb")
 	gate.presence(false)
 	gate.presence(true)
 	ok = ok and reached == 1 and gate.state() == "open"
@@ -55,5 +54,5 @@ func _run() -> void:
 	ok = ok and _matches(gate, "open", 1.0)
 	gate = await _load_gate()
 	ok = ok and _matches(gate, "open", 1.0) and reached == 1
-	print("[pass_mist] shut, climb, fire, revisit: ", ok, " boss_reached=", reached)
+	print("[pass_mist] shut, climb, revisit: ", ok, " boss_reached=", reached)
 	quit(0 if ok else 1)

@@ -302,8 +302,7 @@
             "pins": [
               "g_stone1"
             ],
-            "hidden": [],
-            "armed": true
+            "hidden": []
           }
         },
         {
@@ -506,8 +505,7 @@
             "pins": [],
             "hidden": [
               "g_stone1"
-            ],
-            "armed": false
+            ]
           }
         },
         {

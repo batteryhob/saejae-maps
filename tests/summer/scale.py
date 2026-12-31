@@ -28,7 +28,7 @@ REVERSE = {"g": "g-return", "h": "h-reverse", "i": "i-reverse"}
 CLIMB = {"climb", "mantle"}
 TRACKED = {
     "after_action", "arrival_ready", "crossed", "travel_started",
-    "boss_reached", "fox_audit", "splash",
+    "boss_reached", "fox_audit", "observe",
 }
 Frame = namedtuple("Frame", "tick pos step floor wall state ground distance")
 
@@ -241,7 +241,7 @@ def replay(folder, survey, label, expected=None):
         ticks=result["ticks"], m=round(result["distance_m"], 2), s=round(result["seconds"], 3),
         walls=sorted(walls),
         actions=[e["data"]["id"] for e in events if e["event"] == "after_action"],
-        splash={e["data"]["id"]: e["data"]["stunned"] for e in events if e["event"] == "splash"},
+        splash={e["data"]["id"]: e["data"]["arena"] for e in events if e["event"] == "observe"},
         foxes=[dict(id=f["id"], pins=f["goals"], fog_same=f["unchanged_fog"]) for f in foxes],
         plan_sha256=files["plan.json"], events_sha256=event_hash, frames_sha256=frame_hash,
         **air_notes(frames),
@@ -281,7 +281,7 @@ def compare(main, alt, events, config):
     direct, ends, d1 = window(main, a, b)
     side, other, d2 = window(alt, a, b)
     selected = [(e["tick"], e["data"]["id"]) for e in events
-                if e["event"] == "after_action" and side["start"] < e["tick"] <= side["end"]]
+                if e["event"] in ("after_action", "observe") and side["start"] < e["tick"] <= side["end"]]
     missing = set(targets) - {name for _, name in selected} - set(side["walls"])
     require(not missing, f"{name}: missing branch events {missing}")
     gaps = [math.dist(x, y) for x, y in zip(ends, other)]
@@ -405,7 +405,7 @@ NAMES = {
     "floors_m": "선형 바닥 길이 m",
     "off_main_floors_m": "주동선 밖 바닥 길이 m",
     "off_main_core6_m2": "주동선에서 6m 초과, 가장자리에서 6m 안쪽 m²",
-    "arenas": "전투터 수",
+    "arenas": "마당 수",
     "side": "선택 루트 수",
     "bounds_m2": "경계 사각형 m²",
     "off_main_declared_m2": "주동선 밖 선언 바닥 m²",
@@ -422,7 +422,7 @@ REASONS = {
 }
 CHOICE = {
     "g": "동쪽 첫 갈림에서 장인을 만나고 g_f2로 복귀",
-    "h": "h_f10에서 서쪽 골짜기로 나가 돌을 회수하고 세 번째 전투터로 복귀",
+    "h": "h_f10에서 서쪽 골짜기로 나가 돌을 회수하고 세 번째 마당로 복귀",
     "i": "첫 갈림에서 여우와 서쪽 돌을 거쳐 i_w3를 올라 i_f4에 합류"
 }
 
@@ -507,9 +507,7 @@ def records(args, key, peer, data, survey, prior, changes, review):
                 f"{reverse['entry']}에서 출발해 {summary(reverse)} 이동했다.")
     radii = row["arena_radii_m"].values()
     radius = num(min(radii)) if min(radii) == max(radii) else f"{min(radii)}~{max(radii)}"
-    stunned = {id_ for targets in row["splash"].values() for id_ in targets}
-    combat = (f"전투터 {field['arenas']}개, 설계 반경 {radius}m. 물차기 {len(row['splash'])}곳에서 "
-              f"표적 {len(stunned)}개의 스턴을 관측했다. 실제 적의 공격과 이탈은 측정하지 않았다.")
+    scenery = f"마당 {field['arenas']}개, 설계 반경 {radius}m. 물웅덩이 {len(row['splash'])}곳을 방문했다."
     budget = (f"{key.upper()} 본길 {summary(direct)} 중 등반·턱 넘기 {direct['climb_ticks']/HZ:.2f}초. "
               "선택 구간, 재시작, 귀환 시간을 더하지 않았다.")
     comp = ", ".join(f"{NAMES[m]} {num(before[m])}→{num(current[m])}" for m in changes["losses"])
@@ -524,7 +522,7 @@ def records(args, key, peer, data, survey, prior, changes, review):
     entry = dict(
         previous=peer, baseline_losses=changes["baseline_losses"], losses=changes["losses"],
         historical_losses=changes["historical_losses"], all_losses=changes["all_losses"],
-        verdict=verdict, choice=choice, combat=combat, budget=budget, comparison=comp,
+        verdict=verdict, choice=choice, scenery=scenery, budget=budget, comparison=comp,
         reason=REASONS[key], resolution="retested",
         route_evidence=f"{args.prefix}/{key}-input.json",
         retest_evidence=f"{args.prefix}/{key}-comparison.json",
@@ -549,14 +547,14 @@ def records(args, key, peer, data, survey, prior, changes, review):
     # Validate scale evidence independently of first-play records. Never synthesize a human session.
     require(all(number(entry[t]) and entry[t] == inputs[t] for t in TIMES), f"{key}: route timing")
     require(inputs["side_plan"] != inputs["direct_plan"], f"{key}: repeated plan")
-    require(all(text(entry[k]) for k in ("choice", "combat", "budget", "comparison", "return", "reason")),
+    require(all(text(entry[k]) for k in ("choice", "scenery", "budget", "comparison", "return", "reason")),
             f"{key}: incomplete technical record")
     return entry, inputs, evidence
 
 
 def field_notes(key, peer, title, row, evidence):
     sections = ["", f"## {peer.upper()} → {key.upper()} {title}", ""]
-    sections.extend(row[k] for k in ("comparison", "reason", "choice", "return", "combat", "budget"))
+    sections.extend(row[k] for k in ("comparison", "reason", "choice", "return", "scenery", "budget"))
     sections.extend(["", "|입력|같은 구간 직행|선택 구간|분기·합류점 차이 m|합류|",
                      "|---|---:|---:|---:|---|"])
     for op in evidence["branches"]:
@@ -641,7 +639,7 @@ def report(args, data, survey, prior, review):
         " 대조했다. 기준점까지 거리와 두 입력 사이의 차이가 모두 격자 한 칸(1.5m) 이내인지 확인했다.",
         "설계상 주동선은 모든 main 경로의 합집합이다. 실측 본길은 흔적만 회수한 특정 입력이다."
         " 선택 루트 수는 선언한 side 레코드 수다.",
-        *sections, "", "초행자의 발견, 피로, 전투 중 선택 유지와 아트 승인은 이 측정의 범위에 포함되지 않는다.",
+        *sections, "", "초행자의 발견, 피로,  아트 승인은 이 측정의 범위에 포함되지 않는다.",
     ])
     require(len({fingerprint(v) for v in proofs.values()}) == 6, "Repeated evidence")
     out = args.out

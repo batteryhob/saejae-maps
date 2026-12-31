@@ -141,7 +141,7 @@ def main():
                     "pieces",
                     "water",
                     "trace",
-                    "kick",
+                    "feature_state",
                     "stray_bodies",
                     "issues",
                 )
@@ -166,7 +166,7 @@ def main():
                 "trace",
                 "events",
                 "cases",
-                "kick",
+                "feature_state",
             ):
                 if base[k] != data[k]:
                     record["issues"].append(k + " changed")

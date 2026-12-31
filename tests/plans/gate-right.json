@@ -21,15 +21,18 @@
           ]
         },
         {
-          "op": "kick",
-          "id": "a_fire1",
+          "op": "go",
           "want": {
             "marks": {
-              "lesson": [
-                "fire"
-              ]
+              "lesson": []
             }
-          }
+          },
+          "at": [
+            -98.5,
+            -4.4,
+            -6.5
+          ],
+          "r": 1.35
         },
         {
           "op": "hold",
@@ -231,16 +234,20 @@
           ]
         },
         {
-          "op": "kick",
-          "id": "c_fire1",
+          "op": "go",
           "want": {
             "marks": {
               "lesson": [
-                "fire",
                 "climb"
               ]
             }
-          }
+          },
+          "at": [
+            58.0,
+            23.2,
+            -198.0
+          ],
+          "r": 1.35
         },
         {
           "op": "hold",
@@ -538,7 +545,6 @@
             "state": "ground",
             "marks": {
               "lesson": [
-                "fire",
                 "climb"
               ]
             }

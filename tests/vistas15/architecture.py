@@ -10,6 +10,8 @@ from inventory import BUILDINGS, inventory, require
 
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = "abcdefghijklmno"
+WAYMARKS = {f"waymark/{name}" for name in ("guide.glb", "jangseung.glb", "glyphs.png", "forks.json", "timber.gd", "forks.gd")}
+CAMP = "art/shared/campfire/campfire.gd"
 TEXT = ("project.godot", ".gd", ".tscn", ".tres", ".gdshader", ".gdshaderinc")
 REF = re.compile(r"""["'](?:\*(?=res://))?((?:res://)?[\w./-]+\.(?:gd|res|tscn|tres|gdshader|gdshaderinc|glb|ttf|jpg|png|json))["']""")
 
@@ -106,7 +108,7 @@ def audit(root, files, isolated=False, bare=None):
         return {key for key in FIELDS if pattern.replace("?", key) in files}
 
     # The title and stage router look up these files by name at runtime.
-    required = {"project.godot"}
+    required = {"project.godot", CAMP} | WAYMARKS
     for key in FIELDS:
         required.update({f"maps/{key}.tscn", f"maps/{key}_data.gd", f"art/{key}/ground.tscn",
                          f"art/{key}/clearance.json", f"art/{key}/contact.res",
@@ -143,7 +145,9 @@ def audit(root, files, isolated=False, bare=None):
         for group in ("art", "pieces"):
             path = f"{group}/{key}/{name}.tscn"
             require(path in files, f"Missing gate wall: {path}")
-    counts = {}
+    forks = json.loads((root / "waymark/forks.json").read_text())
+    require(set(forks) == set(FIELDS), "Waymark coverage differs from the map set")
+    counts, camps_by_map, forks_by_map = {}, {}, {}
     for key in FIELDS:
         folder = f"art/{key}/"
         for suffix in ("cave", "plinth", "prayer"):
@@ -153,9 +157,24 @@ def audit(root, files, isolated=False, bare=None):
         require(ground.count("res://seonghwang/shrines.gd") == 1, f"Shrine mount: {key}")
         source = (root / f"maps/{key}_data.gd").read_text()
         ids = re.findall(r'"id"\s*:\s*"([^"]+)"[^{}]*?"kind"\s*:\s*"stone"', source)
-        fires = re.findall(r'"id"\s*:\s*"([^"]+)"[^{}]*?"kind"\s*:\s*"fire"', source)
-        for fire in fires:
-            require(f"{folder}{fire}.tscn" in files, f"Missing campfire: {folder}{fire}.tscn")
+        require(not re.search(r'"kind"\s*:\s*"fire"', source), f"Camp is an environmental asset: {key}")
+        rows = forks[key]
+        require(len({row["id"] for row in rows}) == len(rows), f"Duplicate waymark ID: {key}")
+        require(all(("stone" in row) != ("m" in row) for row in rows), f"Ambiguous waymark role: {key}")
+        shrines = [row["stone"] for row in rows if "stone" in row]
+        require(sorted(shrines) == sorted(ids), f"Waymark shrine targets: {key}")
+        distances = [row["m"] for row in rows if "m" in row]
+        require(distances and all(d > 0 for d in distances), f"Missing route guide or distance: {key}")
+        forks_by_map[key] = len(rows)
+        camps = re.findall(r'^\[node name="Camp(\d*)" type="Node3D" parent="\."\]\n([^\[]*)', ground, re.M)
+        expected = ["", "2"] if key == "a" else [] if key in "kl" else [""]
+        require([name for name, _ in camps] == expected, f"Unexpected camp placements: {key}")
+        camps_by_map[key] = len(camps)
+        refs = re.findall(rf'path="res://{re.escape(CAMP)}" id="([^"]+)"', ground)
+        require(len(refs) == int(bool(expected)), f"Camp resource count: {key}")
+        for name, node in camps:
+            require(f'script = ExtResource("{refs[0]}")' in node, f"Missing camp script: {key} Camp{name}")
+            require(("starts_lit = false" in node) == (key == "i"), f"Wrong weather at {key} Camp{name}")
         skins = {Path(f).stem for f in files if f.startswith(folder + key + "_stone") and f.endswith(".tscn")}
         require(ids and len(ids) == len(skins) and set(ids) == skins, f"Stones in {key}: {ids} vs {skins}")
         counts[key] = len(ids)
@@ -163,7 +182,7 @@ def audit(root, files, isolated=False, bare=None):
     for i in range(0, len(FIELDS), 3):
         require(sum(counts[k] for k in FIELDS[i:i+3]) == 4, f"Wrong stone count in stage {1+i//3}")
     return {"gates": sorted(gates), "mist": ["c"], "arches": sorted(arches), "suspension": sorted(suspension),
-            "pavilions": sorted(sites), "stones": counts,
+            "pavilions": sorted(sites), "stones": counts, "forks": forks_by_map, "camps": camps_by_map,
             "building_files": graph(root, files, isolated, bare)}
 
 
@@ -184,7 +203,7 @@ def negative_cases(files, sites):
                     "pieces/a/a_l1.tscn", "art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
                     "art/k/k_l1.tscn", "pieces/k/k_l1.tscn", "hongye/gureum_west.glb",
                     "art/k/k_l2.tscn", "pieces/k/k_l2.tscn", "hongye/gureum.glb",
-                    "art/a/a_fire1.tscn", "art/shared/campfire/campfire.gd", "art/o/ground.tscn",
+                    *sorted(WAYMARKS), CAMP, "art/o/ground.tscn",
                     "art/c/BOSS.tscn", "art/c/pass_mist.gd", "art/c/pass_mist.gdshader",
                     "art/d/d_pine1.tscn", "pieces/e/e_cave.tscn", "art/shared/hydro/d_water.res",
                     f"pieces/{sites[0]}/annex.tscn", f"art/{sites[0]}/annex.tscn", "jeongja/paint.gd", "seokdeung/lantern.glb"):

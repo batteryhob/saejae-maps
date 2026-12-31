@@ -28,9 +28,9 @@ from fixtures import RECORDER, SHELL, STRAY, node  # noqa: E402
 from suite import digest, snapshot, store  # noqa: E402
 
 STATES = ("plain", "parts", "full", "solid", "flip", "restored")
-FEATURES = {"abc": "fire", "def": "kickrock", "ghi": "splash", "jkl": "leaf", "mno": "snow"}
+FEATURES = {"abc": "", "def": "kickrock", "ghi": "splash", "jkl": "leaf", "mno": "snow"}
 BODIES = ("AnimatableBody3D", "CharacterBody3D", "RigidBody3D", "Area3D", "CSGBox3D", "GridMap", "SoftBody3D")
-SAME = ("pieces", "census", "touched", "touch", "snapshot", "kick", "wall", "stone", "events", "ticks", "trace")
+SAME = ("pieces", "census", "touched", "touch", "snapshot", "clearing", "wall", "stone", "events", "ticks", "trace")
 EMBEDDED = node("Water", "Node3D", attrs="metadata/embedded = true")
 SUPPORT = """[gd_scene format=3]
 

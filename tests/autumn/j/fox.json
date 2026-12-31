@@ -71,7 +71,7 @@
      "ticks": 12
     },
     {
-     "op": "kick",
+     "op": "observe",
      "id": "j_leaf1",
      "r": 1.2,
      "run": false
@@ -80,8 +80,7 @@
      "op": "assert",
      "want": {
       "pieces": {
-       "j_dummy1": "stunned",
-       "j_dummy2": "stunned"
+       "j_leaf1": "on"
       }
      }
     },
@@ -160,7 +159,7 @@
      "ticks": 12
     },
     {
-     "op": "kick",
+     "op": "observe",
      "id": "j_leaf2",
      "r": 1.2,
      "run": false
@@ -169,8 +168,7 @@
      "op": "assert",
      "want": {
       "pieces": {
-       "j_dummy3": "stunned",
-       "j_dummy4": "stunned"
+       "j_leaf2": "on"
       }
      }
     },
@@ -223,7 +221,7 @@
      "ticks": 12
     },
     {
-     "op": "kick",
+     "op": "observe",
      "id": "j_leaf3",
      "r": 1.2,
      "run": false
@@ -232,8 +230,7 @@
      "op": "assert",
      "want": {
       "pieces": {
-       "j_dummy5": "stunned",
-       "j_dummy6": "stunned"
+       "j_leaf3": "on"
       }
      }
     },
@@ -280,7 +277,7 @@
      "ticks": 12
     },
     {
-     "op": "kick",
+     "op": "observe",
      "id": "j_leaf4",
      "r": 1.2,
      "run": false
@@ -289,8 +286,7 @@
      "op": "assert",
      "want": {
       "pieces": {
-       "j_dummy7": "stunned",
-       "j_dummy8": "stunned"
+       "j_leaf4": "on"
       }
      }
     },

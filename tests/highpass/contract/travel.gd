@@ -67,8 +67,8 @@ func _new() -> void:
 	expect(journey.carried() == stones[0], "돌을 든다")
 	await cross(route[3], route[2])
 	expect(journey.carried() == stones[0] and world.piece(stones[0]).visible, "맵을 넘어도 손에 있다")
-	await tap("attack")
-	expect(journey.stone(stones[0]).get("map") == route[2], "칼을 뽑으면 그 맵에 떨어진다")
+	await tap("interact")
+	expect(journey.stone(stones[0]).get("map") == route[2], "돌을 내려놓으면 그 맵에 남는다")
 	await ticks(40)
 	await cross(route[3], route[4])
 	expect(world.piece(stones[0]) == null, "두고 온 돌은 여기 없다")
@@ -143,14 +143,14 @@ func _hud() -> void:
 		expect(hud._atlas._beyond[row["id"]] == data_of(row["to"])["title"], "%s의 지도에서 %s 너머의 이름" % [map, row["id"]])
 
 
-## 첫 맵의 발차기 안내는 한 번만 뜬다.
+## 첫 맵의 탐험 안내는 한 번만 뜬다.
 func _teach() -> void:
-	var hint: Node3D = world.props_of("hint").filter(func(prop: Node3D) -> bool: return "{kick}" in prop.row["text"])[0]
+	var hint: Node3D = world.props_of("hint")[0]
 	for turn in 2:
 		notes.clear()
 		expect(await stand(hint.global_position, Vector3.FORWARD), "안내 자리에 선다")
 		await ticks(20)
-		expect((hint.row["text"] in notes) == (turn == 0), "발차기 안내 %d번째: %s" % [turn + 1, notes])
+		expect((hint.row["text"] in notes) == (turn == 0), "탐험 안내 %d번째: %s" % [turn + 1, notes])
 		await stand(world._arrival("start").origin, Vector3.FORWARD)
 
 

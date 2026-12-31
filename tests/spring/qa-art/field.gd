@@ -3,7 +3,7 @@ extends SceneTree
 
 var field := OS.get_environment("FIELD")
 var mode := OS.get_environment("PASS_NAME")
-var feature := "kickrock" if field in ["d","e","f"] else "fire"
+var feature := "kickrock" if field in ["d","e","f"] else "stone"
 var camera_trace := {}
 var sample_id := ""
 var events := {}
@@ -107,7 +107,7 @@ func contract():
         expect(world.piece(id) == node, "lookup " + id)
         if kind not in reps:
             reps[kind] = id
-        if kind in [feature, "dummy", "stone"] or (kind=="loot" and node.id=="f_skirt"):
+        if kind in [feature, "stone"] or (kind=="loot" and node.id=="f_skirt"):
             watched.append(node)
     var selected = reps.values()
     for actor in watched:
@@ -241,7 +241,7 @@ func take_stone():
     await still(6)
     expect(journey.carried() == stone.id and stone.state() == "carried", "lift " + stone.id)
     sample([world.snapshot(), journey.snapshot()])
-    await step({"attack": 1.0})
+    await step({"interact": 1.0})
     await still(30)
     expect(journey.carried().is_empty() and stone.state() == "rest", "drop " + stone.id)
     out.stone = stone.id

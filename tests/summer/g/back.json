@@ -40,7 +40,7 @@
           "r": 0.32
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "g_kick3",
           "r": 1.2,
           "run": false

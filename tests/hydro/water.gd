@@ -14,7 +14,7 @@ extends SceneTree
 
 const Land := preload("res://src/geo/land.gd")
 const Ground := preload("res://src/geo/ground.gd")
-const WHY: PackedStringArray = ["edge", "slope", "path", "water", "arena", "kick", "prop", "wall", "solid", "brink", "sight", "ahead", "camera"]
+const WHY: PackedStringArray = ["edge", "slope", "path", "water", "arena", "prop", "wall", "solid", "brink", "sight", "ahead", "camera"]
 
 var _clock := 0
 var _laps := {}

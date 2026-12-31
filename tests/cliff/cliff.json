@@ -104,7 +104,7 @@
       {"op": "hold", "ticks": 25},
       {"op": "floor", "id": "c_f1", "from": 0.052},
       {"op": "go", "at": [58, 23.1, -194]},
-      {"op": "kick", "id": "c_fire1", "want": {"marks": {"lesson": ["climb", "fire"]}}},
+      {"op": "go", "at": [58, 23.2, -198], "r": 1.35, "want": {"marks": {"lesson": ["climb"]}}},
       {"op": "hold", "ticks": 10},
       {"op": "path", "points": [[54, 24, -208], [50, 25, -221], [49, 25.5, -228], [51, 27, -239], [51, 28, -247], [45.25, 27.6, -251.5]]},
       {"op": "hold", "ticks": 60},
@@ -113,7 +113,7 @@
       {"op": "hold", "ticks": 33, "wall": "c_w1", "frame_id": "c_w1_base_up"},
       {"op": "hold", "ticks": 37, "hold": {"look_down": 1}},
       {"op": "hold", "ticks": 90},
-      {"op": "climb", "wall": "c_w1", "limit": 14500, "want": {"state": "ground", "marks": {"lesson": ["fire", "climb"]}}, "steps": [
+      {"op": "climb", "wall": "c_w1", "limit": 14500, "want": {"state": "ground", "marks": {"lesson": ["climb"]}}, "steps": [
         {"name": "attach", "ticks": 160, "hold": {"move_forward": 1.0}, "until": "climb"},
         {"name": "pre1", "ticks": 215, "hold": {"move_forward": 1.0}, "expect": "climb"},
         {"name": "inspect1-settle", "ticks": 18, "expect": "climb", "frame_id": "c_w1_inspect1_normal"},

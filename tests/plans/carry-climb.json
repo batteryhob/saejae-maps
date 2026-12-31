@@ -20,15 +20,18 @@
           ]
         },
         {
-          "op": "kick",
-          "id": "a_fire1",
+          "op": "go",
           "want": {
             "marks": {
-              "lesson": [
-                "fire"
-              ]
+              "lesson": []
             }
-          }
+          },
+          "at": [
+            -98.5,
+            -4.4,
+            -6.5
+          ],
+          "r": 1.35
         },
         {
           "op": "hold",
@@ -523,7 +526,6 @@
         {
           "op": "assert",
           "want": {
-            "armed": true,
             "carried": ""
           }
         },
@@ -531,7 +533,6 @@
           "op": "use",
           "id": "a_stone1",
           "want": {
-            "armed": false,
             "carried": "a_stone1"
           },
           "r": 0.32

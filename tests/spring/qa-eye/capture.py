@@ -151,8 +151,8 @@ def options():
             count = 0
             for i, phase in enumerate(a.plan["runs"]):
                 count += len(labels(phase, a.ticks if a.tick_run == i else []))
-                if any(step.get("op") == "rock_suite" for step in phase["steps"]):
-                    p.error("use qa-travel for the rock audit")
+                if any(step.get("op") == "clearing" for step in phase["steps"]):
+                    p.error("use qa-travel for the clearing audit")
             if not count:
                 p.error("plan needs shot/sample fields or --ticks")
         if a.cases:

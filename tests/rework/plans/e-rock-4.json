@@ -38,7 +38,7 @@
           "sample": "e_basin_in"
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "e_kick4",
           "target": "e_dummy7",
           "map": "e",
@@ -50,9 +50,7 @@
             "map": "e",
             "state": "ground",
             "pieces": {
-              "e_kick4": "set",
-              "e_dummy7": "idle",
-              "e_dummy8": "idle"
+              "e_kick4": "on"
             }
           }
         }
@@ -61,7 +59,7 @@
       "no_prayer": true,
       "no_collection": true,
       "minimum": {
-        "kickrock": 5
+        "kickrock": 1
       }
     }
   ]

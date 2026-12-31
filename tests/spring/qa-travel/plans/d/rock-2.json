@@ -51,7 +51,7 @@
           "sample": "d_mid_entry"
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "d_kick2",
           "target": "d_dummy3",
           "map": "d",
@@ -63,10 +63,7 @@
             "map": "d",
             "state": "ground",
             "pieces": {
-              "d_kick2": "set",
-              "d_dummy3": "idle",
-              "d_dummy4": "idle",
-              "d_dummy5": "idle"
+              "d_kick2": "on"
             }
           }
         }
@@ -75,7 +72,7 @@
       "no_prayer": true,
       "portals": [],
       "minimum": {
-        "kickrock": 5
+        "kickrock": 1
       }
     }
   ]

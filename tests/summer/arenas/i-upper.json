@@ -34,7 +34,7 @@
           "r": 0.32
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "i_splash3",
           "target": "i_dummy5"
         },
@@ -48,7 +48,7 @@
           "r": 0.32
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "i_splash3",
           "r": 1.1,
           "run": false
@@ -57,8 +57,7 @@
           "op": "assert",
           "want": {
             "pieces": {
-              "i_dummy5": "stunned",
-              "i_dummy6": "stunned"
+              "i_splash3": "on"
             }
           }
         },

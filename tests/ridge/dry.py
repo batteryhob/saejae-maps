@@ -10,7 +10,7 @@ quick.py가 남긴 격자만 읽는다. 게임에는 물이 없으므로 수면�
 join    시작에서 표적마다. 마른 길로 닿는가, 목의 폭과 자리, 못 닿으면 건너는 자리와 물의 길이와 깊이
 over    물길이 아닌 길의 가운데가 젖는 구간. 여울이 아닌 자리가 나오면 물이 길로 넘친 것이다
 walk   패드로 걸은 기록(replay.py의 폴더)의 틱마다 발이 수면 아래였는지. 실제 발의 자리를 쓴다
-spots   물건, 관찰 지점, 전투터, 돌을 차는 줄이 땅에 붙었는지, 물에 잠기는지, 물까지 몇 m인지
+spots   물건, 관찰 지점, 전투터, 돌을 지물과 후보 사이이 땅에 붙었는지, 물에 잠기는지, 물까지 몇 m인지
 plan    정북 평면. 젖은 땅(파랑), 마른 길(주황), 건너는 자리와 목
 
 ../river/tests/river/dry.py에서 가져왔다. 재는 법은 그대로다.
@@ -380,7 +380,7 @@ def spots(site, depths):
     """물건, 관찰 지점, 전투터마다 땅과 물. 물건과 지점은 [땅, 적은 높이 - 땅, 깊이마다 (잠긴 깊이, 가장 가까운 물까지)]."""
     lands = [Land(site, d) for d in depths]
     away = [distance_transform_edt(~land.wet) * land.step for land in lands]
-    out = dict(things={}, arenas={}, kicks={})
+    out = dict(things={}, arenas={}, approaches={})
     things = {k: p['pos'] for k, p in site.info['props'].items() if 'pos' in p}
     for name, (x, y, z) in {**things, **site.info['beats']}.items():
         ground, water = site.height(x, z), {}
@@ -401,9 +401,9 @@ def spots(site, depths):
     for name, p in site.info['props'].items():
         if p['kind'] == 'dummy' and rocks:
             x1, _, z1 = things[name]
-            kick = min(rocks, key=lambda k: math.hypot(things[k][0] - x1, things[k][2] - z1))
-            x0, _, z0 = things[kick]
-            out['kicks'][f'{kick} → {name}'] = {f'{land.depth:.2f}': round(float(min(far[land.cell(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)] for t in np.linspace(0, 1, 41))), 1)
+            feature = min(rocks, key=lambda k: math.hypot(things[k][0] - x1, things[k][2] - z1))
+            x0, _, z0 = things[feature]
+            out['approaches'][f'{feature} → {name}'] = {f'{land.depth:.2f}': round(float(min(far[land.cell(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)] for t in np.linspace(0, 1, 41))), 1)
                                                 for land, far in zip(lands, away)}
     return out
 
@@ -491,7 +491,7 @@ def main():
                   + ', '.join(f'{d}: ' + (f'잠김 {w[0]}' if w[0] else f'마름, 물까지 {w[1]}') for d, w in r['water'].items()))
         for name, r in book['arenas'].items():
             print(name, f'반지름 {r["clear"]} m', r['water'])
-        for name, r in book['kicks'].items():
+        for name, r in book['approaches'].items():
             print(name, '줄에서 물까지', r)
     elif a.what == 'walk':
         book = {}

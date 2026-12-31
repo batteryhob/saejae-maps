@@ -128,7 +128,7 @@ def against(old, new):
             out['falls'].append([a['id'], round(a['drop'], 4), round(b['drop'], 4)])
             print('폭포', out['falls'][-1])
     names = ['WATER', 'BANK', 'WORN', 'PATH', 'WALK', 'CLIFF', 'BRINK', 'KEEP'] + [f'{w}:{y}' for w in ('low', 'tree', 'rock') for y in
-             ('edge', 'slope', 'path', 'water', 'arena', 'kick', 'prop', 'wall', 'solid', 'brink', 'sight', 'ahead', 'camera')]
+             ('edge', 'slope', 'path', 'water', 'arena', 'prop', 'wall', 'solid', 'brink', 'sight', 'ahead', 'camera')]
     count = {}
     for a, b in zip(old['marks'], new['marks']):
         assert a[:2] == b[:2]

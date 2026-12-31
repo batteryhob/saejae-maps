@@ -226,7 +226,7 @@ def plans_d(book, stuck=None):
 
     # 너럭에서 돌을 차고 세 번 구른 뒤, 선 자리에서 시점만 돌려 들어온 길과 다음 출구를 찾는다. 동쪽 물가로 나갔다가 거꾸로 들어온다
     r = start().floor('d_f1', .02, 1, eye='ahead').to(-13.2, 45.2, eye='ahead').hold('d_yard_in')
-    r.to(-10.88, 42.88, r=0.2, run=False, eye='ahead').hold(ticks=18).add(dict(op='kick', id='d_kick1', approach=False)).hold('d_yard_kick')
+    r.to(-10.88, 42.88, r=0.2, run=False, eye='ahead').hold(ticks=18).add(dict(op='observe', id='d_kick1', approach=False)).hold('d_yard_feature')
     r.yaw = -45.0
     for way in ('move_right', 'move_left', 'move_left', 'move_back'):
         r.hold(ticks=1, hold={'dodge': 1.0, way: 1.0}).hold(ticks=36)

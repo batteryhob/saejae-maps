@@ -94,7 +94,7 @@ func _damage(stage: int) -> void:
 				for row: Dictionary in props_in(data_of(map), "stone"):
 					raw["stones"][row["id"]] = {"at": "plinth" if raw["stones"].size() < 3 else "carried"},
 		"지금 맵의 모든 배움과 활동": func(raw: Dictionary) -> void:
-			raw["marks"]["lesson"] = ["climb", "fire"]
+			raw["marks"]["lesson"] = ["climb"]
 			for key: String in KINDS:
 				raw["marks"][key] = []
 				for map in maps:

@@ -47,7 +47,7 @@ def validate(plan):
             raise SystemExit('Title starts cannot override entry/map.')
         for c in phase['steps']:
             if not isinstance(c, dict) or c.get('op') not in {
-                'go', 'path', 'floor', 'bridge', 'portal', 'gate', 'use', 'kick',
+                'go', 'path', 'floor', 'bridge', 'portal', 'gate', 'use',
                 'drop', 'hold', 'climb', 'assert'
             }:
                 raise SystemExit('Invalid command: ' + str(c))

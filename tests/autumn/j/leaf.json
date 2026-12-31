@@ -33,7 +33,7 @@
      "ticks": 12
     },
     {
-     "op": "rock_suite",
+     "op": "clearing",
      "id": "j_leaf1",
      "target": "j_dummy1",
      "limit": 30000
@@ -90,7 +90,7 @@
      "ticks": 12
     },
     {
-     "op": "rock_suite",
+     "op": "clearing",
      "id": "j_leaf2",
      "target": "j_dummy3",
      "limit": 30000
@@ -139,7 +139,7 @@
      "ticks": 12
     },
     {
-     "op": "rock_suite",
+     "op": "clearing",
      "id": "j_leaf3",
      "target": "j_dummy5",
      "limit": 30000
@@ -182,7 +182,7 @@
      "ticks": 12
     },
     {
-     "op": "rock_suite",
+     "op": "clearing",
      "id": "j_leaf4",
      "target": "j_dummy7",
      "limit": 30000

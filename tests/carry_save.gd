@@ -56,7 +56,7 @@ func _initialize():
 func _registered(journey, stage) -> int:
 	var kinds = {"loot": "taken", "fox": "found", "npc": "met", "hint": "hinted"}
 	var full = {"v": 1, "map": "", "prayer": "", "fog": {}, "stones": {},
-		"marks": {"lesson": ["climb", "fire"], "taken": [], "found": [], "met": [], "hinted": []}}
+		"marks": {"lesson": ["climb"], "taken": [], "found": [], "met": [], "hinted": []}}
 	for map in journey.STAGES[stage]:
 		full.fog[map] = [10, 391]
 		for row in load("res://maps/%s_data.gd" % map).get_script_constant_map()["DATA"].props:
@@ -72,8 +72,19 @@ func _registered(journey, stage) -> int:
 			push_error("stage %d lost a registered id in marks.%s" % [stage, key])
 			return 0
 		count += full.marks[key].size()
+	var legacy = full.duplicate(true)
+	var hints = {1:["a_hint4", "a_hint5", "a_hint6"], 2:["d_hint1"], 3:["g_hint2"], 4:["j_hint2"], 5:["m_hint1"]}
+	legacy.marks.hinted.append_array(hints[stage])
+	if stage == 1:
+		legacy.marks.lesson.append("fire")
+	if journey._unpack(JSON.stringify(legacy), stage).is_empty():
+		push_error("stage %d refused an existing save" % stage)
+		return 0
 	var map = journey.STAGES[stage][0]
 	var broken = {}
+	if stage > 1:
+		legacy.marks.lesson.append("fire")
+		broken["foreign lesson"] = legacy
 	for key in full.marks:
 		for id in [map + "_removed", "zz_" + key, "zz", ""] + (["climb", full.marks.found[0]] if key in ["taken", "met", "hinted"] else []):
 			var left = full.duplicate(true)

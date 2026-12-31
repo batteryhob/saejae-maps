@@ -3,11 +3,11 @@ extends "probe.gd"
 ## 1~3스테이지의 아홉 맵도 같은 검사를 지나고, 새 지물과 새 부탁을 넣으면 거부하는지 본다.
 
 const HOPE := {  # 공동 연동 규약. src의 표를 읽지 않고 따로 적는다
-	"jkl": {"doors": {"j": ["start", "JK"], "k": ["JK", "KL"], "l": ["KL", "BOSS"]}, "kick": "leaf",
+	"jkl": {"doors": {"j": ["start", "JK"], "k": ["JK", "KL"], "l": ["KL", "BOSS"]}, "scenery": "leaf",
 		"requires": ["help", "story"], "quest": {"j_story": "story", "l_help": "help"}},
-	"mno": {"doors": {"m": ["start", "MN"], "n": ["MN", "NO"], "o": ["NO", "BOSS"]}, "kick": "snow",
+	"mno": {"doors": {"m": ["start", "MN"], "n": ["MN", "NO"], "o": ["NO", "BOSS"]}, "scenery": "snow",
 		"requires": [], "quest": {}}}
-const KICKS := ["fire", "kickrock", "splash", "leaf", "snow"]
+const SCENERY := ["kickrock", "splash", "leaf", "snow"]
 
 var schema: GDScript
 
@@ -59,11 +59,9 @@ func _lay(data: Dictionary, hope: Dictionary) -> void:
 	goals.sort()
 	told.sort()
 	expect(told == goals and goals.size() == 2, "%s 여우 한 마리가 두 곳 모두 %s" % [map, told])
-	var taught := props_in(data, "hint").filter(func(row: Dictionary) -> bool: return "{kick}" in row["text"]).size()
-	expect(taught == 1 if place == 0 else true, "%s 발차기 안내 %d" % [map, taught])
 	for row: Dictionary in data["props"]:
-		if row["kind"] in KICKS:
-			expect(row["kind"] == hope["kick"], row["id"] + " 지물 종류")
+		if row["kind"] in SCENERY:
+			expect(row["kind"] == hope["scenery"], row["id"] + " 지물 종류")
 	var errands := {}
 	for row: Dictionary in props_in(data, "loot"):
 		if not row["item"] in ["gotgam", "herb", "sansam"]:
@@ -130,17 +128,17 @@ func _reject(maps: Array, hope: Dictionary) -> void:
 	for place in 3:
 		var data: Dictionary = maps[place]
 		var map: String = data["map"]
-		var kick: Dictionary = props_in(data, hope["kick"])[0]
-		var arena: String = kick["arena"]
-		for other: String in KICKS:
-			if other != hope["kick"]:
-				_set_field(data, kick["id"], "kind", other)
-		_set_field(data, kick["id"], "arena", "no_such_arena")
+		var scenery: Dictionary = props_in(data, hope["scenery"])[0]
+		var arena: String = scenery["arena"]
+		for other: String in SCENERY:
+			if other != hope["scenery"]:
+				_set_field(data, scenery["id"], "kind", other)
+		_set_field(data, scenery["id"], "arena", "no_such_arena")
 		_refuse(data, arena + ".props", func(trial: Dictionary) -> void:
-			trial["props"] = trial["props"].filter(func(row: Dictionary) -> bool: return row["id"] != kick["id"]))
+			trial["props"] = trial["props"].filter(func(row: Dictionary) -> bool: return row["id"] != scenery["id"]))
 		_refuse(data, arena + ".props", func(trial: Dictionary) -> void:
-			trial["props"].append(kick.merged({"id": map + "_extra"}, true)))
-		_refuse(data, "g_leaf1.id", func(trial: Dictionary) -> void: _row(trial, kick["id"])["id"] = "g_leaf1")
+			trial["props"].append(scenery.merged({"id": map + "_extra"}, true)))
+		_refuse(data, "g_leaf1.id", func(trial: Dictionary) -> void: _row(trial, scenery["id"])["id"] = "g_leaf1")
 		_refuse(data, map + ".default_entry", func(trial: Dictionary) -> void:
 			trial["default_entry"] = props_in(trial, "prayer")[0]["id"])
 		for kind: String in ["fox", "prayer", "plinth"]:
@@ -149,7 +147,7 @@ func _reject(maps: Array, hope: Dictionary) -> void:
 		_wrong_count(data, "stone", place != 2)  # J, K는 둘이면, L은 하나도 없으면
 		var fox: Dictionary = props_in(data, "fox")[0]
 		var goals: Array = fox["reveals"]
-		for told: Array in [[], [goals[0]], [goals[0], goals[0]], goals + [fox["id"]], [goals[0], "g_stone1"], [goals[0], kick["id"]]]:
+		for told: Array in [[], [goals[0]], [goals[0], goals[0]], goals + [fox["id"]], [goals[0], "g_stone1"], [goals[0], scenery["id"]]]:
 			_set_field(data, fox["id"], "reveals", told)
 		for door: String in hope["doors"][map]:
 			var row := _row(data, door)
@@ -159,12 +157,6 @@ func _reject(maps: Array, hope: Dictionary) -> void:
 				_refuse(data, "%s.%s" % [map, door], func(trial: Dictionary) -> void:
 					trial["props"] = trial["props"].filter(func(prop: Dictionary) -> bool: return prop["id"] != door))
 				_refuse(data, "GH.id", func(trial: Dictionary) -> void: _row(trial, door)["id"] = "GH")
-		if place == 0:
-			_refuse(data, map + ".hint", func(trial: Dictionary) -> void:
-				trial["props"] = trial["props"].filter(func(row: Dictionary) -> bool: return not "{kick}" in str(row.get("text", ""))))
-			_refuse(data, map + ".hint", func(trial: Dictionary) -> void:
-				var hint: Dictionary = props_in(trial, "hint").filter(func(row: Dictionary) -> bool: return "{kick}" in row["text"])[0]
-				trial["props"].append(hint.merged({"id": map + "_extra"}, true)))
 		if place < 2:
 			var npc: Dictionary = props_in(data, "npc")[0]
 			_set_field(data, npc["id"], "role", "midboss" if npc["role"] == "artisan" else "artisan")
@@ -173,7 +165,7 @@ func _reject(maps: Array, hope: Dictionary) -> void:
 			_refuse(data, map + ".gate", func(trial: Dictionary) -> void:
 				trial["props"].append(props_in(maps[2], "gate")[0].duplicate(true)))
 		else:
-			for needs: Array in [["fire", "climb"], ["skirt"], ["trace_g", "trace_h", "trace_i"], ["story"], ["help"],
+			for needs: Array in [["climb"], ["skirt"], ["trace_g", "trace_h", "trace_i"], ["story"], ["help"],
 					["help", "story", "skirt"], ["help", "story"] if hope["requires"].is_empty() else []]:
 				_set_field(data, "BOSS", "requires", needs)
 			var turned: Dictionary = data.duplicate(true)
@@ -201,9 +193,15 @@ func _old(maps: Array) -> void:
 	for data: Dictionary in maps:
 		var issues: PackedStringArray = schema.check(data)
 		expect(issues.is_empty(), "%s 구조 통과: %s" % [data["map"], issues])
-		var kick: Dictionary = data["props"].filter(func(row: Dictionary) -> bool: return row["kind"] in KICKS)[0]
+		var candidate: Dictionary = props_in(data, "dummy")[0]
+		_set_field(data, candidate["id"], "arena", "no_such_arena")
+		_set_field(data, candidate["id"], "pos", Vector3(9999, 0, 9999))
+		_refuse(data, candidate["arena"] + ".props", func(trial: Dictionary) -> void:
+			trial["props"] = trial["props"].filter(func(row: Dictionary) -> bool:
+				return row["kind"] != "dummy" or row["arena"] != candidate["arena"] or row["id"] == candidate["id"]))
+		var scenery: Dictionary = data["props"].filter(func(row: Dictionary) -> bool: return row["kind"] in SCENERY or row["kind"] == "dummy")[0]
 		for kind: String in ["leaf", "snow"]:
-			_set_field(data, kick["id"], "kind", kind)
+			_set_field(data, scenery["id"], "kind", kind)
 		var loot: Dictionary = props_in(data, "loot").filter(
 				func(row: Dictionary) -> bool: return row["item"] in ["gotgam", "herb", "sansam"])[0]
 		for item: String in ["story", "help"]:

@@ -5,7 +5,7 @@
     {"op": "floor", "id": "m_f6", "from": 1, "to": 0},
     {"op": "go", "at": [193.13, 176, -165.13], "r": 0.3, "dy": 2},
     {"op": "hold", "ticks": 16},
-    {"op": "kick", "id": "m_snow5", "r": 1.2, "run": false},
+    {"op": "observe", "id": "m_snow5", "r": 1.2, "run": false},
     {"op": "floor", "id": "m_f22", "from": 0, "to": 1},
     {"op": "floor", "id": "m_f19", "from": 0.285, "to": 0.314},
     {"op": "floor", "id": "m_f20", "from": 1, "to": 0.198},

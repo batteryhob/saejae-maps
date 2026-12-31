@@ -190,7 +190,7 @@ def relief(info, heights, state, path, scale=2.0, crop=None, labels=True, tint=T
                 d.text(at(cx - 4, cz - 4), f"{key[2:]} {f['y']:.0f}", fill=(0, 0, 0), font=face(14, True))
     marks = dict(stone=('◆', (180, 60, 0)), loot=('●', (150, 0, 120)), fox=('▲', (190, 90, 0)), npc=('■', (0, 60, 160)),
                  prayer=('✚', (0, 0, 0)), plinth=('□', (0, 0, 0)), portal=('▶', (0, 0, 0)), gate=('▣', (0, 0, 0)),
-                 start=('▶', (0, 0, 0)), kickrock=('·', (120, 0, 0)), fire=('·', (120, 0, 0)), dummy=('·', (90, 0, 0)),
+                 start=('▶', (0, 0, 0)), kickrock=('·', (120, 0, 0)), dummy=('·', (90, 0, 0)),
                  hint=('?', (80, 80, 80)))
     for key, p in info['props'].items():
         if p['kind'] in skip:

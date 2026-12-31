@@ -25,7 +25,7 @@
           "r": 0.32
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "g_kick1",
           "r": 1.2,
           "run": false
@@ -99,7 +99,7 @@
           "r": 0.32
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "g_kick2",
           "r": 1.2,
           "run": false

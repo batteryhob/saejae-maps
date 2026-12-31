@@ -19,7 +19,7 @@ ENTRIES = {"a":["start","AB"],"b":["AB","BC"],"c":["BC"],"d":["start","DE"],"e":
            "j":["start","JK"],"k":["JK","KL"],"l":["KL"],"m":["start","MN"],"n":["MN","NO"],"o":["NO"]}
 
 ADAPTER = ROOT / 'adapter.gd'
-BUILDINGS = ('grotto', 'gwan', 'hongye', 'jeongja', 'seokdeung', 'seonghwang')
+BUILDINGS = ('grotto', 'gwan', 'hongye', 'jeongja', 'seokdeung', 'seonghwang', 'waymark')
 
 
 def find_project(option):
@@ -93,16 +93,16 @@ def validate(plan, stage):
             raise SystemExit('Title starts cannot override entry/map.')
         for c in phase['steps']:
             if not isinstance(c, dict) or c.get('op') not in {
-                'go', 'path', 'floor', 'bridge', 'portal', 'gate', 'use', 'kick',
-                'drop', 'hold', 'climb', 'assert', 'rock_suite', 'face'
+                'go', 'path', 'floor', 'bridge', 'portal', 'gate', 'use',
+                'drop', 'hold', 'climb', 'assert', 'clearing', 'observe', 'face'
             }:
                 raise SystemExit('Invalid command: ' + str(c))
             if int(c.get('ticks', 1)) <= 0 or int(c.get('limit', 12000)) <= 0:
                 raise SystemExit('Ticks and limits must be positive.')
             if c['op'] == 'path' and not c.get('points'):
                 raise SystemExit('Empty path.')
-            if c['op'] == 'rock_suite' and (not c.get('id') or not c.get('target') or stage not in (2, 3, 4, 5)):
-                raise SystemExit('rock_suite requires an actual S2 kickrock, S3 splash, S4 leaf or S5 snow id and dummy target id.')
+            if c['op'] in ('clearing', 'observe') and (not c.get('id') or (c['op'] == 'clearing' and not c.get('target')) or stage not in (2, 3, 4, 5)):
+                raise SystemExit('Use a stage feature and, for clearing, an enemy candidate site.')
             if c['op'] == 'climb' and not ADAPTER.is_file():
                 raise SystemExit('No climb adapter at ' + str(ADAPTER))
 
@@ -140,8 +140,8 @@ def freeze(src, run, plan, pad=False):
         shutil.copyfile(ROOT / filename, run / filename)
     if pad:
         shutil.copyfile(ROOT / 'pad.gd', run / 'pad.gd')
-    if any(c['op'] == 'rock_suite' for p in plan['runs'] for c in p['steps']):
-        shutil.copyfile(ROOT / 'rock_audit.gd', run / 'rock_audit.gd')
+    if any(c['op'] == 'clearing' for p in plan['runs'] for c in p['steps']):
+        shutil.copyfile(ROOT / 'clearing.gd', run / 'clearing.gd')
     if any(c['op'] == 'climb' for p in plan['runs'] for c in p['steps']):
         shutil.copyfile(ADAPTER, run / 'adapter.gd')
     dump(run / 'plan.json', plan)
@@ -194,7 +194,7 @@ def main():
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text(encoding='utf-8'))
     validate(plan,args.stage)
-    if args.stage >= 3 and not args.pad and any(c['op'] == 'rock_suite' for r in plan['runs'] for c in r['steps']):
+    if args.stage >= 3 and not args.pad and any(c['op'] == 'clearing' for r in plan['runs'] for c in r['steps']):
         parser.error('Arena checks from stage 3 on require --pad for contact and movement measurements.')
     source = find_project(args.source)
     output = output_root(args.out, source)

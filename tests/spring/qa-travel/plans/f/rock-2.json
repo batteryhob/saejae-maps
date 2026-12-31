@@ -144,7 +144,7 @@
           "sample": "f_rock2_entry"
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "f_kickrock2",
           "target": "f_dummy3",
           "map": "f",
@@ -156,9 +156,7 @@
             "map": "f",
             "state": "ground",
             "pieces": {
-              "f_kickrock2": "set",
-              "f_dummy3": "idle",
-              "f_dummy4": "idle"
+              "f_kickrock2": "on"
             }
           }
         }

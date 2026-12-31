@@ -84,8 +84,8 @@ ART = {
     "a_prayer": None,
     "a_plinth": scene(node("Stray", "Camera3D")),
     "a_stone1": scene(body(0, 1)),
-    "a_fire1": scene(node("Stray", "CSGBox3D", attrs="use_collision = true")),
-    "a_fire2": scene(root="Node"),
+    "a_l1": scene(node("Stray", "CSGBox3D", attrs="use_collision = true")),
+    "a_fox1": scene(root="Node"),
     "a_cave": scene(uses='type="Script" path="res://bad.gd"', attrs='script = ExtResource("part")'),
     "ground": scene(node("Sign", "Sprite3D", attrs='texture = ExtResource("part")'),
                     uses='type="Texture2D" path="res://none.png"'),
@@ -125,7 +125,7 @@ def project_copy(project, exe):
         for name in ("project.godot", "main.tscn"):
             shutil.copyfile(project / name, game / name)
         for name in ("src", "maps", "fonts", "art", "pieces", "grotto", "gwan", "hongye",
-                     "jeongja", "seokdeung", "seonghwang"):
+                     "jeongja", "seokdeung", "seonghwang", "waymark"):
             shutil.copytree(project / name, game / name)
         p = subprocess.run([exe, "--headless", "--path", str(game), "--import"], cwd=work,
                            env=profile(work / "editor"), timeout=1200, text=True,

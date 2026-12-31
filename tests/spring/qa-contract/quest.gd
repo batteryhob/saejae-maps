@@ -35,8 +35,7 @@ func _test():
 	expect(not j.choose_stage(1), "no title switch during play")
 	expect(skirt.state() == "there" and "치마" in skirt.prompt(), "initial loot")
 	gate.presence(true)
-	expect(reached == 0 and notes.is_empty(), "on threshold not armed")
-	j.mark("lesson","fire")
+	expect(reached == 0 and notes.is_empty(), "initial threshold")
 	j.mark("lesson","climb")
 	j.mark("taken","f_gotgam")
 	gate.presence(false)
@@ -54,12 +53,10 @@ func _test():
 	j.begin("c")
 	j.arrive("BC")
 	expect(not j.marked("taken", "f_skirt") and j.stage == 1, "no leak")
-	gate.row.requires = ["climb", "fire"]
+	gate.row.requires = ["climb"]
 	expect(gate.state() == "shut", "S1 locked")
 	j.mark("lesson", "climb")
-	expect(gate.state() == "shut", "S1 only climb")
-	j.mark("lesson", "fire")
-	expect(gate.state() == "open", "S1 both")
+	expect(gate.state() == "open", "S1 climb")
 	j.begin("i")
 	j.arrive("HI")
 	gate.row.requires = ["trace_g", "trace_h", "trace_i"]

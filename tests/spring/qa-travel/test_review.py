@@ -9,7 +9,7 @@ from review import check_pad_launch, check_project, check_route, pad_frames
 def fixture():
     reports = []
     for stage, (a, b, c), marks in (
-            (1, "abc", [["lesson", "climb"], ["lesson", "fire"]]),
+            (1, "abc", [["lesson", "climb"]]),
             (2, "def", [["taken", "f_skirt"]]),
             (3, "ghi", [["taken", k + "_trace"] for k in "ghi"]),
             (4, "jkl", [["taken", "j_story"], ["taken", "l_help"]]),
@@ -53,7 +53,7 @@ class RouteTest(unittest.TestCase):
         argv = ['godot', '--fixed-fps', '60', '--path', '/runs/one/project', '--headless',
                 '--script', '/runs/one/pad.gd', '--', '--log=/runs/one/000-new', '--stage=1']
         check_pad_launch(run, meta, argv, [])
-        for op, name in [('climb', 'adapter.gd'), ('rock_suite', 'rock_audit.gd')]:
+        for op, name in [('climb', 'adapter.gd'), ('clearing', 'clearing.gd')]:
             steps = [{'op': op}]
             with self.subTest(missing=name), self.assertRaises(ValueError):
                 check_pad_launch(run, meta, argv, steps)
@@ -80,7 +80,7 @@ class RouteTest(unittest.TestCase):
                     [press, release, release]):
             with self.subTest(events=bad), self.assertRaises(ValueError):
                 list(pad_frames(frames, bad))
-        for hold in ({'kick': 1}, {'interact': .5}, {'interact': 1, 'move_back': 1.1}):
+        for hold in ({'unbound': 1}, {'interact': .5}, {'interact': 1, 'move_back': 1.1}):
             with self.subTest(hold=hold), self.assertRaises(ValueError):
                 list(pad_frames([dict(frames[0], hold=hold), frames[1]], [press, release]))
 

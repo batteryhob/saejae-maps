@@ -6,22 +6,6 @@ import json, sys, re, hashlib
 root = Path(sys.argv[1])
 load = lambda p: json.loads(p.read_text())
 audit = dict(profiles={}, incomplete=[], mismatches=[], maps={}, sources={})
-stun_ticks = []
-reset_ticks = []
-water_runs = []
-hits = set()
-cases = [
-    "outside_left",
-    "outside_right",
-    "outside_back",
-    "target_left",
-    "target_right",
-    "target_back",
-    "front",
-    "reuse",
-]
-
-
 def require(ok, description):
     if not ok:
         audit["mismatches"].append(description)
@@ -47,7 +31,7 @@ for d in sorted(root.glob("*")):
     audit["sources"][digest] = {
         k: v
         for k, v in hashes.items()
-        if re.search("maps/[ghi]_data.gd|/player.gd|/kickrock.gd|/splash.gd", k)
+        if re.search("maps/[ghi]_data.gd|/player.gd|/marker.gd", k)
     }
     require(
         all(sha(d / k) == v for k, v in manifest["sha256"].items()),
@@ -75,47 +59,20 @@ for d in sorted(root.glob("*")):
     for event in events:
         t = event["event"]
         c = event["data"]
-        if t not in ("evasion", "exit_roundtrip", "rock_case", "splash"):
+        if t not in ("evasion", "exit_roundtrip", "clearing", "observe"):
             continue
         name = c.get("arena") or m + "_a" + c["id"][-1]
         row = area.setdefault(
-            name, dict(cases=[], dodges=[], exits=[], original_hits=[], source=d.name)
+            name, dict(sites=[], dodges=[], exits=[], visits=[], source=d.name)
         )
-        if t == "rock_case":
-            hits.update(c["stunned"])
-            changes = c["changes"]
-            if "reset_ticks" in c:
-                reset_ticks.append(c["reset_ticks"])
-                water_runs.append(c["run_m"])
-                for actor in c["stunned"]:
-                    records = [r for r in changes if r["id"] == actor]
-                    require(
-                        [x["state"] for x in records] == ["stunned", "idle"],
-                        actor + " invalid stun lifecycle",
-                    )
-                    if len(records) == 2:
-                        stun_ticks.append(records[1]["tick"] - records[0]["tick"])
-            row["cases"].append(
-                dict(
-                    (k, c[k])
-                    for k in (
-                        "case",
-                        "stunned",
-                        "reset_ticks",
-                        "run_m",
-                        "retry_tick",
-                        "start",
-                        "end",
-                    )
-                    if k in c
-                )
-            )
+        if t == "clearing":
+            row["sites"].append(c)
         if t == "evasion":
             row["dodges"].append(c)
         if t == "exit_roundtrip":
             row["exits"].append(c)
-        if t == "splash":
-            row["original_hits"].append(c["stunned"])
+        if t == "observe":
+            row["visits"].append(c["id"])
 require(len(audit["sources"]) == 1, "one project fingerprint required")
 require(len(audit["profiles"]) == 6, "six profiles required")
 for m, n in zip("ghi", [4, 5, 3]):
@@ -126,20 +83,10 @@ for m, n in zip("ghi", [4, 5, 3]):
             audit["incomplete"].append(name)
             continue
         r = area[name]
-        k = 1 + (i - 1) * (3 if m == "h" else 2)
-        front = [m + "_dummy" + str(k), m + "_dummy" + str(k + 1)]
-        rear = [m + "_dummy" + str(k + 2)] if m == "h" else []
-        require([c["case"] for c in r["cases"]] == cases, name + " missing kick case")
-        require(r["original_hits"] == [front], name + " original plan aim")
-        for c in r["cases"]:
-            what = c["case"]
-            expected = (
-                front if what in ("front", "reuse") else rear if what == "target_back" else []
-            )
-            require(c["stunned"] == expected, name + " " + what + " hit " + str(c["stunned"]))
-            require(("retry_tick" in c) == (what == "front"), name + " retry timing")
-            if not what.startswith("outside"):
-                require(abs(c["reset_ticks"] - 480) <= 1, name + " reset timing")
+        require(len(r["sites"]) == 1, name + " needs one field audit")
+        for site in r["sites"]:
+            require(site["meters"] <= 8.5 and len(site["site"]) == 3, name + " missing candidate anchor")
+            require(site["id"] in r["visits"], name + " original walk missed feature")
         ev = r["dodges"]
         require([d["index"] for d in ev] == list(range(16)), name + " dodge coverage")
         require(
@@ -165,17 +112,9 @@ for m, n in zip("ghi", [4, 5, 3]):
         }
 rows = [r for m in audit["maps"].values() for r in m.values()]
 audit["totals"] = {
-    k: sum(len(r[k]) for r in rows) for k in ["cases", "dodges", "exits", "original_hits"]
+    k: sum(len(r[k]) for r in rows) for k in ["sites", "dodges", "exits", "visits"]
 }
 audit["totals"].update({k: sum(r["summary"][k] for r in rows) for k in ["ticks", "air", "walls"]})
-audit["timing"] = dict(
-    stun_ticks=span(stun_ticks),
-    reset_ticks=span(reset_ticks),
-    splash_range_m=span(water_runs),
-    stun_events=len(stun_ticks),
-    water_activations=len(water_runs),
-    unique_stunned_targets=len(hits),
-)
 audit["movement"] = dict(
     dodge_m=span([d["meters"] for r in rows for d in r["dodges"]]),
     advance_m=span([d["advance"] for r in rows for d in r["dodges"]]),

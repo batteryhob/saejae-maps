@@ -78,9 +78,10 @@ func _test():
 		for field in cohort:
 			var alien: Dictionary = field.duplicate(true)
 			for prop in alien.props:
-				if prop.kind in ["fire", "kickrock", "splash"]:
-					prop.kind = "kickrock" if prop.kind == "fire" else "fire"
-			invalid_field(alien, "foreign kick prop")
+				if prop.kind in ["dummy", "kickrock", "splash"]:
+					prop.kind = "leaf"
+					break
+			invalid_field(alien, "foreign scenery")
 			var split: Dictionary = field.duplicate(true)
 			for prop in split.props:
 				if prop.kind == "portal":
@@ -96,7 +97,7 @@ func _test():
 				var bypass: Dictionary = field.duplicate(true)
 				for prop in bypass.props:
 					if prop.kind == "gate":
-						prop.requires = ["skirt"] if field.map == "c" else ["fire", "climb"]
+						prop.requires = ["skirt"] if field.map == "c" else ["climb"]
 				invalid_field(bypass, "foreign gate")
 	wrong([first[0], second[1], third[2]], "mixed nine")
 	for field in third:

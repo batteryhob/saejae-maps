@@ -52,10 +52,10 @@ def suite(qa):
     paths['b-stone-pad'] = case('b', held[:14]+stones[112:122]+held[17:], True)
 
     # Isolated C starts have neither stones nor a save from previous maps.
-    # West lacks the fire lesson and east lacks the climb lesson. Verify the closed gate feedback.
+    # West includes a climb. Isolated east reaches the gate without one.
     paths['c-center'] = case('c',steps('summit-left'))
     west = steps('reward-recovery-c')
-    west += [dict(op='floor',id='c_f13',**{'from':.108,'to':.895}),dict(op='gate',expect='shut')]
+    west += [dict(op='floor',id='c_f13',**{'from':.108,'to':.895}),dict(op='gate',expect='open')]
     paths['c-west'] = case('c',west,True)
     with_pin = deepcopy(stones[132:142]+west[1:])
     with_pin[10]['from'] = .175

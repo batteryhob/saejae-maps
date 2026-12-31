@@ -150,7 +150,7 @@ godot --headless --path . --script tests/carry_save.gd
 ## 아트 착수 전 검사
 
 - [각 맵의 절벽과 골짜기](cliff/README.md)에서 등반 중 접촉과 올려다보기를 재현한다.
-- [시험 모델 교체와 전투터](handoff/README.md)에서 카메라·충돌·저장을 대조하고 발차기와 접근·이탈을 확인한다.
+- [시험 모델 교체와 마당](handoff/README.md)에서 카메라·충돌·저장을 대조하고 지물과 후보 좌표를 확인한다.
 - [시야와 수관, 능선 측정](viewpoints/README.md)에서 화면에 보이는 임시 수관과 겹친 봉우리를 확인한다.
 
 ### 곁길 보상과 바탕의 차이 재기

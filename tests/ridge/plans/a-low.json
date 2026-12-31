@@ -2,7 +2,7 @@
 {"op":"hold","ticks":25},
 {"op":"floor","id":"a_f1","to":1,"views":[{"label":"a-low-neck","near":[-63.9,-3.1],"r":0.8}]},
 {"op":"go","at":[-95.5,-4.75,-3.0]},
-{"op":"kick","id":"a_fire1","want":{"marks":{"lesson":["fire"]}}},
+{"op":"go","at":[-98.5,-4.4,-6.5],"r":1.35,"want":{"marks":{"lesson":[]}}},
 {"op":"hold","ticks":20,"view":"a-low-arena"},
 {"op":"floor","id":"a_f3","views":[{"label":"a-low-shelf","near":[-170,3],"r":0.8},{"label":"a-low-ford","near":[-223.3,-22.5],"r":0.8}]},
 {"op":"hold","ticks":20,"sample":"a_basin","view":"a-low-basin"},

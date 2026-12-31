@@ -563,7 +563,6 @@
         {
           "op": "drop",
           "want": {
-            "armed": true,
             "carried": "",
             "stones": {
               "e_stone1": "ground"
@@ -576,8 +575,7 @@
           "run": false,
           "r": 1.15,
           "want": {
-            "carried": "e_stone1",
-            "armed": false
+            "carried": "e_stone1"
           }
         },
         {

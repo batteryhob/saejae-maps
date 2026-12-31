@@ -4,16 +4,16 @@ extends SceneTree
 
 const HZ := 60
 const ALLOWED := ["move_left", "move_right", "move_forward", "move_back",
-	"look_left", "look_right", "look_up", "look_down", "jump", "dodge", "kick",
-	"attack", "run", "interact", "map", "menu"]
+	"look_left", "look_right", "look_up", "look_down", "jump", "dodge",
+	"run", "interact", "map", "menu"]
 const DEFAULT_LIMIT := 12000
 const START_LIMIT := 900
 const CONTROL_RADIUS := 0.35
 const REACH := 0.5
 const Y_TOL := 1.5
 # Expected placement per stage, written from the brief and not read from game data.
-# KICKED: prop kind of the arena gimmick. QUEST: loot id -> item that opens the gate.
-const KICKED := {2: "kickrock", 3: "splash", 4: "leaf", 5: "snow"}
+# SCENERY: prop kind of a clearing. QUEST: loot id -> item that opens the gate.
+const SCENERY := {2: "kickrock", 3: "splash", 4: "leaf", 5: "snow"}
 const QUEST := {2: {"f_skirt": "skirt"}, 3: {"g_trace": "trace_g", "h_trace": "trace_h", "i_trace": "trace_i"},
 	4: {"j_story": "story", "l_help": "help"}, 5: {}}
 
@@ -210,7 +210,7 @@ func _pulse(actions: Dictionary, allow_cross := false) -> void:
 		var player: Dictionary = actor.call("snapshot")
 		var floor_id: String = world.get("ground").call("floor_at", pos.x, pos.z)
 		frame.merge({"pos": _xyz(pos), "state": player.state, "floor": floor_id,
-			"on_floor": actor.is_on_floor(), "focus": player.focus, "armed": player.armed,
+			"on_floor": actor.is_on_floor(), "focus": player.focus,
 			"stamina": player.stamina, "carrying":player.carrying, "slope":player.slope,
 			"cam_yaw": player.cam_yaw, "wall": player.wall, "carried": journey.call("carried"),
 			"vel": _xyz(player.vel), "yaw": player.yaw, "cam_pitch": player.cam_pitch})
@@ -312,9 +312,9 @@ func _arrive(map_id: String, entry: String, old_count: int) -> void:
 		await _idle(1)
 	if failure.is_empty() and not root.get_camera_3d():
 		_fail("no active player camera")
-	var fire_skin := world.get_node_or_null("Props/" + map_id + "_fire1/Skin")
-	if fire_skin and not fire_skin.scene_file_path.is_empty():
-		print("SKIN_LOADED ", fire_skin.scene_file_path)
+	var plinth_skin := world.get_node_or_null("Props/" + map_id + "_plinth/Skin")
+	if plinth_skin and not plinth_skin.scene_file_path.is_empty():
+		print("SKIN_LOADED ", plinth_skin.scene_file_path)
 	_note("arrival_ready", last_frame)
 
 func _dispatch(c: Dictionary) -> void:
@@ -337,7 +337,7 @@ func _dispatch(c: Dictionary) -> void:
 			await _portal(c)
 		"gate":
 			await _gate(c)
-		"use", "kick", "drop":
+		"use", "drop":
 			await _object(c)
 		"hold":
 			for n in int(c.get("ticks", 1)):
@@ -543,15 +543,13 @@ func _object(c: Dictionary) -> void:
 		await _move(id, approach)
 	if kind == "fox":
 		await _idle(20)  # let the player finish revealing cells before a stationary comparison
-	var button := "attack" if dropping else "kick" if c.op == "kick" else "interact"
+	var button := "interact"
 	await _idle(2)
 	if not failure.is_empty():
 		return
 	_note("before_action", {"id": id, "kind": kind, "button": button, "frame": last_frame})
 	await _pulse({button: 1.0})
 	await _idle(int(c.get("settle", 4)))
-	while failure.is_empty() and actor.call("snapshot").state in ["kick", "swing"]:
-		await _idle(1)
 	if not failure.is_empty():
 		return
 	var after: Dictionary = journey.call("snapshot")
@@ -561,21 +559,14 @@ func _object(c: Dictionary) -> void:
 		"stacked": after.stacked, "pins": _pin_ids(), "marks": after.marks})
 	if dropping:
 		var record: Dictionary = after.stones.get(id, {})
-		if after.carried != "" or now != "rest" or not actor.call("snapshot").armed \
+		if after.carried != "" or now != "rest" \
 				or record.get("at") != "ground" or record.get("map") != scene_id:
-			_fail("drawing weapon did not drop carried stone here")
-		return
-	if c.op == "kick":
-		if kind in KICKED.values():
-			if before.state != "set" or now != "out" or after.stones != old.stones:
-				_fail("kickable did not change independently of wishing stones")
-		elif kind != "fire" or before.state != "lit" or now != "out":
-			_fail("kick did not extinguish fire")
+			_fail("interaction did not drop carried stone here")
 		return
 	match kind:
 		"stone":
-			if old.carried != "" or now != "carried" or after.carried != id or actor.call("snapshot").armed:
-				_fail("did not lift stone and sheathe weapon")
+			if old.carried != "" or now != "carried" or after.carried != id:
+				_fail("did not lift stone")
 		"plinth":
 			if old.carried == "" or after.carried != "" or after.stacked != old.stacked + 1 \
 					or now != str(after.stacked) or after.stones.get(old.carried, {}).get("at") != "plinth":
@@ -651,7 +642,7 @@ func _check(want: Dictionary) -> void:
 	var scene: Dictionary = world.call("snapshot")
 	var progress: Dictionary = journey.call("snapshot")
 	var avatar: Dictionary = actor.call("snapshot")
-	var facts := {"map": scene_id, "entry": scene.entry, "state": avatar.state, "armed": avatar.armed,
+	var facts := {"map": scene_id, "entry": scene.entry, "state": avatar.state,
 		"wall": avatar.wall, "focus": avatar.focus, "floor": last_frame.get("floor"),
 		"carried": progress.carried, "stacked": progress.stacked, "prayer": progress.prayer,
 		"boss": boss, "save": journey.call("has_save"), "portals": trips, "paused": paused}

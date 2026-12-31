@@ -28,7 +28,7 @@
      "dy": 3
     },
     {
-     "op": "rock_suite",
+     "op": "clearing",
      "id": "l_leaf1",
      "target": "l_dummy1"
     },
@@ -85,7 +85,7 @@
      "dy": 3
     },
     {
-     "op": "rock_suite",
+     "op": "clearing",
      "id": "l_leaf2",
      "target": "l_dummy3"
     },
@@ -122,7 +122,7 @@
      "dy": 3
     },
     {
-     "op": "rock_suite",
+     "op": "clearing",
      "id": "l_leaf3",
      "target": "l_dummy5"
     },
@@ -163,7 +163,7 @@
      "dy": 3
     },
     {
-     "op": "rock_suite",
+     "op": "clearing",
      "id": "l_leaf4",
      "target": "l_dummy7"
     },

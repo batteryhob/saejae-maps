@@ -95,19 +95,14 @@ def keep(site, land, art, spare):
     ring = np.zeros(land.H.shape, bool)
     for row in site.info['arenas'].values():
         ring |= np.hypot(land.X - row['pos'][0], land.Z - row['pos'][2]) <= row['clear'] + spare
-    out['전투터'] = ring
+    out['마당'] = ring
     things = {k: p for k, p in site.info['props'].items() if 'pos' in p}
-    kicks, by = np.zeros(land.H.shape, bool), np.zeros(land.H.shape, bool)
-    rocks = [p for p in things.values() if p['kind'] == 'kickrock']
+    by = np.zeros(land.H.shape, bool)
     for p in things.values():
         x, _, z = p['pos']
-        if p['kind'] == 'dummy' and rocks:
-            r = min(rocks, key=lambda r: math.hypot(r['pos'][0] - x, r['pos'][2] - z))['pos']
-            part = box(land, [x, r[0]], [z, r[2]], 3 + spare)
-            kicks[part] |= near_line(land, part, (r[0], r[2]), (x, z))[0] <= 2 + spare
-        elif p['kind'] not in ('hint', 'kickrock'):
+        if p['kind'] != 'hint':
             by |= np.hypot(land.X - x, land.Z - z) <= (5 if p['kind'] == 'portal' else 3) + spare
-    out['차는 줄'], out['물건 곁'] = kicks, by
+    out['물건 곁'] = by
     out['벽 앞뒤'] = walls(land, 11 + spare, 3 + spare)
     return out
 

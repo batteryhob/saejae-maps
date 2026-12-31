@@ -22,7 +22,7 @@ class FrameEnd extends Node:
 
 var fox_before := {}
 var n_fox := 0
-var n_kick := 0
+var visited := {}
 var carry_run_ticks := 0
 var carry_climb_ticks := 0
 var carry_waist_ticks := 0
@@ -94,14 +94,11 @@ func _pulse(actions: Dictionary, allow_cross := false) -> void:
 	if last_frame.on_floor and last_frame.floor:
 		seen_floors[last_frame.floor] = int(seen_floors.get(last_frame.floor, 0)) + 1
 	var carried: String = last_frame.carried
-	if old != "" and old != carried and not actions.has("interact") and not actions.has("attack") and not actions.has("kick"):
-		_fail("stone left hand without deposit or combat")
+	if old != "" and old != carried and not actions.has("interact"):
+		_fail("stone left hand without interaction")
 		return
 	n_held = n_held + 1 if carried != "" and old == carried else 0
 	if not carried or n_held < 3:
-		return
-	if last_frame.armed:
-		_fail("carrying while weapon is drawn")
 		return
 	var obj: Node3D = world.call("piece", carried)
 	if not obj or not obj.is_visible_in_tree() or obj.call("state") != "carried":
@@ -258,15 +255,6 @@ func _object(c: Dictionary) -> void:
 		return
 	if was_fox:
 		_audit_fox(id)
-	elif c.op == "kick" and obj and obj.get_meta("kind","") in KICKED.values():
-		var hit := []
-		for target: Area3D in world.call("props_of","dummy"):
-			if target.get("row").arena == obj.get("row").arena and target.call("state") == "stunned":
-				hit.append(str(target.name))
-		_note(obj.get_meta("kind"),{"id":id,"stunned":hit})
-		if c.get("stun",true) == hit.is_empty():
-			_fail("unexpected dummy stun result")
-		n_kick += 1
 	elif int(config.stage) == 3 and id in _quest_items():
 		var count := 0
 		for trace in _quest_items():
@@ -352,8 +340,8 @@ func _finish() -> void:
 		"run_carry_ticks":carry_run_ticks,"climb_carry_ticks":carry_climb_ticks,"waist_ticks":carry_waist_ticks,
 		"hand_ticks":carry_hand_ticks,"max_carry_ground_speed":max_carry_speed,"max_attachment_gap":max_attachment_error,
 		"low":low_height,"high":peak_height,"floor_ticks":seen_floors}
-	for number in KICKED:
-		summary[KICKED[number]] = n_kick if int(config.stage) == number else 0
+	for number in SCENERY:
+		summary[SCENERY[number]] = visited.size() if int(config.stage) == number else 0
 	for metric in config.get("minimum",{}):
 		if not summary.has(metric) or float(summary[metric]) < float(config.minimum[metric]):
 			_fail("missing required coverage for " + str(metric))
@@ -366,13 +354,26 @@ func _finish() -> void:
 	super()
 
 func _dispatch(c: Dictionary) -> void:
-	if c.op == "rock_suite":
-		if not KICKED.has(int(config.stage)) or c.get("map",scene_id) != scene_id:
-			_fail("rock_suite stage or map mismatch")
+	if c.op == "observe":
+		var obj: Node3D = world.call("piece", c.id)
+		if not obj or obj.get_meta("kind", "") != SCENERY.get(int(config.stage)) or obj.call("state") != "on":
+			_fail("expected a static seasonal feature")
 			return
-		var audit: Script = load(out.get_base_dir().path_join("rock_audit.gd"))
+		if c.get("approach", true):
+			await _move(c.id, c)
+		var gap := _xz(actor.global_position - obj.global_position).length()
+		if gap > 8.5 or not obj.is_visible_in_tree() or obj.call("state") != "on":
+			_fail("feature absent at observation point")
+			return
+		visited[c.id] = true
+		_note("observe", {"id": c.id, "arena": obj.get("row").arena, "meters": gap})
+	elif c.op == "clearing":
+		if not SCENERY.has(int(config.stage)) or c.get("map",scene_id) != scene_id:
+			_fail("clearing stage or map mismatch")
+			return
+		var audit: Script = load(out.get_base_dir().path_join("clearing.gd"))
 		if not audit or not audit.can_instantiate():
-			_fail("missing rock audit")
+			_fail("missing clearing audit")
 			return
 		var observer: RefCounted = audit.new()
 		await observer.call("execute",self,c)

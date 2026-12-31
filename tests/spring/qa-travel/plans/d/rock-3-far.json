@@ -52,7 +52,7 @@
           "sample": "d_knoll"
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "d_kick3",
           "target": "d_dummy7",
           "map": "d",
@@ -64,10 +64,7 @@
             "map": "d",
             "state": "ground",
             "pieces": {
-              "d_kick3": "set",
-              "d_dummy6": "idle",
-              "d_dummy7": "idle",
-              "d_dummy8": "idle"
+              "d_kick3": "on"
             }
           }
         }
@@ -76,7 +73,7 @@
       "no_prayer": true,
       "portals": [],
       "minimum": {
-        "kickrock": 5
+        "kickrock": 1
       }
     }
   ]

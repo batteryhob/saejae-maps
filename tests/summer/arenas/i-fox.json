@@ -50,7 +50,7 @@
           "r": 0.32
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "i_splash1",
           "target": "i_dummy1"
         },
@@ -64,7 +64,7 @@
           "r": 0.32
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "i_splash1",
           "r": 1.1,
           "run": false
@@ -73,8 +73,7 @@
           "op": "assert",
           "want": {
             "pieces": {
-              "i_dummy1": "stunned",
-              "i_dummy2": "stunned"
+              "i_splash1": "on"
             }
           }
         },
@@ -94,7 +93,7 @@
           "r": 0.32
         },
         {
-          "op": "rock_suite",
+          "op": "clearing",
           "id": "i_splash2",
           "target": "i_dummy3"
         },
@@ -108,7 +107,7 @@
           "r": 0.32
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "i_splash2",
           "r": 1.1,
           "run": false
@@ -117,8 +116,7 @@
           "op": "assert",
           "want": {
             "pieces": {
-              "i_dummy3": "stunned",
-              "i_dummy4": "stunned"
+              "i_splash2": "on"
             }
           }
         },

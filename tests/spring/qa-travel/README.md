@@ -26,14 +26,14 @@ python3 -B tests/spring/qa-travel/play.py --pad --tail --stage 4 --out /tmp/saej
 python3 -B tests/spring/qa-travel/review.py /tmp/saejae-qa/<실행폴더>
 ```
 
-|스테이지|`rock_suite`의 지물|`quest_only`에서 챙길 수 있는 것|관문|
+|스테이지|`clearing`의 지물|`quest_only`에서 챙길 수 있는 것|관문|
 |---|---|---|---|
 |2|kickrock|`f_skirt`|F, 치마|
 |3|splash|`g_trace` `h_trace` `i_trace`|I, 흔적 셋|
 |4|leaf|`j_story` `l_help`|L, 둘 다|
 |5|snow|없음|O, 조건 없음|
 
-3스테이지부터 `rock_suite`는 `--pad`가 있어야 하고 회피 공간과 출구 왕복까지 잰다. 세 맵을 잇는 도구와 일괄 실행은 3스테이지가 [route.py](../../summer/README.md), 4·5스테이지가 [tests/highpass/travel](../../highpass/travel/README.md)에 있다.
+3스테이지부터 clearing은 패드로 회피 공간과 출구 왕복까지 확인한다. observe는 계절 지물에 접근해 위치와 상태를 기록한다.
 
 ## 합본 경로
 

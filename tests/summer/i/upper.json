@@ -34,7 +34,7 @@
           "r": 0.32
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "i_splash3",
           "r": 1.1,
           "run": false
@@ -43,8 +43,7 @@
           "op": "assert",
           "want": {
             "pieces": {
-              "i_dummy5": "stunned",
-              "i_dummy6": "stunned"
+              "i_splash3": "on"
             }
           }
         },

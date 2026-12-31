@@ -27,7 +27,7 @@ import run as shell  # noqa: E402
 
 TRAVEL = shell.ROOT / 'tests/spring/qa-travel'
 KIT = shell.WORK / 'kit'
-GEAR = ('pad.gd', 'spring.gd', 'tail_sight.gd', 'transit.gd', 'adapter.gd', 'rock_audit.gd')
+GEAR = ('pad.gd', 'spring.gd', 'tail_sight.gd', 'transit.gd', 'adapter.gd', 'clearing.gd')
 HALF = 0.5  # 이만큼 넘게 가리면 가린 것으로 센다
 
 

@@ -54,7 +54,7 @@
           "r": 0.22
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "h_kick1",
           "r": 1.1,
           "run": false
@@ -63,9 +63,7 @@
           "op": "assert",
           "want": {
             "pieces": {
-              "h_dummy1": "stunned",
-              "h_dummy2": "stunned",
-              "h_dummy3": "idle"
+              "h_kick1": "on"
             }
           }
         },
@@ -85,7 +83,7 @@
           "r": 0.22
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "h_kick2",
           "r": 1.1,
           "run": false
@@ -94,9 +92,7 @@
           "op": "assert",
           "want": {
             "pieces": {
-              "h_dummy4": "stunned",
-              "h_dummy5": "stunned",
-              "h_dummy6": "idle"
+              "h_kick2": "on"
             }
           }
         },
@@ -122,7 +118,7 @@
           "r": 0.22
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "h_kick3",
           "r": 1.1,
           "run": false
@@ -131,9 +127,7 @@
           "op": "assert",
           "want": {
             "pieces": {
-              "h_dummy7": "stunned",
-              "h_dummy8": "stunned",
-              "h_dummy9": "idle"
+              "h_kick3": "on"
             }
           }
         },
@@ -159,7 +153,7 @@
           "r": 0.22
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "h_kick4",
           "r": 1.1,
           "run": false
@@ -168,9 +162,7 @@
           "op": "assert",
           "want": {
             "pieces": {
-              "h_dummy10": "stunned",
-              "h_dummy11": "stunned",
-              "h_dummy12": "idle"
+              "h_kick4": "on"
             }
           }
         },
@@ -222,7 +214,7 @@
           "r": 0.22
         },
         {
-          "op": "kick",
+          "op": "observe",
           "id": "h_kick5",
           "r": 1.1,
           "run": false
@@ -231,9 +223,7 @@
           "op": "assert",
           "want": {
             "pieces": {
-              "h_dummy13": "stunned",
-              "h_dummy14": "stunned",
-              "h_dummy15": "idle"
+              "h_kick5": "on"
             }
           }
         },

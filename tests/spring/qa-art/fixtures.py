@@ -120,7 +120,7 @@ def cases(meta, mode, requested=None):
     wet = ids("walls", lambda r: r["wet"])
     walls = ids("walls")
     links = ids("links")
-    props = [r["id"] for k in ("hint", "loot", "dummy") for r in meta["props"] if r["kind"] == k]
+    props = [r["id"] for k in ("hint", "loot", "stone") for r in meta["props"] if r["kind"] == k]
 
     def add(key, names, desc, hits=()):
         if requested is not None and key not in requested:

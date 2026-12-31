@@ -23,7 +23,7 @@ import review
 import route
 
 MAPS = {4: dict(g='j', h='k', i='l'), 5: dict(g='m', h='n', i='o')}
-KICKED = {4: 'leaf', 5: 'snow'}
+SCENERY = {4: 'leaf', 5: 'snow'}
 FINDS = {4: dict(g_trace=('j_story', 'story'), h_trace=('k_find', 'herb'), i_trace=('l_help', 'help')),
          5: dict(g_trace=('m_find', 'herb'), h_trace=('n_find', 'herb'), i_trace=('o_find', 'herb'))}
 NEEDS = {4: '["help", "story"]', 5: '[]'}
@@ -55,7 +55,7 @@ def stand_in(source, game):
                 if path.suffix not in ('.gd', '.tscn'):
                     continue
                 text = rename(path.read_text(encoding='utf-8'), stage)
-                text = text.replace('"kind": "splash"', f'"kind": "{KICKED[stage]}"')
+                text = text.replace('"kind": "splash"', f'"kind": "{SCENERY[stage]}"')
                 text = text.replace('["trace_g", "trace_h", "trace_i"]', NEEDS[stage])
                 (game / 'maps' / (new + path.name[1:])).write_text(text, encoding='utf-8')
     (game / 'src/twin.gd').write_text(TWIN, encoding='utf-8')
@@ -105,8 +105,6 @@ DEFECTS = {
     'gate-one': ('src/props/gate.gd', 'return "open" if _missing().is_empty() else "shut"',
                  'return "open" if _missing().size() < row["requires"].size() or row["requires"].is_empty() else "shut"'),
     'ending': ('src/view/hud.gd', '"o": "', '"-": "'),
-    'wide': ('src/props/leaf.gd', 'return 0.9 + along * 0.55', 'return 90.0'),
-    'no-reset': ('src/props/kickrock.gd', 'const RESET := 8.0', 'const RESET := 6.0'),
 }
 
 
@@ -128,8 +126,10 @@ def cases(plans):
     out['bad-loot'] = (5, near_gate(5, *fetch(5), expect='open'), None, 'unexpected optional collection')
     out['bad-gate-one'] = (4, near_gate(4, *fetch(4), expect='shut'), 'gate-one', 'shut gate feedback missing')
     out['bad-ending'] = (5, near_gate(5, expect='open'), 'ending', 'S5 completion text missing')
-    out['bad-wide'] = (4, plan_of(SUMMER / 'arenas/i-fox.json', 4), 'wide', 'unexpected kickrock activation or selected dummy stun')
-    out['bad-reset'] = (5, plan_of(SUMMER / 'arenas/i-fox.json', 5), 'no-reset', 'rock did not reset after 8 s')
+    bad_site = plan_of(SUMMER / 'arenas/i-fox.json', 4)
+    first = next(s for s in bad_site['runs'][0]['steps'] if s['op'] == 'clearing')
+    first['target'] = 'l_dummy6'
+    out['bad-site'] = (4, bad_site, None, 'enemy candidate does not belong to this clearing')
     return out
 
 

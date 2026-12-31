@@ -56,7 +56,7 @@ def run(name, source, goals, out, timeout, display=None):
     play.copy_project(source, dest / 'project')
     play.import_copy(dest / 'project', timeout)
     shutil.copyfile(TRAVEL / 'adapter.gd', dest / 'adapter.gd')
-    shutil.copyfile(TRAVEL / 'rock_audit.gd', dest / 'rock_audit.gd')
+    shutil.copyfile(TRAVEL / 'clearing.gd', dest / 'clearing.gd')
     points = flat(goals['see'], goals['survey'], phase['map'])
     (dest / 'goals.json').write_text(json.dumps([p for _, p in points]))
     (dest / 'names.json').write_text(json.dumps([n for n, _ in points], ensure_ascii=False))

@@ -247,8 +247,8 @@ def inspect(run, root, survey, fields, refs, space):
     required = {"plan.json","play.py","transit.gd","spring.gd","tail_sight.gd","pad.gd"}
     plan = read(run/"plan.json")
     for step in (s for phase in plan["runs"] for s in phase["steps"]):
-        if step["op"] in ("climb","rock_suite"):
-            required.add({"climb":"adapter.gd","rock_suite":"rock_audit.gd"}[step["op"]])
+        if step["op"] in ("climb","clearing"):
+            required.add({"climb":"adapter.gd","clearing":"clearing.gd"}[step["op"]])
     require(set(hashes) == required|{"project/"+k for k in project} and
             all(hashes[k] == space.sha(root/DRIVER/k) for k in required-{"plan.json"}),
             "재생 도구 지문 불일치")
