@@ -81,12 +81,18 @@ func shell_of(boss, parts: Dictionary) -> TriangleMesh:
 	for node in skin.find_children("*","MeshInstance3D",true,false):
 		if not node.is_visible_in_tree() or node.name == "Meok" or not node.mesh:
 			continue
+		# Candle light spills across the road but adds no solid surface.
+		if node.find_parent("Candles"):
+			continue
 		var mesh_faces: PackedVector3Array = node.mesh.get_faces()
 		parts[str(skin.get_path_to(node))] = mesh_faces.size() / 3
 		resources[node.mesh] = true
 		faces.append_array(node.global_transform * mesh_faces)
 	for node in current_scene.find_children("*","MeshInstance3D",true,false):
 		if not skin.is_ancestor_of(node) and node.name != "Meok" and node.is_visible_in_tree() and resources.has(node.mesh):
+			# The two bridgehead lamps reuse the gate's Stone mesh on F.
+			if str(current_scene.get_path_to(node)).match("Pieces/*/Skin/Seokdeung/End?/Stone") and node.has_node("../../../Masonry"):
+				continue
 			push_error("Extra gate mesh outside Skin: " + str(node.get_path()))
 	var soup := TriangleMesh.new()
 	if not soup.create_from_faces(faces):

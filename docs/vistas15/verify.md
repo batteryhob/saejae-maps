@@ -50,6 +50,8 @@ for set in gates sites lower approaches crossing banks riverbank abutments heads
 done
 ```
 
+관문 폭을 잴 때는 석등의 돌을 포함하고 초·불꽃·바닥빛은 제외한다. F의 홍예다리 양 끝에 같은 모델을 쓴 석등 2기는 `hongye/test_bridges.gd`에서 별도로 검사한다. 촛불이 추가되기 전인 `original`과 문루·문짝 부재를 비교하는 기준은 유지한다.
+
 각 행은 장면 이름, 발밑 X·Z, 카메라 수평·수직 각도 순서다. `unlock`은 필요한 사건을 기록해 문이 열리는 장면을 찍는다. `return`은 복귀 위치를 쓴다. 이 화면으로 퀘스트 완료나 보행을 판정하지 않는다.
 
 `inspect_views.py "$out" game`으로 전체 대조를 재현하려면 같은 폴더에 아래 기준판의 결과도 준비한다. 각 판에서 위와 같은 검사 스크립트와 좌표를 쓰고 빈 사용자 폴더에서 시작한다. 기준판은 개발 저장소와 분리해 임포트한다. `game` 자리에 표의 이름을 넣어 파일명과 출력 경로를 구분한다.
@@ -75,7 +77,7 @@ git archive HEAD project.godot main.tscn src maps fonts art pieces grotto gwan h
   jeongja seokdeung seonghwang tests tools | tar -xf - -C "$out/dev"
 godot --headless --path "$out/dev" --import
 for check in gwan/test_gate hongye/test_bridges jeongja/test_placement \
-             seonghwang/test_journey grotto/test_prayer; do
+             seonghwang/test_journey grotto/test_prayer grotto/test_candles tests/campfire; do
   XDG_DATA_HOME="$out/${check##*/}" godot --headless --path "$out/dev" --fixed-fps 60 \
     --script "res://$check.gd" > "$out/${check##*/}.log" 2>&1
   cat "$out/${check##*/}.log"
