@@ -83,7 +83,7 @@ func capture(stage, key: String, row: Array, folder: String) -> Dictionary:
 	if action == "unlock":
 		for item in GATE_ITEMS[key]:
 			root.get_node("Journey").mark("taken", item)
-	for n in (170 if action == "unlock" else 45):
+	for n in (170 if action == "unlock" or key == "o" else 45):
 		await process_frame
 	var cam: Camera3D = player.camera
 	var snapped: Vector3 = player.global_position
@@ -166,7 +166,10 @@ func installed(stage, key: String) -> Dictionary:
 					var vale := coat.get_shader_parameter("vale") as Texture2D if coat else null
 					var field := vale.get_image() if vale else null
 					seen["climate/" + part] = field != null and absf(field.get_pixel(0, 0).b - frost) < 0.001
-	if key in GATE_ITEMS:
+	if key == "c" and mode == "game":
+		seen["ilju"] = has_mesh(stage.get_node_or_null("Props/BOSS/Skin/Tower/Posts")) \
+			and has_mesh(stage.get_node_or_null("Props/BOSS/Skin/Tower/Giwa"))
+	if key in GATE_ITEMS or (key == "o" and mode == "game"):
 		var skin: Node = stage.get_node_or_null("Props/BOSS/Skin")
 		for part in ["Tower", "Doors/Left", "Doors/Right"]:
 			seen[part] = has_mesh(stage.get_node_or_null("Props/BOSS/Skin/" + part))

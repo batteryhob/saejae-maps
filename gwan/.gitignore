@@ -13,3 +13,11 @@
 /doors_*.jpg.import
 /gwan.glb.import
 /gwan_*.jpg.import
+
+# 송곳니재 일주문과 학둥지봉 중층 문루에서 추출하는 동일 안료.
+/ilju.glb.import
+/ilju_*.jpg
+/ilju_*.jpg.import
+/summit.glb.import
+/summit_*.jpg
+/summit_*.jpg.import

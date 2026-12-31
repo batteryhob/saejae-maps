@@ -1,4 +1,4 @@
-"""Check the three shipped roofs before Godot import. Requires NumPy.
+"""Check all shipped tiled roofs before Godot import. Requires NumPy.
 
 Only the GLB 2.0 layout produced by our building exporters is supported: flat
 Y-up scene, origin centered in XZ, scale/translation only, one embedded buffer,
@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[2]
 # Number of nodes, tile caps, exposed rafter ends per X side and per Z side.
 ROOFS = {
     "jeongja/jeongja.glb": (24, 108, 13, 15),
+    "gwan/ilju.glb": (19, 62, 0, 16),
+    "gwan/summit.glb": (26, 296, 24, 52),
     "gwan/gwan.glb": (26, 140, 12, 24),
     "seonghwang/shrine.glb": (15, 22, 0, 10),
 }
@@ -130,7 +132,7 @@ def blocked(triangles, points, direction):
 
 def check(parts, pigments, spec):
     nodes, caps, x_count, z_count = spec
-    expect = {"Pine", "Maru", "Giwa"} if not x_count else set(PIGMENTS)
+    expect = {"Pine", "Maru", "Giwa"} if spec == ROOFS["seonghwang/shrine.glb"] else set(PIGMENTS)
     require(set(pigments) == expect, f"palette {list(pigments)}")
     for name in expect:
         require(pigments[name] == PIGMENTS[name], f"pigment {name}")
@@ -219,7 +221,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--negative",
         action="store_true",
-        help="Also test three in-memory shrine defects",
+        help="Test missing tile caps, wrong pigment and obscured rafters on every roof",
     )
     args = parser.parse_args()
     total = 0
@@ -227,6 +229,6 @@ if __name__ == "__main__":
         print(path, end=" ", flush=True)
         parts, pigments = read_glb(ROOT / path)
         total += check(parts, pigments, spec)
-        if args.negative and path == "seonghwang/shrine.glb":
+        if args.negative:
             negative_cases(parts, pigments, spec)
     print("eaves clear samples", total)

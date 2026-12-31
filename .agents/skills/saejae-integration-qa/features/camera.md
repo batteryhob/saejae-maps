@@ -12,6 +12,7 @@
 
 ```bash
 python3 "$qa" capture "$run" tests/vistas15/heads.json a
+python3 "$qa" capture "$run" tests/vistas15/endpoints.json co
 python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/gate-l.json l
 python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/pines-water.json dgi
 python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/outlets.json dfgij
@@ -19,6 +20,8 @@ python3 "$qa" walk "$run" h
 ```
 
 [heads.json](../../../../tests/vistas15/heads.json)은 A·B·F의 들목이다. `evidence/camera-*/`에서 a-from, a-to, a-turn PNG 세 장을 열고 `a.json`의 feet, eye, yaw, pitch, fov, assets와 연결한다. `on_floor`와 `ok`, 요청한 태그 전부와 `frames.json`의 픽셀 해시를 확인한다. A는 가상 정자를 추가하지 않아 `pavilion_absent`가 참이다. 해시로 채색 품질을 평가하지 않는다.
+
+[양 끝 관문 촬영표](../../../../tests/vistas15/endpoints.json)로 C 세 장과 O 다섯 장을 확인한다. C는 등반 전이라 `shut`이고 일주문에는 문짝이 없다. O는 해금 조건이 없어 `open`이지만 `ridge`·`far`·`rise`는 0°, `entry`·`door`는 88°다. 눈에 가려 위아래 처마가 한 덩어리로 보이지 않는지 확인한다.
 
 [기도굴 소나무와 물길 촬영표](../references/pines-water.json)는 `dgi`로 13장, 마지막 인자를 `d`로 바꾸면 너럭여울 9장만 찍는다. 수정 전후에 같은 촬영표를 써서 태그별로 발 위치와 카메라의 위치·방향·화각부터 맞춘다. 달라진 시점은 가림이나 카메라 충돌이 변했는지 확인한다.
 

@@ -150,13 +150,17 @@ def audit(root, files, isolated=False, bare=None):
     for key in sites:
         path = f"pieces/{key}/annex.tscn"
         require(f'key = "{key}"' in (root / path).read_text(), f"Wrong site: {path}")
-    # C's boss threshold is mountain mist, not an additional gatehouse.
+    # The single-row gate stands in front of the three opening mist banks.
     mist = "art/c/BOSS.tscn"
     for path in (mist, "art/c/pass_mist.gd", "art/c/pass_mist.gdshader"):
         require(path in files, f"Missing C pass mist: {path}")
     require("res://art/c/pass_mist.gd" in (root / mist).read_text(), "C pass mist script missing")
-    gates = fields("art/?/BOSS.tscn") - {"c"}
-    require(gates == set("fil"), f"Gate skins: {sorted(gates)}")
+    gates = fields("art/?/BOSS.tscn")
+    require(gates == set("cfilo"), f"Gate skins: {sorted(gates)}")
+    for key, model in (("c", "ilju"), ("o", "summit")):
+        ref = f"gwan/{model}.glb"
+        require(ref in files and f"res://{ref}" in (root / f"art/{key}/BOSS.tscn").read_text(),
+                f"Missing end gate: {ref}")
     arches = {key for key in FIELDS if f"art/{key}/{key}_l1.tscn" in files
               and "res://hongye/bridge.gd" in (root / f"art/{key}/{key}_l1.tscn").read_text()}
     require(arches == set("abf"), f"Arch bridges: {sorted(arches)}")
@@ -167,7 +171,7 @@ def audit(root, files, isolated=False, bare=None):
         require(deck in files, f"Missing suspension deck: {deck}")
         require(skin in files, f"Missing suspension bridge: {skin}")
         require(f"res://hongye/{model}" in (root / skin).read_text(), f"Wrong suspension model: {skin}")
-    gate_walls = {"f": "f_gate", "i": "i_gate", "l": "l_gwan"}
+    gate_walls = {"c": "c_posts", "f": "f_gate", "i": "i_gate", "l": "l_gwan", "o": "o_gate"}
     for key, name in gate_walls.items():
         for group in ("art", "pieces"):
             path = f"{group}/{key}/{name}.tscn"
@@ -232,6 +236,8 @@ def negative_cases(files, sites):
                     "art/k/k_l1.tscn", "pieces/k/k_l1.tscn", "hongye/gureum_west.glb",
                     "art/k/k_l2.tscn", "pieces/k/k_l2.tscn", "hongye/gureum.glb",
                     *sorted(WAYMARKS), CAMP, PILE, "art/j/j_leaf1.tscn", "art/o/o_snow1.tscn", "art/o/ground.tscn",
+                    "pieces/c/c_posts.tscn", "art/c/c_posts.tscn", "gwan/ilju.glb", "gwan/posts.gd",
+                    "pieces/o/o_gate.tscn", "art/o/o_gate.tscn", "art/o/BOSS.tscn", "gwan/summit.glb",
                     "art/c/BOSS.tscn", "art/c/pass_mist.gd", "art/c/pass_mist.gdshader",
                     "art/d/d_pine1.tscn", "pieces/e/e_cave.tscn", "art/shared/hydro/d_water.res",
                     f"pieces/{sites[0]}/annex.tscn", f"art/{sites[0]}/annex.tscn", "jeongja/paint.gd", "seokdeung/lantern.glb"):

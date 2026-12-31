@@ -4,7 +4,7 @@
 
 - [Journey](../../../../src/journey.gd)는 도착한 맵의 조작을 허용한다. [외형 조립](../../../../src/view/blockout.gd)과 [지형 표면](../../../../src/view/surface.gd)은 물리 도형을 읽는다. 그림을 바꿀 때 이동 판정은 그대로여야 한다.
 - [D의 안개와 식재](../../../../art/d/field.gd)는 지역 재질을 쓴다. [건축 대기](../../../../art/shared/season/built.gd) 중 맵을 떠나면 사라진 정자에 식생을 붙이지 않는다.
-- C 송곳니재의 [산군전 입구](../../../../art/c/pass_mist.gd)는 배움에 따른 진입 상태를 안개로 보여 준다. [목조 관문](../../saejae-landmarks/features/gate.md)의 문짝과 구분한다.
+- C 송곳니재의 [산군전 입구](../../../../art/c/pass_mist.gd)는 배움에 따른 진입 상태를 일주문 너머의 안개로 보여 준다. 기둥과 맞배지붕은 남는다. O 학둥지봉의 [중층 문루](../../saejae-landmarks/features/gate.md)는 별도의 해금 조건 없이 접근할 때 문짝이 열리고 복귀 때 바로 열린다.
 
 ## How to get to it (user POV)
 

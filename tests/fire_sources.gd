@@ -56,7 +56,7 @@ func _exercise(key: String, dawn: Node) -> void:
 	var houses: Array = current_scene.get_node(^"Pieces/ground/Skin/Shrines").get_children()
 	_check(houses.size() == current_scene.props_of("stone").size(), key + " 성황당 수")
 	houses.append(current_scene.piece(key + "_cave").get_node(^"Skin"))
-	if key in "fil":
+	if key in "filo":
 		var gate := current_scene.get_node(^"Props/BOSS/Skin/Seokdeung")
 		_check(gate.get_child_count() == 6, key + " 관문 석등 수")
 		houses.append_array(gate.get_children())

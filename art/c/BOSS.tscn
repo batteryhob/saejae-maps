@@ -1,6 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://art/c/pass_mist.gd" id="1_mist"]
+[ext_resource type="PackedScene" path="res://gwan/ilju.glb" id="2_ilju"]
 
 [node name="PassMist" type="Node3D"]
 script = ExtResource("1_mist")
+
+[node name="Tower" parent="." instance=ExtResource("2_ilju")]
+
+[node name="Veils" type="Node3D" parent="."]

@@ -42,7 +42,9 @@ static func inspect(stage, refs: Dictionary) -> Dictionary:
 	var plinth := stage.get_node_or_null("Props/%s_plinth/Skin" % key) as Node
 	roots["cave"] = cave if cave and cave.has_node("Mountainside") else null
 	roots["plinth"] = plinth if plinth and plinth.has_node("Seonang") else null
-	if key in "fil":
+	if key == "c":
+		roots["gate"] = stage.get_node_or_null("Props/BOSS/Skin/Tower")
+	if key in "filo":
 		var gate := stage.get_node_or_null("Props/BOSS/Skin") as Node
 		roots["gate"] = gate if gate and gate.has_node("Tower") else null
 	for link: Dictionary in stage.data.links:

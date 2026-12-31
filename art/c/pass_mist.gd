@@ -1,5 +1,9 @@
 extends Node3D
 ## 송곳니재 두 바위 사이의 골안개. 문턱의 위치, 통과 조건과 신호는 부모 gate가 맡는다.
+const Finish = preload("res://gwan/finish.gd")
+const Built = preload("res://art/shared/season/built.gd")
+const Footprint = preload("res://art/shared/footprint.gd")
+const Posts = preload("res://gwan/posts.gd")
 const MIST := preload("res://art/c/pass_mist.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
 # 골 안쪽부터 낮게 길 위를 쓸고 나오는 세 겹. 중심 높이, 깊이, 높이, 농도.
@@ -11,6 +15,10 @@ var _drift: Tween
 
 
 func _ready() -> void:
+	var stage = get_parent().map
+	$Tower.global_transform = stage.piece("c_posts").seat
+	Finish.paint($Tower)
+	Built.settle(stage, $Tower)
 	var width: float = get_parent().row["w"]
 	for bank in BANKS:
 		var wash := ShaderMaterial.new()
@@ -26,7 +34,22 @@ func _ready() -> void:
 		veil.position = Vector3(0, bank.x, bank.y)
 		veil.material_override = wash
 		veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(veil)
+		$Veils.add_child(veil)
+
+
+func reserves_tree_root(world: Vector3) -> bool:
+	var p: Vector3 = $Tower.to_local(world)
+	return absf(p.x) < 6.2 and absf(p.z) < 3.4 and p.y < 10.6
+
+
+func clear_floor_plants(tables: Dictionary, starts: Dictionary, removed: Dictionary, tile := Rect2()) -> void:
+	if Footprint.near(tile, $Tower.global_position, 6.0):
+		Footprint.thin(tables, starts, removed, _at_post, Footprint.FLOOR_PLANTS)
+
+
+func _at_post(world: Vector3) -> bool:
+	var p: Vector3 = $Tower.to_local(world)
+	return absf(absf(p.x) - Posts.HALF) < Posts.FOOT + 0.2 and absf(p.z) < Posts.FOOT + 0.2
 
 
 # 재방문 때는 이미 열린 상태를 즉시 반영한다. 진행 중에 조건을 채우면 가운데서 양쪽으로 걷힌다.

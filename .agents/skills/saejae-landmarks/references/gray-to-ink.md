@@ -21,14 +21,18 @@
 |[성황당·서낭돌·석등·기도굴](../../../../grotto/README.md)|작업 ID, 검증한 원본별 가공 명령과 부재별 분리 방법|입구 축과 절단 높이, 다리 길이, 발광 기준점, 접합 곡선. 원형이 달라지면 기존 해시 검사를 그대로 두고 별도로 가공한다|
 |[홍예다리](../../../../hongye/README.md)|아치와 상판 분리, 아래쪽 막힌 면과 접속부, 화강암 안료|양안 높이와 수평 경간, 아래 길 최소 여유, 두 들머리의 보행과 석등 간격|
 
-관문은 정자 GLB와 저장소의 실측값에서 재생성한다. 외부 원형 없이 아래 두 비교가 모두 일치하는지 본다. 설계 변경 시에는 달라진 치수와 부재, 실제 화면 차이를 적는다. 성황당·굴·돌·석등과 B·F 홍예는 원본 해시를 [read_sculpt](../../../../tools/hongye/fit.py)에서 대조하므로 작업 ID만으로 재현했다고 기록하지 않는다. 이들 가공 및 A 홍예 재생성에는 NumPy·SciPy와 `fast-simplification==0.2.0`이 필요하다. 아래 두 블록은 독립적이다. 관문은 NumPy만 있으면 된다.
+관문은 정자 GLB와 저장소의 실측값에서 재생성한다. 외부 원형 없이 아래 네 비교가 모두 일치하는지 본다. 설계 변경 시에는 달라진 치수와 부재, 실제 화면 차이를 적는다. 성황당·굴·돌·석등과 B·F 홍예는 원본 해시를 [read_sculpt](../../../../tools/hongye/fit.py)에서 대조하므로 작업 ID만으로 재현했다고 기록하지 않는다. 이들 가공 및 A 홍예 재생성에는 NumPy·SciPy와 `fast-simplification==0.2.0`이 필요하다. 아래 두 블록은 독립적이다. 관문은 NumPy만 있으면 된다.
 
 ```bash
 candidate=$(mktemp -d "$run/work/gwan-XXXXXX")
 python3 -B tools/gwan/build.py "$candidate" &&
 python3 -B tools/gwan/doors.py "$candidate" &&
+python3 -B tools/gwan/ilju.py "$candidate" &&
+python3 -B tools/gwan/summit.py "$candidate" &&
 cmp gwan/gwan.glb "$candidate/gwan.glb" &&
-cmp gwan/doors.glb "$candidate/doors.glb"
+cmp gwan/doors.glb "$candidate/doors.glb" &&
+cmp gwan/ilju.glb "$candidate/ilju.glb" &&
+cmp gwan/summit.glb "$candidate/summit.glb"
 ```
 
 NumPy와 SciPy가 있고 `fast_simplification`만 빠진 환경에서는 해당 가공 명령에만 다음 임시 경로를 쓴다. `cleanup` 뒤 경로를 재사용하지 않는다.

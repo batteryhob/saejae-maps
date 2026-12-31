@@ -1,5 +1,5 @@
 extends Node3D
-## 관문 앞길 양옆에 늘어세운 석등. F·I·L이 함께 쓴다. 관문과 같은 화강암 안료와 먹을 쓴다.
+## 관문 앞길 양옆에 늘어세운 석등. F·I·L·O가 함께 쓴다. 관문과 같은 화강암 안료와 먹을 쓴다.
 ## 관문과 다리 모두 초를 켠 채로 시작한다. 보행과 카메라를 막는 판정은 만들지 않는다.
 const Candles = preload("res://grotto/candles.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
@@ -24,6 +24,11 @@ const ROWS := {
 		[Vector2(-7.9, 11.9), Vector2(7.9, 11.9)],
 		[Vector2(-10.3, 15.8), Vector2(7.4, 17.0)],
 		[Vector2(-11.7, 20.2), Vector2(8.1, 21.6)],
+	],
+	"o": [
+		[Vector2(-5.8, 10.5), Vector2(5.8, 10.5)],
+		[Vector2(-5.65, 19.5), Vector2(5.75, 19.5)],
+		[Vector2(-5.2, 28.0), Vector2(5.25, 28.0)],
 	],
 }
 

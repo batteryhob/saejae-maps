@@ -1,0 +1,34 @@
+{
+  "c": {
+    "asset": "ilju.glb",
+    "job": "f1708afc-032b-4dad-986a-5fd36f7509a0",
+    "model": "meshy_v7_5_text_to_3d",
+    "params": {
+      "prompt": "One Korean traditional Iljumun temple entrance gate, Joseon dynasty, a single long broad Korean giwa roof resting on exactly TWO massive vertical round timber pillars standing in a single row. Graceful Korean matbae gabled tiled roof, long straight ridge with slightly lifted ends, deep eaves, evenly spaced cylindrical roof tiles with round ends, neat exposed rafters, symmetrical carved wooden bracket clusters above columns. Separate squat granite footings. One unobstructed empty passage between pillars, slightly wider than tall. Perfectly upright symmetrical structure, straight posts. Isolated light grey clay architectural model, no paint, no outlines, no floor, no wall, no door, no text, no railing, no stairs, no flags, no scenery.",
+      "mode": "preview",
+      "should_remesh": true,
+      "topology": "triangle",
+      "auto_size": true,
+      "origin_at": "bottom",
+      "target_polycount": 60000
+    },
+    "raw_sha256": "1a34b489bf395de31fe937fe383ae0ebbd20503e123af9990be28a3c6a08bbcd",
+    "game_sha256": "a5e88e02c61117f786dd306bc0876c13206c5026e248625721726f5c51b4d257"
+  },
+  "o": {
+    "asset": "summit.glb",
+    "job": "84940e47-1419-4885-8f9f-f33bdcc57510",
+    "model": "meshy_v7_5_text_to_3d",
+    "params": {
+      "prompt": "One highly detailed gray clay model of a Korean Joseon era two-storey fortress gate, Suwon Paldalmun form. Broad massive rectangular cut granite rampart with one wide round arched tunnel open through center to other side, no door. On top sits a symmetrical Korean timber gatehouse of TWO distinct stacked storeys with TWO separate full rows of Korean giwa roof eaves, larger lower roof, smaller upper roof with a long ridge. Squat sturdy vertical columns, five bays wide, bracket clusters, evenly spaced cylindrical roof tiles, exposed rafter ends, gently upswept corners. Proud, upright and level. Gray untextured solids only. No flags, letters, ornaments, stairs, ground, people, foliage, outlines or scenery. Isolated whole object.",
+      "mode": "preview",
+      "should_remesh": true,
+      "topology": "triangle",
+      "auto_size": true,
+      "origin_at": "bottom",
+      "target_polycount": 160000
+    },
+    "raw_sha256": "50c3503d90a44860f439efe466724c73f46a6fb5a45f19af112a80a41eac3223",
+    "game_sha256": "28698d57411d32c67524c6419e04f46711e8eb8e98c64dd9ad1815fac6aa17b8"
+  }
+}

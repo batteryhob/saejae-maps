@@ -200,6 +200,14 @@ def shot_labels(cases, keys):
 
 def check_shot(sheet, shot, row):
     check(row["ok"] and row["on_floor"] and row["assets"] and all(row["assets"].values()), str(row))
+    if sheet == "tests/vistas15/endpoints.json":
+        if row["tag"].startswith("c-"):
+            check(row["assets"].get("ilju") and row["gate"] == "shut" and "left" not in row,
+                  "missing single-row gate or unexpected doors")
+        else:
+            angle = 88 if shot[0] in ("entry", "door") else 0
+            check(row["assets"].get("gate") and row["assets"].get("lantern_count") == 6
+                  and row["gate"] == "open" and row.get("left") == angle, "summit approach or lamp mismatch")
     if shot[5:] == ["unlock"]:
         check(row.get("gate") == "open", f"gate still locked: {row['tag']}")
     # These itineraries place the player inside the swing trigger for entry views.
@@ -327,7 +335,7 @@ def drive_inputs(project, target, args):
     if path == "tests/vistas15/collision_digest.gd":
         check(args in ([], ["--immediate"]), "use collision_digest.gd [--immediate]")
     if path in ("gwan/test_gate.gd", "jeongja/test_placement.gd", "seonghwang/test_journey.gd"):
-        choices = {"gwan/test_gate.gd": "fil", "jeongja/test_placement.gd": FIELDS,
+        choices = {"gwan/test_gate.gd": "filo", "jeongja/test_placement.gd": FIELDS,
                    "seonghwang/test_journey.gd": "".join(map(str, KNOWN))}
         check(len(set(args)) == len(args) and all(k in set(choices[path]) for k in args),
               f"use separate, distinct arguments from {choices[path]} for {path}")
@@ -376,9 +384,15 @@ def check_drive(path, args, lines):
             re.fullmatch(rf"SCENE {key} [1-9]\d* [a-f0-9]{{64}} [1-9]\d* [a-f0-9]{{64}}", row)
             for key, row in zip(FIELDS, rows)), "missing or repeated collision snapshots")
         return rows
+    elif path == "tests/vistas15/gate_walk.gd":
+        rows = [json.loads(row[10:]) for row in lines.splitlines() if row.startswith("GATE_WALK ")]
+        check([r["key"] for r in rows] == list("colfi")
+              and all(r["ok"] and r["signals"] == 1 and r["air"] == r["wall"] == 0 for r in rows),
+              "incomplete gate walk or blocked approach")
     elif path == "gwan/test_gate.gd":
-        visits = re.findall(r"^\[gwan\] PASS ([a-z]), BOSS .*, shut -> open, boss_reached x1$", lines, re.M)
-        check(visits == (args or list("fil")), "incomplete gate transitions")
+        visits = re.findall(r"^\[gwan\] PASS ([a-z]), BOSS .*, (.+), boss_reached x1$", lines, re.M)
+        expected = [(k, "open on approach" if k == "o" else "shut -> open") for k in args or list("fil")]
+        check(visits == expected, "incomplete gate transitions")
     elif path == "jeongja/test_placement.gd":
         visits = re.findall(r"^\[jeongja\] ([a-z]) installed=(?:true|false) failures=0$", lines, re.M)
         check(visits == (args or list(FIELDS)), "incomplete pavilion checks")

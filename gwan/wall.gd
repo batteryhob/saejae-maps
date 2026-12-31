@@ -8,9 +8,10 @@ const FIT := {
 	"f": Vector3(13.5, -0.26, 0.0),
 	"i": Vector3(17.8, -0.26, 0.0),
 	"l": Vector3(19.8, -0.26, 0.0),
+	"o": Vector3(13.32, -0.15, 0.0),
 }
 # 맵의 solids에서 이 석축이 맡은 줄. l_gate는 이미 관문으로 오르는 길의 이름이라 L만 다르게 부른다.
-const ROW := {"f": "f_gate", "i": "i_gate", "l": "l_gwan"}
+const ROW := {"f": "f_gate", "i": "i_gate", "l": "l_gwan", "o": "o_gate"}
 # 채색한 석축에서 잰 값(모델 단위). x는 반폭, y는 앞뒤 반깊이다.
 const FOOT := Vector2(15.66, 8.41)
 const HEAD := Vector2(15.17, 8.20)

@@ -1,11 +1,12 @@
 extends SceneTree
-## godot --headless --path . --script res://gwan/test_gate.gd [-- f]
+## godot --headless --path . --script res://gwan/test_gate.gd [-- f i l o]
 ## 게임 맵을 연다. Journey.mark로 플레이 중 기록만 바꾸고 저장과 불러오기는 실행하지 않는다.
 
 const CASES := {
 	"f": {"yaw": 80.0, "w": 12.0, "items": ["f_skirt"], "road": "f_f10"},
 	"i": {"yaw": -90.0, "w": 12.0, "items": ["g_trace", "h_trace", "i_trace"], "road": "i_f7"},
 	"l": {"yaw": 90.0, "w": 13.0, "items": ["l_help", "j_story"], "road": "l_gate"},
+	"o": {"yaw": -115.0, "w": 9.0, "items": [], "road": "o_f22"},
 }
 const Review = preload("res://gwan/review/camera.gd")
 
@@ -21,8 +22,8 @@ func _run() -> void:
 	journey.connect(&"boss_reached", func() -> void: _reached += 1)
 	var cases := OS.get_cmdline_user_args()
 	if cases.is_empty():
-		cases = PackedStringArray(CASES.keys())
-	if Review.MAPS != CASES.keys():
+		cases = PackedStringArray(Review.MAPS)  # 세 관문 검수 장면과 같은 기본 순서
+	if Review.MAPS + ["o"] != CASES.keys():
 		push_error("[gwan] FAIL 검수 장면 목록이 관문과 다름")
 		quit(1)
 		return
@@ -32,7 +33,8 @@ func _run() -> void:
 			quit(2)
 			return
 		await scene_changed
-		await Signal(current_scene, &"playable")
+		if not current_scene.snapshot().playable:
+			await Signal(current_scene, &"playable")
 		await process_frame
 		var issue := _check(key, current_scene, journey)
 		if issue.is_empty():  # 광선은 물리가 한 번 돈 뒤에 닿는다. 채색은 비가 재질을 바꾸기 전에 본다
@@ -48,8 +50,9 @@ func _run() -> void:
 			push_error("[gwan] FAIL " + key + " " + issue)
 			quit(1)
 			return
-		print("[gwan] PASS %s, BOSS %s, shut -> open, boss_reached x1" %
-				[key, current_scene.get_node(^"Props/BOSS").global_position])
+		var transition := "open on approach" if key == "o" else "shut -> open"
+		print("[gwan] PASS %s, BOSS %s, %s, boss_reached x1" %
+				[key, current_scene.get_node(^"Props/BOSS").global_position, transition])
 	quit(0)
 
 
@@ -77,11 +80,16 @@ func _check(key: String, level: Node, journey: Node) -> String:
 	if not model.has_node("Tower") or model.key != key:
 		return "관문 종류 오류"
 	var tower := model.get_node("Tower") as Node3D
+	var expected_model := "res://gwan/summit.glb" if key == "o" else "res://gwan/gwan.glb"
+	if tower.scene_file_path != expected_model or model.scene_file_path != "res://art/%s/BOSS.tscn" % key:
+		return "잘못된 관문 외형 " + tower.scene_file_path
+	if key == "o" and (not boss.row.requires.is_empty() or boss.state() != "open"):
+		return "학주전 진입에 조건이 붙음"
 	var fit: Vector3 = model.FIT[key]
 	if not tower.scale.is_equal_approx(Vector3.ONE * (fit.x / 18.0)) or not tower.position.is_equal_approx(Vector3(0, fit.y, fit.z)):
 		return "관문 비례 또는 높이 오류"
 	var look := _look(level)
-	var check := _check_art(tower, look)
+	var check := _check_art(tower, look, key)
 	if not check.is_empty():
 		return check
 	for stone: MeshInstance3D in model.get_node(^"Seokdeung").find_children("Stone", "MeshInstance3D", true, false):
@@ -118,7 +126,9 @@ func _check(key: String, level: Node, journey: Node) -> String:
 		if not pigments.has(0) or not pigments.has(2):
 			return "문짝의 목재 또는 철물 누락"
 	var before: Vector3 = level.player.global_position
-	level.player.global_position = model.to_global(Vector3(0, 0, 65))
+	# 조건 없는 학둥지봉도 문턱에서 27 m 안으로 들어올 때까지 문짝은 기다린다.
+	var threshold := pair.position.z + left.position.z * pair.scale.z
+	level.player.global_position = model.to_global(Vector3(0, 0, threshold + 27.1))
 	var issue := _check_unlock(boss, model, journey, spec.items)
 	if not issue.is_empty():
 		return issue
@@ -127,7 +137,7 @@ func _check(key: String, level: Node, journey: Node) -> String:
 	model._process(3.0)
 	if left.rotation.y != 0.0 or right.rotation.y != 0.0:
 		return "접근 전 문이 열림"
-	level.player.global_position = model.to_global(Vector3(0, 0, 25))
+	level.player.global_position = model.to_global(Vector3(0, 0, threshold + 26.9))
 	model._process(0.10)
 	if left.rotation.y <= 0.0 or right.rotation.y != 0.0:
 		return "왼쪽 경첩 선행 오류"
@@ -220,8 +230,10 @@ func _check_yard(key: String, level: Node3D) -> String:
 	while z <= 20.0:
 		narrow = minf(narrow, reach.call(0.0, z, 1.0) + reach.call(0.0, z, -1.0))
 		z += 0.5
-	if narrow < half * 1.85:
-		return "문 앞마당이 석축보다 좁음 %.1f m" % narrow
+	# 학둥지봉은 양 날개를 산에 묻는다. 홍예 전체가 통할 폭은 유지한다.
+	var required := jamb * 2.0 if key == "o" else half * 1.85
+	if narrow < required:
+		return "문 앞마당 부족 %.1f m (필요 %.1f m)" % [narrow, required]
 	for i in 13:  # 석축 밑면과 문짝이 땅에서 뜨거나 깊이 박히지 않는다
 		for edge: float in [face, -face]:
 			if lift.call(lerpf(-half, half, i / 12.0), edge) < tower.global_position.y:
@@ -262,8 +274,13 @@ func _check_lamps(key: String, level: Node3D) -> String:
 		var who := "석등 %s %s " % [lamp.name, boss.to_local(at).snappedf(0.1)]
 		if not stone or not stone.is_visible_in_tree() or not stone.has_node(^"Meok"):
 			return who + "외형 누락"
-		if not lamp.has_node(^"Candles/Flame1") or not lamp.has_node(^"Candles/Spill"):
-			return who + "촛불 또는 바닥빛 누락"
+		var candles := lamp.get_node_or_null(^"Candles") as Node3D
+		if not candles or not candles.is_lit():
+			return who + "처음부터 켜진 촛불 누락"
+		for glow in [^"Flame1", ^"Spill"]:
+			var part := candles.get_node_or_null(glow) as MeshInstance3D
+			if not part or not part.mesh or not part.is_visible_in_tree():
+				return who + "촛불 또는 바닥빛 누락"
 		if not lamp.find_children("*", "Light3D", true, false).is_empty() or not lamp.find_children("*", "CollisionObject3D", true, false).is_empty():
 			return who + "별도 광원이나 판정 추가"
 		var foot := stone.get_aabb()
@@ -347,7 +364,7 @@ func _look(level: Node) -> Shader:
 	return coat.shader
 
 
-func _check_art(tower: Node3D, look: Shader) -> String:
+func _check_art(tower: Node3D, look: Shader, key: String) -> String:
 	var triangles := 0
 	var parts := {}
 	var groups := 0
@@ -384,6 +401,28 @@ func _check_art(tower: Node3D, look: Shader) -> String:
 		for part: String in PARTS[pigment]:
 			if not parts.has(part + "/" + pigment):
 				return "부재/재질 누락 " + part + "/" + pigment
-	if triangles != 84942 or groups != 34:
+	if groups != 34 or triangles != (153570 if key == "o" else 84942):
 		return "관문 메시 변경 %s / %s" % [triangles, groups]
+	return _check_tiers(tower) if key == "o" else ""
+
+
+# 중앙에서 위쪽 처마와 아래쪽 처마가 분리되는지, 위 지붕이 양옆에서 물러났는지 확인한다.
+func _check_tiers(tower: Node3D) -> String:
+	var ends := tower.get_node(^"Maksae") as MeshInstance3D
+	var bounds := ends.get_aabb()
+	var split := bounds.get_center().y
+	var bottom := 0.0
+	var top := 0.0
+	var low_y := -INF
+	var high_y := INF
+	for vertex: Vector3 in ends.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if vertex.y < split:
+			bottom = maxf(bottom, absf(vertex.x))
+			low_y = maxf(low_y, vertex.y)
+		else:
+			top = maxf(top, absf(vertex.x))
+			high_y = minf(high_y, vertex.y)
+	if top <= 0.0 or top >= bottom or high_y - low_y < bounds.size.y * 0.25:
+		return "중층 문루의 아래·위 처마 분리 또는 폭 오류"
+	print("[gwan] o lower/upper eaves %.2f / %.2f m" % [2 * bottom * tower.scale.x, 2 * top * tower.scale.x])
 	return ""

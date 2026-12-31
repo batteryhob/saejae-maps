@@ -80,6 +80,7 @@ def frames(folder, plan, gate_maps, has_models):
         rows = read(file)
         check(len(rows) == len(cases) == len(logs[key]), f"Camera count {file}")
         state = "open" if key == "o" else "shut"
+        approached = False
         for case, row, log in zip(cases, rows, logs[key]):
             name, x, z, yaw, pitch, *mode = case
             tag = f"{key}-{name}"
@@ -104,7 +105,12 @@ def frames(folder, plan, gate_maps, has_models):
             if key in gate_maps or "gate" in row:
                 check(row["gate"] == state, f"Gate state {image}")
             if has_models and (key in gate_maps or row.get("assets", {}).get("gate")):
-                check(row.get("left") == (OPEN if state == "open" else 0), f"Left door {image}")
+                if key == "o":
+                    # The summit is always unlocked. At a distance the leaves still wait for approach.
+                    approached |= math.dist(feet, (203, 292.2358, 67)) <= 27.0 + 6.85 * .74
+                    check(row.get("left") == (OPEN if approached else 0), f"Summit door {image}")
+                else:
+                    check(row.get("left") == (OPEN if state == "open" else 0), f"Left door {image}")
             else:
                 check("left" not in row, f"Unexpected leaf {image}")
             size, digest = picture(image)

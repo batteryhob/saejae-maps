@@ -2,11 +2,10 @@ extends Node3D
 ## 정자와 같은 재질·필압·외곽선을 쓴다. 위치와 균등 배율만 맵별로 다르다.
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
-const Mount = preload("res://jeongja/jeongja_fit.gd")
+const Finish = preload("res://gwan/finish.gd")
 const Footprint = preload("res://art/shared/footprint.gd")
 const Built = preload("res://art/shared/season/built.gd")
 const MODEL = preload("res://gwan/gwan.glb")
-const STONE := [&"Wall", &"Arch", &"Vault", &"Parapet"]
 const FIT = preload("res://gwan/wall.gd").FIT
 # 회전축은 홍예 안쪽 문설주에 있다. 문짝의 +X가 왼짝 안쪽 끝이다.
 const DOORS = preload("res://gwan/doors.glb")
@@ -19,6 +18,7 @@ const DURATION := SWING + STAGGER
 const APPROACH := 27.0
 
 @export var key := ""
+@export var model: PackedScene = MODEL
 var _left: MeshInstance3D
 var _right: MeshInstance3D
 var _waiting_for: Node3D
@@ -28,17 +28,13 @@ var _target := 0.0
 
 func _ready() -> void:
 	var fit: Vector3 = FIT[key]
-	var tower := MODEL.instantiate() as Node3D
+	var tower := model.instantiate() as Node3D
 	tower.name = "Tower"
 	tower.scale = Vector3.ONE * (fit.x / 18.0)
 	tower.position = Vector3(0, fit.y, fit.z)
 	add_child(tower)
 	# 정자의 비탈용 주춧돌 보정은 생략한다. 관문 마루는 수평 석축 위에 있다.
-	var ink := Ink.new()
-	for part: MeshInstance3D in tower.find_children("*", "MeshInstance3D", true, false):
-		if part.name in Mount.OUTLINED or part.name in STONE:
-			ink.trace(part, "boulder")
-	Pigments.paint(tower)
+	var ink := Finish.paint(tower)
 	_mount_doors(tower, ink)
 	var prop := get_parent()
 	if "map" in prop and prop.map:  # 문루, 문짝, 석등을 그 맵의 철에 함께 들인다

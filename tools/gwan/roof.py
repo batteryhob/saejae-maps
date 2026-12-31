@@ -76,12 +76,19 @@ def cap(node, center, normal, r, tint, scale=M):
         )
 
 
-def covers(side, s):
+def covers(side, s, *, begin_at=None, point=point, underside=underside, T=T, L=L, H=H, M=M):
+    """Tile a slope, optionally starting at the exposed course of a lower roof.
+
+    T is the eave row, L the half ridge run before the hip, H its gable break.
+    H=T on a gabled roof without hips. M scales the shared joinery sections.
+    """
     def pos(t, u, h=0):
         return point(side, s, t, u, h)
 
     reach = T if side else T + L
-    begin = H if side else 0
+    begin = max(H if side else 0, begin_at or 0)
+    if begin >= T:
+        return
     outward = (X if side else Z) * s
 
     def w(t):
@@ -140,9 +147,9 @@ def covers(side, s):
         0.91,
     )
     for u in range(1 - reach, reach):
-        start = max(begin, abs(u)) if side else (0 if abs(u) <= H + L else abs(u) - L)
+        start = max(begin, abs(u) if side else (0 if abs(u) <= H + L else abs(u) - L))
         ts = [start]
-        for t in range(10, start, -2):
+        for t in range(T - 2, start, -2):
             if t - 0.27 > start:
                 ts.extend((t - 0.27, t - 0.045, t + 0.031))
         ts = sorted(ts) + [T + 0.135]
@@ -165,15 +172,16 @@ def covers(side, s):
             caps=True,
             scale=1.05,
         )
-        cap("Maksae", pts[-1], outward, 0.061, vec(1, 0.984, 0.96))
+        cap("Maksae", pts[-1], outward, 0.061, vec(1, 0.984, 0.96), scale=M)
     for i in range(-reach + 1, reach, 2):
 
         def tip(t, d, i=i):
             return underside(side, s, t, i * w(t) / reach) - d * Y * M
 
         p0 = tip(T, 0.086) - outward * 0.045 * M
-        p1 = tip(9.2, 0.073)
-        p2 = tip(7.0, 0.102)
+        span = min(5.0, T - begin)
+        p1 = tip(T - 0.56 * span, 0.073)
+        p2 = tip(T - span, 0.102)
         tube("Rafters", "Pine", [p2, p1, p0], 0.084 * M, 0.80, 10)
         tube(
             "RafterEnds",
@@ -193,7 +201,7 @@ def covers(side, s):
         )
 
 
-def shaped(p, r):
+def shaped(p, r, *, M=M):
     r *= M
     path(
         "Ridges",

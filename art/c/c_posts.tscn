@@ -1,0 +1,4 @@
+[gd_scene format=3]
+
+; 일주문의 그림은 BOSS.tscn이 그린다. 이 장면은 충돌 면이 회색으로 덧그려지지 않게 비워 둔다.
+[node name="Posts" type="Node3D"]
