@@ -73,7 +73,7 @@ void sh_shore(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,float metres_,float ao_,float
     float belt_=1.-smoothstep(.84,1.02,hem_);
     float bar_=smoothstep(.42,.58,smoothstep(.34,.70,strand_+.22*broad_+.10*mid_)+.20*drag_+.15*tooth_);
     belt_=max(belt_,bar_*(1.-smoothstep(3.4,4.4,bank_.y)))*(1.-path_);
-    float inner_=smoothstep(.10,-.16,bank_.y); // 물가 안쪽. 물 밑에도 같은 흙이 있다
+    float inner_=1.-smoothstep(-.16,.10,bank_.y); // 물가 안쪽. 물 밑에도 같은 흙이 있다
     belt_=max(belt_,inner_)*lie_;
 
     // 색면 셋. 마른 모래, 물 먹은 흙, 물에 잠겼다 난 자리. 사이는 번지지 않고 마른 붓의 끝으로 갈린다.
@@ -102,6 +102,9 @@ void sh_shore(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,float metres_,float ao_,float
     float reach_=.30*max(1.+.90*mid_+.40*tooth_,.20);
     float stain_=1.-smoothstep(.50,1.10,max(bank_.x/climb_,max(bank_.y,0.)/reach_));
     vec3 near_=lit_*mix(vec3(1.),mix(vec3(.560,.665,.730),vec3(.720,.840,.930),snow_),.88*stain_);
+    // 물이 타고 내리는 비탈에는 풀이 앉지 못한다. 낮은 턱의 물줄기 뒤와 바로 곁은 젖은 바위로 두어 흰 가닥을 받친다.
+    float slab_=(1.-smoothstep(-.04,.34,bank_.y+.16*drag_+.08*tooth_))*(1.-lie_)*(1.-smoothstep(.10,.40,bank_.x));
+    near_=mix(near_,mix(vec3(.330,.405,.470),vec3(.545,.605,.645),smoothstep(-.16,.20,tone_)),.86*slab_);
 
     lit_=mix(near_,silt_,belt_);
     dark_=mix(dark_*mix(vec3(1.),vec3(.690,.780,.850),.85*stain_),ss_shade(silt_,0.),belt_);
