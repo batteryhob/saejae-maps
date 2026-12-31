@@ -261,19 +261,18 @@ func _surfaces():
 	if dusk:dusk.air(stage.get_node("Sky"))
 	if frost:frost.air(stage.get_node("Sky"))
 
-# 붙을 수 없는 면. 벽의 겉은 충돌 물체마다 그물 하나씩이고 순서도 같다(blockout.gd의 _shell).
+# 붙을 수 없는 면. 그물은 본뜬 충돌 물체의 이름을 메타 body에 갖고 있다(surface.gd의 shell).
 # K의 마른폭포와 겨울 맵의 빙벽만 가려 칠하고, 칠한 그물을 돌려준다. 다른 벽은 전과 같이 한 붓이다.
 func _slick(part:Node,skin:Node)->Array:
 	var id:String=part.get_meta("id","")
 	if part.get_meta("kind","")!="wall" or not (frost or (dusk and id==dusk.DRY_FALL)):return []
-	var bodies=part.find_children("*","CollisionShape3D",true,false)
+	if part.find_child("slick",true,false)==null:return []
 	var shells=skin.find_children("*","MeshInstance3D",true,false)
-	if not bodies.any(func(b):return b.get_parent().name==&"slick"):return []
-	if bodies.size()!=shells.size():
+	var on=shells.filter(func(s):return s.get_meta(&"body",&"")==&"slick")
+	if on.is_empty():
 		# 어느 그물이 붙을 수 없는 면인지 모른다. 잡히는 벼랑처럼 칠하지 않고 벽을 통째로 비워 둔다.
-		push_error("Slick wall %s has %d shells for %d colliders"%[id,shells.size(),bodies.size()])
+		push_error("Slick wall %s has no mesh with body = slick"%id)
 		return shells
-	var on=shells.filter(func(s):return bodies[shells.find(s)].get_parent().name==&"slick")
 	for shell in on:
 		if frost:
 			faces.append_array(frost.freeze(shell,stage.data.walls.filter(func(row):return row.id==id)[0],cliff))

@@ -1,20 +1,11 @@
 extends Node3D
-## Visual host only. Keep the same rendered faces as the map's own loader.
-const Blockout = preload("res://src/view/blockout.gd")
+## art/<맵>/ground.tscn의 뿌리. 지면의 충돌 면을 비춘 그물을 자식 Surface로 두고, 채색과 식생은 형제 노드(grove.gd, field.gd)가 맡는다.
+const Surface = preload("res://src/view/surface.gd")
+
 
 func _ready() -> void:
-	var piece := get_parent()
-	var stage := piece
-	while stage and not stage.is_in_group(&"map"):
-		stage = stage.get_parent()
-	if not stage or piece.get_meta(&"id", "") != "ground":
-		push_error("Ground Skin has no map owner")
-		return
-	var tones: Dictionary = Blockout._tones()
-	var surface: Node3D
-	if piece.scene_file_path.is_empty():
-		surface = Blockout._terrain(piece, stage.get("ground"), tones.ground)
-	else:
-		surface = Blockout._shell(piece, tones)
+	var piece := get_parent() as Node3D
+	var stage: Node = piece.get_parent().get_parent()  # 맵/Pieces/ground/Skin
+	var surface := Surface.terrain(piece, stage.ground)
 	surface.name = "Surface"
 	add_child(surface)

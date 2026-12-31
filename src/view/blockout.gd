@@ -1,8 +1,7 @@
 extends RefCounted
-## 충돌 면을 그대로 비추는 무채색 표현. 조각, 진행 상태, 카메라를 읽기만 하므로 Skin과 Sky를 지워도 플레이는 같다.
+## 조각마다 Skin을, 맵에 Sky를 붙이는 무채색 표현. 조각, 진행 상태, 카메라를 읽기만 하므로 지워도 플레이는 같다.
 ##
-## 조각마다 자식 Skin이 하나 붙는다. 지형은 충돌 물체의 삼각면에서 뽑고, 놓인 물건은 기능만 알리는 대역을 세운다.
-## 길, 갈림길, 솟은 바위는 칠하지 않는다. 밝기가 알리는 것은 그 면에 설 수 있는지, 붙을 수 있는지뿐이다.
+## 지형은 충돌 면을 비추고(surface.gd), 놓인 물건은 기능만 알리는 대역을 세운다.
 ##
 ## 아트로 바꾸는 법: art/<map>/<id>.tscn을 넣으면 그 장면이 Skin이 된다. 하늘과 빛은 art/<map>/Sky.tscn이다.
 ## 지형(지면, 벽, 지물, 다리)의 원점은 맵의 원점이므로 맵 좌표로 만들고, 물건의 원점은 놓인 바닥이며 앞은 -Z다.
@@ -10,13 +9,8 @@ extends RefCounted
 ## 아트가 꼭 있어야 하는 자리는 map_root의 NEEDED와, 충돌 장면을 넣은 지형이다. docs/replacement.md
 
 const Pose := preload("res://src/player/pose.gd")
+const Surface := preload("res://src/view/surface.gd")
 const LAYER_WORLD := 1 << 0
-
-# 면의 밝기(선형). 같은 빛에서 걷는 면, 잡히는 벽, 막힌 사면, 젖은 벽 순으로 밝다.
-const WALK := 0.5
-const GRIP := 0.3
-const STEEP := 0.17
-const SLICK := 0.055
 
 const HAZE := Color(0.8, 0.8, 0.8)
 const SUN_BEARING := 231.0  # 남서쪽 고정광. 맵 A의 Q5가 이 방향을 전제로 하고, 그림자가 늘 북동쪽을 가리킨다
@@ -32,48 +26,6 @@ const SPUR_SLOPE := 38.0  # 다 벌어진 지릉의 사면. H-05
 const SPUR_STEP := 45.0  # 지릉의 제어점 간격
 const MOUTH := 65.0  # 골 입구 양옆에 비우는 거리. 맵이 입구 양옆에 세운 능선보다 좁아야 그 능선이 이어진다. H-07
 const SOFT := 12.0  # 능선과 골이 만나는 자리를 둥글리는 높이차
-
-## walk는 바닥 한계 40° 둘레에서 바뀐다(cos 44°~36°). 물리의 판정과 같은 각도를 눈으로 읽게 한다.
-## 정점 색의 알파는 걷는 면의 몫이다. 설 수 없는 경계 밖에서만 1보다 작다. H-08
-## AO는 그늘에서만 듣는다. 깊은 골은 대부분 그늘이라 이 값이 없으면 턱과 벼랑 밑이 한 덩어리로 뭉친다.
-## facet은 가까운 땅의 삼각면을 살린다. 멀어지면 매끈한 법선만 남아 자글거리지 않는다.
-const SURFACE := """
-shader_type spatial;
-render_mode specular_disabled;
-
-uniform float walk;
-uniform float other;
-uniform float facet;
-
-void fragment() {
-	vec3 n = normalize(NORMAL);
-	float up = (INV_VIEW_MATRIX * vec4(n, 0.0)).y;
-	ALBEDO = vec3(mix(other, walk, smoothstep(0.72, 0.81, up) * COLOR.a));
-	AO = COLOR.r * (0.8 + 0.2 * up);
-	ROUGHNESS = 1.0;
-	if (facet > 0.0) {
-		vec3 face = cross(dFdx(VERTEX), dFdy(VERTEX));
-		face *= sign(dot(face, n)) / max(length(face), 0.0000001);
-		float near = 1.0 - smoothstep(12.0, 50.0, length(VERTEX));
-		NORMAL = normalize(mix(n, face, facet * near));
-	}
-}
-"""
-
-## 소나무의 수관에는 충돌이 없어 카메라가 파고든다. 가까울수록 점점이 비워 몸과 벽을 가리지 않는다.
-const CROWN := """
-shader_type spatial;
-render_mode specular_disabled;
-
-void fragment() {
-	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-	if (smoothstep(1.5, 5.0, length(VERTEX)) <= grain) {
-		discard;
-	}
-	ALBEDO = vec3(0.36);
-	ROUGHNESS = 1.0;
-}
-"""
 
 ## 표적에는 충돌이 없어 플레이어가 기둥 속이나 바로 뒤에 선다. 카메라에서 몸을 보는 길에 든 면만 비운다.
 ## 몸은 발밑(body) 위 0.3~1.5 m의 축으로 본다. 축 둘레 0.35 m는 다 비우고 0.6 m까지 점점이 잇는다.
@@ -106,78 +58,6 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
-
-
-## 지면의 높이 격자를 읽는다. 작업자 스레드에서 부르며 아무것도 고치지 않는다.
-class Grid:
-	var origin: Vector2
-	var cell: float
-	var size: Vector2i
-	var heights: PackedFloat32Array
-	var sums := PackedFloat64Array()  # 모서리부터의 누적합. 네 번 읽으면 어느 네모의 평균이든 나온다
-
-	func _init(ground: RefCounted) -> void:
-		origin = ground.origin
-		cell = ground.cell
-		size = ground.size
-		heights = ground.heights
-		var wide := size.x + 1
-		sums.resize(wide * (size.y + 1))
-		sums.fill(0.0)
-		for iz: int in size.y:
-			var row := 0.0
-			for ix: int in size.x:
-				row += heights[iz * size.x + ix]
-				sums[(iz + 1) * wide + ix + 1] = sums[iz * wide + ix + 1] + row
-
-	func mean(ix: int, iz: int, reach: int) -> float:
-		var x0 := maxi(ix - reach, 0)
-		var z0 := maxi(iz - reach, 0)
-		var x1 := mini(ix + reach + 1, size.x)
-		var z1 := mini(iz + reach + 1, size.y)
-		var wide := size.x + 1
-		var total := sums[z1 * wide + x1] - sums[z0 * wide + x1] - sums[z1 * wide + x0] + sums[z0 * wide + x0]
-		return total / ((x1 - x0) * (z1 - z0))
-
-	## 가장자리에는 바깥 이웃이 없으므로 실제로 벌어진 칸 수로 나눈다. 두 칸으로 치면 끝의 급사면이 걷는 면처럼 밝아진다.
-	func normal(ix: int, iz: int) -> Vector3:
-		var x0 := maxi(ix - 1, 0)
-		var z0 := maxi(iz - 1, 0)
-		var x1 := mini(ix + 1, size.x - 1)
-		var z1 := mini(iz + 1, size.y - 1)
-		var fall_x := (heights[iz * size.x + x0] - heights[iz * size.x + x1]) / (x1 - x0)
-		var fall_z := (heights[z0 * size.x + ix] - heights[z1 * size.x + ix]) / (z1 - z0)
-		return Vector3(fall_x, cell, fall_z).normalized()
-
-	## 둘레보다 낮을수록 하늘이 좁다. 6 m 둘레는 벼랑 밑과 턱을, 30 m 둘레는 골의 깊이를 드러낸다.
-	func open(ix: int, iz: int) -> float:
-		var y := heights[iz * size.x + ix]
-		var ledge := clampf(1.0 + (y - mean(ix, iz, 4)) * 0.05, 0.62, 1.0)
-		return ledge * clampf(1.0 + (y - mean(ix, iz, 20)) * 0.012, 0.66, 1.0)
-
-	## 구획 하나의 그물. 점과 면은 충돌 면 그대로이고 법선만 격자에서 구해 구획 사이에 이음매가 없다.
-	func weave(faces: PackedVector3Array) -> Array:
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for point: Vector3 in faces:
-			tool.add_vertex(point)
-		tool.index()
-		var arrays := tool.commit_to_arrays()
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var normals := PackedVector3Array()
-		var colors := PackedColorArray()
-		normals.resize(points.size())
-		colors.resize(points.size())
-		for n: int in points.size():
-			var point := points[n]
-			var ix := clampi(roundi((point.x - origin.x) / cell), 0, size.x - 1)
-			var iz := clampi(roundi((point.z - origin.y) / cell), 0, size.y - 1)
-			var sky := open(ix, iz)
-			normals[n] = normal(ix, iz)
-			colors[n] = Color(sky, sky, sky)
-		arrays[Mesh.ARRAY_NORMAL] = normals
-		arrays[Mesh.ARRAY_COLOR] = colors
-		return arrays
 
 
 ## 지면 격자 밖으로 이어지는 산. fit()까지 마치면 읽기만 하므로 여러 작업자가 함께 부른다. 근거는 docs/horizon.md에 있다.
@@ -219,7 +99,7 @@ class Beyond:
 	var _right := PackedFloat32Array()
 
 	func _init(data: Dictionary, ground: RefCounted) -> void:
-		var grid := Grid.new(ground)
+		var grid := Surface.Grid.new(ground)
 		var last := grid.size - Vector2i.ONE
 		_cell = grid.cell
 		_base = data["base_y"]
@@ -634,7 +514,8 @@ class Leaves extends Proxy:
 
 ## map_root가 조각과 플레이어를 모두 세운 뒤 한 번 부른다.
 static func dress(map: Node3D) -> void:
-	var tones := _tones()
+	var tones := Surface.tones()
+	tones.merge(_tones())
 	for piece: Node3D in map.get_tree().get_nodes_in_group(&"piece"):
 		if map.is_ancestor_of(piece):
 			_wear(piece, _skin(map, piece, tones))
@@ -660,7 +541,7 @@ static func _skin(map: Node3D, piece: Node3D, tones: Dictionary) -> Node3D:
 		return Pose.new()
 	if piece is Area3D:
 		return _stand_in(piece, kind, tones)
-	return _shell(piece, tones)
+	return Surface.shell(piece, tones)
 
 
 static func _wear(piece: Node3D, skin: Node3D) -> void:
@@ -689,35 +570,14 @@ static func _flaw(root: Node) -> String:
 	return "" if root is Node3D else "루트가 Node3D가 아니다"
 
 
+# 놓인 물건은 먹과 분필 두 가지를 함께 쓴다. 밝은 바닥과 어두운 사면 어느 쪽 앞에서도 한쪽은 남는다.
 static func _tones() -> Dictionary:
-	var shader := Shader.new()
-	shader.code = SURFACE
-	var tones := {}
-	# 이름은 벽과 지물이 붙인 충돌 물체의 이름과 같다. [이름, 설 수 있는 면, 나머지, facet]
-	for tone: Array in [
-			["ground", WALK, STEEP, 0.55], ["solid", WALK, STEEP, 0.0],
-			["grip", WALK, GRIP, 0.0], ["slick", SLICK, SLICK, 0.0]]:
-		var material := ShaderMaterial.new()
-		material.shader = shader
-		material.set_shader_parameter(&"walk", tone[1])
-		material.set_shader_parameter(&"other", tone[2])
-		material.set_shader_parameter(&"facet", tone[3])
-		tones[tone[0]] = material
-	var crown := ShaderMaterial.new()
-	crown.shader = Shader.new()
-	crown.shader.code = CROWN
-	tones["crown"] = crown
-	# 놓인 물건은 먹과 분필 두 가지를 함께 쓴다. 밝은 바닥과 어두운 사면 어느 쪽 앞에서도 한쪽은 남는다.
-	tones["ink"] = _plain(0.13)
-	tones["chalk"] = _plain(0.93, 0.12)
-	tones["glow"] = _plain(1.0, 1.0)
-	tones["reed"] = _plain(0.45)
+	var ink := _plain(0.13)
 	var target := ShaderMaterial.new()  # 먹과 같은 빛깔이다
 	target.shader = Shader.new()
 	target.shader.code = TARGET
-	target.set_shader_parameter(&"shade", tones["ink"].albedo_color)
-	tones["target"] = target
-	return tones
+	target.set_shader_parameter(&"shade", ink.albedo_color)
+	return {"ink": ink, "chalk": _plain(0.93, 0.12), "glow": _plain(1.0, 1.0), "reed": _plain(0.45), "target": target}
 
 
 static func _plain(value: float, glow: float = 0.0) -> StandardMaterial3D:
@@ -728,45 +588,6 @@ static func _plain(value: float, glow: float = 0.0) -> StandardMaterial3D:
 	material.emission_enabled = glow > 0.0
 	material.emission = Color(glow, glow, glow)
 	return material
-
-
-# 지형 ---------------------------------------------------------------------
-
-static func _terrain(piece: Node3D, ground: RefCounted, tone: Material) -> Node3D:
-	var soups: Array[PackedVector3Array] = []
-	for holder: CollisionShape3D in _holders(piece):
-		soups.append((holder.shape as ConcavePolygonShape3D).get_faces())
-	var grid := Grid.new(ground)
-	var weave := func(n: int) -> Array:
-		return grid.weave(soups[n])
-	var skin := Node3D.new()
-	for arrays: Array in _spread(soups.size(), weave):
-		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		skin.add_child(_solid(mesh, tone))
-	return skin
-
-
-## 충돌 물체마다 면을 그대로 옮긴 그물 하나. 모난 면이 살아야 고깔과 부채의 옆면과 밑면이 갈려 보인다.
-static func _shell(piece: Node3D, tones: Dictionary) -> Node3D:
-	var skin := Node3D.new()
-	for holder: CollisionShape3D in _holders(piece):
-		var shape: ConcavePolygonShape3D = holder.shape
-		var place := piece.global_transform.affine_inverse() * holder.global_transform
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		tool.set_smooth_group(-1)
-		tool.set_color(Color.WHITE)  # SURFACE가 AO로 읽는다. 비워 두면 그늘이 검게 죽을 수 있다
-		for point: Vector3 in place * shape.get_faces():
-			tool.add_vertex(point)
-		tool.generate_normals()
-		var tone: Material = tones.get(String(holder.get_parent().name), tones["solid"])
-		skin.add_child(_solid(tool.commit(), tone))
-	return skin
-
-
-static func _holders(piece: Node3D) -> Array[Node]:
-	return piece.find_children("*", "CollisionShape3D", true, false)
 
 
 # 대역 ---------------------------------------------------------------------
@@ -1057,7 +878,7 @@ static func _post(bottom: float, top: float, tall: float, tone: Material) -> Mes
 	mesh.height = tall
 	mesh.radial_segments = 10
 	mesh.rings = 1
-	return _solid(mesh, tone)
+	return Surface.part(mesh, tone)
 
 
 static func _ball(wide: float, tall: float, tone: Material) -> MeshInstance3D:
@@ -1066,13 +887,13 @@ static func _ball(wide: float, tall: float, tone: Material) -> MeshInstance3D:
 	mesh.height = tall
 	mesh.radial_segments = 12
 	mesh.rings = 6
-	return _solid(mesh, tone)
+	return Surface.part(mesh, tone)
 
 
 static func _slab(size: Vector3, tone: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
-	return _solid(mesh, tone)
+	return Surface.part(mesh, tone)
 
 
 static func _ring(radius: float, tone: Material) -> MeshInstance3D:
@@ -1081,14 +902,7 @@ static func _ring(radius: float, tone: Material) -> MeshInstance3D:
 	mesh.outer_radius = radius
 	mesh.rings = 20
 	mesh.ring_segments = 6
-	return _solid(mesh, tone)
-
-
-static func _solid(mesh: Mesh, tone: Material) -> MeshInstance3D:
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.material_override = tone
-	return part
+	return Surface.part(mesh, tone)
 
 
 static func _lamp(reach: float, power: float) -> OmniLight3D:
@@ -1144,28 +958,13 @@ static func _distance(data: Dictionary, ground: RefCounted, tone: Material) -> M
 	var beyond := Beyond.new(data, ground)
 	var edge := func(n: int) -> Array:
 		return beyond.side(0, n)
-	beyond.fit(_spread(4, edge))
+	beyond.fit(Surface.spread(4, edge))
 	var ring := func(n: int) -> Array:
 		return beyond.side(1 + (n >> 2), n & 3)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(
-			Mesh.PRIMITIVE_TRIANGLES, beyond.sew(_spread((beyond.gaps.size() - 1) * 4, ring)))
-	var far := _solid(mesh, tone)
+			Mesh.PRIMITIVE_TRIANGLES, beyond.sew(Surface.spread((beyond.gaps.size() - 1) * 4, ring)))
+	var far := Surface.part(mesh, tone)
 	far.name = "Distance"
 	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return far
-
-
-## work(0)부터 work(count - 1)까지를 여러 스레드로 나눠 돌리고 결과를 순서대로 준다.
-static func _spread(count: int, work: Callable) -> Array:
-	var out := []
-	out.resize(count)
-	var lock := Mutex.new()
-	var one := func(n: int) -> void:
-		var made: Variant = work.call(n)
-		lock.lock()
-		out[n] = made
-		lock.unlock()
-	WorkerThreadPool.wait_for_group_task_completion(
-			WorkerThreadPool.add_group_task(one, count, -1, true, "blockout"))
-	return out
