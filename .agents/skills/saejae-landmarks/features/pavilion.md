@@ -2,7 +2,7 @@
 
 ## Sub-features
 
-- [현 설치표](../../../../jeongja/sites.json)는 B와 D~M 11곳이다. A·C·N·O는 조망과 길 여유가 부족했던 [미설치 대조군](../../../../jeongja/README.md)이다.
+- [현 설치표](../../../../jeongja/sites.json)는 B·D·E·G·H·I·J·L·M 9곳이다. [미설치 대조군](../../../../jeongja/README.md) 중 A·C·N·O는 조망과 길 여유가 부족하다. F·K는 관문과 다리 등 다른 지물이 있어 전망 자리를 비워 둔다.
 - `pose` 순서는 월드 `x, y, z`, Y축 회전각(도), 균등 배율이다. 정자의 +Z가 계단이다. `eye, look, fov`는 검수용이다.
 - [충돌](../../../../jeongja/body.gd)과 [외형 연결](../../../../jeongja/placement.gd)이 같은 자리를 읽고 [정자](../../../../jeongja/pavilion.gd)가 주춧돌·계단·계절색을 맞춘다. 마루는 휴식처로 진행 기록을 추가하지 않는다.
 
@@ -30,7 +30,7 @@ python3 "$qa" capture "$run" tests/vistas15/summits.json jkm
 ## Gotchas
 
 - `deck_walk.gd`의 `bdgh`는 일부 접근로만 돈다. `reached=4`, `wall=0`, `air=0`, `ok=true`를 확인한다. `drive`는 헤드리스라 난간으로 1.39 m 더 가는 분기와 촬영은 실행하지 않는다. [전맵 보행과 시야 대조](../../../../docs/vistas15/verify.md) 6절에서 15맵에 `docs/seasons/checks`를 네 번째 인수로 주고 [check_walk.py](../../../../tests/vistas15/check_walk.py)로 349쌍을 확인한다. `inspect`에 나온 건물은 게임 화면에서 다시 본다.
-- 현 설치표에서는 `installed=true` 11곳과 `false` 4곳, 모두 `failures=0`이어야 한다. `landings.gd`는 G·H의 등반 종료 위치에서 출발해 길까지 달린다. `arrived=true`, `wall=0`, `air=0`을 확인하고 등반 자체는 별도로 플레이한다. `eaves.py`의 0°·−15°에서 `blocked=0`이어도 먹선은 실제 화면에서 다시 본다.
+- 현 설치표에서는 `installed=true` 9곳과 `false` 6곳, 모두 `failures=0`이어야 한다. `landings.gd`는 G·H의 등반 종료 위치에서 출발해 길까지 달린다. `arrived=true`, `wall=0`, `air=0`을 확인하고 등반 자체는 별도로 플레이한다. `eaves.py`의 0°·−15°에서 `blocked=0`이어도 먹선은 실제 화면에서 다시 본다.
 - [처마 검사](../../../../tests/vistas15/eaves.py)의 실패는 서까래 끝, 기와·목재 경계, 재질 바인딩부터 추적한다. 같은 거리에서 정면과 아래쪽 사선으로 세 지붕의 기와 밑을 비교한다. 기와색이 목재에 쐐기처럼 파고들거나 서까래 끝이 떨어져 보이면 가공 단계로 돌아간다.
 - `jeongja/maps/d.tscn`의 I·B는 먹선과 붓칠 비교용이다. 공중 카메라 연출로 실제 마루 전망을 판정하지 않는다. [원지형 측정기](../../../../tests/vistas15/panorama.gd)는 정자가 들어간 작업 사본에서는 실행을 거부한다.
 - D의 [강둑 처리](../../../../jeongja/bank_d.gd)는 별도 경로다. [빠른 이탈 검사](../../../../tests/vistas15/leave_d.gd)에서 분리한 정자에 `detached=true children=0`, 0·1·4틱 이탈 각각에 `freed=true`가 있어야 한다. 4틱에는 `planted`가 양수여야 하며 세 번 모두 [D의 공용 재질](../../../../art/d/field.gd) 원본이 그대로여야 한다. 식생 수를 고정해 새 배치의 합격선으로 쓰지 않는다.

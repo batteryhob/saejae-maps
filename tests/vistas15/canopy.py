@@ -20,7 +20,6 @@ from tools.woodland.placement.refit.bins import Survey, bend, shape
 # Known bad placements, before clearing the eaves. Never read by the game.
 PREVIOUS = {
     "b": [-15, 135.854, -294, -92, 0.97],
-    "f": [56, 66.03, -109, 0, 0.97],
     "g": [47, 142, -127, 105, 0.97],
     "h": [76, 210.004, -125, 105, 0.97],
 }

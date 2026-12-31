@@ -6,7 +6,7 @@ Godot 4.7.2 · GL Compatibility
 
 ## 게임에 세우는 방법
 
-정자는 맵 데이터에 없는 덧지은 건물이다. [교체 규칙](../docs/replacement.md)의 `annex` 자리에 충돌(`pieces/<맵>/annex.tscn`)과 그림(`art/<맵>/annex.tscn`)을 따로 넣는다. 맵 장면, 기도굴, 관문과는 서로 참조하지 않는다. 설치한 11곳은 두 파일이 모두 필요하다. 위치를 추가하거나 뺄 때는 설치표와 `map_root.gd`의 필수 목록, 검수 장면, 시선 방향 표를 같이 바꾼다. 검수 장면(`jeongja/maps/`)은 일반 맵을 상속해 같은 정자를 보여 준다.
+정자는 맵 데이터에 없는 덧지은 건물이다. [교체 규칙](../docs/replacement.md)의 `annex` 자리에 충돌(`pieces/<맵>/annex.tscn`)과 그림(`art/<맵>/annex.tscn`)을 따로 넣는다. 맵 장면, 기도굴, 관문과는 서로 참조하지 않는다. 설치한 9곳은 두 파일이 모두 필요하다. 위치를 추가하거나 뺄 때는 설치표와 `map_root.gd`의 필수 목록, 검수 장면, 시선 방향 표를 같이 바꾼다. 검수 장면(`jeongja/maps/`)은 일반 맵을 상속해 같은 정자를 보여 준다.
 
 자리를 옮길 때는 `sites.json`의 `pose`만 고친다. 차례로 월드 원점 x, y, z, Y 회전각(도), 균등 배율이다. 정자의 +Z가 계단이 향하는 쪽이다. `eye`, `look`, `fov`는 검수 장면의 카메라만 쓴다.
 
@@ -28,16 +28,16 @@ Godot 4.7.2 · GL Compatibility
 |1|B 도래골|정수리|
 |2|D 너럭여울|폭포 위 산길|
 |2|E 겹굽이벼랑|마루 너럭|
-|2|F 감투바위재|망바위 턱|
 |3|G 물안개골|안개폭포 동쪽|
 |3|H 층층폭포|윗물벼랑|
 |3|I 용추물목|정상 아래 풀밭|
 |4|J 억새너울|셋째 벼랑|
-|4|K 가랑잎골|마른폭포|
 |4|L 노을고개|큰벽|
 |5|M 공깃돌골|전망 바위|
 
 A는 마루 시점에서 맞은편 벽과 지붕이 화면을 가린다. C는 내려다볼 산틈이 좁다. N은 계곡이 얕게 보이고 O의 원래 후보는 먼 능선이 거의 보이지 않으며 산길과도 겹친다. 네 곳은 비워 두었다.
+
+F 감투바위재의 망바위 턱과 K 가랑잎골의 마른폭포는 자연 전망대로 남긴다. F에서는 주흘관과 홍예다리가, K에서는 동서 구름다리가 길을 기억할 단서가 된다. 정자는 다섯 스테이지에 1·2·3·2·1채씩 모두 9채다.
 
 새 후보는 마루와 주변에서 실제로 보이는 장면과 등반 직후 직진하는 동선을 먼저 확인한다. 채택할 때만 자리 정보와 외형, 충돌, 검수용 장면을 함께 넣고 [실행 검수](../docs/vistas15/verify.md)에 사용할 각도와 출발점을 기록한다. 빼는 경우에는 네 자료를 함께 지우고 이 표도 고친다.
 
@@ -61,7 +61,7 @@ A~O의 일반 맵과 설치 지점의 검수 장면을 차례로 열어 다음�
 
 ## 지붕과 나무
 
-B·F·G·H의 나무와 지형은 그대로 두고 정자의 위치를 바꿨다. F와 G는 배율을 0.97에서 0.90으로 줄였다. 네 곳 모두 기존 계단 방향을 유지한다. 충돌과 그림이 같은 `pose`를 읽는다.
+B·G·H는 나무와 지형을 유지하고 정자의 위치를 바꿨다. G는 배율을 0.97에서 0.90으로 줄였다. 세 곳 모두 기존 계단 방향을 유지한다. 충돌과 그림이 같은 `pose`를 읽는다.
 
 [수관 검사](../tests/vistas15/canopy.py)는 Godot이 풀어낸 숲의 배치 자료와 정자 지붕의 실제 삼각형을 비교한다. 근경·중경·원경을 따로 검사한다. 한 장의 잎판이 여러 기와에 닿아도 교차한 나무 삼각형은 한 번만 센다. 수형 변형을 적용하고 잎판의 투명한 부분까지 포함한다. 바람, 화면 먹선과 잔설은 이 검사 범위 밖이다. 카메라 앞의 나무가 처마를 가리는 현상은 보행 화면에서 별도로 본다.
 
@@ -69,12 +69,12 @@ B·F·G·H의 나무와 지형은 그대로 두고 정자의 위치를 바꿨다
 
 ```sh
 out=$(mktemp -d)
-for map in b f g h; do
+for map in b g h; do
     HOME="$out" godot --headless --path . --fixed-fps 60 \
         --script res://tools/woodland/placement/runtime/survey.gd -- "$map" "$out/$map.bin" || exit 1
 done
 python3 -B tests/vistas15/canopy.py --negative "$out"/*.bin
 HOME="$out" godot --headless --path . --fixed-fps 60 --script res://tests/vistas15/landings.gd
 HOME="$out" godot --headless --path . --fixed-fps 60 --script res://tests/vistas15/deck_walk.gd \
-    -- "$PWD/tests/vistas15/headings.json" "$out/walk" bfgh
+    -- "$PWD/tests/vistas15/headings.json" "$out/walk" bgh
 ```

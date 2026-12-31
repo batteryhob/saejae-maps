@@ -117,7 +117,7 @@ def audit(root, files, isolated=False, bare=None):
     sites = json.loads((root / "jeongja/sites.json").read_text())
     for pattern in ("art/?/annex.tscn", "pieces/?/annex.tscn"):
         require(fields(pattern) == set(sites), f"Sites and {pattern} disagree")
-    require(set(sites) == set("bdefghijklm"), f"Unexpected pavilion locations: {sorted(sites)}")
+    require(set(sites) == set("bdeghijlm"), f"Unexpected pavilion locations: {sorted(sites)}")
     for key in sites:
         path = f"pieces/{key}/annex.tscn"
         require(f'key = "{key}"' in (root / path).read_text(), f"Wrong site: {path}")

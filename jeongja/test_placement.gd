@@ -3,6 +3,7 @@ extends SceneTree
 ## sites.json에 승인된 맵에만 정자가 한 채씩 서서 걸어 오르내릴 수 있다. 나머지 맵에는 충돌, 그림, 검수 장면이 모두 없다.
 ## 검수용 카메라와 화면 숨김은 검수 장면에만 있다.
 
+const MapRoot = preload("res://src/map_root.gd")
 const Overlook = preload("res://jeongja/overlook.gd")
 const Pavilion = preload("res://jeongja/pavilion.gd")
 const Body = preload("res://jeongja/body.gd")
@@ -34,6 +35,7 @@ func _run() -> void:
 	var kept := false  # 소원돌은 처음 만난 정자에서 한 번만 본다
 	for key: String in cases:
 		var approved := sites.has(key)
+		_check(("%s/annex" % key in MapRoot.NEEDED.pieces) == approved, key + " 정자 필수 목록과 설치표 불일치")
 		for path: String in ["res://pieces/%s/annex.tscn", "res://art/%s/annex.tscn", Overlook.SCENE]:
 			_check(ResourceLoader.exists(path % key) == approved, path % key + (" 없음" if approved else " 승인 없이 남음"))
 		var level := await _open("res://maps/%s.tscn" % key)
