@@ -14,6 +14,7 @@ func _ready() -> void:
 	# 다리는 길의 경사만큼 기울어 있다. 석등은 그 기울기를 벗고 곧게 선다.
 	var across := bridge.global_basis.z.normalized()
 	global_basis = Basis(Vector3.UP.cross(across), Vector3.UP, across)
+	var level := piece.get_parent().get_parent()
 	for i in spots.size():
 		var spot := spots[i]
-		_stand("End%d" % (i + 1), Vector2(spot.x, spot.z), piece.get_parent().get_parent().ground, deg_to_rad(spot.y))
+		_stand("End%d" % (i + 1), Vector2(spot.x, spot.z), level, deg_to_rad(spot.y), false)

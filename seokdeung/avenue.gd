@@ -1,6 +1,6 @@
 extends Node3D
 ## 관문 앞길 양옆에 늘어세운 석등. F·I·L이 함께 쓴다. 관문과 같은 화강암 안료와 먹을 쓴다.
-## 관문 석등에만 초를 한 자루 켠다. 보행과 카메라를 막는 판정은 만들지 않는다.
+## 관문에서는 초를 켜고 다리에서는 끈 채로 시작한다. 보행과 카메라를 막는 판정은 만들지 않는다.
 const Candles = preload("res://grotto/candles.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
@@ -34,28 +34,26 @@ func _ready() -> void:
 	var gate := get_parent()
 	var stage := gate.get_parent()
 	var level: Node = stage.map if stage and "map" in stage else null
-	var ground: RefCounted = level.ground if level else null
 	var rows: Array = ROWS[gate.key]
 	for pair in rows.size():
 		for side in 2:
 			var title := ("Left" if side == 0 else "Right") + str(pair + 1)
-			var lantern := _stand(title, rows[pair][side], ground)
-			Candles.lantern(lantern, level)
+			_stand(title, rows[pair][side], level)
 
 
 # 기단만 땅속까지 내렸다. 저마다 발밑 높이를 따르되 석등은 수직으로 세운다. turn은 창이 도는 각(라디안)이다.
-func _stand(title: String, at: Vector2, ground: RefCounted, turn := 0.0) -> Node3D:
+func _stand(title: String, at: Vector2, level: Node, turn := 0.0, lit := true) -> void:
 	var foot := Vector3(at.x, 0.0, at.y)
-	if ground:
+	if level:
 		var p := to_global(foot)
-		foot.y = ground.height(p.x, p.z) - global_position.y
+		foot.y = level.ground.height(p.x, p.z) - global_position.y
 	var lantern := SCULPT.instantiate() as Node3D
 	lantern.name = title
 	lantern.transform = Transform3D(Basis(Vector3.UP, turn), foot)
 	_ink.trace(lantern.get_node(^"Stone"), "boulder")
 	Pigments.paint(lantern)
 	add_child(lantern)
-	return lantern
+	Candles.lantern(lantern, level, lit)
 
 
 # 꽃과 풀이 기단과 불집을 뚫지 않게 발치만 비운다.
