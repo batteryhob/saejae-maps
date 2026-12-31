@@ -1,16 +1,15 @@
 extends SceneTree
 ## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://hongye/test_bridges.gd
-## -- abfk --fine 으로 검사하면 자락은 5cm, B·F 갓돌 가장자리는 1cm 간격으로 잰다.
+## -- abfk --fine 으로 검사하면 자락은 5cm, B·F·K 갓돌 가장자리는 1cm 간격으로 잰다.
 ## 열다섯 맵의 links를 모두 본다. 끝에 -- bf를 붙이면 그 맵만 돈다.
 ## 실제 맵과 플레이어를 쓴다. 다리는 모두 처음부터 열려 있고, 위와 밑을 이동 입력만으로 양쪽에서 지난다. 저장은 하지 않는다.
 
 const Solids := preload("res://src/geo/solids.gd")
 const Span := preload("res://hongye/span.gd")
-# 홍예를 얹은 다리와 그 밑을 지나는 바닥. K의 서쪽은 판석, 동쪽은 구름다리다.
-const HONGYE := {"a_l1": ["a_f3"], "b_l1": ["b_f2"], "f_l1": ["f_f9", "f_f24"]}
+# 홍예를 얹은 다리와 그 밑을 지나는 바닥. K의 서쪽은 홍예, 동쪽은 구름다리다.
+const HONGYE := {"a_l1": ["a_f3"], "b_l1": ["b_f2"], "f_l1": ["f_f9", "f_f24"], "k_l1": ["k_fw"]}
 const GUREUM := "k_l2"
-const GULLIES := {"k_l1": ["k_fw"], GUREUM: ["k_fe"]}
-const SEATED := ["b_l1", "f_l1"]  # bridge.gd가 곁의 자락에 돌을 앉히는 다리. A의 모형은 자락까지 깔려 있다
+const SEATED := ["b_l1", "f_l1", "k_l1"]  # bridge.gd가 곁의 자락에 돌을 앉히는 다리. A의 모형은 자락까지 깔려 있다
 # 밑길의 가운데 줄에서 좌우로 하부 여유를 재는 폭(m). A의 비탈 상판은 0.4 m만 물가로 가도 지도의 판정부터 3 m 밑으로 내려온다.
 const REACH := {"a_l1": 0.0}
 const TOLERANCE := 0.06  # 판석 표면과 원래 발판의 높이 차이(m)
@@ -47,7 +46,7 @@ func _run() -> void:
 		for link: Dictionary in current_scene.data.links:
 			await _bridge(current_scene, link)
 			seen.append(link.id)
-	for id: String in HONGYE.keys() + GULLIES.keys():
+	for id: String in HONGYE.keys() + [GUREUM]:
 		_check(not wanted.contains(id.left(1)) or id in seen, id + " 다리 누락")
 	print("[hongye] links=", seen, " failures=", failures)
 	quit(0 if failures == 0 else 1)
@@ -63,13 +62,16 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 	_check(skin.is_visible_in_tree() and piece.can_process(), link.id + " 상시 개통 오류")
 	if link.id in HONGYE or link.id == GUREUM:
 		_check(skin.scene_file_path == "res://art/%s/%s.tscn" % [stage.data.map, link.id], link.id + " 전용 외형 누락")
+		_check(("%s/%s" % [stage.data.map, link.id]) in stage.NEEDED.art, link.id + " 필수 장면 등록 누락")
 		if link.id == GUREUM:
-			_check("k/k_l2" in stage.NEEDED.art, "동쪽 구름다리 필수 장면 등록 누락")
 			_check("k/k_l2" in stage.NEEDED.pieces, "동쪽 구름다리 필수 판정 등록 누락")
 			_gureum(skin)
 			if "--fine" in OS.get_cmdline_user_args():
 				_thresholds(stage, skin, link)
 		else:
+			var span: Vector3 = link.to - link.from
+			_check(absf(skin.length_m - Vector2(span.x, span.z).length()) < 0.001
+					and is_equal_approx(skin.width_m, link.w), link.id + " 홍예 원형과 발판 치수 불일치")
 			_look(skin, link.id)
 			_lamps(stage, skin, link)
 	else:
@@ -82,7 +84,7 @@ func _bridge(stage: Node, link: Dictionary) -> void:
 		_landing(stage, piece, link, mesh)
 		if link.id in SEATED and "--fine" in OS.get_cmdline_user_args():
 			_kerbs(stage, piece, link, mesh)
-		for id: String in HONGYE.get(link.id, GULLIES.get(link.id, [])):
+		for id: String in HONGYE.get(link.id, ["k_fe"] if link.id == GUREUM else []):
 			_under(stage, link, mesh, id)
 			await _pass(stage, link, mesh, id)
 	await _walk(stage, link.from, link.to)
@@ -126,6 +128,23 @@ func _thresholds(stage: Node, skin: Node3D, link: Dictionary) -> void:
 	if not deck or not sill or not piers:
 		_check(false, "구름다리 마루·문지방·초석 누락")
 		return
+	# 보행 폭 밖의 문지방 모서리가 첫 판재 옆으로 검은 쐐기처럼 드러나는지도 잰다.
+	var axis: Vector3 = link.to - link.from
+	var half_length := axis.slide(Vector3.UP).length() * 0.5
+	var ends := []
+	for draw: MeshInstance3D in [deck, sill]:
+		var widths := [0.0, 0.0, 0.0, 0.0]
+		for v in (skin.global_transform.affine_inverse() * draw.global_transform) * draw.mesh.get_faces():
+			if absf(absf(v.x) - half_length) < 0.004:
+				var corner := int(v.x > 0) * 2 + int(v.z > 0)
+				widths[corner] = maxf(widths[corner], absf(v.z))
+		ends.append(widths)
+	var mismatch := 0.0
+	for i in 4:
+		_check(ends[0][i] >= link.w * 0.5 and ends[1][i] >= link.w * 0.5, "구름다리 끝 폭 부족")
+		mismatch = maxf(mismatch, absf(ends[0][i] - ends[1][i]))
+	_check(mismatch < 0.004, "문지방과 판재 폭 어긋남 %.3fm" % mismatch)
+	print("[hongye] k_l2 corners=4 max_offset_mm=", snappedf(mismatch * 1000, 0.1))
 	var surface := TriangleMesh.new()
 	var faces := deck.global_transform * deck.mesh.get_faces()
 	faces.append_array(sill.global_transform * sill.mesh.get_faces())
@@ -133,7 +152,6 @@ func _thresholds(stage: Node, skin: Node3D, link: Dictionary) -> void:
 		_check(false, "구름다리 목재 표면 오류")
 		return
 	var half: float = link.w * 0.5
-	var axis: Vector3 = link.to - link.from
 	axis /= axis.slide(Vector3.UP).length()
 	var side := axis.cross(Vector3.UP).normalized()
 	var buried := 0
@@ -189,7 +207,7 @@ func _lamps(stage: Node, skin: Node3D, link: Dictionary) -> void:
 		var mat := stone.get_surface_override_material(0) as ShaderMaterial
 		_check(mat and mat.get_shader_parameter("pigment") == 3 and mat.get_shader_parameter("vale") is Texture2D, who + " 석등 화강암·골안개")
 		if mat:
-			_check(mat.shader.code.contains("snowcap.gdshaderinc") == (link.id != "f_l1"), who + " 석등 잔설")
+			_season(mat, link.id, who + " 석등")
 		_check(absf(at.y - stage.ground.height(at.x, at.z)) < 0.005, who + " 석등 중심 접지")
 		var foot := stone.get_aabb()
 		var lo := INF
@@ -258,6 +276,14 @@ func _painted(coat: ShaderMaterial, source: Shader) -> bool:
 	return coat.shader == source or coat.shader.resource_path.ends_with(source.resource_path.trim_prefix("res://"))
 
 
+func _season(coat: ShaderMaterial, id: String, part: String, granite := true) -> void:
+	var firstlight := id in ["a_l1", "b_l1"]
+	var path := coat.shader.resource_path
+	_check(path.contains("/firstlight/turned/") == firstlight and path.contains("/dusk/turned/") == (id == "k_l1"),
+			id + " " + part + " 시간대 오류")
+	_check(coat.shader.code.contains("snowcap.gdshaderinc") == (granite and firstlight), id + " " + part + " 잔설 오류")
+
+
 # 먹선을 그릴 실제 삼각면을 Ink._weld와 같은 5 mm 격자에서 양쪽 갓돌과 대조한다.
 func _coping_ink(draw: MeshInstance3D, id: String, coping: Dictionary) -> void:
 	var line := draw.get_node_or_null(^"Meok") as MeshInstance3D
@@ -290,9 +316,10 @@ func _paving(skin: Node3D, id: String) -> void:
 	var paint := draw.get_surface_override_material(0) as ShaderMaterial
 	_check(paint and _painted(paint, preload("res://hongye/paving.gdshader"))
 			and paint.get_shader_parameter("bristle") is Texture2D
-			and paint.get_shader_parameter("vale") is Texture2D
-			and paint.shader.resource_path.contains("/firstlight/turned/") == (id in ["a_l1", "b_l1"]),
+			and paint.get_shader_parameter("vale") is Texture2D,
 			id + " 윗돌 붓결·계절 채색 오류")
+	if paint:
+		_season(paint, id, "Paving", false)
 	var arch := skin.get_node_or_null(^"Masonry/Arch") as MeshInstance3D
 	if not arch or draw.mesh.get_surface_count() != 2:
 		_check(false, id + " 갓돌 화강암 측면 누락")
@@ -358,6 +385,8 @@ func _paving(skin: Node3D, id: String) -> void:
 
 
 func _look(skin: Node3D, id: String) -> void:
+	var masonry := skin.get_node_or_null(^"Masonry") as Node3D
+	_check(masonry and masonry.scene_file_path == "res://hongye/%s.glb" % id.left(1), id + " 홍예 원형 누락")
 	_paving(skin, id)
 	_check(skin.has_node(^"Toes") == (id in SEATED), id + " 자락 돌이 빠졌거나 남의 모형에 붙음")
 	for part: String in ["Masonry/Deck", "Masonry/Arch"] + (["Toes/Stones"] if id in SEATED else []):
@@ -372,12 +401,7 @@ func _look(skin: Node3D, id: String) -> void:
 			_check(false, part + " 채색 누락")
 			continue
 		_check(shader.get_shader_parameter("vale") is Texture2D, part + " 골짜기 계절 정보 누락")
-		var firstlight := id in ["a_l1", "b_l1"]
-		_check(shader.shader.resource_path.contains("/firstlight/turned/") == firstlight,
-				id + " " + part + " 새벽빛 적용 오류")
-		if part != "Masonry/Deck":
-			_check(shader.shader.code.contains("snowcap.gdshaderinc") == firstlight,
-					id + " " + part + " 잔설 적용 오류")
+		_season(shader, id, part, part != "Masonry/Deck")
 		if part == "Masonry/Deck":
 			_check(_painted(shader, preload("res://art/shared/season/stone_link.gdshader")), "판석 재질 누락")
 			_check(shader.get_shader_parameter("slab_joints") == false, "홍예교 상판 줄눈이 켜짐")
@@ -549,11 +573,30 @@ func _under(stage: Node, link: Dictionary, mesh: TriangleMesh, id: String) -> vo
 			if cross_at == null:
 				continue
 			var along := p.direction_to(q)
+			var across := along.orthogonal()
+			var run := 1
+			var left := 1
+			var right := 1
+			var step := float(REACH.get(link.id, 1.0))
+			var stride := 1.0
+			if id == "k_fw":
+				# 밑길 왼쪽 8 m, 오른쪽 7 m 전폭. 두 길이 비스듬해 폭 방향으로만 가면 상판 밖에 닿는다.
+				# 다리 축을 따라 폭을 투영하고, 각 줄에서 상판 양옆 5 cm 안쪽까지 약 10 cm 간격으로 잰다.
+				var axis := a.direction_to(b)
+				var scale := axis.dot(across)
+				across = axis / scale
+				step = 0.1
+				for end in [pts[i - 1], pts[i]]:
+					_check(end[3] == 8 and end[4] == 7, "K 서쪽 밑길 폭 변경")
+				left = roundi(8.0 / step)
+				right = roundi(7.0 / step)
+				var half := (float(link.w) * 0.5 - 0.05) / absf(scale)
+				run = ceili(half / step)
+				stride = half / run
 			var gap := INF
-			for dx: float in [-1.0, 0.0, 1.0]:
-				for dz: float in [-1.0, 0.0, 1.0]:
-					dz *= REACH.get(link.id, 1.0)
-					var pos: Vector2 = cross_at + along * dx + along.orthogonal() * dz
+			for dx in range(-run, run + 1):
+				for dz in range(-right, left + 1):
+					var pos: Vector2 = cross_at + along * (dx * stride) + across * (dz * step)
 					var foot := Vector3(pos.x, stage.ground.height(pos.x, pos.y), pos.y)
 					var high := Vector3(foot.x, maxf(link.from.y, link.to.y) + 1.0, foot.z)
 					var hit := mesh.intersect_segment(foot, high)
@@ -561,7 +604,7 @@ func _under(stage: Node, link: Dictionary, mesh: TriangleMesh, id: String) -> vo
 						_check(false, "%s 하부 교차면 누락 또는 장애물 %s" % [id, foot])
 						return
 					# 깊은 두 갈래에서도 머리 위에 실제 상판 판정이 있는지 확인한다.
-					if link.id in GULLIES:
+					if link.id in ["k_l1", GUREUM]:
 						var solid := _ray(foot + Vector3.UP * 0.15, high)
 						if solid.is_empty() or solid.collider != stage.piece(link.id).get_node(^"solid"):
 							_check(false, "%s 다리 밑 판정 누락 또는 장애물 %s" % [id, foot])
@@ -569,7 +612,7 @@ func _under(stage: Node, link: Dictionary, mesh: TriangleMesh, id: String) -> vo
 						gap = minf(gap, solid.position.y - foot.y)
 					gap = minf(gap, hit.position.y - foot.y)
 			_check(gap >= CLEAR, "%s 하부 공간 부족 %.2fm" % [id, gap])
-			print("[hongye] ", id, " min_clearance=", snappedf(gap, 0.01))
+			print("[hongye] ", id, " min_clearance=", snappedf(gap, 0.01), " width_m=", (left + right) * step, " samples=", (left + right + 1) * (run * 2 + 1))
 			return
 	_check(false, id + " 다리와 경로 교점 누락")
 

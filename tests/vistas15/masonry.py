@@ -1,6 +1,6 @@
 """Inspect the actual bridge exports without the original source sculpts.
 
-B and F form one closed shell apiece. A uses the same stones as F, cut to the
+B and F form one closed shell apiece. K has closed courses and vault stones. A uses the same stones as F, cut to the
 terrain on the approach and reseated on the slope. Weld UV, paint and Arch/Deck seams by position
 for inspection only. No repair, welding or rewriting of the game assets.
 """
@@ -27,15 +27,7 @@ def inspect_mesh(triangles, closed):
         require(np.all(counts == 2), "open shell")
 
 
-def check_soffit(arch, width, name):
-    """Sample the underside at 1 cm spacing in the middle four metres.
-
-    Stay inside the edge stones. Compare across the span at the same X so
-    neither the arch profile nor the steep deck on A counts as a protrusion.
-    """
-    x = np.arange(-200, 201) / 100
-    half = round(width * 0.32 * 100)
-    z = np.arange(-half, half + 1) / 100
+def underside(arch, x, z):
     # Rasterize projected triangles locally, keeping the lowest hit from below.
     height = np.full((len(x), len(z)), np.inf)
     lo, hi = arch.min(axis=1), arch.max(axis=1)
@@ -56,6 +48,31 @@ def check_soffit(arch, width, name):
         hit = (i >= -1e-9) & (j >= -1e-9) & (i + j <= 1 + 1e-9)
         patch = height[rows, cols]
         np.minimum(patch, a[1] + i * u[1] + j * v[1], where=hit, out=patch)
+    return height
+
+
+def check_west_vault(arch):
+    """Sample the central 40 m along three lines, including both faces of the ring."""
+    dx = np.arange(-2000, 2001) / 100
+    # Nominal inner arc in ungraded asset space. Allow for bevels, the key
+    # stone and the continuous bedding behind the narrow radial joints.
+    expected = -24.95 + np.sqrt(22.6**2 - dx**2)
+    height = underside(arch, dx - 2.2, np.array([-1.5, 0.0, 1.5]))
+    delta = height - expected[:, None]
+    require(np.all((-0.18 < delta) & (delta < 0.30)), "K west vault profile")
+    require(np.mean(delta < 0.04) > 0.95, "K west exposed arch bedding")
+
+
+def check_soffit(arch, width, name):
+    """Sample the underside at 1 cm spacing in the middle four metres.
+
+    Stay inside the edge stones. Compare across the span at the same X so
+    neither the arch profile nor the steep deck on A counts as a protrusion.
+    """
+    x = np.arange(-200, 201) / 100
+    half = round(width * 0.32 * 100)
+    z = np.arange(-half, half + 1) / 100
+    height = underside(arch, x, z)
     require(np.isfinite(height).all(), f"{name} missing soffit")
     # Both neighbours 20 cm away must be higher. A cross slope alone is fine.
     step = 20
@@ -73,7 +90,9 @@ def check(path, closed):
     require(all(set(p) == {"Granite"} for p in parts.values()), "granite binding")
     triangles = np.concatenate([p["Granite"] for p in parts.values()])
     inspect_mesh(triangles, closed)
-    peak = check_soffit(parts["Arch"]["Granite"], 2.0 if path.stem == "a" else 3.4, path.name)
+    if path.stem == "k":
+        check_west_vault(parts["Arch"]["Granite"])
+    peak = check_soffit(parts["Arch"]["Granite"], {"a": 2.0, "k": 3.2}.get(path.stem, 3.4), path.name)
     print(path.name, len(triangles), "closed shell" if closed else "laid stone",
           f"soffit protrusion {peak * 1000:.1f} mm")
 
@@ -112,6 +131,15 @@ def negative():
         raise ValueError("accepted soffit protrusion")
     print("rejected soffit protrusion")
 
+    slab = slope * [15, 0, 2] - [0, 0.5, 0]
+    try:
+        check_west_vault(slab[[[0, 1, 2], [2, 3, 0]]])
+    except ValueError as exc:
+        require(str(exc) == "K west vault profile", str(exc))
+    else:
+        raise ValueError("accepted flat deck in place of west vault")
+    print("rejected flat west deck")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -122,7 +150,7 @@ if __name__ == "__main__":
         _, pigments = read_glb(ROOT / (asset + ".glb"))
         require(pigments == {"Granite": PIGMENTS["Granite"]}, f"{asset} granite pigment")
     print("granite reference: grotto and lantern")
-    for key in "abf":
-        check(args.directory / f"{key}.glb", key in "bf")
+    for key in "abfk":
+        check(args.directory / f"{key}.glb", key in "bfk")
     if args.negative:
         negative()

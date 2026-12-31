@@ -152,18 +152,24 @@ def plank_surface(x):
     return deck(x) + .044 * (1. - t * t * (3. - 2. * t))
 
 
-def thresholds():
+def thresholds(end_widths):
     """Chamfered pine sills follow the 1:2 approach ramps in Solids._toe.
     Dress both cheeks under the boards, down into solid ground at the cliff rim.
     """
     for end in SIDES:
         rise = plank_surface(end * HALF)
         slope = .5 + end * 2. / LENGTH
-        # The tongue tucks under the end board. The two bevels share a crest.
-        points = [(-.076, rise-.038), (-.076, -.19), (.72, -.19-.72*slope),
-                  (.72, rise-.72*slope), (.028, rise-.028*slope), (0., rise-.012)]
-        profile = [(end * (HALF+dx), y) for dx,y in points[::end]]
-        c.path("Sill", "Maru", [[0, 0, -1.65], [0, 0, 1.65]], profile, .67, scale=.54)
+        # Hide the tongue inside the last board, meeting its cheeks exactly at
+        # the crest. Only flare out to the full sill width down the ramp.
+        d = end_widths[end]
+        sections = [(-.076, 1.60, rise-.038), (0., d, rise-.012),
+                    (.028, d, rise-.028*slope), (.72, 1.65, rise-.72*slope)]
+        centers, profiles = [], []
+        for dx, width, top in sections[::end]:
+            bottom = -.19 - max(dx, 0.) * slope
+            centers.append([end * (HALF+dx), 0, 0])
+            profiles.append([(-width, bottom), (width, bottom), (width, top), (-width, top)])
+        c.path("Sill", "Maru", centers, profiles, .67, scale=.54)
         for side in SIDES:
             # One continuous footing under the board ends and the first bearer.
             c.stone("Piers", end * (HALF-.81), side*1.41, -.71, 2.06, .55, .60)
@@ -186,7 +192,8 @@ def boards(v):
     widths = np.resize(widths, count)
     widths *= LENGTH / widths.sum()
     left = -HALF
-    for width in widths:
+    end_widths = {}
+    for i, width in enumerate(widths):
         x = left + width * .5
         a = width * .5
         h = c.rnd(.165, .20)
@@ -194,6 +201,8 @@ def boards(v):
         # Stop the end boards short of the post stones, outside the 3.2 m path.
         if abs(x) > ANCHOR - .66:
             d = 1.617 + .25 * (d - 1.675)
+        if i == 0 or i == len(widths) - 1:
+            end_widths[-1 if i == 0 else 1] = d
         bevel = .014
         s0 = .012 if x - a < -HALF + 2.45 else .026
         s1 = .012 if x + a < -HALF + 2.45 else .026
@@ -209,6 +218,7 @@ def boards(v):
     c.path("Deck", "Maru", np.column_stack((xs, deck(xs), xs * 0)),
            [(-1.61,-.134),(1.61,-.134),(1.61,-.035),(-1.61,-.035)], .57)
     print(len(widths), "boards; width range", widths.min(), widths.max())
+    return end_widths
 
 
 def lead(x):
@@ -287,9 +297,9 @@ def build(source, dest):
     c.groups.clear()
     v, f = read_sculpt(source, SOURCE)
     post(v, f)
-    boards(v)
+    end_widths = boards(v)
     hangers()
-    thresholds()
+    thresholds(end_widths)
     with TemporaryDirectory(dir=dest.parent) as tmp:
         candidate = Path(tmp) / dest.name
         c.write(candidate, True, scene="Gureum", generator="Saejae / Garangipgol east bridge",

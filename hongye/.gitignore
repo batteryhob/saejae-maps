@@ -2,6 +2,7 @@
 /a_Granite.jpg
 /b_Granite.jpg
 /f_Granite.jpg
+/k_Granite.jpg
 
 # Default sidecars for these GLBs and their extracted pigments.
 /a.glb.import
@@ -10,6 +11,8 @@
 /b_*.jpg.import
 /f.glb.import
 /f_*.jpg.import
+/k.glb.import
+/k_*.jpg.import
 
 /gureum.glb.import
 /gureum_*.jpg

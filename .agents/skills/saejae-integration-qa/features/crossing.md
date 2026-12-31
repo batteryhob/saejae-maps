@@ -2,20 +2,20 @@
 
 ## Sub-features
 
-[보행 검사](../../../../tests/vistas15/bridge_walk.gd)의 WAYS는 A·B·F 진입로에서 맞은편 길까지 각각의 굽이를 지나는 경로다. [홍예다리](../../saejae-landmarks/features/bridge.md)의 다리 본체 및 들목 양쪽 석등을 포함한다.
+[보행 검사](../../../../tests/vistas15/bridge_walk.gd)의 WAYS는 A·B·F와 K 서쪽 진입로에서 맞은편 길까지 각각의 굽이를 지나는 경로다. [홍예다리](../../saejae-landmarks/features/bridge.md)의 다리 본체 및 들목 양쪽 석등을 포함한다.
 
 ## How to get to it (user POV)
 
-A에서 XZ (-211, 1) 쪽의 굽이를 돌며 석등 사이로 들어간다. 다리와 반대편 길을 지나 (-234.5, -20.5)까지 걷고 방향을 바꿔 되돌아온다. B와 F는 WAYS의 같은 맵 출발·도착점을 쓴다. 꺾이는 곳에서 캐릭터와 카메라 사이를 확인한다.
+A에서 XZ (-211, 1) 쪽의 굽이를 돌며 석등 사이로 들어간다. 다리와 반대편 길을 지나 (-234.5, -20.5)까지 걷고 방향을 바꿔 되돌아온다. B·F·K는 WAYS의 같은 맵 출발·도착점을 쓴다. 꺾이는 곳에서 캐릭터와 카메라 사이를 확인한다.
 
 ## Driving it with Godot
 
 ```bash
 python3 "$qa" drive "$run" tests/vistas15/bridge_walk.gd a
-python3 "$qa" drive "$run" tests/vistas15/bridge_walk.gd abf
+python3 "$qa" drive "$run" tests/vistas15/bridge_walk.gd abfk
 ```
 
-첫 위치만 세팅하고 이동 입력과 회전으로 각 방향을 돈다. `bridge_walk-*/godot.log`의 맵당 두 줄에서 양쪽 끝 도착, `brushed=0`, `airborne=0`, 석등 축과 최단 XZ 거리 `near > 1.5`m, 가림 `hidden / 60 ≤ 0.2`초를 확인한다. 마지막 `[bridgehead] maps=abf failures=0`까지 대조한다.
+첫 위치만 세팅하고 이동 입력과 회전으로 각 방향을 돈다. `bridge_walk-*/godot.log`의 맵당 두 줄에서 양쪽 끝 도착, `brushed=0`, `airborne=0`, 석등 축과 최단 XZ 거리 `near > 1.5`m, 가림 `hidden / 60 ≤ 0.2`초를 확인한다. 마지막 `[bridgehead] maps=abfk failures=0`까지 대조한다.
 
 ## Gotchas
 

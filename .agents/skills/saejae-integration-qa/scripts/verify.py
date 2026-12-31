@@ -343,14 +343,14 @@ def drive_inputs(project, target, args):
                          "tools/woodland/shrubs/plant.gd", "grotto/test_prayer.gd"):
         keys = "".join(args) if path == "tests/fire_sources.gd" else args[0]
         if path == "hongye/test_bridges.gd":
-            check(args[1:] in ([], ["--fine"]), "use test_bridges.gd MAPS [--fine], e.g. abf --fine")
+            check(args[1:] in ([], ["--fine"]), "use test_bridges.gd MAPS [--fine], e.g. abfk --fine")
         if path in ("tests/vistas15/bridge_walk.gd", "grotto/test_prayer.gd"):
             check(len(args) == 1, "combine map letters in one argument")
         map_keys(keys)
         for key in keys:
             check((project / f"maps/{key}.tscn").is_file(), f"missing map {key}")
             if path == "tests/vistas15/bridge_walk.gd":
-                check(key in "abf", f"no bridge walk for {key}")
+                check(key in "abfk", f"no bridge walk for {key}")
 
 
 def check_drive(path, args, lines):
@@ -389,7 +389,7 @@ def check_drive(path, args, lines):
               and f"[seonghwang] stages={json.dumps(stages)} failures=0" in lines.splitlines(),
               "incomplete stone journey")
     elif path == "tests/vistas15/bridge_walk.gd":
-        keys = args[0] if args else "abf"
+        keys = args[0] if args else "abfk"
         visits = re.findall(r"^\[bridgehead\] ([a-z]) .* ticks=[1-9]\d* .* brushed=0 airborne=0$", lines, re.M)
         check(visits == [key for key in keys for _ in range(2)]
               and f"[bridgehead] maps={keys} failures=0" in lines.splitlines(),
@@ -397,10 +397,16 @@ def check_drive(path, args, lines):
     elif path == "hongye/test_bridges.gd":
         keys = args[0] if args else FIELDS
         check(re.search(r"^\[hongye\] links=\[.+\] failures=0$", lines, re.M), "no bridges checked")
-        for key in set(keys) & set("abf"):
+        for key in set(keys) & set("abfk"):
             check(f"[hongye] {key}_l1 deck samples=205 " in lines, f"missing deck on {key}")
-            if "--fine" in args and key in "bf":
+            if "--fine" in args and key in "bfk":
                 check(f"[hongye] {key}_l1 kerb samples=" in lines, f"missing kerb on {key}")
+        if "k" in keys:
+            check("[hongye] k_l2 deck samples=205 " in lines and "[hongye] k_fw min_clearance=" in lines
+                  and "[hongye] k_fe min_clearance=" in lines, "incomplete K crossings")
+            if "--fine" in args:
+                check("[hongye] k_l2 thresholds buried=0 missing=0 " in lines
+                      and "[hongye] k_l2 corners=4 " in lines, "incomplete suspension sill checks")
     elif path == "grotto/test_prayer.gd":
         keys = args[0] if args else FIELDS
         visits = re.findall(r"^\[prayer\] ([a-z]) 걸은 틱=[1-9]\d* ", lines, re.M)

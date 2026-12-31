@@ -1,6 +1,6 @@
 extends SceneTree
 ## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://tests/vistas15/bridge_walk.gd
-## 홍예다리 A·B·F의 들목에서 다리를 건너 반대쪽 길까지 석등 옆을
+## 홍예다리 A·B·F·K의 들목에서 다리를 건너 반대쪽 길까지 석등 옆을
 ## 양방향으로 걸을 때 몸과 게임 카메라를 막지 않는지 본다. 끝에 -- ab를 붙이면 그 맵만 돈다. 저장은 하지 않는다.
 
 # 들목 → 다리 두 끝 → 반대쪽 길 (x, z)
@@ -8,6 +8,8 @@ const WAYS := {
 	"a": [Vector2(-211, 1), Vector2(-214.4, -8), Vector2(-215, -13.6), Vector2(-216.3, -15.2), Vector2(-228, -14), Vector2(-231, -14.8), Vector2(-234.5, -20.5)],
 	"b": [Vector2(-101, -214.8), Vector2(-91.5, -209), Vector2(-76.5, -205.1), Vector2(-75.2, -205.4), Vector2(-72.8, -210), Vector2(-69.8, -214.6)],
 	"f": [Vector2(-182, -300), Vector2(-186, -320), Vector2(-188, -344), Vector2(-202, -354)],
+	# k_fs1의 끝 굽이에서 서쪽 홍예를 지나 k_fk1의 남쪽 길까지.
+	"k": [Vector2(-101, -4), Vector2(-104, -20), Vector2(-103, -22.26), Vector2(-98, -22), Vector2(-41, -19), Vector2(-36, -18.74), Vector2(-36, 6)],
 }
 const LANE := 1.5  # 걷는 줄에서 석등 축까지 비워 둘 거리(m). 거리에는 기단과 몸의 반지름도 포함한다
 const HIDDEN := 0.2  # 석등이 카메라와 몸 사이를 지나가도 되는 시간(초)
@@ -27,12 +29,13 @@ func _check(ok: bool, tag: String) -> void:
 
 
 func _run() -> void:
-	var wanted: String = "abf" if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
+	var wanted: String = "abfk" if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
 	for key: String in wanted.split(""):
 		change_scene_to_file("res://maps/%s.tscn" % key)
 		await scene_changed
 		var stage := current_scene
-		await Signal(stage, &"playable")
+		if not stage.snapshot().playable:
+			await Signal(stage, &"playable")
 		var row := stage.piece(key + "_l1").get_node_or_null(^"Skin/Seokdeung") as Node3D
 		var lamps := row.get_children() if row else []
 		_check(lamps.size() == 4, key + " 다리 양 끝에 석등 한 쌍씩 필요")
