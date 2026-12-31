@@ -4,7 +4,7 @@ extends Node3D
 ## 좁은 길을 피하는 좌우 폭과 실제 산에 묻히는 지점은 굴 입구를 등진 로컬 좌표(m).
 const Solids = preload("res://src/geo/solids.gd")
 # 기슭 바위의 판정 원형. 면마다 하나씩이고 가로, 세로, 높이가 1이며 밑면 가운데가 원점이다.
-const ROCKS = preload("res://grotto/bank_rocks.res")
+const ROCKS = preload("res://grotto/bank_rocks.tres")
 const SITES := {
 	# 뒤쪽 능선의 X, Z, 입구 왼쪽과 오른쪽의 최대 폭
 	"a": Vector4(-1.5, 7.5, 3.2, 5.1),

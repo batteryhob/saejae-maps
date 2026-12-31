@@ -3,7 +3,7 @@ extends RefCounted
 ## 여기나 art/d/stone을 고쳐도 몸과 카메라가 닿는 면은 그대로다. 둘이 벌어졌는지는 test_journey.gd가 본다.
 
 const Bank = preload("res://grotto/bank.gd")
-# 맵에 쓰인 너덜바위와 판암. 순서는 bank_rocks.res의 면과 같다.
+# 맵에 쓰인 너덜바위와 판암. 순서는 bank_rocks.tres의 면과 같다.
 const STONES: Array[Mesh] = [
 	preload("res://art/d/stone/talus_0.res"),
 	preload("res://art/d/stone/bedrock_0.res"),

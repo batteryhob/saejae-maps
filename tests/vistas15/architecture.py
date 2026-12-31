@@ -129,6 +129,7 @@ def audit(root, files, isolated=False):
 
 def negative_cases(files, sites):
     for missing in ("src/journey.gd", "maps/o.tscn", "art/g/contact.res", "art/shared/groves/a.json",
+                    "src/view/surface.gd", "grotto/bank_rocks.tres", "grotto/mountainside.gd",
                     "pieces/a/a_l1.tscn", "art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
                     "art/a/a_fire1.tscn", "art/shared/campfire/campfire.gd", "art/o/ground.tscn",
                     "art/d/d_pine1.tscn", "pieces/e/e_cave.tscn", "art/shared/hydro/d_water.res",
