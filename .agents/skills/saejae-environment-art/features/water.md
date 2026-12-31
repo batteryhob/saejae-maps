@@ -8,7 +8,7 @@
 - D와 나머지 물길은 [계류 채색](../../../../art/shared/hydro/current.gdshaderinc)의 `stream_ink`를 공유한다. [물감과 붓](../../../../art/shared/hydro/sansu_water.gdshaderinc)의 `ss_water`로 얕은 물, 여울, 깊은 소의 세 색을 잇고 `ss_galpil`로 흐름을 따라 끊기는 은빛 획을 얹는다. 여울은 `open`만큼 종이에 가깝게 비우고(D·F 1, J .55, 나머지 0) 깊고 느린 소에는 옥빛을 남긴다. `ss_submerged`는 잠겼을 때 같은 색을 쓴다. 눈 녹은 물·새벽·장마·노을은 이 바탕에 계절 채색을 더한다.
 - 수면과 강둑에 돌 모양과 돌 그림자를 그리지 않는다. 돌은 실제 입체물로, 젖은 흙은 넓은 농담으로 읽혀야 한다. 흐르는 물과 흰 물결이 수심과 흐름, 낙수, 걸음에 반응하는지 본다.
 - 물가는 그물의 변이 아니라 땅의 붓이 그린다. [shore.gd](../../../../art/shared/hydro/shore.gd)가 그려진 물에서 수면 높이와 물가까지의 거리를 1 m 칸에 적어 땅·벽·물길 재질에 건넨다. [shoal.gdshaderinc](../../../../art/shared/hydro/shoal.gdshaderinc)의 `sh_shore`는 마른 모래, 젖은 흙, 잠겼다 난 흙을 칠해 물 밑까지 잇고, 물의 가장자리는 `stream_ink`의 `cover`가 그 위에서 푼다. 지형과 수심, 충돌은 읽기만 한다.
-- 낙수의 발치에는 [surf.gd](../../../../art/shared/hydro/surf.gd)가 낮고 둥근 흰 덩이를 앞뒤 세 줄로 놓는다. G~J에만 있고 A·D·F는 [물보라](../../../../art/d/fall/spray.gdshader)가 발치를 덮는다.
+- 낙수의 발치에는 [surf.gd](../../../../art/shared/hydro/surf.gd)가 흰 갈필 자국을 수면 가까이 앞뒤 세 줄로 놓는다. 낙수 가장자리로 갈수록 작아지며 물이 튈 자리에 여유가 없으면 좁히거나 뺀다. G~J에만 있고 A·D·F는 [물보라](../../../../art/d/fall/spray.gdshader)가 발치를 덮는다.
 
 ## How to get to it (user POV)
 
@@ -30,7 +30,7 @@ python3 "$qa" drive "$run" tests/hydro/continuity.gd '{output}/h.json' h
 6. D의 `Yeoul`은 `check_yeoul`로 검사한다. 수면 삼각형의 접힘과 퇴화, 중심선 시작점 수(상류·물벼랑 아래·서쪽 지류), 흐름 방향 UV의 간격, 물벼랑 위 17개 점(`Course.BANDS + 1`)의 위치와 가로 UV, 보조 물줄기의 돌출을 확인한다. 첫 90cm에서 절벽 쪽으로 되감기거나 마루 양 끝에서 8cm 넘게 벗어난 꼭짓점도 찾는다. 남쪽 턱은 한 줄기로 이어져야 한다.
 7. [D·G·I 촬영표](../../saejae-integration-qa/features/camera.md)에서 물색과 움직임을 대조한다. D 물벼랑 위에서 하류와 상류를 보고, `d-side`에서 주 물줄기가 둥글게 넘어간 뒤에 가는 물줄기가 갈라지는지 본다. 옆으로 이동해 보조 물줄기가 공중에서 시작하거나 넓은 띠처럼 휘지 않는지 확인한다. 물벼랑의 흰 면에 선 묽은 먹 골은 뒤의 바위에 붙박여 있고 떨어지는 물이 군데군데 끊는다. 골이 물과 함께 흘러내리면 반려한다. G 안개폭포와 I 큰낙수는 강 끝의 포말이 낙차 직전에 가로로 사라지는지 확인한다. 세 곳 모두 아래 소에서 물보라와 수면이 닿는지 본다.
 8. 물길은 이어지는데 색이 튀면 [공통 수면 속성](../../../../art/shared/hydro/film.gd)의 `CUSTOM0.y`를 강 끝과 다음 줄에서 대조한다. 안개폭포와 큰낙수에서는 각각 약 0.90과 1.00이 경계에서 0으로 초기화된 적이 있다. 상류 값을 이어받아야 하며 다른 폭포에 이 숫자를 고정하지 않는다. 흰 가닥의 자리가 어긋나면 `ss_spill`에 넘기는 가로 거리를 본다. 입술에서는 두 그물이 같은 미터 값을, 발치에서는 물길이 때리는 줄에서 잰 `strike`를 쓴다. D에서는 [개울과 낙수가 공유하는 붓결](../../../../art/d/fall/runnel.gdshaderinc)과 `_apron`의 끝줄을 확인한다. 서쪽 지류 합류부는 [위치별 실제 수위](../../../../docs/hydro/api.md)로 대조한다.
-9. 떨어진 물이 소 위에서 일자로 잘리면 [낙수 그물](../../../../art/shared/hydro/drop.gd)의 `_landing`부터 확인한다. 낙차 설계점과 바위를 타고 돌아 나온 물은 어긋날 수 있다. `feet`에는 물줄기들이 소의 수위를 지나는 구간의 중심과 반폭, `jets.w`에는 앞뒤 반경을 보낸다. 소에 퍼지는 활(`receiving_pool`)과 G~J의 포말(`Surf.heap`)도 이 줄에서 잰다. D는 그물 대신 측량한 발치와 폭을 구워 둔다. 수면이 깊이를 적으므로 [surf.gdshader](../../../../art/shared/hydro/surf.gdshader)는 덩이를 눈 쪽으로 당겨 수면 앞에 칠하고, 바위와 사람에 가리는지는 당기기 전의 깊이로 잰다. 소에 닿기 전에 물이 끊기는지와 포말이 강둑까지 번지는지는 측면으로 돌아서 판정한다.
+9. 떨어진 물이 소 위에서 일자로 잘리면 [낙수 그물](../../../../art/shared/hydro/drop.gd)의 `_landing`부터 확인한다. 낙차 설계점과 바위를 타고 돌아 나온 물은 어긋날 수 있다. `feet`에는 물줄기들이 소의 수위를 지나는 구간의 중심과 반폭, `jets.w`에는 앞뒤 반경을 보낸다. 소에 퍼지는 활(`receiving_pool`)과 G~J의 포말(`Surf.heap`)도 이 줄에서 잰다. D는 그물 대신 측량한 발치와 폭을 구워 둔다. 수면이 깊이를 적으므로 [surf.gdshader](../../../../art/shared/hydro/surf.gdshader)는 포말의 깊이를 눈 쪽으로 당겨 수면 앞에 칠하고, 바위와 사람에 가리는지는 당기기 전의 깊이로 잰다. 소에 닿기 전에 물이 끊기는지와 포말이 강둑까지 번지는지는 측면으로 돌아서 판정한다.
 10. G·H·I에서 비가 올 때만 경계가 드러나면 [장마 채색](../../../../art/shared/season/monsoon/light.gdshaderinc)의 `mon_river`와 `mon_fall`을 비교한다. `contact`가 1인 지점에서는 두 면에 같은 흰빛과 안개가 남고 빗방울 고리가 물줄기를 가로지르지 않아야 한다. 상단과 하단의 젖은 바위, 물안개, 플레이어 가림은 따로 본다.
 11. 같은 구도로 멈춰 본 뒤 걷고 회전한다. D 서쪽 합류부와 I 두 지류, G 하류에서 돌처럼 보이는 둥근 점, 수면에 붙은 그림자, 합류선을 따라 끊기는 색을 찾는다. 가까운 여울에서는 발을 멈춘 뒤 물결이 사라지는지, 깊은 소에서는 수면을 가로지르는 시점으로 위아래 물색과 포말의 위치를 본다. K 마른 폭포와 M의 언 개울, M~O 빙벽은 흐르는 물과 따로 본다.
 12. [하류 어귀](../../saejae-integration-qa/references/outlets.json)에서는 물길을 트고 추락 방지는 분리한다. D·F·G·I·J는 [너럭여울 장면](../../../../maps/d.tscn)처럼 낙차 직전에 그림이 없는 `OutletBoundary`를 둔다. 두 기슭 사이에 머리 위를 가리는 바위나 발밑에 붙지 않는 밑면을 만들지 않는다. 양쪽에서 물줄기와 그늘을 보고, [보행 검사](../../../../tools/woodland/audit/nine.gd)의 `check_outlet`으로 이동 경계와 카메라의 통과를 따로 확인한다.
@@ -39,9 +39,12 @@ python3 "$qa" drive "$run" tests/hydro/continuity.gd '{output}/h.json' h
 
 ## Gotchas
 
+- 수면에 그린 포말과 그 위에 튀는 물보라는 따로 검사한다. G 하류의 낮은 낙차처럼 양 끝이 가운데보다 늦게 물에 닿는 곳에서 가운데 한 줄의 폭만 쓰면 바깥 물줄기가 포말 밖으로 떨어진다. `_landing`에서 각 가닥의 수위 교점을 가로와 앞뒤 두 축으로 재고, `check_landings`에서 누락이 0인지 확인한다. 허용 거리는 그대로 둔다.
+- G~J의 `Surf.heap`은 물보라가 밀려간 끝점과 바깥 모서리를 `water.at`으로 조회한다. `SHOAL`보다 얕은 자리에서는 폭을 줄여 보고 놓을 수 없으면 건너뛴다. 검수할 때는 `surf` 면 정점 네 개마다 밑점 하나와 `CUSTOM0.xy`의 이동량을 읽는다. 처음부터 끝까지 0, ¼, ½, ¾, 1 지점에서 바닥이 밑점보다 높거나 수계에 없는 자리를 찾는다. 채색한 가닥이 차지하는 화면의 폭은 G 첫 폭포 왼쪽 둑과 J의 낮은 턱에서 별도로 확인한다.
+
 - `POOLS`와 `FALLS`는 각 4개 한도다. 새 맵에서 넘으면 그물 코드와 셰이더 배열을 함께 확장하고 마지막 낙차까지 찍는다. 초과 오류가 있는 결과는 반려한다.
 - D의 `install`은 [구워 둔 수면](../../../../art/shared/hydro/d_water.res)을 읽는다. [D의 수계 원본](../../../../maps/d_water.gd), [수면 생성 코드](../../../../art/shared/hydro/d_water.gd)와 거기서 부르는 `course.gd`·`film.gd`, [물가 곡선](../../../../art/d/fall/bank.gd)의 `channel`, 벼랑 위 바위의 충돌면을 바꾸면 다시 굽는다. D를 열어 `playable`이 된 뒤 `bake(stage, water, path)`로 새 경로에 후보를 만든다. `water`는 `src/geo/water.gd`의 `of(stage)`다. 벼랑 위는 충돌면에 광선을 쏘아 재므로 맵을 열지 않고는 구울 수 없다.
-- D의 후보는 수로 6구간, 낙차 2개, `channel, fall, spray, pearls` 면과 둘씩 든 메타데이터를 대조한다. `pools`는 소의 가운데와 반지름, `feet`는 때리는 줄의 가운데와 반폭, `jets`는 그 줄의 방향, 흰 물이 퍼지는 거리, 앞뒤 반경이다. `feet`가 없거나 `pools`가 둘이 아니면 `install`이 `Missing or incomplete D water mesh`를 내고 `Yeoul`을 만들지 않으며, 뒤따르는 `plant_ledge`도 실패한다.
+- D의 후보는 수로 6구간, 낙차 2개, `channel, fall, spray, pearls` 면과 둘씩 든 메타데이터를 대조한다. `pools`는 소의 가운데와 반지름, `feet`는 때리는 줄의 가운데와 반폭, `jets`는 그 줄의 방향, 흰 물이 퍼지는 거리, 앞뒤 반경이다. `feet`가 없거나 `pools`가 둘이 아니면 `install`이 `Missing or incomplete D water mesh`를 내고 `Yeoul`을 만들지 않으며, 뒤따르는 `plant_ledge`도 실패한다. 이 검사만으로는 `jets` 누락이나 원소 수 오류를 모두 검출할 수 없다. 구운 파일을 새로 읽어 세 배열 모두 길이 2의 `PackedVector4Array`인지, 값이 유한하고 각 반경이 양수인지 확인한다.
 - 구운 파일은 생성 코드와 한 묶음으로 옮긴다. 후보를 적용한 별도 사본을 새로 띄워 같은 구도로 다시 찍는다. 켜 둔 게임에 갈아 끼운 화면은 판정에 쓰지 않는다. 지형 단면이 맞아도 이전 수면이 남을 수 있다.
 - 물 셰이더에는 `#include "res://art/shared/hydro/sansu_water.gdshaderinc"` 줄을 글자 그대로 둔다. [turn.gd](../../../../art/shared/season/turn.gd)가 이 글자를 찾아 철의 빛을 끼운다. `spray.gdshader`에는 이 줄이 없어 물보라와 물방울이 어느 철에도 낮 빛이다. A의 밤과 J의 노을에서 들뜨는지 본다. `hills.gdshader`에서 들여 쓴 `sh_shore(`도 [frost.gd](../../../../art/shared/season/frost/frost.gd)가 눈을 끼우는 자리이므로 모양을 바꾸지 않는다.
 - K의 `k_w5`는 마른 폭포다. 물가에 나무를 덧심을 때는 [기존 조망 보존 절차](../../../../tools/woodland/placement/infill/README.md)로 폭포가 가려지지 않는지 확인한다.
