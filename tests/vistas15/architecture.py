@@ -73,6 +73,8 @@ def graph(root, files, isolated):
 
 
 def audit(root, files, isolated=False):
+    files = set(files)
+
     def fields(pattern):
         return {key for key in FIELDS if pattern.replace("?", key) in files}
 
@@ -96,7 +98,7 @@ def audit(root, files, isolated=False):
     require(gates == set("fil"), f"Gate skins: {sorted(gates)}")
     arches = {key for key in FIELDS if f"art/{key}/{key}_l1.tscn" in files}
     require(arches == set("abf"), f"Arch bridges: {sorted(arches)}")
-    require("pieces/a/a_l1.tscn" in files, "Missing A arch collision")
+    require("pieces/a/a_l1.tscn" in files, "Missing pieces/a/a_l1.tscn")
     gate_walls = {"f": "f_gate", "i": "i_gate", "l": "l_gwan"}
     for key, name in gate_walls.items():
         for group in ("art", "pieces"):
@@ -114,11 +116,11 @@ def audit(root, files, isolated=False):
         ids = re.findall(r'"id"\s*:\s*"([^"]+)"[^{}]*?"kind"\s*:\s*"stone"', source)
         fires = re.findall(r'"id"\s*:\s*"([^"]+)"[^{}]*?"kind"\s*:\s*"fire"', source)
         for fire in fires:
-            require(f"{folder}{fire}.tscn" in files, f"Missing campfire: {fire}")
+            require(f"{folder}{fire}.tscn" in files, f"Missing campfire: {folder}{fire}.tscn")
         skins = {Path(f).stem for f in files if f.startswith(folder + key + "_stone") and f.endswith(".tscn")}
         require(ids and len(ids) == len(skins) and set(ids) == skins, f"Stones in {key}: {ids} vs {skins}")
         counts[key] = len(ids)
-    require("art/d/d_pine1.tscn" in files, "Missing D pine")
+    require("art/d/d_pine1.tscn" in files, "Missing art/d/d_pine1.tscn")
     for i in range(0, len(FIELDS), 3):
         require(sum(counts[k] for k in FIELDS[i:i+3]) == 4, f"Wrong stone count in stage {1+i//3}")
     return {"gates": sorted(gates), "arches": sorted(arches), "pavilions": sorted(sites), "stones": counts,
