@@ -44,10 +44,11 @@ func _run() -> void:
 			continue
 		var sites: Array = Forks.SITES.data[k]
 		_check(holder.get_child_count() == sites.size(), k + " 설치 수")
-		var homes := []
+		var homes := {}
 		for prop: Dictionary in current_scene.data.props:
 			if prop.kind == "stone":
-				homes.append(prop.id)
+				var home: Vector3 = current_scene.where(prop)
+				homes[prop.id] = Vector3(home.x, 0.0, home.z)
 		var guides := 0
 		var labels := []
 		var water := Water.of(current_scene)
@@ -83,6 +84,8 @@ func _run() -> void:
 			_access(row.id, pivot, toward)
 			if guardian:
 				_check(homes.has(row.stone) and row.stone == mark.get_meta(&"shrine"), row.id + " 성황당")
+				if homes.has(row.stone):
+					_junction(row, pivot, forward, arrow, foot, homes[row.stone])
 				homes.erase(row.stone)
 				continue
 			guides += 1
@@ -109,6 +112,25 @@ func _point(v: Array) -> Vector3:
 
 func _height(p: Vector3) -> float:
 	return current_scene.ground.height(p.x, p.z)
+
+
+func _junction(row: Dictionary, pivot: Vector3, forward: Vector3, arrow: Vector3, foot: Vector3, home: Vector3) -> void:
+	if not row.has("other"):
+		_check(false, row.id + " 갈림길의 다른 길 누락")
+		return
+	var toward := _point(row.toward)
+	var other := _point(row.other)
+	var choice := pivot.direction_to(toward)
+	var alternate := pivot.direction_to(other)
+	var right := forward.cross(Vector3.UP)
+	# 되돌아오는 길이나 같은 굽이를 두 갈래로 세지 않는다.
+	var max_dot := cos(deg_to_rad(45.0))
+	_check(choice.dot(alternate) < max_dot, row.id + " 두 갈래 겹침")
+	_check(maxf(-forward.dot(choice), -forward.dot(alternate)) < max_dot, row.id + " 진입로와 겹침")
+	_check((choice - alternate).dot(right) * arrow.dot(right) > 0.0, row.id + " 장승이 다른 길을 가리킴")
+	_check(minf(pivot.distance_to(toward), pivot.distance_to(other)) > pivot.distance_to(foot), row.id + " 갈래 길이 부족")
+	_check(foot.distance_to(home) > _point(row.approach).distance_to(toward), row.id + " 성황당 바로 앞에 설치")
+	_access(row.id, pivot, other)
 
 
 func _access(id: String, start: Vector3, end: Vector3) -> void:
