@@ -4,7 +4,7 @@ small_trees.py와 charcheck.py가 함께 쓴다. 셰이더의 식을 고치면 �
 """
 import numpy as np
 
-SOIL, TOP, CLIMB = 0.10, 1.4, 0.9
+SOIL, TOP, CLIMB, BEND = 0.10, 1.4, 0.9, 0.3
 UP = np.array([0.0, 1.0, 0.0])
 
 
@@ -41,21 +41,29 @@ class Land:
         base = np.where(ad | near, a, b + c - d)
         return base + east * u + south * v, np.stack([east, south], -1) / self.cell
 
-    def path(self, at, arm, pace):
-        """평지에서 at과 arm만큼 떨어진 점이 땅 위에서 설 자리, 거기까지의 땅에 묻힌 선의 높이와 끝 기울기."""
+    def path(self, at, arm, pace, wide):
+        """평지에서 at과 arm만큼 떨어진 점이 땅 위에서 설 자리, 거기까지의 땅에 묻힌 선의 높이와 끝 기울기,
+        wide만큼 더 나간 데까지의 마지막 모서리(…×4: 거리, 높이, 꺾이기 전 기울기. 없으면 거리가 음수)."""
         left = np.linalg.norm(arm, axis=-1)
         way = arm / np.maximum(left, 0.001)[..., None] * pace[..., None]
-        high = self.soil(at)[0]
+        high, slope = self.soil(at)
         low, fall = high, np.full(left.shape, 1e3)
-        for _ in range(9):
-            ahead = self.soil(at + way)[0]
+        edge = np.broadcast_to((-1.0, 0.0, 0.0, 0.0), left.shape + (4,))
+        for k in range(9):
+            ahead, steep = self.soil(at + way)
+            live = left > 0
             cost = np.maximum(pace, high - ahead)
             go = np.clip(left / cost, 0, 1)
-            fall = np.where(left > 0, np.minimum(fall, ahead - low), fall)
+            bend = ((slope - steep) * way).sum(-1)
+            part = (ahead - (steep * way).sum(-1) - high) / np.maximum(bend, BEND * pace)
+            found = live & (bend > BEND * pace) & (part > 0) & (part < np.minimum(1, go + wide / pace))
+            here = [(k + part) * pace, high + (slope * way).sum(-1) * part, slope[..., 0], slope[..., 1]]
+            edge = np.where(found[..., None], np.stack(here, -1), edge)
+            fall = np.where(live, np.minimum(fall, ahead - low), fall)
             low = low + fall * go
             at = at + way * go[..., None]
-            left, high = left - cost, ahead
-        return np.clip(at, self.origin, self.origin + self.last * self.cell), low, fall / pace
+            left, high, slope = left - cost, ahead, steep
+        return np.clip(at, self.origin, self.origin + self.last * self.cell), low, fall / pace, edge
 
 
 def tilt(v, up):
@@ -72,18 +80,42 @@ def follow(land, at, face, girth, thick, turn, foot):
     limb = (1 - smooth(0.72, 0.93, girth)) * smooth(0.25, 0.55, np.hypot(at[..., 0], at[..., 2]))
     low = 1 - smooth(0.3 * limb, TOP + (0.7 - TOP) * limb, at[..., 1])
     seen = smooth(-0.2, -0.05, plain[..., 1] - SOIL)
-    skin = np.einsum("...ij,...j->...i", turn, face * (girth * thick * limb * seen)[..., None])
+    hull = np.einsum("...ij,...j->...i", turn, face * (girth * thick * limb)[..., None])
+    skin = hull * seen[..., None]
     core = plain - skin
     rise = core[..., 1] - SOIL
     arm = core[..., [0, 2]]
-    spot, line, dip = land.path(np.broadcast_to(axis, arm.shape), arm, 0.25 * size)
+    span = np.linalg.norm(arm, axis=-1)
+    way = arm / np.maximum(span, 0.001)[..., None]
+    wide = girth * thick * limb * size
+    spot, line, dip, edge = land.path(np.broadcast_to(axis, arm.shape), arm, 0.25 * size, wide)
     soil, slope = land.soil(spot)
     up = unit(np.stack([-slope[..., 0], np.ones_like(soil), -slope[..., 1]], -1))
-    top = np.minimum(soil, foot[..., 1] + SOIL + CLIMB * size)
+    cap = foot[..., 1] + SOIL + CLIMB * size
+    top = np.minimum(soil, cap)
+    # 줄기 쪽에서 보아 모서리에 가려지는 고리는 모서리에서 반지름만큼 안쪽에 세운다.
+    rest = hull - skin
+    mid = rise - rest[..., 1]
+    off = (rest[..., [0, 2]] * way).sum(-1)
+    end = np.linalg.norm(spot - axis, axis=-1)
+    slant = (edge[..., 2:] * way).sum(-1)
+    near = 0.45 * (span - off)
+    tall = 0.14 * size + wide
+    tip = end - off + (mid + wide) * (up[..., [0, 2]] * way).sum(-1)
+    above = top + (mid + wide) * up[..., 1] - edge[..., 1] - slant * (tip - edge[..., 0])
+    sight = tall + (above - tall) * np.clip((edge[..., 0] - near) / np.maximum(tip - near, 0.05), 0, 1)
+    over = (edge[..., 0] > 0) & (mid > -0.09 * size) & (mid < 0.1 * size)
+    halt = np.where(over, limb * (1 - smooth(0, 0.02, sight)), 0)
+    stop = np.minimum(np.maximum(edge[..., 0] - wide, near), end)
+    spot = mix(spot, axis + way * stop[..., None], halt)
+    soil = soil + (edge[..., 1] + slant * (stop - edge[..., 0]) - soil) * halt
+    slope = mix(slope, edge[..., 2:], halt)
+    up = unit(np.stack([-slope[..., 0], np.ones_like(soil), -slope[..., 1]], -1))
+    top = np.minimum(soil, cap)
     to = np.stack([spot[..., 0], top, spot[..., 1]], -1)
     to = to + tilt(skin + rise[..., None] * UP, unit(mix(UP, up, np.clip(-8 * rise, limb, 1))))
     dip = np.minimum(dip, 0)
     pull = np.minimum(np.linalg.norm(spot - axis, axis=-1), rise * dip / np.sqrt(1 + dip * dip))
-    deep = spot - arm * (pull / np.maximum(np.linalg.norm(arm, axis=-1), 0.001))[..., None]
+    deep = spot - way * pull[..., None]
     deep = np.stack([deep[..., 0], np.minimum(line, top) + rise, deep[..., 1]], -1)
     return mix(plain + foot, mix(deep, to, seen), np.where(at[..., 1] < TOP, low, 0))
