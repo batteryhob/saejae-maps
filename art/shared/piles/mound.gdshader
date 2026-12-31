@@ -19,28 +19,31 @@ void fragment() {
 	vec3 n = normalize(world_n);
 	float d = length(VERTEX);
 	vec2 at = mat2(vec2(.904,-.427),vec2(.427,.904))*local_p.xz;
-	at.y += .53*local_p.y;
 	float key = dot(n, SS_SUN);
-	float wash = ss_wash(at, dFdx(at), dFdy(at), d, .41);
-	float scuff = texture(paper, at*vec2(.6,2.4)).r-.57;
-	float hand = .32*wash + .83*scuff;
 	vec3 c;
+	float hand;
 	if (snow) {
-		// 바람받이 아래는 쪽빛, 솟은 등은 한지의 흰 여백으로 남긴다.
-		float h = UV.x + .086*hand;
-		float face = .46*n.y + .32*key + .139*hand + .324*h;
-		float lightness = smoothstep(.42,.55,face);
-		vec3 foot = vec3(.29,.488,.692);
-		vec3 half_ = mix(vec3(.564,.727,.882), vec3(.716,.848,.973),smoothstep(.0,.48,face));
-		c = mix(foot,half_,smoothstep(.015,.38,h));
-		c = mix(c,vec3(.994,.992,.974),lightness*smoothstep(.115,.49,h));
-		c += .058*hand;
-		// 눈등이 접힌 쪽에만 붓을 짧게 끊는다. 한 바퀴 감는 테두리는 만들지 않는다.
-		float fold = h + .09*sin(8.*at.x + 2.3*at.y) + .09*hand;
-		float bristle = 1.-smoothstep(.008,.028+fwidth(fold),abs(fold-.51));
-		float curve = bristle*smoothstep(.02,.18,scuff+.13*wash)*smoothstep(.42,.60,UV.y);
-		c = mix(c,vec3(.30,.514,.754),.55*curve*(1.-lightness));
+		// 푸른 안료는 밑동과 등진 면에 모은다. 위는 희게 비워 눈의 둥근 면을 살린다.
+		vec2 grain = vec2(at.x + .28*at.y, local_p.y + .16*at.y);
+		float blot = ss_wash(grain, dFdx(grain), dFdy(grain), d, .55);
+		float fibre = texture(paper, grain*vec2(.31,2.4)).r-.57;
+		hand = .34*blot + .55*fibre;
+		float h = UV.x + .065*hand;
+		float face = .26*n.y + .28*key + .532*h + .105*hand;
+		float lightness = smoothstep(.346,.50,face);
+		vec3 blue = mix(vec3(.478,.653,.806), vec3(.754,.876,.97), smoothstep(.01,.58,h+.07*key));
+		c = mix(blue,vec3(.992,.99,.978),lightness*smoothstep(.04,.40,h));
+		c += .052*hand;
+		// 그늘에만 눈의 둥근 면을 따라 짧은 가로 붓결을 둔다.
+		float fold = h + .038*sin(7.*at.x + 3.*at.y) + .065*hand;
+		float bristle = 1.-smoothstep(.006,.026+fwidth(fold),abs(fold-.353));
+		float curve = bristle*smoothstep(.012,.19,fibre+.16*blot)*smoothstep(.36,.52,UV.y);
+		c = mix(c,vec3(.43,.64,.826),.42*curve*(1.-lightness));
 	} else {
+		at.y += .53*local_p.y;
+		float wash = ss_wash(at, dFdx(at), dFdy(at), d, .41);
+		float scuff = texture(paper, at*vec2(.6,2.4)).r-.57;
+		hand = .32*wash + .83*scuff;
 		// 겉잎 틈으로 보이는 눌린 적갈색 속잎.
 		float value = .60*(1.-UV.x)+.20*key+.46*hand;
 		c = mix(vec3(.476,.185,.049),vec3(.805,.286,.081),clamp(value,0.,1.));

@@ -126,6 +126,7 @@ func _heap_skin(row: Dictionary) -> void:
 				contact = minf(contact, lift)
 				peak = maxf(peak, lift)
 			if row.kind == "snow":
+				_snow_profile(node.mesh, tag)
 				_check(peak >= .64 and peak <= .80, "%s 눈마루 높이 %.3f m" % [tag, peak])
 			_check(contact >= -.12 and contact <= 0., "%s 밑면과 지면 차이 %.3f m" % [tag, contact])
 			# 덧얹는 잎과 지면의 바림은 더미 본체 크기에 포함하지 않는다.
@@ -133,6 +134,36 @@ func _heap_skin(row: Dictionary) -> void:
 			var width := maxf(size.x, size.z)
 			_check(node.mesh is ArrayMesh and width >= 1.0 and width <= 1.95 and size.y >= 0.4 and size.y <= 0.99,
 					"%s 본체 크기 %s" % [label, size])
+
+
+# 주봉의 단면은 어느 방향에서 봐도 같은 반경이고 꼭대기는 밑동 중앙에 선다.
+# 밑단은 지면에 맞추므로 어깨부터 높이를 비교한다. 주변 다섯 눈덩이는 따로 센다.
+func _snow_profile(mesh: ArrayMesh, tag: String) -> void:
+	var arrays := mesh.surface_get_arrays(0)
+	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var marks: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	if marks.size() != positions.size():
+		_check(false, tag + " 눈 단면 정보 누락")
+		return
+	var rings := {}
+	var clumps := {}
+	for i in marks.size():
+		var h := marks[i].x
+		var point := positions[i]
+		var at := Vector2(point.x, point.z)
+		if marks[i].y < .4:
+			if h > .999:
+				clumps[at] = true
+			continue
+		var section := Vector2(at.length(), point.y)
+		if not rings.has(h):
+			rings[h] = section
+		var first: Vector2 = rings[h]
+		if absf(first.x - section.x) > .001 or (h >= .4 and absf(first.y - section.y) > .001):
+			_check(false, tag + " 눈마루 단면이 중심축에서 벗어남")
+			return
+	_check(rings.has(1.) and rings[1.].x < .001, tag + " 눈 꼭대기가 중앙에 없음")
+	_check(clumps.size() == 5, tag + " 주변 눈덩이 수")
 
 
 # 잎은 잎맥의 시작점(UV2.x=0)에서 차례로 펼친다. 경사에 좌우되지 않는 수평 반경으로 잰다.
