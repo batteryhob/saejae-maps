@@ -6,6 +6,7 @@ extends Control
 ## 안개를 땅에 덮은 뒤 그 위에 표시를 그린다. 여우가 알려 준 자리는 안개 속에 떠 있고 둘레의 땅은 드러나지 않는다.
 ## 솟은 바위는 찍지 않는다. 오를 길은 벽 앞에서 올려다보고 고른다.
 
+const MapData := preload("res://src/map_data.gd")
 const MINI := 188.0  # 작은 지도의 한 변
 const MARGIN := 24.0
 const MINI_SPAN := 130.0  # 작은 지도에 담는 거리, m [가설]
@@ -62,7 +63,7 @@ func setup(map: Node3D) -> void:
 		_add_wall(row["line"])
 	for row: Dictionary in data["props"]:
 		if row["kind"] == "portal":
-			_beyond[row["id"]] = data_of(row["to"])["title"]
+			_beyond[row["id"]] = MapData.of(row["to"])["title"]  # 열 수 없는 이웃이면 map_root가 이보다 먼저 멈춘다
 	spread(false)
 	_clear_fog()
 	_journey.changed.connect(_on_changed, CONNECT_DEFERRED)  # 물건들이 제 상태를 먼저 맞춘 뒤에 읽는다
@@ -149,12 +150,6 @@ func _add_wall(line: Array) -> void:
 			var root := edge[i] + along * length * (n + 0.5) / count
 			_teeth.append(root)
 			_teeth.append(root + down)
-
-
-## 이웃 맵의 데이터. 장면은 열지 않는다. HUD도 높이를 이을 때 쓴다. 열 수 없으면 비어 있고, 그런 이웃이 있는 맵은 map_root가 멈춘다.
-static func data_of(map_id: String) -> Dictionary:
-	var script := load("res://maps/%s_data.gd" % map_id) as Script
-	return script.get_script_constant_map().get("DATA", {}) if script != null else {}
 
 
 func _on_changed(key: String, id: String) -> void:
