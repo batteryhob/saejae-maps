@@ -2,7 +2,7 @@ extends CanvasLayer
 ## 화면 위의 안내, 지도, 쉬는 화면. 플레이어와 맵은 snapshot()과 신호로 읽기만 한다.
 ##
 ## 여기서 바꾸는 것은 표현의 몫인 일시정지와 마우스 모드뿐이다. 이어하기는 Journey에 부탁한다.
-## 버튼 이름은 InputMap에서 읽는다. 글에 {kick}처럼 적으면 지금 쓰는 기기의 이름으로 바꾸고 조사도 맞춘다.
+## 버튼 이름은 InputMap에서 읽는다. 글에 {look_up}처럼 적으면 지금 쓰는 기기의 이름으로 바꾸고 조사도 맞춘다.
 ## 솟은 바위와 벽을 오를 길은 화면에 알리지 않는다.
 
 const Atlas := preload("res://src/view/atlas.gd")
@@ -21,13 +21,13 @@ const PADS := {  # 버튼 번호의 이름. 번호는 기기와 상관없이 자
 	"sony": {0: "×", 1: "○", 2: "□", 3: "△", 4: "SHARE", 6: "OPTIONS", 7: "L3", 9: "L1", 10: "R1"},
 	"nintendo": {0: "B", 1: "A", 2: "Y", 3: "X", 4: "-", 6: "+", 7: "왼쪽 스틱 누르기", 9: "L", 10: "R"},
 }
-const PLAY_ACTIONS: Array[StringName] = [&"attack", &"jump", &"dodge", &"kick", &"interact"]
+const PLAY_ACTIONS: Array[StringName] = [&"jump", &"dodge", &"interact"]
 const CHOICES := [  # [항목, 고르면 되묻는 말]
 	["계속하기", ""],
 	["마지막 기도 자리로", "기도한 뒤의 일은 사라진다. 한 번 더"],
 	["게임 끝내기", "기도한 뒤의 일은 남지 않는다. 한 번 더"]]
 const CONTROLS := [["{move_forward}", "걷기, 벽에서 옮겨 짚기"], ["{look_up}", "둘러보기"], ["{run}", "달리기"],
-	["{attack}", "칼, 든 돌은 떨어진다"], ["{jump}", "뛰기"], ["{dodge}", "피하기, 벽에서 손 놓기"], ["{kick}", "발차기"],
+	["{jump}", "뛰기"], ["{dodge}", "피하기, 벽에서 손 놓기"],
 	["{interact}", "살피기, 돌 들고 놓기"], ["{map}", "지도"], ["{menu}", "쉬기"]]
 const ENDINGS := {  # 관문이 있는 맵 → 조건을 채우고 관문에 섰을 때의 말. 보스 장면은 본편 몫이다
 	"c": "산군전 앞에 섰다. 1스테이지 탐험은 여기까지다.",
@@ -115,7 +115,7 @@ func _process(_delta: float) -> void:
 	var pos: Vector3 = now["pos"]
 	var rise := roundi(pos.y - _height_zero)
 	_height.text = "%s %s m" % [_height_from, "%+d" % rise if rise != 0 else "0"]
-	_show_prompt(now["focus"])
+	_show_prompt(now["focus"], now["state"] == "ground" and now["carrying"])
 	_show_stamina(now["stamina"], climbing)
 	_show_aside(climbing, now["carrying"])
 
@@ -144,11 +144,13 @@ static func _start_y(data: Dictionary, passed: Array = []) -> Variant:
 
 # 화면 아래 -----------------------------------------------------------------
 
-func _show_prompt(focus: String) -> void:
+func _show_prompt(focus: String, can_drop: bool) -> void:
 	var prop: Node3D = _map.piece(focus)
 	var text: String = prop.prompt() if prop != null else ""
 	if text != "" and prop.get_meta(&"kind") == "plinth":
 		text += "  %d / %d" % [_journey.stacked(), _journey.STAGE_STONES]
+	elif text == "" and can_drop:  # 실제 interact와 같이 눈앞의 물건이 먼저다
+		text = "돌 내려놓기"
 	_prompt.visible = text != ""
 	_prompt_text.text = text
 
@@ -168,8 +170,6 @@ func _show_aside(climbing: bool, carrying: bool) -> void:
 		raw = "{move_forward} 옮겨 짚기    {look_up} 위아래 살피기    {dodge} 손 놓기"
 	elif climbing and carrying:
 		raw = "돌은 허리에 찼다. 올라서면 다시 손에 든다."
-	elif carrying:
-		raw = "{interact} 돌 내려놓기    {attack} 칼 뽑기, 돌은 떨어진다"
 	_aside.visible = raw != ""
 	_word(_aside, raw)
 
@@ -300,7 +300,7 @@ func _steer() -> void:
 			if index > 0 and index < _items.size() and _items[index].disabled:
 				index += step
 			_pick(clampi(index, 0, _items.size() - 1))
-	elif _tapped([&"ui_accept", &"interact", &"kick"]):
+	elif _tapped([&"ui_accept", &"interact"]):
 		_choose(_picked)
 
 

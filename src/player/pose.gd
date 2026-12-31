@@ -55,7 +55,6 @@ var _torso: MeshInstance3D
 var _hips: MeshInstance3D
 var _head: MeshInstance3D
 var _nose: MeshInstance3D
-var _blade: MeshInstance3D
 var _solids: Array[PhysicsShapeQueryParameters3D] = []  # 엉덩이, 몸통, 머리. 그린 상자보다 사방으로 GAP만큼 크다
 var _line := PhysicsRayQueryParameters3D.new()
 
@@ -68,7 +67,6 @@ func _ready() -> void:
 	_hips = _part(_box(Vector3(0.28, 0.18, 0.2)), 0.5)
 	_head = _part(_box(Vector3(0.2, 0.24, 0.22)), 0.65)
 	_nose = _part(_box(Vector3(0.06, 0.06, 0.06)), 0.85)
-	_blade = _part(_box(Vector3(0.03, 0.03, 0.85)), 0.9)
 	for i in 4:
 		var hand := i < 2
 		var shade := 0.4 if i % 2 == 0 else 0.72  # 왼쪽은 어둡고 오른쪽은 밝다. 어느 손발이 움직이는지 읽힌다
@@ -99,7 +97,6 @@ func _process(delta: float) -> void:
 	var pace: Vector3 = now["vel"]
 	var normal: Vector3 = now["normal"]
 	var on_wall: bool = now["wall"] != ""
-	var armed: bool = now["armed"]
 	var yaw: float = now["yaw"]
 	var speed := Vector2(pace.x, pace.z).length()
 	var stance := Basis(Vector3.UP, deg_to_rad(yaw))
@@ -116,7 +113,7 @@ func _process(delta: float) -> void:
 	var home := pos + Vector3.UP * _height + _frame.y * HIP.y - _frame.z * _hug
 
 	_phase = fposmod(_phase + delta * speed / maxf(_half_stride(speed) * 4.0, 0.2), 1.0)
-	var pose := _free_pose(speed, armed)
+	var pose := _free_pose(speed)
 	_holding = _holding + delta if now["carrying"] else 0.0
 	if _holding > 0.0:  # 왼손이 돌을 받친다. 벽을 떠나면 허리로 가서 돌과 함께 돌아온다. 오른손은 그대로 흔든다
 		var stone: Transform3D = _player.carry_point()
@@ -177,11 +174,6 @@ func _process(delta: float) -> void:
 	_torso.global_transform = trunk[1]
 	_head.global_transform = trunk[2]
 	_nose.global_transform = trunk[2].translated_local(Vector3.FORWARD * 0.13)
-	var aim := -stance.z
-	if state == "swing":  # 휘두르는 동안 막대가 손이 도는 쪽을 가리켜야 닿는 범위가 읽힌다
-		aim = (stance * Vector3(_free[1].x, 0.0, _free[1].z)).normalized()
-	_blade.visible = armed
-	_blade.global_transform = Transform3D(Basis.looking_at(aim), tips[1] + aim * 0.45)
 	var eye := get_viewport().get_camera_3d()
 	visible = eye == null or eye.global_position.distance_to(hips - spine.y * HIP.y) > TOO_CLOSE
 
@@ -194,19 +186,15 @@ func _crouch(speed: float) -> float:
 			return 0.4
 		"air":
 			return 0.0
-		"kick", "swing":
-			return 0.08
 	return 0.03 + 0.01 * minf(speed, 6.0)
 
 
 ## 땅과 공중에서의 손발 자리. 발바닥 원점에서 몸 방향으로 잰 (오른쪽, 위, 뒤)이다.
-func _free_pose(speed: float, armed: bool) -> Array[Vector3]:
+func _free_pose(speed: float) -> Array[Vector3]:
 	var left := _step(_phase, speed)
 	var right := _step(_phase + 0.5, speed)
 	var feet: Array[Vector3] = [Vector3(-0.1, ANKLE + left.y, -left.x), Vector3(0.1, ANKLE + right.y, -right.x)]
 	var hands: Array[Vector3] = [Vector3(-0.26, 0.86, -right.x * 0.7), Vector3(0.26, 0.86, -left.x * 0.7)]
-	if armed:
-		hands[1] = Vector3(0.28, 0.98, -0.32)
 	match _state:
 		"air":
 			hands = [Vector3(-0.42, 1.15, -0.15), Vector3(0.42, 1.15, -0.15)]
@@ -214,14 +202,6 @@ func _free_pose(speed: float, armed: bool) -> Array[Vector3]:
 		"dodge":
 			hands = [Vector3(-0.35, 0.65, -0.3), Vector3(0.35, 0.65, -0.3)]
 			feet = [Vector3(-0.2, ANKLE, -0.25), Vector3(0.2, ANKLE, 0.3)]
-		"kick":
-			var out := sin(PI * clampf(_time / 0.3, 0.0, 1.0))
-			hands = [Vector3(-0.35, 1.1, -0.1), Vector3(0.35, 1.0, 0.15)]
-			feet = [Vector3(-0.1, ANKLE, 0.05), Vector3(0.1, ANKLE + 0.6 * out, -0.8 * out)]
-		"swing":
-			var turn := lerpf(1.3, -1.1, smoothstep(0.04, 0.2, _time))
-			hands = [Vector3(-0.3, 1.0, -0.1), Vector3(sin(turn) * 0.55, 1.2, -cos(turn) * 0.55)]
-			feet = [Vector3(-0.15, ANKLE, -0.2), Vector3(0.15, ANKLE, 0.2)]
 	return [hands[0], hands[1], feet[0], feet[1]]
 
 

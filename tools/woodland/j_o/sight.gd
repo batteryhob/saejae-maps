@@ -104,25 +104,13 @@ func _disc(key: String, c: Vector2, r: float, step: float, low: float, high: flo
 				_post(key, c + d, low, high, step * .5)
 
 
-## 전투터의 비우는 원은 높은 가지까지, 물건 곁은 몸 높이까지 비운다. 잎과 눈더미를 차는 부채꼴은 전투터 안에 있다.
+## 마당은 높은 가지까지, 물건 곁은 몸 높이까지 비운다.
 func _yards():
-	var heaps := {}
-	for row in stage.data.props:
-		if row.kind in ["leaf", "snow", "fire", "kickrock", "splash"]:
-			heaps[row.arena] = Vector2(row.pos.x, row.pos.z)
 	for row in stage.data.arenas:
 		_disc("arena", Vector2(row.center.x, row.center.z), row.clear, 1.5, .3, 9.)
 	for row in stage.data.props:
-		var p: Vector3 = stage.where(row)
-		if row.kind == "dummy" and heaps.has(row.arena):
-			# 공이 7 m까지 구르며 넓어지는 자리
-			var from: Vector2 = heaps[row.arena]
-			var way := (Vector2(p.x, p.z) - from).normalized()
-			for i in range(0, 8):
-				for j in range(-4, 5):
-					if absf(j) <= 1.3 + .55 * i:
-						_post("kick", from + way * i + way.orthogonal() * j, .1, 3., .5)
-		elif row.kind != "hint" and not row.pos is String:
+		if row.kind != "hint" and not row.pos is String:
+			var p: Vector3 = stage.where(row)
 			_disc("prop", Vector2(p.x, p.z), 4.5 if row.kind == "portal" else 2.6, .9, .3, 2.6)
 
 

@@ -10,7 +10,6 @@ extends RefCounted
 
 const Pose := preload("res://src/player/pose.gd")
 const Surface := preload("res://src/view/surface.gd")
-const LAYER_WORLD := 1 << 0
 
 const HAZE := Color(0.8, 0.8, 0.8)
 const SUN_BEARING := 231.0  # 남서쪽 고정광. 맵 A의 Q5가 이 방향을 전제로 하고, 그림자가 늘 북동쪽을 가리킨다
@@ -26,39 +25,6 @@ const SPUR_SLOPE := 38.0  # 다 벌어진 지릉의 사면. H-05
 const SPUR_STEP := 45.0  # 지릉의 제어점 간격
 const MOUTH := 65.0  # 골 입구 양옆에 비우는 거리. 맵이 입구 양옆에 세운 능선보다 좁아야 그 능선이 이어진다. H-07
 const SOFT := 12.0  # 능선과 골이 만나는 자리를 둥글리는 높이차
-
-## 표적에는 충돌이 없어 플레이어가 기둥 속이나 바로 뒤에 선다. 카메라에서 몸을 보는 길에 든 면만 비운다.
-## 몸은 발밑(body) 위 0.3~1.5 m의 축으로 본다. 축 둘레 0.35 m는 다 비우고 0.6 m까지 점점이 잇는다.
-## 양옆 윤곽은 남겨 표적이 어디 있는지 알린다. 해의 그림자는 평행 투영으로 그리므로 거기서는 비우지 않는다.
-const TARGET := """
-shader_type spatial;
-render_mode diffuse_burley, specular_disabled;
-
-uniform vec4 shade : source_color;
-uniform vec3 body;
-
-void fragment() {
-	if (PROJECTION_MATRIX[3][3] == 0.0) {
-		vec3 ray = normalize(VERTEX);
-		vec3 low = (VIEW_MATRIX * vec4(body + vec3(0.0, 0.3, 0.0), 1.0)).xyz;
-		vec3 rise = (VIEW_MATRIX * vec4(0.0, 1.2, 0.0, 0.0)).xyz;
-		float lean = dot(ray, rise);
-		float t = (lean * dot(ray, low) - dot(rise, low)) / max(dot(rise, rise) - lean * lean, 0.0001);
-		vec3 near = low + rise * clamp(t, 0.0, 1.0);
-		float along = dot(ray, near);
-		float hides = smoothstep(0.0, 0.15, along - length(VERTEX));
-		hides *= 1.0 - smoothstep(0.35, 0.6, distance(near, ray * along));
-		vec3 side = normalize(cross((VIEW_MATRIX * MODEL_MATRIX[1]).xyz, ray));
-		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-		if (grain < hides && abs(dot(normalize(NORMAL), side)) < 0.85) {
-			discard;
-		}
-	}
-	ALBEDO = shade.rgb;
-	ROUGHNESS = 1.0;
-}
-"""
-
 
 ## 지면 격자 밖으로 이어지는 산. fit()까지 마치면 읽기만 하므로 여러 작업자가 함께 부른다. 근거는 docs/horizon.md에 있다.
 ## 자리는 (s, gap)으로 적는다. s는 격자 둘레를 북서 모서리부터 시계 방향으로 따라간 길이, gap은 격자에서 떨어진 거리다.
@@ -401,8 +367,6 @@ class Beyond:
 ## 놓인 물건의 대역. 조각이 알린 상태에 맞춰 보일 부분만 바꾼다. 판정과 시간은 조각이 갖는다.
 class Proxy extends Node3D:
 	var tail: Node3D  # 억새여우의 꼬리. 살랑거려서 억새와 구별된다
-	var embers: Node3D  # 찬 순간 튀는 것. 모닥불의 불씨, 차는 돌의 부스러기
-	var _burst: Tween
 	var _when: Dictionary = {}  # 부분 → 보이는 상태 목록. 여기에 없는 부분은 늘 보인다
 
 	func _ready() -> void:
@@ -420,96 +384,6 @@ class Proxy extends Node3D:
 	func on_state(state: String) -> void:
 		for part: Node3D in _when:
 			part.visible = state in _when[part]
-		if embers != null and state == "out" and not get_parent().has_signal(&"kick_effect"):
-			on_kick(true)
-
-	func on_kick(active: bool) -> void:
-		if _burst:
-			_burst.kill()
-		if not active:
-			embers.hide()
-			return
-		_settle_embers()
-		_burst = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		_burst.tween_callback(embers.show)
-		_burst.tween_property(embers, ^"scale", Vector3.ONE, 0.3).from(Vector3.ONE * 0.05)
-		_burst.tween_interval(0.9)
-		_burst.tween_callback(embers.hide)
-
-	## 불씨마다 다 퍼졌을 때의 자리에서 바닥을 찾아 높이를 맞춘다. 불의 높이로 고르게 펴면 오르막에서 땅에 묻힌다.
-	## 불을 찰 때 한 번만 잰다. 불에서 45° 안에 바닥이 없으면 불의 높이로 둔다.
-	func _settle_embers() -> void:
-		var space := get_world_3d().direct_space_state
-		for ember: Node3D in embers.get_children():
-			ember.position.y = 0.0
-			var spot := to_global(ember.position)
-			var reach := Vector3.UP * ember.position.length()
-			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(spot + reach, spot - reach, LAYER_WORLD))
-			if not hit.is_empty():
-				ember.position.y = to_local(hit["position"]).y
-
-
-## 표적의 대역. TARGET이 비울 자리를 알도록 플레이어의 발밑을 넘긴다. 표적들이 재질 하나를 함께 쓴다.
-class Target extends Proxy:
-	var _player: Node3D
-	var _tone: ShaderMaterial
-
-	func _init(player: Node3D, tone: ShaderMaterial) -> void:
-		_player = player
-		_tone = tone
-
-	func _process(_delta: float) -> void:
-		_tone.set_shader_parameter(&"body", _player.global_position)
-
-
-## 차는 돌의 대역. 차이면 조각이 남긴 path를 그대로 굴러가 그 끝에 잠깐 남고, 다시 찰 수 있을 때 제자리에 돌아와 있다.
-## 판정은 찬 순간 조각이 이미 끝냈다. 양옆의 부스러기는 표적을 멈추는 폭이며, 막혀서 짧게 굴렀으면 거기까지만 보인다.
-## 눈덩이도 이 대역을 쓴다. 굴러간 만큼 커지는 것만 다르다.
-class Rock extends Proxy:
-	const RISE := 0.3  # 바닥에서 돌의 가운데까지
-	var rolling: Node3D  # 굴러가는 동안에만 보이는 돌
-	var swell := 0.0  # 1 m 굴러갈 때마다 커지는 비율
-	var _piece: Node3D
-
-	func _init(piece: Node3D) -> void:
-		_piece = piece
-
-	func on_state(state: String) -> void:
-		super(state)
-		if state != "out":
-			return
-		for chip: Node3D in embers.get_children():
-			chip.visible = -chip.position.z <= _piece.run
-		_roll(0.0)
-		rolling.show()
-		var roll := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		roll.tween_method(_roll, 0.0, _piece.path.size() - 1.0, 0.3)  # 부스러기가 퍼지는 시간과 같다
-		roll.tween_interval(0.9)
-		roll.tween_callback(rolling.hide)
-
-	## at은 path의 몇 번째 점까지 왔는가이다. 간 거리만큼 앞으로 구른다.
-	func _roll(at: float) -> void:
-		var path: PackedVector3Array = _piece.path
-		var n := int(at)
-		var spot := path[n].lerp(path[mini(n + 1, path.size() - 1)], at - n)
-		var grown: float = 1.0 + at * _piece.STEP * swell
-		rolling.scale = Vector3.ONE * grown
-		rolling.position = to_local(spot) + Vector3.UP * RISE * grown
-		rolling.rotation.x = -at * _piece.STEP / RISE / grown
-
-
-## 낙엽더미의 대역. 흩날린 잎은 찬 순간 조각이 정한 거리까지만 보인다. 막혀서 짧게 퍼졌으면 그 너머의 잎은 숨긴다.
-class Leaves extends Proxy:
-	var _piece: Node3D
-
-	func _init(piece: Node3D) -> void:
-		_piece = piece
-
-	func on_state(state: String) -> void:
-		super(state)
-		if state == "out":
-			for leaf: Node3D in embers.get_children():
-				leaf.visible = Vector2(leaf.position.x, leaf.position.z).length() <= _piece.run + 0.01
 
 
 ## map_root가 조각과 플레이어를 모두 세운 뒤 한 번 부른다.
@@ -572,12 +446,7 @@ static func _flaw(root: Node) -> String:
 
 # 놓인 물건은 먹과 분필 두 가지를 함께 쓴다. 밝은 바닥과 어두운 사면 어느 쪽 앞에서도 한쪽은 남는다.
 static func _tones() -> Dictionary:
-	var ink := _plain(0.13)
-	var target := ShaderMaterial.new()  # 먹과 같은 빛깔이다
-	target.shader = Shader.new()
-	target.shader.code = TARGET
-	target.set_shader_parameter(&"shade", ink.albedo_color)
-	return {"ink": ink, "chalk": _plain(0.93, 0.12), "glow": _plain(1.0, 1.0), "reed": _plain(0.45), "target": target}
+	return {"ink": _plain(0.13), "chalk": _plain(0.93, 0.12), "reed": _plain(0.45)}
 
 
 static func _plain(value: float, glow: float = 0.0) -> StandardMaterial3D:
@@ -594,16 +463,7 @@ static func _plain(value: float, glow: float = 0.0) -> StandardMaterial3D:
 
 ## 물건이 무엇이고 지금 어떤 상태인지만 알린다. 앞은 -Z이고 원점은 바닥이다. start와 hint는 보이지 않는다.
 static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
-	var skin: Proxy
-	match kind:
-		"dummy":
-			skin = Target.new(piece.map.player, tones["target"])
-		"kickrock", "snow":
-			skin = Rock.new(piece)
-		"leaf":
-			skin = Leaves.new(piece)
-		_:
-			skin = Proxy.new()
+	var skin := Proxy.new()
 	var ink: Material = tones["ink"]
 	var chalk: Material = tones["chalk"]
 	match kind:
@@ -629,25 +489,19 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 				skin.put(_ball(0.3, 0.34, chalk), Vector3(0.0, 1.45, 0.0))
 				skin.put(_post(0.36, 0.03, 0.2, ink), Vector3(0.0, 1.66, 0.0))
 				skin.put(_slab(Vector3(0.6, 0.4, 0.35), chalk), Vector3(0.0, 0.2, -0.8))
-		"fire":
-			_stand_in_fire(skin, piece, tones)
 		"splash":
-			_stand_in_splash(skin, piece, tones)
+			skin.put(_post(0.84, 0.72, 0.3, ink), Vector3.DOWN * 0.1)
+			for radius: float in [0.35, 0.63]:
+				skin.put(_ring(radius, chalk), Vector3.UP * 0.075)
 		"leaf":
-			_stand_in_leaf(skin, piece, tones)
+			_stand_in_leaf(skin, ink, chalk)
 		"snow":
-			_stand_in_snow(skin, piece, tones)
+			skin.put(_post(0.95, 0.8, 0.3, ink), Vector3.DOWN * 0.1)
+			skin.put(_ball(1.5, 1.1, chalk), Vector3.UP * 0.08)
+			skin.put(_ball(0.85, 0.7, chalk), Vector3(0.18, 0.5, 0.1))
 		"kickrock":
-			_stand_in_rock(skin, piece, tones)
-		"dummy":  # 서 있으면 멀쩡하고, 멈춘 동안 뒤로 젖혀지며 머리 위에 고리가 뜬다
-			for lean: float in [0.0, 14.0]:
-				var post := Proxy.new()
-				post.rotation_degrees = Vector3(lean, 0.0, 0.0)
-				post.put(_post(0.35, 0.3, 1.8, tones["target"]), Vector3(0.0, 0.9, 0.0))
-				post.put(_post(0.35, 0.35, 0.14, chalk), Vector3(0.0, 1.35, 0.0))
-				if lean > 0.0:
-					post.put(_ring(0.42, tones["glow"]), Vector3(0.0, 2.1, 0.0))
-				skin.put(post, Vector3.ZERO, ["stunned"] if lean > 0.0 else ["idle"])
+			skin.put(_post(0.6, 0.52, 0.3, ink), Vector3(0.0, -0.09, 0.0))
+			skin.put(_lump(tones), Vector3.UP * 0.3)
 	return skin
 
 
@@ -754,109 +608,16 @@ static func _reeds(id: String, tone: Material) -> MultiMeshInstance3D:
 	return reeds
 
 
-## 차면 fire.gd가 불씨가 튄 쪽을 앞으로 돌린다. 튄 자리는 실제로 표적을 멈추는 거리와 각도까지만 놓는다.
-## 그 판정은 높낮이를 보지 않는다. 여기서는 평면의 자리만 정하고 높이는 찰 때 _settle_embers()가 바닥에서 잰다.
-static func _stand_in_fire(skin: Proxy, piece: Node3D, tones: Dictionary) -> void:
-	piece.kick_effect.connect(skin.on_kick)
-	for turn: float in [0.0, 60.0, 120.0]:
-		var stick := _post(0.07, 0.07, 1.0, tones["ink"])
-		stick.rotation_degrees = Vector3(0.0, turn, 90.0)
-		skin.put(stick, Vector3(0.0, 0.08, 0.0))
-	skin.put(_post(0.3, 0.0, 0.9, tones["glow"]), Vector3(0.0, 0.55, 0.0), ["lit"])
-	skin.put(_lamp(8.0, 0.9), Vector3(0.0, 1.0, 0.0), ["lit"])
-	skin.embers = Node3D.new()
-	for far: float in [0.45, 0.72, 1.0]:
-		for side: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-			var ember := _ball(0.16, 0.16, tones["glow"])
-			var away := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(side * piece.SPREAD_DEG))
-			ember.position = away * piece.REACH * far
-			skin.embers.add_child(ember)
-	skin.put(skin.embers, Vector3.UP * 0.12)  # 불씨가 바닥에서 뜨는 높이. 퍼지는 동안에도 줄지 않는다
-	skin.embers.hide()
-
-
-## 바닥에 고인 웅덩이. 고리는 찰 수 있을 때만 보이고, 튄 물은 실제로 표적을 멈추는 부채꼴 안에만 놓는다.
-static func _stand_in_splash(skin: Proxy, piece: Node3D, tones: Dictionary) -> void:
-	skin.put(_post(0.84, 0.72, 0.3, tones["ink"]), Vector3.DOWN * 0.1)
-	for radius: float in [0.35, 0.63]:
-		skin.put(_ring(radius, tones["chalk"]), Vector3.UP * 0.075, ["set"])
-	skin.embers = Node3D.new()
-	for n: int in range(1, 6):
-		var reach: float = piece.REACH * n / 5.0
-		for side: int in [-1, 0, 1]:
-			var chip := _ball(0.25, 0.4, tones["chalk"])
-			var off: float = side * piece.spread(reach) * 0.85
-			chip.position = Vector3(off, 0.0, -sqrt(reach * reach - off * off))
-			skin.embers.add_child(chip)
-	skin.put(skin.embers, Vector3.UP * 0.14)
-	skin.embers.hide()
-
-
-## 쌓인 낙엽. 봉긋한 더미와 잎은 찰 수 있을 때만 보이고, 납작한 자리는 남아 돌아올 곳을 알린다.
-## 흩날린 잎은 실제로 표적을 멈추는 부채꼴 안에만 놓는다.
-static func _stand_in_leaf(skin: Leaves, piece: Node3D, tones: Dictionary) -> void:
-	skin.put(_post(0.95, 0.8, 0.3, tones["ink"]), Vector3.DOWN * 0.1)
-	skin.put(_ball(1.5, 0.8, tones["ink"]), Vector3.UP * 0.05, ["set"])
+## 낙엽더미. 정식 Skin을 붙이기 전까지 자리와 크기를 알린다.
+static func _stand_in_leaf(skin: Proxy, ink: Material, chalk: Material) -> void:
+	skin.put(_post(0.95, 0.8, 0.3, ink), Vector3.DOWN * 0.1)
+	skin.put(_ball(1.5, 0.8, ink), Vector3.UP * 0.05)
 	for n: int in 11:
 		var turn := n * 137.5  # 황금각이라 잎이 줄을 서지 않는다
 		var out := 0.66 * sqrt(n / 11.0)
-		var leaf := _slab(Vector3(0.4, 0.03, 0.24), tones["chalk"])
+		var leaf := _slab(Vector3(0.4, 0.03, 0.24), chalk)
 		leaf.rotation_degrees = Vector3(0.0, turn, -50.0 * out)  # 가장자리로 갈수록 더미를 따라 눕는다
-		skin.put(leaf, Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(turn)) * out + Vector3.UP * (0.47 - out * out * 0.5), ["set"])
-	skin.embers = Node3D.new()
-	for n: int in range(1, 6):
-		var along: float = piece.REACH * n / 5.0
-		for side: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-			var chip := _slab(Vector3(0.34, 0.03, 0.2), tones["chalk"])
-			chip.rotation_degrees = Vector3(18.0, n * 47.0 + side * 80.0, 12.0)
-			chip.position = Vector3(side * piece.spread(along) * 0.9, 0.0, -along).limit_length(piece.REACH)
-			skin.embers.add_child(chip)
-	skin.put(skin.embers, Vector3.UP * 0.14)
-	skin.embers.hide()
-
-
-## 쌓인 눈. 봉긋한 더미는 찰 수 있을 때만 보이고, 차면 눈덩이가 굴러가며 커진다. 납작한 자리는 남아 돌아올 곳을 알린다.
-## 양옆에 떨어진 눈은 표적을 멈추는 폭의 양 끝이라 멀수록 벌어진다.
-static func _stand_in_snow(skin: Rock, piece: Node3D, tones: Dictionary) -> void:
-	skin.put(_post(0.95, 0.8, 0.3, tones["ink"]), Vector3.DOWN * 0.1)
-	skin.put(_ball(1.5, 1.1, tones["chalk"]), Vector3.UP * 0.08, ["set"])
-	skin.put(_ball(0.85, 0.7, tones["chalk"]), Vector3(0.18, 0.5, 0.1), ["set"])
-	skin.swell = 0.25  # 7 m를 가면 지름 0.6 m가 1.6 m 남짓이 된다
-	skin.rolling = Node3D.new()
-	skin.rolling.add_child(_ball(Rock.RISE * 2.0, Rock.RISE * 2.0, tones["chalk"]))
-	skin.rolling.add_child(_ring(Rock.RISE + 0.02, tones["ink"]))  # 구르는 것이 보이게 두른 띠
-	skin.put(skin.rolling, Vector3.UP * Rock.RISE)
-	skin.rolling.hide()
-	skin.embers = Node3D.new()
-	for n: int in range(1, 6):
-		var along: float = piece.REACH * n / 5.0
-		for side: float in [-1.0, 1.0]:
-			var chip := _ball(0.36, 0.22, tones["chalk"])
-			chip.position = Vector3(side * piece.spread(along), 0.0, -along)
-			skin.embers.add_child(chip)
-	skin.put(skin.embers, Vector3.UP * 0.06)
-	skin.embers.hide()
-
-
-## 차는 돌은 어둡고 모난 덩어리라 희고 둥근 소원성취돌과 갈린다. 넓은 받침은 돌이 나간 동안에도 남아 돌아올 자리를 알린다.
-## 받침은 기운 바닥에서 뜨지 않도록 아래로 묻힌다. 부스러기는 실제로 표적을 멈추는 폭의 양 끝에만 놓는다.
-static func _stand_in_rock(skin: Rock, piece: Node3D, tones: Dictionary) -> void:
-	skin.put(_post(0.6, 0.52, 0.3, tones["ink"]), Vector3(0.0, -0.09, 0.0))
-	skin.put(_lump(tones), Vector3.UP * Rock.RISE, ["set"])
-	skin.rolling = _lump(tones)
-	skin.put(skin.rolling, Vector3.UP * Rock.RISE)
-	skin.rolling.hide()
-	var reach: float = piece.REACH
-	var wide: float = piece.HALF_WIDTH
-	skin.embers = Node3D.new()
-	for n: int in range(1, 6):
-		for side: float in [-1.0, 1.0]:
-			var chip := _slab(Vector3(0.24, 0.1, 0.16), tones["chalk"])
-			chip.rotation_degrees = Vector3(0.0, n * 47.0 * side, 0.0)
-			chip.position = Vector3(wide * side, 0.0, reach * n / -5.0)
-			skin.embers.add_child(chip)
-	skin.put(skin.embers, Vector3.UP * 0.06)
-	skin.embers.hide()
+		skin.put(leaf, Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(turn)) * out + Vector3.UP * (0.47 - out * out * 0.5))
 
 
 ## 모난 돌 한 덩이. 먹빛 덩어리 밖으로 분필빛 모서리가 비어져 나온다. 원점은 가운데다.
@@ -903,14 +664,6 @@ static func _ring(radius: float, tone: Material) -> MeshInstance3D:
 	mesh.rings = 20
 	mesh.ring_segments = 6
 	return Surface.part(mesh, tone)
-
-
-static func _lamp(reach: float, power: float) -> OmniLight3D:
-	var lamp := OmniLight3D.new()
-	lamp.omni_range = reach
-	lamp.light_energy = power
-	lamp.light_specular = 0.0
-	return lamp
 
 
 # 하늘 ---------------------------------------------------------------------

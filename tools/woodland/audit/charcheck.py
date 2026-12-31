@@ -25,8 +25,8 @@ import census
 census.SCRIPT = Path("tools/woodland/audit/charcheck.gd")
 NAMES = {"living": "산 나무", "burnt": "탄 나무", "trunk": "부러진 줄기", "stump": "밑동", "log": "통나무"}
 SIGHTS = ("단서 시선", "앞길 시선", "전투터 시선")
-KINDS = ("돌과 암반", "관목", "통나무와 줄기", "길", "다리", "전투터", "차는 줄", "물건 곁", *SIGHTS, "벽과 충돌 지물")
-SPOTS = {"arena": "전투터", "kick": "차는 줄", "prop": "물건 곁"}
+KINDS = ("돌과 암반", "관목", "통나무와 줄기", "길", "다리", "전투터", "물건 곁", *SIGHTS, "벽과 충돌 지물")
+SPOTS = {"arena": "전투터", "prop": "물건 곁"}
 SLIM = ("hornbeam", "zelkova", "willow")  # snag.gdshader와 weathered.gdshader의 waist가 .86인 나무
 LOW = 2.2  # 이 높이(m)까지를 사람이 부딪거나 마주 보는 몸통으로 본다
 GRAIN = 0.0025  # 겉에 찍는 점 하나의 넓이(㎡). 5 cm 간격이다

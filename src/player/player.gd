@@ -20,13 +20,13 @@ signal landed(drop: float)
 
 const CameraRig := preload("res://src/player/camera.gd")
 
-enum State { GROUND, AIR, CLIMB, MANTLE, DODGE, KICK, SWING }
+enum State { GROUND, AIR, CLIMB, MANTLE, DODGE }
 
 const LAYER_WORLD := 1 << 0
 const LAYER_CLIMB := 1 << 1
 const LAYER_PLAYER := 1 << 2
 const LAYER_BOUNDARY := 1 << 4
-const TAPS: Array[StringName] = [&"attack", &"jump", &"dodge", &"kick", &"interact"]
+const TAPS: Array[StringName] = [&"jump", &"dodge", &"interact"]
 
 const RADIUS := 0.35
 const HEIGHT := 1.8
@@ -46,11 +46,8 @@ const GRACE := 0.1  # 바닥을 막 벗어났거나 곧 닿을 때도 점프를 
 
 const DODGE_TIME := 0.35
 const DODGE_LENGTH := 4.0
-const ACT_TIME := 0.36
-const STRIKE_AT := 0.12  # 발과 칼이 닿는 순간. 이때 prop에 보낸다
 const HAND_REACH := 2.2
-const KICK_REACH := 2.0
-const FRONT := 0.3  # 앞쪽으로 치는 범위. 정면에서 좌우 73°까지다
+const FRONT := 0.3  # 앞쪽에서 손이 닿는 범위. 정면에서 좌우 73°까지다
 
 const STAMINA := 100.0
 const STAMINA_GAIN := 40.0
@@ -84,7 +81,7 @@ const HAND_SPOTS: Array[Vector2] = [
 const FOOT_SPOTS: Array[Vector2] = [
 	Vector2(0.17, -0.9), Vector2(0.17, -0.83), Vector2(0.17, -0.55), Vector2(0.06, -0.83), Vector2(0.06, -0.55), Vector2(0.17, -1.05), Vector2(0.06, -0.3)]
 const REST := Vector2(0.26, -0.39)  # 벽에서 뗀 손이 쉬는 몸 옆
-const IN_HAND := Vector3(-0.3, 1.0, -0.2)  # 작은 돌을 쥔 왼손. 발바닥에서 몸 방향으로 잰다. 칼은 오른손에 든다
+const IN_HAND := Vector3(-0.3, 1.0, -0.2)  # 작은 돌을 쥔 왼손. 발바닥에서 몸 방향으로 잰다.
 const AT_WAIST := Vector3(-0.1, -0.3, 0.06)  # 벽에서 돌을 차는 허리 뒤. 가슴에서 잰다. 캡슐 안이라 바위에 묻히지 않는다
 const STOW_TIME := 0.2  # 돌이 손과 허리 사이를 오가는 시간
 const SHOULDER := Vector2(0.19, 0.17)
@@ -201,8 +198,6 @@ var _off_floor := 0.0
 var _peak := 0.0  # 떨어지기 전 가장 높았던 발 높이
 var _wedged := 0.0
 var _dodge_way := Vector3.ZERO
-var _struck := false
-var _armed := false
 var _focus := ""
 var _stamina := STAMINA
 var _safe := Transform3D.IDENTITY
@@ -338,7 +333,6 @@ func snapshot() -> Dictionary:
 		"normal": normal,
 		"contacts": contacts,
 		"carrying": _carrying(),
-		"armed": _armed,
 		"focus": _focus,
 		"safe": _safe.origin,
 	}
@@ -352,8 +346,6 @@ func _physics_process(delta: float) -> void:
 	if not _journey.traveling:
 		camera.look(delta)
 		_tick(delta)
-		if _carrying():
-			_armed = false
 		_stow_stone(delta)
 		if global_position.y < _kill_y:
 			place(_safe)
@@ -382,15 +374,12 @@ func _tick(delta: float) -> void:
 			_tick_path(delta)
 		State.DODGE:
 			_tick_dodge(delta)
-		State.KICK, State.SWING:
-			_tick_act(delta)
 
 
 func _go(state: State) -> void:
 	_state = state
 	_clock = 0.0
 	_push = 0.0
-	_struck = false
 	_wedged = 0.0
 
 
@@ -438,12 +427,6 @@ func _tick_ground(delta: float) -> void:
 		_go(State.DODGE)
 		_clock = delta
 		_tick_dodge(delta)
-	elif _tapped[&"attack"]:
-		_map.drop_carried()
-		_armed = true
-		_go(State.SWING)
-	elif _tapped[&"kick"]:
-		_go(State.KICK)
 	elif _jump_wish > 0.0:
 		_jump(delta)
 	else:
@@ -506,27 +489,11 @@ func _tick_dodge(delta: float) -> void:
 	var share := clampf((_clock - delta * 0.5) / DODGE_TIME, 0.0, 1.0)
 	_drive(_dodge_way * DODGE_LENGTH / DODGE_TIME * lerpf(1.6, 0.4, share), INF, delta)
 	if _clock > DODGE_TIME - 0.001:
-		_go(_footing())
+		_go(State.GROUND if _off_floor <= GRACE else State.AIR)
 
 
-## 발차기와 칼질. 발을 멈추고 STRIKE_AT에 한 번 닿는다.
-func _tick_act(delta: float) -> void:
-	_rest(delta)
-	_drive(Vector3.ZERO, GROUND_ACCEL * delta, delta)
-	if not _struck and _clock >= STRIKE_AT:
-		_struck = true
-		_strike()
-	if _clock >= ACT_TIME:
-		_go(_footing())
-
-
-## 동작이 끝난 뒤의 상태. 공중에서 끝났으면 회피, 발차기, 점프를 이어 받는 땅으로 돌아가지 않는다.
-func _footing() -> State:
-	return State.GROUND if _off_floor <= GRACE else State.AIR
-
-
-## 땅에서 한 틱 간다. 수평 속도는 target 쪽으로 change까지만 바뀐다. 발밑이 비어 있던 시간도 센다. 회피와 발차기
-## 도중에도 세야 그동안 절벽을 벗어난 것을 안다.
+## 땅에서 한 틱 간다. 수평 속도는 target 쪽으로 change까지만 바뀐다. 발밑이 비어 있던 시간도 센다. 회피 도중에도
+## 세야 그동안 절벽을 벗어난 것을 안다.
 func _drive(target: Vector3, change: float, delta: float) -> void:
 	var flat := _flat(velocity).move_toward(target, change)
 	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - GRAVITY * delta, flat.z)
@@ -623,7 +590,6 @@ func _begin_wall(face: Dictionary, normal: Vector3) -> void:
 	_ahead = normal
 	_touch = face["normal"]
 	_touching = false
-	_armed = false  # 두 손이 모두 벽을 짚는다
 	velocity = Vector3.ZERO
 	if _ascent != _wall:
 		_ascent = _wall
@@ -1427,7 +1393,7 @@ func _carrying() -> bool:
 	return _journey.carried() != ""
 
 
-## 돌은 움직임을 막지 않고 지니는 자리만 바뀐다. 손을 놓치거나 턱에 올라서면 다시 손으로 온다. 놓는 것은 attack과 interact뿐이다.
+## 돌은 움직임을 막지 않고 지니는 자리만 바뀐다. 손을 놓치거나 턱에 올라서면 다시 손으로 온다. 내려놓을 때는 interact를 쓴다.
 func _stow_stone(delta: float) -> void:
 	_stow = move_toward(_stow, 1.0 if _on_wall() else 0.0, delta / STOW_TIME)
 	var lean := _wall_basis(_normal) if _state == State.CLIMB else Basis(Vector3.UP, rotation.y)
@@ -1454,14 +1420,6 @@ func _interact() -> void:
 		prop.interact()
 	else:
 		_map.drop_carried()
-
-
-func _strike() -> void:
-	var kicking := _state == State.KICK
-	for prop in _props_ahead(KICK_REACH if kicking else HAND_REACH):
-		var taken: bool = prop.kick(global_position) if kicking else prop.hit(global_position)
-		if taken:
-			return
 
 
 ## 앞쪽 reach 안의 prop. 가까운 순서다. 발밑의 것은 방향을 따지지 않는다.

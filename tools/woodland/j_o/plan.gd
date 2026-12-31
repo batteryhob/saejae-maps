@@ -9,7 +9,7 @@ const BIN := 24.
 const TAKEN := Land.KEEP | Land.CLIFF | Land.BRINK | Land.WATER
 const SUNWARD := Vector2(-.5682, .8229)  # 지면에서 해를 보는 쪽. grove.gd의 _shelter()와 같다
 const RUFFLE := .42  # 해질녘의 단풍과 황엽은 수관 셰이더가 잎 뭉치를 이만큼까지 밀어낸다. survey.gd와 같은 값이다
-const STUBBORN: Array[String] = ["invalid", "edge", "slope", "path", "brink", "arena", "kick"]  # 크기를 바꿔도 풀리지 않는 까닭
+const STUBBORN: Array[String] = ["invalid", "edge", "slope", "path", "brink", "arena"]  # 크기를 바꿔도 풀리지 않는 까닭
 var site
 var land
 var guard

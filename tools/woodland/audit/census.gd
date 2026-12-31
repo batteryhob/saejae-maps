@@ -21,7 +21,7 @@ const NEAR := 0
 const FAR := 1
 const SCENE := 2
 # 땅의 표시. 앞의 아홉은 land.gd가 풀을 막는 까닭이고, HELD와 TROD는 아트가 비운 자리와 길 가운데다. census.py와 같다
-const BARS := ["edge", "slope", "path", "water", "arena", "kick", "prop", "solid", "brink"]
+const BARS := ["edge", "slope", "path", "water", "arena", "prop", "solid", "brink"]
 const HELD := 1 << 12
 const TROD := 1 << 13
 const WALK := 1 << 14  # 길에서 걸어서 이어지는 땅

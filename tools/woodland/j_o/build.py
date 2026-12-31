@@ -182,7 +182,7 @@ def space(folder, m):
 
 
 def crossings(folder, m, label):
-    """실제 나무와 돌의 면이 시선, 걷는 길, 전투터, 차는 자리, 언 개울, 빠져나오는 틈을 넘는 것들."""
+    """실제 나무와 돌의 면이 시선, 걷는 길, 전투터, 언 개울, 빠져나오는 틈을 넘는 것들."""
     work = folder / m
     result = subprocess.run([folder / "sight", work / f"{label}.bin", space(folder, m)],
                             stdout=subprocess.PIPE, text=True, timeout=1200)

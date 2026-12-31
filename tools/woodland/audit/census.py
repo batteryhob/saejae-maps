@@ -63,7 +63,7 @@ PETALS = ("petals.gdshader", "drift.gdshader")
 PROPS = "Props/"
 
 NEAR, FAR, SCENE = 0, 1, 2  # census.gd의 출처
-BARS = "맵 밖|벽과 50도 넘는 비탈|길|물|전투터|차는 줄|물건 곁|지물|벼랑 끝".split("|")  # census.gd의 BARS 차례
+BARS = "맵 밖|벽과 50도 넘는 비탈|길|물|전투터|물건 곁|지물|벼랑 끝".split("|")  # census.gd의 BARS 차례
 PATH, HELD, TROD, WALK = 1 << 2, 1 << 12, 1 << 13, 1 << 14
 STEEP = {"d": 50.0}  # 심기 코드가 풀을 세우는 가장 가파른 비탈. 다른 맵은 39도(기울기 .81)
 LANDS = ["길섶", "숲 바닥", "바위턱", "돌 밑", "가파른 비탈", "아트가 비운 자리", "길 가운데", *BARS[1:2], *BARS[3:]]
@@ -206,7 +206,7 @@ class Ground:
         inner = np.stack(np.meshgrid(np.arange(5), np.arange(5)), -1).reshape(-1, 2) * CELL + CELL / 2
         self.at = (self.tiles[:, None] * TILE + inner[None]).reshape(-1, 2)
         bits = cell["bits"]
-        rules = [(BARS[n], bits & 1 << n) for n in (0, 1, 3, 4, 5, 6, 7, 8)]  # 앞에 적힌 까닭이 이긴다
+        rules = [(BARS[n], bits & 1 << n) for n in range(len(BARS)) if 1 << n != PATH]  # 앞에 적힌 까닭이 이긴다
         rules += [("길 가운데", bits & TROD), ("아트가 비운 자리", bits & HELD), ("가파른 비탈", cell["slope"] > STEEP.get(m, 39.0)), ("길섶", bits & PATH), ("바위턱", ~bits & WALK)]
         self.kind = np.select([test != 0 for _, test in rules], [name for name, _ in rules], "숲 바닥")
         stone = stone[stone["half"] < 3]  # 폭포를 따라 길게 깎은 바위는 원으로 볼 수 없다

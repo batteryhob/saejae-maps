@@ -13,7 +13,7 @@ const PATH := 1 << 3  # 길의 폭 안
 const WALK := 1 << 4  # 길에서 걸어서 이어지는 땅
 const CLIFF := 1 << 5  # 50도를 넘는 비탈과 벽
 const BRINK := 1 << 6  # 벼랑 끝. 2.5 m 안에서 3 m 넘게 떨어지는 걷는 땅이다. 풀과 눈이 덮으면 발밑을 못 본다
-const KEEP := 1 << 7  # 전투터, 돌을 차는 줄, 물건 곁
+const KEEP := 1 << 7  # 마당, 물건 곁
 const LOW := 1 << 8  # 여기부터 셋은 raster()에만 선다. 풀, 이끼, 잔돌을 놓을 수 있다
 const TREE := 1 << 9  # 나무를 세울 수 있다
 const ROCK := 1 << 10  # 큰 바위를 놓을 수 있다
@@ -113,7 +113,7 @@ func at(x: float, z: float) -> Dictionary:
 
 
 ## 이 자리에 놓으면 안 되는 까닭들. 비었으면 놓아도 된다. what은 low(풀, 이끼, 잔돌), tree, rock이고 size는 [반지름, 키]다.
-## invalid 잘못된 종류·좌표·규격, edge 맵 밖, slope 비탈, path 길·다리, water 물·미확정 하상, arena 전투터, kick 차는 줄, prop 물건 곁, wall 벽 앞뒤, solid 이미 놓인 지물, brink 벼랑 끝,
+## invalid 잘못된 종류·좌표·규격, edge 맵 밖, slope 비탈, path 길·다리, water 물·미확정 하상, arena 마당, prop 물건 곁, wall 벽 앞뒤, solid 이미 놓인 지물, brink 벼랑 끝,
 ## sight 관찰 지점의 시선, ahead 앞길을 보는 시선, camera 카메라가 드는 자리
 func bars(x: float, z: float, what := "low", size := Vector2.ZERO) -> PackedStringArray:
 	if not SIZE.has(what) or not is_finite(x) or not is_finite(z):
@@ -399,19 +399,11 @@ func _add_spots(data: Dictionary) -> void:
 	for row: Dictionary in data["arenas"]:
 		var mid := Vector2(row["center"].x, row["center"].z)
 		_spots.append(["arena", mid, mid, row["clear"]])
-	# schema.gd가 검증한 전투터별 기믹을 사용한다. 인접 전투터의 더 가까운 돌과 섞지 않는다.
-	var origins := {}
 	for row: Dictionary in data["props"]:
-		if row["kind"] in ["fire", "kickrock", "splash", "leaf", "snow"]:
-			origins[row["arena"]] = Vector2(row["pos"].x, row["pos"].z)
-	for row: Dictionary in data["props"]:
-		if row["pos"] is String or row["kind"] in ["hint", "kickrock", "splash", "leaf", "snow"]:
+		if row["pos"] is String or row["kind"] == "hint":
 			continue
 		var p := Vector2(row["pos"].x, row["pos"].z)
-		if row["kind"] != "dummy":
-			_spots.append(["prop", p, p, 5.0 if row["kind"] == "portal" else 3.0])
-			continue
-		_spots.append(["kick", origins[row["arena"]], p, 2.0])
+		_spots.append(["prop", p, p, 5.0 if row["kind"] == "portal" else 3.0])
 
 
 ## 길 바닥에서 걸어서 이어지는 지면 칸.

@@ -21,8 +21,9 @@ const Solids := preload("res://src/geo/solids.gd")
 const Player := preload("res://src/player/player.gd")
 const Blockout := preload("res://src/view/blockout.gd")
 const Hud := preload("res://src/view/hud.gd")
+const Marker := preload("res://src/props/marker.gd")
 const PROPS := {
-	"start": preload("res://src/props/start.gd"),
+	"start": Marker,
 	"portal": preload("res://src/props/portal.gd"),
 	"gate": preload("res://src/props/gate.gd"),
 	"prayer": preload("res://src/props/prayer.gd"),
@@ -31,12 +32,7 @@ const PROPS := {
 	"loot": preload("res://src/props/loot.gd"),
 	"fox": preload("res://src/props/fox.gd"),
 	"npc": preload("res://src/props/npc.gd"),
-	"fire": preload("res://src/props/fire.gd"),
-	"kickrock": preload("res://src/props/kickrock.gd"),
-	"splash": preload("res://src/props/splash.gd"),
-	"leaf": preload("res://src/props/leaf.gd"),
-	"snow": preload("res://src/props/snow.gd"),
-	"dummy": preload("res://src/props/dummy.gd"),
+	"kickrock": Marker, "splash": Marker, "leaf": Marker, "snow": Marker,
 	"hint": preload("res://src/props/hint.gd"),
 }
 # 교체 장면이 꼭 있어야 하는 자리. kind는 모든 맵, <맵>/<id>는 그 맵의 것이다. 적지 않은 자리는 비어 있어도 된다.
@@ -238,7 +234,7 @@ func anchor(id: String) -> Vector3:
 	var row: Dictionary = _rows.get(id, {})
 	match _lists.get(id, ""):
 		"props":
-			return where(row)  # 다른 맵에 가 있는 돌의 원래 자리
+			return where(row)  # 적 후보 위치와 다른 맵에 가 있는 돌의 원래 자리
 		"walls":
 			return _wall_middle(row, 3)
 		"relief":
@@ -362,14 +358,14 @@ static func _lost(path: String) -> String:
 
 # 돌 내려놓기 ---------------------------------------------------------------
 
-## 든 돌을 내려놓는다. 플레이어가 attack과, 받을 물건이 없는 interact에서 부른다. 빈손이면 아무 일도 없다.
+## 든 돌을 내려놓는다. interact를 받을 물건이 없을 때 플레이어가 부른다. 빈손이면 아무 일도 없다.
 func drop_carried() -> void:
 	if _journey.carried() != "":
 		_journey.set_down(data["map"], drop_spot())
 
 
 ## 든 돌을 놓을 자리. 몸 앞, 발밑, 둘레 순으로 발에서 점프로 닿는 높이 안의 바닥을 찾는다.
-## 돌출부나 벼랑 끝에서 칼을 뽑아도 돌이 벽 아래로 떨어지지 않는다. 둘레가 다 비었으면 마지막으로 안전하게 선 자리다.
+## 돌출부나 벼랑 끝에서 내려놓아도 돌이 벽 아래로 떨어지지 않는다. 둘레가 다 비었으면 마지막으로 안전하게 선 자리다.
 func drop_spot() -> Vector3:
 	var chest := player.global_position + Vector3.UP
 	var ahead: Vector3 = -player.carry_point().basis.z
@@ -537,6 +533,8 @@ func _unfold(id: String, build: Callable) -> Node3D:
 
 func _build_props() -> void:
 	for row: Dictionary in data["props"]:
+		if row["kind"] == "dummy":  # 적 후보는 맵 데이터와 anchor에만 남긴다
+			continue
 		if row["kind"] != "stone" or _is_here(row["id"]):
 			_spawn(row)
 	# 돌은 출신이 아니라 기록을 보고 만든다. 다른 맵에서 들고 온 돌과 쌓은 돌이 여기서 생긴다
@@ -692,7 +690,7 @@ func _place_player() -> void:
 	player.name = "Player"
 	add_child(player)
 	# setup()은 트리에 붙은 뒤, place()보다 먼저 부른다. 셋 사이에 물리 틱은 없다.
-	# 입력은 player만 읽고 prop의 interact, kick, hit과 drop_carried()로 보낸다. 여기서는 읽지 않는다.
+	# 입력은 player만 읽고 prop의 interact()와 drop_carried()로 보낸다. 여기서는 읽지 않는다.
 	# 돌을 들었는지는 Journey.carried()가 정한다. player는 carry_point()로 손의 자리만 알려 준다.
 	# Journey.traveling이 true인 동안 player는 입력을 무시한다. arrive()가 푼다.
 	player.setup(self)

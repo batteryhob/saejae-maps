@@ -3,6 +3,7 @@ extends SceneTree
 ## godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/small_trees.gd -- abcdefghijklmno /tmp/forest
 ## survey_instance를 선언하면 불탄 자리도 생목으로 잡힌다. 일반 플레이의 식재 표만 읽는다.
 
+const Camp := preload("res://art/shared/campfire/campfire.gd")
 var ledge := {}
 
 
@@ -117,9 +118,12 @@ func record(path: String, k: String, ground, host) -> bool:
 			for p in floor_row.pts:
 				trails[floor_row.id].append([p[0], p[2]])
 	for item in data.props + data.solids:
-		if item.kind in ["plinth", "gate", "fire", "stone", "cave"]:
+		if item.kind in ["plinth", "gate", "stone", "cave"]:
 			var p = item.pos if item.has("pos") else item.at[0]
 			places[item.id] = [p[0], p[2]]
+	for child: Node in current_scene.get_node(^"Pieces/ground/Skin").get_children():
+		if child is Camp:
+			places[child.name] = [child.global_position.x, child.global_position.z]
 	var sites: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://jeongja/sites.json"))
 	if sites.has(k):
 		places["jeongja"] = [sites[k].pose[0], sites[k].pose[2]]

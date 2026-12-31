@@ -86,7 +86,7 @@ class Land:
         return best, front
 
     def _busy(self):
-        """전투터, 물건, 차는 줄, 다리. 실행 중의 풀도 비우는 자리라 여기에는 아무것도 보태지 않는다."""
+        """마당, 물건, 다리. 실행 중의 풀도 비우는 자리라 여기에는 아무것도 보태지 않는다."""
         out = np.zeros(self.y.shape, bool)
 
         def capsule(a, b, r):
@@ -97,11 +97,6 @@ class Land:
             capsule(row["c"][::2], row["c"][::2], row["clear"] + 2)
         for row in self.info["props"]:
             capsule(row["at"][::2], row["at"][::2], 5.8 if row["kind"] == "portal" else 3.8)
-        starts = [r["at"][::2] for r in self.info["props"] if r["kind"] in ("fire", "kickrock", "splash", "leaf", "snow")]
-        for row in self.info["props"]:
-            if row["kind"] == "dummy" and starts:
-                at = row["at"][::2]
-                capsule(min(starts, key=lambda s: math.dist(s, at)), at, 3)
         for row in self.info["links"]:
             capsule(row["from"][::2], row["to"][::2], row["w"] / 2 + 1.4)
         return out

@@ -33,34 +33,33 @@ const BEAT := {"id": "text", "why": "text", "pos": "vec3", "see": "list", "hide"
 const PROP := {"id": "text", "kind": "text", "pos": "vec3"}
 const PROP_MORE := {"start": {}, "portal": {"to": "text", "w": "number"}, "gate": {"w": "number", "requires": "list"},
 	"prayer": {}, "plinth": {}, "stone": {}, "loot": {"pos": "place", "item": "text"}, "fox": {"reveals": "list"},
-	"npc": {"role": "text", "lines": "list"}, "fire": {"arena": "text"}, "kickrock": {"arena": "text"},
+	"npc": {"role": "text", "lines": "list"}, "kickrock": {"arena": "text"},
 	"splash": {"arena": "text"}, "leaf": {"arena": "text"}, "snow": {"arena": "text"},
 	"dummy": {"arena": "text"}, "hint": {"r": "number", "text": "text"}}
 const KOREAN := {"text": "빈 칸이 아닌 문자열", "number": "유한한 수", "list": "배열",
 	"rect": "Rect2", "vec2": "유한한 Vector2", "vec3": "유한한 Vector3", "place": "유한한 Vector3나 돌출부 id"}
 
 const ACTIONS := ["move_left", "move_right", "move_forward", "move_back", "look_left", "look_right", "look_up",
-	"look_down", "attack", "jump", "dodge", "kick", "run", "interact", "map", "menu"]
+	"look_down", "jump", "dodge", "run", "interact", "map", "menu"]
 const SOLIDS := ["boulder", "pine", "house", "cave"]
 const TOLD := ["stone", "npc"]  # 여우가 알려 주는 종류. PER_MAP대로면 맵마다 둘을 합쳐 2개이고 여우는 그 2개를 다 알린다
 # 스테이지마다 다른 규칙. 맵은 제 글자가 든 행 하나만 따르고, 어느 행에도 없는 시험 맵은 첫 행을 따른다
 #   doors     접두사가 없는 id와 그 종류. 이 종류는 이 id만 쓴다
-#   kicked    전투터마다 하나씩 두는 차는 지물의 종류. 다른 스테이지의 것은 쓰지 못한다
+#   scenery   마당마다 하나 두는 계절 지물. 1스테이지는 따로 두지 않는다
 #   requires  관문의 조건. 맵의 것을 정렬해 견주므로 알파벳순으로 적는다. 비었으면 처음부터 열린 관문이다
 #   quest     관문이 찾는 loot의 id와 item. 이 item은 이 id에만 둔다
 const STAGES := [
 	{"maps": ["a", "b", "c"], "doors": {"start": "start", "AB": "portal", "BC": "portal", "BOSS": "gate"},
-		"kicked": "fire", "requires": ["climb", "fire"], "quest": {}},
+		"scenery": "", "requires": ["climb"], "quest": {}},
 	{"maps": ["d", "e", "f"], "doors": {"start": "start", "DE": "portal", "EF": "portal", "BOSS": "gate"},
-		"kicked": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}},
+		"scenery": "kickrock", "requires": ["skirt"], "quest": {"f_skirt": "skirt"}},
 	{"maps": ["g", "h", "i"], "doors": {"start": "start", "GH": "portal", "HI": "portal", "BOSS": "gate"},
-		"kicked": "splash", "requires": ["trace_g", "trace_h", "trace_i"],
+		"scenery": "splash", "requires": ["trace_g", "trace_h", "trace_i"],
 		"quest": {"g_trace": "trace_g", "h_trace": "trace_h", "i_trace": "trace_i"}},
 	{"maps": ["j", "k", "l"], "doors": {"start": "start", "JK": "portal", "KL": "portal", "BOSS": "gate"},
-		"kicked": "leaf", "requires": ["help", "story"], "quest": {"j_story": "story", "l_help": "help"}},
+		"scenery": "leaf", "requires": ["help", "story"], "quest": {"j_story": "story", "l_help": "help"}},
 	{"maps": ["m", "n", "o"], "doors": {"start": "start", "MN": "portal", "NO": "portal", "BOSS": "gate"},
-		"kicked": "snow", "requires": [], "quest": {}}]
-const KICKED := {"fire": "불", "kickrock": "차는 돌", "splash": "물웅덩이", "leaf": "낙엽더미", "snow": "눈더미"}  # 오류에 적는 이름. 차는 돌은 소원성취돌(stone)과 다른 종류다
+		"scenery": "snow", "requires": [], "quest": {}}]
 const PER_MAP := {  # 맵마다 정해진 개수. 종류마다 [최소, 최대]
 	"a": {"start": [1, 1], "house": [1, 1], "portal": [1, 1], "gate": [0, 0], "stone": [1, 1], "npc": [1, 1],
 		"hint": [2, 99]},
@@ -87,7 +86,7 @@ const NEIGHBORS := {"a": {"AB": "b"}, "b": {"AB": "a", "BC": "c"}, "c": {"BC": "
 	"m": {"MN": "n"}, "n": {"MN": "m", "NO": "o"}, "o": {"NO": "n"}}
 const ENTRY := {"a": "start", "b": "AB", "c": "BC", "d": "start", "e": "DE", "f": "EF", "g": "start", "h": "GH", "i": "HI",
 	"j": "start", "k": "JK", "l": "KL", "m": "start", "n": "MN", "o": "NO"}  # 맵마다 정해진 default_entry
-const TAUGHT := {"a": {"look_up": 99, "kick": 99}, "d": {"kick": 1}, "g": {"kick": 1}, "j": {"kick": 1}, "m": {"kick": 1}}  # 맵의 hint가 반드시 알리는 입력과 그 hint의 최대 개수
+const TAUGHT := {"a": {"look_up": 99}}  # 맵의 hint가 반드시 알리는 입력과 그 hint의 최대 개수
 
 
 ## 검사 한 번의 기록. 형식이 맞는 행만 rows에 남아 뒤의 검사가 안심하고 읽는다.
@@ -646,30 +645,33 @@ static func _check_arena(book: Book, row: Dictionary) -> void:
 		book.fail(id + ".exits", "서로 다른 출구가 2개 이상이어야 한다")
 	if clear < 14.0 - EPS:
 		book.fail(id + ".clear", "14 m 이상이어야 한다")
-	var kicked: String = book.stage["kicked"]
-	var called: String = KICKED[kicked]
-	var tally := {kicked: 0, "dummy": 0}
+	var scenery: String = book.stage["scenery"]
+	var sites := 0
+	var props := 0
 	for prop: Dictionary in book.rows["props"]:
 		if prop["pos"] is String:
 			continue
 		var kind: String = prop["kind"]
 		var near: bool = _flat(prop["pos"]).distance_to(_flat(center)) <= clear
-		if tally.has(kind) and prop["arena"] == id:
-			tally[kind] += 1
-			if not near:
-				book.fail(prop["id"] + ".pos", "%s의 clear 안에 있어야 한다" % id)
-		elif near and not kind in [kicked, "dummy", "hint"]:  # hint는 몸체 없는 판정이라 싸움을 막지 않는다
-			book.fail(prop["id"] + ".pos", "%s의 clear 안에는 %s과 표적만 둔다" % [id, called])
-	if tally[kicked] != 1 or tally["dummy"] < 2:
-		book.fail(id + ".props", "%s %d개, 표적 %d개다. %s 1개와 표적 2개 이상이어야 한다" % [
-			called, tally[kicked], tally["dummy"], called])
+		if kind in [scenery, "dummy"]:
+			if prop["arena"] == id:
+				sites += int(kind == "dummy")
+				props += int(kind == scenery)
+				if not near:
+					book.fail(prop["id"] + ".pos", "%s의 clear 안에 있어야 한다" % id)
+		elif near and kind != "hint":
+			book.fail(prop["id"] + ".pos", "%s의 clear 안에는 계절 지물과 적 후보 위치만 둔다" % id)
+	if sites < 2:
+		book.fail(id + ".props", "적 후보 위치가 %d개다. 2개 이상이어야 한다" % sites)
+	if scenery != "" and props != 1:
+		book.fail(id + ".props", "계절 지물 %s이 %d개다. 1개여야 한다" % [scenery, props])
 	for solid: Dictionary in book.rows["solids"]:
 		var size: Vector3 = solid["size"]
 		if not _table(Book.new(), "", solid["at"], 4, 1):
 			continue  # 형식 오류는 _check_pieces가 알린다
 		for at: Array in solid["at"]:
 			if Vector2(at[0], at[2]).distance_to(_flat(center)) - minf(size.x, size.z) * 0.5 < clear:
-				book.fail(solid["id"] + ".at", "%s의 clear 안에는 %s과 표적만 둔다" % [id, called])
+				book.fail(solid["id"] + ".at", "%s의 clear 안에 장애물을 둘 수 없다" % id)
 
 
 static func _flat(p: Vector3) -> Vector2:
@@ -720,9 +722,9 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 					_check_tokens(book, id + ".lines", text)
 				else:
 					book.fail(id + ".lines", "빈 칸이 아닌 문자열만 적는다")
-		"fire", "kickrock", "splash", "leaf", "snow", "dummy":
-			if KICKED.has(kind) and kind != book.stage["kicked"]:
-				book.fail(id + ".kind", "이 스테이지에서 차는 지물은 %s뿐이다" % book.stage["kicked"])
+		"kickrock", "splash", "leaf", "snow", "dummy":
+			if kind != "dummy" and kind != book.stage["scenery"]:
+				book.fail(id + ".kind", "이 스테이지에 없는 계절 지물이다")
 			_check_refs(book, id + ".arena", [row["arena"]], ["arena"])
 		"hint":
 			if row["r"] <= 0.0:
@@ -730,7 +732,7 @@ static func _check_prop(book: Book, row: Dictionary) -> void:
 			_check_tokens(book, id + ".text", row["text"])
 
 
-## HUD는 글 속의 {kick} 같은 토큰을 버튼 이름으로 바꾼다. 없는 입력이나 짝이 없는 중괄호는 그대로 화면에 남는다.
+## HUD는 글 속의 {look_up} 같은 토큰을 버튼 이름으로 바꾼다. 없는 입력이나 짝이 없는 중괄호는 그대로 화면에 남는다.
 static func _check_tokens(book: Book, where: String, text: String) -> void:
 	var rest := text
 	for action: String in ACTIONS:
@@ -1098,7 +1100,7 @@ static func _rest_y(book: Book, ground: Ground, p: Vector3, decks: bool) -> floa
 	return best
 
 
-## 전투터의 clear 원이 선언한 바닥 위에 온전히 놓이는가.
+## 마당의 clear 원이 선언한 바닥 위에 온전히 놓이는가.
 static func _check_clear(book: Book, ground: Ground) -> void:
 	for row: Dictionary in book.rows["arenas"]:
 		var center: Vector3 = row["center"]

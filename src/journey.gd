@@ -4,7 +4,7 @@ extends Node
 ## 맵, 플레이어, 표현의 노드를 찾지 않는다. 필요한 값은 인자로 받고, 맵을 열거나 저장을 읽고 쓸 때만 맵 데이터와 대조한다.
 ## 한 번에 한 스테이지의 진행만 든다. 저장 파일도 스테이지마다 따로 있고, 서로의 맵과 id는 받지 않는다.
 
-## key는 MARKS의 이름, "stones", "fog" 중 하나다. id는 lesson이면 "climb"이나 "fire", fog면 맵 이름이다.
+## key는 MARKS의 이름, "stones", "fog" 중 하나다. id는 lesson이면 "climb", fog면 맵 이름이다.
 signal changed(key: String, id: String)
 signal notice(text: String)
 signal saved(prayer_id: String)
@@ -18,8 +18,9 @@ const STAGES := {1: ["a", "b", "c"], 2: ["d", "e", "f"], 3: ["g", "h", "i"], 4: 
 const SAVE_PATH := "user://s%d.json"  # 번호는 스테이지다
 const TEMP_PATH := "user://s%d.json.tmp"
 const MAP_PATH := "res://maps/%s.tscn"
-const MARKS := {"lesson": "", "taken": "loot", "found": "fox", "met": "npc", "hinted": "hint"}  # 기록의 이름 → 그 id로 맵에 놓인 prop의 kind. lesson만 물건이 아니라 LESSONS를 적는다
-const LESSONS: Array[String] = ["climb", "fire"]
+const MARKS := {"lesson": "", "taken": "loot", "found": "fox", "met": "npc", "hinted": "hint"}  # 기록의 이름 → 그 id로 맵에 놓인 prop의 kind. lesson은 물건 대신 배운 것을 적는다
+# 예전 저장에 남은 기록은 같은 스테이지에서만 읽고 보존한다. 지금 쓰는 지물로 취급하지 않는다.
+const OLD_HINTS := {1: ["a_hint4", "a_hint5", "a_hint6"], 2: ["d_hint1"], 3: ["g_hint2"], 4: ["j_hint2"], 5: ["m_hint1"]}
 const VEIL_SECONDS := 0.35  # Veil이 화면을 다 가릴 때까지 기다리는 시간
 const FOG_STRIDE := 256  # 안개 칸 번호는 ix + iz * 256
 const STAGE_STONES := 4  # 기획서의 스테이지 최대치. 맵 데이터에 돌이 더 있어도 저장은 이보다 많이 받지 않는다
@@ -427,9 +428,13 @@ static func _unpack_stone(raw: Variant, number: int) -> Dictionary:
 	return {"at": "ground", "map": raw["map"], "pos": spot}
 
 
-## 지금 게임이 그 기록에 적는 id인가. 출신 맵은 id 앞글자다.
+## 현재 기록과 예전 저장의 알려진 항목만 받는다. 출신 맵은 id 앞글자다.
 static func _is_markable(key: String, id: String, number: int) -> bool:
-	return id in LESSONS if key == "lesson" else _is_placed(id.get_slice("_", 0), id, MARKS[key], number)
+	if key == "lesson":
+		return id == "climb" or (number == 1 and id == "fire")
+	if key == "hinted" and id in OLD_HINTS[number]:
+		return true
+	return _is_placed(id.get_slice("_", 0), id, MARKS[key], number)
 
 
 ## 그 맵의 데이터에 그 종류로 놓인 id인가

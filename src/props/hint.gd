@@ -1,5 +1,5 @@
 extends "res://src/props/prop.gd"
-## 처음 들어설 때 한 번 뜨는 안내. {kick} 같은 토큰은 HUD가 버튼 이름으로 바꾼다.
+## 처음 들어설 때 한 번 뜨는 안내. {look_up} 같은 토큰은 HUD가 버튼 이름으로 바꾼다.
 
 
 func state() -> String:

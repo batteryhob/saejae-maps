@@ -7,7 +7,7 @@ extends SceneTree
 ##
 ## 카메라는 src/player/camera.gd가 정한다. 그 화면에서 표식 둘레만 잘라 그리므로 표식은 화면 어디에나 있고 한 장이 수십 ms다.
 ##
-##   … --script tools/woodland/audit/gl_sight.gd -- <맵 글자> <결과 폴더> [--only=a_b26-a_fire3,…] [--full] [--sight=<qa/confirmed>]
+##   … --script tools/woodland/audit/gl_sight.gd -- <맵 글자> <결과 폴더> [--only=a_b26-a_a3,…] [--full] [--sight=<qa/confirmed>]
 ##   --full --only=… --locked=<이전 결과 JSON> 은 이전 첫 각도로 한 번만 잰다. 회전·이동 대체 없음.
 ##
 ## 판정의 뜻, 한계와 재검 방법은 docs/nature/glsight.md에 있다.
@@ -418,7 +418,7 @@ func _clue(target: String) -> Dictionary:
 
 
 ## 놓인 물건은 모델의 윤곽으로 잰다. 모델이 너무 작거나 지형에 묻혔을 때만 약속한 자리의 공으로 잰다.
-## 작은 모델까지 공으로 재면, 모델은 줄기 뒤에 있는데 키운 공의 테두리가 비어져 나와 보인다고 나온다(a_b26-a_fire3).
+## 작은 모델까지 공으로 재면, 모델은 줄기 뒤에 있는데 키운 공의 테두리가 비어져 나와 보인다고 나온다.
 func _measure(pose: Dictionary, clue: Dictionary, names: Array) -> Dictionary:
 	var prop: bool = clue.kind == "props" and clue.own != null
 	var got := _draw(pose, clue, names, "own" if prop else "both")
