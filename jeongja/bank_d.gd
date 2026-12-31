@@ -45,10 +45,11 @@ func _ready() -> void:
             if not fields.has(key): fields[key]=[]
             var pose := Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*h)
             fields[key].append(global_transform.affine_inverse()*Transform3D(pose,p-Vector3.UP*.029))
+    var grove := level.get_node("Pieces/ground/Skin/Dressing")  # field.gd paints its own copies
     for k in fields:
         var data := MultiMesh.new()
         data.transform_format=MultiMesh.TRANSFORM_3D
-        data.mesh=load("res://art/shared/plants/"+k+".res")
+        data.mesh=grove.resource(k)
         data.instance_count=fields[k].size()
         for i in data.instance_count:
             data.set_instance_transform(i, fields[k][i])

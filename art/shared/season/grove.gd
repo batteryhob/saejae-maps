@@ -47,7 +47,6 @@ var companions
 var layout
 var tree_blocks := {}
 var forest := StreamGrid.new()
-var tree_cells := forest.cells
 var last := Vector2i(99999,99999)
 var stem_seed := 0
 var lower_counts := {}
@@ -304,22 +303,16 @@ func _stone_link(link: Dictionary) -> void:
 func _paint(original:ShaderMaterial):
 	if paints.has(original):return paints[original]
 	var mat=original.duplicate()
-	var params={}
-	for u in original.shader.get_shader_uniform_list():
-		var v=original.get_shader_parameter(u.name)
-		if v!=null:params[u.name]=v
 	var name_only=original.shader.resource_path.get_file()
-	if name_only in ["leaves.gdshader","herbs.gdshader","wood.gdshader"]:
-		var rime=climate>.35 and name_only=="herbs.gdshader"
-		var dust=climate>.6 and original.resource_path.ends_with("/pine.tres")
-		var look="snow" if rime or dust else "looks/light"
-		mat.shader=load("res://art/d/"+look+"/"+name_only)
-		for key in params:mat.set_shader_parameter(key,params[key])
-		# Replace any exposure map retained by the shared material, even
-		# when this build has no local survey texture.
-		if name_only=="herbs.gdshader":
-			mat.set_shader_parameter("site",site_wash)
-			mat.set_shader_parameter("site_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
+	# 눈 덮인 풀과 한겨울의 소나무만 눈의 붓으로 바꾼다. 재질에 적힌 값은 셰이더를 갈아도 남는다.
+	var rime=climate>.35 and name_only=="herbs.gdshader"
+	var dust=climate>.6 and original.resource_path.ends_with("/pine.tres")
+	if rime or dust:mat.shader=load("res://art/d/snow/"+name_only)
+	# Replace any exposure map retained by the shared material, even
+	# when this build has no local survey texture.
+	if name_only=="herbs.gdshader":
+		mat.set_shader_parameter("site",site_wash)
+		mat.set_shader_parameter("site_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
 	# The green-season grass uses the same fern rib and tuft brush in summer.
 	mat.set_shader_parameter("spring",climate==0. and not index in AUTUMN and (not summer or name_only=="herbs.gdshader"))
 	if summer and name_only in ["leaves.gdshader","grove.gdshader"]:

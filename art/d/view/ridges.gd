@@ -30,7 +30,7 @@ func curve(a:float, harmonics:Array)->float:
 		sum+=h[0]*sin(a*h[1]+h[2])
 	return sum
 
-func massif(root,season,layer):
+func massif(root,layer,snow):
 	var belt:Dictionary=BELTS[layer]
 	var far:float=belt.r
 	var wide:float=belt.wide
@@ -115,7 +115,7 @@ func massif(root,season,layer):
 	var mat=ShaderMaterial.new()
 	mat.shader=INK
 	mat.set_shader_parameter("paper",PAPER)
-	mat.set_shader_parameter("snow",season=="winter")
+	mat.set_shader_parameter("snow",snow)
 	var shape=MeshInstance3D.new()
 	shape.mesh=mesh
 	shape.material_override=mat
@@ -123,8 +123,8 @@ func massif(root,season,layer):
 	shape.name="Crags"+str(layer+1)
 	root.add_child(shape)
 
-func build(parent,season):
+func build(parent,snow:=false):
 	var peak=Node3D.new()
 	peak.name="DistantSpurs"
 	parent.add_child(peak)
-	for i in BELTS.size():massif(peak,season,i)
+	for i in BELTS.size():massif(peak,i,snow)

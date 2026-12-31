@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://art/shared/shaders/leaves.gdshader" id="1_bb80j"]
+[ext_resource type="Shader" path="res://art/d/looks/light/leaves.gdshader" id="1_bb80j"]
 [ext_resource type="Texture2D" path="res://art/shared/hanji.png" id="2_c233m"]
 [ext_resource type="Texture2D" path="res://art/shared/sprays.png" id="3_pko8u"]
 

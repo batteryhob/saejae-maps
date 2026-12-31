@@ -9,7 +9,7 @@ static func install(host, stage, trees: Array, thaw: float):
     var bounds: Rect2 = stage.data.bounds
     var center := bounds.get_center()
     var anchor := Vector3(center.x, stage.data.base_y - 2., center.y)
-    Ranges.new().build(host, "winter" if thaw > .35 else "spring")
+    Ranges.new().build(host, thaw > .35)
     var ranges: Node3D = host.get_node("DistantSpurs")
     # Keep even the nearest foot outside the map's 300 m terrain apron.
     # Rotate layers independently to avoid the same saddle on every trail.
