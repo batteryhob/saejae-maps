@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 import re
 from PIL import Image, ImageStat
+from runtime_files import BUILDINGS, has_buildings, player_file
 
 
 GROUPS = ("abc", "def", "ghi", "jkl", "mno")
 MOTION = "".join(GROUPS)
-BUILDINGS = ("grotto", "gwan", "hongye", "jeongja", "seokdeung", "seonghwang")
 SHOT = re.compile(r"^NINE (\S+) .*?floor=(\d+) distance=([\d.]+) at=\(([^)]+)\) instances=")
 
 
@@ -42,7 +42,7 @@ def sources(root):
     sha = hashlib.sha256()
     # Keep the old section order for comparison captures made before buildings.
     parts = ("art", "main.tscn", "maps", "src", "fonts", "project.godot")
-    if (root/"art/a/a_cave.tscn").is_file() or any((root/name).exists() for name in BUILDINGS):
+    if has_buildings(root):
         parts += ("pieces", *BUILDINGS)
     elif (root/"pieces").is_dir():
         parts += ("pieces",)
@@ -51,12 +51,8 @@ def sources(root):
         require(p.exists(), f"missing runtime section {p}")
         paths = sorted(p.rglob("*")) if p.is_dir() else [p]
         for f in paths:
-            # Godot extracts embedded GLB pigments as <model>_<material>.jpg on import.
-            if (part in BUILDINGS and f.suffix == ".jpg"
-                    and f.stem.partition("_")[2] in ("Giwa", "Granite", "Pine", "Maru", "Celadon")
-                    and f.with_name(f.stem.split("_", 1)[0] + ".glb").is_file()):
-                continue
-            if f.is_file() and f.suffix not in (".uid", ".import"):
+            # Historical frame comparisons omit importer settings. Delivery hashes include them.
+            if f.is_file() and f.suffix != ".import" and player_file(f.relative_to(root), root):
                 sha.update(f.relative_to(root).as_posix().encode() + b"\0")
                 sha.update(hashlib.sha256(f.read_bytes()).digest())
     return sha.hexdigest()

@@ -29,4 +29,6 @@
 
 `shared/groves/<맵>.json`에는 성목의 이식 위치, `shared/edge/<맵>.json`에는 길섶의 추가 식생 배치가 있다. 기존 어린나무 배열은 비워 두며 [전용 관목](shared/shrubs/README.md)은 독립된 수형·재질과 맵별 장부로 관리한다. 이식 수는 전체 나무 수와 다르다. 지형과 길이 바뀌면 배치와 간섭을 다시 검사하고 해당 맵의 `contact.res`와 `wash.res`도 함께 갱신한다. D의 채색 자료는 `d/site/wash.res`에 있다. 물의 렌더링은 `shared/hydro/`에서 처리한다. 실제 수심과 이동은 맵이 소유한다. 계절과 폭포 뒤 암벽 명암은 `shared/season/`에서 조정한다.
 
-[전체 작업본과 검수 기록](https://github.com/batteryhob/saejae-maps/tree/integration/af-nature-15/docs/seasons)에서 원래의 인계 기준, 검사 도구와 화면을 확인할 수 있다. 실행 전용 압축 파일에는 에셋 사용 설명과 플레이 파일을 담았다. 전체 보고서와 제작·검사 도구는 개발 저장소에서 볼 수 있다.
+[아트 작업 인계](../tools/woodland/HANDOFF.md) · [계절 검수 기록](../docs/seasons/README.md) · [조각 교체 규칙](../docs/replacement.md)
+
+제작 도구와 보고서는 개발 저장소에 둔다. 게임 전용 ZIP에는 실행 파일과 필요한 라이선스만 담는다.

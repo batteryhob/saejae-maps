@@ -9,6 +9,10 @@ import play
 
 # Loot a quest-only route may take, same as QUEST in transit.gd. S5 has none.
 QUEST = {1:(), 2:('f_skirt',), 3:('g_trace','h_trace','i_trace'), 4:('j_story','l_help'), 5:()}
+# Physical buttons from docs/contracts.md §7. Axes do not emit button records.
+BUTTONS = dict(attack=2, jump=3, dodge=1, kick=0, run=7, interact=10, map=4, menu=6)
+AXES = {'move_left', 'move_right', 'move_forward', 'move_back',
+        'look_left', 'look_right', 'look_up', 'look_down'}
 
 
 def load(path):
@@ -76,7 +80,47 @@ def arena_space(name, events):
                 exits=[[v['exit'],round(v['beyond'],2)] for v in exits],not_walked=other)
 
 
-def review(run):
+def check_pad_launch(run, meta, argv):
+    """Match the recorded invocation to the frozen controller driver, not just its flag."""
+    for name in ('pad.gd', 'spring.gd', 'tail_sight.gd', 'transit.gd'):
+        digest = hashlib.sha256((play.ROOT / name).read_bytes()).hexdigest()
+        require(meta['sha256'].get(name) == digest, 'missing or different driver: ' + name)
+    root = run.resolve()
+    expected = ['godot', '--fixed-fps', '60', '--path', str(root / 'project')]
+    if not meta['render']:
+        expected.append('--headless')
+    expected += ['--script', str(root / 'pad.gd'), '--',
+                 f'--log={root / "000-new"}', f'--stage={meta["stage"]}']
+    require(meta['pad'] is True and argv == expected, 'expected controller launch for this run')
+
+
+def pad_frames(frames, events):
+    """pad.gd records each edge before the physics tick that consumes it."""
+    pressed = set()
+    accepted = False
+    changes = iter(events)
+    edge = next(changes, None)
+    for frame in frames:
+        tick, hold = frame['tick'], frame['hold']
+        while edge and edge['data']['at_tick'] == tick:
+            data = edge['data']
+            button, down = data['button'], data['pressed']
+            require(edge['tick'] == tick - 1 and type(button) is int and
+                    down is (button not in pressed), f'invalid button edge at tick {tick}')
+            pressed.symmetric_difference_update({button})
+            edge = next(changes, None)
+        require(all(type(v) in (int, float) and
+                    (v == 1 if k in BUTTONS else k in AXES and 0 < v <= 1)
+                    for k, v in hold.items()), f'invalid input at tick {tick}')
+        require(pressed == {BUTTONS[k] for k in hold if k in BUTTONS},
+                f'button trace differs at tick {tick}')
+        if frame['step'] == -1 and 'interact' in hold:
+            accepted = True
+        yield frame
+    require(accepted and not pressed and edge is None, 'incomplete controller trace')
+
+
+def review(run, *, all_stages=False):
     meta = load(run / 'manifest.json')
     stage = meta['stage']
     fields = play.FIELDS[stage]
@@ -92,6 +136,8 @@ def review(run):
     for i,phase in enumerate(planned):
         folder = run / f'{i:03d}-{phase["start"]}'
         argv = load(folder / 'argv.json')
+        if all_stages:
+            check_pad_launch(run, meta, argv)
         require('--stage='+str(stage) in argv[argv.index('--')+1:],'missing stage argument')
         require(load(folder / 'run.json')==dict(phase,fields=fields,stage=stage,
                     first_map=fields[0],tail=meta['tail']),'frozen phase differs')
@@ -104,9 +150,12 @@ def review(run):
         starts,ends,arrivals,trips,marks,fox,gate,actions = [],[],[],[],[],[],[],[]
         rock_cases, rock_suites, gate_feedback, quest, space = [], [], [], [], []
         counts = Counter()
+        buttons = []
         for event in lines(folder / 'events.jsonl'):
             k,v=event['event'],event['data']
             counts[k]+=1
+            if all_stages and k == 'button':
+                buttons.append(event)
             if k=='begin':
                 starts.append(event['step'])
             if k=='end':
@@ -184,7 +233,10 @@ def review(run):
         carry=Counter()
         min_stamina=None
         active=Counter()
-        for frame in lines(folder / 'frames.jsonl'):
+        frames = lines(folder / 'frames.jsonl')
+        if all_stages:
+            frames = pad_frames(frames, buttons)
+        for frame in frames:
             ticks+=1
             require(frame['tick']==ticks and (physics is None or frame['physics']==physics+1),
                     'non-consecutive physics samples')
@@ -223,17 +275,52 @@ def review(run):
                 plan_sha256=meta['sha256']['plan.json'],pad=meta['pad'],render=meta['render'],partial=meta.get('partial',False),phases=observed)
 
 
+def check_route(reports):
+    """Five fresh title starts. Never join arbitrary single-map checks into a finish."""
+    require([r['stage'] for r in reports] == list(play.FIELDS), 'need stages 1–5 in order')
+    require(len({r['engine'] for r in reports}) == 1, 'mixed Godot versions')
+    for report in reports:
+        stage = report['stage']
+        require(report['pad'] and not report['partial'] and len(report['phases']) == 1,
+                f'S{stage}: expected one full controller run')
+        phase = report['phases'][0]
+        maps = play.FIELDS[stage]
+        exits = [(a, (a+b).upper(), b) for a,b in zip(maps, maps[1:])]
+        arrivals = [[maps[0], 'start']] + [[b, door] for _,door,b in exits]
+        require(phase['mode'] == 'new' and phase['arrivals'] == arrivals and
+                phase['portals'] == ['>'.join(edge) for edge in exits], f'S{stage}: broken route')
+        require(phase['gate'].count('open') == phase['boss_events'] == 1 and phase['gate'][-1] == 'open',
+                f'S{stage}: finish signal missing or repeated')
+        needed = {('taken', k) for k in QUEST[stage]}
+        if stage == 1:
+            needed = {('lesson', 'fire'), ('lesson', 'climb')}
+        require(needed.issubset(map(tuple, phase['marks'])), f'S{stage}: missing progress')
+
+
 def main():
     parser=ArgumentParser(description=__doc__)
     parser.add_argument('runs',type=Path,nargs='+')
     parser.add_argument('--same-source',action='store_true',help='Require all runs to use identical game files.')
+    parser.add_argument('--all-stages', type=Path, metavar='INVENTORY',
+                        help='Check ordered title-to-gate runs 1–5 against inventory.py output.')
     args=parser.parse_args()
+    inventory = load(args.all_stages) if args.all_stages else None
     reports=[]
     for run in args.runs:
         try:
-            reports.append(review(run))
+            if args.all_stages:
+                manifest = load(run / 'manifest.json')['sha256']
+                game = {k.removeprefix('project/'): digest for k,digest in manifest.items()
+                        if k.startswith('project/')}
+                require(game == inventory, 'game differs from release inventory')
+            reports.append(review(run, all_stages=args.all_stages is not None))
         except (KeyError,ValueError,OSError) as exc:
             raise SystemExit(f'{run}: {exc}') from exc
+    if args.all_stages:
+        try:
+            check_route(reports)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
     if args.same_source and len({r['project_sha256'] for r in reports})!=1:
         raise SystemExit('Mixed game snapshots.')
     print(json.dumps(reports,indent=2,ensure_ascii=False))
