@@ -1,5 +1,6 @@
 extends Node3D
 ## 원래 자리에 있을 때만 선반 높이를 더한다. 판정과 운반 크기는 stone prop이 맡는다.
+const Candles = preload("res://grotto/candles.gd")
 const SHELF := 0.878
 const RIVER := [
 	preload("res://art/d/stone/stream_0.res"),
@@ -12,6 +13,9 @@ const Ink = preload("res://art/shared/season/ink.gd")
 const Built = preload("res://art/shared/season/built.gd")
 
 
+var _reflection: ShaderMaterial
+
+
 func _ready() -> void:
 	var stone := pebble(0, 0.53, 0.30)
 	stone.name = "Wish"
@@ -20,12 +24,19 @@ func _ready() -> void:
 	while stage and not stage.is_in_group(&"map"):
 		stage = stage.get_parent()
 	if stage:
+		if not stage.snapshot().playable:
+			await stage.playable
+		var candles := stage.get_node_or_null("Pieces/ground/Skin/Shrines/%s/Candles" % get_parent().id) as Candles
+		if candles:
+			_reflection = candles.reflection()
+			on_state(get_parent().state())
 		Built.settle(stage, self)
 
 
 func on_state(state: String) -> void:
 	var prop := get_parent()
 	var home: bool = state == "rest" and prop.journey.stone(prop.id).is_empty()
+	$Wish.material_overlay = _reflection if home else null
 	position.y = SHELF if home else (-0.15 if state == "carried" else -0.02)
 
 

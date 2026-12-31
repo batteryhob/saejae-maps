@@ -41,6 +41,8 @@ func _copy(day: Shader, path: String) -> Shader:
 func _kind(code: String) -> String:
 	if not _sunlit(code):
 		return "#define FL_FLAT\n"
+	if code.contains(LAND):
+		return "#define FL_LAND\n"
 	if code.contains("crown.gdshaderinc"):
 		return "#define FL_LEAF\n"
 	return "#define FL_TURF\n" if code.contains(MEADOW) else ""

@@ -4,6 +4,8 @@ extends Node3D
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Pavilion = preload("res://jeongja/jeongja_fit.gd")
+const Candles = preload("res://grotto/candles.gd")
+const Wish = preload("res://seonghwang/stone.gd")
 const HOUSE = preload("res://seonghwang/shrine.glb")
 const Built = preload("res://art/shared/season/built.gd")
 const Fringe = preload("res://art/shared/season/fringe.gd")
@@ -41,6 +43,7 @@ func _ready() -> void:
 				ink.trace(part, "boulder")
 		Pigments.paint(house)
 		house.add_child(_pads(level, house, pad))
+		Candles.shrine(house, level, Wish.SHELF)
 	await Built.settle(level, self)
 	for house: Node3D in get_children():
 		Fringe.sow(level, house, _tufts(level, house))

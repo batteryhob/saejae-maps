@@ -1,83 +1,118 @@
 extends Node3D
-## 기도굴 뒷벽 밑의 촛불. 낮은 돌 위에 세 자루가 서며 판정은 없다. 원점은 굴의 원점이고 뒷벽은 +z 1.5 m에 있다.
-##
-## 1스테이지에서는 firstlight.gd가 여기 달린 등을 찾아 굴 안과 입구 앞에 불빛을 칠한다. 등에 적은 den(굴의 자리와
-## 방위)으로 입구만큼만 새게 한다. 한낮의 붓은 등불을 볕으로 받아들이므로 나머지 맵에는 등을 달지 않는다.
+## 초의 좌표는 건물 로컬이다. 초를 든 건물만 밝히고 문·창을 통과한 빛은 실제 지면 위에 얹는다.
+## 성황당과 석등은 +Z가 앞, 기도굴은 -Z가 앞이다. 세 곳 모두 판정은 없다.
 
 const Ink = preload("res://art/shared/season/ink.gd")
 const SHELF = preload("res://art/d/stone/slab_1.res")
 const STONE = preload("res://art/d/stone/stone.tres")
-const DEEP := 1.34  # 굴 안에서 돌이 놓인 깊이(m). 걸어 들어가는 자리는 1.1 m에서 끝난다
-const STICKS := [Vector3(-0.21, 0.15, 0.02), Vector3(0.02, 0.23, 0.07), Vector3(0.20, 0.10, -0.03)]  # x, 키, z
-
-# 심지 위의 불꽃과 그 둘레의 옅은 빛. 늘 보는 쪽을 향하고, 저마다 다르게 흔들린다. 글로 만든 셰이더라 계절이 돌리지 않는다.
-const FLAME := """shader_type spatial;
-render_mode unshaded,blend_add,cull_disabled,depth_draw_never,shadows_disabled,fog_disabled;
-varying float own;
-void vertex(){
-	vec3 at=MODEL_MATRIX[3].xyz;
-	own=fract(at.x*3.7+at.z*5.1)*6.283;
-	vec3 to=CAMERA_POSITION_WORLD-at;
-	vec3 right=normalize(vec3(to.z,0.,-to.x)+vec3(.00001,0.,0.));
-	vec3 up=mix(vec3(0.,1.,0.),normalize(cross(normalize(to),right)),.35);
-	POSITION=PROJECTION_MATRIX*VIEW_MATRIX*vec4(at+right*VERTEX.x+up*VERTEX.y,1.);
-}
-void fragment(){
-	vec2 p=(UV-.5)*vec2(1.,-1.)*SPAN;
-	float gust=.6*sin(TIME*2.1+own)+.4*sin(TIME*5.7+2.3*own);
-	float up=clamp(p.y/.105,0.,1.);
-	p.x+=.012*gust*up*up;
-	float wide=.0175*sin(3.1416*pow(up,.62))*(1.-.25*up)+.0006;
-	float body=(1.-smoothstep(.55,1.,abs(p.x)/wide))*step(0.,p.y)*step(p.y,.105);
-	float heart=body*(1.-smoothstep(.10,.75,up))*(1.-smoothstep(.0,.8,abs(p.x)/wide));
-	float r=length(p-vec2(0.,.045))/(.5*SPAN);
-	float halo=pow(max(1.-r,0.),3.)*(.30+.035*gust);
-	ALBEDO=vec3(1.,.56,.20)*body+vec3(.35,.42,.38)*heart+vec3(1.,.50,.19)*halo;
-}
-"""
-const SPAN := 0.92  # 불꽃 한 장의 폭(m). 거의 다 옅은 빛이다
-
-static var _flame: Shader
+const PAPER = preload("res://art/shared/hanji.png")
+const FLAME = preload("res://grotto/flame.gdshader")
+const REFLECT = preload("res://grotto/reflect.gdshader")
+const SPILL = preload("res://grotto/spill.gdshader")
+const DEEP := 1.34  # 굴 안 받침돌의 깊이(m). 걸어 들어가는 자리는 1.1 m에서 끝난다.
+const WICK := 0.012
+const SPAN := 0.72
+# x, 초 몸통 높이, z (m)
+const SHRINE := [Vector3(-0.350, 0.16, 0.09), Vector3(0.350, 0.16, 0.09)]
+const LANTERN := [Vector3(0.0, 0.105, 0.0)]
+const CAVE := [Vector3(-0.21, 0.15, DEEP + 0.02), Vector3(0.02, 0.23, DEEP + 0.07),
+		Vector3(0.165, 0.10, DEEP + 0.045)]
+enum Site { SHRINE_BOX = 1, STONE_LAMP, GROTTO }
 
 
-## night: firstlight가 불빛을 칠하는 맵. den: 굴의 자리와 방위(라디안)
-static func light(den: Vector4, floor_y: float, night: bool) -> Node3D:
-	var group := new()
-	group.name = "Candles"
-	group.position = Vector3(0.0, floor_y, DEEP)
-	group._stand()
-	if night:
+static func shrine(house: Node3D, stage: Node, seat: float) -> void:
+	var candles := new()
+	candles._place(house, stage, Site.SHRINE_BOX, SHRINE, seat)
+
+
+static func lantern(lamp: Node3D, stage: Node) -> void:
+	var candles := new()
+	candles._place(lamp, stage, Site.STONE_LAMP, LANTERN, 1.638)
+
+
+static func cave(den: Node3D, stage: Node, floor_y: float) -> void:
+	var candles := new()
+	candles._place(den, stage, Site.GROTTO, CAVE, floor_y + 0.18)
+	# A~C의 FirstLight만 인물까지 비춘다. 같은 맵에서 모닥불과 함께 등 네 개를 나눠 쓴다.
+	if stage and stage.has_node(^"Pieces/ground/Skin/FirstLight"):
 		var lamp := OmniLight3D.new()
 		lamp.omni_range = 6.0
 		lamp.light_energy = 0.7
 		lamp.light_specular = 0.0
-		lamp.position = Vector3(0.0, 0.75, -0.42)
-		lamp.set_meta(&"den", den)
-		group.add_child(lamp)
-	return group
+		lamp.position = Vector3(0.0, floor_y + 0.75, DEEP - 0.42)
+		var at := den.global_position
+		lamp.set_meta(&"den", Vector4(at.x, at.y, at.z, den.global_rotation.y))
+		candles.add_child(lamp)
 
 
-func _stand() -> void:
+func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float) -> void:
+	name = "Candles"
+	host.add_child(self)
+	var bed := _shelf(seat) if site == Site.GROTTO else null
+	_stand(sticks, seat, bed)
+	if bed:
+		$Shelf.material_overlay = reflection()
+	var flame: Vector3 = $Flame2.position if bed else $Flame1.position
+	var wick := Vector4(absf(flame.x), flame.y + 0.04, flame.z, site)
+	# 불과 같은 좌표계에서 채색하는 부재만 받는다. 바깥 산, 처마 위, 돌을 집은 뒤의 빈 자리에는 번지지 않는다.
+	var parts: Array
+	match site:
+		Site.SHRINE_BOX: parts = [host.get_node(^"Timber"), host.get_node(^"Maru")]
+		Site.STONE_LAMP: parts = [host.get_node(^"Stone")]
+		Site.GROTTO: parts = [host.get_node(^"Granite/Rock")]
+	for part: MeshInstance3D in parts:
+		var coat := part.get_surface_override_material(0) as ShaderMaterial
+		coat.set_shader_parameter("candle", wick)
+	if stage:
+		_pool(stage, site)
+	for part: GeometryInstance3D in get_children():
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		part.visibility_range_end = 70.0
+
+
+func _shelf(seat: float) -> TriangleMesh:
 	var shelf := MeshInstance3D.new()
+	shelf.name = "Shelf"
 	shelf.mesh = SHELF
 	var box := SHELF.get_aabb()
 	shelf.scale = Vector3(0.86, 0.30, 0.38) / box.size
-	shelf.position = -box.get_center() * shelf.scale + Vector3(0.0, 0.03, 0.0)
+	shelf.position = -box.get_center() * shelf.scale + Vector3(0.0, seat - 0.15, DEEP)
 	var stone := STONE.duplicate() as ShaderMaterial
 	Ink.new().back(stone)
 	shelf.material_override = stone
 	shelf.set_meta(&"indoors", true)
 	add_child(shelf)
-	if not _flame:
-		_flame = Shader.new()
-		_flame.code = FLAME.replace("SPAN", str(SPAN))
-	var glow := ShaderMaterial.new()
-	glow.shader = _flame
-	var card := QuadMesh.new()
-	card.size = Vector2(SPAN, SPAN)
+	# 촛농의 원점에서 본 받침돌 표면. 세 초가 서로 다른 높이와 기울기에 놓인다.
+	var surface := TriangleMesh.new()
+	surface.create_from_faces(shelf.transform.translated(Vector3.DOWN * seat) * SHELF.get_faces())
+	return surface
+
+
+# 가장 가까운 돌 두 종류에만 실제 심지 위치를 넘긴다. 돌이 선반을 떠나면 반사광을 뗀다.
+func reflection() -> ShaderMaterial:
+	var lights := PackedVector3Array()
+	for fire: MeshInstance3D in find_children("Flame*", "MeshInstance3D", false, false):
+		lights.append(fire.global_position + Vector3.UP * 0.04)
+	var bounce := ShaderMaterial.new()
+	bounce.shader = REFLECT
+	bounce.set_shader_parameter("count", lights.size())
+	lights.resize(3)
+	bounce.set_shader_parameter("wicks", lights)
+	return bounce
+
+
+static func _height(bed: TriangleMesh, x: float, z: float) -> float:
+	if not bed:
+		return 0.0
+	var hit := bed.intersect_ray(Vector3(x, 0.08, z), Vector3.DOWN)
+	return hit.position.y
+
+
+func _stand(sticks: Array, seat: float, bed: TriangleMesh) -> void:
 	var wax := MeshInstance3D.new()
 	wax.name = "Wax"
-	wax.mesh = _sticks()
+	wax.mesh = _sticks(sticks, bed)
+	wax.position.y = seat
 	var tallow := StandardMaterial3D.new()
 	tallow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	tallow.vertex_color_use_as_albedo = true
@@ -85,36 +120,90 @@ func _stand() -> void:
 	tallow.disable_fog = true
 	wax.material_override = tallow
 	add_child(wax)
-	for stick: Vector3 in STICKS:
+
+	# 불꽃과 바닥빛은 발광색을 직접 쓴다. 그물에 붙여 계절별 표면 채색과 분리한다.
+	var glow := ShaderMaterial.new()
+	glow.shader = FLAME
+	var card := QuadMesh.new()
+	card.size = Vector2(SPAN, SPAN)
+	card.material = glow
+	for i in sticks.size():
+		var stick: Vector3 = sticks[i]
 		var fire := MeshInstance3D.new()
-		fire.name = "Flame%d" % (get_child_count() - 1)
+		fire.name = "Flame%d" % (i + 1)
 		fire.mesh = card
-		fire.material_override = glow
 		fire.extra_cull_margin = SPAN * 0.5
-		fire.position = Vector3(stick.x, 0.18 + stick.y + 0.012, stick.z)
+		fire.position = Vector3(stick.x, seat + _height(bed, stick.x, stick.z) + stick.y + WICK, stick.z)
 		add_child(fire)
-	for part: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		part.visibility_range_end = 70.0
 
 
-# 세 자루를 한 그물로 짓는다. 불에 가까운 윗동이 환하고 밑동은 굳은 촛농으로 퍼진다.
-static func _sticks() -> ArrayMesh:
+# 바닥빛은 건물의 열린 쪽으로만 뻗고, 기도굴의 돌바닥 위와 먹선 아래에 그린다.
+func _pool(stage: Node, site: Site) -> void:
+	var plane := PlaneMesh.new()
+	var center := 0.0
+	match site:
+		Site.SHRINE_BOX:
+			plane.size = Vector2(3.6, 2.8)
+			center = 1.4
+		Site.STONE_LAMP:
+			plane.size = Vector2(5.4, 5.4)
+		Site.GROTTO:
+			plane.size = Vector2(6.6, 7.6)
+			center = -2.0
+	plane.subdivide_width = ceili(plane.size.x * 6.0)
+	plane.subdivide_depth = ceili(plane.size.y * 6.0)
+	var arrays := plane.get_mesh_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in points.size():
+		points[i].z += center
+		var p := to_global(points[i])
+		points[i].y = stage.ground.height(p.x, p.z) - p.y + 0.027
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var paint := ShaderMaterial.new()
+	paint.shader = SPILL
+	paint.render_priority = -6
+	paint.set_shader_parameter("paper", PAPER)
+	paint.set_shader_parameter("site", int(site))
+	# 굴의 밤빛은 FirstLight가 이미 땅을 물들인다.
+	var night := stage.has_node(^"Pieces/ground/Skin/FirstLight")
+	var gain := 1.0 if stage.data.map in "jkl" else 0.66
+	if night:
+		gain = 0.40 if site == Site.GROTTO else 1.12
+	paint.set_shader_parameter("strength", gain)
+	mesh.surface_set_material(0, paint)
+	var pool := MeshInstance3D.new()
+	pool.name = "Spill"
+	pool.mesh = mesh
+	add_child(pool)
+
+
+# 한 받침의 초와 심지를 한 그물로 짓는다. 윗동은 꿀빛, 밑동은 굳은 촛농이다.
+static func _sticks(sticks: Array, bed: TriangleMesh) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const SIDES := 9
+	const SIDES := 12
 	var n := 0
-	for stick: Vector3 in STICKS:
+	for stick: Vector3 in sticks:
+		var bottom := _height(bed, stick.x, stick.z)
 		var rings := [
-			Vector2(0.050, 0.0), Vector2(0.034, 0.018), Vector2(0.027, 0.05),
-			Vector2(0.026, stick.y - 0.006), Vector2(0.021, stick.y), Vector2(0.0, stick.y - 0.004),
+			Vector2(0.047, 0.0), Vector2(0.034, 0.014), Vector2(0.027, 0.035),
+			Vector2(0.026, stick.y - 0.006), Vector2(0.022, stick.y), Vector2(0.003, stick.y - 0.004),
+			Vector2(0.002, stick.y + WICK), Vector2(0.0, stick.y + WICK),
 		]
 		for ring: Vector2 in rings:
 			var warm := smoothstep(0.0, 1.0, ring.y / stick.y)
 			for i in SIDES:
 				var way := Vector2.from_angle(TAU * i / SIDES)
-				st.set_color(Color(0.55, 0.43, 0.36).lerp(Color(1.0, 0.87, 0.62), warm))
-				st.add_vertex(Vector3(stick.x + way.x * ring.x, 0.18 + ring.y, stick.z + way.y * ring.x))
+				var tint := Color(0.58, 0.37, 0.23).lerp(Color(1.0, 0.88, 0.63), warm)
+				if ring.x <= 0.003:
+					tint = Color(0.25, 0.10, 0.04)
+				st.set_color(tint)
+				var v := Vector3(stick.x + way.x * ring.x, bottom + ring.y, stick.z + way.y * ring.x)
+				if bed and ring.y == 0.0:
+					v.y = _height(bed, v.x, v.z) - 0.002
+				st.add_vertex(v)
 		for r in rings.size() - 1:
 			for i in SIDES:
 				var a := n + r * SIDES + i
