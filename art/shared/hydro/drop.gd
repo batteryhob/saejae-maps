@@ -173,7 +173,8 @@ func hang(fall: Dictionary, last_row: Course.Row, pool: Array[Course.Row]) -> Di
 
 
 ## 측량한 발치와 달리 그물은 튀어나온 바위와 지면 위로 돌아 나온다.
-## 주 물줄기의 각 가닥이 소의 수위를 통과하는 곳을 모아 그 폭과 깊이에 포말을 놓는다.
+## 주 물줄기의 각 가닥이 소의 수위를 통과하는 곳을 모아 그 폭과 깊이에 포말을 놓는다. 물이 찬 폭은 줄마다, 좌우마다 다르다. 가장자리의
+## 가닥은 가운데보다 몇 줄 뒤에서 옆으로 더 나가 닿으므로, 가로도 한 줄의 폭이 아니라 닿은 자리에서 잰다.
 static func _landing(rows: Array[Row], bands: int, below: Dictionary) -> Dictionary:
 	var level: float = below["surface"]
 	var land := rows[-1]
@@ -188,24 +189,26 @@ static func _landing(rows: Array[Row], bands: int, below: Dictionary) -> Diction
 		out = -out
 	var foot := (land.at[0] + land.at[-1]) * 0.5
 	foot.y = level
-	var low := INF
-	var high := -INF
+	var low := Vector2(INF, INF)  # 닿은 자리들의 가로(side)와 앞뒤(out)
+	var high := -low
 	var extent := floori(bands / SPREAD)
 	for j in range(bands - extent, bands + extent + 1):
 		for n in range(1, rows.size()):
 			var a := rows[n - 1].at[j]
 			var b := rows[n].at[j]
 			if a.y > level and b.y <= level:
-				var hit := a.lerp(b, (a.y - level) / (a.y - b.y))
-				var reach := (hit - foot).dot(out)
-				low = minf(low, reach)
-				high = maxf(high, reach)
+				var hit := a.lerp(b, (a.y - level) / (a.y - b.y)) - foot
+				var reach := Vector2(hit.dot(side), hit.dot(out))
+				low = low.min(reach)
+				high = high.max(reach)
 				break
+	var half := land.half / SPREAD
 	var spread := 0.0
-	if high >= low:
-		foot += out * ((low + high) * 0.5)
-		spread = (high - low) * 0.5
-	return {"foot": foot, "side": side, "out": out, "half": land.half / SPREAD, "spread": spread}
+	if high.x > low.x:
+		foot += side * ((low.x + high.x) * 0.5) + out * ((low.y + high.y) * 0.5)
+		half = (high.x - low.x) * 0.5 * bands / (SPREAD * extent)  # 잰 가닥의 끝에서 붓이 뜯기 시작하는 자리까지
+		spread = (high.y - low.y) * 0.5
+	return {"foot": foot, "side": side, "out": out, "half": half, "spread": spread}
 
 
 static func _flat(p: Vector3) -> Vector2:
