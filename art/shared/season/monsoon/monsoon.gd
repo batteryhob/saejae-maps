@@ -5,6 +5,8 @@ extends Node3D
 ## 그림에만 닿는다. 지형, 충돌, 심은 자리와 수, 물길, 저장은 읽지도 고치지도 않는다.
 
 const Wet := preload("res://art/shared/season/monsoon/wet.gd")
+const Soak := preload("res://art/shared/season/soak.gd")
+const Wind := preload("res://art/shared/season/wind.gd")
 const SKY := preload("res://art/shared/season/monsoon/sky.gdshader")
 const RAIN := preload("res://art/shared/season/monsoon/rain.gdshader")
 const SPLASH := preload("res://art/shared/season/monsoon/splash.gdshader")
@@ -21,6 +23,7 @@ const EASE := 3.0  # 날씨가 자리를 따라잡는 시간(s)
 const NEAR := 5000  # 폭우에서 카메라 둘레에 서는 빗줄기의 수
 const FAR := 12000  # 깊이를 알리는 먼 비
 const DROPS := 1200  # 땅에 튀는 빗방울
+const PUSH := Vector2(0.85, 1.7)  # 비가 없을 때와 폭우에서 풀과 가지가 바람에 실리는 정도
 
 var now := Vector3.ZERO  # 구름, 비, 젖은 정도
 var wet: Wet
@@ -30,8 +33,8 @@ var low := 0.0  # 가장 낮은 문과 가장 높은 문의 높이(m)
 var high := 1.0
 
 var _shown := Vector3.INF  # 재질에 마지막으로 넘긴 날씨
-var _soaked := {}  # 날씨를 받는 재질
-var _met: Array = []  # 아직 살피지 않은 그림. 걸으면서 새로 서는 구획이 여기 모인다
+var _soak: Soak  # 날씨를 받는 재질
+var _swaying: Array[ShaderMaterial] = []  # 그 가운데 바람을 타는 것
 var _clock := 0.0
 var _fallen := Vector3.ZERO  # 비가 지금까지 떨어진 거리(m)
 var _suns := []  # [빛, 맑은 날의 세기]
@@ -57,7 +60,10 @@ func _process(delta: float) -> void:
 		_begin()
 	var want := at_height(stage.player.global_position.y)
 	now = want if first or now.distance_to(want) < 0.001 else now.lerp(want, 1.0 - exp(-delta / EASE))
-	if _soak_met() or now.distance_to(_shown) > 0.0015:
+	if _soak.gather():
+		_swaying.assign(_soak.paints.keys().filter(Wind.moves))
+		_shown = Vector3.INF
+	if now.distance_to(_shown) > 0.0015:
 		_show()
 	_fall(delta)
 
@@ -84,6 +90,7 @@ func _begin() -> void:
 	global_transform = Transform3D.IDENTITY
 	stage = study.stage
 	wet = Wet.new()
+	_soak = Soak.new(stage, wet, study.ink)
 	low = INF
 	high = -INF
 	for row: Dictionary in stage.data.props:
@@ -94,66 +101,18 @@ func _begin() -> void:
 	_pour()
 	var sunk: ShaderMaterial = _river.deep  # 카메라가 물에 잠긴 동안만 수면 뒤에 서므로 아래에서 만나지 못한다
 	while sunk:
-		_soak(sunk)
+		_soak.take(sunk)
 		sunk = sunk.next_pass
-	_met = stage.find_children("*", "GeometryInstance3D", true, false)
-	get_tree().node_added.connect(_meet)
-
-
-# 젖는 것 -------------------------------------------------------------------
-
-func _meet(node: Node) -> void:
-	if node is GeometryInstance3D:
-		_met.append(node)
-
-
-## 새로 선 그림의 재질을 적신다. 하나라도 새것이 있으면 참이다.
-func _soak_met() -> bool:
-	if _met.is_empty():
-		return false
-	var before := _soaked.size()
-	for view in _met:
-		if not is_instance_valid(view) or not stage.is_ancestor_of(view):
-			continue
-		_soak(view.material_override)
-		var mesh: Mesh = null
-		if view is MeshInstance3D:
-			mesh = view.mesh
-			for i: int in view.get_surface_override_material_count():
-				_soak(view.get_surface_override_material(i))
-		elif view is MultiMeshInstance3D and view.multimesh:
-			mesh = view.multimesh.mesh
-		if mesh:
-			for i: int in mesh.get_surface_count():
-				_soak(mesh.surface_get_material(i))
-	_met.clear()
-	return _soaked.size() > before
-
-
-## 산수 붓을 쓰는 재질이면 젖은 사본으로 돌린다. 몸에 딸린 먹선은 몸을 적신 뒤 새로 뜬다.
-## 그대로 두는 것은 셋이다. 파일에서 온 재질(다른 맵도 함께 쓴다), 글로 만든 셰이더(기물의 것이고 turn.gd가 경로로
-## 가르지 못한다), 먹선만 긋는 셰이더.
-func _soak(material: Material) -> void:
-	var paint := material as ShaderMaterial
-	if paint == null or paint.shader == null or _soaked.has(paint) or not paint.resource_path.is_empty():
-		return
-	if paint.shader.resource_path.is_empty() or paint.shader.code.contains("#define SS_BACK"):
-		return
-	var turned := wet.relight(paint.shader)
-	if turned == paint.shader:
-		return
-	_soaked[paint] = true
-	paint.shader = turned
-	if paint.next_pass and turned.code.contains("SS_BACK"):
-		study.ink.back(paint)
-		_soaked[paint.next_pass] = true
 
 
 func _show() -> void:
 	_shown = now
 	var value := Vector4(now.x, now.y, now.z, gloom(now))
-	for paint: ShaderMaterial in _soaked:
+	for paint: ShaderMaterial in _soak.paints:
 		paint.set_shader_parameter(&"weather", value)
+	var push := lerpf(PUSH.x, PUSH.y, now.y)
+	for paint: ShaderMaterial in _swaying:
+		paint.set_shader_parameter(&"wind", push)
 	_dim()
 	_thicken()
 
@@ -170,7 +129,7 @@ func _overcast() -> void:
 			clouds.set_shader_parameter(&"paper", PAPER)
 			clouds.set_shader_parameter(&"elevation", _air.sky.sky_material.get_shader_parameter(&"elevation"))
 			_air.sky.sky_material = clouds
-			_soaked[clouds] = true
+			_soak.paints[clouds] = true
 		elif node is DirectionalLight3D:
 			_suns.append([node, node.light_energy])
 
@@ -200,7 +159,7 @@ func _pour() -> void:
 	_tune(_near, {"box": Vector3(22, 18, 22), "lead": 7.5, "span": Vector2(0.9, 15.0)})
 	_tune(_far, {"box": Vector3(64, 44, 64), "lead": 24.0, "span": Vector2(9.0, 46.0)})
 	for view: MultiMeshInstance3D in [_near, _far]:
-		_soaked[view.material_override] = true
+		_soak.paints[view.material_override] = true
 	var ground = study.ground
 	var size: Vector2i = ground.size
 	_drops.material_override.set_shader_parameter(&"field", ImageTexture.create_from_image(
@@ -242,7 +201,8 @@ func _fall(delta: float) -> void:
 		return
 	_clock += delta
 	var gust := sin(0.31 * _clock) + 0.5 * sin(0.83 * _clock + 1.3)
-	var pace := Vector3(lerpf(0.55, 2.3, now.y) + 0.35 * now.y * gust, -lerpf(5.0, 10.2, now.y), lerpf(-0.15, -0.65, now.y))
+	var aside := Wind.WAY * (lerpf(0.57, 2.39, now.y) + 0.35 * now.y * gust)  # 풀과 구름이 가는 쪽으로 비낀다
+	var pace := Vector3(aside.x, -lerpf(5.0, 10.2, now.y), aside.y)
 	_fallen += pace * delta
 	for view: MultiMeshInstance3D in [_near, _far]:
 		view.material_override.set_shader_parameter(&"pace", pace)

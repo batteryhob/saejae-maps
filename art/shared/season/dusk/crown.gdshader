@@ -17,6 +17,7 @@ uniform float wind = 1.;
 varying flat vec2 own; // x 나무마다의 빛깔, y 나무마다의 명도
 const int look_crown = 2;
 #include "res://art/shared/season/crown.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/dusk/light.gdshaderinc"
 #include "res://art/shared/season/sansu_crown.gdshaderinc"
 #include "res://art/d/forest/silhouette.gdshaderinc"
@@ -32,10 +33,8 @@ void vertex(){
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     sc_volume=sc_envelope(VERTEX,MODEL_NORMAL_MATRIX,MODEL_MATRIX[3].xz,false);
     own=ss_hash(floor(MODEL_MATRIX[3].xz*4.));
-    float phase=TIME*1.52+world_p.x*.78+world_p.z*.41;
-    float wave=sin(phase+.54*sin(TIME*1.84+world_p.z*.55))+.46*sin(phase*1.9-world_p.y*1.8);
     float rise=(.032+.007*VERTEX.y)*COLOR.b;
-    VERTEX.xz+=wind*rise*vec2(wave,.35*sin(phase+.33));
+    VERTEX.xz+=wind*rise*sw_turn(MODEL_MATRIX,sw_bough(world_p.xz,MODEL_MATRIX[3].xz,VERTEX.y,TIME));
 #ifdef SS_BACK
     vec3 seen=(VIEW_MATRIX*MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     size=length(MODEL_MATRIX[1].xyz);

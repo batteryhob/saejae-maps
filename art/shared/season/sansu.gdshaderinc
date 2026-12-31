@@ -74,6 +74,22 @@ float ss_wash(vec2 m_,vec2 mx_,vec2 my_,float metres_,float size_){
 vec2 ss_side(vec3 v_,float pick_){
     return pick_>.5?vec2(v_.z+.13*v_.y,v_.y):vec2(v_.x-.17*v_.y,v_.y);
 }
+// 수직준. 겸재가 금강산의 바위를 세운 붓이다. 길고 곧은 획이 벽을 따라 나란히 내려오다 끝에서 마른다.
+// 한지의 붓결은 27도로 누워 있다. 바로 세워 떨어지게 한다. size_: 한지 한 장이 덮는 가로와 세로(m).
+vec2 ss_plumb(vec2 m_,vec2 size_){
+    vec2 a_=m_/size_;
+    return vec2(.891*a_.y+.454*a_.x,.891*a_.x-.454*a_.y);
+}
+// 벽이 x쪽을 보는 정도. 모서리에서만 두 면의 붓이 섞인다.
+float ss_flank(vec3 nrm_){
+    return smoothstep(.30,.70,nrm_.x*nrm_.x/max(nrm_.x*nrm_.x+nrm_.z*nrm_.z,.0001));
+}
+float ss_sujik(vec3 at_,vec3 dx_,vec3 dy_,float x_,vec2 size_,float metres_){
+    float v_=0.;
+    if(x_>.01)v_+=x_*ss_mark(ss_plumb(at_.zy,size_),ss_plumb(dx_.zy,size_),ss_plumb(dy_.zy,size_),metres_,1.,1.);
+    if(x_<.99)v_+=(1.-x_)*ss_mark(ss_plumb(at_.xy,size_),ss_plumb(dx_.xy,size_),ss_plumb(dy_.xy,size_),metres_,1.,1.);
+    return v_;
+}
 // Jun. The hand falls with the face and spreads into a wash on a ledge.
 float ss_jun(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,float metres_,float size_){
     float top_=smoothstep(.70,.90,nrm_.y);
@@ -298,29 +314,34 @@ vec3 ss_direct(vec3 lit_,vec3 dark_){
 }
 
 // ---- space ----------------------------------------------------------------
+// 골 안개의 윗선이 오르내리는 폭(m). 스무 걸음이 넘는 완만한 굽이만 있고 골바람을 따라 걸음걸이로 흘러간다.
+// 높이에 따른 무늬를 넣으면 먼 벽에서 지층처럼 읽힌다. 네 철의 공기(ss_veil, fl_veil, mon_veil, dusk_veil)가 함께 읽는다.
+float ss_bank(vec3 at_){
+    return 7.*clamp((textureLod(paper,(at_.xz-vec2(1.72,.81)*TIME)*.0027+vec2(.31,.17),5.).r-.57)*8.,-1.,1.);
+}
 // Blue above, bright below. Two different things happen with distance.
 // Air: a far mountain is one pull of clear azure, darker than the sky behind it.
 // Mist: sunlit vapour lying on the floor of each valley, not at one altitude of
 // the map. Crests keep their marks. RGB = what covers the colour, A = how much.
 vec4 ss_veil(vec3 at_,float metres_){
     vec4 g_=textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.);
-    float stir_=clamp((textureLod(paper,at_.xz*.0027+vec2(.31,.17),5.).r-.57)*8.,-1.,1.);
-    float h_=at_.y-g_.r+7.*stir_;
+    float h_=at_.y-g_.r+ss_bank(at_);
     float cold_=clamp(g_.b,0.,1.);
     float still_=clamp(g_.b-1.,0.,1.);
     // It climbs to the waist of its own mountain, a tall one or a low one.
     float waist_=clamp(.56*g_.g,12.,64.);
     float low_=(.68*smoothstep(32.,128.,metres_)+.12*smoothstep(170.,420.,metres_))
-        *(1.-smoothstep(.05*waist_,waist_,h_))*smoothstep(8.,28.,g_.g);
+        *(1.-smoothstep(.26*waist_,.88*waist_,h_))*smoothstep(8.,28.,g_.g);
     float air_=.76*(1.-exp(-max(metres_-26.,0.)/290.));
     air_*=1.-.16*smoothstep(24.,90.,h_);
-    vec3 mist_=mix(vec3(.855,.940,.965),vec3(.900,.955,.985),cold_);
-    vec3 far_=mix(vec3(.505,.755,.950),vec3(.590,.795,.965),cold_);
+    // 맑은 날의 먼 산은 하늘빛이 아니라 옥빛이다. 석록에 쪽을 섞은 물감이 물러날수록 묽어진다.
+    vec3 mist_=mix(vec3(.850,.930,.932),vec3(.900,.955,.985),cold_);
+    vec3 far_=mix(vec3(.468,.725,.800),vec3(.590,.795,.965),cold_);
     // 눈 덮인 산줄기 너머의 공기는 푸르지 않고 밝은 청회색이다.
     mist_=mix(mist_,vec3(.930,.955,.985),still_);
     far_=mix(far_,vec3(.640,.760,.890),still_);
-    // The farther the clearer: past 260 m the blue thins towards that of the ranges behind.
-    far_=mix(far_,mix(vec3(.610,.805,.958),vec3(.695,.800,.905),still_),smoothstep(260.,820.,metres_));
+    // The farther the clearer: past 260 m the jade thins towards that of the ranges behind.
+    far_=mix(far_,mix(vec3(.590,.795,.845),vec3(.695,.800,.905),still_),smoothstep(260.,820.,metres_));
     float a_=1.-(1.-air_)*(1.-low_);
     return vec4((far_*air_*(1.-low_)+mist_*low_)/max(a_,.0001),a_);
 }

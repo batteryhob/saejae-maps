@@ -7,6 +7,7 @@ const PHASE = {"a": .64, "b": .46, "c": .29, "e": 0., "f": 0., "g": 0., "h": 0.,
 	"j": 0., "k": 0., "l": 0., "m": .80, "n": .84, "o": .88}
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
 const Vale = preload("res://art/shared/season/vale.gd")
+const Wind = preload("res://art/shared/season/wind.gd")
 # 큰 형태를 두르는 먹선
 var ink = preload("res://art/shared/season/ink.gd").new()
 # How much of the valley is still snow. Turns sky and mist from paper to grey ink.
@@ -231,7 +232,7 @@ func _surfaces():
 		for surface in shell.find_children("*","MeshInstance3D",true,false):
 			if surface in slick:continue
 			surface.material_override=land if kind=="ground" else cliff
-			ink.trace(surface,kind)
+			ink.trace(surface,kind,true)
 	for link in stage.data.links:
 		_stone_link(link)
 	for node in stage.get_node("Sky").get_children():
@@ -322,6 +323,7 @@ func _paint(original:ShaderMaterial):
 	if dusk:dusk.dye(mat,original)
 	if frost:mat.shader=frost.relight(mat.shader)
 	Vale.dress(mat,vale)
+	Wind.dress(mat,index)
 	paints[original]=mat
 	mat.next_pass=null
 	# A의 눈 소나무는 먹선 없이 그려 왔다. 한겨울 맵에서만 수관을 두른다.

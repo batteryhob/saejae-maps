@@ -4,6 +4,8 @@ extends Node3D
 ## 눈송이는 세계에 붙어 있고 카메라 둘레의 상자 안에서만 되풀이해 그린다. 지형, 판정, 카메라, HUD는 읽기만 한다.
 
 const Frost := preload("res://art/shared/season/frost/frost.gd")
+const Soak := preload("res://art/shared/season/soak.gd")
+const Wind := preload("res://art/shared/season/wind.gd")
 const FLAKE := preload("res://art/shared/season/frost/flake.gdshader")
 const SKIFF := preload("res://art/shared/season/frost/skiff.gdshader")
 const VEIL := preload("res://art/shared/season/frost/veil.gdshader")
@@ -18,6 +20,7 @@ const PLUMES := 140  # 마루에서 바람 쪽으로 뜯겨 나가는 눈
 const PACE := Vector2(0.9, 11.5)  # 적설 단계 0과 1에서 바람의 빠르기(m/s)
 const FALL := Vector2(1.15, 2.6)  # 내려앉는 빠르기(m/s)
 const SWAY := Vector2(0.9, 2.1)  # 수관이 흔들리는 폭. 재질의 wind에 넘긴다
+const LAID := 1.5  # 풀은 이만큼 누우면 더 눕지 않는다
 const CREST_STEP := 9  # 마루를 찾는 칸(m)
 const ROOF := 4.2  # 기도굴 안으로는 눈이 들지 않는다(m)
 const CLOSE := 0.02  # 눈구름을 다시 칠하는 걸음. 하늘은 바뀔 때마다 새로 구워지므로 드문드문 바꾼다
@@ -27,8 +30,10 @@ var gust := 1.0  # 바람이 몰아쳤다 잦아드는 몫
 
 var _stage: Node3D
 var _grove: Node
+var _soak: Soak  # 보조광을 받을 그림을 가른다
 var _paints: Array[ShaderMaterial] = []
 var _boughs: Array[ShaderMaterial] = []
+var _herbs: Array[ShaderMaterial] = []
 var _known := -1
 var _cloud := -1.0
 var _blown := Vector3.ZERO
@@ -61,11 +66,13 @@ func _ready() -> void:
 	_sow("Veils", VEIL, 6, _scatter(VEILS), 3)
 	_sow("Plumes", PLUME, 8, _crests(PLUMES), 2)
 	gale = Frost.level(map, _stage.player.global_position.y)
+	_soak = Soak.new(_stage)
 	set_process(true)
 	_process(0.0)
 
 
 func _process(delta: float) -> void:
+	_soak.gather()
 	var at: Vector3 = _stage.player.global_position
 	gale = lerpf(gale, Frost.level(_stage.data.map, at.y), 1.0 - exp(-0.8 * delta))
 	_time += delta
@@ -93,17 +100,20 @@ func _process(delta: float) -> void:
 		_grove.frost.cover(cloud)
 
 
-## 수관은 돌풍을 따라 크게 흔들린다. 걷다가 새로 서는 나무의 재질도 챙긴다.
+## 가지는 돌풍을 따라 크게 흔들리고 마른 풀은 눕는다. 걷다가 새로 서는 나무와 풀의 재질도 챙긴다.
 func _shake() -> void:
 	if _grove.paints.size() != _known:
 		_known = _grove.paints.size()
 		_boughs.clear()
+		_herbs.clear()
 		for paint: ShaderMaterial in _grove.paints.values():
-			if paint.shader.code.contains("uniform float wind") and not paint.shader.code.contains("meadow.gdshaderinc"):
-				_boughs.append(paint)
+			if Wind.moves(paint):
+				(_herbs if paint.shader.code.contains("meadow.gdshaderinc") else _boughs).append(paint)
 	var wind := lerpf(SWAY.x, SWAY.y, gale) * lerpf(1.0, gust, 0.6)
 	for paint in _boughs:
 		paint.set_shader_parameter("wind", wind)
+	for paint in _herbs:
+		paint.set_shader_parameter("wind", minf(wind, LAID))
 
 
 ## 상자 안의 0~1. 셰이더가 카메라 둘레에 편다.

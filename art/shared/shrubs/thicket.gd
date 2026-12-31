@@ -11,6 +11,7 @@ extends Node3D
 const HOME := "res://art/shared/shrubs/"
 const SHADER := preload("res://art/shared/shrubs/shrub.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
+const Wind := preload("res://art/shared/season/wind.gd")
 const PARTS: Array[String] = ["wood", "leaf", "bloom", "fruit", "snow", "withered"]
 const SHARED: Array[String] = ["snow", "withered"]  # 모든 종이 같은 물감을 쓰는 부위. 나머지는 옷마다 looks.json에 이름을 적는다
 const REACH := Vector3(16.0, 38.0, 132.0)  # 가까이, 중경, 원경이 끝나는 거리(m)
@@ -98,6 +99,7 @@ func _helpers(host: Node) -> Array:
 ## 걷는 이의 자리와 안개를 나무와 함께 받도록 돌보는 쪽의 장부에 올린다.
 func _enlist(host: Node, kind: String, seasons: Array) -> void:
 	var mat := paint(look(id, kind))
+	Wind.dress(mat, id)
 	for helper in seasons:
 		mat.shader = helper.relight(mat.shader)
 	var far: ShaderMaterial = mat.duplicate()
@@ -202,6 +204,5 @@ static func paint(rows: Dictionary) -> ShaderMaterial:
 	mat.set_shader_parameter("withered", rows.get("withered_share", 1.0))
 	mat.set_shader_parameter("leaf_size", rows.get("leaf_size", 1.0))
 	mat.set_shader_parameter("uneven", rows.get("uneven", 0.0))
-	mat.set_shader_parameter("wind", rows.get("wind", 1.0))
 	mat.set_shader_parameter("reach", REACH)
 	return mat

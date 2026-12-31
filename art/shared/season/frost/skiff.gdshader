@@ -12,6 +12,7 @@ uniform vec3 blown = vec3(0.);
 uniform vec3 pace = vec3(1.,0.,0.);
 uniform float gale = 0.;
 uniform vec3 traveller = vec3(0.,-999.,0.);
+#include "res://art/shared/season/wind.gdshaderinc"
 varying float tone;
 varying flat vec2 own;
 
@@ -46,7 +47,9 @@ void vertex(){
     float y=max(land(at),max(land(at-way*1.4)-.30,land(at-way*3.2)-1.05));
     vec3 root=vec3(at.x,y+.10+.26*gale+high*UV.y*.62,at.y);
     float far_=distance(root,eye);
-    tone=smoothstep(.26,.96,gale)*(.55+.45*dice.w);
+    // 바람머리가 훑는 자리에서만 눈가루가 인다. 지나가면 가라앉는다.
+    float gust=sw_gust(g,TIME);
+    tone=smoothstep(.26,.96,gale*(.62+.62*gust))*(.55+.45*dice.w);
     tone*=smoothstep(1.6,4.5,far_)*(1.-smoothstep(.30*reach,.46*reach,distance(g,heart)));
     tone*=1.-smoothstep(.45,1.0,abs(land(at)-land(at-way*1.4))); // 벼랑은 타지 않는다
     tone*=mix(.10,1.,smoothstep(.7,2.1,distance(at,traveller.xz)));

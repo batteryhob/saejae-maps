@@ -5,12 +5,12 @@ shader_type spatial;
 render_mode cull_disabled, unshaded, fog_disabled, shadows_disabled;
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 #include "res://art/shared/season/dusk/light.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 varying flat vec3 pigment;
 varying flat float inked; // 잎에 먹선이 설 자리. 재는 0보다 작다
 varying vec3 quill;       // 잎의 x 가장자리, y 잎맥, z 물감의 번짐
 const vec3 ROOM=vec3(30.,11.,30.);
 const vec3 BESIDE=vec3(22.,9.,22.);  // 단풍잎의 상자. 꼴과 뒤집힘이 읽히는 거리까지만 난다
-const vec2 WIND=vec2(.904,.427);     // 풀이 눕는 쪽과 같다
 uniform vec4 roofs[4];               // 기도굴의 가운데와 반지름. 잎은 굴 안으로 들지 않는다
 
 void vertex(){
@@ -22,25 +22,24 @@ void vertex(){
     if(kind<.5){
         vec4 dice=fract(own*vec4(7.31,13.77,23.13,41.17)+seed.y); // 곁의 잎끼리 빛깔과 몸짓이 같아지지 않게 자리와 따로 뽑는다
         float page=abs(PROJECTION_MATRIX[1][1]); // Compatibility에서는 위아래가 뒤집혀 음수다
-        // 바람은 온 골에 함께 불었다 잦아든다(0.6~3 m/s). 잎마다 실리는 정도만 다르다.
-        float blow=1.8*TIME+1.6*sin(.41*TIME)+.6*sin(1.03*TIME+1.3);
+        // 고른 골바람이 늘 실어 간다. 잎마다 실리는 정도만 다르다.
         vec3 at=seed*BESIDE;
-        at.xz+=WIND*blow*mix(.82,1.18,dice.x);
+        at.xz+=SW_WAY*2.1*TIME*mix(.82,1.18,dice.x);
         at.y-=mix(.36,.62,dice.y)*TIME;
-        // 돌풍이 지나는 자리의 잎은 함께 1 m쯤 확 들렸다가 천천히 내려앉는다. 물결도 무리도 상자에 딱 맞는 주기라, 건너편으로 돌아온
-        // 잎에서 끊기지 않는다.
-        vec2 lap=TAU*at.xz/BESIDE.xz;
-        float gust=2.*lap.x+lap.y-2.1*TIME;
-        at.y+=.90*sin(gust-.5*sin(gust));
         float swing=(2.+1.4*dice.z)*TIME+TAU*dice.y;
         at.xz+=.26*sin(swing)*vec2(cos(TAU*dice.x),sin(TAU*dice.x));
         at.y+=.08*cos(2.*swing);
         vec3 off=mod(at-lens,BESIDE)-.5*BESIDE;
-        float d=length(off);
         vec3 rim=abs(off)/(.5*BESIDE);
-        // 몇 장씩 무리 지어 지나가고 그 사이는 빈다. 불이 지나간 비탈로 올라갈수록 드물어진다(K).
-        lap-=TAU*WIND*blow/BESIDE.xz;
-        float share=.58+.26*sin(lap.x+2.*lap.y+1.)+.16*sin(2.*lap.x-lap.y+2.3);
+        // 억새를 눕히며 건너오는 바람머리에 잎도 실린다. 앞으로 달리며 1 m쯤 확 들렸다가 천천히 내려앉는다.
+        // 자리는 세상의 것이라, 상자의 건너편으로 돌아온 잎도 그 자리의 바람을 이어 탄다.
+        vec2 spot=lens.xz+off.xz;
+        float gust=sw_gust(spot,TIME);
+        off.xz+=SW_WAY*.85*sw_carry(spot,TIME);
+        off.y+=1.30*gust-.55;
+        float d=length(off);
+        // 바람머리에 무리 지어 몰려가고 그 사이는 빈다. 불이 지나간 비탈로 올라갈수록 드물어진다(K).
+        float share=.30+.62*gust;
         share*=mix(1.,.40,smoothstep(5.,11.,d)); // 곁을 지나는 잎이 주인공이고 먼 데는 몇 점만 남긴다
         share*=1.-smoothstep(-.65,.75,mix(blaze.z,blaze.w,smoothstep(blaze.x,blaze.y,lens.y+off.y)));
         float shown=smoothstep(1.4,3.4,d)*(1.-smoothstep(.78,1.,max(rim.x,max(rim.y,rim.z))))*smoothstep(0.,.10,share-dice.w);
@@ -74,8 +73,11 @@ void vertex(){
         vec3 at=seed*ROOM+TIME*vec3(.95+.55*own,-.16-.16*own,.42+.30*own);
         at+=vec3(sin(TIME*(.63+.5*own)+40.*seed.x),.40*sin(TIME*(.97+.6*own)+37.*seed.y),cos(TIME*(.54+.6*own)+29.*seed.z))*.62;
         at=mod(at-lens,ROOM)-.5*ROOM;
-        float d=length(at);
         vec3 off=abs(at)/(.5*ROOM);
+        vec2 spot=lens.xz+at.xz;
+        at.xz+=SW_WAY*.70*sw_carry(spot,TIME);
+        at.y+=.70*sw_gust(spot,TIME)-.35;
+        float d=length(at);
         float shown=smoothstep(1.4,3.4,d)*(1.-smoothstep(.78,1.,max(off.x,max(off.y,off.z))));
         float size=.020+.036*own*own;
         float a=TIME*(.9+1.7*own)+TAU*seed.x;

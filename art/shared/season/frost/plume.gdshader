@@ -8,6 +8,7 @@ uniform sampler2D page_depth : hint_depth_texture,filter_nearest,repeat_disable;
 uniform vec3 blown = vec3(0.);
 uniform vec3 pace = vec3(1.,0.,0.);
 uniform float gale = 0.;
+#include "res://art/shared/season/wind.gdshaderinc"
 varying float tone;
 varying flat vec2 own;
 varying flat float run;
@@ -17,13 +18,14 @@ void vertex(){
     vec4 dice=INSTANCE_CUSTOM;
     vec3 way=normalize(vec3(pace.x,0.,pace.z)+vec3(.0001,0.,0.));
     vec3 side=vec3(-way.z,0.,way.x);
-    float len=mix(10.,30.,dice.x*dice.x)*(.45+.65*gale);
+    float gust=sw_gust(root.xz,TIME);
+    float len=mix(10.,30.,dice.x*dice.x)*(.45+.65*gale)*(.80+.40*gust);
     float s=UV.x;
     float high=mix(1.4,4.2,dice.y)*(.22+1.15*s);
     vec3 at=root+way*(len*s-1.6)+side*(dice.z-.5)*(3.+7.*s);
     at.y+=.2+high*(UV.y-.22)+.13*len*s*(1.-s)-.10*len*s*s+.045*len*s*sin(6.*s+17.*dice.z-1.9*TIME);
     float far_=distance(root,CAMERA_POSITION_WORLD);
-    tone=smoothstep(.34,1.,gale)*(.55+.45*dice.w)*smoothstep(9.,24.,far_)*(1.-smoothstep(240.,420.,far_));
+    tone=smoothstep(.34,1.,gale)*(.55+.45*dice.w)*(.60+.65*gust)*smoothstep(9.,24.,far_)*(1.-smoothstep(240.,420.,far_));
     own=vec2(17.*dice.x-dot(blown,way)*.021,7.*dice.y);
     run=len;
     VERTEX=at-root;

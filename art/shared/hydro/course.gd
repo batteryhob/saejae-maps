@@ -18,6 +18,7 @@ const HANDOFF := 1.6  # 입술로 가는 목에 넘겨주는 끝자락. 벼랑 �
 const TUCK := 0.25  # 둑 속으로 묻는 폭
 const SKIRT := 0.25  # 막아 주는 둑이 없는 쪽에서 물막이 땅까지 내려앉는 폭. water.at()이 젖은 것으로 치는 폭과 같다
 const CREST := 0.03  # 모래턱을 넘는 물의 두께
+const CREEP := 0.006  # 굽이의 안쪽에 몰린 줄이 한 줄마다 나아가는 거리
 const MEET := 1.3  # 지류의 붓질이 본류의 물에 풀리는 거리
 
 ## 그물의 한 줄. 두 점씩 적은 것은 [왼쪽, 오른쪽]이다.
@@ -35,7 +36,8 @@ class Row:
 	var white: float  # 물살이 부서지는 몫
 	var first: int  # 그린 줄의 첫 꼭짓점. 목이 마지막 줄을 그대로 이어 쓴다
 	var fade := 0.0
-	var shut := false  # 바위 밑의 끝줄. 바닥이 수면까지 올라와 물속이 여기서 닫힌다
+	var under := false  # 낙수를 받는 구간의 앞을 바위 밑까지 이은 줄
+	var shut := false  # 그 끝줄. 바닥이 수면까지 올라와 물속이 여기서 닫힌다
 
 	## by만큼 옮기고 폭을 wide배로 줄인 줄. gone은 지울 몫이다.
 	func moved(by: Vector2, wide: float, gone: float) -> Row:
@@ -53,7 +55,9 @@ class Row:
 		out.fade = gone
 		return out
 
+var through := PackedStringArray()  # 물길을 끊지 않고 비탈로 이어 놓을 낙차의 id. lay()를 부르기 전에 적는다
 var names := PackedStringArray()  # 그린 구간
+var heads := PackedStringArray()  # 띠마다 첫 구간의 id
 var ends := {}  # 낙차로 끝나는 구간 id → 그 띠의 마지막 줄. 입술로 가는 목이 이어 받는다
 var _starts := {}  # 구간 id → 단면의 run에 더할 거리
 var _rows := {}  # 구간 id → 그 구간이 든 띠의 줄들
@@ -68,7 +72,11 @@ func lay(water: RefCounted, ground: RefCounted, bounds: Rect2, film: Film) -> vo
 	_film = film
 	var drops := {}
 	var fed := {}
+	var slopes := {}
 	for fall: Dictionary in water.falls():
+		if fall["id"] in through:
+			slopes[fall["from"]] = fall
+			continue
 		drops[fall["from"]] = true
 		fed[fall["to"]] = true
 	var strips: Array[Dictionary] = []
@@ -85,6 +93,10 @@ func lay(water: RefCounted, ground: RefCounted, bounds: Rect2, film: Film) -> vo
 				if n > 0 or cuts.is_empty():  # 이음매의 단면은 앞 구간의 끝 단면과 하나다
 					cuts.append(sections[n])
 					runs.append(_starts[id] + sections[n]["run"])
+			if slopes.has(id):
+				for cut: Dictionary in _slope(water, slopes[id]):
+					cuts.append(cut)
+					runs.append(runs[-1] + _flat(cuts[-2]["center"]).distance_to(_flat(cut["center"])))
 			start = runs[-1]
 			names.append(id)
 			held.append(id)
@@ -95,6 +107,7 @@ func lay(water: RefCounted, ground: RefCounted, bounds: Rect2, film: Film) -> vo
 				while rows.size() > 4 and rows[-1].run > start - HANDOFF:
 					rows.pop_back()
 				ends[id] = rows[-1]
+			heads.append(held[0])
 			for key: String in held:
 				_rows[key] = rows
 			var tail := "fall" if drops.has(id) else ("join" if river["into"] != "" else _brink(cuts[-1], bounds))
@@ -111,7 +124,34 @@ func lay(water: RefCounted, ground: RefCounted, bounds: Rect2, film: Film) -> vo
 ## 낙수를 받는 구간의 첫 줄들. 바위 밑으로 이은 줄은 뺀다.
 func head(id: String) -> Array[Row]:
 	var rows: Array[Row] = _rows[id]
-	return rows.slice(1, 4)
+	var first := 0
+	while rows[first].under:
+		first += 1
+	return rows.slice(first, first + 3)
+
+
+## 벽이 없는 낮은 턱을 물길의 단면으로 바꾼다. 물은 두 물길의 끝을 이은 지면을 타고, 폭은 위의 폭에서 아래의 폭으로 바뀐다.
+static func _slope(water: RefCounted, fall: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var top: Dictionary = water.sections(fall["from"])[-1]
+	var foot: Dictionary = water.sections(fall["to"])[0]
+	var line: Array = fall["line"]
+	for n: int in range(1, line.size() - 1):
+		var t := float(n) / (line.size() - 1)
+		var pos: Vector3 = line[n]["pos"]
+		var ends: Vector3 = top["center"].lerp(foot["center"], t)
+		var mid := _flat(ends).lerp(_flat(pos), smoothstep(0.0, 0.3, minf(t, 1.0 - t)))
+		var way: Vector2 = _flat(foot["center"]) - _flat(top["center"])
+		var half := Vector2(way.y, -way.x).normalized() * lerpf(top["width"], foot["width"], t) * 0.5
+		if half.dot(_flat(top["left"]) - _flat(top["right"])) < 0.0:
+			half = -half
+		var a := mid + half
+		var b := mid - half
+		var up := minf(pos.y, top["surface"])
+		out.append({"center": Vector3(mid.x, up, mid.y), "left": Vector3(a.x, up, a.y), "right": Vector3(b.x, up, b.y),
+			"surface": up, "speed": 1.7 + 0.5 * sin(t * PI), "froude": 2.0, "slope": 0.4})
+	out.append(foot)
+	return out
 
 
 ## 물이 맵의 끝에서 그치는가, 땅속에서 나거나 스미는가.
@@ -133,7 +173,7 @@ func _height(p: Vector2) -> float:
 func _resample(cuts: Array[Dictionary], runs: PackedFloat64Array) -> Array[Row]:
 	var out: Array[Row] = []
 	var long := runs[-1] - runs[0]
-	var count := maxi(2, roundi(long / STRIDE))
+	var count := maxi(2, ceili(long / STRIDE))
 	var n := 0
 	for k: int in count + 1:
 		var at := runs[0] + long * k / count
@@ -169,14 +209,14 @@ func _resample(cuts: Array[Dictionary], runs: PackedFloat64Array) -> Array[Row]:
 			_touch(row, side)
 	for side: int in 2:
 		_trim(out, side)
-	# 굽이의 안쪽에서 줄이 서로 넘어가 면이 접히지 않게 한다.
+	# 굽이의 안쪽에서 줄이 서로 넘어가 면이 접히지 않게 한다. 한 점에 모으면 넓이가 없는 삼각형이 남으므로 조금씩 나아간다.
 	for k: int in range(1, count + 1):
-		var way := out[mini(k + 1, count)].mid - out[k - 1].mid
+		var way := (out[mini(k + 1, count)].mid - out[k - 1].mid).normalized()
 		for side: int in 2:
-			if (out[k].shore[side] - out[k - 1].shore[side]).dot(way) < 0.0:
-				out[k].shore[side] = out[k - 1].shore[side]
-			if (out[k].tuck[side] - out[k - 1].tuck[side]).dot(way) < 0.0:
-				out[k].tuck[side] = out[k - 1].tuck[side]
+			if (out[k].shore[side] - out[k - 1].shore[side]).dot(way) < CREEP:
+				out[k].shore[side] = out[k - 1].shore[side] + way * CREEP
+			if (out[k].tuck[side] - out[k - 1].tuck[side]).dot(way) < CREEP:
+				out[k].tuck[side] = out[k - 1].tuck[side] + way * CREEP
 				out[k].rim[side] = minf(out[k].rim[side], out[k - 1].rim[side])
 	return out
 
@@ -270,8 +310,10 @@ func _close(strip: Dictionary) -> void:
 		match strip["tail" if tail else "head"]:
 			"fall":
 				if not tail:
-					more = [end.moved(way * 0.9, 1.0, 0.0)]
-					more[0].shut = true
+					more = [end.moved(way * 0.45, 1.0, 0.0), end.moved(way * 0.9, 1.0, 0.0)]
+					more[0].under = true
+					more[1].under = true
+					more[1].shut = true
 			"soil":
 				more = [end.moved(way * 0.3, 0.86, 0.35), end.moved(way * 0.6, 0.6, 0.7), end.moved(way * 0.85, 0.25, 1.0)]
 		if tail:

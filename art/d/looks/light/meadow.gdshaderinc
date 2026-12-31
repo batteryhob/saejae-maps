@@ -19,9 +19,11 @@ varying float bank_shadow;
 varying float stand; // 0 short turf left open, 1 a full stand
 varying vec4 crown;  // outward from the heart of a shrub, 1 on its shell
 #include "res://art/shared/season/near_fade.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/sansu_land.gdshaderinc"
 #ifndef SAJ_RIME
 varying flat vec3 underfoot; // tone of the lawn at the root, how far its brush ran dry, frost of the valley
+varying flat vec3 sheen; // the light a gust draws across the turf, one value for the whole tuft
 #endif
 uniform bool chae_exposure_enabled=true;
 void vertex(){
@@ -78,33 +80,31 @@ void vertex(){
     float phase=.76*g.x+.42*g.y;
     float swell=sin(phase*.56+.6*sin(.76*g.y));
     tint_seed=vec2(swell,sin(1.09*g.y-1.482*g.x+1.79));
-    float broad=sin(phase+TIME*1.52+.44*sin(1.11*TIME+g.y*.48));
-    float fine=sin(phase*1.93+TIME*2.7+.35*world_p.x-1.7*local_p.y);
     float h=max(0.,VERTEX.y);
-    if(look_grass>=3){
-        // A slow front moves a clump together. Local flutter only peaks
-        // near the tips. Both coefficients stay in the old [-1,1] range.
-        float front=sin(.48*phase+TIME*.96+.52*tint_seed.x);
-        broad=mix(broad,front,.57);
-        fine*=mix(.21,.91,smoothstep(.08,.51,h))*(.8+.2*front);
-    }
+    // The front crosses the valley and lays every clump the same way. Tips follow the root a
+    // little later, and the flutter that runs up a blade lives only while the wind is in it.
+    float gust=sw_gust(g,TIME-.30*h);
+#ifndef SAJ_RIME
+    sheen=part<4.5?sw_sheen(g,TIME):vec3(1.);
+#endif
+    float broad=2.*gust-1.;
+    float fine=sin(1.93*phase-3.9*TIME+.35*world_p.x-1.7*local_p.y)*mix(.21,1.,smoothstep(.08,.51,h))*(.30+.70*gust);
     float stiff=part>=9.5?.24:1.;
     float lean=.136+.227*h;
     if(part>=1. && part<=3.)lean=.049+.138*h;
     if(part>3.5)lean*=.46;
     // Rotate the displacement back into local space once, preserving the
     // common gust even when neighbouring meshes have independent yaw.
-    vec2 direction=vec2(.904,.427);
-    vec2 flow=h*(direction*(lean+.096*swell+.119*broad+.038*fine)
-               +vec2(-.427,.904)*(.097*tint_seed.y+.036*fine));
+    vec2 flow=h*(SW_WAY*(lean+.096*swell+.142*broad+.038*fine)
+               +SW_SIDE*(.097*tint_seed.y+.036*fine));
     // COLOR.a stores the position on the raceme's arch, independent of
     // individual bristle UVs. Their roots stay attached when a gust arrives.
     if(part==3.){
         float s=COLOR.a;
-        flow+=direction*s*(.124+(.368+.063*broad)*s);
+        // The plume is the heaviest part. It is still bowing when the leaves have sprung back.
+        flow+=SW_WAY*s*(.105+(.265+.155*(2.*sw_gust(g,TIME-.75)-1.))*s);
     }
-    vec2 local=vec2(dot(MODEL_MATRIX[0].xz,flow),dot(MODEL_MATRIX[2].xz,flow))/max(.001,length(MODEL_MATRIX[0].xyz));
-    VERTEX.xz+=wind*stiff*local;
+    VERTEX=sw_lay(VERTEX,MODEL_MATRIX,wind*stiff*flow);
     if(tuft>0. && part<.5){
         // The wrist lifts. The end of the stroke rises and is drawn out thinner.
         float s=clamp((fract(UV.y)-.065)/.87,0.,1.);
@@ -433,6 +433,10 @@ void fragment(){
         dusk=mix(ss_shade(turf,0.),dusk,.5+.5*deep);
         pigment=mix(turf,pigment,deep);
     }
+#endif
+#ifndef SAJ_RIME
+    pigment*=sheen;
+    dusk*=sheen;
 #endif
     vec4 veil=ss_veil(world_p,distance_m);
     vec3 lit=mix(pigment,veil.rgb,veil.a);

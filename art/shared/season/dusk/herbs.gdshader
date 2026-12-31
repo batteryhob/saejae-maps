@@ -11,7 +11,9 @@ uniform vec4 site_bounds=vec4(-240.,-432.,474.,726.);
 varying vec2 tint_seed;
 varying float bank_shadow;
 varying vec4 shell; // 떨기 한가운데에서 바깥으로 향한 방향, w는 겉에서 1
+varying flat vec3 sheen; // 바람머리가 지나며 이삭과 풀에 이는 밝은 결. 한 포기에 한 값이다
 #include "res://art/shared/season/near_fade.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/dusk/light.gdshaderinc"
 
 void vertex(){
@@ -31,25 +33,23 @@ void vertex(){
     float phase=.76*g.x+.42*g.y;
     float swell=sin(phase*.56+.6*sin(.76*g.y));
     tint_seed=vec2(swell,sin(1.09*g.y-1.482*g.x+1.79));
-    float broad=sin(phase+TIME*1.52+.44*sin(1.11*TIME+g.y*.48));
-    float fine=sin(phase*1.93+TIME*2.7+.35*world_p.x-1.7*local_p.y);
     float h=max(0.,VERTEX.y);
-    float front=sin(.48*phase+TIME*.96+.52*tint_seed.x);
-    broad=mix(broad,front,.57);
-    fine*=mix(.21,.91,smoothstep(.08,.51,h))*(.8+.2*front);
+    float gust=sw_gust(g,TIME-.30*h);
+    sheen=part<4.5?sw_sheen(g,TIME):vec3(1.);
+    float broad=2.*gust-1.;
+    float fine=sin(1.93*phase-3.9*TIME+.35*world_p.x-1.7*local_p.y)*mix(.21,1.,smoothstep(.08,.51,h))*(.30+.70*gust);
     float stiff=part>=9.5?.24:1.;
     float lean=.136+.227*h;
     if(part>=1. && part<=3.)lean=.049+.138*h;
     if(part>3.5)lean*=.46;
-    vec2 direction=vec2(.904,.427);
-    vec2 flow=h*(direction*(lean+.096*swell+.119*broad+.038*fine)
-               +vec2(-.427,.904)*(.097*tint_seed.y+.036*fine));
+    vec2 flow=h*(SW_WAY*(lean+.096*swell+.142*broad+.038*fine)
+               +SW_SIDE*(.097*tint_seed.y+.036*fine));
     if(part==3.){
         float s=COLOR.a;
-        flow+=direction*s*(.124+(.368+.063*broad)*s);
+        // 이삭이 가장 무겁다. 잎이 되돌아온 뒤에도 아직 숙이고 있다.
+        flow+=SW_WAY*s*(.105+(.265+.155*(2.*sw_gust(g,TIME-.75)-1.))*s);
     }
-    vec2 local=vec2(dot(MODEL_MATRIX[0].xz,flow),dot(MODEL_MATRIX[2].xz,flow))/max(.001,length(MODEL_MATRIX[0].xyz));
-    VERTEX.xz+=wind*stiff*local;
+    VERTEX=sw_lay(VERTEX,MODEL_MATRIX,wind*stiff*flow);
     VERTEX=brush_aside(VERTEX,MODEL_MATRIX,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
     VERTEX*=near_scale(g,INSTANCE_CUSTOM.rg);
 }
@@ -131,7 +131,7 @@ void fragment(){
     if(part>1.5 && part<3.5)pigment=mix(pigment,vec3(.655,.460,.250),line);
     else pigment=ss_hold(pigment,line);
     pigment*=mix(.84,1.,smoothstep(-.031,.127,h));
-    pigment*=mix(vec3(1.),vec3(.80,.91,.95),bank_shadow*(1.-leafy));
+    pigment*=mix(vec3(1.),vec3(.80,.91,.95),bank_shadow*(1.-leafy))*sheen;
 
     vec3 lens=INV_VIEW_MATRIX[3].xyz;
     float toward=dusk_toward(world_p-lens);

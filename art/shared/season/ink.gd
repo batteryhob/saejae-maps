@@ -15,10 +15,14 @@ var _pulls := {}  # 셰이더 → SS_BACK을 켠 먹 사본
 
 
 ## 땅과 바위의 선. kind는 조각의 종류이고 경계 밖의 산은 "sky"다. 벽과 바위 그물은 면마다 법선이 갈라져 있으므로 한 껍질로 잇는다.
-func trace(surface: MeshInstance3D, kind: String) -> void:
+## swell: 벼랑의 물감(hills, dusk/hills, pigment)을 입힌 그물에만 켠다. 그 껍질의 법선을 볕이 읽을 수 있게 함께 적는다.
+func trace(surface: MeshInstance3D, kind: String, swell := false) -> void:
 	var line := MeshInstance3D.new()
 	line.name = "Meok"
-	line.mesh = surface.mesh if kind in ["ground", "sky"] else _weld(surface.mesh)
+	var owners: Array[PackedInt32Array] = []
+	line.mesh = surface.mesh if kind in ["ground", "sky"] else _weld(surface.mesh, owners)
+	if swell and not owners.is_empty():
+		surface.mesh = _swell(surface.mesh, line.mesh, owners)
 	line.material_override = _land(kind)
 	line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	surface.add_child(line)
@@ -67,8 +71,42 @@ func _pull(source: Shader) -> Shader:
 	return ink
 
 
+# 볕이 면마다 세모로 끊기지 않고 바위의 덩어리를 따라 갈리도록, 둘레까지 고른 법선을 정점 색의 빈 칸(gba)에 적는다.
+# 그늘의 먹(r)과 점과 면의 법선은 그대로다. 읽는 쪽은 hills, dusk/hills, pigment의 vertex()이고 적지 않은 그물은 흰색이다.
+static func _swell(source: Mesh, shell: ArrayMesh, owners: Array[PackedInt32Array]) -> ArrayMesh:
+	var rows := shell.surface_get_arrays(0)
+	var near: PackedVector3Array = rows[Mesh.ARRAY_NORMAL]
+	var order: PackedInt32Array = rows[Mesh.ARRAY_INDEX]
+	var wide := near.duplicate()
+	for i in range(0, order.size(), 3):
+		var sum := near[order[i]] + near[order[i + 1]] + near[order[i + 2]]
+		wide[order[i]] += sum
+		wide[order[i + 1]] += sum
+		wide[order[i + 2]] += sum
+	var tints := PackedColorArray()
+	tints.resize(wide.size())
+	for i in wide.size():
+		var way := wide[i].normalized() * 0.5
+		tints[i] = Color(1.0, way.x + 0.5, way.y + 0.5, way.z + 0.5)
+	var mesh := ArrayMesh.new()
+	for s in owners.size():
+		var arrays := source.surface_get_arrays(s)
+		var own := owners[s]
+		var shades: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+		var colors := PackedColorArray()
+		colors.resize(own.size())
+		for i in own.size():
+			colors[i] = tints[own[i]]
+		for i in shades.size():
+			colors[i].r = shades[i].r
+		arrays[Mesh.ARRAY_COLOR] = colors
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
 # 같은 자리의 점을 하나로 묶고 둘레 면의 법선을 넓이대로 모은다. 그래야 모서리에서 선이 벌어지지 않는다.
-static func _weld(source: Mesh) -> ArrayMesh:
+# owners에는 면(surface)마다 원래 점이 어느 묶음에 들었는지 적어 준다.
+static func _weld(source: Mesh, owners: Array[PackedInt32Array] = []) -> ArrayMesh:
 	var spots := {}
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -85,6 +123,7 @@ static func _weld(source: Mesh) -> ArrayMesh:
 				points.append(at[i])
 				normals.append(Vector3.ZERO)
 			own[i] = spots[key]
+		owners.append(own)
 		var index: PackedInt32Array = rows[Mesh.ARRAY_INDEX] if rows[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(at.size()))
 		for i in range(0, index.size() - 2, 3):
 			var a := own[index[i]]

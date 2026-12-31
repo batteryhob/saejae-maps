@@ -1,6 +1,7 @@
 // Ground, path, snow and rock of one valley, painted by one hand. The A-F hills
 // and the D pigment pass both arrive here with their own masks.
 #include "res://art/shared/season/sansu.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 
 // 눈이 막 걷힌 골(C, 0.22)에서만 1. 한겨울(A·B)과 눈 없는 골(D·E·F)은 0이라 제 물감을 그대로 쓴다.
 float ss_thaw(float cold_){
@@ -37,6 +38,14 @@ vec3 ss_earth(float v_,float cold_){
 vec3 ss_snowfield(float v_){
     vec3 c_=mix(vec3(.510,.735,.955),vec3(.745,.885,.985),smoothstep(.08,.46,v_));
     return mix(c_,SS_SNOW,smoothstep(.42,.82,v_));
+}
+
+// 벽과 바위의 볕은 이 법선으로 가른다. 그물은 면마다 법선이 갈라져 있어 낮은 해가 스치면 볕이 세모로 끊긴다.
+// ink.gd의 _swell()이 둘레까지 고른 법선을 정점 색의 gba에 적어 두었다. 적지 않은 그물은 흰색이라 제 면의 법선을 쓴다.
+// 디딜 턱의 윗면은 제 법선을 지켜 벽에서 또렷이 갈린다.
+vec3 ss_swell(vec4 tint_,vec3 face_){
+    vec3 way_=tint_.gba*2.-1.;
+    return dot(way_,way_)<2.?mix(normalize(way_),face_,smoothstep(.72,.92,face_.y)):face_;
 }
 
 // at_, dx_, dy_: world position and its screen derivatives. nrm_: world normal.
@@ -76,12 +85,15 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     float jun_=0.;
     if(steep_>.005){
         float reach_=metres_*(1.+.9*far_);
-        float fold_=ss_jun(at_+vec3(31.7,3.1,12.9),dx_,dy_,nrm_,reach_,5.6);
-        jun_=ss_jun(at_,dx_,dy_,nrm_,reach_,1.7);
+        float flank_=ss_flank(nrm_);
+        float fold_=1.25*ss_sujik(at_+vec3(31.7,3.1,12.9),dx_,dy_,flank_,vec2(17.,92.),reach_);
+        jun_=1.25*ss_sujik(at_,dx_,dy_,flank_,vec2(4.6,37.),reach_);
         gather_=(1.-smoothstep(-.34,.26,fold_+.55*(key_-.30)-.10*high_))*steep_;
-        mark_=smoothstep(.16+.12*far_,.58+.12*far_,-jun_)*mix(.07,1.,gather_)*steep_;
-        if(metres_<120.)hair_=smoothstep(.26,.64,-ss_jun(at_+vec3(5.3,2.1,8.7),dx_,dy_,nrm_,metres_,.46))
-            *gather_*(1.-smoothstep(45.,110.,metres_));
+        // 접힌 골에서는 획이 서로 붙어 굵은 먹 덩어리가 되고, 골과 골 사이는 종이를 비운다. 고른 간격으로 그으면 빗자국이 된다.
+        float bar_=.16+.12*far_+mix(.12,-.11,gather_);
+        mark_=smoothstep(bar_,bar_+.42,-jun_)*mix(.30,1.,gather_)*steep_;
+        if(metres_<120.)hair_=smoothstep(.10,.62,-1.25*ss_sujik(at_+vec3(5.3,2.1,8.7),dx_,dy_,flank_,vec2(1.9,21.),metres_))
+            *mix(.16,1.,gather_)*steep_*(1.-smoothstep(45.,110.,metres_));
     }
     // The strokes themselves decide where one tone gives way to the next. Without
     // them a tone would stop along the straight edge of a triangle of the mesh.
@@ -99,9 +111,14 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     v_+=lee_*mix(.12,mix(-.36,-.23,mid_),smoothstep(.30,1.05,rise_/max(basin_.g,24.)));
     // Air fills the darks first. A far face keeps its folds but no longer turns grey.
     v_=mix(v_,.26+.74*v_,mid_);
+    // 큰 바림. 한 벽도 한 색으로 서지 않는다. 볕에 바랜 미색과 이끼 앉은 푸른 돌이 서른 걸음마다 넓게 번갈아 든다.
+    float tide_=0.;
+    if(steep_>.005)tide_=steep_*clamp((textureLod(paper,vec2(.0083,.0049)*vec2(at_.x+at_.z,at_.y)+vec2(.23,.61),5.).r-.57)*8.,-1.,1.);
+    v_+=.045*tide_*(1.-mid_);
     v_=mix(v_,ss_tone(v_),.62*(1.-.5*far_)*(1.-.7*lee_));
     // A wall gives its red up to the air long before it gives up its drawing.
     vec3 rock_=ss_rock(v_)*mix(vec3(1.),vec3(.80,.96,1.08),far_);
+    rock_*=vec3(1.)+tide_*(1.-.6*mid_)*vec3(.045,.002,-.026);
 
     // Living ground. Flat pulls of a wide brush laid beside each other. Each
     // stops with an edge, and on the lit flats the dry end of a pull leaves the
@@ -126,15 +143,18 @@ void ss_land(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,vec3 eye_,float metres_,float 
     vec3 lawn_=ss_lawn(lv_,side_,load_,cold_);
     float fly_=smoothstep(.30,.66,pull_+.30*stain_+.22*grain_)*smoothstep(.34,.70,key_)*(1.-smoothstep(26.,90.,metres_));
     lawn_=mix(lawn_,vec3(.915,.945,.600),.34*fly_*(1.-.5*load_));
+    // 바람머리가 지나간 자리는 풀잎이 누워 밝다. 눈 덮인 골의 묵은 풀에는 들지 않는다.
+    lawn_*=mix(vec3(1.),sw_sheen(at_.xz,TIME),(1.-cold_)*(1.-mid_));
     // Turf on a far shoulder is part of the mountain. It turns blue-green with the rock.
     lawn_=mix(lawn_,dot(lawn_,vec3(.30,.55,.15))*vec3(.76,1.02,1.04),.58*mid_);
 
-    // The path keeps one clear edge, where the ochre wash stopped and dried.
+    // The path keeps a clear edge only where the ochre wash stopped and dried. 테가 고르게 둘리면 오려 붙인
+    // 종이가 된다. 절반이 넘는 자리에서는 풀빛이 흙 위로 그냥 넘어온다.
     float ev_=.58+.40*(key_-.60)+.15*wash_+.11*pull_*brush_+.05*stain_;
     ev_=mix(ev_,ss_tone(ev_),.55*near_);
     vec3 earth_=ss_earth(ev_,cold_);
     float path_=smoothstep(.36,.58,tread_);
-    float rim_=smoothstep(.16,.42,tread_)*(1.-smoothstep(.46,.78,tread_));
+    float rim_=smoothstep(.16,.42,tread_)*(1.-smoothstep(.46,.78,tread_))*mix(.10,1.,smoothstep(.04,.36,.70*stain_+.45*pull_));
     vec3 field_=mix(lawn_,earth_,path_);
     field_*=vec3(1.)-vec3(.20,.30,.42)*rim_*(1.-.6*snow_);
 

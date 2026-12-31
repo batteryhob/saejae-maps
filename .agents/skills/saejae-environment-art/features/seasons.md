@@ -11,7 +11,7 @@
 |진행과 메타데이터|현장에서 구별할 것|실제 연결|
 |---|---|---|
 |A~C `thaw`|잔설이 줄고 밤에서 새벽으로 밝아진다|새벽 `FirstLight`, `firstlight/firstlight.gd`의 `PLACE`, `dawn.gd`|
-|D~F `spring`|길가의 꽃, 수관의 꽃, 날리는 꽃잎과 지면 낙화를 각각 본다|`Blossom.grove`는 D만 `../Dressing`, E·F는 `../SeasonStudy`|
+|D~F `spring`|길가의 꽃, 수관의 꽃, 날리는 꽃잎과 지면 낙화를 각각 본다. 볕 든 벽의 미색과 그늘진 벽의 쪽빛이 큰 덩어리로 갈린다|`Blossom.grove`와 `SpringLight.grove`는 D만 `../Dressing`, E·F는 `../SeasonStudy`. 빛은 `bloom/`의 `spring.gd`·`bloom.gd`|
 |G~I `summer`|흐림에서 부슬비와 폭우로 이어진다. 젖은 길과 폭포는 구분된다|`Monsoon`, `monsoon/monsoon.gd`의 높이별 `DAYS`와 `wet.gd`|
 |J~L `autumn`|노을과 억새에서 K 중턱의 탄 숲, L 한쪽 사면의 잔불까지 본다|`dusk/dusk.gd`의 `REEDS`, `burn.gd`, `coals.gdshaderinc`|
 |M~O `winter`|쌓인 눈과 내리는 눈이 함께 늘고 설면에 바위와 마른 풀이 남는다|`frost/frost.gd`의 `RISE`·`SNOW`, `Flurry`|
@@ -19,7 +19,7 @@
 ## Driving it with Godot
 
 1. [공통 경로](../../../../art/shared/season/grove.gd)는 `SeasonStudy`가 `stage.playable`을 기다린다. 새 ID는 잔설 `PHASE`, 공기 `FROST`, 해당할 때만 `AUTUMN`·`WINTER`·`SummerFloor.GRASS`·[수계 표](water.md)를 설정한다. [Dressing](../../../../art/d/field.gd)은 D의 봄 전용이다. `read_plan → paint → 물리 틱 대기 → settle_mist` 뒤 `active_style="light"`와 `mist_settled`를 확인한다. 이때 `light`는 설치 완료 표시다. [배치 장부](stands.md) 누락이나 맵 이름 불일치, `Unsupported study host`는 실제 실패다.
-2. [turn.gd](../../../../art/shared/season/turn.gd)의 `relight`가 한낮 셰이더를 계절별로 복사한다. `BRUSH`, `WATER`, `LAND`, `PAINTS`가 찾는 include와 전처리기 줄바꿈을 지킨다. `_surfaces`부터 `Vale.dress_tree`까지 새 재질이 같은 빛을 받는지 점검한다.
+2. [turn.gd](../../../../art/shared/season/turn.gd)의 `relight`가 한낮 셰이더를 계절별로 복사한다. 다섯 빛은 `firstlight/dawn.gd`, `bloom/bloom.gd`, `monsoon/wet.gd`, `dusk/dusk.gd`, `frost/frost.gd`다. 그늘이 희게 뜨면 `src/view/blockout.gd`의 그림자 없는 채움빛부터 본다. [soak.gd](../../../../art/shared/season/soak.gd)가 산수 재질에서만 그 빛을 걷고 인물과 지물에는 남긴다. `BRUSH`, `WATER`, `LAND`, `PAINTS`가 찾는 include와 전처리기 줄바꿈을 지킨다. `_surfaces`부터 `Vale.dress_tree`까지 새 재질이 같은 빛을 받는지 점검한다.
 3. [nine.gd](../../../../tools/woodland/audit/nine.gd)의 `WALK`, `FOREST`, `HIGH`와 `SEASONS`, `scope`, `RIVERS`를 대조한다. 현재 A~O는 총 24경로다. 새 ID에는 입구 밖 보행과 다른 시야의 두 번째 경로를 등록한다. [집계기](../../../../tools/woodland/audit/census.py)의 `MAPS / PLAN`, [관목 검증](../../saejae-level-review/scripts/shrub_assets.py)의 `catalog / observed` 범위와 [보행 검증](../../saejae-level-review/scripts/seasonal_play.py)의 `GROUPS`·`walks` 예상 태그까지 늘린다. 공통 실행문에서 전체 `maps` 값과 관목 검사를 여는 조건도 함께 갱신한다. 새 맵이 실제 경로·장부·PNG에 모두 나오는지 확인한다.
 4. [계절 동작](../../../../tools/woodland/audit/season_clips.gd)은 한 번에 한 이름만 받는다. 첫 실행에 저장한 위치와 프레임 수를 같은 판정에 쓴다. 새 표본은 고유 이름으로 [촬영 목록](../../../../docs/seasons/checks/season-clips.json)의 `view` 형식에 맞춰 두 판에서 같은 입력으로 추가한다. 가을은 [탄 숲 조사](../../../../docs/nature/charcheck.md)도 실행한다.
 

@@ -6,9 +6,11 @@ render_mode cull_disabled, unshaded, fog_disabled, depth_draw_always;
 uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
 #include "res://art/d/fall/sight.gdshaderinc"
 #include "res://art/shared/hydro/sansu_water.gdshaderinc"
+#include "res://art/shared/hydro/shoal.gdshaderinc"
 #include "res://art/shared/hydro/current.gdshaderinc"
 uniform float cold = 0.; // 1이면 눈석임물
 uniform float rich = 1.; // 물감을 푸는 깊이의 배율. 얕은 개울뿐인 맵도 제 수심 안에서 짙은 빛까지 쓴다
+uniform float open = 0.; // 여울을 종이에 가깝게 비우는 몫. 봄의 F는 1, 해질녘의 J는 그 반쯤, 장마와 눈석임물은 0
 uniform vec4 pools[4]; // 소의 가운데와 반지름
 uniform vec4 feet[4]; // 낙수가 닿는 줄의 가운데와 반폭
 uniform vec4 jets[4]; // 그 줄의 방향(x, z), 흰 물이 퍼지는 거리, 실제 착수 구간의 앞뒤 반경
@@ -28,11 +30,12 @@ void fragment() {
     vec3 eye = CAMERA_POSITION_WORLD - world;
     float across = UV.x / .96 * note.x;
     vec2 course = vec2(across * .92 / pow(max(note.x / 1.7, 1.), .72), UV.y);
-    WaterInk ink = stream_ink(world, eye, course, depth * rich, UV2.y, note.x - abs(across), note.y, cold);
+    WaterInk ink = stream_ink(world, eye, course, depth * rich, UV2.y, note.x - abs(across), note.x, note.y, cold, open);
     float impact = 0.;
+    float strike = 0.; // 때리는 줄의 가운데에서 가로로 잰 거리
     for (int i = 0; i < 4; i++) {
         if (feet[i].w <= .0) { continue; }
-        receiving_pool(pools[i], world, TIME, ink.tooth, ink.wave, ink.paint, ink.foam);
+        receiving_pool(pools[i], feet[i], jets[i], world, TIME, ink.tooth, ink.wave, ink.paint, ink.foam);
         // 낙수가 때리는 줄. 폭포의 폭만큼 하얗게 끓고 둘레로 갈수록 뜯어진다.
         vec3 off = world - feet[i].xyz;
         if (abs(off.y) < .8) {
@@ -45,13 +48,18 @@ void fragment() {
             ink.foam = max(ink.foam, level * (1. - smoothstep(.46, .92, far + boil)));
             // 흰 물의 중심은 유지하고 얇아지는 가장자리만 물결을 따른다.
             float fleck = far + .55 * boil * smoothstep(.18, .62, far);
-            impact = max(impact, level * (1. - smoothstep(.20, .92, fleck)));
+            float hit = level * (1. - smoothstep(.20, .92, fleck));
+            if (hit > impact) {
+                impact = hit;
+                strike = dot(off.xz, along);
+            }
         }
     }
-    // 입술과 소에서는 낙수와 같은 자리에 같은 물감을 놓는다.
+    // 입술과 소에서는 낙수와 같은 자리에 같은 물감을 놓는다. 목을 지나는 동안은 물길의 붓이 모이며 부서지고, 희게 이어지는 것은
+    // 턱의 바로 앞뿐이다.
     float lip = smoothstep(.32, 1., note.z);
-    vec4 spill = ss_spill(world, UV.x, TIME);
-    float contact = max(lip, impact);
+    vec4 spill = ss_spill(world, note.z > .02 ? UV.x * note.x : strike, UV.x, TIME);
+    float contact = max(smoothstep(.74, 1., note.z), impact);
     vec3 paint = mix(mix(ink.paint, SS_FOAM, clamp(ink.foam, 0., 1.)), spill.rgb, contact);
     vec4 veil = ss_veil(world, d);
     ALBEDO = mix(paint, veil.rgb, veil.a);
@@ -60,7 +68,8 @@ void fragment() {
 #endif
 
     // 물이 얇아지는 만큼 바닥이 비치고, 지류는 본류의 붓질에 풀린다.
-    float alpha = smoothstep(.0, .036, depth + .011 * ink.lap);
+    float cover = max(ink.cover, clamp(ink.foam, 0., 1.) * smoothstep(.0, .06, note.x - abs(across)));
+    float alpha = cover * smoothstep(.0, .030, depth + .010 * ink.lap);
     alpha *= 1. - smoothstep(.30, .72, note.w + .26 * ink.wave + .16 * ink.tooth);
     // 바위 속에 묻힌 마른 칸은 포말로 덮지 않는다.
     alpha = mix(alpha, spill.a * smoothstep(.0, .002, depth), lip);

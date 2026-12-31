@@ -5,6 +5,7 @@ extends "res://art/shared/season/turn.gd"
 ## 지형, 충돌, 물 계획은 읽기만 한다. 솟은 눈도 그림이라 발은 늘 원래 땅을 딛는다. M의 언 개울은 수계가 아니다(docs/winter/m.md).
 
 const Ground := preload("res://src/geo/ground.gd")
+const Wind := preload("res://art/shared/season/wind.gd")
 const RIMS := 32  # light.gdshaderinc의 rim
 const BANK := 2.0  # 얼음이 둑의 눈으로 풀리는 거리(m)
 const TREAD := 0.78  # 눈길. 한겨울에는 밟힌 눈이 남고 젖은 흙은 가운데 한 줄만 끊어져 비친다
@@ -12,7 +13,7 @@ const TREAD := 0.78  # 눈길. 한겨울에는 밟힌 눈이 남고 젖은 흙�
 const RISE := {"m": Vector2(5, 189), "n": Vector2(12, 254), "o": Vector2(5, 288)}
 const SNOW := {"m": Vector2(0.12, 0.38), "n": Vector2(0.42, 0.70), "o": Vector2(0.76, 1.0)}
 const LEE := 0.10  # 바람을 등진 골에 더 쌓이고 마루에서 깎이는 단계
-const BLOW := Vector2(0.904, 0.427)  # 바람이 가는 쪽. heap.gdshaderinc의 STILL_WIND와 같다
+const BLOW := Wind.WAY  # 바람이 가는 쪽
 const PLOT := 2  # 눈이 솟을 자리를 재는 칸(m). 땅의 그물(1.5 m)보다 잘 필요가 없다
 const DEN := Vector2(2.4, 2.4)  # 기도굴의 가운데에서 안벽까지(m)
 
@@ -91,8 +92,8 @@ const GRAFTS := {
 		["        snow=cold*smoothstep(.24,.60,up)*max(left,fleck)*(1.-.92*mud);\n", """        snow=cold*smoothstep(.24,.60,up)*max(left,fleck)*(1.-.92*mud);
         snow*=still_shed(p,px,py,normalize(world_n),d);
 """],
-		["    if(lay>0.)summer_bank(", """    still_drift(p,px,py,n,d,still_deep,snow,path,soil,vec4(wash,stroke,fibre,mass),lit,shade);
-    if(lay>0.)summer_bank("""],
+		["    sh_shore(", """    still_drift(p,px,py,n,d,still_deep,snow,path,soil,vec4(wash,stroke,fibre,mass),lit,shade);
+    sh_shore("""],
 	],
 	"STILL_PINE": [
 		["cover=smoothstep(.290,.345,lid)*", "lid+=still_load(world_p,mass,-.075,.150);\n        cover=smoothstep(.290,.345,lid)*"],

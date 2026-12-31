@@ -419,6 +419,8 @@ func _over_ground(fall: Dictionary, above: Dictionary, below: Dictionary, pool: 
 		mids.append(row.mid)
 		for side: int in 2:
 			arms[side].append((row.shore[side] - row.mid) * 1.02)
+	# 턱을 넘는 수면은 가로로 판판하고 윗물의 깊이가 3분의 2쯤 남는다. 땅의 굴곡을 따라 씌우면 양옆의 둔덕이 흰 혹으로 솟는다.
+	var brink: float = bed[lip] + 0.62 * maxf(above["surface"] - bed[lip], 0.0)
 	var out: Array[Row] = []
 	var count := columns + 1
 	var foam := PackedFloat32Array()
@@ -429,6 +431,19 @@ func _over_ground(fall: Dictionary, above: Dictionary, below: Dictionary, pool: 
 		# 소의 물은 발치를 벗어나며 바로 낮아진다. 그물의 끝은 그 자리의 수면보다 늘 밑에 있어야 한다.
 		var sunk := maxi(n - (mids.size() - pool.size()), 0)
 		var under: float = minf(below["surface"], pool[sunk].up) - 0.06 - 0.05 * sunk
+		# 물은 낮은 데로 모인다. 줄마다 수면보다 높은 땅을 빼고 물이 찬 폭만 쓴다.
+		var up := brink
+		if n > 0:
+			var core := out[-1].at[columns >> 1]
+			up = maxf(ground.height(mids[n].x, mids[n].y) + CLEAR + 0.05, core.y - STEEP * _flat(core).distance_to(mids[n]))
+			up = maxf(up, under)
+		for side: int in 2:
+			var arm := arms[side][n]
+			var full := arm.length()
+			var reach := minf(1.1 * _wet(mids[n], arm, up + (0.0 if n == 0 else 0.08)), full)
+			if n > 0:  # 폭은 물이 흐르는 만큼만 천천히 바뀐다
+				reach = minf(maxf(reach, arms[side][n - 1].length() * 0.86), full)
+			arms[side][n] = arm * (maxf(reach, 0.3 * full) / full)
 		var row := Row.new()
 		row.half = arms[0][n].distance_to(arms[1][n]) * 0.5
 		var step := row.half * 2.0 / columns
@@ -442,7 +457,9 @@ func _over_ground(fall: Dictionary, above: Dictionary, below: Dictionary, pool: 
 			spots.append(p)
 			land.append(y)
 			y += CLEAR + 0.05 * (1.0 - u * u)
-			if n > 0:  # 턱을 넘은 물은 곧장 꺾이지 않고 앞으로 나가며 떨어진다
+			if n == 0:
+				y = maxf(y, brink)
+			else:  # 턱을 넘은 물은 곧장 꺾이지 않고 앞으로 나가며 떨어진다
 				var was := out[-1].at[j]
 				y = maxf(y, was.y - STEEP * Vector2(was.x, was.z).distance_to(p))
 			ys.append(maxf(y, under))
@@ -471,6 +488,18 @@ func _over_ground(fall: Dictionary, above: Dictionary, below: Dictionary, pool: 
 		for j: int in count:
 			row.at[j].y = minf(row.at[j].y, above["surface"])
 	return out
+
+
+## 가운데에서 arm 쪽으로 나가다 수면보다 높은 땅을 만나는 데까지의 거리.
+func _wet(mid: Vector2, arm: Vector2, up: float) -> float:
+	var long := arm.length()
+	var gone := 0.0
+	while gone < long:
+		var p := mid + arm * ((gone + 0.05) / long)
+		if _stage.ground.height(p.x, p.y) > up:
+			break
+		gone += 0.05
+	return gone
 
 
 ## 칸의 가운데에서 땅이 면을 뚫으면 네 귀를 그만큼 올린다.
@@ -519,6 +548,8 @@ func _neck(from: Course.Row, crest: PackedVector3Array, rocky: bool) -> void:
 	level.resize(count + 1)
 	level[count] = crest[bands >> 1].y
 	var deep := clampf(up - tops[0][bands >> 1], 0.075, 0.6)  # 윗물의 깊이가 입술에서 얇은 막이 된다
+	# 벼랑 끝의 바위는 얇은 막으로 덮고, 벽 없는 턱은 넘어가는 물의 깊이를 그대로 둔다.
+	var film := 0.09 if rocky else maxf(0.09, crest[bands >> 1].y - tops[count][bands >> 1])
 	for i: int in range(count - 1, -1, -1):
 		var core: Array[float] = []
 		for j: int in range(bands * 3 / 8, bands - bands * 3 / 8 + 1):
@@ -538,7 +569,7 @@ func _neck(from: Course.Row, crest: PackedVector3Array, rocky: bool) -> void:
 				y = crest[j].y
 			elif i > 0:
 				# 벼랑 끝에 가까울수록 바위를 얇게 덮고, 양 가장자리는 바위로 잦아든다.
-				y = minf(y, tops[i][j] + lerpf(0.5, 0.09, smoothstep(0.55, 1.0, t)) * (1.0 - 0.8 * smoothstep(0.6, 1.0, u)))
+				y = minf(y, tops[i][j] + lerpf(0.5, film, smoothstep(0.55, 1.0, t)) * (1.0 - 0.8 * smoothstep(0.6, 1.0, u)))
 				if u < 0.45 and tops[i][j] < level[i] + 0.05:
 					y = maxf(y, tops[i][j] + 0.03)
 				y = maxf(y, ys[i + 1][j])
@@ -568,11 +599,12 @@ func _neck(from: Course.Row, crest: PackedVector3Array, rocky: bool) -> void:
 			var bank := from.mid.distance_to(from.shore[0 if across < 0.0 else 1])
 			var lane := clampf(Course.SHORE * across / maxf(bank, 0.001), -1.0, 1.0)
 			var fade := smoothstep(2.0 * BLUR - 1.0, 1.0, absf(u))
+			# 벼랑을 넘는 물은 목에서 희게 부서지고, 낮은 턱은 위에서 오던 물빛 그대로 매끈하게 넘어간다.
 			# 벼랑 밖 지면까지의 낙차는 수심이 아니다. 입구의 깊이를 받아 낙수의 두께까지 줄인다.
 			var column := lerpf(maxf(from.up - tops[0][j], 0.25), BODY, turn)
 			var depth := minf(ys[i][j] - tops[i][j], column)
 			_channel.point(p, Vector2(lerpf(lane, u, turn), from.run + long * t), Vector2(depth, lerpf(from.speed, 3.0, turn)),
-				Vector4(lerpf(bank, half, turn), lerpf(from.white, 1.0, smoothstep(0.25, 1.0, t)), t, fade))
+				Vector4(lerpf(bank, half, turn), lerpf(from.white, 1.0 if rocky else from.white, smoothstep(0.25, 1.0, t)), t, fade))
 		if i == 1:
 			_channel.stitch(from.first, from.first + Course.BANDS, bands)
 		else:

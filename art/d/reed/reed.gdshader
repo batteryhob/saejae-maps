@@ -9,6 +9,7 @@ varying vec3 world_n;
 varying vec3 direct;
 varying float height;
 #include "res://art/shared/season/near_fade.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 void vertex() {
     // All points on a stem and its leaf bases share the same displacement.
@@ -16,9 +17,7 @@ void vertex() {
     world_p=p;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     height=max(0.,VERTEX.y);
-    float phase=TIME*1.52+.78*p.x+.41*p.z;
-    float breeze=sin(phase+.54*sin(1.84*TIME+.55*p.z))+.39*sin(phase*1.9-p.y*1.8);
-    VERTEX.xz+=wind*.068*height*height*vec2(breeze,.36*sin(phase+.33));
+    VERTEX.xz+=wind*.068*height*height*sw_turn(MODEL_MATRIX,sw_bough(MODEL_MATRIX[3].xz,MODEL_MATRIX[3].xz,height,TIME));
     if(COLOR.b>.8 && (!autumn || winter))VERTEX=vec3(0.);
     VERTEX=brush_aside(VERTEX,MODEL_MATRIX,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
     VERTEX*=near_scale(MODEL_MATRIX[3].xz,INSTANCE_CUSTOM.rg);

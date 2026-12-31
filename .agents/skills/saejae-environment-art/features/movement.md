@@ -3,6 +3,7 @@
 ## Sub-features
 
 - [StreamGrid](../../../../art/shared/stream_grid.gd)는 성목의 밑동과 플레이어 사이 수평 거리를 쓴다. 접근할 때 28·44 m에 그루별 0~4 m를 더하고 물러날 때는 4 m 더 유지한다. 반면 [관목](../../../../art/shared/shrubs/thicket.gd)의 `REACH`는 눈에서 16·38·132 m다.
+- 바람은 [wind.gdshaderinc](../../../../art/shared/season/wind.gdshaderinc) 하나다. 바람머리 `sw_gust`가 `SW_WAY` 쪽으로 초속 `SW_PACE` m로 건너가고 풀·관목은 `sw_carry`, 가지는 `sw_bough`, 땅과 억새의 밝은 물결은 `sw_sheen`, 물낯은 `ss_ruffle`, 꽃잎·낙엽·비·눈은 같은 방향을 읽는다. 맵별 세기와 재질 연결은 [wind.gd](../../../../art/shared/season/wind.gd)의 `FORCE`와 `dress`다. 새 맵은 `FORCE`에 한 값을 더한다.
 - 풀은 10 m 칸과 0.6 m 경계 여유를 둔다. [D](../../../../art/d/field.gd)의 근·중경 후보는 1,102·216개다. 공통 `_meadow`의 근경은 B·C 495개, 나머지 568개이고 중경은 `StreamGrid.meadow_prefix`로 97·111개를 쓴다. 걸러진 포기와 한 포기에 든 잎 수를 구별한다.
 
 ## How to get to it (user POV)
@@ -12,7 +13,7 @@ E 안쪽 길에서 벚나무를 옆에 두고 접근·후퇴·제자리 회전�
 ## Driving it with Godot
 
 1. [공통 숲](../../../../art/shared/season/grove.gd)의 `_meadow`에서 씨앗, 근·중경 공통 후보 앞부분과 난수 소비 순서를 지킨다. `_reserve`의 빨강은 길 가운데, 초록은 높은 형태 제한, 파랑은 공터의 풀 제외, 알파는 마른 골의 키 제한이다. `_shelter`와 `_spring_herb`, 여름 [SummerFloor.herb](../../../../art/shared/season/summer_floor.gd)를 따라 그늘의 고사리·비비추와 볕의 원추리 색 덩어리를 가른다. 추가 포기만 `detail_starts` 이후에 둔다.
-2. A~F의 `clearance.json`과 G~O의 [Footing](../../../../art/shared/season/footing.gd) 장애물·돌 반경을 확인한다. 물가와 건물 제외, `clearance.meadow`, `footprint.clear`, `_shade_under`가 최종 포기와 일치해야 한다. [near_fade](../../../../art/shared/season/near_fade.gdshaderinc)의 `brush_aside`는 뿌리를 고정하고 포기를 굽힌다. 풀 주변을 화면 좌표로 도려내지 않는다.
+2. A~F의 `clearance.json`과 G~O의 [Footing](../../../../art/shared/season/footing.gd) 장애물·돌 반경을 확인한다. 물가와 건물 제외, `clearance.meadow`, `footprint.clear`, `_shade_under`가 최종 포기와 일치해야 한다. [near_fade](../../../../art/shared/season/near_fade.gdshaderinc)의 `brush_aside`는 뿌리를 고정하고 포기를 굽힌다. 바람에는 `sw_lay`가 줄기의 길이를 지키며 눕힌다. 옆으로 밀기만 하면 이삭이 두 배 넘게 늘어난다. 풀 주변을 화면 좌표로 도려내지 않는다.
 3. [전수 조사](../../../../docs/nature/census.md)는 같은 범위로 변경 전후에 실행한다. 종료 1은 `gaps.csv` 좌표를 직접 검토해야 한다. 종료 2, 누락된 맵, 집계 오류가 있으면 검사부터 복구한다. 게임 복사본과 대용량 원자료는 `work`에 남긴다.
 
 ```bash

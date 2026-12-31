@@ -11,6 +11,7 @@ uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform float azimuth : hint_range(-3.142,3.142) = 0.0;
 uniform float elevation : hint_range(-.15,.2) = 0.0;
 uniform float frost : hint_range(0.,1.) = 0.0;
+uniform vec3 sunward = vec3(-.386,.734,.559); // 해가 뜬 쪽. 볕을 옮긴 맵은 그 자리로 함께 옮긴다
 uniform float still : hint_range(0.,1.) = 0.0; // 한겨울(M–O). 하늘의 푸른 기를 덜어 눈밭과 한 빛으로 묶는다
 
 float mark(vec2 at_){
@@ -122,7 +123,7 @@ void sky(){
 
     // The sun stands where the key light of the paintings comes from, pale gold
     // with a little warm air round it.
-    float disc = acos(clamp(dot(d,normalize(vec3(-.386,.734,.559))),-1.,1.));
+    float disc = acos(clamp(dot(d,normalize(sunward)),-1.,1.));
     col = mix(col,vec3(1.,.940,.770),(.58-.16*frost)*exp(-9.*disc*disc));
     float seal = 1.-smoothstep(.050,.057,disc+.004*fibre);
     col = mix(col,vec3(1.,.985,.885),seal*(.95+.05*drag));

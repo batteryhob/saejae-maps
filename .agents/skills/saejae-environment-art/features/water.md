@@ -3,6 +3,7 @@
 ## Sub-features
 
 - [수계 API](../../../../docs/hydro/api.md)와 [공통 물 그림](../../../../art/shared/hydro/summer.gd)의 역할을 구분한다. `grove.gd`의 `RIVERS`는 A·F·G·H·I·J, 그중 양안의 풀과 젖은 흙을 맞추는 `BANKS`는 G·H·I·J다. D는 [별도 물 그림](../../../../art/shared/hydro/d_water.gd)을 쓴다.
+- 물낯의 잔물결은 `sansu_water.gdshaderinc::ss_ruffle`이다. [바람머리](movement.md)가 지나는 동안만 일고 급류와 고인 소에서는 준다. 물살의 붓과 물빛은 건드리지 않는다.
 - 수면 높이·하상·낙차·물길 판정은 지형 자료에서 읽는다. 수면 그물, 포말, 벽에 밴 먹, 수중 화면과 움직이는 물안개는 아트에서 책임진다.
 - D와 나머지 물길은 [계류 채색](../../../../art/shared/hydro/current.gdshaderinc)의 `stream_ink`를 공유한다. [물감과 붓](../../../../art/shared/hydro/sansu_water.gdshaderinc)의 `ss_water`로 얕은 물, 여울, 깊은 소의 세 색을 잇고 `ss_galpil`로 흐름을 따라 끊기는 은빛 획을 얹는다. `ss_submerged`는 잠겼을 때 같은 색을 쓴다. 눈 녹은 물·새벽·장마·노을은 이 바탕에 계절 채색을 더한다.
 - 수면과 강둑에 돌 모양과 돌 그림자를 그리지 않는다. 돌은 실제 입체물로, 젖은 흙은 넓은 농담으로 읽혀야 한다. 흐르는 물과 흰 물결이 수심과 흐름, 낙수, 걸음에 반응하는지 본다.
@@ -22,7 +23,7 @@ python3 "$qa" drive "$run" tests/hydro/continuity.gd '{output}/h.json' h
 
 2. `maps/<맵>_water.gd`와 `src/geo/water.gd`의 `sections`, `falls`, `at`을 읽는다. [연속성 검사](../../../../tests/hydro/continuity.gd)의 `passed_lines`와 `raw_required`일 때 `passed_raw_joins`를 확인한다. 하상 단절·역류·맞지 않는 수위는 물길 ID, 단면, 좌표와 함께 [지형 담당](../../saejae-terrain/SKILL.md)에게 넘긴다.
 3. 그림만 어긋나면 `art/shared/hydro/`의 `Course.lay`에서 수면을 따라가고 [Drop.hang](../../../../art/shared/hydro/drop.gd)에서 낙차 윗입술과 소의 연결을 본다. 폭은 `water.falls()` 각 행의 `width`를 쓴다. `fall.line` 각 점의 `wet`은 등반 제한 범위이고 `water.at(x,z)`의 `wet`은 그 위치의 침수 여부다. `summer_channel.gdshader`, `summer_fall.gdshader`, `summer_deep.gdshader`와 `sansu_water.gdshaderinc`에서 흐름, 흰 물과 고인 물, 잠수 경계를 함께 확인한다.
-4. 공통 경로의 [fall_wash.gd](../../../../art/shared/season/fall_wash.gd)는 벽 재질 복제 전에 `apply_to`를 호출한다. 12마디를 따라 젖은 자리에서 바깥 바위로 먹이 풀려야 한다. `BLEED`의 기준 거리는 `1.7 × √낙차 + 2.0` m다. G~I는 `Vapour.rise`가 실제 착수점에서 물안개를 띄우며 다른 공통 맵은 `_impact`를 쓴다. [계절 영상](seasons.md)의 `mist`와 보행에서 발판·단서 가림을 확인한다.
+4. 공통 경로의 [fall_wash.gd](../../../../art/shared/season/fall_wash.gd)는 벽 재질 복제 전에 `apply_to`를 호출한다. 12마디를 따라 젖은 자리에서 바깥 바위로 먹이 풀려야 한다. `BLEED`의 기준 거리는 `1.7 × √낙차 + 2.0` m다. 진한 먹(`deep_`)은 물가에 군데군데만 고이고 중간 먹과 옅은 먹을 거쳐 돌빛으로 돌아간다. 장마의 `mon_ground`는 이미 먹이 앉은 바위(`inked_`)를 다시 적시지 않는다. 물 양쪽이 한 색으로 어두우면 이 둘을 본다. G~I는 `Vapour.rise`가 실제 착수점에서 물안개를 띄우며 다른 공통 맵은 `_impact`를 쓴다. [계절 영상](seasons.md)의 `mist`와 보행에서 발판·단서 가림을 확인한다.
 5. [실제 수면 검사](../../../../tools/woodland/audit/nine.gd)의 `check_water`를 `maps=adfghij`로 실행한다. A·F·G·H·I·J의 `SummerWater`는 수로·낙차 ID를 확인한다. `check_spillways`는 강과 폭포로 향하는 수면이 끝줄 전체를 공유하는지, 포말의 양이 경계에서 줄지 않는지, 물이 꺾이는 선에서 위치와 가로 UV가 맞고 하단이 소에 닿는지 검사한다. `check_landings`는 실제 낙수 그물에서 각 가닥이 소의 수위를 통과하는 지점을 구하고 수면 재질의 포말 안에 드는지 본다. 새 공통 맵은 `grove.gd`와 `nine.gd`의 `RIVERS`에 모두 등록한다.
 6. D의 `Yeoul`은 `check_yeoul`로 검사한다. 수면 삼각형의 접힘과 퇴화, 중심선 시작점 수(상류·물벼랑 아래·서쪽 지류), 흐름 방향 UV의 간격, 물벼랑 위 15개 점의 위치와 가로 UV, 보조 물줄기의 돌출을 확인한다. 첫 90cm에서 절벽 쪽으로 되감기거나 마루 양 끝에서 8cm 넘게 벗어난 꼭짓점도 찾는다. 남쪽 턱은 한 줄기로 이어져야 한다.
 7. [D·G·I 촬영표](../../saejae-integration-qa/features/camera.md)에서 물색과 움직임을 대조한다. D 물벼랑 위에서 하류와 상류를 보고, `d-side`에서 주 물줄기가 둥글게 넘어간 뒤에 가는 물줄기가 갈라지는지 본다. 옆으로 이동해 보조 물줄기가 공중에서 시작하거나 넓은 띠처럼 휘지 않는지 확인한다. G 안개폭포와 I 큰낙수는 강 끝의 포말이 낙차 직전에 가로로 사라지는지 확인한다. 세 곳 모두 아래 소에서 물보라와 수면이 닿는지 본다.

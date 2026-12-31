@@ -9,6 +9,7 @@ uniform vec3 box = vec3(120.,34.,120.);
 uniform vec3 blown = vec3(0.);
 uniform vec3 pace = vec3(1.,-1.,0.);
 uniform float gale = 0.;
+#include "res://art/shared/season/wind.gdshaderinc"
 varying float tone;
 varying flat vec2 own;
 varying flat vec2 span;
@@ -32,7 +33,7 @@ void vertex(){
     float broad=smoothstep(.25,.75,length(cross(way,look/far_)));
     vec3 along=normalize(mix(normalize(cross(look,vec3(0.,1.,0.))),way,broad));
     VERTEX=root+along*span.x*mix(.6,1.,broad)*s+up*span.y*(UV.y-.5+.16*sin(4.*s+9.*seed.x+.5*TIME))-seed;
-    tone=smoothstep(.30,1.,gale)*(.55+.45*dice.w);
+    tone=smoothstep(.30,1.,gale)*(.55+.45*dice.w)*(.55+.75*sw_gust(root.xz,TIME));
     tone*=smoothstep(13.,30.,far_);
     // 상자의 한 면을 넘은 장막은 맞은편 면에서 다시 선다. 옆면이든 위아래 면이든 닿기 전에 스러져야 튀지 않는다
     tone*=(1.-smoothstep(.34*box.x,.5*box.x,length(root.xz-heart.xz)))*(1.-smoothstep(.34*box.y,.5*box.y,abs(root.y-heart.y)));

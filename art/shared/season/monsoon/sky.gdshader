@@ -29,10 +29,11 @@ void sky(){
 
     // 구름장. 머리 위로 갈수록 크고 능선으로 갈수록 납작하게 겹친다.
     vec2 deck=d.xz/(h+.19);
-    vec2 wind=vec2(.0070,.0026)*TIME;
-    float hand=.6*mark(deck*vec2(.050,.083)+.1*wind)+.4*mark(deck*vec2(.17,.21));
-    float broad=bank(deck*vec2(.80,1.45)+wind);
-    float torn=bank(deck*vec2(2.10,4.30)+1.7*wind+vec2(5.1,2.3));
+    // 구름장도 풀이 눕는 쪽(wind.gdshaderinc의 SW_WAY)으로 흐른다.
+    vec2 blown=vec2(.0068,.0032)*TIME;
+    float hand=.6*mark(deck*vec2(.050,.083)-.1*blown)+.4*mark(deck*vec2(.17,.21));
+    float broad=bank(deck*vec2(.80,1.45)-blown);
+    float torn=bank(deck*vec2(2.10,4.30)-1.7*blown+vec2(5.1,2.3));
     float thick=.60*broad+.40*torn+.045*hand;
     float brim=mix(.64,.12,smoothstep(.45,1.,cloud));
     float cover=smoothstep(brim,brim+.060,thick);

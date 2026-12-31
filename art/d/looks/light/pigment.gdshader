@@ -24,10 +24,12 @@ float dab(vec2 at_) {
 #include "res://art/d/site/brook.gdshaderinc"
 #include "res://art/d/fall/wet.gdshaderinc"
 #include "res://art/d/trail/yard.gdshaderinc"
+#include "res://art/shared/hydro/shoal.gdshaderinc"
 
 void vertex() {
     position_ws = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
     normal_ws = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+    if (wall) NORMAL = ss_swell(COLOR, NORMAL);
 }
 
 void fragment() {
@@ -77,9 +79,7 @@ void fragment() {
     press = nib*2.-1.;
 
     // The river edge, the wet rock around the fall and the floor of the shelter.
-    if (!wall && meta.g>.36 && n.y>.66) {
-        lit = stream_paint(lit,meta.g,smoothstep(.66,.83,n.y),tooth,stroke);
-    }
+    sh_shore(p,px,py,n,d,COLOR.r,0.,track,wall?0.:smoothstep(.30,.56,meta.g),lit,shade);
     lit = yeoul_wet(lit,p,n,massif,stroke,tooth,freeze);
     if (!wall) lit = shelter_ground(lit,p,wash,stroke,tooth,freeze);
     shade = ss_shade(lit,0.);

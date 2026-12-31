@@ -62,6 +62,14 @@ var shader_land:ShaderMaterial
 var shader_rock:ShaderMaterial
 var clearances=[] # 걷는 이를 비켜서는 물감과 그 먹선
 var active_style:="" # 다 차리면 "light". tools/woodland의 검사가 이 값을 기다린다
+# grove.gd와 같은 이름으로도 내놓는다. 봄볕(season/bloom/spring.gd)이 D–F를 한 식으로 읽는다.
+var built:bool:
+	get:return active_style=="light"
+var stage:
+	get:return level
+var ink:
+	get:return line
+var vale:={}
 var copies:={}
 
 # The loader hands every map the same originals, and the constants of shrines.gd and
@@ -105,7 +113,7 @@ func _ready():
 	scenery.add_child(highland)
 	water_fx.name="Nerukyeoul"
 	scenery.add_child(water_fx)
-	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level)
+	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level,[shader_land,shader_rock])
 	plant_ledge()
 	cliff_meadow=preload("res://art/d/fall/foot.gd").new().build(self)
 	preload("res://art/d/view/ridges.gd").new().build(scenery)
@@ -166,7 +174,7 @@ func paint():
 		var shell=skin.get_node("Surface") if kind=="ground" and skin.has_node("Surface") else skin
 		for surface in shell.find_children("*","MeshInstance3D",true,false):
 			surface.material_override=shader_land if kind=="ground" else shader_rock
-			line.trace(surface,kind)
+			line.trace(surface,kind,true)
 			applied[kind]=applied.get(kind,0)+1
 	print("MESHES ",applied)
 	var sky=level.get_node("Sky")
@@ -204,7 +212,7 @@ func outline():
 # One map of valley floors for every material that fades with distance. Streamed
 # tiles reuse these same resources, so later tiles need no second pass.
 func settle_mist():
-	var vale:=Vale.build(ground,RECT,0.)
+	vale=Vale.build(ground,RECT,0.)
 	for mat in [shader_land,shader_rock]+local_mats:Vale.dress(mat,vale)
 	Vale.dress_tree(scenery,vale)
 

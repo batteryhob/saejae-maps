@@ -7,6 +7,7 @@ uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 varying vec3 wp;
 varying vec3 wn;
 #include "res://art/shared/season/dusk/light.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 
 float bank_seed(vec3 cell_){
 	vec3 a_=fract(cell_*.1031);
@@ -42,7 +43,7 @@ void fragment(){
 	float jun=ss_jun(wp,ax,ay,n,d,1.7);
 	vec2 k=vec2(.31,.22);
 	float wash=ss_wash(wp.xz+k*wp.y,ax.xz+k*ax.y,ay.xz+k*ay.y,d,8.);
-	vec3 low=wp*vec3(.0046,.021,.0046);
+	vec3 low=(wp-vec3(SW_WAY.x,0.,SW_WAY.y)*2.2*TIME)*vec3(.0046,.021,.0046); // 안개 띠도 같은 바람에 밀려간다
 	float drift=.65*bank(low)+.35*bank(low*2.3+vec3(7.1,3.7,1.9))-.5;
 
 	float toward=dusk_toward(wp-lens);
@@ -67,7 +68,7 @@ void fragment(){
 	float reach=1.-smoothstep(.10,.55,tier);
 	if(reach>0.){
 		float off=abs(UV2.x)/max(fwidth(UV2.x),.00001);
-		col=ss_hold(col,.36*reach*body*ss_nibline(off,1.45*(1.-.35*tier),ss_crest(wash+.6*jun)));
+		col=ss_hold(col,.32*reach*body*ss_nibline(off,1.45*(1.-.55*tier),ss_crest(wash+.6*jun-.55*smoothstep(0.,.40,tier))));
 	}
 	ALBEDO=col;
 }

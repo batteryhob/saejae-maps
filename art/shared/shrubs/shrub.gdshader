@@ -10,6 +10,7 @@ render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabl
 #endif
 #include "res://art/shared/shaders/paint.gdshaderinc"
 #include "res://art/shared/season/crown.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/d/view/clear.gdshaderinc"
 
@@ -93,9 +94,7 @@ void vertex(){
     // 포기는 비탈을 따라 앉는다. 밑동과 늘어진 가지는 땅을 따르고 높은 가지는 곧게 선다.
     at.y+=dot(INSTANCE_CUSTOM.rg,at.xz)*mix(1.,.30,smoothstep(.10,1.30,VERTEX.y));
     vec3 there=root+at;
-    float phase=TIME*1.52+there.x*.78+there.z*.41;
-    float wave=sin(phase+.54*sin(TIME*1.84+there.z*.55))+.46*sin(phase*1.9-there.y*1.8);
-    at.xz+=wind*.052*size*COLOR.b*vec2(wave,.35*sin(phase+.33));
+    at.xz+=wind*.052*size*COLOR.b*sw_bough(there.xz,root.xz,at.y,TIME);
     // 걷는 이가 헤치고 지나면 가지가 옆으로 비킨다.
     vec2 gap=there.xz-actor_base.xz;
     float beside=length(gap);

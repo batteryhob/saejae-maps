@@ -9,6 +9,7 @@ uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
 uniform sampler2D page_depth : hint_depth_texture, filter_nearest, repeat_disable;
 #include "res://art/d/fall/sight.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #ifdef SS_MONSOON
 #define DAY weather
 #else
@@ -72,8 +73,8 @@ void vertex() {
         p += CUSTOM0.xyz * (kind == DRIFT ? age : 1. - pow(1. - age, 1.8));
         // 솟았다가 제 무게로 도로 내려앉는다. 굵은 비는 덜 솟게 누른다.
         p.y += LOB * abs(COLOR.b * 2. - 1.) * (1. - .25 * rain) * sin(PI * pow(age, .62));
-        // 비를 미는 바람과 같은 쪽으로 밀린다(monsoon.gd의 pace). 벼랑으로 부는 몫은 벽을 타고 옆으로 돈다.
-        vec2 wind = vec2(mix(.55, 2.3, rain), mix(-.15, -.65, rain));
+        // 풀과 비를 미는 바람과 같은 쪽으로 밀린다(monsoon.gd의 pace). 벼랑으로 부는 몫은 벽을 타고 옆으로 돈다.
+        vec2 wind = SW_WAY * mix(.57, 2.39, rain);
         wind -= out_ * min(dot(wind, out_), 0.);
         float carry = kind == FOAM ? .06 : (kind == BLOOM ? .10 + .16 * age : .08);
         p.xz += wind * carry * age * CUSTOM1.y * (1. + .3 * sin(.37 * TIME + 6. * CUSTOM1.x));
