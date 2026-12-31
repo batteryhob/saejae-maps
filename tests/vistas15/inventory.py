@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".agents/skills/saejae-level-review/scripts"))
 from runtime_files import RUNTIME, BUILDINGS, extracted_texture, player_file
 from stage import fingerprint, require
-from runtime_zip import verify_package
+from runtime_zip import check_snapshot, verify_package
 from seasonal_play import sources
 
 
@@ -60,9 +60,13 @@ def main():
     parser = ArgumentParser()
     parser.add_argument("--copy", type=Path, help="empty destination outside the repository")
     parser.add_argument("--zip", type=Path, help="downloaded runtime archive to verify")
+    parser.add_argument("--qa", type=Path, help="frozen QA evidence/sources.json to match before delivery")
     parser.add_argument("--check-tree", type=Path, help="recheck the player copy after importing or testing")
     args = parser.parse_args()
     files = inventory()
+    if args.qa:
+        check_snapshot(args.qa, files)
+        print("QA MATCH", args.qa, file=sys.stderr)
     if args.copy:
         require(not args.copy.resolve().is_relative_to(ROOT), "Destination must be external")
         args.copy.mkdir(parents=True, exist_ok=False)

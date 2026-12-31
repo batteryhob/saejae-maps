@@ -17,12 +17,13 @@ ROOT = Path(__file__).resolve().parents[4]
 REVIEW = ".agents/skills/saejae-level-review/scripts"
 SHEETS = ".agents/skills/saejae-integration-qa/references/"
 sys.path.insert(0, str(ROOT / REVIEW))
-from runtime_files import RUNTIME
+from runtime_files import RUNTIME, player_file
+from stage import fingerprint as runtime_digest
 from experience import KNOWN
 
 # The frozen test programs import the shared runtime rules and inspection helpers.
 # They belong in the QA project only, never in the game archive.
-SOURCES = (*RUNTIME, "tests", "tools", REVIEW, SHEETS)
+SOURCES = (*RUNTIME, "tests", "tools", REVIEW, SHEETS, ".agents/skills/saejae-integration-qa/scripts")
 MARKER = ".saejae-qa.json"
 FIELDS = "".join("".join(stage) for stage in KNOWN.values())
 
@@ -40,7 +41,7 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def fingerprint(project, copy=False):
+def fingerprint(project, copy=False, inventory=None):
     """Include new, non-ignored sources, even when HEAD has not changed."""
     paths = subprocess.check_output(
         ["git", "ls-files", "-co", "--exclude-standard", "-z", "--", *SOURCES], cwd=ROOT)
@@ -54,7 +55,10 @@ def fingerprint(project, copy=False):
         if copy:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dst)
-        digest.update(raw + b"\0" + hashlib.sha256(dst.read_bytes()).digest())
+        content = hashlib.sha256(dst.read_bytes())
+        digest.update(raw + b"\0" + content.digest())
+        if inventory is not None and player_file(Path(name), ROOT):
+            inventory[name] = content.hexdigest()
     return digest.hexdigest()
 
 
@@ -153,7 +157,10 @@ def launch(run):
             "changes": output("git", "status", "--short", "--", *SOURCES).splitlines()}
     write(run / MARKER, meta)
     (run / "evidence").mkdir()
-    meta["sha256"] = fingerprint(run / "work/project", copy=True)
+    inventory = {}
+    meta["sha256"] = fingerprint(run / "work/project", copy=True, inventory=inventory)
+    meta["runtime"] = runtime_digest(inventory)
+    meta["files"] = len(inventory)
     write(run / "evidence/sources.json", meta)
     invoke(run, "import", ["--import"])
     project = run / "work/project"
@@ -309,8 +316,13 @@ def replay(run, plan):
 def drive_inputs(project, target, args):
     check(all(arg.strip() for arg in args), "empty driver argument")
     path = target.as_posix()
-    if path in ("tests/vistas15/leave_d.gd", "tests/highpass/contract/title.gd"):
+    if path in ("tests/vistas15/leave_d.gd", "tests/highpass/contract/title.gd", "tests/vistas15/pass_mist.gd"):
         check(not args, f"{path} takes no arguments")
+    if path == "tools/woodland/audit/small_trees.gd":
+        check(len(args) == 2 and Path(args[1]).is_absolute() and not Path(args[1]).exists(),
+              "use small_trees.gd MAPS NEW_ABSOLUTE_DIRECTORY")
+        map_keys(args[0])
+        check(set(args[0]) <= set(FIELDS), "unknown tree survey map")
     if path == "tests/vistas15/collision_digest.gd":
         check(args in ([], ["--immediate"]), "use collision_digest.gd [--immediate]")
     if path in ("gwan/test_gate.gd", "jeongja/test_placement.gd", "seonghwang/test_journey.gd"):
@@ -344,14 +356,24 @@ def check_drive(path, args, lines):
     """Some probes can finish without ever visiting the selected map."""
     if path == "tests/highpass/contract/title.gd":
         check(re.search(r"^HIGHPASS checks=[1-9]\d* failures=0$", lines, re.M), "no title checks")
+    elif path == "tests/vistas15/pass_mist.gd":
+        check(lines.splitlines().count("[pass_mist] shut, climb, fire, revisit: true boss_reached=1") == 1,
+              "incomplete C pass or duplicate boss signal")
+    elif path == "tools/woodland/audit/small_trees.gd":
+        visits = re.findall(r"^TREES ([a-z]) count=\d+ crest=\d+ fixed=\d+$", lines, re.M)
+        finished = re.findall(r"^TREES ([a-z]) ms=\d+$", lines, re.M)
+        check(visits == finished == list(args[0]), "incomplete tree survey")
     elif path == "tests/vistas15/leave_d.gd":
         rows = re.findall(r"^D_EXIT ticks=(\d+) planted=(\d+) freed=true originals=([1-9]\d*)$", lines, re.M)
         check(lines.splitlines().count("D_EXIT detached=true children=0") == 1
               and [t for t, _, _ in rows] == ["0", "1", "4"] and int(rows[-1][1]) > 0
               and len({n for _, _, n in rows}) == 1, "incomplete D exit or shared material evidence")
     elif path == "tests/vistas15/collision_digest.gd":
-        rows = re.findall(r"^SCENE ([a-z]) [1-9]\d* [a-f0-9]{64} [1-9]\d* [a-f0-9]{64}$", lines, re.M)
-        check(rows == list(FIELDS), "missing or repeated collision snapshots")
+        rows = [line for line in lines.splitlines() if line.startswith("SCENE ")]
+        check(len(rows) == len(FIELDS) and all(
+            re.fullmatch(rf"SCENE {key} [1-9]\d* [a-f0-9]{{64}} [1-9]\d* [a-f0-9]{{64}}", row)
+            for key, row in zip(FIELDS, rows)), "missing or repeated collision snapshots")
+        return rows
     elif path == "gwan/test_gate.gd":
         visits = re.findall(r"^\[gwan\] PASS ([a-z]), BOSS .*, shut -> open, boss_reached x1$", lines, re.M)
         check(visits == (args or list("fil")), "incomplete gate transitions")
@@ -390,6 +412,20 @@ def check_drive(path, args, lines):
     elif path == "tools/woodland/shrubs/plant.gd":
         visits = re.findall(r"^CHECK ([a-z]) [1-9]\d* shrubs, 0 refused$", lines, re.M)
         check(visits == list(args[0]), "incomplete shrub ledger check")
+
+
+def compare_collisions(run, out, rows, immediate):
+    """Keep both observations, even when a fast exit changes a single shape."""
+    write(out / "scenes.json", rows)
+    baseline = run / "work/normal-scenes.json"
+    if not baseline.exists():
+        check(not immediate, "run collision_digest.gd without --immediate first")
+        write(baseline, rows)
+        return
+    expected = json.loads(baseline.read_text(encoding="utf-8"))
+    changed = [key for key, a, b in zip(FIELDS, expected, rows, strict=True) if a != b]
+    check(not changed, f"collision or trigger changed on {','.join(changed)}: {out}")
+    print("MATCH", len(rows), "collision and trigger snapshots")
 
 
 def main():
@@ -433,8 +469,10 @@ def main():
         if action == "drive":
             check(target.suffix == ".gd", "drive needs a .gd script")
             drive_inputs(run / "work/project", target, args)
-            _, lines = invoke(run, target.stem, ["--script", "res://" + target.as_posix(), "--", *args])
-            check_drive(target.as_posix(), args, lines)
+            out, lines = invoke(run, target.stem, ["--script", "res://" + target.as_posix(), "--", *args])
+            rows = check_drive(target.as_posix(), args, lines)
+            if rows is not None:
+                compare_collisions(run, out, rows, "--immediate" in args)
         elif action == "replay":
             check(target.suffix == ".json" and not args, "replay RUN plan.json")
             replay(run, file)

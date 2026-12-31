@@ -13,12 +13,21 @@ from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED
 from stage import RUNTIME, files, fingerprint, require
 
 
-def measured(survey):
+def check_snapshot(qa, source):
+    """Compare player files before import. QA scripts, editor files and test scenes are excluded."""
+    snapshot = json.loads(qa.read_text(encoding="utf-8"))
+    require(snapshot.get("ready") is True and snapshot.get("runtime") == fingerprint(source)
+            and snapshot.get("files") == len(source), "Runtime differs from completed QA launch.")
+
+
+def measured(survey, qa=None):
     source = files(RUNTIME)
     record = json.loads(survey.read_text(encoding="utf-8"))
     require("partial" not in record, "An interim --maps record cannot back a handoff. Measure every map.")
     require(source == record["inputs"] and fingerprint(source) == record["runtime"],
             "Runtime differs from survey. Measure and inspect the new inventory first.")
+    if qa is not None:
+        check_snapshot(qa, source)
     for key in ("project.godot", "main.tscn", "src/map_root.gd"):
         require(key in source, "Missing " + key)
     if "fonts/NanumGothic-Bold.ttf" in source:
@@ -73,16 +82,17 @@ def verify_package(dest, source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("survey", type=Path, help="Space measurement with inputs and runtime")
+    parser.add_argument("--qa", type=Path, help="Compare to the frozen QA evidence/sources.json before handoff")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--out", type=Path, help="New ZIP path outside project")
     mode.add_argument("--check", type=Path, help="Downloaded ZIP")
     args = parser.parse_args()
-    source = measured(args.survey)
+    source = measured(args.survey, args.qa)
     dest = args.out or args.check
     if args.out:
         write_package(dest, source)
     verify_package(dest, source)
-    print(json.dumps({"runtime": fingerprint(source), "files": len(source),
+    print(json.dumps({"runtime": fingerprint(source), "files": len(source), "qa_matched": args.qa is not None,
                       "zip_bytes": dest.stat().st_size, "zip_sha256": sha256(dest.read_bytes()).hexdigest()}))
 
 

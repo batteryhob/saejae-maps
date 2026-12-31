@@ -47,6 +47,21 @@ class PackageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unexpected"):
             verify_package(self.dest, self.inputs)
 
+    def test_qa_and_survey_must_match_at_handoff(self):
+        qa = self.root / "sources.json"
+        sample = {"ready": True, "runtime": fingerprint(self.inputs), "files": len(self.inputs)}
+        qa.write_text(json.dumps(sample))
+        self.assertEqual(measured(self.survey, qa), self.inputs)
+        for bad in (dict(sample, ready=False), dict(sample, files=0), {}):
+            qa.write_text(json.dumps(bad))
+            with self.assertRaisesRegex(ValueError, "QA"):
+                measured(self.survey, qa)
+        qa.write_text(json.dumps(sample))
+        Path("src/map_root.gd").write_text("newer than the QA session")
+        self.refresh()
+        with self.assertRaisesRegex(ValueError, "QA"):
+            measured(self.survey, qa)
+
     def test_bad_archive(self):
         for kind in ("missing", "changed", "traversal"):
             with self.subTest(kind=kind):

@@ -34,6 +34,7 @@ class CatalogTests(unittest.TestCase):
             (audit.BASE / "saejae-level-review/SKILL.md", "(templates/iteration.md)",
              "(templates/stage-plan.md)", "unlinked guide"),
             (QA / "SKILL.md", 'doctor "$run"', 'doctor "$run" a', "invalid QA command"),
+            (QA / "SKILL.md", 'python3 "$qa" doctor "$run"', 'python3 -B "$qa" doctro "$run"', "invalid QA command"),
             (QA / "features/README.md", "(camera.md)", "(save.md)", "feature index"),
             (camera, "## Gotchas", "## Other", "sections"),
             (camera, "shots.gd)", "not-found.gd)", "missing or external"),
@@ -120,9 +121,38 @@ class ProofTests(unittest.TestCase):
         path = "tests/vistas15/collision_digest.gd"
         rows = [f"SCENE {k} 10 {'a'*64} 20 {'b'*64}" for k in verify.FIELDS]
         verify.check_drive(path, [], "\n".join(rows))
-        for bad in (rows[:-1], rows + rows[-1:], rows[::-1], [rows[0][:-1], *rows[1:]]):
+        for bad in (rows[:-1], rows + rows[-1:], rows[::-1], [rows[0][:-1], *rows[1:]], rows + ["SCENE partial"]):
             with self.assertRaises(ValueError):
                 verify.check_drive(path, [], "\n".join(bad))
+
+    def test_early_exit_must_keep_normal_shapes(self):
+        with tempfile.TemporaryDirectory() as name:
+            run = Path(name)
+            (run / "work").mkdir()
+            out = run / "evidence"
+            out.mkdir()
+            rows = [f"SCENE {k} 10 {'a'*64} 20 {'b'*64}" for k in verify.FIELDS]
+            with self.assertRaisesRegex(ValueError, "without --immediate"):
+                verify.compare_collisions(run, out, rows, True)
+            verify.compare_collisions(run, out, rows, False)
+            verify.compare_collisions(run, out, rows, True)
+            changed = rows.copy()
+            changed[3] = changed[3][:-1] + "c"
+            with self.assertRaisesRegex(ValueError, "changed on d"):
+                verify.compare_collisions(run, out, changed, True)
+            self.assertEqual(json.loads((out / "scenes.json").read_text()), changed)
+
+    def test_mist_and_tree_survey_require_all_steps(self):
+        mist = "tests/vistas15/pass_mist.gd"
+        survey = "tools/woodland/audit/small_trees.gd"
+        success = "[pass_mist] shut, climb, fire, revisit: true boss_reached=1"
+        trees = "TREES a count=5 crest=0 fixed=0\nTREES a ms=10"
+        verify.check_drive(mist, [], success)
+        verify.check_drive(survey, ["a"], trees)
+        for path, args, lines in [(mist, [], success[:-1]+"2"), (survey, ["ab"], trees),
+                                  (survey, ["a"], trees.splitlines()[0])]:
+            with self.assertRaises(ValueError):
+                verify.check_drive(path, args, lines)
 
     def test_exit_must_keep_originals_and_populate_after_four_ticks(self):
         path = "tests/vistas15/leave_d.gd"
@@ -174,8 +204,15 @@ class IsolationTests(unittest.TestCase):
         # A healthy first launch used to hide a broken placement tool in the QA copy.
         with tempfile.TemporaryDirectory() as name:
             project = Path(name)
-            digest = verify.fingerprint(project, copy=True)
+            inventory = {}
+            digest = verify.fingerprint(project, copy=True, inventory=inventory)
             self.assertEqual(digest, verify.fingerprint(project))
+            self.assertEqual((project / VERIFY.relative_to(audit.ROOT)).read_bytes(), VERIFY.read_bytes())
+            self.assertIn("main.tscn", inventory)
+            self.assertNotIn("gwan/test_gate.gd", inventory)
+            self.assertNotIn(VERIFY.relative_to(audit.ROOT).as_posix(), inventory)
+            (project / VERIFY.relative_to(audit.ROOT)).write_text("# edited checker")
+            self.assertNotEqual(digest, verify.fingerprint(project))
             for tool in ("tools/woodland/placement/run.py", "tests/reaudit/space/run.py"):
                 result = subprocess.run([sys.executable, "-B", tool, "--help"], cwd=project,
                                         env={**os.environ, "PYTHONPATH": ""}, capture_output=True)

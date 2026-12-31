@@ -92,10 +92,11 @@ def audit():
             for path in PATH.findall(body):
                 resource(file, ROOT / path)
             for line in body.replace("\\\n", " ").splitlines():
-                if 'python3 "$qa"' not in line:
+                match = re.search(r'\bpython3(?:\s+-B)?\s+"\$qa"(?=\s|$)', line)
+                if not match:
                     continue
                 try:
-                    cmd = shlex.split(line.split('python3 "$qa"', 1)[1], comments=True)
+                    cmd = shlex.split(line[match.end():], comments=True)
                 except ValueError as exc:
                     verify(False, file, str(exc))
                     continue
