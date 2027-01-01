@@ -20,5 +20,5 @@
 ```sh
 python3 -B tests/vistas15/architecture.py --negative
 godot --headless --path . --fixed-fps 60 --script res://tests/campfire.gd -- jklmno
-python3 -B tests/highpass/contract/run.py --live 4 5 --only scenery4 scenery5
+python3 -B tests/highpass/contract/run.py --only scenery4 scenery5
 ```

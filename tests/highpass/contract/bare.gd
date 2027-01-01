@@ -22,7 +22,7 @@ func _test() -> void:
 		var quest: Dictionary = HOPE[letters]["quest"]
 		var maps := _group(letters)
 		_again(maps, HOPE[letters])
-		super.expect(heard.is_empty(), "%s 임시 맵은 그대로면 통과한다: %s" % [letters, heard])
+		super.expect(heard.is_empty(), "%s 원본 맵은 그대로 통과한다: %s" % [letters, heard])
 		var swap := func(where: String) -> bool: return where.ends_with(".item") and not quest.has(where.get_slice(".", 0))
 		for map: String in letters:
 			super.expect(tried.any(func(where: String) -> bool: return swap.call(where) and where.begins_with(map)),

@@ -66,7 +66,7 @@ done
 ```sh
 out="$(mktemp -d)"
 python3 -B tests/reaudit/space/run.py --check docs/highpass/space.json
-python3 -B tests/highpass/contract/run.py --live 4 5 --work "$out/api"
+python3 -B tests/highpass/contract/run.py --work "$out/api"
 for stage in 4 5; do
   python3 -B tests/highpass/travel/run.py --stage "$stage" --group cross --out "$out/plays" --timeout 5400
   python3 -B .agents/skills/saejae-level-review/scripts/stage.py scan "docs/highpass/stage$stage.json"

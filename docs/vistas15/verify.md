@@ -151,7 +151,7 @@ F·I·L 각각 열린 왼쪽 문짝 88°, 보스 입구 진입 1회, 벽 접촉�
 
 ## 8. 저장과 다리
 
-- `tests/carry_save.gd`에서 정상 ID와 누락·불명 ID를 섞은 입력을 대조한다. `tests/highpass/contract/run.py`의 `--live 4 5 --only slots mistake`는 J~O의 실제 맵 데이터를 유지한 채 임시 프로필에서 슬롯과 잘못된 스테이지 번호를 검사한다. `tests/spring/qa-contract/slots.gd`는 `--stage=2`로 연다.
+- `tests/carry_save.gd`에서 정상 ID와 누락·불명 ID를 섞은 입력을 대조한다. `tests/highpass/contract/run.py`의 `--only slots mistake`는 J~O의 실제 맵 데이터를 유지한 채 임시 프로필에서 슬롯과 잘못된 스테이지 번호를 검사한다. `tests/spring/qa-contract/slots.gd`는 `--stage=2`로 연다.
 - A 왕복은 `tests/plans/bridge-save.json`의 두 실행을 한 쌍으로 재생한다. 서로 다른 프로세스에서 같은 프로필을 쓴다. 시작부터 기도, 이어하기에서 처음 자리까지 각각 저장값·좌표·이동 입력과 엔진 오류를 본다.
 
 ```bash
