@@ -57,8 +57,10 @@ vec3 ss_swell(vec4 tint_,vec3 face_){
 // 땅이 꺾여 떨어지는 턱에서만 듣는다. 벽면, 벼랑 속의 좁은 턱, 비탈이 솟는 발치, 완만한 둔덕은 그대로다.
 // 산마루의 가는 획(ss_contour)도 이 법선으로 서므로 그 획이 드는 48 m 전에 손을 뗀다.
 // dx_, dy_: 자리의 화면 미분. bx_, by_: 정점 법선의 화면 미분. sky_: 땅의 정점 색 r, 다 트이면 1.
+// part_: 정점에서 구한 법선·자리(수평)의 보간값에서, 보간한 법선·보간한 자리를 뺀 값. 세 변의 (법선 차)·(자리 차)를
+// 무게로 더한 것과 같아 변을 따라 법선이 벌어지면 +, 오므라들면 -다.
 // 들지 않는 자리에서는 n_을 그대로 돌려준다.
-vec3 ss_brow(vec3 n_,vec3 dx_,vec3 dy_,vec3 bx_,vec3 by_,float sky_,float metres_){
+vec3 ss_brow(vec3 n_,vec3 dx_,vec3 dy_,vec3 bx_,vec3 by_,float sky_,float part_,float metres_){
     vec3 face_=normalize(cross(dx_,dy_));
     face_*=sign(face_.y);
     float take_=smoothstep(.87,.94,face_.y)*(1.-smoothstep(36.,48.,metres_));
@@ -66,8 +68,11 @@ vec3 ss_brow(vec3 n_,vec3 dx_,vec3 dy_,vec3 bx_,vec3 by_,float sky_,float metres
     // 법선이 가장 빨리 눕는 쪽과 1 m마다 눕는 정도. 법선이 기운 쪽과 같으면 턱이고 반대면 발치다.
     vec2 fall_=vec2(bx_.y*dy_.z-by_.y*dx_.z,by_.y*dx_.x-bx_.y*dy_.x)/(dx_.z*dy_.x-dx_.x*dy_.z);
     float bend_=dot(n_.xz,fall_);
-    // 턱이 비스듬히 꺾인 칸에서는 두 쪽이 직각으로 엇갈려 0이 된다. 그때는 하늘이 다 트인 쪽을 턱으로 본다.
-    bend_=mix(bend_,.5*(bend_+length(n_.xz)*length(fall_)),smoothstep(.95,.985,sky_));
+    float full_=length(n_.xz)*length(fall_);
+    // 턱이 비스듬히 꺾인 칸에서는 두 쪽이 직각으로 엇갈려 0이 된다. 그때는 하늘이 다 트인 칸과 변을 따라 법선이 벌어지는
+    // 칸을 턱으로 본다. 뒤의 것은 높은 벼랑 곁이라 하늘이 좁은 턱을 맡는다.
+    float lip_=max(smoothstep(.95,.985,sky_),smoothstep(.004,.012,part_)*smoothstep(-.4,-.1,bend_/max(full_,1e-5)));
+    bend_=mix(bend_,.5*(bend_+full_),lip_);
     take_*=smoothstep(.05,.16,bend_);
     return take_>0.?normalize(mix(n_,face_,take_)):n_;
 }

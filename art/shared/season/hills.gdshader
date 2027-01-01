@@ -14,6 +14,7 @@ uniform bool wall;
 uniform bool summer_banks = false;
 varying vec3 world_p;
 varying vec3 world_n;
+varying float brow_np; // 정점의 법선·자리(수평). 벼랑 턱과 발치를 가른다(ss_brow)
 varying vec3 direct;
 varying float press;
 #include "res://art/shared/season/sansu_land.gdshaderinc"
@@ -29,7 +30,7 @@ void fragment(){
     vec3 py=dFdy(p);
     float d=length(VERTEX);
     vec3 lean=normalize(world_n);
-    vec3 n=hill_normal(lean,px,py,dFdx(world_n),dFdy(world_n),COLOR.r,d);
+    vec3 n=hill_normal(lean,px,py,dFdx(world_n),dFdy(world_n),COLOR.r,brow_np-dot(world_n.xz,p.xz),d);
     // 철의 볕(ss_direct)은 NORMAL을 읽는다. 벼랑 턱을 고친 자리만 넘기고, G–J의 물가는 장마의 붓이 읽던 값을 지킨다.
     if(!summer_banks && n!=lean)NORMAL=normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
 #ifdef STILL_LAND

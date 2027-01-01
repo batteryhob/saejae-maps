@@ -12,6 +12,7 @@ uniform vec4 path_bounds = vec4(0.0);
 uniform bool wall = false;
 varying vec3 position_ws;
 varying vec3 normal_ws;
+varying float brow_np; // 정점의 법선·자리(수평). 벼랑 턱과 발치를 가른다(ss_brow)
 varying vec3 sunlight;
 varying float press;
 
@@ -28,6 +29,7 @@ float dab(vec2 at_) {
 void vertex() {
     position_ws = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
     normal_ws = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+    brow_np = dot(normal_ws.xz,position_ws.xz);
     if (wall) NORMAL = ss_swell(COLOR, NORMAL);
 }
 
@@ -39,7 +41,7 @@ void fragment() {
     float d = length(VERTEX);
     if (!wall) {
         // 벼랑 턱은 다른 맵과 같은 식으로 고친다(hill_surface.gdshaderinc). 봄볕은 NORMAL을 읽는다.
-        vec3 brow = ss_brow(n,px,py,dFdx(normal_ws),dFdy(normal_ws),COLOR.r,d);
+        vec3 brow = ss_brow(n,px,py,dFdx(normal_ws),dFdy(normal_ws),COLOR.r,brow_np-dot(normal_ws.xz,p.xz),d);
         if (brow!=n) NORMAL = normalize((VIEW_MATRIX*vec4(brow,0.)).xyz);
         n = brow;
     }

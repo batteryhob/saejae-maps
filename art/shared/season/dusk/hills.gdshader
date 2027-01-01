@@ -14,6 +14,7 @@ uniform bool summer_banks = false; // 물이 흐르는 맵의 젖은 물가. 이
 uniform bool dry_fall = false;     // 물이 끊긴 폭포가 지나던 면
 varying vec3 world_p;
 varying vec3 world_n;
+varying float brow_np; // 정점의 법선·자리(수평). 벼랑 턱과 발치를 가른다(ss_brow)
 varying vec3 direct;
 varying float press;
 #include "res://art/shared/season/dusk/light.gdshaderinc"
@@ -39,7 +40,7 @@ void fragment(){
     vec3 px=dFdx(p);
     vec3 py=dFdy(p);
     float d=length(VERTEX);
-    vec3 n=hill_normal(normalize(world_n),px,py,dFdx(world_n),dFdy(world_n),COLOR.r,d);
+    vec3 n=hill_normal(normalize(world_n),px,py,dFdx(world_n),dFdy(world_n),COLOR.r,brow_np-dot(world_n.xz,p.xz),d);
     vec2 h=p.xz+vec2(.21,.41)*p.y;
     vec2 hx=px.xz+vec2(.21,.41)*px.y;
     vec2 hy=py.xz+vec2(.21,.41)*py.y;
