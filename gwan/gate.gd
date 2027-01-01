@@ -3,6 +3,7 @@ extends Node3D
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Finish = preload("res://gwan/finish.gd")
+const Sign = preload("res://gwan/signboard.gd")
 const Footprint = preload("res://art/shared/footprint.gd")
 const Built = preload("res://art/shared/season/built.gd")
 const Wall = preload("res://gwan/wall.gd")
@@ -37,7 +38,12 @@ func _ready() -> void:
 	tower.transform = Wall.tower_transform(key)
 	add_child(tower)
 	# 정자의 비탈용 주춧돌 보정은 생략한다. 관문 마루는 수평 석축 위에 있다.
+	var board := Sign.mount(tower, key)
 	var ink := Finish.paint(tower)
+	var mat := board.get_surface_override_material(0) as ShaderMaterial
+	mat.set_shader_parameter("inscriptions", Sign.LETTERS)
+	mat.set_shader_parameter("inscription_row", Sign.NAMES.keys().find(key))
+	Sign.light(board)
 	_mount_doors(tower, ink)
 	var prop := get_parent()
 	if "map" in prop and prop.map:  # 문루, 문짝, 석등을 그 맵의 철에 함께 들인다

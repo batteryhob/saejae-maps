@@ -2,7 +2,7 @@ extends "deck_walk.gd"
 ## Walk the existing trail between the lanterns and return by the same route.
 ## Only the initial pose is placed. Let the actual gate Area3D emit the signal.
 const Sections = preload("cross_sections.gd")
-# C crosses the freestanding gate before the mist. O follows the knife ridge.
+# C crosses the freestanding gate after its mist clears. O follows the knife ridge.
 const ENDPOINTS := {
 	"c": [Vector2(-29, -604), Vector2(-26.6, -597.6), Vector2(-20, -586), Vector2(-8, -580)],
 	"o": [Vector2(203, 67), Vector2(193, 62), Vector2(183, 58), Vector2(166.4, 46.48)],

@@ -9,7 +9,7 @@ const STONE := [&"Wall", &"Arch", &"Vault", &"Parapet"]
 static func paint(tower: Node3D) -> Ink:
 	var ink := Ink.new()
 	for part: MeshInstance3D in tower.find_children("*", "MeshInstance3D", true, false):
-		if part.name in Mount.OUTLINED or part.name in STONE:
+		if part.name == &"Signboard" or part.name in Mount.OUTLINED or part.name in STONE:
 			ink.trace(part, "boulder")
 	Pigments.paint(tower)
 	return ink

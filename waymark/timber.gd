@@ -44,7 +44,7 @@ const ADD := """
         colour=mix(blue_ink,colour,.125+.10*max(.0,brush)+.04*hand);
     }
     else if(way_kind==6){
-        vec2 st = p + vec2(.003*dab.r+.001*hand,.016*sin(p.x*19.)+.008*brush+.01*dab.g+.02*(p.x-.5));
+        vec2 st = p + vec2(.003*dab.r+.001*hand,.006*sin(p.x*19.)+.004*brush+.005*dab.g+.01*(p.x-.5));
         float dry_ink=clamp(.895-.16*dab.g-.13*hand-.19*max(0.,brush),.47,.973);
         // The post covers the first few centimetres of the reverse side.
         bool reverse = local_p.z > -.109;

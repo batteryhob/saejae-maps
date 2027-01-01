@@ -36,6 +36,12 @@ void fragment() {
     float soft = smoothstep(0., .95, behind + VERTEX.z) * smoothstep(.8, 3.6, -VERTEX.z);
     float edge = smoothstep(0., .14, min(UV.x, 1. - UV.x)) * smoothstep(0., .14, min(UV.y, 1. - UV.y));
     float path = abs(p.x) / width + .045 * brush;
+    // 주초 옆으로 갈수록 윗안개가 낮아진다. 벼랑에 네모난 경계가 남지 않게 한다.
+    float height = bank.x + p.y;
+    float shoulder = smoothstep(.7, 4.1, height);
+    edge *= 1. - smoothstep(.34, .68, path + .18 * shoulder - .03 * curl);
     float clear = opening * (.48 + .63 * (1. - smoothstep(.26, .53, path)));
+    // 가운데가 갈라진 뒤 주초 양옆의 잔안개까지 마저 걷는다.
+    clear = mix(clear, 1., smoothstep(.78, 1., opening));
     ALPHA = bank.w * edge * soft * clamp(cloud + .24 * wisp + .09 * brush * cloud, 0., 1.) * max(0., 1. - clear);
 }

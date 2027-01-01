@@ -29,15 +29,26 @@ func _matches(gate: Area3D, state: String, opening: float) -> bool:
 	var skin := gate.get_node_or_null(^"Skin")
 	if not skin or skin.scene_file_path != "res://art/c/BOSS.tscn":
 		return false
-	var banks := skin.get_node_or_null(^"Veils")
+	var banks := skin.get_node_or_null(^"Veils") as Node3D
 	if not banks or banks.get_child_count() != 3:
 		return false
+	var tower := skin.get_node_or_null(^"Tower") as Node3D
+	if not tower or not banks.global_transform.is_equal_approx(tower.global_transform):
+		return false
+	var fore := 0
 	for veil in banks.get_children():
 		if not veil is MeshInstance3D or not veil.is_visible_in_tree() or not veil.mesh:
 			return false
 		var paint := veil.material_override as ShaderMaterial
 		if not paint or not is_equal_approx(paint.get_shader_parameter("opening"), opening):
 			return false
+		if veil.position.z > 0.0:
+			fore += 1
+			var bank: Vector4 = paint.get_shader_parameter("bank")
+			if veil.position.z < 1.0 or veil.position.z > 2.5 or bank.x > 1.2 or bank.w < 0.3 or bank.w > 0.55:
+				return false
+	if fore != 1:
+		return false
 	var issue := _check_ilju(gate)
 	if not issue.is_empty():
 		push_error(issue)
@@ -54,6 +65,8 @@ func _check_ilju(gate: Area3D) -> String:
 		return "기둥 기울기 또는 비균등 배율"
 	if skin.has_node(^"Doors") or not skin.find_children("*", "CollisionObject3D", true, false).is_empty():
 		return "일주문에 문짝 또는 외형 충돌 추가"
+	if skin.find_child("Signboard", true, false):
+		return "송곳니재 일주문에 현판 추가"
 	var zone := gate.get_node_or_null(^"Shape") as CollisionShape3D
 	if not zone or zone.disabled or not zone.shape is BoxShape3D or zone.shape.size != Vector3(12, 8, 4) \
 			or zone.position != Vector3(0, 2, 0) or gate.collision_layer != 8 or gate.row.requires != ["climb"]:

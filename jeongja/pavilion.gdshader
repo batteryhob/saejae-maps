@@ -15,6 +15,7 @@ uniform bool cairn = false;
 uniform vec4 candle = vec4(0.);
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_bark.gdshaderinc"
+#include "res://gwan/signboard.gdshaderinc"
 varying vec3 world_p;
 varying vec3 world_n;
 varying vec3 direct;
@@ -134,6 +135,7 @@ void fragment(){
         float lintel=smoothstep(2.47,2.88,local_p.y);
         colour*=1.-.26*max(base,lintel);
     }
+    if(inscription_row>=0) colour=sign_paint(colour,UV2,COLOR.gb,hand,brush);
     colour=ss_hold(max(colour,vec3(.02)),max(.72*edge,scrape*ss_carry(d)*.69)*edge_ink);
     vec3 shade=mix(ss_shade(colour,0.),colour,.23);
     vec4 veil=ss_veil(world_p,d);
@@ -158,15 +160,21 @@ void fragment(){
             float radius = length(local_p.xz);
             aperture = (1.-smoothstep(.26,.46,radius)) * smoothstep(1.40,1.59,local_p.y);
             reach = .55;
-        }else{
+        }else if(candle.w < 3.5){
             // The rock facing into the chamber picks up the light, not the cliff outside.
             aperture = (1.-smoothstep(1.58,2.01,abs(local_p.x))) * smoothstep(-2.51,-1.88,local_p.z);
             aperture *= 1.-smoothstep(1.62,1.92,local_p.z);
             reach = 3.8;
+        }else{
+            // The two flames are below the tilted board. Keep the wash on the face and its lip.
+            delta.x = sign(local_p.x) * candle.x - local_p.x;
+            aperture = smoothstep(.01,.13,local_p.z);
+            reach = 1.58;
         }
         float dist = length(delta);
         float face = dot(n, mat3(MODEL_MATRIX)*delta / max(.0001,dist));
         float hot = aperture * (1.-smoothstep(.07,1.,dist/reach)) * smoothstep(-.38,.49,face);
+        if(candle.w == 4.) hot *= .66;
         if(candle.w == 2.){
             float sill = 1.-smoothstep(.10,.29,abs(local_p.y-1.72));
             hot += .16 * sill * (1.-smoothstep(.31,.44,length(local_p.xz)));

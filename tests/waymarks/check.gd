@@ -104,12 +104,56 @@ func _run() -> void:
 				continue
 			var ink: Variant = mat.get_shader_parameter("letters")
 			_check(ink is Texture2D and not labels.has(ink), row.id + " 글씨")
+			if ink is Texture2D:
+				_lettering(row.id, ink, Forks.MapData.of(ends[k]).title, snappedf(row.m / Forks.RI, 0.1))
 			_check(mat.get_shader_parameter("mirror_sign") == (arrow.dot(right) < 0.0), row.id + " 글자 반전")
 			labels.append(ink)
 		_check(homes.is_empty() and guides == 2, k + " 표지 누락")
 		await _visit(k, sites, holder)
 		print("[waymarks] %s guardians=%d guides=%d failures=%d" % [k, sites.size() - guides, guides, failures])
 	quit(1 if failures else 0)
+
+
+# 원본 글자판 대신 실제 표지에 바른 한 줄에서 각 글자의 여백을 확인한다.
+func _lettering(id: String, ink: Texture2D, title: String, ri: float) -> void:
+	var line := ink.get_image()
+	var distance := String.num(ri, 1).trim_suffix(".0")
+	var width := title.length() * 200 + 16 + 20 + 196
+	for c in distance:
+		width += 60 if c == "." else 150
+	if not line or line.get_size() != Vector2i(width, 256):
+		_check(false, id + " 글씨 조합 크기")
+		return
+	# 셰이더는 R8의 빨강을 먹 농도로 쓴다. get_used_rect는 알파만 읽는다.
+	line = line.duplicate() as Image
+	line.clear_mipmaps()
+	line.convert(Image.FORMAT_R8)
+	var red := line.get_data()
+	var mask := PackedByteArray()
+	mask.resize(red.size() * 2)
+	for i in red.size():
+		mask[i * 2 + 1] = red[i]
+	line = Image.create_from_data(width, 256, false, Image.FORMAT_LA8, mask)
+	var x := 8
+	for c in title:
+		_letter(id, line, c, x, 200)
+		x += 200
+	x += 8 + 20
+	for c in distance:
+		var span := 60 if c == "." else 150
+		_letter(id, line, c, x, span)
+		x += span
+	_letter(id, line, "리", x, 196)
+
+
+func _letter(id: String, line: Image, c: String, x: int, width: int) -> void:
+	var cell := line.get_region(Rect2i(x, 0, width, 256))
+	var box := cell.get_used_rect()
+	var tag := "%s %s (x=%d)" % [id, c, x]
+	_check(box.has_area(), tag + " 글자 누락")
+	if box.has_area():
+		_check(box.position.x > 0 and box.position.y > 0 and box.end.x < width and box.end.y < 256,
+				tag + " 글자 잘림")
 
 
 # GLB 부재가 빠지거나 이름이 바뀌면 얼굴, 복두, 글판, 나무못이 모두 다른 그림이 된다.

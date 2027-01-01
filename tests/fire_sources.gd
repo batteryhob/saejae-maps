@@ -1,6 +1,6 @@
 extends SceneTree
 ## HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://tests/fire_sources.gd [-- abcdefghijklmno]
-## A의 밤빛과 F의 두 종류 석등을 기본으로 본다. 한 곳을 바꿀 때 이웃의 재질과 반사광도 함께 검사한다.
+## A의 밤빛과 F의 석등·현판을 기본으로 본다. 한 곳을 바꿀 때 이웃의 재질과 반사광도 함께 검사한다.
 
 const Camp = preload("res://art/shared/campfire/campfire.gd")
 var failures := 0
@@ -56,10 +56,16 @@ func _exercise(key: String, dawn: Node) -> void:
 	var houses: Array = current_scene.get_node(^"Pieces/ground/Skin/Shrines").get_children()
 	_check(houses.size() == current_scene.props_of("stone").size(), key + " 성황당 수")
 	houses.append(current_scene.piece(key + "_cave").get_node(^"Skin"))
+	var board := current_scene.get_node_or_null(^"Props/BOSS/Skin/Tower/Signboard")
 	if key in "filo":
 		var gate := current_scene.get_node(^"Props/BOSS/Skin/Seokdeung")
 		_check(gate.get_child_count() == 6, key + " 관문 석등 수")
 		houses.append_array(gate.get_children())
+		_check(board is MeshInstance3D, key + " 문루 현판 누락")
+		if board is MeshInstance3D:
+			houses.append(board)
+	elif key == "c":
+		_check(board == null, key + " 일주문에 현판 설치됨")
 	var bridge: Node = current_scene.piece(key + "_l1").get_node(^"Skin/Seokdeung") if key in "abf" else null
 	if key in "abf":
 		_check(bridge and bridge.get_child_count() == 4, key + " 다리 석등 수")
@@ -106,6 +112,15 @@ func _verify(expected: Dictionary, dawn: Node) -> void:
 				_check(Vector4(p.x, p.y, p.z, 1.0 if on else 0.0) in dawn._fires, tag + " 지면빛")
 			continue
 		var host := source.get_parent()
+		if host.name == &"Signboard":
+			_check(not source.has_node(^"Spill"), tag + " 현판 아래 바닥빛")
+			for part: String in ["Wax", "Flame1", "Flame2"]:
+				var mesh := source.get_node_or_null(part) as MeshInstance3D
+				_check(mesh and mesh.is_visible_in_tree() == (part == "Wax" or on), tag + " " + part)
+			var panel := host.get_active_material(0) as ShaderMaterial
+			var light: Variant = panel.get_shader_parameter("candle") if panel else null
+			_check(light is Vector4 and light.w == (4.0 if on else 0.0), tag + " 현판 채색")
+			continue
 		var site := 1 if host.has_node(^"Timber") else (3 if source.has_node(^"Shelf") else 2)
 		var count: int = [0, 2, 1, 3][site]
 		_check(source.get_node(^"Wax").is_visible_in_tree(), tag + " 촛대")

@@ -1,6 +1,6 @@
 extends Node3D
 ## 초의 좌표는 건물 로컬이다. 초를 든 건물만 밝히고 문·창을 통과한 빛은 실제 지면 위에 얹는다.
-## 성황당과 석등은 +Z가 앞, 기도굴은 -Z가 앞이다. 세 곳 모두 판정은 없다.
+## 성황당과 석등은 +Z가 앞, 기도굴은 -Z가 앞이다. 현판의 초는 따로 세우며 어느 곳도 판정은 없다.
 
 const Ink = preload("res://art/shared/season/ink.gd")
 const SHELF = preload("res://art/d/stone/slab_1.res")
@@ -17,7 +17,7 @@ const SHRINE := [Vector3(-0.350, 0.16, 0.09), Vector3(0.350, 0.16, 0.09)]
 const LANTERN := [Vector3(0.0, 0.105, 0.0)]
 const CAVE := [Vector3(-0.21, 0.15, DEEP + 0.02), Vector3(0.02, 0.23, DEEP + 0.07),
 		Vector3(0.165, 0.10, DEEP + 0.045)]
-enum Site { SHRINE_BOX = 1, STONE_LAMP, GROTTO }
+enum Site { SHRINE_BOX = 1, STONE_LAMP, GROTTO, PLAQUE }
 
 var _lit := true
 var _wick: Vector4
@@ -57,6 +57,20 @@ static func lantern(lamp: Node3D, stage: Node) -> void:
 	candles._place(lamp, stage, Site.STONE_LAMP, LANTERN, 1.638)
 
 
+## 문루의 기울어진 현판에서 촛대만 수직을 지킨다. 반사광은 글판 좌표계에서 계산한다.
+static func plaque(board: MeshInstance3D, mount: Transform3D, half_span: float, seat: Vector2) -> void:
+	var candles := new()
+	candles.name = "Candles"
+	board.add_child(candles)
+	candles.transform = mount
+	var sticks := [Vector3(-half_span, 0.17, seat.y), Vector3(half_span, 0.17, seat.y)]
+	candles._stand(sticks, seat.x, null)
+	var tip := mount * (candles._flames[1].position + Vector3.UP * 0.04)
+	candles._wick = Vector4(tip.x, tip.y, tip.z, Site.PLAQUE)
+	candles._coats.append(board.get_surface_override_material(0))
+	candles._finish()
+
+
 static func cave(den: Node3D, stage: Node, floor_y: float) -> void:
 	var candles := new()
 	candles._place(den, stage, Site.GROTTO, CAVE, floor_y + 0.18)
@@ -92,6 +106,10 @@ func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float) -
 		_coats.append(part.get_surface_override_material(0) as ShaderMaterial)
 	if stage:
 		_pool(stage, site)
+	_finish()
+
+
+func _finish() -> void:
 	for part: GeometryInstance3D in get_children():
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		part.visibility_range_end = 70.0

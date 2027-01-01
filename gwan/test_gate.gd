@@ -10,6 +10,8 @@ const CASES := {
 }
 const Wall = preload("res://gwan/wall.gd")
 const Review = preload("res://gwan/review/camera.gd")
+const TITLES := {"f": "주흘관", "i": "조곡관", "l": "조령관", "o": "운학문"}
+const LETTERS = preload("res://art/shared/inscriptions.png")
 
 var _reached := 0
 
@@ -378,16 +380,48 @@ func _look(level: Node) -> Shader:
 	return coat.shader
 
 
+func _check_signboard(board: MeshInstance3D, key: String) -> String:
+	if not board or not board.mesh or board.mesh.get_surface_count() != 1:
+		return "현판 또는 단일 표면 누락"
+	if board.get_meta(&"title", "") != TITLES[key]:
+		return "관문 현판 이름 오류"
+	var mat := board.get_surface_override_material(0) as ShaderMaterial
+	if not mat or mat.get_shader_parameter("inscriptions") != LETTERS \
+			or mat.get_shader_parameter("inscription_row") != TITLES.keys().find(key):
+		return "현판 글씨 또는 글자판 행 오류"
+	if not board.basis.is_equal_approx(Basis(Vector3.RIGHT, PI / 4.0)):
+		return "현판 윗변이 앞으로 45도 기울지 않음"
+	var size := Vector2(4.746, 1.848)
+	if not Vector2(board.get_meta(&"width", 0.0), board.get_meta(&"height", 0.0)).is_equal_approx(size):
+		return "현판 규격 오류"
+	# 촛대가 아래로 돌출하므로 뒤판 모따기가 끝나는 테두리에서만 잰다.
+	var rim := AABB()
+	for vertex: Vector3 in board.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if is_equal_approx(vertex.z, 0.014 * size.y):
+			rim = rim.expand(vertex)
+	if not Vector2(rim.size.x, rim.size.y).is_equal_approx(size):
+		return "현판 테두리 폭 또는 높이 오류"
+	var heel := board.transform * Vector3(0, -0.488 * size.y, 0)
+	if heel.distance_to(Vector3(0, 18.708 if key == "o" else 19.41, 4.73)) > 0.001:
+		return "현판 뒤판과 가로보의 접점 오류"
+	return ""
+
+
 func _check_art(tower: Node3D, look: Shader, key: String) -> String:
+	var board := tower.get_node_or_null(^"Signboard") as MeshInstance3D
+	var issue := _check_signboard(board, key)
+	if not issue.is_empty():
+		return issue
+	var candles := board.get_node_or_null(^"Candles")
 	var triangles := 0
 	var parts := {}
 	var groups := 0
 	for part: MeshInstance3D in tower.find_children("*", "MeshInstance3D", true, false):
-		if part.name == &"Meok":
+		if part.name == &"Meok" or (candles and (candles == part or candles.is_ancestor_of(part))):
 			continue
 		if not part.is_visible_in_tree() or not part.mesh:
 			return "보이지 않는 부재 " + str(part.name)
-		if part.name in Jeongja.OUTLINED or part.name in [&"Wall", &"Vault", &"Arch", &"Parapet"]:
+		if part == board or part.name in Jeongja.OUTLINED or part.name in [&"Wall", &"Vault", &"Arch", &"Parapet"]:
 			var line := part.get_node_or_null("Meok") as MeshInstance3D
 			if not line or not line.is_visible_in_tree() or line.mesh == null or line.material_override == null:
 				return "먹선 누락 " + str(part.name)
@@ -408,6 +442,11 @@ func _check_art(tower: Node3D, look: Shader, key: String) -> String:
 			var size: int = part.mesh.surface_get_array_index_len(idx)
 			if size <= 0 or size % 3 != 0:
 				return "비어 있는 부재 " + str(part.name)
+			if part == board:
+				# 현판은 정자 안료와 먹선만 공유하고 원본 문루 GLB 집계에서는 분리한다.
+				if base.resource_name != "Pine" or size < 172 * 3:
+					return "현판 소나무 안료 또는 판재 면 누락"
+				continue
 			triangles += int(size / 3)
 			parts[str(part.name) + "/" + base.resource_name] = true
 			groups += 1

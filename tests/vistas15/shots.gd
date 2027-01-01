@@ -186,6 +186,7 @@ func installed(stage, key: String) -> Dictionary:
 					lamps += 1
 		if mode == "game":
 			seen["gate"] = skin != null and skin.scene_file_path == "res://art/%s/BOSS.tscn" % key
+			seen["signboard"] = has_mesh(skin.get_node_or_null("Tower/Signboard")) if skin else false
 			seen["lantern_count"] = lamps
 			seen["lanterns"] = lamps == 6
 		elif lamps != 2:

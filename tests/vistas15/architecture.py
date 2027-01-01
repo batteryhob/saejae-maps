@@ -172,7 +172,9 @@ def audit(root, files, isolated=False, bare=None):
     for key in sites:
         path = f"pieces/{key}/annex.tscn"
         require(f'key = "{key}"' in (root / path).read_text(), f"Wrong site: {path}")
-    # The single-row gate stands in front of the three opening mist banks.
+    for texture in ("waymark/glyphs.png", "art/shared/inscriptions.png"):
+        require(texture + ".import" in files, f"Missing glyph import: {texture}.import")
+    # Two banks of mist behind the single-row gate, one low bank in front.
     mist = "art/c/BOSS.tscn"
     for path in (mist, "art/c/pass_mist.gd", "art/c/pass_mist.gdshader"):
         require(path in files, f"Missing C pass mist: {path}")
@@ -272,6 +274,8 @@ def negative_cases(files, sites):
                     "art/k/k_l1.tscn", "pieces/k/k_l1.tscn", "hongye/gureum_west.glb",
                     "art/k/k_l2.tscn", "pieces/k/k_l2.tscn", "hongye/gureum.glb",
                     *sorted(WAYMARKS), CAMP, PILE, "art/j/j_leaf1.tscn", "art/o/o_snow1.tscn", "art/o/ground.tscn",
+                    "gwan/signboard.gd", "gwan/signboard.gdshaderinc", "art/shared/inscriptions.png",
+                    "art/shared/inscriptions.png.import", "waymark/glyphs.png.import",
                     "pieces/c/c_posts.tscn", "art/c/c_posts.tscn", "gwan/ilju.glb", "gwan/posts.gd",
                     "pieces/o/o_gate.tscn", "art/o/o_gate.tscn", "art/o/BOSS.tscn", "gwan/summit.glb",
                     "art/c/BOSS.tscn", "art/c/pass_mist.gd", "art/c/pass_mist.gdshader",

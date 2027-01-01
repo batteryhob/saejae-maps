@@ -7,7 +7,7 @@ const Posts = preload("res://gwan/posts.gd")
 const MIST := preload("res://art/c/pass_mist.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
 # 골 안쪽부터 낮게 길 위를 쓸고 나오는 세 겹. 중심 높이, 깊이, 높이, 농도.
-const BANKS := [Vector4(3.9, -3.4, 12.6, 0.99), Vector4(2.5, -0.8, 8.8, 0.91), Vector4(0.9, 1.7, 4.1, 0.74)]
+const BANKS := [Vector4(3.9, -3.4, 12.6, 0.99), Vector4(2.5, -0.8, 8.8, 0.91), Vector4(0.9, 1.7, 4.1, 0.42)]
 
 var _paints: Array[ShaderMaterial] = []
 var _opening := -1.0
@@ -17,6 +17,8 @@ var _drift: Tween
 func _ready() -> void:
 	var stage = get_parent().map
 	$Tower.global_transform = stage.piece("c_posts").seat
+	# 진입 판정은 일주문보다 약 7 m 뒤에 있다. 주초와 같은 축에 놓아 낮은 겹만 두 기둥 앞을 감싼다.
+	$Veils.global_transform = $Tower.global_transform
 	Finish.paint($Tower)
 	Built.settle(stage, $Tower)
 	var width: float = get_parent().row["w"]
