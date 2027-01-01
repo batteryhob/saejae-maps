@@ -6,7 +6,7 @@
 
 **성목을 줄여 어린나무나 관목으로 세우지 않는다.** 입력의 `art/shared/edge/<맵>.json`에 `young`이 남아 있으면 [`young.py`](young.py)가 사본에서 비우고 시작한다. 관목은 `art/shared/shrubs/`의 제 모델로 따로 심는다.
 
-맵이 조금 바뀐 때에는 전체를 다시 만들지 않는다. [`refit/`](refit/README.md)이 영향을 받은 나무, 돌, 풀만 새 지형과 물가에 맞춘다. 배포된 A·B·C·F와 G·H·I의 장부는 아래 결과를 그 도구로 최신 맵에 맞춘 것이다. 따라서 [`art_check.py`](art_check.py)의 기준 해시는 `art/af-nature` 324fe9e의 맵과 아트를 넣은 검수본에서만 맞는다. 지금 배포하는 파일의 기준은 [따로](#촬영본과-실제-배포-자료-대조) 있다. 그 이식표는 `young` 328그루를 이웃으로 두고 고른 것이라 지금 도구로는 다시 나오지 않는다. 옛 표를 대조할 때는 그 판에 든 도구를 쓴다.
+맵이 조금 바뀐 때에는 전체를 다시 만들지 않는다. [`refit/`](refit/README.md)이 영향을 받은 나무, 돌, 풀만 새 지형과 물가에 맞춘다. 배포된 A·B·C·F와 G·H·I의 장부는 아래 결과를 그 도구로 최신 맵에 맞춘 것이다. 따라서 [`art_check.py`](art_check.py)의 기준 해시는 `art/af-nature` 324fe9e의 맵과 아트를 넣은 검수본에서만 맞는다. 그 이식표는 `young` 328그루를 이웃으로 두고 고른 것이라 지금 도구로는 다시 나오지 않는다. 옛 표를 대조할 때는 그 판에 든 도구를 쓴다. 지금 배포하는 파일의 기준은 [따로](#촬영본과-실제-배포-자료-대조) 있다.
 
 ## 전체 생성
 
@@ -70,7 +70,7 @@ python3 tools/woodland/placement/run.py --replay ../grove-build --out ../grove-r
 
 ## 촬영본과 실제 배포 자료 대조
 
-[`audit/assets.json`](../audit/assets.json)에는 지금 배포하는 A~F 파일 18개의 SHA-256이 들어 있다. 맵마다 이식표 `art/shared/groves/<맵>.json`, 접지 음영 `contact.res`, 수관 아래 채색 `wash.res`(D는 `site/wash.res`)다. 2027-01-01에 커밋 53080cd의 파일로 갱신했다. F의 `contact.res`와 `wash.res`만 그 뒤 비탈에 닿던 나무 두 그루의 방향과 기울기를 고쳐 다시 구운 파일이다.
+[`audit/assets.json`](../audit/assets.json)에는 지금 배포하는 A~F 파일 18개의 SHA-256이 들어 있다. 맵마다 이식표 `art/shared/groves/<맵>.json`, 접지 음영 `contact.res`, 수관 아래 채색 `wash.res`(D는 `site/wash.res`)다. 2027-01-01의 커밋 ce65f64와 모두 맞는다. 53080cd와는 F의 `contact.res`와 `wash.res`만 다르다. 비탈에 닿던 F의 나무 두 그루의 방향과 기울기를 고치고 음영을 다시 구웠기 때문이다.
 
 ```sh
 python3 -B tools/woodland/placement/compare_art.py .
