@@ -6,7 +6,7 @@
 
 **성목을 줄여 어린나무나 관목으로 세우지 않는다.** 입력의 `art/shared/edge/<맵>.json`에 `young`이 남아 있으면 [`young.py`](young.py)가 사본에서 비우고 시작한다. 관목은 `art/shared/shrubs/`의 제 모델로 따로 심는다.
 
-맵이 조금 바뀐 때에는 전체를 다시 만들지 않는다. [`refit/`](refit/README.md)이 영향을 받은 나무, 돌, 풀만 새 지형과 물가에 맞춘다. 배포된 A·B·C·F와 G·H·I의 장부는 아래 결과를 그 도구로 최신 맵에 맞춘 것이다. 따라서 이 문서의 기준 해시는 `art/af-nature` 324fe9e의 맵과 아트를 넣은 검수본에서만 맞는다. 그 이식표는 `young` 328그루를 이웃으로 두고 고른 것이라 지금 도구로는 다시 나오지 않는다. 옛 표를 대조할 때는 그 판에 든 도구를 쓴다.
+맵이 조금 바뀐 때에는 전체를 다시 만들지 않는다. [`refit/`](refit/README.md)이 영향을 받은 나무, 돌, 풀만 새 지형과 물가에 맞춘다. 배포된 A·B·C·F와 G·H·I의 장부는 아래 결과를 그 도구로 최신 맵에 맞춘 것이다. 따라서 [`art_check.py`](art_check.py)의 기준 해시는 `art/af-nature` 324fe9e의 맵과 아트를 넣은 검수본에서만 맞는다. 지금 배포하는 파일의 기준은 [따로](#촬영본과-실제-배포-자료-대조) 있다. 그 이식표는 `young` 328그루를 이웃으로 두고 고른 것이라 지금 도구로는 다시 나오지 않는다. 옛 표를 대조할 때는 그 판에 든 도구를 쓴다.
 
 ## 전체 생성
 
@@ -17,7 +17,6 @@ Linux에서 Godot 4.7.2 표준 빌드, C++17 컴파일러와 Python 3.12가 필�
 ```sh
 python3 tools/woodland/placement/run.py --game . --out ../grove-build
 python3 tools/woodland/placement/art_check.py ../grove-build
-python3 tools/woodland/placement/compare_art.py . ../grove-build/game
 ```
 
 - 입력은 여섯 맵, 식재 데이터, 수종별 모델, `grove_layout.gd`, `survey_instance` 수집 코드, 기존 수면과 음영 리소스를 포함한 검수 프로젝트다. 맵 원본만 있는 저장소는 이 입력을 충족하지 않는다.
@@ -71,8 +70,32 @@ python3 tools/woodland/placement/run.py --replay ../grove-build --out ../grove-r
 
 ## 촬영본과 실제 배포 자료 대조
 
-검수본의 이식표, 접지 음영, 수관 아래 채색 파일 18개의 기준 해시가 `audit/assets.json`에 들어 있다. 다음 명령은 기준 검수본과 재생성본을 동시에 확인한다. `.` 자리에 실제 게임 폴더를 지정해도 된다. 재질이나 지형을 의도적으로 바꾸면 새 검수를 거쳐 기준 자료를 갱신한다.
+[`audit/assets.json`](../audit/assets.json)에는 지금 배포하는 A~F 파일 18개의 SHA-256이 들어 있다. 맵마다 이식표 `art/shared/groves/<맵>.json`, 접지 음영 `contact.res`, 수관 아래 채색 `wash.res`(D는 `site/wash.res`)다. 2027-01-01에 커밋 53080cd의 파일로 갱신했다. F의 `contact.res`와 `wash.res`만 그 뒤 비탈에 닿던 나무 두 그루의 방향과 기울기를 고쳐 다시 구운 파일이다.
 
 ```sh
-python3 tools/woodland/placement/compare_art.py . ../grove-build/game
+python3 -B tools/woodland/placement/compare_art.py .
 ```
+
+`.` 자리에 실제 게임 폴더를 지정해도 되고 여러 폴더를 한 번에 적어도 된다. 모두 같으면 `PASS`가 나온다. 다르거나 없는 파일이 있으면 그 목록을 적고 종료 코드 1로 끝난다.
+
+- 파일이 기준과 같은지만 본다. 배치와 음영의 합격 판정은 따로 한다.
+- G~O의 같은 파일, 음영을 구울 때 읽는 지형·식재표·`clearance.json`·나무 그물은 보지 않는다. 이쪽만 바뀌고 음영을 다시 굽지 않아도 통과한다.
+- `run.py`가 새로 짠 `../grove-build/game`은 이 기준과 맞지 않는다. 배포하는 이식표에는 `refit`과 추가 식재, 그 뒤의 개별 이식이 더해져 있다.
+
+재질이나 지형, 나무를 의도적으로 바꾸면 새 검수를 거쳐 18개를 한 번에 갱신한다.
+
+### 옛 기준과 비교
+
+직전 기준은 건물을 합치기 전 계절판의 것으로 da5f677부터 43fa847까지 맞는다. 따로 파일로 두지 않았으므로 Git에서 꺼내 `--reference`로 지정한다.
+
+```sh
+old=$(mktemp -d)
+git show da5f677:tools/woodland/audit/assets.json > "$old/assets.json"
+# 지금 판에서 그 뒤 바뀐 파일을 본다
+python3 -B tools/woodland/placement/compare_art.py --reference "$old/assets.json" .
+# 옛 판이 옛 기준 그대로인지 본다
+mkdir "$old/game" && git archive da5f677 art | tar -x -C "$old/game"
+python3 -B tools/woodland/placement/compare_art.py --reference "$old/assets.json" "$old/game"
+```
+
+첫 비교는 18개를 모두 적고 1로 끝나는 것이 맞다. 그 사이 18개가 전부 바뀌었기 때문이다. 둘째 비교에서는 `PASS`가 나와야 한다. 더 앞선 판은 `audit/`의 `assets-10c0c53.json`, `assets-d6de672.json`, `assets-324fe9e.json`을 같은 방법으로 지정한다. 각각 이름에 적힌 커밋의 파일과 맞는다.
