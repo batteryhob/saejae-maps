@@ -306,11 +306,13 @@ func plants(layer: Node, actor: Vector3) -> Dictionary:
 					counts.missing += amount
 	return counts
 
-# The bank belongs to the terrain. The carved entrance and the gate use the
-# pavilion's granite, with seasonal shader copies under dusk/ and frost/.
+# The pavilion's pigments in the order its shader numbers them. The cave and the gate wear
+# the same shader, with seasonal copies under dusk/ and frost/.
+const PIGMENTS := ["Pine", "Maru", "Giwa", "Granite", "Celadon"]
+# The bank belongs to the terrain. The entrance carved into it is granite.
 const CAVE_FINISHES := {
 	"Skin/Mountainside": "bank",
-	"Skin/Granite/Rock": "granite",
+	"Skin/Granite/Rock": "Granite",
 	"Skin/StoneFloor": "/grotto/floor.gdshader",
 	"Skin/Candles/Shelf": "/art/d/stone/stone.gdshader",
 	"Skin/Candles/Wax": "wax",
@@ -319,6 +321,28 @@ const CAVE_FINISHES := {
 	"Skin/Candles/Flame3": "/grotto/flame.gdshader",
 	"Skin/Candles/Spill": "/grotto/spill.gdshader",
 }
+# The gates of L and O stand on two nodes. Pieces keeps the stonework that stops the body, under
+# the name gwan/wall.gd gives it. Props/BOSS draws that stonework and the hall on top of it.
+const Wall = preload("res://gwan/wall.gd")
+const HALL := "Props/BOSS/Skin/Tower"
+const HALL_MODELS := {"l": "res://gwan/gwan.glb", "o": "res://gwan/summit.glb"}
+# Both models are built of these parts, one finish for each surface.
+const HALL_FINISHES := {
+	"Wall": ["Granite"], "Arch": ["Granite"], "Vault": ["Granite"], "Parapet": ["Granite"], "Piers": ["Granite"],
+	"Frame": ["Pine", "Maru", "Celadon"], "Gables": ["Pine", "Maru", "Celadon"], "Brackets": ["Pine", "Celadon", "Maru"],
+	"Ceiling": ["Pine", "Maru"], "Eaves": ["Celadon", "Maru"],
+	"Posts": ["Pine"], "Rails": ["Pine"], "Rafters": ["Pine"], "Soffits": ["Pine"], "HipWood": ["Pine"], "Signboard": ["Pine"],
+	"Maru": ["Maru"], "RafterEnds": ["Maru"], "GableEnds": ["Maru"],
+	"Giwa": ["Giwa"], "Pantiles": ["Giwa"], "Maksae": ["Giwa"], "TileLaps": ["Giwa"],
+	"Ridges": ["Giwa"], "Fascia": ["Giwa"], "HipEnds": ["Giwa"], "RidgeEnds": ["Giwa"],
+	"Candles/Wax": ["wax"],
+	"Candles/Flame1": ["/grotto/flame.gdshader"],
+	"Candles/Flame2": ["/grotto/flame.gdshader"],
+	"Candles/Flame3": ["/grotto/flame.gdshader"],
+}
+# These reach the edge of the building and carry its outline. The rest lie inside.
+const HALL_EDGES := ["Wall", "Arch", "Vault", "Parapet", "Piers", "Frame", "Posts", "Rails", "Maru",
+	"Eaves", "Gables", "Pantiles", "Fascia", "Ridges", "Signboard"]
 
 func finish_matches(material: Material, finish: String, rock: Array) -> bool:
 	if finish == "bank":
@@ -328,29 +352,53 @@ func finish_matches(material: Material, finish: String, rock: Array) -> bool:
 	var paint := material as ShaderMaterial
 	if not paint or not paint.shader or finish.is_empty():
 		return false
-	if finish == "granite":
+	if finish in PIGMENTS:
 		return (paint.shader.resource_path.ends_with("/jeongja/pavilion.gdshader")
-			and paint.get_shader_parameter("pigment") == 3 and paint.get_shader_parameter("grain") is Texture2D)
+			and paint.get_shader_parameter("pigment") == PIGMENTS.find(finish) and paint.get_shader_parameter("grain") is Texture2D)
 	return paint.shader.resource_path.ends_with(finish)
 
-func check_gate_stone(stage: Node, part: Node, id: String) -> void:
-	# Pieces/l_gwan supplies only collision. Props/BOSS owns the visible stone.
-	var body := part.get_node_or_null("solid") as StaticBody3D
-	var shapes := 0
-	if body and body.get_collision_layer_value(1):
-		for owner in body.get_shape_owners():
-			if not body.is_shape_owner_disabled(owner):
-				shapes += body.shape_owner_get_shape_count(owner)
-	check(shapes > 0, id + " missing gate collision")
-	for name in ["Wall", "Arch", "Vault", "Parapet"]:
-		var path := "Props/BOSS/Skin/Tower/" + str(name)
-		var stone := stage.get_node_or_null(path) as MeshInstance3D
-		if not stone or not stone.mesh or not stone.mesh.get_surface_count():
-			check(false, id + " missing " + path)
+# In the tree is not yet on the screen. A face can be hidden, empty, faded out, kept for its
+# shadow alone or put on a layer the camera skips.
+func drawn(face: MeshInstance3D) -> bool:
+	return (face != null and face.is_visible_in_tree() and face.mesh != null and face.get_aabb().has_surface()
+		and (face.layers & root.get_camera_3d().cull_mask) != 0 and face.transparency < 1.0
+		and face.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+
+func check_gate(stage: Node, stone: Node, id: String) -> void:
+	check(stone != null, id + " missing gate stone")
+	if stone:
+		var body := stone.get_node_or_null("solid") as StaticBody3D
+		var shapes := 0
+		if body and body.get_collision_layer_value(1):
+			for owner in body.get_shape_owners():
+				if not body.is_shape_owner_disabled(owner):
+					shapes += body.shape_owner_get_shape_count(owner)
+		check(shapes > 0, id + " missing gate collision")
+		check(stone.find_children("*", "MeshInstance3D", true, false).is_empty(), id + " gate stone drawn twice")
+	var hall := stage.get_node_or_null(HALL)
+	if not hall:
+		check(false, "%s missing %s" % [id, HALL])
+		return
+	check(hall.scene_file_path == HALL_MODELS[id], "%s wrong gate model %s" % [id, hall.scene_file_path])
+	var seen := {}
+	for part: MeshInstance3D in hall.find_children("*", "MeshInstance3D", true, false):
+		if part.name == &"Meok":
 			continue
-		check(stone.is_visible_in_tree() and stone.has_node("Meok"), id + " hidden or uninked " + path)
-		for i in stone.mesh.get_surface_count():
-			check(finish_matches(stone.get_active_material(i), "granite", []), id + " unpainted " + path)
+		var path := str(hall.get_path_to(part))
+		var tag := "%s/%s" % [HALL, path]
+		var finishes: Array = HALL_FINISHES.get(path, [])
+		var faces := part.mesh.get_surface_count() if part.mesh else 0
+		seen[path] = true
+		check(drawn(part), "%s undrawn %s" % [id, tag])
+		check(faces > 0 and faces == finishes.size(), "%s %s has %d surfaces, not %d" % [id, tag, faces, finishes.size()])
+		for i in mini(faces, finishes.size()):
+			check(finish_matches(part.get_active_material(i), finishes[i], []), "%s wrong finish on %s:%s" % [id, tag, i])
+		if path in HALL_EDGES:
+			var line := part.get_node_or_null("Meok") as MeshInstance3D
+			var ink := line.material_override as ShaderMaterial if line else null
+			check(drawn(line) and ink and ink.shader == preload("res://art/shared/season/ink_land.gdshader"), "%s uninked %s" % [id, tag])
+	for path in HALL_FINISHES:
+		check(seen.has(path), "%s missing %s/%s" % [id, HALL, path])
 
 # J~O had only the grey shell. Follow every piece back to the scene, the paint and the
 # tree that should have replaced it.
@@ -359,13 +407,13 @@ func check_mount(stage: Node, skin: Node, layer: Node, id: String) -> void:
 	check(skin.scene_file_path == "res://art/%s/ground.tscn" % id and layer.index == id, id + " ground art of another map")
 	var rock: Array = [layer.cliff] + layer.faces
 	check(stage.piece(id + "_cave") != null, id + " missing cave")
-	if id == "l":
-		check(stage.piece("l_gwan") != null, id + " missing gate stone")
+	var gate: Node = null
+	if HALL_MODELS.has(id):
+		gate = stage.piece(Wall.ROW.get(id, ""))
+		check_gate(stage, gate, id)
 	for part in stage.get_node("Pieces").get_children():
-		if part.get_meta("kind", "") not in ["wall", "boulder", "cave"]:
-			continue
-		if part.name == &"l_gwan":
-			check_gate_stone(stage, part, id)
+		# The gate has its skin in Props/BOSS, and check_gate has just been over it.
+		if part == gate or part.get_meta("kind", "") not in ["wall", "boulder", "cave"]:
 			continue
 		var cave: bool = part.get_meta("kind") == "cave"
 		var seen := {}
