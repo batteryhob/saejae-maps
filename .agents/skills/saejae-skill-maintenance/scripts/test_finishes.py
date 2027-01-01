@@ -24,7 +24,7 @@ func check_mount(stage: Node, skin: Node, layer: Node, id: String) -> void:
 
 EXPECTED = [
     "ERROR: l missing gate collision",
-    "ERROR: l unpainted Props/BOSS/Skin/Tower/Wall",
+    "ERROR: l wrong finish on Props/BOSS/Skin/Tower/Wall:0",
     "ERROR: l wrong finish on l_cave/Skin/Granite/Rock:0",
 ]
 
