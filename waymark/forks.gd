@@ -80,7 +80,7 @@ func _plant(stage: Node, row: Dictionary, letters: Texture2D) -> Node3D:
 	add_child(marker)
 	foot.y = stage.ground.height(foot.x, foot.z)
 	marker.global_transform = Transform3D(facing, foot)
-	Wear.lay(marker, stage.ground.height, Wear.Site.GUARDIAN if guardian else Wear.Site.POST)
+	Wear.lay(marker, stage, Wear.Site.GUARDIAN if guardian else Wear.Site.POST)
 	return marker
 
 

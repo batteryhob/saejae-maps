@@ -41,7 +41,7 @@ func _ready() -> void:
 	var land := level.get_node_or_null(^"Pieces/ground/Skin") if mapped else null
 	if land == null:
 		return
-	Wear.lay(self, _cap, Wear.Site.PAVILION)
+	Wear.lay(self, level, Wear.Site.PAVILION)
 	if land.has_node(^"Monsoon"):
 		land.add_child(Eaves.new(self))
 	if not await Built.settle(level, self):

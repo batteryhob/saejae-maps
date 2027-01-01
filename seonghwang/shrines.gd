@@ -44,7 +44,7 @@ func _ready() -> void:
 				ink.trace(part, "boulder")
 		Pigments.paint(house)
 		house.add_child(_pads(level, house, pad))
-		Wear.lay(house, level.ground.height, Wear.Site.SHRINE)
+		Wear.lay(house, level, Wear.Site.SHRINE)
 		Candles.shrine(house, level, Wish.SHELF)
 	if not await Built.settle(level, self):
 		return

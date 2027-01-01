@@ -17,6 +17,7 @@ varying vec3 world_n;
 varying vec3 direct;
 varying float press;
 #include "res://art/shared/season/sansu_land.gdshaderinc"
+#include "res://art/shared/season/ground_wear.gdshaderinc"
 #include "res://art/shared/season/fall_wash.gdshaderinc"
 
 float dab(vec2 at_){
@@ -97,10 +98,13 @@ void fragment(){
     float wet=(wall?cap:1.)*inside*smoothstep(.06,.68,survey.g);
     float dry_ground=wall?0.:inside*(1.-wet);
 
+    // 발치는 기존 길과 한 번만 칠한다. 너럭바위 위는 주초 주변만 열어 둔다.
+    vec2 worn_site=ground_wear(p,bounds.xy,n.y,d);
+    float lane=max(wall?0.:corridor.r,worn_site.x);
     // Turf climbs the foot of a wall in tongues and stops where the brush did.
     float up=n.y+.089*mass+.067*stroke+.040*fibre;
     float soil=smoothstep(.685,.765,up);
-    float path=wall?0.:smoothstep(.47,.73,corridor.r+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
+    float path=(wall&&lane<=0.)?0.:smoothstep(.47,.73,lane+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
 
     float margin=0.;
     float lay=0.;
@@ -131,7 +135,7 @@ void fragment(){
     bool deep=thaw>.55;
     float mud=path;
     if(deep&&!wall){
-        float line=smoothstep(.60,.86,corridor.r+.24*stroke+.15*fibre+.10*wash)*smoothstep(.62,.85,n.y);
+        float line=smoothstep(.60,.86,lane+.24*stroke+.15*fibre+.10*wash)*smoothstep(.62,.85,n.y);
         mud=line*smoothstep(-.50,.15,.62*stroke+.50*fibre+.30*wash);
         float left=smoothstep(.455,.585,deposit+.17);
         float fleck=.78*smoothstep(.22,.40,fibre+.45*stroke);
@@ -139,7 +143,7 @@ void fragment(){
     }
 
     float cast=survey.r*dry_ground*(1.-.41*path);
-    float root=max(contact,.45*survey.a)*dry_ground;
+    float root=max(worn_site.y,max(contact,.45*survey.a)*dry_ground);
 
     vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-p);
     vec3 lit;
@@ -150,14 +154,14 @@ void fragment(){
     float winter=smoothstep(.34,.60,thaw);
     float asleep=mix(.17*(1.-shoot),1.,winter);
     // Grass closes in on a path the snow has left, down to the line people walk.
-    float worn=smoothstep(.70,1.06,corridor.r+.24*stroke+.13*fibre+.10*wash);
+    float worn=smoothstep(.70,1.06,lane+.24*stroke+.13*fibre+.10*wash);
     float trail=path*mix(1.,worn,cold*(1.-winter));
     float straw=cold*asleep*.86;
     if(deep){
         trail=mud;
         straw=.34;
     }
-    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,cap)*turf:turf,trail,wet,snow,aspect,
+    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,max(cap,worn_site.x))*turf:turf,trail,wet,snow,aspect,
             straw,cast,root,lit,shade,nib);
     press=nib*2.-1.;
     if(deep){

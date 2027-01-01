@@ -19,6 +19,7 @@ varying float press;
 #include "res://art/shared/season/dusk/light.gdshaderinc"
 #include "res://art/shared/season/dusk/coals.gdshaderinc"
 #include "res://art/shared/season/sansu_land.gdshaderinc"
+#include "res://art/shared/season/ground_wear.gdshaderinc"
 #include "res://art/shared/season/fall_wash.gdshaderinc"
 #include "res://art/shared/season/dusk/cinnabar.gdshaderinc"
 
@@ -78,7 +79,9 @@ void fragment(){
 
     float up=n.y+.089*mass+.067*stroke+.040*fibre;
     float soil=smoothstep(.685,.765,up);
-    float path=wall?0.:smoothstep(.47,.73,corridor.r+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
+    vec2 worn_site=ground_wear(p,bounds.xy,n.y,d);
+    float lane=max(wall?0.:corridor.r,worn_site.x);
+    float path=(wall&&lane<=0.)?0.:smoothstep(.47,.73,lane+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
     if(summer_banks && (!wall || cap>0.)){
         float margin=textureLod(wash_field,uv,2.).g*inside;
         float shore=smoothstep(.12,.58,margin+.18*stroke+.14*fibre+.08*wash);
@@ -94,17 +97,17 @@ void fragment(){
     if(brushed>.5 && scar>.004 && scar<.98)singed+=.34*sheer*fw_brush(p,px,py,side,vec2(5.2,34.),d)*smoothstep(0.,.25,scar); // 벼랑에서는 탄 끝이 내려그은 붓이다
     float gone=smoothstep(.34,.58,singed);
     float cast=survey.r*dry_ground*(1.-.41*path)*(1.-.85*gone);
-    float root=max(contact,.45*survey.a)*dry_ground;
+    float root=max(worn_site.y,max(contact,.45*survey.a)*dry_ground);
 
     // 억새와 풀이 길섶까지 들어와 사람이 밟는 줄만 남는다.
-    float worn=smoothstep(.70,1.06,corridor.r+.24*stroke+.13*fibre+.10*wash);
+    float worn=smoothstep(.70,1.06,lane+.24*stroke+.13*fibre+.10*wash);
     vec2 field=texture(reeds,uv).rg*inside;
     float stand=smoothstep(.16,.62,field.r+.20*wash+.13*stroke);
     vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-p);
     vec3 lit;
     vec3 shade;
     float nib;
-    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,cap)*soil:soil,path*mix(worn,1.,.35),wet,0.,aspect,
+    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,max(cap,worn_site.x))*soil:soil,path*mix(worn,1.,.35),wet,0.,aspect,
             mix(mix(.24,.66,stand),.86,.80*parch),cast,root,lit,shade,nib);
     press=nib*2.-1.;
     float relief=dot(lit,DUSK_LUM); // 준법이 세운 농담. 다 탄 비탈에도 바위의 꼴로 비친다

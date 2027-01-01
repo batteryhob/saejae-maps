@@ -60,7 +60,7 @@ func _stand(title: String, at: Vector2, level: Node, turn := 0.0) -> void:
 	Pigments.paint(lantern)
 	add_child(lantern)
 	if level:
-		Wear.lay(lantern, level.ground.height, Wear.Site.LAMP)
+		Wear.lay(lantern, level, Wear.Site.LAMP)
 	Candles.lantern(lantern, level)
 
 

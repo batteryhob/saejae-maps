@@ -21,6 +21,7 @@ float dab(vec2 at_) {
     return clamp((texture(paper, at_).r - .57) * 3.9, -1.05, 1.05);
 }
 #include "res://art/shared/season/sansu_land.gdshaderinc"
+#include "res://art/shared/season/ground_wear.gdshaderinc"
 #include "res://art/d/site/brook.gdshaderinc"
 #include "res://art/d/fall/wet.gdshaderinc"
 #include "res://art/d/trail/yard.gdshaderinc"
@@ -50,10 +51,11 @@ void fragment() {
     float tooth = dab(g*vec2(.59,.43)+vec2(.21,.64));
     float massif = dab(vec2(p.x+.41*p.z-.24*p.y,p.y+.13*p.z)*vec2(.021,.012));
 
+    vec2 worn_site = ground_wear(p,path_bounds.xy,n.y,d);
     float track = 0.;
-    if (!wall) {
+    if (!wall || worn_site.x>0.) {
         float crown = .16*wash+.49*stroke+.35*tooth;
-        float reach = 4.5*(1.-meta.r);
+        float reach = 4.5*(1.-max(wall?0.:meta.r,worn_site.x));
         float tread = 1.34+.42*wash+.19*stroke+.22*tooth+.079*sin(.79*p.z+.84*p.x)-reach;
         track = smoothstep(-.48,.21,tread+.28*crown)*inside*smoothstep(.52,.79,n.y);
     }
@@ -61,10 +63,10 @@ void fragment() {
     float ledge = 0.;
     if (wall && p.y>119. && p.y<124. && p.z< -144. && p.z> -161. && abs(p.x-4.)<16.) {
         ledge = smoothstep(.72,.93,n.y);
-        track = ledge*(1.-smoothstep(.36,1.45,abs(p.x-3.85+.80*sin((p.z+152.)*.72))+.24*tooth+.19*stroke));
+        track = max(track,ledge*(1.-smoothstep(.36,1.45,abs(p.x-3.85+.80*sin((p.z+152.)*.72))+.24*tooth+.19*stroke)));
     }
     float slope = n.y+.104*massif+.051*stroke+.036*tooth;
-    float soil = wall ? max(ledge,.46*smoothstep(.55,.67,slope)) : smoothstep(.738,.798,slope)*COLOR.a;
+    float soil = wall ? max(max(ledge,worn_site.x),.46*smoothstep(.55,.67,slope)) : smoothstep(.738,.798,slope)*COLOR.a;
 
     vec3 eye = normalize(INV_VIEW_MATRIX[3].xyz-p);
     float open = 1.-wet;
@@ -72,7 +74,7 @@ void fragment() {
     vec3 shade;
     float nib;
     ss_land(p,px,py,n,eye,d,COLOR.r,soil,track,0.,0.,0.,0.,
-            wall?0.:brushmap.b*open*(1.-.41*track),wall?0.:max(contact,.45*brushmap.a)*open,
+            wall?0.:brushmap.b*open*(1.-.41*track),max(worn_site.y,wall?0.:max(contact,.45*brushmap.a)*open),
             lit,shade,nib);
     press = nib*2.-1.;
 

@@ -224,6 +224,7 @@ func _surfaces():
 	Vale.dress(land,vale)
 	preload("res://art/shared/season/fall_wash.gd").apply_to(land,stage)
 	if frost:frost.lay(land,mask,stage)
+	preload("res://art/shared/season/ground_wear.gd").bind(land,stage)
 	cliff=land.duplicate() as ShaderMaterial
 	cliff.set_shader_parameter("wall",true)
 	for part in stage.get_node("Pieces").get_children():
