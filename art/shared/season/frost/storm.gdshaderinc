@@ -30,17 +30,20 @@ vec3 still_sky(vec3 c_,vec3 d_,float y_){
     if(gust_>0.){
         vec2 plane_=d_.xz/(up_+.33);
         vec2 wind_=vec2(.20*plane_.x-.98*plane_.y,.98*plane_.x+.20*plane_.y);
-        float wash_=storm_mark(wind_*vec2(.067,.135)+.52,3.8);
-        float chalk_=storm_mark(wind_*vec2(.111,.32)+vec2(.13,.91),2.3);
-        float comb_=storm_mark(wind_*vec2(.218,.67)+vec2(.63,.42),1.9);
+        float wash_=storm_mark(wind_*vec2(.082,.124)+.52,3.8);
+        float chalk_=storm_mark(wind_*vec2(.157,.284)+vec2(.13,.91),2.3);
+        float comb_=storm_mark(wind_*vec2(.254,.604)+vec2(.63,.42),1.9);
         float height_=y_+.12*d_.z+.054*wash_+.021*chalk_;
         float shade_=smoothstep(.08,.81,height_);
-        float stroke_=smoothstep(.19,.62,.75*wash_+.46*chalk_+.16*comb_);
-        vec3 tint_=mix(vec3(.861,.886,.899),vec3(.484,.563,.655),shade_);
-        float distance_=smoothstep(.11,.60,y_);
-        tint_+=vec3(.079,.075,.069)*(.70*wash_+.30*chalk_)*distance_;
-        tint_+=vec3(.096,.091,.080)*stroke_*(.25+.75*distance_);
-        tint_+=vec3(.030,.027,.020)*comb_*distance_;
+        vec3 tint_=mix(vec3(.861,.886,.899),vec3(.409,.490,.586),shade_);
+        // 눈바람이 구름 아랫면을 쓸고 간 흔적. 붓 배의 넓은 흰 면과 털끝에 띄엄띄엄 남은 흰 선을 나눈다.
+        float distance_=smoothstep(.10,.51,y_);
+        float drag_=.43*wash_+.45*chalk_+.23*comb_+.40*torn_+.17*dry_+.24*roll_;
+        float stroke_=smoothstep(.012,.43,drag_);
+        float scratch_=smoothstep(.26,.55,.44*dry_+.33*comb_+.45*chalk_+.36*wash_);
+        tint_+=vec3(.115,.105,.094)*(.60*wash_+.40*chalk_)*distance_;
+        tint_+=vec3(.127,.120,.106)*stroke_*(.18+.82*distance_);
+        tint_+=vec3(.067,.063,.057)*scratch_*distance_;
         cloud_=mix(cloud_,tint_,gust_);
         lid_=mix(lid_,1.,gust_);
     }
