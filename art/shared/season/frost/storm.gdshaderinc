@@ -24,20 +24,25 @@ vec3 still_sky(vec3 c_,vec3 d_,float y_){
     float glow_=pow(sun_,14.);
     float body_=smoothstep(-.75,.85,roll_+.45*torn_+.48*dry_+.55*glow_);
     vec3 cloud_=mix(mix(vec3(.735,.795,.855),vec3(.660,.735,.812),storm*smoothstep(.1,.7,up_)),vec3(.945,.958,.968),body_);
-    // 눈보라가 거세지면 바람을 등진 쪽은 푸른 먹으로 눌러 두고, 그 위를 흰 붓으로 길게 쓸어 낸다.
+    // 폭설의 유백. 흰 면은 종이 빛으로 남기고, 겹쳐진 눈구름 사이의 빈틈만 차게 물들인다.
     float gust_=smoothstep(.59,.93,storm);
     if(gust_>0.){
-        float slant_=lean_-.23*d_.x-.07*d_.z+.010*roll_;
-        float drag_=mix(storm_mark(vec2(turn_+.67*slant_,-turn_+1.64*slant_)+.31,1.7),
-            storm_mark(.51*d_.xz+.33,2.4),top_);
-        float tip_=mix(storm_mark(vec2(3.*turn_+2.25*slant_,-2.*turn_+4.25*slant_)+.62,2.0),
-            storm_mark(1.35*d_.xz+.11,2.2),top_);
-        float sweep_=.63*roll_+.41*torn_+.36*dry_+.80*drag_+.41*tip_;
-        float pressure_=smoothstep(-.88,.65,sweep_);
-        vec3 gust_color_=mix(vec3(.442,.557,.682),vec3(.974,.984,1.),pressure_);
-        float tail_=smoothstep(.07,.55,drag_+.52*tip_+.16*torn_);
-        gust_color_=mix(gust_color_,vec3(1.,.998,.963),.72*tail_);
-        cloud_=mix(cloud_,gust_color_,.80*gust_*smoothstep(.06,.32,y_));
+        float near_snow_=smoothstep(.13,.64,y_);
+        vec2 paper_=d_.xz/(up_+.31);
+        vec2 wind_=vec2(.20*paper_.x-.98*paper_.y,.98*paper_.x+.20*paper_.y);
+        float veil_=storm_mark(wind_*vec2(.069,.227)+.52,3.8);
+        float chalk_=storm_mark(wind_*vec2(.136,.37)+vec2(.13,.91),2.3);
+        float comb_=storm_mark(wind_*vec2(.233,.79)+vec2(.63,.42),1.9);
+        float gap_=.69*veil_+.49*chalk_+.15*comb_+.19*roll_+.23*torn_+.062;
+        float shadow_=smoothstep(-.23,.33,gap_);
+        float fold_=smoothstep(.26,.64,gap_+.20*chalk_);
+        vec3 white_=vec3(.995,.993,.969);
+        vec3 tint_=mix(white_,vec3(.668,.797,.878),shadow_);
+        tint_=mix(tint_,vec3(.374,.531,.683),fold_*.86);
+        float skip_=smoothstep(.24,.62,comb_-.38*veil_);
+        tint_=mix(tint_,white_,.73*skip_);
+        tint_=mix(STORM_FOOT,tint_,.39+.61*near_snow_);
+        cloud_=mix(cloud_,tint_,gust_);
     }
     cloud_=mix(cloud_,vec3(1.,.988,.950),.55*glow_);
     cloud_=mix(STORM_FOOT,cloud_,smoothstep(-.02,.30,y_));
