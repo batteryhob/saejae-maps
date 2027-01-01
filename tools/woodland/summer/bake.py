@@ -14,7 +14,8 @@ from fit import fit
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[2]
 RUNTIME = HERE.parent / "placement" / "runtime"
-sys.path.insert(0, str(RUNTIME))
+sys.path[:0] = [str(RUNTIME), str(PROJECT / ".agents/skills/saejae-level-review/scripts")]
+from runtime_files import copy_game
 from wash import raster, _water
 
 
@@ -48,7 +49,9 @@ def light_field(folder, m, work):
 def survey(folder, m, label):
     work = folder / m
     binary = work / f"{label}.bin"
-    godot(folder, RUNTIME / "survey.gd", m, binary, work / "contact.res")
+    # The game plants nothing inside a gate or grotto. raw.gd writes those
+    # ledger rows too, so the counts in build() still have to match exactly.
+    godot(folder, RUNTIME.parent / "refit" / "raw.gd", m, binary, work / "contact.res")
     report = work / f"{label}.txt"
     with report.open("w") as stream:
         subprocess.run([folder / "solve", binary], stdout=stream, check=True, timeout=1200)
@@ -95,12 +98,7 @@ def main():
     if folder.is_relative_to(PROJECT) or folder.exists():
         parser.error("--out must be a new directory outside the project")
     folder.mkdir(parents=True)
-    game = folder / "game"
-    game.mkdir()
-    for tree in ("src", "art", "fonts", "maps"):
-        shutil.copytree(PROJECT / tree, game / tree)
-    for name in ("project.godot", "main.tscn"):
-        shutil.copyfile(PROJECT / name, game / name)
+    copy_game(PROJECT, folder / "game")
     subprocess.run([os.environ.get("CXX", "g++"), "-std=c++17", "-O3", "-ffp-contract=off",
                     RUNTIME.parent / "solver" / "solve.cpp", "-o", folder / "solve"], check=True)
     godot(folder)

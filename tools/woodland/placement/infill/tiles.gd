@@ -36,6 +36,8 @@ func _run():
 			push_error("Shared grass changed in %s at %s: %s" % [id, cell, invalid_prefix])
 			quit(4)
 			return
+	# 여기서 짓는 풀 그물은 이미 철을 입은 재질을 베낀다. 계절을 멈추지 않으면 모르는 셰이더라고 알린다.
+	skin.propagate_call(&"set_process", [false])
 	out.store_32(catalog.size())
 	for key in catalog:
 		_asset(out, key, layer.resource(key) if streamed else layer._mesh(key))

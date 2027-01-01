@@ -63,6 +63,9 @@ func _asset(dst: FileAccess, key: String, mesh: Mesh):
 	for i in mesh.get_surface_count():
 		var mat := mesh.surface_get_material(i) as ShaderMaterial
 		var shader := mat.shader.resource_path if mat and mat.shader else ""
+		# The seasonal copies of these shaders only change the light and keep the
+		# source path after turned/ (art/shared/season/turn.gd). Judge that source.
+		if "/turned/" in shader:shader = "res://" + shader.get_slice("/turned/", 1)
 		var valid := shader in ["res://art/d/looks/light/herbs.gdshader","res://art/d/snow/herbs.gdshader"]
 		if key == "berry":
 			valid = shader.begins_with("res://art/d/looks/berry.res::") and mat.get_shader_parameter("part") in [2,3]
@@ -133,6 +136,9 @@ func _run():
 		return
 	print("MEADOW_SHARED ", id, " ", shared_blades)
 	# Materials may be rebound after the special batches were built.
+	# The grass meshes asked for here copy blades the season has already turned.
+	# Stop its sweep, or it reports those late copies as unknown shaders.
+	skin.propagate_call(&"set_process", [false])
 	out.store_32(catalog.size())
 	for key in catalog:
 		_asset(out, key, layer.resource(key) if streamed else layer._mesh(key))
