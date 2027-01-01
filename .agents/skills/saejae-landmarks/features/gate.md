@@ -40,6 +40,7 @@ python3 "$qa" capture "$run" tests/vistas15/endpoints.json co
 python3 "$qa" capture "$run" tests/vistas15/thresholds.json cfilo
 python3 "$qa" drive "$run" tests/vistas15/cross_sections.gd '{output}/width.json' fil
 python3 "$qa" drive "$run" tests/vistas15/gate_walk.gd
+python3 -B tests/winter/run.py tests/winter/o/stone2.json --stage 5 --pad --partial --out "$run/evidence/o-stone2" --source "$run/work/project"
 python3 "$qa" capture "$run" tests/vistas15/approaches.json fil
 python3 "$qa" capture "$run" tests/vistas15/gates.json fi
 python3 "$qa" capture "$run" .agents/skills/saejae-integration-qa/references/gate-l.json l
@@ -49,6 +50,7 @@ python3 -B tests/vistas15/eaves.py --negative
 ## Gotchas
 
 - [문 앞과 건너편](../../../../docs/vistas15/gallery/thresholds.jpg)을 같이 본다. 석축의 양끝은 산에 물리고 회전하는 문짝과 주초 사이는 평평해야 한다. 길 뒤가 트여야 하므로 [출구 경계](../../../../src/geo/pass_limit.gd)를 불투명한 바위로 대신하지 않는다.
+- O는 [석축 앞면과 산의 접점](../../../../docs/vistas15/gallery/summit-open.jpg)을 함께 본다. `gwan/test_gate.gd o`는 34 m 앞에서 좌우 석축 하단의 시야와 나무 뿌리를, `gate_walk.gd`는 양옆 능선의 두께와 문 너머 길을 검사한다. `o_f22`를 바꾸면 `o_gate` 받침과 고정 높이 식생을 다시 앉히고 접지 음영을 갱신한다. [배치 검수](../../saejae-environment-art/features/stands.md)를 따른다.
 - 통로 폭을 바꾸면 `passage_width()`와 [길 채색](../../../../art/shared/season/grove.gd)을 대조한다. 주흘관 건너편은 넓은 터이므로 `art/f/BOSS.tscn`의 `tracks`로 길을 그린다. 학둥지봉은 홍예 10.80 m, 진입 판정 11 m, 아래·위층 가로보 밑까지 3.67 m와 3.30 m다.
 
 - `gwan/test_gate.gd`에서 F·I·L의 `shut -> open`과 O의 `open on approach`를 구분한다. 네 곳 모두 `boss_reached x1`과 `lanterns 6`을 확인한다. 문짝 자체에는 충돌이 없다. 잠겼을 때의 안내와 진입은 홍예를 덮는 트리거가 맡는다. 석축은 몸과 카메라를 막아야 한다. [보행 검사](../../../../tests/vistas15/gate_walk.gd)의 `signals=1`, `wall=0`, `air=0`과 열린 각도를 확인한다. `Journey.mark`로 기록을 넣은 검사는 실제 퀘스트 완주나 저장 검증으로 보고하지 않는다.
