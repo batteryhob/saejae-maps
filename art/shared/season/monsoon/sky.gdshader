@@ -1,6 +1,6 @@
-// 장마의 하늘. 볕도 푸른 틈도 없는 청회색이다. 얇게 덮인 흐린 날에서 부슬비를 지나 층층이 낮게 깔린 폭우의 먹구름까지
+// 장마의 하늘. 물안개골에서는 구름 너머로 해가 비친다. 얇게 덮인 흐린 날에서 부슬비를 지나 층층이 낮게 깔린 폭우의 먹구름까지
 // weather 하나로 이어진다. 구름은 먹을 겹쳐 바른 붓자국이고 방위와 높이에 묶여 있어 시점을 돌려도 미끄러지지 않는다.
-// 능선에 닿는 띠가 가장 밝다. 먼 산이 녹는 빛(mon_low)과 같은 값이다.
+// 능선에 닿는 띠는 먼 산이 녹는 빛(mon_low)과 같은 값이다.
 shader_type sky;
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform float elevation : hint_range(-.15,.2) = 0.0;
@@ -84,5 +84,19 @@ void sky(){
     float sheet=mon_noise(vec2(atan(d.x,-d.z)*9.+3.*h,1.6*h)+vec2(.012*TIME,0.));
     float band=1.-smoothstep(.015,mix(.150,.270,rain),h+.030*(broad-.5)+.05*rain*(sheet-.5));
     col=mix(col,mon_low(),band);
+    // 물안개골의 흐린 해. 맑은 날과 같은 방위에 두고, 층층폭포로 이어지는 빗발에 잠기게 한다.
+    float show_sun=1.-smoothstep(.0,.16,weather.y);
+    if(show_sun>0.){
+        vec3 sun=normalize(vec3(-.386,.502,.559));
+        vec3 delta=d-sun;
+        float r2=dot(delta,delta);
+        // 한지 결을 따라 얇은 구름에만 미색이 배고, 진한 구름은 해 앞을 가로지른다.
+        float veil=smoothstep(.31,.69,thick+.13*grain.y+.045*grain.z);
+        float scatter=.56*exp(-11.*r2)+.32*exp(-57.*r2)+.12*exp(-172.*r2);
+        float face=1.-smoothstep(.039,.060,sqrt(r2)+.002*grain.z+.006*veil);
+        vec3 lit=mix(col,vec3(.997,.955,.842),scatter*(.69-.34*veil));
+        lit=mix(lit,vec3(1.,.992,.910),face*(.90-.53*veil));
+        col=mix(col,lit,show_sun);
+    }
     COLOR=col+.004*hand+.032*dry*(1.-band)*(1.-squall);
 }
