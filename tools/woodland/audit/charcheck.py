@@ -5,7 +5,7 @@ python3 -B tools/woodland/audit/charcheck.py --out <프로젝트 밖 폴더>    
   --game <폴더>   다른 판을 본다. art, maps, src, fonts, project.godot, main.tscn이 있으면 된다
   --maps kl       고른 맵만 본다
   --read          Godot를 띄우지 않고 <out>/raw에 적힌 것을 다시 잰다
-  --faults        적힌 것에 일부러 잘못을 넣고 하나씩 잡히는지 본다. --read와 같이 Godot를 띄우지 않는다
+  --faults        적힌 것에 일부러 잘못을 넣어 잡는지, 잘못이 아닌 것은 두는지 본다. --read와 같이 Godot를 띄우지 않는다
 
 godot 4.7.2, xvfb-run, numpy, scipy가 있어야 한다. Godot는 한 번에 하나만 띄운다.
 끝나는 값: 0 결함 없음, 1 결함 있음, 2 재지 못함. 경보와 결함의 뜻, 한계는 docs/nature/charcheck.md에 있다.
@@ -18,6 +18,8 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import ConvexHull
 
 import census
@@ -31,11 +33,13 @@ SPOTS = {"arena": "전투터", "kick": "차는 줄", "prop": "물건 곁"}
 LOW = 2.2  # 이 높이(m)까지를 사람이 부딪거나 마주 보는 몸통으로 본다
 GRAIN = 0.0025  # 겉에 찍는 점 하나의 넓이(㎡). 5 cm 간격이다
 BAND = 0.1
+THICK = 0.4  # 정점 색 G가 이 값 이상인 데가 굵은 몸통이다. 1이 반지름 30 cm다
+UNDER = -0.1  # 그물에서 이보다 낮은 가장자리는 땅속에 두려고 열어 둔 것이다(m). small_trees.py의 bared와 같다
 CLEARED = 5.5  # 카메라에서 사람까지(m). 이 사이의 줄기는 clear.gdshaderinc가 지운다
 # 여기부터 결함이다
 SUNK = 0.4  # 줄기가 돌에 잠긴 높이, 통나무가 돌에 뚫린 길이(m)
 SHOWN = 0.30  # 땅 위로 드러난 겉의 넓이(㎡)가 이보다 좁다. 화면에서 0.28은 조각으로, 0.37은 밑동으로 보였다
-HANG = 0.15  # 줄기 둘레의 한쪽이나 통나무의 한 마디가 땅에서 뜬 틈(m)
+HANG = 0.15  # 선 줄기의 밑 둘레나 통나무의 한 마디가 땅에서 뜬 틈(m)
 
 
 # 읽기 -----------------------------------------------------------------------------
@@ -52,6 +56,8 @@ class Map:
             index = self.word[order[0]:order[0] + order[1]].view("<i4").reshape(-1, 3)
             self.meshes[key] = (self.cut(points, 3).astype(float), index, self.cut(colour, 4), self.cut(normal, 3))
         self.stems = [Stem(self, row) for row in self.sheet["stems"]]
+        standing = {s.key for s in self.stems if s.what != "log"} if self.sheet["burnt"] else ()
+        self.brims = {key: brim(key, *self.meshes[key][:3]) for key in sorted(standing)}
         self.stones, self.shrubs = [], []
         for what, key, data, wide in self.sheet["others"]:
             for row in self.cut(data, wide).astype(float):
@@ -83,7 +89,7 @@ class Stem:
 
     def __init__(self, where, row):
         self.map = where
-        self.what, self.key, self.sown, pose, self.tag, self.ground, self.walled, self.touch = row
+        self.what, self.key, self.sown, pose, self.tag, _, self.walled, self.touch = row
         self.pose = np.array(pose, float).reshape(3, 4)
         self.at = self.pose[:, 3]
         self._wood = None
@@ -102,8 +108,14 @@ class Stem:
                 v = follow(self.map.ground(), v, normal, colour[:, 1], 0.30, self.pose[:, :3], self.at)
             else:
                 v = points @ self.pose[:, :3].T + self.at
-            self._wood = v[order], (colour[order][:, :, 1] >= 0.4).all(1)
+            self._wood = v[order], (colour[order][:, :, 1] >= THICK).all(1)
         return self._wood
+
+    def hang(self, where):
+        """밑 둘레가 where의 땅에서 가장 높이 뜬 틈. 음수는 가장 얕은 데가 묻힌 깊이다."""
+        face, side = self.map.brims[self.key]
+        tri, _ = self.wood()
+        return where.above(across(where, tri[face, side], tri[face, (side + 1) % 3])).max()
 
     def skin(self):
         """땅 위로 LOW까지 드러난 겉의 점, 점마다의 넓이, 땅에서의 높이, 굵은 몸통인지."""
@@ -128,6 +140,38 @@ def envelope(v, tag):
     else:
         new = x * (1 + 0.118 * a) - 0.132 * height, y - 0.128 * height * a, z * (1 + 0.039 * a) + 0.92 * turn
     v[high] = np.stack(new, 1)
+
+
+def brim(key, points, order, colour):
+    """선 줄기의 밑 둘레를 이루는 변마다 삼각형과 그 안의 번호.
+    줄기는 밑이 열린 통이라, 짝이 없는 변을 이으면 그 둘레가 고리로 나온다. 굵은 몸통의 가장 낮은 점이 놓인 고리를 준다.
+    땅속에서 따로 시작하는 굵은 줄기가 더 있으면 그 고리도 준다. 뿌리 끝은 가늘어서 들지 않는다."""
+    name = np.unique(points.round(4), axis=0, return_inverse=True)[1].reshape(-1)  # 이음매에서 겹친 점은 한 점이다
+    ends = name[order[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)]
+    _, same, used = np.unique(np.sort(ends, 1), axis=0, return_inverse=True, return_counts=True)
+    rim = np.flatnonzero((used[same.reshape(-1)] % 2 == 1) & (ends[:, 0] != ends[:, 1]))
+    wood = np.unique(order[(colour[order][:, :, 1] >= THICK).all(1)])
+    edge = wood[np.isin(name[wood], ends[rim])]
+    if not len(edge) or points[edge, 1].min() > points[wood, 1].min():
+        raise ValueError(f"{key}에서 줄기 밑 둘레를 찾지 못했다")
+    ring = connected_components(coo_matrix((np.ones(len(rim)), ends[rim].T), (len(name),) * 2), directed=False)[1]
+    base = edge[points[edge, 1] <= max(UNDER, points[edge, 1].min())]
+    rim = rim[np.isin(ring[ends[rim, 0]], ring[name[base]])]
+    return rim // 3, rim % 3
+
+
+def across(where, a, b):
+    """선분마다의 두 끝과, 그 밑에서 땅의 삼각형이 바뀌는 자리. 그 사이는 땅이 평평하므로 틈이 가장 큰 데는 이 점들 가운데 있다."""
+    p, q = ((v[:, [0, 2]] - where.origin) / where.cell for v in (a, b))
+    out = [a, b]
+    for way in ((1, 0), (0, 1), (1, 1), (1, -1)):  # 칸의 두 변과 두 대각선
+        s, e = p @ way, q @ way
+        for k in range(1, int(np.abs(e - s).max()) + 2):
+            with np.errstate(divide="ignore", invalid="ignore"):
+                t = (np.where(e > s, np.floor(s) + k, np.ceil(s) - k) - s) / (e - s)
+            cut = (t > 0) & (t < 1)
+            out.append(a[cut] + t[cut, None] * (b - a)[cut])
+    return np.concatenate(out)
 
 
 def sprinkle(tri):
@@ -338,18 +382,9 @@ def seat(where, stem):
         if gap.max() > HANG:
             return "뜸", f"길이의 {(gap > HANG).sum()}/12에서 밑이 비었고 틈은 최대 {gap.max():.2f} m"
         return None
-    points, _, _ = sprinkle(tri[tri[:, :, 1].min(1) < stem.ground + (1.5 if stem.what == "burnt" else 0.6)])
-    v = points[:, [0, 2]] - stem.at[[0, 2]]
-    far = np.linalg.norm(v, axis=1)
-    side = np.floor((np.arctan2(v[:, 1], v[:, 0]) + np.pi) / (np.pi / 4)).astype(int) % 8
-    if stem.what == "burnt":  # 나무의 뿌리는 땅을 따라 눕는다. 몸통 밑을 본다
-        foot = far < 0.45 * np.linalg.norm(stem.pose[:, 1])
-    else:  # 잔해는 벌어진 밑의 테두리를 본다
-        foot = far > np.array([far[side == k].max(initial=0) for k in range(8)])[side] - 0.08
-    gap = where.above(points)
-    gap = max(gap[foot & (side == k)].min(initial=np.inf) for k in range(8))
-    if HANG < gap < np.inf:
-        return "뜸", f"한쪽 밑이 땅에서 {gap:.2f} m 떴다"
+    gap = stem.hang(where)
+    if gap > HANG:
+        return "뜸", f"밑 둘레가 땅에서 {gap:.2f} m까지 떴다"
     return None
 
 
@@ -419,14 +454,22 @@ def moved(stem, x=None, z=None, lift=0.0):
     x, z = stem.at[0] if x is None else x, stem.at[2] if z is None else z
     base = stem.map.height(np.array([[x, z]]))[0]
     out.pose[:, 3] = x, stem.at[1] - stem.map.height(stem.at[[0, 2]][None])[0] + base + lift, z
-    out.at, out.ground, out._wood = out.pose[:, 3], base, None
+    out.at, out._wood = out.pose[:, 3], None
+    return out
+
+
+def lifted(stem, lift):
+    """땅에 앉은 꼴 그대로 통째로 든 사본. 나무는 밑동 셰이더가 땅까지 늘이므로 moved()로 자리를 올려서는 뜨지 않는다."""
+    out, (tri, bole) = copy.copy(stem), stem.wood()
+    out._wood = tri + [0, lift, 0], bole
     return out
 
 
 def faults(where):
-    """일부러 넣은 잘못과, 그때 잡혀야 하는 것. 하나라도 못 잡으면 참을 준다. 그 갈래가 없는 맵에서는 넘긴다."""
+    """일부러 넣은 잘못을 잡는지, 잘못이 아닌 것을 그냥 두는지 본다. 하나라도 틀리면 참을 준다. 그 갈래가 없는 맵에서는 넘긴다."""
     pick = lambda what: max((s for s in where.stems if s.what == what and not seat(where, s)), key=lambda s: s.key, default=None)
     trunk, stump, log, living = map(pick, ("trunk", "stump", "log", "living"))
+    burnt = list({s.key: s for s in where.stems if s.what == "burnt"}.values())  # 수형마다 한 그루
     big = max(where.stones, key=lambda r: r.hi[1] - where.height(r.at[[0, 2]][None])[0])
     row = where.tracks[len(where.tracks) // 2]
     arena = next(r for r in where.sheet["spots"] if r[0] == "arena")
@@ -464,6 +507,23 @@ def faults(where):
         out.land[j, i] -= 2
         return sits(out, log)
 
+    def tilted(stem):
+        """땅을 기울여 밑 둘레의 한쪽은 띄우고 맞은쪽은 더 묻는다. 줄기는 기울이기 전의 땅에 앉은 그대로다."""
+        out = copy.copy(where)
+        out.land = where.land - 10 * (where.origin[0] + where.cell * np.arange(where.land.shape[1]) - stem.at[0])
+        return sits(out, stem)
+
+    def holed(stem):
+        """밑동의 한쪽을 2 m 높이까지 떼어 낸 그물로 세운다."""
+        points, order, colour, normal = where.meshes[stem.key]
+        spot = points[order].mean(1)
+        order = order[(spot[:, 0] < 0) | (spot[:, 1] > 2)]
+        out, tree = copy.copy(where), copy.copy(stem)
+        out.meshes = {stem.key: (points, order, colour, normal)}
+        out.brims = {stem.key: brim(stem.key, points, order, colour)}
+        tree.map, tree._wood = out, None
+        return sits(out, tree)
+
     tests = [
         (trunk, "부러진 줄기 하나를 목록에서 뺌", lambda: without()),
         (trunk, "부러진 줄기 자리에 산 나무를 겹쳐 세움", lambda: twice()),
@@ -479,12 +539,16 @@ def faults(where):
         (log, "통나무를 1 m 띄움", lambda: sits(where, moved(log, lift=1.0)) == ("뜸",)),
         (log, "통나무의 가운데 밑을 팜", lambda: dug() == ("뜸",)),
         (trunk, "부러진 줄기를 1 m 띄움", lambda: sits(where, moved(trunk, lift=1.0)) == ("뜸",)),
+        (burnt or None, "탄 나무를 수형마다 1 m 띄움", lambda: all(sits(where, lifted(s, 1.0)) == ("뜸",) for s in burnt)),
+        (burnt or None, "탄 나무의 한쪽 땅을 수형마다 낮춤", lambda: all(tilted(s) == ("뜸",) for s in burnt)),
+        (burnt or None, "탄 나무 밑동의 한쪽을 수형마다 떼어 냄", lambda: all(holed(s) == ("뜸",) for s in burnt)),
+        (burnt or None, "탄 나무를 수형마다 20 cm 들었으나 밑 둘레는 아직 땅속", lambda: not any(sits(where, lifted(s, 0.2)) for s in burnt)),
     ]
     missed = 0
     for stem, name, test in tests:
-        caught = "넘김" if stem is None else "잡음" if test() else "못 잡음"
-        missed += caught == "못 잡음"
-        print(f"  {where.sheet['map'].upper()} {caught}  {name}")
+        right = "넘김" if stem is None else "맞음" if test() else "틀림"
+        missed += right == "틀림"
+        print(f"  {where.sheet['map'].upper()} {right}  {name}")
     return missed > 0
 
 
