@@ -103,6 +103,7 @@ python3 -B tools/woodland/audit/charcheck.py --maps kl --out /절대경로/프�
 
 - **탄 땅의 성긴 풀은 의도한 여백이다.** 전수 조사에서 K와 L의 빈자리가 크게 는다. `SeasonStudy`의 `dusk.burn.at(Vector2(x, z))`가 0.18 이상인 곳이 탄 땅이다.
 - 나무를 셀 때 배치표의 수가 아니라 게임이 찍는 `GROVE` 줄을 본다. 산 나무와 `snag`, `broken`, `stump`, `log`가 따로 나온다. 풀과 억새를 솎는 것도 게임을 열 때 일어난다.
+- 선 채 탄 나무의 수형, 숯빛, 새로 설 자리를 고치거나 더할 때는 [따로 관리하는 절차](../../art/shared/season/dusk/snag.md)를 따른다.
 - 배치표나 불의 값이 바뀌면 탄 나무와 관목의 `tan`이 함께 달라진다. 관목은 `tools/woodland/shrubs/plant.gd`를 K, L에서 다시 돌리면 맞는다.
 - `burn.gd`는 이제 `siting.json`의 돌과 `shrubs/plant/<맵>.json`의 관목을 읽어 피한다. 둘 가운데 하나가 바뀌면 잔해의 자리도 조금 달라지므로 `charcheck`를 다시 돌린다.
 

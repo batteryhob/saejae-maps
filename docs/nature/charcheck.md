@@ -55,7 +55,7 @@ J, K, L을 게임이 여는 그대로 열어 산 나무, 탄 나무, 고사목, 
 
 ## 재현
 
-`godot` 4.7.2, `xvfb-run`, numpy, scipy가 있어야 한다. 프로젝트는 읽기만 하고 사본과 결과는 `--out`에 둔다. 세 맵에 4~5분 걸린다.
+`godot` 4.7.2, `xvfb-run`, numpy, scipy가 있어야 한다. 프로젝트는 읽기만 하고 사본과 결과는 `--out`에 둔다. 세 맵에 4~5분 걸린다. 선 채 탄 나무의 수와 자리가 이전 판과 같은지는 [배치 검사](../../art/shared/season/dusk/snag.md#배치-검사)가 본다.
 
 ```sh
 python3 -B tools/woodland/audit/charcheck.py --out /tmp/saejae-charcheck           # 0 결함 없음, 1 결함 있음, 2 재지 못함
