@@ -60,21 +60,12 @@ void fragment(){
     // Zelkova, hornbeam and willow share the long dry furrows.
     vec3 wood=ss_bark(UV,age,lobe,key,local_p.y,d,.7*grain+.4*vein,2);
     if(COLOR.r>.31)wood*=vec3(1.04,.97,.90);
-    float moss=(1.-smoothstep(.0,1.35,local_p.y+.19*grain+.24*vein))*band(.6*n.z+.5*n.x+.54*vein,-.17,.09);
-    vec3 green=mix(vec3(.070,.300,.205),vec3(.440,.690,.220),band(key,.08,.10));
-    float laid=.64;
-    float rime=0.;
-    if(winter){
-        // 한겨울(M–O)의 이끼는 서리가 덮어 청회색이고 밑의 수피가 덜 비친다. 눈이 녹는 A–C는 vale의 B가 1을 넘지 않아 그대로다.
-        rime=clamp(textureLod(vale,(world_p.xz-vale_bounds.xy)/vale_bounds.zw,0.).b-1.,0.,1.);
-        green=mix(green,mix(vec3(.270,.400,.570),vec3(.520,.650,.800),band(key,.08,.10)),rime);
-        laid=mix(laid,.90,rime);
-    }
-    wood=mix(wood,green,moss*laid);
     wood=root_shade(wood,root_rise,.05*vein+.03*grain);
     float cover=0.;
     if(winter){
-        // 서리는 이끼와 수피의 누른 빛을 함께 거둔다. 누른 수피가 남으면 둘레의 푸른 먹과 섞여 초록으로 기운다. 농담은 그대로다.
+        // 한겨울(M–O)의 서리는 수피의 누른 빛을 거둔다. 누른 수피가 남으면 둘레의 푸른 먹과 섞여 초록으로 기운다. 농담은 그대로다.
+        // 눈이 녹는 A–C는 vale의 B가 1을 넘지 않아 그대로다.
+        float rime=clamp(textureLod(vale,(world_p.xz-vale_bounds.xy)/vale_bounds.zw,0.).b-1.,0.,1.);
         wood=mix(wood,dot(wood,vec3(.30,.55,.15))*vec3(.900,.985,1.115),.85*rime);
         cover=max(band(n.y+.18*grain+.10*vein+.069*lobe,.40,.09),1.-smoothstep(.06,.274,local_p.y+.092*grain));
         wood=mix(wood,mix(vec3(.640,.820,.980),SS_SNOW,smoothstep(-.15,.45,key+.12*grain)),cover);

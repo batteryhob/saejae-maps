@@ -59,9 +59,6 @@ void fragment(){
     // Red carries the species. Pine .79, cherry .37, oak .26.
     int kind=COLOR.r>.60?0:(COLOR.r>.31?1:2);
     vec3 wood=ss_bark(UV,age,lobe,key,local_p.y,d,.7*grain+.4*vein,kind);
-    // Moss climbs the damp side of the foot.
-    float moss=(1.-smoothstep(.0,1.15,local_p.y+.13*grain+.2*vein))*band(.6*n.z+.5*n.x+.54*vein,-.17,.09);
-    wood=mix(wood,mix(vec3(.070,.300,.205),vec3(.440,.690,.220),band(key,.08,.10)),moss*.62);
     wood=root_shade(wood,root_rise,.05*vein+.03*grain);
     vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-world_p);
     press=vein;
