@@ -44,16 +44,9 @@ const ADD := """
         colour=mix(blue_ink,colour,.125+.10*max(.0,brush)+.04*hand);
     }
     else if(way_kind==6){
-        vec2 st = p + vec2(.003*dab.r+.001*hand,.006*sin(p.x*19.)+.004*brush+.005*dab.g+.01*(p.x-.5));
-        float dry_ink=clamp(.895-.16*dab.g-.13*hand-.19*max(0.,brush),.47,.973);
-        // The post covers the first few centimetres of the reverse side.
-        bool reverse = local_p.z > -.109;
-        if(reverse) st.x=(st.x-.055)/.945;
-        if(reverse != mirror_sign) st.x=1.-st.x;
-        float writing=texture(letters,st).r;
-        float face=smoothstep(.008,.025,abs(local_p.z+.109));
-        vec3 cut=mix(vec3(.11,.06,.068),vec3(.31,.094,.042),clamp(.28+.26*hand,.0,1.));
-        // Keep the shaded side legible, before applying the same seasonal wash.
+        // A 70 mm board centred at z = -0.109. Keep the wood wash on both faces.
+        float depth = local_p.z + .109;
+        float face=smoothstep(.008,.025,abs(depth));
         float bounce_wood=mix(.295,.16,lit1);
         colour=mix(colour,vec3(.87,.652,.391)+.14*brush+.038*hand,face*bounce_wood);
         // Moonlight on the bare plank lifts the grain under the ink.
@@ -61,7 +54,15 @@ const ADD := """
         float snow_bounce=1.-smoothstep(.15,.38,fl_hour);
         colour=mix(colour,vec3(.953,.829,.657)+.11*brush+.03*hand,face*snow_bounce*.71);
 #endif
-        colour=mix(colour,cut,face*writing*dry_ink);
+        // The approach is local -Z. Mirroring the arrow only flips X.
+        if(depth < 0.){
+            vec2 st = p + vec2(.003*dab.r+.001*hand,.006*sin(p.x*19.)+.004*brush+.005*dab.g+.01*(p.x-.5));
+            if(mirror_sign) st.x=1.-st.x;
+            float writing=texture(letters,st).r;
+            float dry_ink=clamp(.895-.16*dab.g-.13*hand-.19*max(0.,brush),.47,.973);
+            vec3 cut=mix(vec3(.11,.06,.068),vec3(.31,.094,.042),clamp(.28+.26*hand,.0,1.));
+            colour=mix(colour,cut,face*writing*dry_ink);
+        }
     }
     else if(way_kind==7){
         colour*=vec3(.62,.54,.56);

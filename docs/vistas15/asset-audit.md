@@ -63,7 +63,7 @@ python3 -B tests/vistas15/check_assets.py --full
 |건물 색과 나뭇결|[공용 채색](../../jeongja/paint.gd) · [표면 검사](../../jeongja/test_paint.gd)|GLB의 안료명 오타, 텍스처 누락, 다른 부재의 색으로 대체|
 |관문과 통과 폭|[관문 장면](../../gwan/README.md) · [정적 검사](../../tests/vistas15/architecture.py)|모델 선언만 있고 루트와 연결되지 않은 경우, 일주문의 지붕 장면 누락, 단층 문루로 임의 대체|
 |지면과 지물|[교체 규칙](../replacement.md) · [맵 슬롯](../../src/map_root.gd)|장면을 공용화하다 맵별 교체 경로가 사라지거나 필수 지물이 임시 형상으로 바뀌는 경우|
-|목제 표식|[배치표](../../waymark/forks.json) · [부재와 글씨](../../waymark/timber.gd)|장승과 이정표 역할 혼합, 부재 누락, 빈 글씨, 목적지·거리 불일치|
+|목제 표식|[배치표](../../waymark/forks.json) · [부재와 글씨](../../waymark/timber.gd)|장승과 이정표 역할 혼합, 부재 누락, 앞면 글씨 누락·반전, 뒷면에 남은 글씨, 목적지·거리 불일치|
 |불과 계절 더미|[접지](../../art/shared/ground_wash.gd) · [점등](../../tests/fire_sources.gd) · [배치](../../tests/campfire.gd)|비탈에서 들뜸, 눈·낙엽 크기 변경, 한 곳을 끌 때 이웃의 재질이나 조명까지 바뀌는 경우|
 |수목과 하층 식생|[식재](../../art/WOODLAND.md) · [관목 제작](../../tools/woodland/shrubs/README.md)|계절·거리별로 이름을 조합해 불러오는 모델을 미사용으로 오판, 제작 입력을 게임에 포함|
 |게임 사본|[배포 규칙](../../.agents/skills/saejae-level-review/scripts/runtime_files.py) · [대조](../../tests/vistas15/inventory.py)|임포트로 생긴 파일을 원본 취급하거나 모델명에 밑줄이 들어갈 때 텍스처를 잘못 분류|
