@@ -1,6 +1,28 @@
 # 새재의 하늘에 남긴 붓결
 
-## 폭우와 폭설의 붓결
+## 15개 맵에서 본 하늘
+
+한 줄에 한 스테이지다. 왼쪽에서 오른쪽으로 읽으면 날이 밝거나 날씨가 깊어지는 순서가 보인다.
+
+[전체 확대](atlas/all.jpg) · [달빛과 은하수](atlas/moon.jpg) · [비구름과 눈구름](atlas/ceiling.jpg) · [같은 자리에서 본 전후](atlas/changes.jpg)
+
+[1. 밤과 새벽](atlas/stage-1.jpg) · [2. 봄볕](atlas/stage-2.jpg) · [3. 장마](atlas/stage-3.jpg) · [4. 노을](atlas/stage-4.jpg) · [5. 눈보라](atlas/stage-5.jpg)
+
+![감돌벼루에서 학둥지봉까지 15개 맵의 하늘](atlas/all.jpg)
+
+### 달빛, 빗구름, 눈구름을 그린 기준
+
+- **감돌벼루**에서 [달](../../art/shared/season/firstlight/sky.gdshader) 가까이 놓인 얇은 구름에 은빛을 얹었다. 별마다 중심과 번짐의 크기를 달리했다. 은하수는 묽은 청색과 보라색을 겹쳐 칠한 뒤 가운데 길게 어두운 틈을 남기고 양옆에 작은 별을 모았다. 달과 수평선에 가까울수록 별이 옅어진다. 빛은 하늘과 구름 안에서만 그린다.
+- **용추물목**의 [폭우](../../art/shared/season/monsoon/sky.gdshader)는 [세계기상기구의 산악 비층운 사진](https://cloudatlas.wmo.int/images/compressed/5174_main_nimbostratus-pannus_clouds.jpg)에서 하늘을 가득 메운 구름 아래로 낮은 조각구름이 보이는 모습을 참고했다. [비층운의 특징](https://cloudatlas.wmo.int/en/explanatory-remarks-nimbostratus.html)에 맞춰 하늘 위쪽을 진한 먹으로 덮고, 아랫단에는 젖은 붓끝이 번진 자락을 남겼다. 정선의 [〈인왕제색도〉](https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1111102160000)에서 흰 안개가 짙은 바위를 나누듯, 구름과 먼 산 사이에 옅은 회색을 남겼다.
+- **학둥지봉**의 [폭설](../../art/shared/season/frost/storm.gdshaderinc)은 [강설 사진](https://cloudatlas.wmo.int/en/snow.html)에서 먼 산이 흰 눈발에 묻히는 모습을, 김시의 [〈한림제설도〉](https://www.clevelandart.org/art/1987.187)에서 눈 덮인 봉우리보다 하늘을 더 어둡게 그린 명암을 참고했다. 은회색 바탕에 마른 붓을 비스듬히 끌어 흰 결을 남긴다. 운학문 위와 문 너머에서 바람의 방향과 가까운 획의 크기를 비교할 수 있다.
+
+### 이번 검수 범위
+
+Godot 4.7.2 GL Compatibility에서 게임 카메라로 촬영했다. [15개 대표 시점](atlas/views.json)을 다시 찍으려면 아래 명령의 `shots`에 이 파일의 절대 경로를 넣고 `for keys in abc def ghi jkl mno`로 실행한다. 촬영표에는 각 화면의 이름, 지면의 X와 Z, 방위와 기울기가 있다. 맑은 날과 노을에는 이전에 확인한 하늘을 유지했다. 감투바위재와 노을고개는 첫 시안에서 찍은 같은 장면을 썼다.
+
+전후 비교는 `9900cf3`과 이번 시안의 같은 좌표에서 촬영한 화면 위쪽 490행이다. [밤부터 새벽까지 13곳](atlas/night.json)은 `abc`, [폭우와 눈보라 14곳](../../tests/vistas15/storm.json)은 `nio` 순서로 비교했다. 눈발과 빗줄기가 있는 원본 화면을 그대로 사용했다. 지형과 장면 조명, 강수량은 그대로다. 이번 비교는 정지 화면 기준이며 이동 중의 변화와 기기별 성능은 포함하지 않는다.
+
+## 이전 시안에서 본 폭우와 폭설의 붓결
 
 [두 장 크게 보기](stormview.jpg) · [지난 시안과 비교](storms.jpg) · [겨울 세 맵](winter.jpg) · [용추물목의 폭우](rain.jpg)
 
