@@ -18,7 +18,10 @@ void sky(){
     float bloom=hand.x;
     float drag=hand.y;
     float fibre=hand.z;
-    vec2 sweep=cloud_scroll(vec2(bearing,y),hand);
+    // 가장 낮은 획이 산마루에 흰 테두리처럼 이어지지 않게 띄우고 붓끝을 끊는다.
+    vec2 sweep=cloud_scroll(vec2(bearing,y-.028),hand);
+    float dry=smoothstep(.21,.41,y+.078*drag+.041*fibre);
+    sweep.x*=mix(.48,1.,dry);
 
     // It stays pale for ten degrees above the horizon. The last range is a pale plane too
     // and has only this to stand against.
