@@ -8,7 +8,6 @@ uniform bool spring=false;
 uniform float wind=1.;
 varying vec3 direct;
 varying vec3 p;
-varying vec3 n;
 varying vec3 q;
 
 #include "res://art/shared/season/crown.gdshaderinc"
@@ -20,7 +19,6 @@ void vertex(){
     tree_envelope(VERTEX,INSTANCE_CUSTOM.a);
     q=VERTEX;
     p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-    n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     sc_volume=sc_envelope(VERTEX,MODEL_NORMAL_MATRIX,MODEL_MATRIX[3].xz,false);
     float sway=wind*(.022+.004*q.y)*(.74+.26*sin(UV.y*15.));
     VERTEX.xz+=sway*sw_turn(MODEL_MATRIX,sw_bough(p.xz,MODEL_MATRIX[3].xz,q.y,TIME));

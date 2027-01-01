@@ -289,7 +289,7 @@ func plants(layer: Node, actor: Vector3) -> Dictionary:
 					for mat in [paint, wash]:
 						var base = mat.get_shader_parameter("actor_base") if mat else null
 						check(base is Vector3 and base.distance_to(actor) < .02, "disconnected trunk fade " + paint.shader.resource_path)
-			elif code.contains("sansu_crown.gdshaderinc") and not paint.get_shader_parameter("species") in [3,6,7]:
+			elif code.contains("sansu_crown.gdshaderinc"):
 				counts.crown += amount
 				if paint.get_shader_parameter("summer") == true:
 					counts.summer += amount
@@ -537,10 +537,14 @@ func check_colour(layer: Node, ground: Node, tag: String, season: String) -> voi
 	for draw: MultiMeshInstance3D in layer.find_children("*", "MultiMeshInstance3D", true, false):
 		if not draw.is_visible_in_tree() or not draw.multimesh:
 			continue
+		# Pines stay green. The asset name tells them apart, for their snow paint has no species.
+		var kind := str(draw.get_meta(&"catalog", "")).get_slice("_", 0)
 		for i in draw.multimesh.mesh.get_surface_count():
 			var paint := draw.multimesh.mesh.surface_get_material(i) as ShaderMaterial
-			if paint and paint.shader and paint.shader.code.contains("sansu_crown.gdshaderinc") and not paint.get_shader_parameter("species") in [0,3,6,7]:
-				crowns.get_or_add(str(draw.get_meta(&"catalog", "")).get_slice("_", 0), []).append(draw)
+			if paint and paint.shader and paint.shader.code.contains("sansu_crown.gdshaderinc"):
+				check(kind != "", tag + " crown without an asset name")
+				if kind != "pine":
+					crowns.get_or_add(kind, []).append(draw)
 				break
 	var broadleaf := []
 	for draws: Array in crowns.values():

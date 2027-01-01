@@ -12,7 +12,6 @@ uniform int species = 0;
 uniform bool autumn=false;
 uniform bool summer=false;
 uniform float wind = 1.;
-varying float forsythia;
 #include "res://art/shared/season/crown.gdshaderinc"
 #include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
@@ -20,12 +19,11 @@ varying float forsythia;
 #include "res://art/d/forest/silhouette.gdshaderinc"
 void vertex(){
     tree_envelope(VERTEX,INSTANCE_CUSTOM.a);
-    forsythia=sin(MODEL_MATRIX[3].x*1.9+MODEL_MATRIX[3].z);
     local_p=VERTEX;
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     sc_volume=sc_envelope(VERTEX,MODEL_NORMAL_MATRIX,MODEL_MATRIX[3].xz,species==0);
-    float rise=(species==3 || species>=6)? clamp(VERTEX.y,0.,1.9)*.053 : (.032+.007*VERTEX.y)*COLOR.b;
+    float rise=(.032+.007*VERTEX.y)*COLOR.b;
     VERTEX.xz+=wind*rise*sw_turn(MODEL_MATRIX,sw_bough(world_p.xz,MODEL_MATRIX[3].xz,VERTEX.y,TIME));
 #ifdef SS_BACK
     vec3 seen=(VIEW_MATRIX*MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -150,32 +148,13 @@ void fragment(){
         float luma=dot(leaf.rgb,vec3(.31,.56,.13));
         mask=(leaf.a-.36)*.05;
         pix=.004;
-        // The plant's own brush. What the atlas holds darker than its wet wash is a line
-        // of this plant: the veins and speckled throat of jindallae, the comb of a fern.
-        float own=0.;
-        if(species>=6)own=clamp(4.*(luma-dot(texture(sprays,UV,3.).rgb,vec3(.31,.56,.13))),-1.,1.)*(1.-smoothstep(10.,30.,d));
         vec3 deep=vec3(.600,.105,.090);
         vec3 body=vec3(.900,.230,.115);
         vec3 lightc=vec3(.985,.500,.200);
         vec3 shoot=vec3(1.,.780,.420);
         if(species==4){deep=vec3(.680,.390,.060);body=vec3(.945,.640,.100);lightc=vec3(1.,.815,.250);shoot=vec3(1.,.930,.540);}
-        if(species==3){deep=vec3(.650,.500,.330);body=vec3(.870,.740,.520);lightc=vec3(.975,.890,.700);shoot=vec3(1.,.965,.860);}
-        if(species==6){
-            deep=vec3(.690,.075,.330);body=vec3(.955,.225,.455);lightc=vec3(1.,.500,.640);shoot=vec3(1.,.790,.850);
-            if(leaf.g>leaf.r*1.03){deep=vec3(.035,.330,.320);body=vec3(.200,.620,.320);lightc=vec3(.610,.850,.300);shoot=lightc;}
-        }
-        float frond=0.;
-        if(species==7){
-            deep=vec3(.025,.310,.320);body=vec3(.130,.580,.350);lightc=vec3(.500,.825,.300);shoot=vec3(.860,.945,.390);
-            // Root to tip along the painted stalk. Heavy jade below, young light above.
-            frond=.22*(clamp(dot(UV-vec2(.742,.490),vec2(.833,-1.725)),0.,1.)-.42);
-        }
-        warm_shade=species==7?0.:.8;
-        col=ss_ramp(deep,body,lightc,shoot,.46+.7*(luma-.45)+.18*dot(world_n,sun)+.10*wash+frond,.05);
-        if(species>=6){
-            col=mix(col,deep*.92,.58*smoothstep(.10,.62,-own));
-            col=mix(col,shoot,.26*smoothstep(.12,.70,own));
-        }
+        warm_shade=.8;
+        col=ss_ramp(deep,body,lightc,shoot,.46+.7*(luma-.45)+.18*dot(world_n,sun)+.10*wash,.05);
     }
     ALPHA=smoothstep(-pix,pix,mask);
     ALPHA_SCISSOR_THRESHOLD=.46;
@@ -183,8 +162,6 @@ void fragment(){
     vec4 veil=ss_veil(world_p,d);
     // Blossom in shade turns violet under the sky and keeps its glow.
     vec3 dusk=mix(ss_shade(col,0.),col*vec3(.800,.665,.860)+vec3(.012,.012,.030),warm_shade);
-    // Fern stands in the same jade shade as the grass around it.
-    if(species==7)dusk=mix(dusk,(.52*dot(col,vec3(.30,.59,.11))+.055)*vec3(.12,1.41,1.06),.55);
     vec3 lit=mix(col,veil.rgb,veil.a);
     vec3 shade=mix(dusk,veil.rgb,veil.a);
     ALBEDO=vec3(1.);

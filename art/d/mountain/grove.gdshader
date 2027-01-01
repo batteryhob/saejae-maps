@@ -23,7 +23,6 @@ void vertex(){
     if(family==2)VERTEX.y+=.90*(1.-smoothstep(0.,2.4,VERTEX.y));
     local_p=VERTEX;
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-    world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     sc_volume=sc_envelope(VERTEX,MODEL_NORMAL_MATRIX,MODEL_MATRIX[3].xz,false);
     float rise=COLOR.b*(.021+.006*VERTEX.y);
     if(family==2 && COLOR.a<.5)rise=COLOR.b*COLOR.b*.194;

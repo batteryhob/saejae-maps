@@ -8,7 +8,6 @@ extends RefCounted
 
 const LAND := preload("res://art/shared/season/ink_land.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
-const LOW := [3, 6, 7]  # leaves.gdshader의 억새, 진달래, 고사리. 낮은 풀꽃이라 두르지 않는다
 const BODY := &"meok_body"  # 한 몸의 먹들. 맨 앞은 부품이 함께 쓰고 그 뒤는 조각(outline)마다 따로 쥔다. 그 몸의 노드에 달아 둔다
 const STAND := &"meok_stand"  # 나무 그물의 반지름과 높이. 그 재질에 달아 둔다
 # 먹을 더 싣는 몫. x는 가까이, y는 멀리. 암벽에만 싣는다. 지면은 멀어져 능선이 된 곳만 따르고, 여기 없는 바위와 굴은 그대로다.
@@ -95,7 +94,7 @@ func stand(mesh: Mesh) -> void:
 ## 나무와 돌의 선. 재질의 셰이더가 SS_BACK을 알면 같은 셰이더를 먹으로 돌려 다음 장으로 건다.
 ## 셰이더를 간 뒤 다시 부르면 그 셰이더로 새로 건다.
 func back(mat: ShaderMaterial) -> ShaderMaterial:
-	if mat.get_shader_parameter("species") in LOW or not mat.shader.code.contains("SS_BACK"):
+	if not mat.shader.code.contains("SS_BACK"):
 		mat.next_pass = null
 		return null
 	if not _pulls.has(mat.shader):
