@@ -8,9 +8,8 @@ uniform vec3 moon = vec3(-.530,.358,.768); // 달이 선 자리. A에서는 달�
 uniform vec3 rising = vec3(.888,.200,.414); // 새벽 해가 뜨는 자리
 #include "res://art/shared/season/firstlight/hour.gdshaderinc"
 
-float mark(vec2 at_){
-    return clamp((texture(paper,at_).r-.57)*4.0,-1.,1.);
-}
+#include "res://art/shared/season/cloud_brush.gdshaderinc"
+
 float flake(vec2 cell_){
     vec3 a_ = fract(cell_.xyx*vec3(.1031,.1030,.0973));
     a_ += dot(a_,a_.yzx+33.33);
@@ -22,26 +21,6 @@ float fleece(vec2 at_){
     f_ = f_*f_*(3.-2.*f_);
     return mix(mix(flake(i_),flake(i_+vec2(1.,0.)),f_.x),
         mix(flake(i_+vec2(0.,1.)),flake(i_+vec2(1.,1.)),f_.x),f_.y);
-}
-// 길게 한 번 끈 마른 붓. 뜻은 한낮의 하늘과 같다.
-void wisp(vec2 p, vec2 at_, vec2 r_, float tilt_, float tooth_, inout float white_){
-    float x = mod(p.x-at_.x+PI,TAU)-PI;
-    float u = x/r_.x;
-    if (abs(u) < 1.) {
-        float own = 17.*at_.x+53.*at_.y;
-        float size = .45+1.5*at_.y;
-        float z = p.y-at_.y-tilt_*x*(1.+.55*u)+.036*size*(fleece(vec2(x*6.5,own))-.5);
-        float in_ = 1.-u*u-z*z/(r_.y*r_.y);
-        if (in_ > 0.) {
-            vec2 q = vec2(x,z)/size+own;
-            float broad = fleece(q*vec2(5.9,50.));
-            float pull = .50*broad+.32*fleece(q*vec2(16.,118.))+.18*fleece(q*vec2(47.,238.));
-            float thick = pull+.50*in_-.71+.05*tooth_;
-            float a_ = .95*smoothstep(0.,.42,thick)*smoothstep(0.,.22,in_);
-            a_ = max(a_,.34*in_*broad);
-            white_ = 1.-(1.-white_)*(1.-a_);
-        }
-    }
 }
 // 붓끝으로 찍은 별. 하늘을 잘게 나눈 칸마다 많아야 하나이고 크기가 저마다 다르다. x 밝기, y 누런 기
 vec2 star(vec3 d, float cells, float few){
@@ -59,12 +38,12 @@ vec2 star(vec3 d, float cells, float few){
 void sky(){
     vec3 d = EYEDIR;
     float y = d.y-elevation;
-    vec2 uv = vec2(d.x+.24*d.y-.316*d.z,d.y+.22*d.z+.11*d.x);
-    vec2 uv2 = vec2(.94*d.z+.23*d.x,.6*d.y-.92*d.x);
-    float painted = smoothstep(.024,.34,abs(dot(d,vec3(.39,-.07,.91))));
-    float bloom = mix(mark(uv2*.63),mark(uv*.63),painted);
-    float drag = mix(mark(uv2*vec2(1.1,3.4)),mark(uv*vec2(1.1,3.4)),painted);
-    float fibre = mix(mark(uv2*7.6),mark(uv*7.6),painted);
+    float bearing=atan(d.x,-d.z);
+    vec3 hand=cloud_fibre(d,bearing);
+    float bloom=hand.x;
+    float drag=hand.y;
+    float fibre=hand.z;
+    vec2 sweep=cloud_scroll(vec2(bearing,y),hand);
 
     float toward = fl_toward(d);
     vec3 low = fl_low(toward);
@@ -102,39 +81,13 @@ void sky(){
         col = mix(col,mix(body,vec3(.930,.935,.930),1.-lamp),seal*mix(.62,1.,lamp)*moon_seen);
     }
 
-    vec2 p = vec2(atan(d.x,-d.z),y);
-    float tooth = .6*drag+.4*fibre;
-    float white = 0.;
-    wisp(p,vec2(-2.55,.580),vec2(.50,.066), .06,tooth,white);
-    wisp(p,vec2(-1.10,.630),vec2(.52,.070),-.05,tooth,white);
-    wisp(p,vec2(  .42,.570),vec2(.46,.062), .07,tooth,white);
-    wisp(p,vec2( 1.98,.610),vec2(.50,.068), .04,tooth,white);
-    wisp(p,vec2(-2.94,.335),vec2(.31,.036), .05,tooth,white);
-    wisp(p,vec2(-2.22,.375),vec2(.36,.042),-.06,tooth,white);
-    wisp(p,vec2(-1.52,.310),vec2(.30,.031), .05,tooth,white);
-    wisp(p,vec2( -.80,.385),vec2(.37,.043), .12,tooth,white);
-    wisp(p,vec2( -.10,.320),vec2(.32,.035),-.04,tooth,white);
-    wisp(p,vec2(  .56,.355),vec2(.30,.034), .06,tooth,white);
-    wisp(p,vec2( 1.30,.345),vec2(.36,.041), .06,tooth,white);
-    wisp(p,vec2( 2.16,.370),vec2(.36,.042),-.10,tooth,white);
-    wisp(p,vec2( 2.80,.290),vec2(.28,.028), .04,tooth,white);
-    wisp(p,vec2(-2.62,.425),vec2(.24,.020), .03,tooth,white);
-    wisp(p,vec2(-1.86,.430),vec2(.22,.018),-.03,tooth,white);
-    wisp(p,vec2( -.44,.435),vec2(.22,.018),-.02,tooth,white);
-    wisp(p,vec2(  .90,.405),vec2(.24,.020), .04,tooth,white);
-    wisp(p,vec2( 1.72,.400),vec2(.25,.021),-.03,tooth,white);
-    wisp(p,vec2(-2.58,.220),vec2(.21,.015), .03,tooth,white);
-    wisp(p,vec2(-1.86,.240),vec2(.23,.017),-.03,tooth,white);
-    wisp(p,vec2( -.46,.240),vec2(.23,.017), .02,tooth,white);
-    wisp(p,vec2(  .20,.215),vec2(.20,.014),-.03,tooth,white);
-    wisp(p,vec2(  .96,.262),vec2(.20,.017), .05,tooth,white);
-    wisp(p,vec2( 1.68,.258),vec2(.24,.019),-.04,tooth,white);
-    wisp(p,vec2( 2.46,.228),vec2(.22,.016), .03,tooth,white);
+    col+=vec3(.036,.024,.021)*(.82*bloom+.46*drag+.20*fibre)*smoothstep(.07,.34,y);
     // 달이 비치는 구름은 푸른 은빛, 미명의 구름은 동쪽 배만 붉고, 해가 들면 살구빛으로 환하다.
     vec3 cloud = fl_three(mix(vec3(.270,.365,.610),vec3(.480,.590,.820),toward),
         mix(vec3(.500,.540,.750),vec3(.985,.735,.680),toward),
         mix(vec3(.945,.880,.905),vec3(1.,.900,.760),toward));
-    col = mix(col,cloud,white*fl_one(.62,.80,.92)*smoothstep(.05,.16,y));
+    vec3 foot=cloud-fl_three(vec3(.09,.11,.14),vec3(.14,.125,.11),vec3(.11,.12,.10));
+    col=mix(col,mix(foot,cloud,smoothstep(.02,.66,sweep.y+.22*bloom)),sweep.x*fl_one(.59,.84,.97));
 
     // 해. 산마루 위에 막 오른 자리다.
     float up = smoothstep(.70,.86,fl_hour);

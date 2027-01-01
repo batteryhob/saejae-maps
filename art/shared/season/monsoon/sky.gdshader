@@ -5,6 +5,7 @@ shader_type sky;
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform float elevation : hint_range(-.15,.2) = 0.0;
 #include "res://art/shared/season/monsoon/air.gdshaderinc"
+#include "res://art/shared/season/cloud_brush.gdshaderinc"
 
 float mark(vec2 at_){
     return clamp((textureLod(paper,at_,1.).r-.57)*4.,-1.,1.);
@@ -33,7 +34,13 @@ void sky(){
     float hand=.6*mark(deck*vec2(.050,.083)+.1*wind)+.4*mark(deck*vec2(.17,.21));
     float broad=bank(deck*vec2(.80,1.45)+wind);
     float torn=bank(deck*vec2(2.10,4.30)+1.7*wind+vec2(5.1,2.3));
-    float thick=.60*broad+.40*torn+.045*hand;
+    // 비구름의 바람을 따라 먹을 한 번 더 끌되, 비가 짙어도 맑은 구멍은 내지 않는다.
+    float twist=.0025*TIME;
+    vec3 sheet_dir=d;
+    sheet_dir.xz=mat2(vec2(cos(twist),sin(twist)),vec2(-sin(twist),cos(twist)))*d.xz;
+    vec3 grain=cloud_fibre(sheet_dir,atan(sheet_dir.x,-sheet_dir.z));
+    float dry=dot(grain,vec3(.39,.46,.24));
+    float thick=.60*broad+.40*torn+.045*hand+.088*dry;
     float brim=mix(.64,.12,smoothstep(.45,1.,cloud));
     float cover=smoothstep(brim,brim+.060,thick);
 
@@ -54,5 +61,5 @@ void sky(){
     float sheet=mon_noise(vec2(atan(d.x,-d.z)*9.+3.*h,1.6*h)+vec2(.012*TIME,0.));
     float band=1.-smoothstep(.015,mix(.150,.270,rain),h+.030*(broad-.5)+.05*rain*(sheet-.5));
     col=mix(col,mon_low(),band);
-    COLOR=col+.004*hand;
+    COLOR=col+.004*hand+.032*dry*(1.-band);
 }
