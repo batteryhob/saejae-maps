@@ -12,7 +12,7 @@ from wood import X, Y, Z, Surface, Wood, key, norm, unit, v
 KINDS = ('birch',)
 CELL = (0, 629, 624, 1246, 303)  # 활엽수 잎 그림의 칸과 잎자루의 x
 SHEET = 1254  # 잎 그림 한 변의 점 수
-ROOTS = ((0, 2, 3, 5), (1, 3, 5), (0, 1, 3, 4))  # 수형마다 남길 뿌리. 둘레를 여섯으로 나눈 차례다
+SPURS = ((0, 1, 2, 3, 5), (0, 1, 3, 5), (0, 1, 3, 4, 5))  # 수형마다 밑동이 벌어질 등. 둘레를 여섯으로 나눈 차례다
 
 
 def rad(a):
@@ -48,8 +48,6 @@ class Tree(Wood):
         return 1 if self.lod == 2 and limb.size < .06 else 'tube'
 
     def sides(self, limb):
-        if limb.root:
-            return 5 - self.lod
         if limb.leads and not limb.host.host:
             return self.sides(limb.host)  # 밑동을 이어받은 줄기는 밑동의 고리를 그대로 잇는다
         return next(n for least, n in self.TUBES if limb.size > least)[self.lod]
@@ -94,7 +92,7 @@ class Tree(Wood):
 
     def dot(self, limb, sf, p, n, u, at, r, b):
         if limb.host is None:
-            # 밑동과 뿌리는 마디 사이에서 아랫마디의 굵기를 적는다. 땅을 따라가는 셰이더가 이 값으로 속심을 찾는다
+            # 밑동은 마디 사이에서 아랫마디의 굵기를 적는다. 밑동 셰이더가 줄기로 읽게 한다
             run = np.cumsum([0.] + [norm(b - a) for a, b in zip(limb.p, limb.p[1:])])
             r = limb.r[min(limb.last, int(np.searchsorted(run, at + 1e-3, 'right')) - 1)]
         g = max(1, min(255, round(1180 * r))) / 255
@@ -197,11 +195,9 @@ class Tree(Wood):
         side = rad(phi + pi / 2)
         fork = Y * low + rad(phi) * .10
         self.branch([Y * -.28, Y * .03, fork * .57, fork], [.32, .277, .222, .207])
-        if lod < 2:  # 원경의 뿌리는 far_roots.gd가 옮긴다
-            for i in ROOTS[form]:
-                axis = rad(i * 1.047 + .12)
-                self.branch([fork * .34 + axis * .072, Y * .059 + axis * .28, Y * -.025 + axis * .49, Y * -.13 + axis * .76],
-                            [.117, .089, .056, .005], root=True)
+        for i in SPURS[form]:
+            axis = rad(i * 1.047 + .12)
+            self.spurs.append([fork * .34 + axis * .072, axis * .28, axis * .49, axis * .76])
         for j in range((2, 2, 3)[form]):
             a = phi + (0., 3.24, 1.62)[j] + rand(-.12, .12)
             u = rad(a)

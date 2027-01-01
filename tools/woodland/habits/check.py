@@ -2,7 +2,7 @@
 
 python3 check.py [pine_3 …]        이름을 적지 않으면 모두 살핀다. 모르는 이름이 섞이면 아무것도 살피지 않고 2로 끝난다
 보는 것: 갈래의 밑이 부모의 속에 있는가, 드러난 끝이 막혔는가, 한 마디에서 꺾인 각, 부모보다 굵은 갈래, 잎판의 밑이 나무에 닿는가,
-뿌리의 수와 고리(far_roots.gd의 조건), 세 거리의 몸과 수관 자리, 크기와 삼각형의 한도.
+밑동이 벌어질 길잡이의 수, 세 거리의 몸과 수관 자리, 크기와 삼각형의 한도. 밑동은 모두 살핀 뒤에 단다(grow.seat).
 """
 import argparse
 import math
@@ -12,9 +12,10 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from forms import FORMS
-from grow import SOIL, Skin, unit
+from grow import Skin, flare, seat, unit
 
-# 기존 수형 셋(0~2)의 한도: 축마다의 최대 벌어짐 반지름, 꼭대기 높이, 거리마다의 삼각형. 6203dfb의 그물에서 쟀고 멀리는 이식한 뿌리를 뺐다
+# 기존 수형 셋(0~2)의 한도: 축마다의 최대 벌어짐 반지름, 꼭대기 높이, 거리마다의 삼각형. 6203dfb의 그물에서 쟀고 멀리는 뿌리를 뺐다.
+# 삼각형은 밑동을 달기 전에 견준다
 LIMIT = {"pine": (5.65, 9.62, (14587, 2036, 546)), "oak": (5.33, 9.40, (12551, 2378, 610)), "cherry": (6.00, 8.28, (15071, 2332, 544)),
          "maple": (5.72, 7.77, (14895, 2228, 544)), "gold": (4.54, 9.36, (11765, 2388, 544)), "zelkova": (7.26, 9.64, (9408, 1760, 824)),
          "willow": (5.69, 7.90, (8274, 2080, 808)), "hornbeam": (5.07, 10.39, (7021, 1660, 726)), "birch": (3.87, 9.10, (22536, 1446, 258))}
@@ -108,13 +109,10 @@ def study(kind, form, build, say):
         away = float(-inside(full[1], at, [0.0] * len(at)).min())
         if away > (0, 0.07, 0.14)[lod]:
             say("%s_%d_%d" % (kind, lod, form), "몸의 중심이 가까운 그물에서 %.3f m 비킨다" % away)
-    roots = [[(at, r) for limb, at, r, span in skin.bones if limb is not None and limb.role == "root"] for skin in skins]
-    if len(roots[0]) != len(roots[1]) or not 3 <= len(roots[0]) <= 5:
-        say("%s %d" % (kind, form), "뿌리가 근경 %d개, 중경 %d개다. 같은 수로 셋에서 다섯이어야 한다" % (len(roots[0]), len(roots[1])))
-    for at, r in roots[1]:
-        low = [p[1] - w for p, w in zip(at, r)]
-        if len(at) != 5 or not (at[0][1] > at[1][1] > at[2][1] > at[-1][1]) or low[2] > SOIL - 0.01 or at[-1][1] > -0.1 or at[0][1] + r[0] > 0.85:
-            say("%s %d" % (kind, form), "뿌리의 고리가 far_roots.gd의 조건과 다르다")
+    if flare.COUNT[0] <= len(h.spurs) <= flare.COUNT[1]:
+        seat(skins)
+    else:
+        say("%s %d" % (kind, form), "밑동이 벌어질 길잡이가 %d개다. %d개에서 %d개여야 한다" % (len(h.spurs), *flare.COUNT))
     return skins
 
 

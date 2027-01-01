@@ -23,25 +23,18 @@ godot --headless --path ../saejae-review --fixed-fps 60 --script "$PWD/tools/woo
 
 [성목 배치 재생성과 간섭 검사](placement/README.md) · [나무의 줄기와 가지](trees/README.md) · [3번과 4번 수형](habits/README.md) · [보행 영상 재촬영](capture/README.md) · [촬영 위치와 조작](review/사용법.md)
 
-## 먼 나무의 뿌리
+## 나무 그물 다시 굽기
 
-먼 나무(거리 2)의 뿌리는 [`far_roots.gd`](far_roots.gd)가 중간 나무(거리 1)에서 옮긴 것이다. 줄기나 뿌리를 고쳤으면 그 수형을 짓는 도구로 프로젝트의 사본에 세 거리를 다시 굽는다. 수형 0~2는 [`trees/build.py`](trees/build.py), 3과 4는 [`habits/build.py`](habits/README.md)가 맡는다. 둘 다 먼 나무를 뿌리 없이 새로 구운 다음 `far_roots.gd`까지 돌린다. 확인한 뒤 고친 수형의 `.res`를 세 거리 함께 `art/shared/plants`와 `art/d/birch`로 옮긴다. 비탈에 앉히는 일은 [밑동 셰이더](../../art/shared/shaders/rooting.gdshaderinc)가 하므로 [접지 전수 검사](audit/small_trees.md)로 확인한다.
+줄기, 가지, 밑동을 고쳤으면 그 수형을 짓는 도구로 프로젝트의 사본에 세 거리를 다시 굽는다. 수형 0~2는 [`trees/build.py`](trees/README.md), 3과 4는 [`habits/build.py`](habits/README.md)가 맡는다. 밑동은 두 도구가 같은 [`flare.py`](trees/README.md#밑동)로 세 거리에 함께 단다. 확인한 뒤 고친 수형의 `.res`를 세 거리 함께 `art/shared/plants`와 `art/d/birch`로 옮긴다. 비탈에 앉히는 일은 [밑동 셰이더](../../art/shared/shaders/rooting.gdshaderinc)가 하므로 [접지 전수 검사](audit/small_trees.md)로 확인한다.
 
 ```sh
 python3 -B tools/woodland/trees/build.py --out /tmp/trees --into ../saejae-review pine oak         # 수형 0~2. 수종으로 고른다
 python3 -B tools/woodland/habits/build.py --out /tmp/habits --into ../saejae-review pine_3 oak_4   # 수형 3과 4. 이름으로 고른다
 ```
 
-먼 나무를 옛 커밋(e60614b)의 파일로 되돌리지 않는다. 거기에는 옛 수형 0~2만 있다. 새로 지은 가까운 나무, 중간 나무와 가지가 어긋나는데 `far_roots.gd`는 이를 잡지 못하고 그대로 저장한다.
+세 거리 가운데 하나만 옛 커밋의 파일로 되돌리지 않는다. 가지와 밑동이 거리마다 어긋난다.
 
-`far_roots.gd`만 고쳤을 때는 아래처럼 따로 돌린다. 달려 있던 뿌리를 걷고 새로 단다. 저장할 때마다 법선이 조금씩 어긋나므로 거듭 돌려야 하면 위 도구로 먼 나무부터 새로 굽는다.
-
-```sh
-godot --headless --path ../saejae-review --script "$PWD/tools/woodland/far_roots.gd"                   # 모든 수형
-godot --headless --path ../saejae-review --script "$PWD/tools/woodland/far_roots.gd" -- pine_3 oak_4   # 적은 수형만
-```
-
-수형의 수는 있는 파일에서 센다. 수종마다 0번부터 가장 큰 번호까지 세 거리 가운데 하나라도 없으면 빠진 파일을 적고 아무것도 저장하지 않은 채 1로 끝난다. 크기를 재는 [`dimensions.gd`](placement/dimensions.gd)도 먼저 같은 검사를 한다.
+수형의 수는 있는 파일에서 센다. 크기를 재는 [`dimensions.gd`](placement/dimensions.gd)는 수종마다 0번부터 가장 큰 번호까지 세 거리 가운데 하나라도 없으면 빠진 파일을 적고 1로 끝난다.
 
 ## 최초 여섯 맵 배치의 기록
 

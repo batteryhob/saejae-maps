@@ -1,7 +1,7 @@
 """나무 수형을 짓는 연장.
 
-골격(Habit)은 수형마다 한 번만 짓는다. 줄기와 가지의 마디, 수관의 중심, 늘어진 가지, 뿌리가 여기 든다. 세 거리의 그물(Skin)은
-모두 그 골격에서 뽑으므로 거리가 바뀌어도 큰 갈림과 수관이 제자리에 있다.
+골격(Habit)은 수형마다 한 번만 짓는다. 줄기와 가지의 마디, 수관의 중심, 늘어진 가지, 밑동이 벌어질 길잡이가 여기 든다. 세 거리의
+그물(Skin)은 모두 그 골격에서 뽑으므로 거리가 바뀌어도 큰 갈림과 수관이 제자리에 있다. 밑동은 마지막에 seat()가 단다.
 
 가지는 반드시 부모의 속심에서 시작하고, 부모의 겉을 뚫고 나오는 데가 조금 부푼다. 드러난 끝은 모두 막는다.
 길이는 m, 각은 도(度)다. 물감이 읽는 점의 색과 UV는 기존 나무의 것과 같은 뜻이다.
@@ -15,11 +15,11 @@ from random import Random
 import numpy as np
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "trees"))  # check.py는 여기 것이 먼저다
+import flare  # noqa: E402
 import hold  # noqa: E402
 
 X, Y, Z = np.eye(3)
 TAU = math.tau
-SOIL = 0.10  # 평지에 선 그물에서 땅의 높이. rooting.gdshaderinc의 ROOT_SOIL
 
 # 수종마다 줄기와 잎의 물감, 줄기 색의 첫 칸(물감이 수종을 가리는 값)
 BARK = {"pine": ("bark", 0.79), "oak": ("bark", 0.26), "cherry": ("bark", 0.365), "maple": ("bark", 0.55), "gold": ("bark", 0.285),
@@ -88,7 +88,8 @@ class Habit:
     def __init__(self, kind, form, seed):
         self.kind, self.form, self.seed = kind, form, seed
         self.hand = Random(seed).uniform
-        self.limbs, self.roots = [], []
+        self.limbs = []
+        self.spurs = []  # 밑동의 등이 뻗을 길잡이. 위에서 본 길의 마디들이고 높이는 쓰지 않는다
         self.crowns = []  # 자리, 크기, 방위, 기울기, 밝기
         self.whips = []   # 자리, 크기, 방위, 길이, 밝기
 
@@ -145,23 +146,18 @@ class Habit:
         r = min(parent.r[k] * 0.34, 0.05 * size + 0.012)
         return self.prune(self.bough(parent, k, az, (lift, lift + 14), parent.r[k] + 0.26 * size, r, turn=self.hand(-20, 20), n=3, end=0.55, role="snag"))
 
-    def flare(self, foot, width, count, keep, span=(2.4, 3.6), thick=(0.25, 0.40), first=0.0, tilt=0.0, seed=55, grain=(0, 0)):
-        """땅으로 퍼지는 뿌리. foot는 줄기 밑의 속심이다. 둘레에 count개를 벌려 적고 keep에 든 차례의 것만 그린다.
-        고리 다섯이고 셋째가 땅에 닿으며 끝은 땅속이다.
-        grain은 근경과 중경에서 수피의 결을 고르는 차례다. 바꾸면 뿌리의 겉이 달라지므로 전체 맵의 접지를 다시 검사한다."""
-        self.grain, self.keep = grain, keep
-        f = Random(self.seed + seed).uniform
-        foot = np.asarray(foot, float)
+    def flare(self, foot, width, count, keep, span=(2.4, 3.6), first=0.0, grain=(0, 0), side=0):
+        """밑동이 벌어질 길잡이. foot는 줄기 밑의 속심이다. 둘레에 count개를 벌려 놓고 keep에 든 차례의 것만 쓴다.
+        grain은 근경과 중경에서 받침 가지의 골을 고르는 난수의 차례이고, side는 받침 띠가 기우는 쪽(0이나 1)이다(Skin)."""
+        self.grain, self.side = grain, side
+        f = Random(self.seed + 55).uniform
+        base = vec(foot[0], 0.0, foot[2]) * 0.9
         for i in range(count):
-            a = first + i * TAU / count + f(-0.14, 0.14)
-            w, s = width * f(*thick), width * f(*span)
-            base = vec(foot[0], 0.0, foot[2]) * 0.9
-            at = [base + 0.37 * width * ray(a) + Y * 0.42,
-                  base + 0.90 * width * ray(a + 0.05) + Y * 0.21,
-                  base + s * 0.58 * ray(a - 0.09 + tilt) + Y * 0.045,
-                  base + s * 0.87 * ray(a + 0.06 + tilt) - Y * 0.075,
-                  base + s * ray(a + 0.12 + tilt) - Y * 0.22]
-            self.roots.append(Limb(at, [w * 1.10, w, w * 0.62, w * 0.30, 0.005], "root"))
+            # 쓰지 않는 난수는 옛 뿌리의 굵기였다. 차례를 남겨야 등의 방위와 길이가 그대로다
+            a, _, s = first + i * TAU / count + f(-0.14, 0.14), f(0.0, 1.0), width * f(*span)
+            if i in keep:
+                self.spurs.append([base + 0.37 * width * ray(a), base + 0.90 * width * ray(a + 0.05), base + s * 0.58 * ray(a - 0.09),
+                                   base + s * 0.87 * ray(a + 0.06), base + s * ray(a + 0.12)])
 
     # ---- 잎이 달릴 자리 ---------------------------------------------------------
 
@@ -249,23 +245,18 @@ class Skin:
         self.wood, self.leaf = Sheet(), Sheet()
         self.grain = Random(habit.seed + 54321).uniform
         self.bones = []  # 검사에 쓴다. (골격의 가지, 고리의 자리들, 반지름들, 관이면 점 번호의 처음과 끝)
+        self.side = 0
         for limb in habit.limbs:
             if not self.skips(limb):
                 self.tube(*self.path(limb), limb) if limb.drawn else self.omit(self.path(limb)[1])
-        if lod < 2:
-            # 가지를 고쳐도 뿌리의 겉은 그대로 남도록 결을 따로 고른다
-            self.grain = Random(habit.seed + 54321).uniform
-            for _ in range(habit.grain[lod]):
-                self.grain(0.0, TAU)
-            for i, limb in enumerate(habit.roots):
-                if i in habit.keep:
-                    self.tube(limb.at, limb.r, limb, root=True)
-                else:  # 결의 난수는 그린 셈으로 넘긴다. 남은 뿌리가 바뀌지 않는다
-                    self.grain(0.0, TAU)
         self.clumps = []  # 잎 뭉치마다 (든 가지, 달린 자리, 잎 색인의 처음과 끝)
         from leaves import dress
         dress(self)
         if lod < 2:  # 원경의 잎판은 모두 가지 끝에서 난다
+            # 밑동을 고쳐도 받침의 골과 기운 쪽은 그대로 남도록 차례를 따로 적어 둔다
+            self.grain, self.side = Random(habit.seed + 54321).uniform, habit.side
+            for _ in range(habit.grain[lod]):
+                self.grain(0.0, TAU)
             self.prop()
 
     # ---- 줄기 ------------------------------------------------------------------
@@ -339,15 +330,13 @@ class Skin:
             out = max(out, math.degrees(math.acos(clamp(unit(at[b] - at[a]) @ unit(at[c] - at[b]), -1, 1))))
         return out
 
-    def tube(self, at, r, limb, root=False):
+    def tube(self, at, r, limb):
         """마디를 지나는 관을 세운다."""
         lod, wide = self.lod, max(r)
-        if wide < RIBBON[self.family][lod] and not root:
+        if wide < RIBBON[self.family][lod]:
             return self.ribbon(at, r, limb)
         row = next(s for s in SIDES[self.family] if wide > s[0])
-        sides = (6, 3, 3)[lod] if root else row[1 + lod]
-        if root and self.family == "birch":
-            sides = 5 - lod
+        sides = row[1 + lod]
         d = [unit(at[min(i + 1, len(at) - 1)] - at[max(i - 1, 0)]) for i in range(len(at))]
         parent = limb.parent
         # 부모의 겉을 뚫고 나오는 데까지의 길이. 거기가 조금 부푼다
@@ -363,9 +352,7 @@ class Skin:
             cut = 1
             if lod == 0:
                 cut = int(clamp(math.ceil(max(long / (0.55 if wide > 0.09 else 0.75), bend / 16.0)), 1, 4))
-                if root:
-                    cut = 2 if wide > 0.06 else 1
-            elif lod == 1 and not root and bend > (22 if wide > 0.16 else 33):
+            elif lod == 1 and bend > (22 if wide > 0.16 else 33):
                 cut = 2
             marks = {j / cut for j in range(cut)}
             if lod == 0 and collar and wide > 0.045:
@@ -395,15 +382,15 @@ class Skin:
             aside = np.cross(way, normal)
             for j in range(sides + 1):
                 u = j / sides
-                self.rim(p, w, s, u, normal, aside, phase, root)
+                self.rim(p, w, s, u, normal, aside, phase)
                 k = len(self.wood.rows) - 1
                 if i and j:
                     self.wood.quad(k - sides - 2, k - 1, k, k - sides - 1)
-        if not root and r[-1] > 0.004:
+        if r[-1] > 0.004:
             self.cap(rings, sides)
         self.bones.append((limb, [q[0] for q in rings], [q[1] for q in rings], (first, len(self.wood.rows))))
 
-    def rim(self, p, w, s, u, normal, aside, phase, root):
+    def rim(self, p, w, s, u, normal, aside, phase):
         """고리의 점 하나. 수종마다 수피의 골과 색의 뜻이 다르다."""
         a = u * TAU
         n = normal * math.cos(a) + aside * math.sin(a)
@@ -438,7 +425,7 @@ class Skin:
         part = [unit(b - a) for a, b in zip(at, at[1:])]
         way = [part[0]] + [unit(a + b) for a, b in zip(part, part[1:])] + [part[-1]]
         long = [0.0] + list(np.cumsum([np.linalg.norm(b - a) for a, b in zip(at, at[1:])]))
-        lean = 0.75 if len(self.bones) % 2 else -0.75  # 세운 띠가 기운 각(라디안)
+        lean = 0.75 if (len(self.bones) + self.side) % 2 else -0.75  # 세운 띠가 기운 각(라디안)
         flats, flat = [], None
         for w in way:
             up = Y - w * w[1]  # 가지에 곧은 위쪽. 가지가 설수록 짧다
@@ -477,6 +464,14 @@ class Skin:
 
     def triangles(self):
         return len(self.wood.order) // 3, len(self.leaf.order) // 3
+
+
+def seat(skins):
+    """한 골격의 세 거리 그물에 밑동을 단다. 줄기의 아랫단을 걷으므로 골격의 점 번호(bones)는 이 뒤로 맞지 않는다."""
+    habit = skins[0].h
+    woods, _ = flare.spread(f"{habit.kind}_{habit.form}", [skin.wood.pack() for skin in skins], habit.spurs)
+    for skin, (rows, order) in zip(skins, woods):
+        skin.wood.rows, skin.wood.order = rows, order.ravel()
 
 
 def _along(p, a, b):

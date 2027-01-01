@@ -57,9 +57,9 @@ WILLOW = (
      ((2, .268, 3.919, 3.804), (3, 3.182, 3.18, 3.94), (4, 4.876, 3.419, 4.485), (5, 1.472, 2.971, 5.073), (5, .32, 3.048, 4.933),
       (6, 2.957, 2.669, 5.116), (6, 5.568, 2.415, 5.701), (7, 4.126, 1.881, 5.933), (7, 1.065, 1.497, 6.249))))
 
-# 수형마다 남길 뿌리. 둘레에 아홉, 일곱, 여섯을 적고 여기 든 차례의 것만 그린다
-ROOTS = {'zelkova': ((2, 6, 8), (2, 5, 8), (2, 5, 7)), 'hornbeam': ((1, 2, 4, 6), (0, 1, 3, 5), (1, 3, 4, 6)),
-         'willow': ((0, 2, 3, 5), (0, 2, 4), (1, 2, 3, 5))}
+# 수형마다 밑동이 벌어질 등. 둘레에 길잡이 아홉, 일곱, 여섯을 벌려 놓고 여기 든 차례의 것만 쓴다
+SPURS = {'zelkova': ((2, 4, 6, 8), (2, 3, 5, 8), (0, 2, 5, 7)), 'hornbeam': ((1, 2, 4, 5, 6), (0, 1, 2, 3, 5), (1, 3, 4, 5, 6)),
+         'willow': ((0, 1, 2, 3, 5), (0, 1, 2, 4), (0, 1, 2, 3, 5))}
 
 
 def rad(a):
@@ -107,16 +107,14 @@ class Tree(Wood):
 
     def spin(self, limb):
         """골의 위상. 관으로 그리는 가지마다 난수를 하나씩 쓴다."""
-        return self.grain(-1.67, 1.67) if limb.root or limb.size >= self.THIN[self.lod] else 0.
+        return self.grain(-1.67, 1.67) if limb.size >= self.THIN[self.lod] else 0.
 
     def style(self, limb):
-        if limb.root or limb.size >= self.THIN[self.lod]:
+        if limb.size >= self.THIN[self.lod]:
             return 'tube'
         return 2 if limb.size > (.10 if self.lod == 2 else .038) else 1
 
     def sides(self, limb):
-        if limb.root:
-            return (6, 3, 3)[self.lod]
         if self.slim(limb):
             return 3
         return next(n for least, n in self.TUBES if limb.size > least)[self.lod]
@@ -142,11 +140,11 @@ class Tree(Wood):
             a, b = pts[i], pts[i + 1]
             length = norm(b - a)
             div = 1
-            if self.lod == 0 and not limb.root and limb.size > .073:
+            if self.lod == 0 and limb.size > .073:
                 div = min(5, max(2, int(length / .29) + 1))
             elif self.lod == 1 and limb.size > .29:
                 div = min(2, max(1, int(length / .56) + 1))
-            if div == 1 and not limb.root:
+            if div == 1:
                 div = self.cuts(line, i, radii[i])
             c = a + unit(b - line[i]) * length * .33
             d = b - unit(line[i + 3] - a) * length * .33
@@ -174,22 +172,18 @@ class Tree(Wood):
     def thread(self, limb, sf, p, n, sign, i, r):
         return sf.add(p, n, .5 + .25 * sign, .14 * i, self.tone, r * (1.09 + .057 * self.lod) * 3.4, .51)
 
-    def roots(self, foot, width):
-        if self.lod == 2:
-            return  # far_roots.gd가 중경의 뿌리를 옮긴다
+    def flare(self, foot, width):
+        """밑동의 길잡이. 셈에 들지 않는 난수는 옛 뿌리의 굵기와 골이었다. 차례를 남겨야 등의 방위와 길이, 뒤에 적는 가지의 골이 그대로다."""
         rand = Random(self.seed + 65).uniform
         count = (9, 7, 6)[self.code]
         for j in range(count):
-            angle = tau * j / count + rand(-.14, .11)
+            angle, span, _ = tau * j / count + rand(-.14, .11), width * rand(2.1, 3.54), rand(.231, .418)
             d = rad(angle)
-            span = width * rand(2.1, 3.54)
-            r = width * rand(.231, .418)
-            self.branch([foot + width * d * .25, foot * .34 + d * width * .71 + Y * .08,
-                         d * span * .61 + Y * .053, rad(angle + .08) * span * .89 - Y * .061,
-                         rad(angle + .18) * span - Y * .25],
-                        [r * 1.21, r, r * .636, r * .281, .008], root=True)
-            if j not in ROOTS[self.kind][self.variant]:
-                self.limbs.pop()  # 적기만 하고 그리지 않는다. 쓰는 난수가 그대로라 남은 뿌리와 가지가 바뀌지 않는다
+            if j in SPURS[self.kind][self.variant]:
+                self.spurs.append([foot + width * d * .25, foot * .34 + d * width * .71, d * span * .61,
+                                   rad(angle + .08) * span * .89, rad(angle + .18) * span])
+            if self.lod < 2:
+                self.grain(-1.67, 1.67)
 
     def form(self, rows):
         return self.branch([v(*r[:3]) for r in rows], [r[3] for r in rows])
@@ -295,7 +289,7 @@ class Tree(Wood):
         form, f = self.variant, self.shape
         rows, boughs = ZELKOVA[form]
         shaft = self.form(rows)
-        self.roots(shaft[2], (.57, .53, .607)[form])
+        self.flare(shaft[2], (.57, .53, .607)[form])
         for j, (k, a, length, level, turn, size) in enumerate(boughs):
             root = shaft[k]
             d, across = rad(a), rad(a + pi * .5)
@@ -330,7 +324,7 @@ class Tree(Wood):
         height, radius, axes, boughs = HORNBEAM[form]
         stem = [v(.0, -.31, .0), v(.01, .097, .012)] + [v(x, height * (i + 1) / 14, z) for i, (x, z) in enumerate(axes)]
         self.branch(stem, [radius * q for q in (1.55, 1.31, 1., .89, .8, .727, .67, .574, .49, .41, .31, .248, .199, .139, .103, .059)])
-        self.roots(stem[2], radius * 1.223)
+        self.flare(stem[2], radius * 1.223)
         if form == 2:
             # 낮은 데서 갈라진 버금 줄기가 나란히 솟는다
             second = [stem[4], v(-.17, 2.477, -.54), v(-.647, 3.363, -.613), v(-.871, 4.06, -.79),
@@ -369,7 +363,7 @@ class Tree(Wood):
         form, f = self.variant, self.shape
         rows, boughs = WILLOW[form]
         stem = self.form(rows)
-        self.roots(stem[2], .532)
+        self.flare(stem[2], .532)
         for j, (k, az, span, y) in enumerate(boughs):
             p, out = stem[k], rad(az)
             curve = rad(az + pi * .5) * f(-.523, .624)

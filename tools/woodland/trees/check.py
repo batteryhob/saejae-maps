@@ -1,5 +1,5 @@
 """나무 그물의 조형을 검사한다. build.py가 지은 폴더나 mesh.gd가 뽑은 폴더의 .bin을 읽으므로 어느 도구로 만든 나무든 같은 기준으로 잰다.
-여기서는 구운 그물의 이음과 겉모습만 본다. 수형 3·4의 골격, 크기, 뿌리의 고리는 굽기 전에 habits/check.py가 본다.
+여기서는 구운 그물의 이음과 겉모습만 본다. 수형 3·4의 골격과 크기는 굽기 전에 habits/check.py가 본다.
 
 python3 -B tools/woodland/trees/check.py 폴더 [이름 … | --full] [--against 폴더] [--out 폴더]     이름은 pine 또는 pine_3
 python3 -B tools/woodland/trees/check.py 폴더 --self-test
@@ -23,15 +23,17 @@ import numpy as np  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parent))
 import hold  # noqa: E402
 
-FULL = [f'{kind}_{lod}_{form}' for kind in ('pine', 'oak', 'cherry', 'maple', 'gold', 'zelkova', 'willow', 'hornbeam', 'birch')
-        for form in range(5) for lod in range(3)]  # 게임에 싣는 그물. 아홉 수종의 수형 0~4를 세 거리로 둔다
+LOBES = {'pine': (4, 5, 5, 4, 6), 'oak': (5, 6, 5, 5, 4), 'cherry': (5, 4, 5, 4, 5), 'maple': (4, 6, 5, 5, 4), 'gold': (5, 4, 5, 5, 6),
+         'zelkova': (4, 4, 4, 5, 6), 'willow': (5, 4, 5, 6, 5), 'hornbeam': (5, 5, 5, 4, 6), 'birch': (5, 4, 5, 4, 5)}  # 수형 0~4의 밑동이 땅에서 벌어지는 갈래
+FULL = [f'{kind}_{lod}_{form}' for kind, forms in LOBES.items() for form in range(len(forms)) for lod in range(3)]  # 게임에 싣는 그물
 COLUMNS = ('model', 'what', 'value', 'limit', 'radius', 'x', 'y', 'z')  # faults.csv. limit은 보정을 더하기 전의 값이다
 UNIT = {'birch': .216}  # 정점 색이 1일 때의 반지름(m). 나머지 수종은 .30이다. 수피 셰이더가 읽는 값과 같다
 WHAT = {
     'loose': '가지 밑이 부모에서 떨어졌다', 'girth': '가지 밑이 부모보다 굵다', 'bend': '한 마디에서 심하게 꺾였다',
     'open': '관의 잘린 끝이 드러났다', 'edge': '띠가 옆에서 사라진다', 'crack': '이어진 띠가 어긋났다',
     'drift': '굵은 가지가 근경과 다른 데를 지난다', 'leaf': '잎 뭉치가 가지에서 떨어졌다', 'hair': '가지에 털 같은 잔가지가 남았다', 'shape': '관도 띠도 아닌 조각이다',
-    'neck': '뿌리의 목이 없거나 줄기와 뿌리의 점에서 떨어졌다', 'roots': '뿌리가 셋에서 다섯이 아니거나 근경과 다르다'}
+    'apart': '밑동에 줄기와 따로 선 조각이 있다', 'torn': '밑동의 면이 끊겼다', 'flare': '밑동이 땅으로 벌어지지 않는다',
+    'lobes': '밑동의 갈래가 표의 수와 다르다', 'aim': '밑동의 갈래가 근경과 다른 쪽으로 뻗는다', 'sink': '밑동의 굵기 값이 뿌리로 읽힌다'}
 LIMIT = {
     'loose': .012,               # 가지 밑이 부모의 겉에서 떨어져도 되는 거리(m). 관은 제 반지름의 절반을 더한다(slack)
     'girth': 1.25,               # 가지 밑의 굵기. 부모의 그 자리에 견준다
@@ -43,10 +45,16 @@ LIMIT = {
     'drift': (.10, .14),         # 중경과 원경의 굵은 가지가 근경에서 벗어나는 거리(m)
     'leaf': (hold.REACH, .06, .08),  # 거리마다 뭉치의 잎끼리, 또 그 잎과 가지 사이에 벌어져도 되는 틈(m). 중경은 가지의 모가 적어 살이 얇고, 원경은 굽이를 7 cm까지 편다
     'hair': (.009, .0235, .11),  # 이보다 가는 가지(m), 여기까지 굵어도 끝이 앞의 값보다 가늘게 뾰족한 가지(m), 난 데의 굵기에 견주어 이보다 가는 가지는 털로 본다
-    'neck': .0005,               # 목의 양 끝이 줄기와 뿌리의 점에서 떨어진 거리(m). 밑동 셰이더가 점마다 땅을 짚으므로 같은 자리의 점이라야 함께 움직인다
-    'roots': (3, 5),             # 밑동 하나에서 나오는 뿌리의 수
-    'tip': .01,                  # 중경과 원경의 뿌리 끝이 근경의 그 뿌리에서 벗어나는 거리(m)
+    'apart': .002,               # 옆줄기가 땅 높이에서 밑동의 윤곽 밖으로 나와도 되는 거리(m)
+    'torn': -.10,                # 열린 아랫단의 높이(m). 밑동 셰이더가 깊이 묻힌 점으로 다루는, 땅에서 20 cm 밑보다 낮아야 비탈에서도 드러나지 않는다
+    'flare': .004,               # 5 cm 내려갈 때마다 밑동의 반지름이 땅 위 30 cm 안에서는 이만큼 늘고, 그 위에서는 이보다 더 줄지 않는다(m)
+    'lobes': .05,                # 땅에서 자른 윤곽이 양옆의 골보다 이만큼 더 나온 데를 갈래로 센다(m)
+    'aim': 10.,                  # 중경과 원경의 갈래가 근경의 그 갈래에서 벗어나는 각도
+    'sink': .93,                 # 밑동의 굵기 값. 이보다 작으면 밑동 셰이더가 뿌리로 읽어 줄기와 따로 내린다
 }
+SOIL = .105  # 밑동의 윤곽을 자르는 높이(m). 평지의 땅(.10)에 점의 줄이 놓이므로 그 바로 위다
+BASE = 1.4  # 밑동으로 치는 높이(m). 밑동 셰이더가 땅에 맞춰 옮기는 데까지다(rooting.gdshaderinc)
+AROUND = np.linspace(0., 2. * pi, 720, endpoint=False)  # 윤곽을 재는 방위
 HABIT = 3  # 이 번호부터 habits/build.py가 지은 수형이다. 기준은 같고, 마디마다 끊어 놓은 띠가 있으면 이어서 읽는다(strings)
 
 
@@ -94,6 +102,17 @@ def weave(p, order):
     return None
 
 
+def shaft(p, order):
+    """줄기와 밑동이 이어진 조각에서 줄기의 고른 관. (점의 수, 짜임)을 돌려준다. 관의 점이 앞에 있고, 줄마다 점의 수가 다른 밑동이 그 뒤를 잇는다."""
+    same = np.flatnonzero(np.linalg.norm(p[2:] - p[0], axis=1) < 2e-5)
+    wide = int(same[0]) + 3 if len(same) else len(p)
+    for size in (x for n in range(len(p) // wide * wide, wide, -wide) for x in (n + 1, n)):
+        form = weave(p[:size], order[(order < size).all(1)])
+        if form:
+            return size, form
+    return 0, None
+
+
 def strings(parts, mesh):
     """마디마다 네 점으로 끊긴 띠를 잇는다. 끊겼어도 세로 UV는 가지 밑의 0에서 끝까지 이어진다. 엇갈려 세운 두 장은 따로 잇는다."""
     out, ends = [], []  # ends: 방금 이은 띠 두 줄의 [차례, 끝의 자리, 끝의 UV]
@@ -123,9 +142,62 @@ class Limb:
         uv = mesh['uv'][pick, 1].reshape(-1, self.wide)
         self.flat = np.ptp(uv, axis=1) < 1e-3 if self.tube else np.ones(len(uv), bool)  # 밑에 단 치마의 고리는 세로 자리가 제각각이다
         self.at = np.r_[0., np.cumsum(np.linalg.norm(np.diff(self.c, axis=0), axis=1))]
-        self.root = p[:, 1].min() < -.1 and p[:, 1].max() < .9
-        self.neck = self.tube and not self.flat.any()  # 뿌리의 목에 덧댄 살(necks.py). 결을 줄기에서 끌어와 모든 고리의 세로 자리가 제각각이다
         self.size = float(self.r[self.flat].max()) if self.flat.any() else float(self.r.max())
+
+
+class Foot:
+    """이음 고리 아래에서 땅으로 퍼지는 밑동. 땅 높이에서 자른 윤곽과 그 한가운데, 거기서 방위마다의 길이, 갈래의 방위. 줄기의 속심을 땅속까지 잇는다."""
+    def __init__(self, tri, trunk, unit):
+        self.tri, self.outline, self.rank = tri, cut(tri, SOIL), trunk.rank
+        self.mid = middle(self.outline)
+        self.reach = reach(self.outline, self.mid, AROUND)
+        self.crests = crests(self.reach)
+        self.c = np.array([[self.mid[0], y, self.mid[1]] for y in (tri[:, :, 1].min(), SOIL)] + [trunk.c[0]])
+        self.r = np.array([unit, unit, trunk.r[0]])
+        self.at = np.r_[0., np.cumsum(np.linalg.norm(np.diff(self.c, axis=0), axis=1))]
+
+
+def cut(tri, y):
+    """높이 y에서 자른 윤곽. 걸친 삼각형마다 선분 하나(xz)다."""
+    up = tri[:, :, 1] >= y
+    some = up.any(1) & ~up.all(1)
+    tri, up, i = tri[some], up[some], np.arange(some.sum())
+    lone = np.where(up.sum(1) == 1, up.argmax(1), up.argmin(1))  # 혼자 다른 쪽에 있는 꼭짓점
+    a = tri[i, lone]
+    return np.stack([(a + ((y - a[:, 1]) / (b[:, 1] - a[:, 1]))[:, None] * (b - a))[:, [0, 2]] for b in (tri[i, (lone + k) % 3] for k in (1, 2))], 1)
+
+
+def middle(seg):
+    """윤곽의 한가운데. 선분의 길이로 무게를 둔다. 자른 것이 없으면 그물의 원점이다."""
+    size = np.linalg.norm(seg[:, 1] - seg[:, 0], axis=1)
+    return (seg.mean(1) * size[:, None]).sum(0) / max(size.sum(), 1e-9)
+
+
+def reach(seg, mid, angle):
+    """mid에서 방위마다 윤곽까지의 거리. 겹친 데서는 가장 먼 것이고, 윤곽이 끊긴 쪽은 0이다."""
+    cross = lambda p, q: p[..., 0] * q[..., 1] - p[..., 1] * q[..., 0]
+    a, d, way = seg[:, 0] - mid, seg[:, 1] - seg[:, 0], np.stack([np.cos(angle), np.sin(angle)], -1)[:, None]
+    flat = cross(way, d)
+    flat = np.where(np.abs(flat) < 1e-12, 1e-12, flat)
+    far, part = cross(a, d) / flat, cross(a, way) / flat
+    return np.where((part > -1e-6) & (part < 1. + 1e-6), far, 0.).max(1, initial=0.)
+
+
+def crests(r):
+    """AROUND마다 잰 거리 r에서 양옆의 골보다 솟은 갈래와 그 방위. 꼭대기보다 그만큼 낮은 양쪽의 가운데를 읽어, 점이 마루의 어디에 앉았는지에 흔들리지 않는다."""
+    first, rise = int(r.argmin()), LIMIT['lobes']
+    ring, out = np.r_[r[first:], r[:first + 1]], []  # 가장 낮은 골에서 한 바퀴
+    low, top = ring[0], None
+    for i, x in enumerate(ring):
+        if top is None:
+            low, top = min(low, x), i if x > low + rise else None
+        elif x > ring[top]:
+            top = i
+        elif x < ring[top] - rise:
+            left = np.flatnonzero(ring[:top] < ring[top] - rise)[-1]
+            out.append(AROUND[(first + (left + i) // 2) % len(r)])
+            low, top = x, None
+    return np.array(out)
 
 
 class Lines:
@@ -181,18 +253,28 @@ class Tree:
         self.name = name
         self.kind, lod, self.form = name.split('_')
         self.lod = int(lod)
+        if int(self.form) >= len(LOBES.get(self.kind, ())):
+            raise ValueError(f'{name}의 갈래 수가 LOBES에 없다')
         self.wood, self.leaf = load(Path(folder) / f'{name}.bin')
         self.read()
 
     def read(self):
         mesh = self.wood
         unit, girth = UNIT.get(self.kind, .30), 0 if self.kind in UNIT else 1
-        self.order, self.odd, whole = mesh['i'].reshape(-1, 3), [], []
+        idle = np.setdiff1d(np.arange(len(mesh['v'])), mesh['i'])  # 어느 삼각형도 쓰지 않는 점
+        self.order, self.odd = mesh['i'].reshape(-1, 3), [idle] if len(idle) else []
         parts, home = hold.islands(len(mesh['v']), mesh['i']), np.empty(len(mesh['v']), int)
         for k, pick in enumerate(parts):
             home[pick] = k
         mine = home[self.order[:, 0]]
-        for pick, order in zip(parts, np.split(self.order[np.argsort(mine, kind='stable')], np.cumsum(np.bincount(mine, minlength=len(parts)))[:-1])):
+        self.body = parts[mine[0]]  # 첫 삼각형이 든 조각. 줄기와 밑동이 한 그물이다
+        size, form = shaft(mesh['v'][self.body], np.searchsorted(self.body, self.order[mine == mine[0]]))
+        if not size:
+            raise ValueError(f'{self.name}의 첫 삼각형이 줄기에 있지 않다')
+        whole = [(self.body[:size], *form, False)]
+        for k, (pick, order) in enumerate(zip(parts, np.split(self.order[np.argsort(mine, kind='stable')], np.cumsum(np.bincount(mine, minlength=len(parts)))[:-1]))):
+            if k == mine[0] or not len(order):
+                continue
             form = weave(mesh['v'][pick], np.searchsorted(pick, order))
             if form:
                 whole.append((pick, *form, False))
@@ -200,29 +282,28 @@ class Tree:
                 self.odd.append(pick)
         if int(self.form) >= HABIT:
             whole = strings(whole, mesh)
-        self.limbs = [Limb(mesh, *x, unit, girth) for x in whole]
-        if not self.limbs or not self.limbs[0].tube or self.limbs[0].pick[0]:
-            raise ValueError(f'{self.name}의 첫 조각이 줄기가 아니다')
-        self.trunk = self.limbs[0]
-        self.trunk.root = False
+        self.trunk, *rest = (Limb(mesh, *x, unit, girth) for x in whole)
+        self.apart = [x for x in rest if x.rows[..., 1].max() < BASE]  # 밑동 높이에서 끝나므로 가지가 아니다
+        self.boughs = [x for x in rest if x.rows[..., 1].max() >= BASE]
+        self.limbs = [self.trunk] + self.boughs
+        if not self.boughs:
+            raise ValueError(f'{self.name}에 잴 가지가 없다')
         for k, limb in enumerate(self.limbs):
             limb.rank = k
         home = np.full(len(mesh['v']), -1)
         for limb in self.limbs:
             home[limb.pick] = limb.rank
+        home[self.body] = self.trunk.rank
         self.tri, self.owner = mesh['v'][self.order], home[self.order].max(1)  # 끝을 막은 점은 가지에 적혀 있지 않다
-        self.boughs = [x for x in self.limbs if not x.root and not x.neck and x is not self.trunk]
-        if not self.boughs:
-            raise ValueError(f'{self.name}에 잴 가지가 없다')
-        self.lines = Lines([x for x in self.limbs if not x.neck])
-        self.rooted = np.array([x.root for x in self.limbs])
+        self.foot = Foot(self.tri[self.owner == self.trunk.rank], self.trunk, unit)
+        self.lines = Lines(self.limbs + [self.foot])
         self.bases = np.array([x.c[0] for x in self.boughs])
 
     def parent(self, limb):
         """가지 밑을 품은 다른 가지의 그 자리 반지름과 겉에서 떨어진 거리. 함께 난 형제는 부모로 치지 않는다."""
         far, r, t = self.lines.near(limb.c[0])
         gap, owner = far - r, self.lines.owner
-        other = (owner != limb.rank) & ~self.rooted[owner]
+        other = owner != limb.rank
         born = (t < 1e-3) & (owner != self.trunk.rank) & (np.linalg.norm(self.lines.a - limb.c[0], axis=1) < .5 * r + .005)
         for pick in (other & ~born, other):
             held = pick & (gap <= LIMIT['loose'])
@@ -236,7 +317,7 @@ class Tree:
         """부모를 따라가도 줄기에 닿지 않는 무리마다 맨 앞의 가지와 그 틈. 엇갈린 띠 두 장은 밑이 같아 parent()가 서로를 부모로 읽으므로,
         함께 떨어지면 여기서만 드러난다. 이미 걸린 가지(known)에 달린 것은 다시 적지 않는다."""
         near, owner = [self.lines.near(x.c[0])[:2] for x in self.limbs], self.lines.owner
-        hold = [set(owner[(far - r <= slack(x)) & ~self.rooted[owner]].tolist()) - {x.rank} for x, (far, r) in zip(self.limbs, near)]
+        hold = [set(owner[far - r <= slack(x)].tolist()) - {x.rank} for x, (far, r) in zip(self.limbs, near)]
 
         def follow(held):
             while more := {k for k, x in enumerate(hold) if k not in held and x & held}:
@@ -244,7 +325,7 @@ class Tree:
             return held
         held, out = follow({self.trunk.rank} | known), []
         for limb in self.limbs:
-            if limb.rank not in held and not limb.neck:
+            if limb.rank not in held:
                 far, r = near[limb.rank]
                 out.append((limb, float((far - r)[np.isin(owner, list(held))].min())))
                 held = follow(held | {limb.rank})
@@ -256,8 +337,8 @@ class Tree:
 
     # ---- 검사 ----
 
-    def check(self, near=None, baked=False):
-        """걸린 곳마다 한 줄. near는 같은 수형의 근경 그물이다. 원경의 뿌리는 구운 뒤에 다므로(far_roots.gd) baked일 때만 꼭 있어야 한다."""
+    def check(self, near=None):
+        """걸린 곳마다 한 줄. near는 같은 수형의 근경 그물이다."""
         out = []
 
         def note(what, at, value, limit, radius=0.):
@@ -269,13 +350,15 @@ class Tree:
         self.joints(note)
         self.ribbons(note)
         self.ends(note)
-        self.necks(note)
         self.stalks(note)
         self.hairs(note)
         if near is not None:
             self.drift(note, near)
-        if baked or self.lod < 2 or self.rooted.any():
-            self.tally(note, near or self)
+        self.stands(note)
+        self.seams(note)
+        self.spreads(note)
+        self.sinks(note)
+        self.lobes(note, near or self)
         return out
 
     def bends(self, note):
@@ -342,9 +425,9 @@ class Tree:
 
     def ends(self, note):
         """관의 열린 끝. 둘레의 점과 그 사이가 다른 가지의 살이나 땅에 묻혔는지 본다."""
-        tubes = np.array([x.tube for x in self.limbs])[self.owner]
+        tubes = np.array([x.tube for x in self.limbs] + [False])[self.owner]  # 가지가 아닌 조각은 주인이 -1이다
         for limb in self.limbs:
-            if not limb.tube or limb.root:
+            if not limb.tube:
                 continue
             for end in (0, -1):
                 ring = limb.rows[end]
@@ -364,39 +447,57 @@ class Tree:
                 if bare > LIMIT['bare']:
                     note('open', limb.c[end], bare, LIMIT['bare'], limb.size)
 
-    def necks(self, note):
-        """근경의 뿌리마다 목이 하나씩 있고, 그 양 끝이 줄기와 뿌리에 먼저 있던 점에 앉는지 본다."""
-        if self.lod:
-            return
-        v, held = self.wood['v'], set()
-        old = np.concatenate([x.pick for x in self.limbs if not x.neck])
-        old = old[v[old, 1] < 2.]
-        rank = np.empty(len(v), int)
-        for limb in self.limbs:
-            rank[limb.pick] = limb.rank
-        for limb in self.limbs:
-            if limb.neck:
-                for end in (0, -1):
-                    far = np.linalg.norm(limb.rows[end][:, None] - v[old], axis=2)
-                    if far.min(1).max() > LIMIT['neck']:
-                        note('neck', limb.c[end], far.min(1).max(), LIMIT['neck'], limb.size)
-                held.update(rank[old[far.argmin(1)]].tolist())  # 아랫끝이 앉은 뿌리
-        for limb in self.limbs:
-            if limb.root and limb.rank not in held:
-                note('neck', limb.c[0], 0., LIMIT['neck'], limb.size)
+    def stands(self, note):
+        """밑동에서 줄기와 따로 선 것. 뿌리든 목이든 받침이든 밑동 높이에서 끝나는 조각은 없어야 하고, 위로 자라는 옆줄기는 밑동의 속을 지나 땅에 든다."""
+        for limb in self.apart:
+            note('apart', limb.c.mean(0), 1, 0, limb.size)
+        for limb in self.boughs:
+            seg = cut(self.tri[self.owner == limb.rank], SOIL)
+            q = (seg[:, :1] + np.linspace(0., 1., 21)[:, None] * (seg[:, 1:] - seg[:, :1])).reshape(-1, 2)
+            arm = q - self.foot.mid
+            q = np.insert(q, 1, SOIL, 1)[np.hypot(*arm.T) > reach(self.foot.outline, self.foot.mid, np.arctan2(arm[:, 1], arm[:, 0]))]
+            bare = touch(q, self.foot.tri)
+            if bare.max(initial=0.) > LIMIT['apart']:
+                note('apart', q[bare.argmax()], bare.max(), LIMIT['apart'], limb.size)
 
-    def tally(self, note, near):
-        """밑동 하나의 뿌리가 셋에서 다섯인지, 중경과 원경이 근경과 같은 뿌리를 쓰는지 본다. 땅속의 끝은 세 거리가 같은 점이다."""
-        mine, first = (np.array([x.c[-1] for x in tree.limbs if x.root]).reshape(-1, 3) for tree in (self, near))
-        low, high = LIMIT['roots']
-        if not low <= len(mine) <= high:
-            note('roots', self.trunk.c[0], len(mine), high if len(mine) > high else low, self.trunk.size)
-        elif len(mine) != len(first):
-            note('roots', self.trunk.c[0], len(mine), len(first), self.trunk.size)
-        else:
-            far = np.linalg.norm(mine - first, axis=1)
-            if far.max() > LIMIT['tip']:
-                note('roots', mine[far.argmax()], far.max(), LIMIT['tip'])
+    def seams(self, note):
+        """줄기와 밑동이 한 장의 면인지 본다. 삼각형 하나만 닿는 모서리는 줄기의 위 끝과 깊이 묻힌 아랫단에만 있어야 한다."""
+        p = self.wood['v'][self.body]
+        same = (np.abs(p[:, None] - p).max(2) < 2e-5).argmax(1)  # 결이 만나는 솔기에는 같은 자리에 점이 둘이다
+        edge = same[np.searchsorted(self.body, self.order[self.owner == self.trunk.rank])][:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+        edge, count = np.unique(np.sort(edge, axis=1), axis=0, return_counts=True)
+        top = same[len(self.trunk.pick) - self.trunk.wide:len(self.trunk.pick)]
+        bare = edge[(count != 2) & (p[edge, 1].max(1) > LIMIT['torn']) & ~np.isin(edge, top).all(1)]
+        if len(bare):
+            note('torn', p[bare].mean((0, 1)), len(bare), 0)
+
+    def spreads(self, note):
+        """이음 고리에서 땅까지 밑동이 꾸준히 벌어지는지 본다. 단면을 같은 넓이의 원으로 바꾼 반지름이 줄면 목이고, 땅 가까이에서 그대로면 원통이나 턱이다."""
+        high, size, (x, z) = np.arange(SOIL, max(self.trunk.c[0, 1], .45), .05)[::-1], [], self.foot.mid
+        for y in high:
+            seg = cut(self.foot.tri, y)
+            size.append(np.sqrt((reach(seg, middle(seg), AROUND) ** 2).mean()))
+        grow, least = np.diff(size), np.where(high[1:] < SOIL + .28, 1, -1) * LIMIT['flare']
+        k = int((grow - least).argmin())
+        if grow[k] < least[k]:
+            note('flare', (x, high[k + 1], z), grow[k], float(least[k]), size[k])
+
+    def sinks(self, note):
+        """밑동의 굵기 값이 땅 위 25 cm부터 갈래의 끝까지 줄기로 적혔는지 본다."""
+        low = self.body[self.wood['v'][self.body, 1] < .35]
+        girth = self.wood['c'][low, 0 if self.kind in UNIT else 1]
+        if girth.min(initial=1.) < LIMIT['sink']:
+            note('sink', self.wood['v'][low[girth.argmin()]], girth.min(), LIMIT['sink'])
+
+    def lobes(self, note, near):
+        """갈래의 수를 표에, 방향을 근경에 견준다."""
+        (x, z), mine, first, want = self.foot.mid, self.foot.crests, near.foot.crests, LOBES[self.kind][int(self.form)]
+        if len(mine) != want:
+            note('lobes', (x, SOIL, z), len(mine), want)
+        elif len(first) == want:
+            off = np.degrees(np.abs((mine[:, None] - first + pi) % (2. * pi) - pi)).min(1)
+            if off.max() > LIMIT['aim']:
+                note('aim', (x, SOIL, z), off.max(), LIMIT['aim'])
 
     def stalks(self, note):
         """잎 뭉치마다 제 잎을 딛고 나무에 닿는지 셰이더가 휘는 세 자세에서 잰다(hold.py). 한 뭉치의 잎은 빛깔(G)이 같다.
@@ -425,7 +526,6 @@ class Tree:
         """굵은 가지의 속심이 근경에서 벗어난 거리. 서로 견준다."""
         limit = LIMIT['drift'][self.lod - 1]
         for a, b, least in ((self, near, .03), (near, self, .045)):
-            keep = ~b.rooted[b.lines.owner]
             for limb in a.boughs:
                 if limb.size < least or not limb.flat.any():
                     continue
@@ -434,7 +534,7 @@ class Tree:
                 far = []
                 for x in q:
                     away, r, _ = b.lines.near(x)
-                    far.append(float((away - .5 * r)[keep].min()))
+                    far.append(float((away - .5 * r).min()))
                 k = int(np.argmax(far))
                 if far[k] > limit:
                     note('drift', q[k], far[k], limit, limb.size)
@@ -450,11 +550,10 @@ def slack(limb):
 
 
 def compare(new, old):
-    """같은 이름의 두 그물이 얼마나 다른가. 밑동은 1.4 m 아래의 줄기와 뿌리다."""
+    """같은 이름의 두 그물이 얼마나 다른가. 밑동은 BASE보다 낮은 줄기다."""
     def base(tree):
-        mesh = tree.wood
-        rows = np.concatenate([np.c_[mesh['v'], mesh['n'], mesh['c']][x.pick] for x in tree.limbs if x is tree.trunk or x.root])
-        return rows[rows[:, 1] < 1.4]
+        rows = np.c_[tree.wood['v'], tree.wood['n'], tree.wood['c']][tree.body]
+        return rows[rows[:, 1] < BASE]
     every = lambda tree: np.concatenate([tree.wood['v'], tree.leaf['v']])
     box = lambda tree: np.r_[every(tree).min(0), every(tree).max(0)]
     a, b = base(new), base(old)
@@ -483,19 +582,20 @@ def every(work, jobs):
 
 
 def study(job):
-    """한 수형의 세 거리."""
-    folder, against, baked, kind, form = job
-    rows, changes, near = [], [], None
+    """한 수형의 세 거리. 걸린 곳, 비교본과 달라진 것, 거리마다 센 갈래."""
+    folder, against, kind, form = job
+    rows, changes, count, near = [], [], [], None
     for lod in range(3):
         name = f'{kind}_{lod}_{form}'
         if not (folder / f'{name}.bin').exists():
             raise FileNotFoundError(f'{name}.bin이 없다')
         tree = Tree(folder, name)
         near = near or tree
-        rows += tree.check(near if lod else None, baked)
+        rows += tree.check(near if lod else None)
+        count.append(len(tree.foot.crests))
         if against and (against / f'{name}.bin').exists():
             changes.append(compare(tree, Tree(against, name)))
-    return rows, changes
+    return rows, changes, count
 
 
 def short(models):
@@ -532,7 +632,7 @@ def report(folder, names=(), against=None, out=None, full=False):
     lost = [x for x in names if not any(x in (kind, f'{kind}_{form}') for kind, form in forms)]
     if lost:
         raise ValueError(f'{folder}에 그물이 없는 이름: ' + ' '.join(lost))
-    jobs = [(folder, against, full, kind, form) for kind, form in forms if not names or kind in names or f'{kind}_{form}' in names]
+    jobs = [(folder, against, kind, form) for kind, form in forms if not names or kind in names or f'{kind}_{form}' in names]
     if not jobs:
         return None
     done = every(study, jobs)
@@ -540,9 +640,10 @@ def report(folder, names=(), against=None, out=None, full=False):
     if against and not changes:
         raise ValueError(f'{against}에 견줄 그물이 없다')
     alone = [x for *_, kind, form in jobs for x in (f'{kind}_{lod}_{form}' for lod in range(3)) if against and not (against / f'{x}.bin').exists()]
-    for kind in sorted({j[3] for j in jobs}):
+    for kind in sorted({j[2] for j in jobs}):
         count = Counter(r['what'] for r in rows if r['model'].split('_')[0] == kind)
         print(f'{kind:9}', ', '.join(f'{WHAT[k]} {n}' for k, n in count.most_common()) or '걸린 곳 없음')
+    print('밑동의 갈래 근경 %d · 중경 %d · 원경 %d,' % tuple(np.sum([d[2] for d in done], 0)), '표', sum(LOBES[kind][int(form)] for *_, kind, form in jobs))
     if changes:
         moved = [c['model'] for c in changes if c['base_moved'] is None or max(c['base_moved'], c['base_look']) > 5e-3]
         total = [sum(c[f'{a}_{b}'] for c in changes for a in ('wood', 'leaf')) for b in ('before', 'after')]
@@ -563,14 +664,16 @@ TRIALS = {'loose': ('oak_0_0', 'zelkova_1_0'), 'girth': ('oak_0_0', 'zelkova_0_1
           'open': ('oak_0_0', 'zelkova_0_0', 'pine_1_1'), 'edge': ('maple_1_0', 'willow_2_0'), 'crack': ('cherry_1_0', 'oak_2_1'),
           'drift': ('oak_1_0', 'zelkova_1_2', 'pine_2_0', 'birch_2_1'), 'leaf': ('oak_0_0', 'pine_2_0', 'maple_0_1', 'pine_0_2', 'pine_1_2'), 'shape': ('oak_0_0', 'birch_2_0'),
           'hair': ('oak_0_0', 'birch_1_1'),
-          'neck': ('zelkova_0_0', 'pine_0_1'), 'roots': ('zelkova_0_1', 'oak_1_0')}
+          'apart': ('oak_0_0', 'zelkova_1_1'), 'torn': ('gold_0_2', 'cherry_1_1', 'oak_2_0'), 'flare': ('pine_0_0', 'maple_1_1'),
+          'lobes': ('willow_2_2', 'cherry_0_1'), 'aim': ('hornbeam_1_0', 'zelkova_2_1'), 'sink': ('birch_0_1', 'pine_1_2')}
 
 # 수형 3·4에는 그 그물에만 있는 짜임(엇갈린 두 장, 이은 띠, 관 끝을 막은 점)을 망가뜨리는 시험을 둔다
 TRIALS_HABIT = {'loose': ('zelkova_1_3', 'hornbeam_1_3'), 'girth': ('zelkova_1_3', 'hornbeam_1_3'), 'bend': ('hornbeam_1_3', 'zelkova_2_3'),
                 'open': ('zelkova_1_4', 'hornbeam_1_3'), 'edge': ('birch_2_3',), 'crack': ('zelkova_1_3', 'zelkova_2_3'),
                 'drift': ('zelkova_1_4', 'hornbeam_1_3'), 'leaf': ('birch_0_3', 'oak_1_4', 'zelkova_2_3'), 'shape': ('zelkova_1_3', 'gold_2_4'),
                 'hair': ('gold_0_4', 'willow_2_4'),
-                'neck': ('gold_0_4', 'hornbeam_0_3'), 'roots': ('birch_0_3', 'willow_1_4')}
+                'apart': ('oak_0_3', 'birch_1_4'), 'torn': ('gold_0_3', 'zelkova_1_4', 'willow_2_3'), 'flare': ('willow_0_4', 'maple_2_3'),
+                'lobes': ('cherry_1_4', 'hornbeam_2_3'), 'aim': ('oak_1_4', 'pine_2_3'), 'sink': ('zelkova_0_4', 'birch_2_3')}
 
 
 def spoil_habit(tree, what):
@@ -632,7 +735,8 @@ def spoil(tree, what):
         at = limb.pick[4]
         if not limb.joined:
             tree.wood.update({k: np.insert(tree.wood[k], at, tree.wood[k][at - 2:at], 0) for k in ('v', 'n', 'uv', 'c')})
-            tree.wood['i'] = (tree.order + 2 * (tree.order.max(1) >= at)[:, None]).ravel()
+            after = (tree.owner == limb.rank) & (tree.order.max(1) >= at)
+            tree.wood['i'] = (tree.order + 2 * (after[:, None] | (tree.order >= at))).ravel()
         tree.wood['v'][at:at + 2] = limb.c[1] + 4. * (limb.rows[1] - limb.c[1])
     elif what == 'drift':  # 가지 가운데를 옆으로 부풀린다
         v[tubes[0].pick] = (tubes[0].rows + .9 * np.sin(np.linspace(0., pi, len(tubes[0].c)))[:, None, None] * side(tubes[0])).reshape(-1, 3)
@@ -653,19 +757,48 @@ def spoil(tree, what):
     elif what == 'shape':  # 세 점짜리 조각을 더한다
         tree.wood['i'] = np.r_[tree.wood['i'], np.arange(3) + len(v)]
         tree.wood.update({k: np.r_[tree.wood[k], tree.wood[k][:3]] for k in ('v', 'n', 'uv', 'c')})
-    elif what == 'neck':  # 맨 뒤의 목을, 짝수 수형은 윗끝만 3 cm 띄우고 홀수 수형은 통째로 걷는다
-        limb, order = next(x for x in reversed(tree.limbs) if x.neck), tree.wood['i'].reshape(-1, 3)
-        if int(tree.form) % 2:
-            tree.wood.update({k: tree.wood[k][:limb.pick[0]] for k in ('v', 'n', 'uv', 'c')}, i=order[order.max(1) < limb.pick[0]].ravel())
-        else:
-            v[limb.pick[:limb.wide]] += [0., .03, 0.]
-    elif what == 'roots':  # 첫 뿌리를 반대쪽에 베껴 단다. 근경은 여섯이 될 때까지, 중경은 하나만 더해 근경과 어긋나게 한다
-        limb, count = next(x for x in tree.limbs if x.root), int(tree.rooted.sum())
-        part = tree.order[tree.owner == limb.rank]
-        for _ in range(1 if tree.lod else 6 - count):
-            tree.wood['i'] = np.r_[tree.wood['i'], (part - limb.pick[0] + len(tree.wood['v'])).ravel()]
-            tree.wood.update({a: np.r_[tree.wood[a], tree.wood[a][limb.pick] * ([-1., 1., -1.] if a in 'vn' else 1.)] for a in ('v', 'n', 'uv', 'c')})
+    else:
+        spoil_foot(tree, what)
     tree.read()
+
+
+def spoil_foot(tree, what):
+    """밑동에 결함 하나를 넣는다. 수형이 짝수인지 홀수인지, 어느 거리인지에 따라 다른 것을 넣는다."""
+    v, c, foot, trunk, odd = tree.wood['v'], tree.wood['c'], tree.foot, tree.trunk, int(tree.form) % 2
+    arm, y = v[tree.body][:, [0, 2]] - foot.mid, v[tree.body, 1]
+    far, turn, deep = np.hypot(*arm.T), np.arctan2(arm[:, 1], arm[:, 0]), np.clip((trunk.c[0, 1] - y) / (trunk.c[0, 1] - SOIL), 0., 1.)
+    if what == 'apart' and int(tree.form) >= HABIT:  # 땅을 지나는 옆줄기의 아랫도리를 1 m 밀어낸다
+        limb = next(x for x in tree.boughs if x.tube and x.c[0, 1] < SOIL)
+        v[limb.pick] += np.clip((BASE - v[limb.pick, 1]) / BASE, 0., 1.)[:, None] * [1., 0., 0.]
+    elif what == 'apart':  # 줄기의 두 고리를 베껴 짝수는 밑동을 두른 받침, 홀수는 옆에 꽂은 뿌리로 단다
+        pick, (x, z) = trunk.pick[:2 * trunk.wide], foot.mid
+        size, high, low = (.3, [x, .35, z], [x + .8, -.2, z]) if odd else (1.3, [x, .3, z], [x, -.2, z])
+        part = np.searchsorted(pick, tree.order[np.isin(tree.order, pick).all(1)])
+        tree.wood.update({k: np.r_[tree.wood[k], tree.wood[k][pick]] for k in ('v', 'n', 'uv', 'c')}, i=np.r_[tree.order, part + len(v)].ravel())
+        tree.wood['v'][len(v):] = (np.array([low, high])[:, None] + size * (trunk.rows[0] - trunk.c[0])).reshape(-1, 3)
+    elif what == 'torn' and tree.lod == 0:  # 땅에서 한 뼘 위의 삼각형 하나를 뺀다
+        tree.wood['i'] = np.delete(tree.order, np.where(tree.owner == trunk.rank, np.abs(tree.tri[:, :, 1].mean(1) - .3), 9.).argmin(), 0).ravel()
+    elif what == 'torn' and tree.lod == 1:  # 땅속의 아랫단을 25 cm 끌어올린다
+        v[tree.body[y < -.2], 1] += .25
+    elif what == 'torn':  # 이음 고리의 점을 베껴 밑동을 줄기에서 떼어 놓는다
+        ring, mine, new = trunk.pick[:trunk.wide], ~np.isin(tree.order, trunk.pick).all(1), np.arange(len(v))
+        new[ring] = len(v) + np.arange(trunk.wide)
+        tree.wood.update({k: np.r_[tree.wood[k], tree.wood[k][ring]] for k in ('v', 'n', 'uv', 'c')}, i=np.where(mine[:, None], new[tree.order], tree.order).ravel())
+    elif what == 'sink':  # 갈래의 끝을 뿌리처럼 옅게 적는다
+        c[tree.body[(y < .35) & (far > foot.reach.mean())]] *= .8
+    else:
+        if what == 'flare':  # 짝수는 무릎 높이를 졸라 목을, 홀수는 땅까지 곧은 원통을 만든다
+            far = np.minimum(far, foot.reach.min()) if odd else far * (1. - .4 * np.exp(-((y - .25) / .1) ** 2))
+        elif what == 'aim':  # 땅으로 내려가며 20도 튼다
+            turn = turn + radians(20.) * deep
+        else:  # 짝수는 갈래가 없는 고른 치마로 펴고, 홀수는 가장 가까운 두 갈래의 사이를 메워 하나로 뭉친다
+            here, gap = np.interp(turn, AROUND, foot.reach, period=2. * pi), np.diff(foot.crests, append=foot.crests[0]) % (2. * pi)
+            k = gap.argmin()
+            part = (turn - foot.crests[k]) % (2. * pi) / gap[k]
+            ends = np.interp(foot.crests[[k, (k + 1) % len(gap)]], AROUND, foot.reach)
+            goal = np.where(part < 1., ends[0] + part * (ends[1] - ends[0]), here) if odd else here.mean()
+            far = far * (goal / here) ** deep
+        v[tree.body, 0], v[tree.body, 2] = np.array(foot.mid)[:, None] + far * np.stack([np.cos(turn), np.sin(turn)])
 
 
 def trial(job):

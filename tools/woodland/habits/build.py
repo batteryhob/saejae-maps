@@ -1,7 +1,7 @@
 """나무 수형을 지어 살피고, 시키면 프로젝트에 굽는다. 짓는 법은 README.md에 있다.
 
 python3 -B tools/woodland/habits/build.py --out /tmp/habits                     전부 짓고 살피기만 한다
-python3 -B tools/woodland/habits/build.py --out /tmp/habits --into . gold_3      한 수형을 굽고 원경의 뿌리까지 단다
+python3 -B tools/woodland/habits/build.py --out /tmp/habits --into . gold_3      한 수형을 프로젝트에 굽는다
 """
 import argparse
 import subprocess
@@ -45,13 +45,11 @@ def main():
     print("\n".join(sorted(set(faults)) + ["어긋난 곳 %d" % len(faults)]), flush=True)
     if faults:
         return 1
-    # 뿌리의 목과 그물 검사는 모든 수형이 함께 쓰는 도구에 맡긴다. 그쪽의 check.py가 여기 것과 이름이 같아 따로 부른다
-    for tool in "necks.py", "check.py":
-        if subprocess.run([sys.executable, "-B", HERE.parent / "trees" / tool, args.out, *names]).returncode:
-            return 1
+    # 그물 검사는 모든 수형이 함께 쓰는 도구에 맡긴다. 여기 check.py와 이름이 같아 따로 부른다
+    if subprocess.run([sys.executable, "-B", HERE.parent / "trees" / "check.py", args.out, *names]).returncode:
+        return 1
     if args.into:
         godot(args.into, HERE / "pack.gd", args.out.resolve(), *names)
-        godot(args.into, HERE.parent / "far_roots.gd", *names)
     return 0
 
 

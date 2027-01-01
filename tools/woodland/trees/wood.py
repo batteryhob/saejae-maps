@@ -4,6 +4,7 @@
 - 이음새: 줄기 끝은 가장 곧게 뻗은 가지가 이어받고, 옆 가지의 밑은 부모의 겉을 따라 벌어져 살에 스민다(_seat).
 - 가는 가지: 마디가 이어진 띠로 그리고, 띠를 세워 옆에서 보아도 사라지지 않게 한다(_ribbon).
 - 잔가지: 잎이 앉을 마디와 굵기만 적고 그리지 않는다(sprig).
+- 밑동: 줄기는 땅속까지 곧게 내려가고, 뿌리는 그리지 않고 길잡이(spurs)만 적는다. 세 거리를 다 지은 뒤 flare.py가 아랫단을 벌린다.
 - 받침: 잎 뭉치가 제 가지에서 떠 있으면 가지 끝을 뭉치 속까지 한 줄만 이어 준다(prop). 얼마나 떴는지는 hold.py로 잰다.
 
 길이는 m, 각은 라디안이다. lod는 거리 0(근경)·1(중경)·2(원경)다.
@@ -123,11 +124,11 @@ class Skin:
 
 class Limb:
     """가지 하나. size는 수종 파일이 적은 본디 굵기다. 거리마다 그리는 방법은 이것으로 고른다."""
-    def __init__(self, points, radii, root, drawn):
+    def __init__(self, points, radii, drawn):
         assert len(points) == len(radii)
         self.p = [np.asarray(p, dtype=np.float64) for p in points]
         self.r = [float(r) for r in radii]
-        self.root, self.drawn, self.size = root, drawn, max(self.r)
+        self.drawn, self.size = drawn, max(self.r)
         self.host, self.knot = None, 0  # 부모 가지와 그 마디
         self.kids = []
         self.lead, self.leads = None, False  # lead: 끝을 이어받은 가지. leads: 부모의 끝을 이어받았다
@@ -157,21 +158,21 @@ class Wood:
         self.seat = {}  # 마디의 자리 → (가지, 마디 번호)
         self.load = {}  # 그 자리의 잎과 잔가지가 바라는 굵기
         self.clumps = []  # 잎 뭉치마다 (든 가지, 달린 마디, 잎 색인의 처음과 끝)
+        self.spurs = []  # 밑동의 등이 뻗을 길잡이. 위에서 본 길의 마디들이고 높이는 쓰지 않는다
         self.wood = Surface()
 
     # ---- 적기 ----
 
-    def branch(self, points, radii, root=False, drawn=True):
-        """가지 하나를 적는다. 첫 점은 이미 적은 가지의 마디여야 한다. 뿌리는 줄기와 떨어진 관이다."""
-        limb = Limb(points, radii, root, drawn)
-        if self.limbs and not root:
+    def branch(self, points, radii, drawn=True):
+        """가지 하나를 적는다. 처음 적는 것이 줄기이고, 다음부터 첫 점은 이미 적은 가지의 마디여야 한다."""
+        limb = Limb(points, radii, drawn)
+        if self.limbs:
             limb.host, limb.knot = self.seat[key(points[0])]
             limb.host.kids.append(limb)
         else:
-            self.seat.setdefault(key(points[0]), (limb, 0))
-        if not root:
-            for i, p in enumerate(limb.p[1:], 1):
-                self.seat[key(p)] = (limb, i)
+            self.seat[key(points[0])] = (limb, 0)
+        for i, p in enumerate(limb.p[1:], 1):
+            self.seat[key(p)] = (limb, i)
         limb.phase = self.spin(limb)
         self.limbs.append(limb)
         return points
@@ -200,8 +201,6 @@ class Wood:
 
     def fit(self):
         for limb in reversed(self.limbs):
-            if limb.root:
-                continue
             need = max([self.load.get(key(limb.p[-1]), 0.)] + [k.r[0] for k in limb.kids if k.knot == limb.last])
             if need <= limb.r[-1]:
                 continue
@@ -250,7 +249,7 @@ class Wood:
 
     def path(self, limb):
         """그릴 마디. 가장 먼 그물에서는 굽이가 작은 마디를 뺀다. 밑동은 남긴다."""
-        if self.lod < 2 or limb.root:
+        if self.lod < 2:
             return limb.p, limb.r
         # 가지가 난 마디는 남긴다. 부모가 굵으면 굽이를 펴도 가지 밑이 살 속에 있으므로 뺄 수 있다
         held = {k.knot for k in limb.kids if k.style and limb.r[k.knot] < 1.3 * self.LOOSE} | {0, limb.last}
@@ -333,7 +332,7 @@ class Wood:
                 if i and j:
                     sf.quad(k - sides - 2, k - 1, k, k - sides - 1)
         heir = self.sides(limb.next) if limb.next and limb.next.style == 'tube' else 0
-        if not limb.root and limb.r[-1] > self.LID[self.lod] and heir < .7 * sides:
+        if limb.r[-1] > self.LID[self.lod] and heir < .7 * sides:
             first = len(sf.points) - 1 - sides
             for j in range(1, sides - 1):
                 sf.order.extend((first, first + j, first + j + 1))

@@ -6,6 +6,7 @@ python3 -B tools/woodland/habits/cliff.py /tmp/forest [맵들]
 같은 자리에 같은 수종의 수형을 차례로 세워 견준다. 재는 것은 45도보다 가파른 땅이나 제 굵기보다 15 cm 넘게 뜬 데에서 겉으로 1 cm 넘게
 이어져 나온 뿌리의 길이다. 줄기 속에 든 데는 뺀다. 0~2 가운데 가장 긴 것보다 10 cm 넘게 길면 적고, 그보다 짧은 수형을 함께 적는다.
 KEEP에 적힌 나무는 적기만 하고 세지 않는다.
+밑동이 한 몸인 지금의 그물에는 따로 꽂은 뿌리가 없다. 잴 것이 없으므로 2로 멈춘다.
 """
 import argparse
 import json
@@ -13,6 +14,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from tools.woodland.audit import small_trees as audit  # noqa: E402
@@ -25,7 +28,10 @@ KEEP = {("d", 6.502, -100.894), ("d", 99.481, 253.814), ("f", -260.567, -198.114
 def tubes(verts, sides):
     """(줄기의 고리들, 뿌리마다의 고리들). 줄기는 첫 점이 든 조각이다."""
     roots = audit.roots(verts, sides)
-    part = audit.connected_components(audit.coo_matrix((np.ones(len(sides)), sides.T), (len(verts),) * 2), directed=False)[1]
+    if not len(roots):
+        print("줄기에서 떨어진 뿌리가 없다. 밑동이 한 몸인 그물은 접지 전수 검사(audit/small_trees.md)로 본다", file=sys.stderr)
+        sys.exit(2)
+    part = connected_components(coo_matrix((np.ones(len(sides)), sides.T), (len(verts),) * 2), directed=False)[1]
     ids = np.flatnonzero(part == part[0])
     wide = np.flatnonzero(np.abs(verts[ids] - verts[ids[0]]).max(1) < 1e-4)[1] + 1
     stem = ids[:len(ids) // wide * wide].reshape(-1, wide)

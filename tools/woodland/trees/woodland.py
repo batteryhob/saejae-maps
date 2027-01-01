@@ -36,10 +36,10 @@ SHAFTS = {
         ((-.1, .01), (-.16, .03), (-.13, .16), (-.07, .21), (-.14, .27), (-.39, .21), (-.55, .18), (-.64, .32), (-.79, .44), (-1.07, .5), (-1.13, .33), (-1.39, .12)),
         ((.04, .02), (.07, .17), (.24, .25), (.48, .25), (.63, .26), (.82, .09), (.86, -.12), (.72, -.34), (.57, -.42), (.28, -.34), (.08, -.24), (-.11, -.19))]}
 HEIGHT = {'cherry': (6.12, 6.37, 5.72), 'oak': (6.13, 7.15, 6.74), 'maple': (5.87, 5.62, 5.86), 'gold': (7.48, 6.38, 6.56)}
-# 수형마다 남길 뿌리. 둘레에 일곱을 적고 여기 든 차례의 것만 그린다
-ROOTS = {'pine': ((2, 4, 6), (0, 1, 3, 5), (1, 3, 5, 6)), 'cherry': ((1, 2, 4, 6), (0, 2, 4), (1, 3, 4, 6)),
-         'oak': ((0, 2, 3, 5), (1, 2, 4, 5, 6), (0, 1, 3, 5)), 'maple': ((2, 4, 6), (1, 2, 4, 5, 6), (1, 3, 4, 6)),
-         'gold': ((0, 1, 3, 5), (0, 2, 4), (0, 2, 4, 5))}
+# 수형마다 밑동이 벌어질 등. 둘레에 길잡이 일곱을 벌려 놓고 여기 든 차례의 것만 쓴다
+SPURS = {'pine': ((1, 2, 4, 6), (0, 1, 3, 5, 6), (1, 2, 3, 5, 6)), 'cherry': ((1, 2, 4, 5, 6), (0, 2, 4, 5), (0, 1, 3, 4, 6)),
+         'oak': ((0, 2, 3, 5, 6), (0, 1, 2, 4, 5, 6), (0, 1, 3, 4, 5)), 'maple': ((1, 2, 4, 6), (1, 2, 3, 4, 5, 6), (1, 3, 4, 5, 6)),
+         'gold': ((0, 1, 3, 5, 6), (0, 2, 4, 5), (0, 2, 3, 4, 5))}
 GIRTH = {'cherry': .26, 'oak': .323, 'maple': .245, 'gold': .249}
 STRETCH = {'cherry': (1.02, .93, 1.11), 'oak': (1.08, .9, .98), 'maple': (1., 1.02, .91), 'gold': (.83, 1.2, 1.02)}
 # 큰 가지마다 (난 마디, 방향, 길이, 끝의 높이). 기운 정도를 달리해 아래 갈래 사이로 빛이 든다
@@ -94,16 +94,14 @@ class Tree(Wood):
 
     def spin(self, limb):
         """골의 위상. 관으로 그리는 가지마다 난수를 하나씩 쓴다."""
-        return self.grain.random() * tau if limb.size >= self.THIN[self.lod] or limb.root else 0.
+        return self.grain.random() * tau if limb.size >= self.THIN[self.lod] else 0.
 
     def style(self, limb):
-        if limb.root or limb.size >= self.THIN[self.lod]:
+        if limb.size >= self.THIN[self.lod]:
             return 'tube'
         return 1 if limb.size < (.025, .025, .10)[self.lod] else 2
 
     def sides(self, limb):
-        if limb.root:
-            return (6, 3, 3)[self.lod]
         return next(n for least, n in self.TUBES if limb.size > least)[self.lod]
 
     def aim(self, way):
@@ -126,7 +124,7 @@ class Tree(Wood):
                 div = min(5, max(2, int(dist / .18) + 1)) if start > .08 else 2
             elif self.lod == 1 and start > .21 and dist > .61:
                 div = 2
-            elif not limb.root:
+            else:
                 div = self.cuts(line, i, radii[i])
             steps = 12 if fine else div
             for j in range(steps):
@@ -149,25 +147,19 @@ class Tree(Wood):
     def thread(self, limb, sf, p, n, sign, i, r):
         return sf.add(p, n, .5 + .22 * sign, .28 * i, TINT[self.kind], r * 3.3, .52)
 
-    def roots(self, foot, r):
-        if self.lod == 2:
-            return  # far_roots.gd가 중경의 뿌리를 옮긴다
+    def flare(self, foot, r):
+        """밑동의 길잡이. 셈에 들지 않는 난수는 옛 뿌리의 굵기였다. 차례를 남겨야 등의 방위와 길이가 그대로다."""
         rand = Random(self.seed + 55).uniform
         for i in range(7):
-            a = i * tau / 7 + rand(-.14, .14)
-            width = r * rand(.26, .41)
-            span = r * rand(2.4, 3.8)
-            start = foot * .48 + Y * .24
-            self.branch([start + .25 * r * rad(a), rad(a + .1) * r * .9 + Y * .16 + foot * .29,
-                         rad(a - .15) * span * .60 + Y * .037, rad(a + .09) * span * .87 - Y * .075,
-                         rad(a + .17) * span - Y * .25],
-                        [width * 1.4, width, width * .6, width * .29, .005], root=True)
-            if i not in ROOTS[self.kind][self.variant]:
-                self.limbs.pop()  # 적기만 하고 그리지 않는다. 쓰는 난수가 그대로라 남은 뿌리와 가지가 바뀌지 않는다
+            a, _, span = i * tau / 7 + rand(-.14, .14), rand(.26, .41), r * rand(2.4, 3.8)
+            if i in SPURS[self.kind][self.variant]:
+                self.spurs.append([foot * .48 + .25 * r * rad(a), rad(a + .1) * r * .9 + foot * .29, rad(a - .15) * span * .60,
+                                   rad(a + .09) * span * .87, rad(a + .17) * span])
+        self.skip(7, 2)
 
-    def skip(self, count):
-        """걷어 낸 삭정이의 차례. 줄기와 가지의 먹선을 끊어 그리지 않지만, 쓰던 난수를 넘겨 뒤에 적는 가지의 골을 그대로 둔다."""
-        for _ in range(0 if self.lod else count):
+    def skip(self, count, lods=1):
+        """걷어 낸 뿌리와 삭정이의 차례. 이제 그리지 않지만, 쓰던 거리에서는 난수를 넘겨 뒤에 적는 가지의 골을 그대로 둔다."""
+        for _ in range(count if self.lod < lods else 0):
             self.grain.random()
 
     def arm(self, anchor, taper, az, pitch, reach, turn=0., sag=0., n=4):
@@ -492,7 +484,7 @@ class Tree(Wood):
                       (t[15], .4, 1.95, .24, 1.19, .13, -.21), (t[16], 4.72, 1.75, .18, 1.07, -.09, -.22),
                       (t[17], 2.14, 1.49, .22, .99, -.17, -.26))
             snaps = 7
-        self.roots(t[2], .39)
+        self.flare(t[2], .39)
         self.skip(snaps)
         for knots, s, turn in ends:
             d = knots[-1] - knots[-2]
@@ -525,7 +517,7 @@ class Tree(Wood):
         trunk = [v(-.016, -.32, .04), v(.01, .08, .016)] + [v(x, high * .08333 * (i + 1), z) for i, (x, z) in enumerate(SHAFTS[kind][form])]
         radii = [girth * r for r in (1.48, 1.22, 1., .9, .8, .71, .63, .54, .48, .41, .34, .26, .18, .1)]
         self.branch(trunk, radii)
-        self.roots(trunk[2], girth * 1.17)
+        self.flare(trunk[2], girth * 1.17)
         rand = self.arb.uniform
         toward = (0., .42, -.57)[form]
         for i, (level, a, extent, height) in enumerate(BOUGHS[kind]):
