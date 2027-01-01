@@ -122,10 +122,10 @@ trees="$out/trees"
 mkdir "$trees"
 python3 "$qa" drive "$run" tools/woodland/audit/small_trees.gd abcdefghijklmno "$trees/raw"
 OPENBLAS_NUM_THREADS=1 python3 -B "$project/tools/woodland/audit/small_trees.py" \
-  "$trees/raw" --maps abcdefghijklmno --fine --out "$trees/report"
+  "$trees/raw" --maps abcdefghijklmno --out "$trees/report"
 ```
 
-   - 종료값 2면 입력부터, 1이면 `report/review.csv`의 [경고](../../../../tools/woodland/audit/small_trees.md#회귀-기준)를 재현한다. 최종 판정은 `--fine`을 주고 `--baseline` 없이 한다. 0이어도 `focus=1`인 나무와 [실제 삼각면](../../../../tools/woodland/audit/small_trees.md#표본과-실제-삼각면)은 화면에서 본다.
+   - 종료값 2면 입력부터, 1이면 `report/review.csv`의 [경고](../../../../tools/woodland/audit/small_trees.md#회귀-기준)를 재현한다. 최종 판정은 `--baseline` 없이 한다. 0이어도 `focus=1`인 나무와 [검사가 재지 않는 것](../../../../tools/woodland/audit/small_trees.md#표본과-실제-삼각면)은 화면에서 본다.
    - 걸린 나무는 이식으로 자리만 옮긴다. 한 그루를 통과시키려고 공통 그물, 셰이더, 경고 조건을 바꾸지 않는다. 셰이더의 식을 고치면 [rooting.py](../../../../tools/woodland/audit/rooting.py)도 같은 식으로 고친다.
    - `Missing root support`는 오류다. 지면 격자보다 2 m 넘게 높은 벼랑 위 나무는 [rooting.gd](../../../../art/shared/rooting.gd)의 `stand`가 둘레에 충돌면의 높이를 적는다. 둘레 9 m 안에 그 점을 읽을 골짜기 나무가 없어야 한다.
 

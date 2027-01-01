@@ -57,39 +57,131 @@ V deform(V p, Color tag) {
     return p;
 }
 
-// The game lays roots along the ground and under loose stones (rooting.gdshaderinc).
-// Only the stem and its boughs need room. A root is a tube of its own that starts
-// below the ground line, and the flesh at its neck (trees/necks.py) is another tube
-// that borrows the root's points. The first vertex always belongs to the stem.
-void drop_roots(Surface &wood) {
-    vector<unsigned> part(wood.verts.size());
-    std::iota(part.begin(), part.end(), 0);
-    auto tube = [&](unsigned i) {
-        while (part[i] != i)
-            i = part[i] = part[part[i]];
-        return i;
-    };
-    for (size_t k = 0; k < wood.indices.size(); ++k)
-        part[tube(wood.indices[k])] = tube(wood.indices[k - k % 3]);
-    std::set<unsigned> roots, deep; // a neck never reaches .1 m below the line
-    for (unsigned i = 0; i < wood.verts.size(); ++i) {
-        if (wood.verts[i].y < 0) roots.insert(tube(i));
-        if (wood.verts[i].y < -.1f) deep.insert(tube(i));
+// The widest circle inside a closed outline, seen from above.
+struct Ring {
+    V at{0, 0, 0};
+    float r = 0;
+};
+Ring inner(const vector<std::array<V, 2>> &outline) {
+    Ring best;
+    V c{0, 0, 0};
+    for (auto &[a, b] : outline)
+        c = c + (a + b) * (.5f / outline.size());
+    for (float step = .1f; step > .0005f; step *= .94f) { // back away from the nearest side
+        V away{0, 0, 0};
+        float near = 1e8f;
+        for (auto &[a, b] : outline) {
+            V side = b - a, from = c - a;
+            V gap = from - side * std::clamp(from.dot(side) / max(side.dot(side), 1e-12f), 0.f, 1.f);
+            float far = std::sqrt(gap.dot(gap));
+            if (far < near) near = far, away = gap;
+        }
+        if (near > best.r) best = {c, near};
+        c = c + away * (step / max(near, 1e-6f));
     }
-    deep.erase(tube(0));
-    auto spot = [&](unsigned i) { return std::array<float, 3>{wood.verts[i].x, wood.verts[i].y, wood.verts[i].z}; };
-    std::set<std::array<float, 3>> shared;
-    for (unsigned i = 0; i < wood.verts.size(); ++i)
-        if (deep.count(tube(i))) shared.insert(spot(i));
-    for (unsigned i = 0; i < wood.verts.size(); ++i)
-        if (shared.count(spot(i))) roots.insert(tube(i));
-    roots.erase(tube(0));
-    vector<unsigned> kept;
-    for (unsigned i : wood.indices)
-        if (!roots.count(tube(i))) kept.push_back(i);
-    wood.indices = kept;
-    for (unsigned i = 0; i < wood.verts.size(); ++i)
-        if (roots.count(tube(i))) wood.verts[i] = wood.verts[0];
+    return best;
+}
+
+// The game lays the ridges of the foot along the ground and under loose stones
+// (rooting.gdshaderinc). Only the stem and its boughs need room. Foot and stem are one
+// skin (trees/flare.py): rows of equal length climb from the widest open hem under the
+// ground to a ring of the stem, which has fewer points. The ridges are drawn in to the
+// plain stem between them, which runs from the circle between the valleys on the ground
+// to the farthest point of that ring. A second stem in the same foot is a skin of its own
+// and keeps its full shape.
+void draw_in(Surface &wood) {
+    constexpr float soil = .10f, top = 1.4f; // ROOT_SOIL, and ROOT_TOP where the ground lets go
+    constexpr float under = -.1f;            // a skin that reaches lower ends in the ground
+    std::map<std::array<float, 3>, unsigned> spots;
+    auto spot = [&](unsigned i) {
+        V v = wood.verts[i];
+        return spots.emplace(std::array<float, 3>{v.x, v.y, v.z}, i).first->second;
+    };
+    auto flat = [&](unsigned i) { return V{wood.verts[i].x, 0, wood.verts[i].z}; };
+    std::map<unsigned, std::map<unsigned, int>> beside; // neighbour, and the faces on that edge
+    for (auto t = wood.indices.begin(); t != wood.indices.end(); t += 3) {
+        if (min({wood.verts[t[0]].y, wood.verts[t[1]].y, wood.verts[t[2]].y}) >= top) continue;
+        for (int k = 0; k < 3; ++k) {
+            unsigned i = spot(t[k]), j = spot(t[(k + 1) % 3]);
+            ++beside[i][j], ++beside[j][i];
+        }
+    }
+    vector<std::set<unsigned>> rows(1);
+    std::set<unsigned> seen;
+    float widest = 0;
+    for (auto &[start, _] : beside) {
+        if (wood.verts[start].y > under || seen.count(start)) continue;
+        std::set<unsigned> hem; // of the skin that starts here
+        float high = under;
+        Box box;
+        for (vector<unsigned> todo{start}; !todo.empty();) {
+            unsigned i = todo.back();
+            todo.pop_back();
+            if (!seen.insert(i).second) continue;
+            high = max(high, wood.verts[i].y);
+            for (auto &[j, faces] : beside[i]) {
+                todo.push_back(j);
+                if (faces == 1 && max(wood.verts[i].y, wood.verts[j].y) < under) hem.insert(i), box.add(flat(i));
+            }
+        }
+        if (high < top) throw std::runtime_error("a root apart from the stem");
+        float width = hem.empty() ? 0 : std::hypot(box.hi.x - box.lo.x, box.hi.z - box.lo.z);
+        if (width > widest) rows[0] = hem, widest = width;
+    }
+    std::set<unsigned> rest = rows[0]; // open points the first loop does not reach
+    for (vector<unsigned> todo(rest.begin(), rest.empty() ? rest.end() : std::next(rest.begin())); !todo.empty();) {
+        unsigned i = todo.back();
+        todo.pop_back();
+        if (!rest.erase(i)) continue;
+        for (auto &[j, faces] : beside[i])
+            if (faces == 1) todo.push_back(j);
+    }
+    if (rows[0].empty() || !rest.empty()) throw std::runtime_error("a foot without a single open hem");
+    seen = rows[0];
+    while (rows.back().size() == rows[0].size()) {
+        std::set<unsigned> next;
+        bool low = true;
+        for (unsigned i : rows.back())
+            for (auto &[j, _] : beside[i])
+                if (!seen.count(j)) next.insert(j), low &= wood.verts[j].y < top;
+        if (next.empty() || !low) throw std::runtime_error("no flared foot under a tree");
+        seen.insert(next.begin(), next.end());
+        rows.push_back(next);
+    }
+    auto height = [&](const std::set<unsigned> &row) {
+        float sum = 0;
+        for (unsigned i : row)
+            sum += wood.verts[i].y;
+        return sum / row.size();
+    };
+    auto circle = [&](const std::set<unsigned> &row) {
+        vector<std::array<V, 2>> outline;
+        for (unsigned i : row)
+            for (auto &[j, _] : beside[i])
+                if (row.count(j)) outline.push_back({flat(i), flat(j)});
+        return inner(outline);
+    };
+    auto ring = rows.back();
+    rows.pop_back();
+    if (height(ring) < soil) throw std::runtime_error("no flared foot under a tree");
+    Ring neck = circle(ring), foot = circle(*std::min_element(rows.begin(), rows.end(), [&](auto &a, auto &b) {
+        return std::abs(height(a) - soil) < std::abs(height(b) - soil);
+    }));
+    auto far = [&](unsigned i, V from) { return std::sqrt((flat(i) - from).dot(flat(i) - from)); };
+    for (unsigned i : ring)
+        neck.r = max(neck.r, far(i, neck.at));
+    std::map<unsigned, V> moved;
+    for (auto &row : rows)
+        for (unsigned i : row) {
+            float y = wood.verts[i].y, t = std::clamp((y - soil) / (height(ring) - soil), 0.f, 1.f);
+            V c = foot.at + (neck.at - foot.at) * t;
+            float girth = max(neck.r, foot.r + (neck.r - foot.r) * t);
+            V v = c + (flat(i) - c) * min(1.f, girth / max(far(i, c), 1e-6f));
+            moved[i] = {v.x, y, v.z};
+        }
+    for (V &v : wood.verts)
+        if (auto at = spots.find({v.x, v.y, v.z}); at != spots.end() && moved.count(at->second))
+            v = moved[at->second];
 }
 
 struct Patch {
@@ -138,7 +230,7 @@ struct Scene {
                     surf.colors = s.list<Color>(surf.verts.size());
                     if (surf.shader.find("/snow/leaves.gdshader") != string::npos)
                         surf.uv = s.list<UV>(surf.verts.size());
-                    if (!surf.crown) drop_roots(surf);
+                    if (!surf.crown) draw_in(surf);
                 }
             }
         }

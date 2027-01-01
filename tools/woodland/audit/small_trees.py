@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""게임에 서 있는 산 나무와 탄 나무의 크기, 찌그러짐, 뿌리와 배치 검사. numpy와 scipy 필요.
+"""게임에 서 있는 산 나무와 탄 나무의 크기, 찌그러짐, 밑동과 배치 검사. numpy와 scipy 필요.
 
 godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/small_trees.gd -- abcdefghijklmno /tmp/forest
 python3 -B tools/woodland/audit/small_trees.py /tmp/forest --out /tmp/trees
   --maps bc                    바뀐 맵만 검사
   --baseline /tmp/old/trees.csv  이전 검사에 없던 경고를 실패로 처리
-  --fine                       뿌리를 13점 대신 49점으로 본다. 배치를 확정할 때와 최종 검사에 쓴다
 
 trees.csv는 전수, review.csv는 검수 후보. 작은 나무와 길/지물 주변은 관찰 대상으로만 둔다.
-찌그러짐, 수관 파묻힘, 뜬 나무, 드러난 밑동, 묻혔다 다시 나온 뿌리가 있으면 실패한다. 2는 입력 오류.
+찌그러짐, 수관 파묻힘, 뜬 나무, 드러난 밑단, 묻혔다 다시 나온 밑동이 있으면 실패한다. 2는 입력 오류.
 """
 import argparse
 import csv
@@ -19,11 +18,10 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components
 from scipy.spatial import ConvexHull, cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from tools.woodland.audit.foot import COUNT, measure, read
 from tools.woodland.audit.rooting import Land, follow
 from tools.woodland.placement.refit.bins import bend
 
@@ -35,12 +33,9 @@ SMALL_HEIGHT, SMALL_SCALE = 4.7, .65
 # 같은 원본을 서로 다른 방위에서 비교한다. 기울기 때문에 드러나는 폭도 포함한다.
 ANGLES = np.arange(16) * math.pi / 16
 AXES = np.array([np.cos(ANGLES), np.sin(ANGLES)])
-# 뿌리가 땅 위로 1 cm를 넘지 않으면 묻힌 것이고, 그 뒤에 3 cm를 넘으면 줄기에서 떨어진 조각으로 보인다.
-SUNK, AGAIN = .01, .03
-# 밑동 하나에서 나오는 뿌리의 수. 가장 적은 것과 많은 것
-COUNT = 3, 5
-# 뿌리의 고리 사이를 보는 점의 수. 기본은 빠른 13점이고 --fine은 49점이다.
-QUICK, FINE = 13, 49
+# 묻혔다가 다시 나온 데가 3 cm를 넘으면 줄기에서 떨어진 조각으로 보인다. 묻혔다고 보는 높이는 foot.py의 SUNK다.
+AGAIN = .03
+BATCH = 64  # 메모리를 아끼려고 한 번에 세워 보는 나무의 수
 
 
 class Terrain(Land):
@@ -89,82 +84,51 @@ def axes(row):
 
 
 def stands(raw, rows, woods, land):
-    """모델과 거리마다 (모델, 거리, 그 모델로 선 나무의 번호, 줄기 그물의 점, 변, seat).
-    seat에 점 번호를 넣으면 나무마다 그 점이 게임에서 서는 자리를 준다."""
+    """모델과 거리마다 (모델, 거리, 그 모델로 선 나무의 번호, 줄기 그물의 점, 면, seat). 나무는 굽은 꼴과 BATCH로 나누어 준다.
+    seat에 점 번호를 넣으면 나무마다 그 점이 게임에서 서는 자리를 준다. 줄기 셰이더와 같이 먼저 굽히고 땅에 앉힌다."""
     for model, tiers in woods.items():
-        who = np.flatnonzero([r[0] == model for r in rows])
-        if not len(who):
-            continue
-        foot = np.array([rows[i][1:4] for i in who])[:, None, None]
-        turn = np.array([axes(rows[i]).T for i in who])[:, None, None]
+        groups = {}
+        for i, r in enumerate(rows):
+            if r[0] == model:
+                groups.setdefault(r[9], []).append(i)
         channel, thick = (0, .216) if model.startswith('birch') else (1, .30)
         for lod, (at, n, m) in enumerate(tiers):
             verts, normals = np.frombuffer(raw, '<f4', count=6*n, offset=at).reshape(2, n, 3).astype(float)
             girth = np.frombuffer(raw, '<f4', count=4*n, offset=at+24*n).reshape(n, 4)[:, channel]
-            sides = np.frombuffer(raw, '<i4', count=m, offset=at+40*n).reshape(-1, 3)[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
-            yield model, lod, who, verts, sides, lambda ids: follow(land, verts[ids], normals[ids], girth[ids], thick, turn, foot)
+            faces = np.frombuffer(raw, '<i4', count=m, offset=at+40*n).reshape(-1, 3)
+            for tag, trees in groups.items():
+                bent = bend(verts, tag)
+                for k in range(0, len(trees), BATCH):
+                    who = np.array(trees[k:k+BATCH])
+                    foot = np.array([rows[i][1:4] for i in who])[:, None]
+                    turn = np.array([axes(rows[i]).T for i in who])[:, None]
+                    yield model, lod, who, verts, faces, lambda ids: follow(land, bent[ids], normals[ids], girth[ids], thick, turn, foot)
 
 
-def bared(raw, rows, woods, land):
-    """나무마다 땅속에 둔 열린 가장자리(줄기 밑과 뿌리 끝)가 세 거리의 모델에서 땅 위로 가장 높이 나온 만큼. 음수는 묻힌 깊이다."""
-    worst = np.full(len(rows), -np.inf)
-    steps = np.linspace(0, 1, 9)[:, None]
-    for _, _, who, verts, sides, seat in stands(raw, rows, woods, land):
-        weld = np.unique(verts.round(4), axis=0, return_inverse=True)[1].reshape(-1)
-        _, first, used = np.unique(np.sort(weld[sides], axis=1), axis=0, return_index=True, return_counts=True)
-        rim = sides[first[used == 1]]
-        stood = seat(rim[(verts[rim, 1] < -.1).all(1)])
-        line = stood[:, :, :1] + steps * (stood[:, :, 1:] - stood[:, :, :1])
-        worst[who] = np.maximum(worst[who], (line[..., 1] - land.soil(line[..., [0, 2]])[0]).max((1, 2)))
-    return worst
-
-
-def roots(verts, sides):
-    """뿌리마다 줄기 쪽부터 차례로 놓인 고리(고리 × 점)의 점 번호. 고리로 나눌 수 없는 뿌리가 있으면 비어 있다.
-    far_roots.gd와 같이, 첫 점이 든 조각(줄기)이 아니면서 땅속에서 끝나고 허리 아래에 머무는 조각을 뿌리로 본다."""
-    part = connected_components(coo_matrix((np.ones(len(sides)), sides.T), (len(verts),) * 2), directed=False)[1]
-    out = []
-    for k in np.unique(part[verts[:, 1] < -.1]):
-        ids = np.flatnonzero(part == k)
-        if k == part[0] or verts[ids, 1].max() >= .9:
-            continue
-        # 고리의 끝 점은 첫 점과 겹친다. 첫 점이 처음 되풀이되는 데까지가 한 고리다.
-        same = np.flatnonzero(np.abs(verts[ids] - verts[ids[0]]).max(1) < 1e-4)
-        wide = same[1] + 1 if len(same) > 1 else 0
-        if wide < 4 or len(ids) < 2 * wide or len(ids) % wide:
-            return []
-        ring = ids.reshape(-1, wide)
-        if np.abs(verts[ring[:, 0]] - verts[ring[:, -1]]).max() > 1e-4:
-            return []
-        out.append(ring)
-    return out
-
-
-def resurfaced(raw, rows, woods, land, samples=QUICK):
-    """나무마다 뿌리가 땅에 묻힌 뒤 줄기에서 더 먼 곳에 다시 나온 가장 큰 높이와 그 거리 단계, 자리. 다시 나오지 않으면 0이다.
-    기본 13점의 자리는 늘 함께 본다. samples를 늘려도 13점에서 걸린 나무가 빠지거나 값이 작아지지 않는다."""
-    again = [(0., None, None, None, None)] * len(rows)
-    steps = np.union1d(np.linspace(0, 1, QUICK), np.linspace(0, 1, samples))[:, None, None]
-    for model, lod, who, verts, sides, seat in stands(raw, rows, woods, land):
-        tubes = roots(verts, sides)
-        if lod == 0:
-            count = len(tubes)
-        if len(tubes) != count or not COUNT[0] <= count <= COUNT[1]:
-            raise ValueError(f'{model} 거리 {lod}에서 읽은 뿌리 {len(tubes)}개, 근경 {count}개. 같은 수로 {COUNT[0]}~{COUNT[1]}개여야 한다')
-        for ring in tubes:
-            # 뿌리의 겉을 고리의 점과 그 사이 가운데에서 줄기 쪽부터 끝까지 훑는다.
-            skin = seat(ring)
-            skin = np.concatenate([skin[:, :, :-1], (skin[:, :, :-1] + skin[:, :, 1:]) / 2], 2)
-            for n in range(0, len(who), 32):  # 메모리를 아끼려고 나무를 나누어 본다
-                part = skin[n:n+32]
-                line = (part[:, :-1, None] + steps * (part[:, 1:, None] - part[:, :-1, None])).reshape(len(part), -1, *part.shape[2:])
-                gap = line[..., 1] - land.soil(line[..., [0, 2]])[0]
-                high = gap.max(-1)
-                high[~np.maximum.accumulate(high <= SUNK, 1)] = 0
-                for i in np.flatnonzero(high.max(1) > SUNK):
-                    j = high[i].argmax()
-                    again[who[n+i]] = max(again[who[n+i]], (high[i, j], lod, *line[i, j, gap[i, j].argmax()]))
-    return again
+def grounded(raw, rows, woods, land):
+    """나무마다 세 거리의 모델을 모두 세워 잰다. 땅속에 둔 밑단이 땅 위로 가장 높이 나온 만큼(음수는 묻힌 깊이)과,
+    밑동이 땅에 묻힌 뒤 줄기와 떨어져 다시 나온 가장 큰 높이, 그 거리 단계, 자리. 다시 나오지 않으면 0이다."""
+    if short := [model for model, tiers in woods.items() if len(tiers) != 3]:
+        raise ValueError(f'세 거리의 줄기가 다 적혀 있지 않은 모델 {short}')
+    bare, again = np.full(len(rows), -np.inf), [(0., None, None, None, None)] * len(rows)
+    feet, lobes = {}, {}
+    for model, lod, who, verts, faces, seat in stands(raw, rows, woods, land):
+        if (model, lod) not in feet:
+            try:
+                faces, rim, count = read(verts, faces)
+            except ValueError as error:
+                raise ValueError(f'{model} 거리 {lod}의 밑동을 읽지 못했다. {error}') from None
+            if count != lobes.setdefault(model, count) or not COUNT[0] <= count <= COUNT[1]:
+                raise ValueError(f'{model} 거리 {lod}의 갈래 {count}개, 근경 {lobes[model]}개. 같은 수로 {COUNT[0]}~{COUNT[1]}개여야 한다')
+            ids, faces = np.unique(faces, return_inverse=True)
+            feet[model, lod] = ids, faces.reshape(-1, 3), np.searchsorted(ids, rim)
+        ids, faces, rim = feet[model, lod]
+        hem, loose = measure(land, seat(ids), verts[ids, 1], faces, rim)
+        bare[who] = np.maximum(bare[who], hem)
+        for i, (high, *at) in zip(who, loose):
+            if high > again[i][0]:
+                again[i] = high, lod, *at
+    return bare, again
 
 
 def is_small(height, sy, width):
@@ -187,7 +151,7 @@ def flags(height, sy, width, sink, buried, bare, again):
     return small, '+'.join(warning)
 
 
-def scan(folder, k, samples=QUICK):
+def scan(folder, k):
     source = json.loads((folder / f'{k}.json').read_text())
     raw = (folder / f'{k}.bin').read_bytes()
     terrain = Terrain(source['height'], raw)
@@ -205,7 +169,7 @@ def scan(folder, k, samples=QUICK):
     place, site_d = closest(points, source['places'], sites, sites)
     neighbours, others = cKDTree(points).query(points, k=2)
     seat = Terrain([source['seat'], *source['height'][1:]], raw)
-    bare, again = bared(raw, rows, source['woods'], seat), resurfaced(raw, rows, source['woods'], seat, samples)
+    bare, again = grounded(raw, rows, source['woods'], seat)
     models = {}
     seen = set()
     for i, (model, x, y, z, a, b, _, h, _, tag, sx, sz, *_) in enumerate(rows):
@@ -265,7 +229,7 @@ def run(args):
             raise ValueError('기준표에 없는 맵')
     rows = []
     for k in maps:
-        block = list(scan(args.raw, k, args.samples))
+        block = list(scan(args.raw, k))
         burnt = sum(r['burnt'] for r in block)
         print(k, len(block) - burnt, 'burnt', burnt, 'solids', sum(bool(r['solid']) for r in block), 'small', sum(r['small'] for r in block), 'focus', sum(r['focus'] for r in block),
               'warnings', dict(Counter(r['warning'] for r in block if r['warning'])), flush=True)
@@ -283,7 +247,7 @@ def run(args):
             writer.writerows(subset)
     burnt = Counter(r['map'] for r in rows if r['burnt'])
     fire = sum(burnt.values())
-    print('trees', len(rows) - fire, 'burnt', fire, 'review', len(review), 'new', sum(bool(r['new']) for r in rows), 'samples', args.samples)
+    print('trees', len(rows) - fire, 'burnt', fire, 'review', len(review), 'new', sum(bool(r['new']) for r in rows))
     lost = ''.join(k for k in maps if k in BURNT and not burnt[k])
     if lost:
         raise ValueError(f'탄 나무가 적혀 있지 않은 맵 {lost}. small_trees.gd로 다시 모은다')
@@ -296,7 +260,6 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--maps', default=MAPS)
     parser.add_argument('--baseline', type=Path)
-    parser.add_argument('--fine', dest='samples', action='store_const', const=FINE, default=QUICK)
     try:
         sys.exit(run(parser.parse_args()))
     except (OSError, KeyError, ValueError, IndexError) as error:
