@@ -59,7 +59,7 @@ func _kind(code: String) -> String:
 	return ""
 
 
-## 한낮의 셰이더에 눈의 두께를 끼운다. 원래 글은 고치지 않는다. 앞뒤 글이 바뀌어 끼울 자리를 잃으면 소리 내어 알린다.
+## 소나무와 돌만 원본의 문장을 찾는다. 지면은 STILL_LAND에서 직접 눈 높이와 눌린 길을 계산한다.
 func _finish(code: String) -> String:
 	for row: Array in GRAFTS.get(_kind(code).get_slice(" ", 1).strip_edges(), []):
 		if not code.contains(row[0]):
@@ -70,31 +70,6 @@ func _finish(code: String) -> String:
 
 
 const GRAFTS := {
-	"STILL_LAND": [
-		# 그물을 들어 올린다. 가파른 자리에는 눈이 앉지 못한다
-		["    world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);\n", """    world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
-    still_up=0.;
-    if(!wall){
-        still_up=still_heap(world_p.xz,bounds)*smoothstep(.70,.88,world_n.y)*still_part(world_p,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
-        VERTEX+=inverse(mat3(MODEL_MATRIX))*vec3(0.,still_up,0.);
-        world_p.y+=still_up;
-    }
-"""],
-		["    vec3 n=normalize(world_n);\n", """    vec3 n=normalize(world_n);
-    float still_deep=still_level(p);
-    if(!wall)n=still_tilt(n,p,length(VERTEX));
-"""],
-		["float deposit=thaw+pool+", "float deposit=thaw+still_more(still_deep)+pool+"],
-		["        float left=smoothstep(.455,.585,deposit+.17);\n", """        float left=smoothstep(.455,.585,deposit+.17);
-        mud*=1.-smoothstep(.30,.80,still_deep);
-"""],
-		# 걸을 수 없는 비탈(40도)은 눈이 흘러내려 바위의 결이 드러난다. 디딜 자리와 미끄러질 자리가 갈린다
-		["        snow=cold*smoothstep(.24,.60,up)*max(left,fleck)*(1.-.92*mud);\n", """        snow=cold*smoothstep(.24,.60,up)*max(left,fleck)*(1.-.92*mud);
-        snow*=still_shed(p,px,py,normalize(world_n),d);
-"""],
-		["    if(lay>0.)summer_bank(", """    still_drift(p,px,py,n,d,still_deep,snow,path,soil,vec4(wash,stroke,fibre,mass),lit,shade);
-    if(lay>0.)summer_bank("""],
-	],
 	"STILL_PINE": [
 		["cover=smoothstep(.290,.345,lid)*", "lid+=still_load(world_p,mass,-.075,.150);\n        cover=smoothstep(.290,.345,lid)*"],
 		["col=mix(col,cap*(1.-.13*near_mark*gap),cover);", "col=mix(col,still_lip(cap,smoothstep(.300,.470,lid),still_level(world_p))*(1.-.13*near_mark*gap),cover);"],

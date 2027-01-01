@@ -56,3 +56,23 @@ vec2 ground_wear(vec3 p_,vec2 origin_,float up_,float metres_){
     }
     return wear_*smoothstep(.64,.87,up_)*(1.-smoothstep(38.,60.,metres_));
 }
+
+// 길의 자료에서 읽은 농도에 발치를 합친 뒤 한 번만 칠한다.
+// 벽에는 아래층 길을 비추지 않는다. 너럭바위 위 주초는 그 높이에서만 남긴다.
+struct TrailSample {
+    float lane;
+    float foot;
+    float root;
+};
+
+TrailSample trail_at(vec3 p_,vec2 origin_,float up_,float metres_,float route_,
+                     float contact_,float shade_,float dry_){
+    vec2 wear_=ground_wear(p_,origin_,up_,metres_);
+    float lane_=max(wall?0.:route_,wear_.x);
+    float root_=max(wear_.y,max(contact_,.45*shade_)*dry_);
+    return TrailSample(lane_,wear_.x,root_);
+}
+
+float trail_shadow(float canopy_,float dry_,float path_){
+    return canopy_*dry_*(1.-.41*path_);
+}

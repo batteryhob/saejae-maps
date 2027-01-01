@@ -23,9 +23,8 @@ varying float press;
 #include "res://art/shared/season/fall_wash.gdshaderinc"
 #include "res://art/shared/season/dusk/cinnabar.gdshaderinc"
 
-float dab(vec2 at_){
-    return clamp((texture(paper,at_).r-.57)*3.95,-1.,1.);
-}
+#include "res://art/shared/season/hill_surface.gdshaderinc"
+
 // 방향이 없는 얼룩 두 벌, -1..1. 종이의 결은 한쪽으로 누워 있어 넓은 얼룩에 쓰면 마루 널처럼 보인다.
 vec2 clod(vec2 at_){
     vec2 i_=floor(at_);
@@ -34,38 +33,17 @@ vec2 clod(vec2 at_){
     return 2.*mix(mix(ss_hash(i_),ss_hash(i_+vec2(1.,0.)),f_.x),mix(ss_hash(i_+vec2(0.,1.)),ss_hash(i_+vec2(1.,1.)),f_.x),f_.y)-1.;
 }
 
-void vertex(){
-    world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-    world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
-    // 산 그림자의 끝을 붓끝처럼 흩는다. season/hills.gdshader와 같은 식이고 해만 이것을 본다.
-    if(IN_SHADOW_PASS && !wall){
-        float low=textureLod(vale,(world_p.xz-vale_bounds.xy)/vale_bounds.zw,0.).r;
-        vec2 st=world_p.xz+world_p.y*vec2(.21,.41);
-        float cut=smoothstep(.35,.76,.65*textureLod(paper,.08*st,2.).r+.35*textureLod(paper,.023*st,2.).r);
-        VERTEX.y-=.62*smoothstep(4.,16.,world_p.y-low)*cut;
-    }
-}
-
 void fragment(){
     vec3 p=world_p;
     vec3 px=dFdx(p);
     vec3 py=dFdy(p);
-    vec3 n=normalize(world_n);
-    if(summer_banks && !wall){
-        // 물 어귀에서 한 칸 만에 꺼지는 바닥의 법선만 바로잡는다.
-        vec3 face=normalize(cross(px,py));
-        face*=sign(face.y);
-        n=normalize(mix(n,face,smoothstep(.87,.98,face.y)*(1.-smoothstep(.68,.92,n.y))));
-    }
+    vec3 n=hill_normal(normalize(world_n),px,py);
     float d=length(VERTEX);
     vec2 h=p.xz+vec2(.21,.41)*p.y;
     vec2 hx=px.xz+vec2(.21,.41)*px.y;
     vec2 hy=py.xz+vec2(.21,.41)*py.y;
-    float wash=dab(.034*h);
-    float stroke=dab(h*vec2(.165,.079)+.012*wash);
-    float fibre=dab(h*vec2(.522,.414)+.014*stroke);
-    float mass=dab(vec2(dot(p.xz,vec2(.81,.57))-.18*p.y,p.y+.28*p.z)*vec2(.023,.011));
-    float sunlit=dot(n,SS_SUN);
+    float wash,stroke,fibre,mass;
+    hill_grain(p,h,wash,stroke,fibre,mass);
 
     vec2 uv=(p.xz-bounds.xy)/bounds.zw;
     vec2 frame=min(uv,vec2(1.)-uv);
@@ -79,14 +57,13 @@ void fragment(){
 
     float up=n.y+.089*mass+.067*stroke+.040*fibre;
     float soil=smoothstep(.685,.765,up);
-    vec2 worn_site=ground_wear(p,bounds.xy,n.y,d);
-    float lane=max(wall?0.:corridor.r,worn_site.x);
-    float path=(wall&&lane<=0.)?0.:smoothstep(.47,.73,lane+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
+    TrailSample site=trail_at(p,bounds.xy,n.y,d,corridor.r,contact,survey.a,dry_ground);
+    float path=hill_path(site.lane,n.y,wash,stroke,fibre);
     if(summer_banks && (!wall || cap>0.)){
         float margin=textureLod(wash_field,uv,2.).g*inside;
-        float shore=smoothstep(.12,.58,margin+.18*stroke+.14*fibre+.08*wash);
+        float shore=hill_shore(margin,wash,stroke,fibre);
         soil*=1.-.86*wet;
-        path=max(path,.78*shore*(wall?cap:1.));
+        path=max(path,shore*(wall?cap:1.));
     }
     // 불탄 자리(light.gdshaderinc). 가장자리는 붓이 멎은 자리처럼 들쭉날쭉하다. 터의 한가운데는 재가 쓸려 옅다.
     vec2 relic=dusk_scar(p); // x 탄 정도, y 오목한 정도
@@ -96,19 +73,18 @@ void fragment(){
     float sheer=1.-smoothstep(.74,.92,n.y);
     if(brushed>.5 && scar>.004 && scar<.98)singed+=.34*sheer*fw_brush(p,px,py,side,vec2(5.2,34.),d)*smoothstep(0.,.25,scar); // 벼랑에서는 탄 끝이 내려그은 붓이다
     float gone=smoothstep(.34,.58,singed);
-    float cast=survey.r*dry_ground*(1.-.41*path)*(1.-.85*gone);
-    float root=max(worn_site.y,max(contact,.45*survey.a)*dry_ground);
+    float cast=trail_shadow(survey.r,dry_ground,path)*(1.-.85*gone);
 
     // 억새와 풀이 길섶까지 들어와 사람이 밟는 줄만 남는다.
-    float worn=smoothstep(.70,1.06,lane+.24*stroke+.13*fibre+.10*wash);
+    float worn=hill_tread(site.lane,wash,stroke,fibre);
     vec2 field=texture(reeds,uv).rg*inside;
     float stand=smoothstep(.16,.62,field.r+.20*wash+.13*stroke);
     vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-p);
     vec3 lit;
     vec3 shade;
     float nib;
-    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,max(cap,worn_site.x))*soil:soil,path*mix(worn,1.,.35),wet,0.,aspect,
-            mix(mix(.24,.66,stand),.86,.80*parch),cast,root,lit,shade,nib);
+    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,max(cap,site.foot))*soil:soil,path*mix(worn,1.,.35),wet,0.,aspect,
+            mix(mix(.24,.66,stand),.86,.80*parch),cast,site.root,lit,shade,nib);
     press=nib*2.-1.;
     float relief=dot(lit,DUSK_LUM); // 준법이 세운 농담. 다 탄 비탈에도 바위의 꼴로 비친다
 
@@ -305,7 +281,7 @@ void fragment(){
         cool=mix(cool,lashed*vec3(.760,.735,.830),.92*stain);
     }
     if(ash>.01){
-        remains*=1.-.42*root; // 산 나무와 돌의 발치에 앉는 그늘은 재 위에도 남는다
+        remains*=1.-.42*site.root; // 산 나무와 돌의 발치에 앉는 그늘은 재 위에도 남는다
         gilt=mix(gilt,remains,ash);
         cool=mix(cool,brushed>.5?remains*vec3(.660,.625,.690)+vec3(.008,.007,.014):dusk_gloam(remains),ash);
     }

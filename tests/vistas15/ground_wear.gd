@@ -50,6 +50,10 @@ func _run() -> void:
 			var atlas: RefCounted = current_scene.get_meta(Wear.KEY)
 			_check(not atlas._pending and chart == atlas._map, key + " 흙빛 지도 갱신 누락")
 			_check(land.shader.code.contains("ground_wear.gdshaderinc"), key + " 지형 붓 누락")
+			_check(land.shader.code.contains("trail_at("), key + " 길과 발치 결합 누락")
+			if key != "d":
+				_check(land.shader.code.contains("hill_surface.gdshaderinc"), key + " 산길의 붓결 누락")
+			_check(land.shader.code.contains("#define STILL_LAND") == (key in "mno"), key + " 한겨울 지면 분기 불일치")
 			_compare(key, hosts, atlas._table, current_scene.data.bounds)
 			if DisplayServer.get_name() != "headless":
 				_check(chart.get_image().get_data() == atlas._table.get_data(), key + " 지형으로 전달한 값 불일치")

@@ -1,5 +1,5 @@
 // The map's own render faces under the one brush of sansu.gdshaderinc.
-// No vertex displacement and no full-screen pass. The masks are the baseline's:
+// Only deep winter raises the surface for snow. The masks are the baseline's:
 // trail, gully, canopy shade, wetness, exposure, root contact, snow deposit.
 shader_type spatial;
 render_mode specular_disabled, ambient_light_disabled, fog_disabled;
@@ -20,9 +20,8 @@ varying float press;
 #include "res://art/shared/season/ground_wear.gdshaderinc"
 #include "res://art/shared/season/fall_wash.gdshaderinc"
 
-float dab(vec2 at_){
-    return clamp((texture(paper,at_).r-.57)*3.95,-1.,1.);
-}
+#include "res://art/shared/season/hill_surface.gdshaderinc"
+
 
 // 물가에 쌓인 모래는 D와 같은 색으로 칠한다. 젖은 자리에서는 먹을 한 겹 더 올린다.
 // margin_: 물가 마스크를 2 m로 뭉갠 값. 마스크의 변에서 .5이고 물 쪽으로 1이 된다. hand_: 한지의 wash, stroke, fibre, mass.
@@ -45,46 +44,24 @@ void summer_bank(float key_,float ao_,float margin_,float lay_,vec4 hand_,
     dark_=mix(dark_,ss_shade(bed_,0.),belt_);
 }
 
-void vertex(){
-    world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-    world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
-    // Give the edge of a cast mountain shadow the broken tips of a
-    // brush. Only the sun sees this relief. The visible faces stay put.
-    if(IN_SHADOW_PASS && !wall){
-        float low=textureLod(vale,(world_p.xz-vale_bounds.xy)/vale_bounds.zw,0.).r;
-        float relief=smoothstep(4.,16.,world_p.y-low);
-        vec2 st=world_p.xz+world_p.y*vec2(.21,.41);
-        float grain=textureLod(paper,.08*st,2.).r;
-        float mark=textureLod(paper,.023*st,2.).r;
-        float cut=smoothstep(.35,.76,.65*grain+.35*mark);
-        VERTEX.y-=.62*relief*cut;
-    }
-}
-
 void fragment(){
     vec3 p=world_p;
     vec3 px=dFdx(p);
     vec3 py=dFdy(p);
     vec3 n=normalize(world_n);
-    // At a summer spillway the heightfield drops below the rock cap in
-    // one cell. Its shared normals lean towards the submerged cliff even
-    // on a nearly level triangle. Correct only this extreme mismatch.
-    if(summer_banks && !wall){
-        vec3 face=normalize(cross(px,py));
-        face*=sign(face.y);
-        float apron=smoothstep(.87,.98,face.y)*(1.-smoothstep(.68,.92,n.y));
-        n=normalize(mix(n,face,apron));
-    }
+#ifdef STILL_LAND
+    float still_deep=still_level(p);
+    if(!wall)n=still_tilt(n,p,length(VERTEX));
+#endif
+    n=hill_normal(n,px,py);
     // 벽 머리를 덮은 판은 뒤끝에서 1 m에 .43 m 기울어 땅에 묻힌다(src/geo/wall.gd의 CAP_LIFT+CAP_DROP). 그 면의 n.y는
     // .9187이고 머리가 옆으로 기운 만큼만 낮아진다. 묻히기 전에 드러난 10 cm는 앞뒤가 모두 누운 땅이다.
     // 벼랑으로 읽으면 물가를 가로지르는 풀빛 줄이 된다.
     if(summer_banks && wall && n.y>.9146 && n.y<.9190)n=vec3(0.,1.,0.);
     float d=length(VERTEX);
     vec2 h=p.xz+vec2(.21,.41)*p.y;
-    float wash=dab(.034*h);
-    float stroke=dab(h*vec2(.165,.079)+.012*wash);
-    float fibre=dab(h*vec2(.522,.414)+.014*stroke);
-    float mass=dab(vec2(dot(p.xz,vec2(.81,.57))-.18*p.y,p.y+.28*p.z)*vec2(.023,.011));
+    float wash,stroke,fibre,mass;
+    hill_grain(p,h,wash,stroke,fibre,mass);
     float sunlit=dot(n,SS_SUN);
 
     vec2 uv=(p.xz-bounds.xy)/bounds.zw;
@@ -98,13 +75,11 @@ void fragment(){
     float wet=(wall?cap:1.)*inside*smoothstep(.06,.68,survey.g);
     float dry_ground=wall?0.:inside*(1.-wet);
 
-    // 발치는 기존 길과 한 번만 칠한다. 너럭바위 위는 주초 주변만 열어 둔다.
-    vec2 worn_site=ground_wear(p,bounds.xy,n.y,d);
-    float lane=max(wall?0.:corridor.r,worn_site.x);
+    TrailSample site=trail_at(p,bounds.xy,n.y,d,corridor.r,contact,survey.a,dry_ground);
     // Turf climbs the foot of a wall in tongues and stops where the brush did.
     float up=n.y+.089*mass+.067*stroke+.040*fibre;
     float soil=smoothstep(.685,.765,up);
-    float path=(wall&&lane<=0.)?0.:smoothstep(.47,.73,lane+.26*stroke+.143*fibre+.11*wash)*smoothstep(.62,.85,n.y);
+    float path=hill_path(site.lane,n.y,wash,stroke,fibre);
 
     float margin=0.;
     float lay=0.;
@@ -113,37 +88,46 @@ void fragment(){
         // The surveyed water mask has a half-metre apron. Reveal the wet
         // mineral ground in it, easing into broken ochre above the waterline.
         margin=textureLod(wash_field,uv,2.).g*inside;
-        float shore=smoothstep(.12,.58,margin+.18*stroke+.14*fibre+.08*wash);
+        float shore=hill_shore(margin,wash,stroke,fibre);
         soil*=1.-.86*wet;
         // 누운 물가의 모래 사이로 흙과 풀이 비친다.
         lay=smoothstep(.58,.74,n.y)*(wall?cap:1.);
         turf=mix(soil,turf,lay);
-        path=max(path,.78*shore*(wall?cap:1.));
+        path=max(path,shore*(wall?cap:1.));
     }
     // Snow lingers on cool sheltered faces. The trodden path stays earth.
     float cold=step(.01,thaw);
     float pressure=.17*wash+.125*stroke+.046*fibre+.13*(survey.b-.52)*dry_ground;
     float pool=.34*wash+.15*stroke+.072*fibre+.08*mass+.25*dab(h*.012+vec2(.31));
-    float deposit=thaw+pool+.22*(.62-sunlit)+.39*(1.-COLOR.r);
+    float depth=thaw;
+#ifdef STILL_LAND
+    depth+=still_more(still_deep);
+#endif
+    float deposit=depth+pool+.22*(.62-sunlit)+.39*(1.-COLOR.r);
     // Snow is the sheet left bare. Its edge is where a wash stopped, not a blur.
     float snow=cold*smoothstep(.24,.60,up)*smoothstep(.455,.585,deposit)*(1.-.94*path);
     float shoot=smoothstep(.69,1.11,.51+pressure+.41*sunlit-.33*thaw);
 
-    // 11번 겨울 여백. Only the deepest winter (A) comes in here, the other valleys keep
-    // every value above. The sheet stays white and the thaw opens it in a few sunny pulls.
+    // 잔설이 깊거나 한겨울인 곳은 눈 사이로 밟힌 흙만 드러낸다.
     // The trail is trodden snow, with a broken line of wet earth down the middle.
     bool deep=thaw>.55;
     float mud=path;
     if(deep&&!wall){
-        float line=smoothstep(.60,.86,lane+.24*stroke+.15*fibre+.10*wash)*smoothstep(.62,.85,n.y);
+        float line=smoothstep(.60,.86,site.lane+.24*stroke+.15*fibre+.10*wash)*smoothstep(.62,.85,n.y);
         mud=line*smoothstep(-.50,.15,.62*stroke+.50*fibre+.30*wash);
         float left=smoothstep(.455,.585,deposit+.17);
+#ifdef STILL_LAND
+        mud*=1.-smoothstep(.30,.80,still_deep);
+#endif
         float fleck=.78*smoothstep(.22,.40,fibre+.45*stroke);
         snow=cold*smoothstep(.24,.60,up)*max(left,fleck)*(1.-.92*mud);
+#ifdef STILL_LAND
+        // 눈이 흘러내리는 급경사는 밟힌 길과 구별한다.
+        snow*=still_shed(p,px,py,normalize(world_n),d);
+#endif
     }
 
-    float cast=survey.r*dry_ground*(1.-.41*path);
-    float root=max(worn_site.y,max(contact,.45*survey.a)*dry_ground);
+    float cast=trail_shadow(survey.r,dry_ground,path);
 
     vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-p);
     vec3 lit;
@@ -154,15 +138,15 @@ void fragment(){
     float winter=smoothstep(.34,.60,thaw);
     float asleep=mix(.17*(1.-shoot),1.,winter);
     // Grass closes in on a path the snow has left, down to the line people walk.
-    float worn=smoothstep(.70,1.06,lane+.24*stroke+.13*fibre+.10*wash);
+    float worn=hill_tread(site.lane,wash,stroke,fibre);
     float trail=path*mix(1.,worn,cold*(1.-winter));
     float straw=cold*asleep*.86;
     if(deep){
         trail=mud;
         straw=.34;
     }
-    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,max(cap,worn_site.x))*turf:turf,trail,wet,snow,aspect,
-            straw,cast,root,lit,shade,nib);
+    ss_land(p,px,py,n,eye,d,COLOR.r,wall?mix(.62,1.,max(cap,site.foot))*turf:turf,trail,wet,snow,aspect,
+            straw,cast,site.root,lit,shade,nib);
     press=nib*2.-1.;
     if(deep){
         // Turf the snow has left is olive, neither straw nor malachite. Earth is wet and cool.
@@ -183,6 +167,9 @@ void fragment(){
         shade*=mix(vec3(1.),vec3(.88,.925,.975),tamp)*(1.-vec3(.08,.05,.02)*lip);
     }
 
+#ifdef STILL_LAND
+    still_drift(p,px,py,n,d,still_deep,snow,path,soil,vec4(wash,stroke,fibre,mass),lit,shade);
+#endif
     if(lay>0.)summer_bank(sunlit,COLOR.r,margin,lay,vec4(wash,stroke,fibre,mass),lit,shade);
 
     // 폭포가 적신 바위. 흙, 풀, 눈, 길은 그대로 둔다.

@@ -136,7 +136,6 @@ func paint():
 	shader_land.shader=LAND
 	preload("res://art/shared/season/ground_wear.gd").bind(shader_land,level)
 	shader_land.set_shader_parameter("paper",PAPER)
-	shader_land.set_shader_parameter("paths",site)
 	shader_land.set_shader_parameter("path_bounds",Vector4(RECT.position.x,RECT.position.y,RECT.size.x,RECT.size.y))
 	shader_land.set_shader_parameter("site",site)
 	shader_land.set_shader_parameter("wash_field",ImageTexture.create_from_image(load("res://art/d/site/wash.res")))

@@ -1,5 +1,5 @@
 // D. The handoff's own masks under the same brush as the other valleys.
-// paper = greyscale hanji.png as linear data. paths = R path, G water, B light.
+// paper = greyscale hanji.png as linear data. site = R path, G water, B light.
 // path_bounds = Vector4(x_min, z_min, width, depth) in metres, +Z down the image.
 // wall = true keeps the shelves of climbable rock distinct from meadow.
 // Paint only, no displacement. fog_disabled keeps the world's fog off the mist.
@@ -7,10 +7,8 @@ shader_type spatial;
 render_mode specular_disabled, ambient_light_disabled, fog_disabled;
 
 uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
-uniform sampler2D paths : hint_default_black, filter_linear, repeat_disable;
 uniform sampler2D root_mask : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform vec4 path_bounds = vec4(0.0);
-uniform bool autumn = false;
 uniform bool wall = false;
 varying vec3 position_ws;
 varying vec3 normal_ws;
@@ -51,11 +49,13 @@ void fragment() {
     float tooth = dab(g*vec2(.59,.43)+vec2(.21,.64));
     float massif = dab(vec2(p.x+.41*p.z-.24*p.y,p.y+.13*p.z)*vec2(.021,.012));
 
-    vec2 worn_site = ground_wear(p,path_bounds.xy,n.y,d);
+    // 너럭여울은 길 중심에서 4.5 m까지의 거리를 site.r에 담는다.
+    float dry_ground = wall?0.:1.-wet;
+    TrailSample route = trail_at(p,path_bounds.xy,n.y,d,meta.r,contact,brushmap.a,dry_ground);
     float track = 0.;
-    if (!wall || worn_site.x>0.) {
+    if (!wall || route.foot>0.) {
         float crown = .16*wash+.49*stroke+.35*tooth;
-        float reach = 4.5*(1.-max(wall?0.:meta.r,worn_site.x));
+        float reach = 4.5*(1.-route.lane);
         float tread = 1.34+.42*wash+.19*stroke+.22*tooth+.079*sin(.79*p.z+.84*p.x)-reach;
         track = smoothstep(-.48,.21,tread+.28*crown)*inside*smoothstep(.52,.79,n.y);
     }
@@ -66,15 +66,14 @@ void fragment() {
         track = max(track,ledge*(1.-smoothstep(.36,1.45,abs(p.x-3.85+.80*sin((p.z+152.)*.72))+.24*tooth+.19*stroke)));
     }
     float slope = n.y+.104*massif+.051*stroke+.036*tooth;
-    float soil = wall ? max(max(ledge,worn_site.x),.46*smoothstep(.55,.67,slope)) : smoothstep(.738,.798,slope)*COLOR.a;
+    float soil = wall ? max(max(ledge,route.foot),.46*smoothstep(.55,.67,slope)) : smoothstep(.738,.798,slope)*COLOR.a;
 
     vec3 eye = normalize(INV_VIEW_MATRIX[3].xyz-p);
-    float open = 1.-wet;
     vec3 lit;
     vec3 shade;
     float nib;
     ss_land(p,px,py,n,eye,d,COLOR.r,soil,track,0.,0.,0.,0.,
-            wall?0.:brushmap.b*open*(1.-.41*track),max(worn_site.y,wall?0.:max(contact,.45*brushmap.a)*open),
+            trail_shadow(brushmap.b,dry_ground,track),route.root,
             lit,shade,nib);
     press = nib*2.-1.;
 
