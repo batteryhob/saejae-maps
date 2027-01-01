@@ -80,7 +80,7 @@ def pine_4():
         b = h.bough(t, k, az, (40, 24, 16), reach, t.r[k] * .6, n=4, end=.3)
         h.crown(b, .92, -.04, .04)
     h.crown(t, .92, .04, .06)
-    h.snag(stems[0], 2, 320, .6, 10)
+    h.snag(stems[0], 2, 320, .6, 10, firm=True)
     h.snag(stems[3], 3, 160, .5, 10)
     return h.tone(.37, .74)
 

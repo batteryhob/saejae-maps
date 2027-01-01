@@ -60,6 +60,7 @@ class Limb:
         assert len(self.at) == len(self.r) >= 2
         self.role, self.parent, self.knot = role, parent, knot
         self.seat = None  # 부모의 속에 묻혀 비스듬히 나오는 굵은 갈래의 첫 고리. 부모의 속심, 겉으로 치우칠 길, 반지름
+        self.firm = set()  # 먼 그물에서도 지우지 않는 마디
 
     def way(self, k):
         """마디 k에서 자라는 방향."""
@@ -125,8 +126,11 @@ class Habit:
         width = [r * (end + (1 - end) * (1 - i / n) ** ease) for i in range(n + 1)]
         return self.join(Limb(at, width, role, parent, k))
 
-    def snag(self, parent, k, az, size, lift=18.0):
-        """꺾인 가지의 밑동. 가까이서만 보인다."""
+    def snag(self, parent, k, az, size, lift=18.0, firm=False):
+        """꺾인 가지의 밑동. firm이면 먼 그물에도 부모의 마디 k를 남긴다. 물감은 1.4 m 아래의 고리만 땅을 따라 옮기므로(rooting.gdshaderinc)
+        그 높이에 난 밑동은 제자리에 부모의 고리가 없으면 비탈에서 줄기와 벌어질 수 있다."""
+        if firm:
+            parent.firm.add(k)
         r = min(parent.r[k] * 0.34, 0.05 * size + 0.012)
         limb = self.bough(parent, k, az, (lift, lift + 14), parent.r[k] + 0.26 * size, r, turn=self.hand(-20, 20), n=3, end=0.55, role="snag")
         return limb
@@ -287,6 +291,8 @@ class Skin:
 
     def room(self, limb, k):
         """아이가 나온 마디를 지웠을 때 부모의 겉이 비켜도 되는 거리. 이 안이면 아이의 밑은 여전히 부모의 속에 있다."""
+        if self.lod == 2 and k in limb.firm:
+            return 0.0
         kids = [c.r[0] for c in self.h.limbs if c.parent is limb and c.knot == k and c.role != "snag"]
         room = max(0.0, 0.5 * (limb.r[k] - max(kids))) if kids else 9.0
         if any(row[0] is limb.at[k] for row in self.h.crowns + self.h.whips):
