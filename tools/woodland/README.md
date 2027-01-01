@@ -21,7 +21,7 @@ godot --headless --path . --fixed-fps 60 --script "$PWD/tools/woodland/audit/upd
 godot --headless --path ../saejae-review --fixed-fps 60 --script "$PWD/tools/woodland/audit/validate.gd"
 ```
 
-[성목 배치 재생성과 간섭 검사](placement/README.md) · [3번과 4번 수형](habits/README.md) · [보행 영상 재촬영](capture/README.md) · [촬영 위치와 조작](review/사용법.md)
+[성목 배치 재생성과 간섭 검사](placement/README.md) · [나무의 줄기와 가지](trees/README.md) · [3번과 4번 수형](habits/README.md) · [보행 영상 재촬영](capture/README.md) · [촬영 위치와 조작](review/사용법.md)
 
 ## 먼 나무의 뿌리
 

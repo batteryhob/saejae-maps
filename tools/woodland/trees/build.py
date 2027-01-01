@@ -15,7 +15,7 @@ from pathlib import Path
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')  # 작은 행렬뿐이라 나무마다 한 가닥이 빠르다
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import birch, check, mountain, woodland  # noqa: E402
+import birch, check, mountain, necks, woodland  # noqa: E402
 
 SPECIES = {kind: family for family in (woodland, mountain, birch) for kind in family.KINDS}
 
@@ -23,10 +23,13 @@ SPECIES = {kind: family for family in (woodland, mountain, birch) for kind in fa
 def make(job):
     kind, form, lod, out = job
     tree = SPECIES[kind].Tree(kind, form, lod)
-    with open(out / f'{kind}_{lod}_{form}.bin', 'wb') as file:
+    path = out / f'{kind}_{lod}_{form}.bin'
+    with open(path, 'wb') as file:
         file.write(struct.pack('<I', len(tree.surfaces)))
         for material, surface in tree.surfaces:
             surface.write(file, material)
+    if lod == 0:
+        necks.fill(path)
 
 
 def godot(project, script, *args):

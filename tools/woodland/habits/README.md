@@ -27,10 +27,10 @@ python3 -B tools/woodland/habits/build.py --out /tmp/habits                     
 python3 -B tools/woodland/habits/build.py --out /tmp/habits --into ../사본 pine_3 gold_4   # 고른 수형을 사본의 art에 굽는다
 ```
 
-같은 코드에서는 같은 그물이 나온다. 살핀 결과가 `어긋난 곳 0`이 아니면 굽지 않는다. 이어서 모든 수형에 함께 쓰는 [조형 검사](../trees/README.md#검사)를 돌리고, 걸린 곳이 있어도 굽지 않는다. `--into`는 `pack.gd`로 세 거리를 굽고 [`far_roots.gd`](../far_roots.gd)로 먼 나무의 뿌리를 단다. 프로젝트의 사본에 구워 확인한 뒤 바뀐 `.res`를 옮긴다. 저장할 때마다 파일의 바이트가 달라질 수 있으니 고치지 않은 수형은 다시 굽지 않는다.
+같은 코드에서는 같은 그물이 나온다. 살핀 결과가 `어긋난 곳 0`이 아니면 굽지 않는다. 이어서 근경의 뿌리마다 [목](../trees/README.md#뿌리의-목)을 달고, 모든 수형에 함께 쓰는 [조형 검사](../trees/README.md#검사)를 돌린다. 걸린 곳이 있으면 굽지 않는다. `--into`는 `pack.gd`로 세 거리를 굽고 [`far_roots.gd`](../far_roots.gd)로 먼 나무의 뿌리를 단다. 프로젝트의 사본에 구워 확인한 뒤 바뀐 `.res`를 옮긴다. 저장할 때마다 파일의 바이트가 달라질 수 있으니 고치지 않은 수형은 다시 굽지 않는다.
 
 - `forms.py` 수형마다 줄기의 마디와 가지가 나오는 자리를 적은 곳. 모습을 고칠 때 여기를 고친다.
-- `grow.py` 골격을 세 거리의 그물로 입힌다. `leaves.py`는 수종마다 잎과 그 속의 잔가지를 단다. 가지는 밑에서 끝까지 가늘어지기만 한다. 잎 뭉치를 든 끝은 `hold()`가 굵히고, 뭉치 속의 잔가지는 그 끝보다 굵게 시작하지 않는다.
+- `grow.py` 골격을 세 거리의 그물로 입힌다. `leaves.py`는 수종마다 잎과 그 속의 잔가지를 단다. 가지는 밑에서 끝까지 가늘어지기만 한다. 게임의 셰이더는 점만 옮겨 나무를 휘므로(`art/d/forest/silhouette.gdshaderinc`) 갈래는 부모의 마디에서 내야 휘어도 벌어지지 않는다. 잎 뭉치를 든 끝은 `hold()`가 굵히고, 뭉치 속의 잔가지는 그 끝보다 굵게 시작하지 않는다.
 - `ginkgo.py` 은행잎 그림을 그린다. `python3 -B tools/woodland/habits/ginkgo.py <새 png>`
 - `check.py` 굽기 전의 검사. 가지의 밑이 부모 속에 묻혔는지, 드러난 끝이 막혔는지, 한 마디에서 꺾인 각, 잎과 가지의 사이, 뿌리의 고리, 세 거리의 몸이 지나는 자리, 크기와 삼각형의 수를 본다.
 
@@ -54,6 +54,14 @@ python3 -B tools/woodland/habits/mix.py --apply    # 표대로 수형 번호를 
 - 충돌체가 붙은 소나무, D의 고정 나무, 탄 나무, 뿌리나 줄기 교차 때문에 옮긴 나무는 바꾸지 않는다.
 - 같은 모델은 8 m 안에 새로 겹치지 않게 한다. 비탈에서는 누운 왕버들과 휜 자작의 몸이 산 쪽을 향하지 않게 한다.
 - 새 모델은 50 m 구역 하나의 옛 모델 하나를 통째로 갈음하도록 모은다. 흩뿌리면 구역마다 그리는 묶음이 늘어 느려진다.
+- 뿌리가 긴 수형은 벼랑에 세우지 않는다. 같은 자리의 0~2보다 뿌리가 벼랑에 10 cm 넘게 더 걸리면 다른 수형을 고른다. `hornbeam_4`, `gold_4`, `pine_4`, `oak_3`이 잘 걸린다. 다른 수형의 뿌리가 땅에 들었다가 다시 솟는 자리는 그대로 두고 `cliff.py`의 `KEEP`에 적는다.
+
+벼랑에 걸린 뿌리는 접지 검사가 모아 둔 자료로 잰다. 걸린 나무와 그 자리에 맞는 수형을 적고 1로 끝난다.
+
+```sh
+godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/small_trees.gd -- abcdefghijklmno /tmp/forest
+python3 -B tools/woodland/habits/cliff.py /tmp/forest
+```
 
 바꾼 뒤에는 [접지 전수 검사](../audit/small_trees.md)를 전체 맵에 기본과 `--fine`으로 돌려 경고가 없는지 본다. 수형이 다르면 뿌리가 놓이는 자리도 달라지므로, 접지 때문에 몇 cm 옮겨 둔 나무는 그 수형으로만 맞는다. 수관이 길과 시야로 나오는지는 [재식재 간섭 검사](../placement/refit/README.md)와 게임 화면에서 확인한다.
 

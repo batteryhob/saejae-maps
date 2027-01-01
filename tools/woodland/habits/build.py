@@ -45,9 +45,10 @@ def main():
     print("\n".join(sorted(set(faults)) + ["어긋난 곳 %d" % len(faults)]), flush=True)
     if faults:
         return 1
-    # 이음새와 가지의 결은 모든 수형에 함께 쓰는 검사로 본다
-    if subprocess.run([sys.executable, "-B", HERE.parent / "trees/check.py", args.out, *names]).returncode:
-        return 1
+    # 뿌리의 목과 그물 검사는 모든 수형이 함께 쓰는 도구에 맡긴다. 그쪽의 check.py가 여기 것과 이름이 같아 따로 부른다
+    for tool in "necks.py", "check.py":
+        if subprocess.run([sys.executable, "-B", HERE.parent / "trees" / tool, args.out, *names]).returncode:
+            return 1
     if args.into:
         godot(args.into, HERE / "pack.gd", args.out.resolve(), *names)
         godot(args.into, HERE.parent / "far_roots.gd", *names)

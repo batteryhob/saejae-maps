@@ -59,7 +59,8 @@ V deform(V p, Color tag) {
 
 // The game lays roots along the ground and under loose stones (rooting.gdshaderinc).
 // Only the stem and its boughs need room. A root is a tube of its own that starts
-// below the ground line. The first vertex always belongs to the stem.
+// below the ground line, and the flesh at its neck (trees/necks.py) is another tube
+// that borrows the root's points. The first vertex always belongs to the stem.
 void drop_roots(Surface &wood) {
     vector<unsigned> part(wood.verts.size());
     std::iota(part.begin(), part.end(), 0);
@@ -70,9 +71,18 @@ void drop_roots(Surface &wood) {
     };
     for (size_t k = 0; k < wood.indices.size(); ++k)
         part[tube(wood.indices[k])] = tube(wood.indices[k - k % 3]);
-    std::set<unsigned> roots;
-    for (unsigned i = 0; i < wood.verts.size(); ++i)
+    std::set<unsigned> roots, deep; // a neck never reaches .1 m below the line
+    for (unsigned i = 0; i < wood.verts.size(); ++i) {
         if (wood.verts[i].y < 0) roots.insert(tube(i));
+        if (wood.verts[i].y < -.1f) deep.insert(tube(i));
+    }
+    deep.erase(tube(0));
+    auto spot = [&](unsigned i) { return std::array<float, 3>{wood.verts[i].x, wood.verts[i].y, wood.verts[i].z}; };
+    std::set<std::array<float, 3>> shared;
+    for (unsigned i = 0; i < wood.verts.size(); ++i)
+        if (deep.count(tube(i))) shared.insert(spot(i));
+    for (unsigned i = 0; i < wood.verts.size(); ++i)
+        if (shared.count(spot(i))) roots.insert(tube(i));
     roots.erase(tube(0));
     vector<unsigned> kept;
     for (unsigned i : wood.indices)
