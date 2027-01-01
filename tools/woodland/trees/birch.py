@@ -12,6 +12,7 @@ from wood import X, Y, Z, Surface, Wood, key, norm, unit, v
 KINDS = ('birch',)
 CELL = (0, 629, 624, 1246, 303)  # 활엽수 잎 그림의 칸과 잎자루의 x
 SHEET = 1254  # 잎 그림 한 변의 점 수
+ROOTS = ((0, 2, 3, 5), (1, 3, 5), (0, 1, 3, 4))  # 수형마다 남길 뿌리. 둘레를 여섯으로 나눈 차례다
 
 
 def rad(a):
@@ -108,7 +109,7 @@ class Tree(Wood):
         if self.lod < 2 or not self.variant or not limb.host:
             return
         # 수형 변형(silhouette.gdshaderinc)은 점만 옮긴다. path()가 편 마디에 가지가 났으면 줄기는 곧게 남고 가지 밑만 휘어 나가므로,
-        # 그 높이의 겉에 고리를 더한다. 있던 점은 옮기지 않아 기본형은 그대로다. 수형 0은 변형해도 붙어 있어 손대지 않는다
+        # 그 높이의 겉에 고리를 더한다. 있던 점은 옮기지 않아 기본형은 그대로다. 수형 0은 줄기를 두고 가지 밑을 옮긴다(_ribbon)
         points, n = limb.mesh.points, self.sides(limb) + 1
         high = [c[1] for c, _, _ in limb.rings]
         for y in sorted({k.p[0][1] for k in limb.kids} - set(high)):
@@ -120,6 +121,17 @@ class Tree(Wood):
             high.insert(i, y)
             for k in range(len(points) - n + 1, len(points)):
                 limb.mesh.quad(k - n - 1, k - 1, k, k - n)
+
+    def _ribbon(self, limb):
+        super()._ribbon(limb)
+        if self.lod < 2 or self.variant or not limb.host.leads or limb.knot != 4:
+            return
+        # 수형 0의 이 가지는 leader로 휘면 밑이 곧게 남은 줄기의 겉에서 65 mm까지 나온다. 첫 줄만 반대쪽으로 옮기고 곧게 세워,
+        # 세 자세(기본·leader·swept) 모두에서 줄 전체를 줄기 겉보다 9 mm 넘게 속에 둔다. 폭과 둘째 줄부터는 그대로다.
+        # 줄기의 마디나 수형 변형을 바꾸면 옮길 거리를 다시 잰다
+        foot = limb.p[0] + v(-.067, -.030, -.002)
+        for i, sign in enumerate((-1, 1)):
+            limb.mesh.points[i] = (*(foot + Y * (sign * limb.r[0] * self.BROAD)), *limb.mesh.points[i][3:])
 
     # ---- 잎 ----
 
@@ -186,7 +198,7 @@ class Tree(Wood):
         fork = Y * low + rad(phi) * .10
         self.branch([Y * -.28, Y * .03, fork * .57, fork], [.32, .277, .222, .207])
         if lod < 2:  # 원경의 뿌리는 far_roots.gd가 옮긴다
-            for i in range(6):
+            for i in ROOTS[form]:
                 axis = rad(i * 1.047 + .12)
                 self.branch([fork * .34 + axis * .072, Y * .059 + axis * .28, Y * -.025 + axis * .49, Y * -.13 + axis * .76],
                             [.117, .089, .056, .005], root=True)

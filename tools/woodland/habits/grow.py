@@ -135,10 +135,11 @@ class Habit:
         limb = self.bough(parent, k, az, (lift, lift + 14), parent.r[k] + 0.26 * size, r, turn=self.hand(-20, 20), n=3, end=0.55, role="snag")
         return limb
 
-    def flare(self, foot, width, count, span=(2.4, 3.6), thick=(0.25, 0.40), first=0.0, tilt=0.0, seed=55, grain=(0, 0)):
-        """땅으로 퍼지는 뿌리. foot는 줄기 밑의 속심이다. 고리 다섯이고 셋째가 땅에 닿으며 끝은 땅속이다.
+    def flare(self, foot, width, count, keep, span=(2.4, 3.6), thick=(0.25, 0.40), first=0.0, tilt=0.0, seed=55, grain=(0, 0)):
+        """땅으로 퍼지는 뿌리. foot는 줄기 밑의 속심이다. 둘레에 count개를 벌려 적고 keep에 든 차례의 것만 그린다.
+        고리 다섯이고 셋째가 땅에 닿으며 끝은 땅속이다.
         grain은 근경과 중경에서 수피의 결을 고르는 차례다. 바꾸면 뿌리의 겉이 달라지므로 전체 맵의 접지를 다시 검사한다."""
-        self.grain = grain
+        self.grain, self.keep = grain, keep
         f = Random(self.seed + seed).uniform
         foot = np.asarray(foot, float)
         for i in range(count):
@@ -238,6 +239,7 @@ class Skin:
         self.wood, self.leaf = Sheet(), Sheet()
         self.grain = Random(habit.seed + 54321).uniform
         self.bones = []  # 검사에 쓴다. (골격의 가지, 고리의 자리들, 반지름들, 관이면 점 번호의 처음과 끝)
+        self.spared = 0  # 적기만 하고 그리지 않은 뿌리의 수
         for limb in habit.limbs:
             if not self.skips(limb):
                 self.tube(*self.path(limb), limb)
@@ -246,8 +248,12 @@ class Skin:
             self.grain = Random(habit.seed + 54321).uniform
             for _ in range(habit.grain[lod]):
                 self.grain(0.0, TAU)
-            for limb in habit.roots:
-                self.tube(limb.at, limb.r, limb, root=True)
+            for i, limb in enumerate(habit.roots):
+                if i in habit.keep:
+                    self.tube(limb.at, limb.r, limb, root=True)
+                else:  # 결의 난수와 띠의 차례(ribbon)는 그린 셈으로 넘긴다. 남은 뿌리와 잎 속의 잔가지가 바뀌지 않는다
+                    self.grain(0.0, TAU)
+                    self.spared += 1
         from leaves import dress
         dress(self)
 
@@ -405,7 +411,7 @@ class Skin:
         part = [unit(b - a) for a, b in zip(at, at[1:])]
         way = [part[0]] + [unit(a + b) for a, b in zip(part, part[1:])] + [part[-1]]
         long = [0.0] + list(np.cumsum([np.linalg.norm(b - a) for a, b in zip(at, at[1:])]))
-        lean = 0.75 if len(self.bones) % 2 else -0.75  # 세운 띠가 기운 각(라디안)
+        lean = 0.75 if (len(self.bones) + self.spared) % 2 else -0.75  # 세운 띠가 기운 각(라디안)
         flats, flat = [], None
         for w in way:
             up = Y - w * w[1]  # 가지에 곧은 위쪽. 가지가 설수록 짧다

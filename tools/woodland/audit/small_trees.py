@@ -37,6 +37,8 @@ ANGLES = np.arange(16) * math.pi / 16
 AXES = np.array([np.cos(ANGLES), np.sin(ANGLES)])
 # 뿌리가 땅 위로 1 cm를 넘지 않으면 묻힌 것이고, 그 뒤에 3 cm를 넘으면 줄기에서 떨어진 조각으로 보인다.
 SUNK, AGAIN = .01, .03
+# 밑동 하나에서 나오는 뿌리의 수. 가장 적은 것과 많은 것
+COUNT = 3, 5
 # 뿌리의 고리 사이를 보는 점의 수. 기본은 빠른 13점이고 --fine은 49점이다.
 QUICK, FINE = 13, 49
 
@@ -147,8 +149,8 @@ def resurfaced(raw, rows, woods, land, samples=QUICK):
         tubes = roots(verts, sides)
         if lod == 0:
             count = len(tubes)
-        if not tubes or len(tubes) != count:
-            raise ValueError(f'{model} 거리 {lod}에서 읽은 뿌리 {len(tubes)}개, 근경 {count}개')
+        if len(tubes) != count or not COUNT[0] <= count <= COUNT[1]:
+            raise ValueError(f'{model} 거리 {lod}에서 읽은 뿌리 {len(tubes)}개, 근경 {count}개. 같은 수로 {COUNT[0]}~{COUNT[1]}개여야 한다')
         for ring in tubes:
             # 뿌리의 겉을 고리의 점과 그 사이 가운데에서 줄기 쪽부터 끝까지 훑는다.
             skin = seat(ring)

@@ -109,8 +109,8 @@ def study(kind, form, build, say):
         if away > (0, 0.07, 0.14)[lod]:
             say("%s_%d_%d" % (kind, lod, form), "몸의 중심이 가까운 그물에서 %.3f m 비킨다" % away)
     roots = [[(at, r) for limb, at, r, span in skin.bones if limb is not None and limb.role == "root"] for skin in skins]
-    if len(roots[0]) != len(roots[1]) or not roots[0]:
-        say("%s %d" % (kind, form), "뿌리의 수가 다르다")
+    if len(roots[0]) != len(roots[1]) or not 3 <= len(roots[0]) <= 5:
+        say("%s %d" % (kind, form), "뿌리가 근경 %d개, 중경 %d개다. 같은 수로 셋에서 다섯이어야 한다" % (len(roots[0]), len(roots[1])))
     for at, r in roots[1]:
         low = [p[1] - w for p, w in zip(at, r)]
         if len(at) != 5 or not (at[0][1] > at[1][1] > at[2][1] > at[-1][1]) or low[2] > SOIL - 0.01 or at[-1][1] > -0.1 or at[0][1] + r[0] > 0.85:

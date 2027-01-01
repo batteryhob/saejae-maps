@@ -8,6 +8,7 @@ extends SceneTree
 ## godot --headless --path <프로젝트의 사본> --script <이 파일> [-- pine_3 pine_4 …]
 const KINDS := ["oak", "zelkova", "cherry", "gold", "maple", "pine", "hornbeam", "willow", "birch"]
 const RINGS := [0, 1, 2, -1]
+const COUNT := [3, 5] # 밑동 하나에서 나오는 뿌리의 수. 가장 적은 것과 많은 것
 const SOIL := 0.1 # 평지에 선 그물에서 땅의 높이(m). rooting.gdshaderinc의 ROOT_SOIL과 같다
 const EACH := {Mesh.ARRAY_VERTEX: 1, Mesh.ARRAY_NORMAL: 1, Mesh.ARRAY_TANGENT: 4, Mesh.ARRAY_COLOR: 1, Mesh.ARRAY_TEX_UV: 1} # 점마다 드는 칸
 
@@ -74,8 +75,8 @@ func _graft(near: ArrayMesh, mid: ArrayMesh, far: ArrayMesh, made: Dictionary) -
 			return "줄기에 든 배열이 EACH와 다르다. 배열 %d번" % what
 	var roots := _roots(from)
 	var whole := _roots(near.surface_get_arrays(0)).size()
-	if roots.is_empty() or roots.size() != whole:
-		return "중경의 뿌리는 %d개, 근경의 뿌리는 %d개다" % [roots.size(), whole]
+	if roots.size() != whole or whole < COUNT[0] or whole > COUNT[1]:
+		return "중경의 뿌리는 %d개, 근경의 뿌리는 %d개다. 같은 수로 %d~%d개여야 한다" % ([roots.size(), whole] + COUNT)
 	var order := Array(wood[Mesh.ARRAY_INDEX])
 	var old := _roots(wood)
 	if not old.is_empty():

@@ -57,6 +57,10 @@ WILLOW = (
      ((2, .268, 3.919, 3.804), (3, 3.182, 3.18, 3.94), (4, 4.876, 3.419, 4.485), (5, 1.472, 2.971, 5.073), (5, .32, 3.048, 4.933),
       (6, 2.957, 2.669, 5.116), (6, 5.568, 2.415, 5.701), (7, 4.126, 1.881, 5.933), (7, 1.065, 1.497, 6.249))))
 
+# 수형마다 남길 뿌리. 둘레에 아홉, 일곱, 여섯을 적고 여기 든 차례의 것만 그린다. zelkova와 hornbeam은 뺀 수가 3의 배수여야 한다(woodland.py의 ROOTS)
+ROOTS = {'zelkova': ((2, 6, 8), (2, 5, 8), (2, 5, 7)), 'hornbeam': ((1, 2, 4, 6), (0, 1, 3, 5), (1, 3, 4, 6)),
+         'willow': ((0, 2, 3, 5), (0, 2, 4), (1, 2, 3, 5))}
+
 
 def rad(a):
     return X * cos(a) + Z * sin(a)
@@ -184,6 +188,8 @@ class Tree(Wood):
                          d * span * .61 + Y * .053, rad(angle + .08) * span * .89 - Y * .061,
                          rad(angle + .18) * span - Y * .25],
                         [r * 1.21, r, r * .636, r * .281, .008], root=True)
+            if j not in ROOTS[self.kind][self.variant]:
+                self.limbs.pop()  # 적기만 하고 그리지 않는다. 쓰는 난수가 그대로라 남은 뿌리와 가지가 바뀌지 않는다
 
     def form(self, rows):
         return self.branch([v(*r[:3]) for r in rows], [r[3] for r in rows])

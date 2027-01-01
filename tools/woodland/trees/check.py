@@ -28,7 +28,7 @@ WHAT = {
     'loose': '가지 밑이 부모에서 떨어졌다', 'girth': '가지 밑이 부모보다 굵다', 'bend': '한 마디에서 심하게 꺾였다',
     'open': '관의 잘린 끝이 드러났다', 'edge': '띠가 옆에서 사라진다', 'crack': '이어진 띠가 어긋났다',
     'drift': '굵은 가지가 근경과 다른 데를 지난다', 'leaf': '잎자루가 가지에서 떨어졌다', 'shape': '관도 띠도 아닌 조각이다',
-    'neck': '뿌리의 목이 없거나 줄기와 뿌리의 점에서 떨어졌다'}
+    'neck': '뿌리의 목이 없거나 줄기와 뿌리의 점에서 떨어졌다', 'roots': '뿌리가 셋에서 다섯이 아니거나 근경과 다르다'}
 LIMIT = {
     'loose': .012,               # 가지 밑이 부모의 겉에서 떨어져도 되는 거리(m). 관은 제 반지름의 절반을 더한다(slack)
     'girth': 1.25,               # 가지 밑의 굵기. 부모의 그 자리에 견준다
@@ -40,6 +40,8 @@ LIMIT = {
     'drift': (.10, .14),         # 중경과 원경의 굵은 가지가 근경에서 벗어나는 거리(m)
     'leaf': .30,                 # 잎자루가 가지의 겉에서 떨어진 거리(m)
     'neck': .0005,               # 목의 양 끝이 줄기와 뿌리의 점에서 떨어진 거리(m). 밑동 셰이더가 점마다 땅을 짚으므로 같은 자리의 점이라야 함께 움직인다
+    'roots': (3, 5),             # 밑동 하나에서 나오는 뿌리의 수
+    'tip': .01,                  # 중경과 원경의 뿌리 끝이 근경의 그 뿌리에서 벗어나는 거리(m)
 }
 HABIT = 3  # 이 번호부터 habits/build.py가 지은 수형이다. 기준은 같고, 마디마다 끊어 놓은 띠가 있으면 이어서 읽는다(strings)
 
@@ -268,8 +270,8 @@ class Tree:
 
     # ---- 검사 ----
 
-    def check(self, near=None):
-        """걸린 곳마다 한 줄. near는 같은 수형의 근경 그물이다."""
+    def check(self, near=None, baked=False):
+        """걸린 곳마다 한 줄. near는 같은 수형의 근경 그물이다. 원경의 뿌리는 구운 뒤에 다므로(far_roots.gd) baked일 때만 꼭 있어야 한다."""
         out = []
 
         def note(what, at, value, limit, radius=0.):
@@ -285,6 +287,8 @@ class Tree:
         self.stalks(note)
         if near is not None:
             self.drift(note, near)
+        if baked or self.lod < 2 or self.rooted.any():
+            self.tally(note, near or self)
         return out
 
     def bends(self, note):
@@ -394,6 +398,19 @@ class Tree:
             if limb.root and limb.rank not in held:
                 note('neck', limb.c[0], 0., LIMIT['neck'], limb.size)
 
+    def tally(self, note, near):
+        """밑동 하나의 뿌리가 셋에서 다섯인지, 중경과 원경이 근경과 같은 뿌리를 쓰는지 본다. 땅속의 끝은 세 거리가 같은 점이다."""
+        mine, first = (np.array([x.c[-1] for x in tree.limbs if x.root]).reshape(-1, 3) for tree in (self, near))
+        low, high = LIMIT['roots']
+        if not low <= len(mine) <= high:
+            note('roots', self.trunk.c[0], len(mine), high if len(mine) > high else low, self.trunk.size)
+        elif len(mine) != len(first):
+            note('roots', self.trunk.c[0], len(mine), len(first), self.trunk.size)
+        else:
+            far = np.linalg.norm(mine - first, axis=1)
+            if far.max() > LIMIT['tip']:
+                note('roots', mine[far.argmax()], far.max(), LIMIT['tip'])
+
     def stalks(self, note):
         """잎자루. 잎의 조각마다 밑이 가지에 닿는지 본다."""
         v, alpha = self.leaf['v'], self.leaf['c'][:, 3]
@@ -470,7 +487,7 @@ def every(work, jobs):
 
 def study(job):
     """한 수형의 세 거리."""
-    folder, against, kind, form = job
+    folder, against, baked, kind, form = job
     rows, changes, near = [], [], None
     for lod in range(3):
         name = f'{kind}_{lod}_{form}'
@@ -478,7 +495,7 @@ def study(job):
             raise FileNotFoundError(f'{name}.bin이 없다')
         tree = Tree(folder, name)
         near = near or tree
-        rows += tree.check(near if lod else None)
+        rows += tree.check(near if lod else None, baked)
         if against and (against / f'{name}.bin').exists():
             changes.append(compare(tree, Tree(against, name)))
     return rows, changes
@@ -518,15 +535,15 @@ def report(folder, names=(), against=None, out=None, full=False):
     lost = [x for x in names if not any(x in (kind, f'{kind}_{form}') for kind, form in forms)]
     if lost:
         raise ValueError(f'{folder}에 그물이 없는 이름: ' + ' '.join(lost))
-    jobs = [(folder, against, kind, form) for kind, form in forms if not names or kind in names or f'{kind}_{form}' in names]
+    jobs = [(folder, against, full, kind, form) for kind, form in forms if not names or kind in names or f'{kind}_{form}' in names]
     if not jobs:
         return None
     done = every(study, jobs)
     rows, changes = [r for d in done for r in d[0]], [c for d in done for c in d[1]]
     if against and not changes:
         raise ValueError(f'{against}에 견줄 그물이 없다')
-    alone = [x for _, _, kind, form in jobs for x in (f'{kind}_{lod}_{form}' for lod in range(3)) if against and not (against / f'{x}.bin').exists()]
-    for kind in sorted({j[2] for j in jobs}):
+    alone = [x for *_, kind, form in jobs for x in (f'{kind}_{lod}_{form}' for lod in range(3)) if against and not (against / f'{x}.bin').exists()]
+    for kind in sorted({j[3] for j in jobs}):
         count = Counter(r['what'] for r in rows if r['model'].split('_')[0] == kind)
         print(f'{kind:9}', ', '.join(f'{WHAT[k]} {n}' for k, n in count.most_common()) or '걸린 곳 없음')
     if changes:
@@ -548,13 +565,13 @@ def report(folder, names=(), against=None, out=None, full=False):
 TRIALS = {'loose': ('oak_0_0', 'zelkova_1_0'), 'girth': ('oak_0_0', 'zelkova_0_1', 'pine_1_2'), 'bend': ('oak_0_0', 'zelkova_0_0', 'birch_1_1'),
           'open': ('oak_0_0', 'zelkova_0_0', 'pine_1_1'), 'edge': ('maple_1_0', 'willow_1_1'), 'crack': ('cherry_0_0', 'cherry_0_1'),
           'drift': ('oak_1_0', 'zelkova_1_2', 'pine_2_0', 'birch_2_1'), 'leaf': ('oak_0_0', 'pine_2_0'), 'shape': ('oak_0_0', 'birch_2_0'),
-          'neck': ('zelkova_0_0', 'pine_0_1')}
+          'neck': ('zelkova_0_0', 'pine_0_1'), 'roots': ('zelkova_0_1', 'oak_1_0')}
 
 # 수형 3·4에는 그 그물에만 있는 짜임(엇갈린 두 장, 이은 띠, 관 끝을 막은 점)을 망가뜨리는 시험을 둔다
 TRIALS_HABIT = {'loose': ('zelkova_1_3', 'hornbeam_1_3'), 'girth': ('zelkova_1_3', 'hornbeam_1_3'), 'bend': ('hornbeam_1_3', 'zelkova_2_3'),
                 'open': ('zelkova_1_4', 'hornbeam_1_3'), 'edge': ('birch_2_3',), 'crack': ('zelkova_1_3', 'zelkova_2_3'),
                 'drift': ('zelkova_1_4', 'hornbeam_1_3'), 'leaf': ('birch_1_4', 'zelkova_2_3'), 'shape': ('zelkova_1_3', 'gold_2_4'),
-                'neck': ('gold_0_4', 'hornbeam_0_3')}
+                'neck': ('gold_0_4', 'hornbeam_0_3'), 'roots': ('birch_0_3', 'willow_1_4')}
 
 
 def spoil_habit(tree, what):
@@ -636,6 +653,12 @@ def spoil(tree, what):
             tree.wood.update({k: tree.wood[k][:limb.pick[0]] for k in ('v', 'n', 'uv', 'c')}, i=order[order.max(1) < limb.pick[0]].ravel())
         else:
             v[limb.pick[:limb.wide]] += [0., .03, 0.]
+    elif what == 'roots':  # 첫 뿌리를 반대쪽에 베껴 단다. 근경은 여섯이 될 때까지, 중경은 하나만 더해 근경과 어긋나게 한다
+        limb, count = next(x for x in tree.limbs if x.root), int(tree.rooted.sum())
+        part = tree.order[tree.owner == limb.rank]
+        for _ in range(1 if tree.lod else 6 - count):
+            tree.wood['i'] = np.r_[tree.wood['i'], (part - limb.pick[0] + len(tree.wood['v'])).ravel()]
+            tree.wood.update({a: np.r_[tree.wood[a], tree.wood[a][limb.pick] * ([-1., 1., -1.] if a in 'vn' else 1.)] for a in ('v', 'n', 'uv', 'c')})
     tree.read()
 
 
