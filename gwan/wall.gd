@@ -1,6 +1,7 @@
 extends Node3D
 ## pieces/의 관문 석축. 그림은 BOSS의 gate.gd가 맡고 여기서는 몸과 카메라를 막는 면만 세운다.
 ## 홍예는 끝까지 뚫려 있고 문짝에는 충돌이 없다. 잠긴 관문은 전처럼 문 뒤의 진입 판정이 맡는다.
+const MapData = preload("res://src/map_data.gd")
 const Solids = preload("res://src/geo/solids.gd")
 # 맵별 배율(x/18)과 높이·앞뒤 이동(y, z). 그림(gate.gd)도 여기서 읽는다.
 # l의 1.1배는 판정(폭 13 m)이 홍예를 다 덮는 가장 큰 배율이다.
@@ -27,7 +28,7 @@ const ARC := 14
 		map_source = value
 		if value == null or has_node(^"solid"):
 			return
-		var data: Dictionary = value.get_script_constant_map()["DATA"]
+		var data := MapData.read(value)
 		for row: Dictionary in data.props:
 			if row.id == "BOSS":
 				_gate = Transform3D(Basis(Vector3.UP, deg_to_rad(row.yaw)), row.pos)

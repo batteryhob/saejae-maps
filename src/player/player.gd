@@ -1400,18 +1400,22 @@ func _stow_stone(delta: float) -> void:
 	_belt = _belt.slerp(lean, 1.0 - exp(-14.0 * delta)).orthonormalized()
 
 
-## 지금 interact를 받을 prop. 화면 안내와 _interact()가 이 답 하나를 쓴다.
+## 지금 interact를 받을 prop. 화면 안내와 _interact()가 이 답 하나를 쓴다. 거리가 같으면 맵에 먼저 놓인 것이다.
 ## 자리를 옮기는 prop은 돌뿐이라 기도 자리 위에도 놓인다. 기도 자리는 늘 쓸 수 있으므로 가까운 순서만 따르면
 ## 그 위에 선 채로는 돌을 들 수 없다. 돌은 들고 나면 비켜나므로 다음 입력은 기도 자리가 받는다.
 func _find_focus() -> Node3D:
-	if _state == State.GROUND and not _journey.traveling:
-		for prop in _props_ahead(UNDERFOOT):
-			if prop.get_meta("kind") == "stone" and prop.prompt() != "":
-				return prop
-		for prop in _props_ahead(HAND_REACH):
-			if prop.prompt() != "":
-				return prop
-	return null
+	if _state != State.GROUND or _journey.traveling:
+		return null
+	var stone: Node3D = null  # 발밑의 들 수 있는 돌
+	var other: Node3D = null
+	for prop: Node3D in _map.get_node(^"Props").get_children():
+		if not _reaches(prop, HAND_REACH) or prop.prompt() == "":
+			continue
+		if _closer(prop, other):
+			other = prop
+		if prop.get_meta("kind") == "stone" and _reaches(prop, UNDERFOOT) and _closer(prop, stone):
+			stone = prop
+	return stone if stone != null else other
 
 
 func _interact() -> void:
@@ -1422,18 +1426,16 @@ func _interact() -> void:
 		_map.drop_carried()
 
 
-## 앞쪽 reach 안의 prop. 가까운 순서다. 발밑의 것은 방향을 따지지 않는다.
-func _props_ahead(reach: float) -> Array[Node3D]:
-	var found: Array[Node3D] = []
+## 앞쪽 reach 안에 있는가. 거리는 높이 차이까지 세고, 발밑의 것은 방향을 따지지 않는다.
+func _reaches(prop: Node3D, reach: float) -> bool:
+	var to := prop.global_position - global_position
+	var flat := _flat(to)
 	var ahead := -global_transform.basis.z
-	for node in get_tree().get_nodes_in_group("prop"):
-		var prop := node as Node3D
-		var to := prop.global_position - global_position
-		var flat := _flat(to)
-		if to.length() <= reach and (flat.length() < UNDERFOOT or flat.normalized().dot(ahead) > FRONT):
-			found.append(prop)
-	found.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _gap(a) < _gap(b))
-	return found
+	return to.length() <= reach and (flat.length() < UNDERFOOT or flat.normalized().dot(ahead) > FRONT)
+
+
+func _closer(prop: Node3D, than: Node3D) -> bool:
+	return than == null or _gap(prop) < _gap(than)
 
 
 func _gap(prop: Node3D) -> float:

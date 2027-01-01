@@ -1,5 +1,6 @@
 extends Node3D
 ## 가랑잎골 서쪽과 동쪽 구름다리. 양안은 기존 지도와 이어지고 걸음과 조회 지점은 같은 곡선을 탄다.
+const MapData = preload("res://src/map_data.gd")
 const Solids = preload("res://src/geo/solids.gd")
 const SAG := {"k_l1": 4.75, "k_l2": 5.60}
 const CUTS := 160
@@ -18,8 +19,7 @@ const CUTS := 160
 func _attach_deck() -> void:
 	if not map_source or link_id.is_empty() or has_node(^"solid"):
 		return
-	var data: Dictionary = map_source.get_script_constant_map()["DATA"]
-	for row: Dictionary in data.links:
+	for row: Dictionary in MapData.read(map_source).links:
 		if row.id == link_id:
 			Solids._attach(self, "solid", 1, row.id, "link", faces(row))
 			return

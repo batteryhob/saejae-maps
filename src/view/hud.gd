@@ -222,8 +222,9 @@ func _on_boss_reached() -> void:
 	_say(ENDINGS[_map.data["map"]])
 
 
+## 배움으로 적히는 등반만 알린다. C의 관문이 묻는 높이와 같다.
 func _on_topped(_wall_id: String, gain: float) -> void:
-	if gain >= 10.0:
+	if gain >= _map.CLIMB_LESSON_GAIN:
 		_say("%d m를 올랐다." % roundi(gain))
 
 

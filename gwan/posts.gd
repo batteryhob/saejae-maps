@@ -1,5 +1,6 @@
 extends Node3D
 ## 송곳니재 일주문. 문턱 판정은 원래 자리에 남겨 두고 길목의 두 주초와 기둥만 막는다.
+const MapData = preload("res://src/map_data.gd")
 const Solids = preload("res://src/geo/solids.gd")
 const HALF := 4.60
 const SHAFT := 0.435
@@ -10,7 +11,7 @@ var seat: Transform3D
 
 
 func _init() -> void:
-	for row: Dictionary in preload("res://maps/c_data.gd").DATA.solids:
+	for row: Dictionary in MapData.of("c").solids:
 		if row.id != "c_posts":
 			continue
 		var left := Solids.pose(row.at[0])

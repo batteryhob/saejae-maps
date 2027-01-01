@@ -177,7 +177,8 @@ func _ready() -> void:
 	print("[load %s] %s, ms %s" % [data["map"], "새로 셈함" if fresh else "셈해 둔 것을 씀", _spent])
 	_open = true
 	playable.emit()
-	_journey.arrive(_entry)
+	if not _broken:  # 신호를 받아 마저 서던 그림이 stop()을 불렀을 수 있다
+		_journey.arrive(_entry)
 
 
 func _physics_process(delta: float) -> void:
@@ -191,9 +192,11 @@ func _physics_process(delta: float) -> void:
 
 
 ## 맵이 깨졌다. 다른 것으로 메우지 않고 까닭을 알린 뒤 게임을 끝낸다. 이 프레임이 마지막이라 _ready()의 다음 await는 돌아오지 않는다.
+## 그림은 playable을 받은 자리에서, 다음 await 전에 부른다. 그래야 맵에 들어서기 전에 멈춘다.
 func stop(fault: String) -> void:
 	push_error("map %s: %s" % [data.get("map", "?"), fault])
 	_broken = true
+	_open = false
 	get_tree().quit(2)
 
 
@@ -288,6 +291,11 @@ func _told() -> Dictionary:
 func props_of(kind: String) -> Array:
 	return _folder("Props").get_children().filter(
 		func(node: Node) -> bool: return node.get_meta("kind") == kind)
+
+
+## 맵이 다 섰는가. 아직이면 playable을 기다린다. 멈춘 맵은 다시 거짓이다.
+func is_playable() -> bool:
+	return _open
 
 
 ## 읽기 전용. pos는 놓인 물건이면 지금 자리, 지형이면 anchor다. state가 없는 조각은 빈 문자열이다.
@@ -562,7 +570,6 @@ func _spawn(row: Dictionary) -> void:
 		return
 	node.set_script(PROPS[kind])  # 교체 장면은 모양만 가져온다. 판정은 늘 kind의 스크립트다
 	_tag(node, id, kind)
-	node.add_to_group("prop")
 	_folder("Props").add_child(node)
 	node.setup(self, row)
 

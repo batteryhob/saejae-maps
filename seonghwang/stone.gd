@@ -24,7 +24,7 @@ func _ready() -> void:
 	while stage and not stage.is_in_group(&"map"):
 		stage = stage.get_parent()
 	if stage:
-		if not stage.snapshot().playable:
+		if not stage.is_playable():
 			await stage.playable
 			if not is_inside_tree():
 				return  # 기다리는 사이에 맵을 떠났다

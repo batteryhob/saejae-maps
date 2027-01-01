@@ -24,9 +24,9 @@ var body: StaticBody3D  # 이 정자의 충돌. 발밑의 지형을 잴 때 뺀�
 
 func _ready() -> void:
 	var level := get_parent()
-	var mapped := fit_ledge and level.has_signal("playable") and level.has_method("snapshot")
-	if mapped and not level.call("snapshot").get("playable", false):
-		await Signal(level, "playable")
+	var mapped := fit_ledge and level.has_method(&"is_playable")
+	if mapped and not level.is_playable():
+		await level.playable
 		if not is_inside_tree():
 			return  # 기다리는 사이에 맵을 떠났다
 	if fit_ledge and not _on_ledge():

@@ -53,7 +53,7 @@ static var _capped := {}  # 한낮의 셰이더 → 눈 얹은 사본. 맵을 �
 static func settle(stage: Node, root: Node) -> bool:
 	if not stage.is_inside_tree():  # root는 여기서 묻지 않는다. gwan/test_gate.gd는 트리에 넣지 않은 견본을 들인다
 		return false
-	if not stage.snapshot().playable:
+	if not stage.is_playable():
 		await stage.playable
 		if _gone(stage, root):  # 같은 신호를 먼저 받은 쪽이 맵을 떠났다
 			return false

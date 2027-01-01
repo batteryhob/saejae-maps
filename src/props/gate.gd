@@ -5,7 +5,7 @@ extends "res://src/props/portal.gd"
 ## 관문은 Journey의 기록을 읽기만 하고 따로 적지 않는다.
 
 const Loot := preload("res://src/props/loot.gd")
-const TASKS := {"climb": "절벽을 끝까지 오르기",
+const TASKS := {"climb": "절벽을 %d m 이상 올라 정상에 서기",  # 높이는 map_root가 배움을 적는 기준이다
 	"skirt": "성황신의 잃어버린 치마를 찾아 가져오기",
 	"trace_g": "물안개골 물가의 흔적", "trace_h": "층층폭포의 젖은 바위", "trace_i": "용추물목 급류의 흔적",
 	"story": "강철이의 사연 듣기", "help": "강철이의 승천을 도울 증표 찾기"}
@@ -20,15 +20,16 @@ func _entered() -> void:
 	if missing.is_empty():
 		journey.reach_boss()
 	else:
-		journey.tell("아직 할 일이 남았다. " + ", ".join(missing))
+		journey.tell("아직 할 일이 남았다. " + ", ".join(missing.map(_task)))
 
 
-func _missing() -> PackedStringArray:
-	var out := PackedStringArray()
-	for need: String in row["requires"]:
-		if not _met(need):
-			out.append(TASKS.get(need, need))
-	return out
+func _missing() -> Array:
+	return row["requires"].filter(func(need: String) -> bool: return not _met(need))
+
+
+func _task(need: String) -> String:
+	var task: String = TASKS.get(need, need)
+	return task % map.CLIMB_LESSON_GAIN if need == "climb" else task
 
 
 func _met(need: String) -> bool:

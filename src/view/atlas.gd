@@ -21,8 +21,7 @@ const RIM := Color(0.46, 0.46, 0.46)  # 표시 원판의 테. 안개에 원판�
 const GREY := Color(0.62, 0.62, 0.62)
 const CHALK := Color(0.96, 0.96, 0.96)
 const NAMES := {"portal": "이웃 맵으로 가는 길", "gate": "보스전 입구", "prayer": "기도굴", "plinth": "돌을 쌓는 기단",
-	"wall": "등반벽", "npc": "장인", "midboss": "필드 중간보스 자리", "stone": "소원성취돌",
-	"loot": "숨은 물건"}
+	"wall": "등반벽", "npc": "장인", "midboss": "필드 중간보스 자리", "stone": "소원성취돌"}
 const GATES := {"c": "산군전 입구", "f": "성황신전 입구", "i": "2관 · 왕꾸구리전 입구",
 	"l": "3관 · 강철이전 입구", "o": "학주전 입구"}  # 관문이 있는 맵 → NAMES의 gate 대신 부르는 이름
 
@@ -332,9 +331,6 @@ func _draw_mark(kind: String, at: Vector2, turn: float) -> void:
 				draw_line(at + Vector2(-side, -5.2), at + Vector2(side, 5.2), CHALK, 3.0, true)
 		"stone":
 			draw_circle(at, 5.5, CHALK)
-		_:
-			draw_colored_polygon(PackedVector2Array([at + Vector2(0.0, -6.5), at + Vector2(6.5, 0.0),
-					at + Vector2(0.0, 6.5), at + Vector2(-6.5, 0.0)]), CHALK)
 
 
 ## 건너편 맵의 이름은 출입구의 오른쪽에 적는다. 플레이어(at)가 그 자리에 있으면 왼쪽에 적는다.

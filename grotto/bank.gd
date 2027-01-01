@@ -2,6 +2,7 @@ extends Node3D
 ## pieces/의 지형 교체 장면이다. 원래 굴 판정에 산으로 이어지는 암반의 판정을 더한다.
 ## 그림은 mountainside.gd가 여기서 잰 자리를 읽어 따로 세운다. 이 파일은 그림을 읽지 않는다.
 ## 좁은 길을 피하는 좌우 폭과 실제 산에 묻히는 지점은 굴 입구를 등진 로컬 좌표(m).
+const MapData = preload("res://src/map_data.gd")
 const Solids = preload("res://src/geo/solids.gd")
 # 기슭 바위의 판정 원형. 면마다 하나씩이고 가로, 세로, 높이가 1이며 밑면 가운데가 원점이다.
 const ROCKS = preload("res://grotto/bank_rocks.tres")
@@ -76,8 +77,7 @@ class Rock:
 		map_source = value
 		if not value or has_node(^"solid"):
 			return
-		var data: Dictionary = value.get_script_constant_map()["DATA"]
-		for row: Dictionary in data.solids:
+		for row: Dictionary in MapData.read(value).solids:
 			if row.kind != "cave":
 				continue
 			Solids.build(row, self)
