@@ -11,6 +11,10 @@ uniform float relief = 0.;
 uniform float dry = 1.;
 uniform bool post = false;
 uniform bool cairn = false;
+// Only the three granite surfaces touching the pass receive a terrain profile.
+// XY convert model XZ to texel centres. Z is metres per model unit.
+uniform sampler2D gate_grade : filter_linear,repeat_disable;
+uniform vec3 gate_grid = vec3(0.);
 // xyz is the wick in building coordinates. w selects the housing in grotto/candles.gd.
 uniform vec4 candle = vec4(0.);
 #include "res://art/shared/season/sansu.gdshaderinc"
@@ -103,12 +107,28 @@ void fragment(){
         float v=.465+.172*tilt+.071*jun+.053*splash+.071*brush;
         vec3 stone=ss_rock(mix(v,ss_tone(v),.52));
         colour=mix(colour,stone*(.38+.69*load),.75);
+        vec3 leaf=mix(vec3(.12,.25,.19),vec3(.47,.64,.31),smoothstep(.0,.83,tilt+.25*brush));
+        if(gate_grid.z>0.){
+            float ground=texture(gate_grade,.5+local_p.xz*gate_grid.xy).r;
+            float height=local_p.y*gate_grid.z-ground;
+            // A broad fixed wash crosses individual blocks. Mortar recesses and
+            // upward-facing bevels hold the finer green dabs after the stone dries.
+            vec2 wall=vec2(local_p.x+.77*local_p.z,local_p.y*1.72);
+            float pool=(texture(paper,wall*.056,2.).r-.57)*3.9;
+            float joint=1.-smoothstep(.48,.79,load);
+            float lip=smoothstep(.04,.62,n.y);
+            float wet=1.-smoothstep(.06,1.52,height-.62*pool-.34*joint-.23*brush);
+            wet*=1.-smoothstep(2.6,4.35,local_p.y);
+            float fleck=.47*pool+.53*brush+.28*jun+.31*joint+.47*lip;
+            float growth=wet*smoothstep(-.16,.33,fleck);
+            colour*=mix(vec3(1.),vec3(.65,.73,.77),wet);
+            colour=mix(colour,leaf*load,.86*growth*(1.-.72*ss_frost(world_p)));
+        }
         if(cairn){
             // Moss catches in the lower ledges. The top shares the quartz of a wish stone.
             float cap=smoothstep(.415,.475,local_p.y);
             float bed=(1.-cap)*smoothstep(-.30,.65,n.y+.28*brush);
             float moss=bed*smoothstep(-.07,.33,.52*brush+.67*splash+.38*jun);
-            vec3 leaf=mix(vec3(.12,.25,.19),vec3(.47,.64,.31),smoothstep(.0,.83,tilt+.25*brush));
             colour=mix(colour,leaf*load,.90*moss);
             // Leave a bright landing for the first stone and a blue-grey lip beneath it.
             float seat=cap*smoothstep(.35,.91,n.y+.15*hand)*smoothstep(.548,.612,local_p.y);

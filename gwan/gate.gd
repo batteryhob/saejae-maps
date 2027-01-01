@@ -48,6 +48,7 @@ func _ready() -> void:
 	_mount_doors(tower, ink)
 	var prop := get_parent()
 	if "map" in prop and prop.map:  # 문루, 문짝, 석등을 그 맵의 철에 함께 들인다
+		Finish.weather(tower, prop.map.ground)
 		Built.settle(prop.map, self)
 
 

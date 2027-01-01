@@ -1,6 +1,7 @@
 extends Node3D
 ## 관문 앞길 양옆에 늘어세운 석등. F·I·L·O가 함께 쓴다. 관문과 같은 화강암 안료와 먹을 쓴다.
 ## 관문과 다리 모두 초를 켠 채로 시작한다. 보행과 카메라를 막는 판정은 만들지 않는다.
+const Wear = preload("res://art/shared/season/ground_wear.gd")
 const Candles = preload("res://grotto/candles.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
@@ -58,6 +59,8 @@ func _stand(title: String, at: Vector2, level: Node, turn := 0.0) -> void:
 	_ink.trace(lantern.get_node(^"Stone"), "boulder")
 	Pigments.paint(lantern)
 	add_child(lantern)
+	if level:
+		Wear.lay(lantern, level.ground.height, Wear.Site.LAMP)
 	Candles.lantern(lantern, level)
 
 

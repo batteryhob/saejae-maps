@@ -1,6 +1,7 @@
 extends Node3D
 ## 정자 한 채의 그림. 맵 뿌리의 자식으로 두고 fit_ledge를 켜면 발밑의 지형에 주춧돌과 계단을 맞춘다. 건물은 늘 수직으로 선다.
 ## 지형이 받치지 못하면 까닭을 알리고 서지 않는다. 평지에 세우는 것은 fit_ledge를 끈 미리보기뿐이다.
+const Wear = preload("res://art/shared/season/ground_wear.gd")
 const Mount = preload("jeongja_fit.gd")
 const Pigments = preload("paint.gd")
 const Eaves = preload("eaves.gd")
@@ -40,6 +41,7 @@ func _ready() -> void:
 	var land := level.get_node_or_null(^"Pieces/ground/Skin") if mapped else null
 	if land == null:
 		return
+	Wear.lay(self, _cap, Wear.Site.PAVILION)
 	if land.has_node(^"Monsoon"):
 		land.add_child(Eaves.new(self))
 	if not await Built.settle(level, self):

@@ -1,6 +1,7 @@
 extends Node3D
 ## 사당은 지도에 남는다. 돌을 들고 떠나거나 다른 맵에 내려놓아도 원래 사당은 비어 있어야 한다.
 
+const Wear = preload("res://art/shared/season/ground_wear.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Pavilion = preload("res://jeongja/jeongja_fit.gd")
@@ -43,6 +44,7 @@ func _ready() -> void:
 				ink.trace(part, "boulder")
 		Pigments.paint(house)
 		house.add_child(_pads(level, house, pad))
+		Wear.lay(house, level.ground.height, Wear.Site.SHRINE)
 		Candles.shrine(house, level, Wish.SHELF)
 	if not await Built.settle(level, self):
 		return

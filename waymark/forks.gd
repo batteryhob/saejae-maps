@@ -1,5 +1,6 @@
 extends Node3D
 ## 초행길에서 읽는 목제 표식. 설치 때 한 번만 방향을 정한다.
+const Wear = preload("res://art/shared/season/ground_wear.gd")
 const Timber := preload("timber.gd")
 const SITES := preload("forks.json")
 const Schema := preload("res://src/schema.gd")
@@ -79,6 +80,7 @@ func _plant(stage: Node, row: Dictionary, letters: Texture2D) -> Node3D:
 	add_child(marker)
 	foot.y = stage.ground.height(foot.x, foot.z)
 	marker.global_transform = Transform3D(facing, foot)
+	Wear.lay(marker, stage.ground.height, Wear.Site.GUARDIAN if guardian else Wear.Site.POST)
 	return marker
 
 

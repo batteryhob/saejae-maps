@@ -95,6 +95,9 @@ func _check(key: String, level: Node, journey: Node) -> String:
 	var check := _check_art(tower, look, key)
 	if not check.is_empty():
 		return check
+	check = _check_weather(tower, level.ground)
+	if not check.is_empty():
+		return check
 	for stone: MeshInstance3D in model.get_node(^"Seokdeung").find_children("Stone", "MeshInstance3D", true, false):
 		if (stone.get_surface_override_material(0) as ShaderMaterial).shader != look:
 			return "석등의 붓이 문루와 다름 " + str(stone.get_parent().name)
@@ -404,6 +407,32 @@ func _check_signboard(board: MeshInstance3D, key: String) -> String:
 	var heel := board.transform * Vector3(0, -0.488 * size.y, 0)
 	if heel.distance_to(Vector3(0, 18.708 if key == "o" else 19.41, 4.73)) > 0.001:
 		return "현판 뒤판과 가로보의 접점 오류"
+	return ""
+
+
+# 양쪽 입구와 터널을 가로지르는 한 장의 높이 지도. 돌 받침이나 여장으로 번지면 안 된다.
+func _check_weather(tower: Node3D, ground: RefCounted) -> String:
+	var wall := tower.get_node(^"Wall") as MeshInstance3D
+	var coat := wall.get_surface_override_material(0) as ShaderMaterial
+	var grade := coat.get_shader_parameter("gate_grade") as Texture2D
+	if not grade or grade.get_size() != Vector2(33, 19):
+		return "석축 지면 높이 지도 누락"
+	var grid := Vector3(1.0 / 33, 1.0 / 19, tower.scale.y)
+	for name: NodePath in [^"Wall", ^"Arch", ^"Vault", ^"Piers", ^"Parapet", ^"Signboard"]:
+		var part := tower.get_node(name) as MeshInstance3D
+		var paint := part.get_surface_override_material(0) as ShaderMaterial
+		if name in [^"Wall", ^"Arch", ^"Vault"]:
+			if paint.get_shader_parameter("gate_grade") != grade or not grid.is_equal_approx(paint.get_shader_parameter("gate_grid")):
+				return "석축 지면 높이 지도·배율 불일치 " + str(name)
+		elif paint.get_shader_parameter("gate_grade") != null:
+			return "석축 밖으로 번진 이끼 " + str(name)
+	var image := grade.get_image()
+	for x in [-12, -6, 6, 12]:
+		for z in [-8, 0, 8]:
+			var at := tower.to_global(Vector3(x, 0, z))
+			var rise: float = ground.height(at.x, at.z) - at.y
+			if absf(image.get_pixel(x + 16, z + 9).r - rise) > 0.02:
+				return "석축 이끼가 지면과 맞지 않음 " + str(at)
 	return ""
 
 

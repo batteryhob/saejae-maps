@@ -81,8 +81,8 @@ func shell_of(boss, parts: Dictionary) -> TriangleMesh:
 	for node in skin.find_children("*","MeshInstance3D",true,false):
 		if not node.is_visible_in_tree() or node.name == "Meok" or not node.mesh:
 			continue
-		# Candle light spills across the road but adds no solid surface.
-		if node.find_parent("Candles"):
+		# Candle light and painted soil add no solid surface to the road.
+		if node.find_parent("Candles") or node.name == &"GroundWear":
 			continue
 		var mesh_faces: PackedVector3Array = node.mesh.get_faces()
 		parts[str(skin.get_path_to(node))] = mesh_faces.size() / 3
