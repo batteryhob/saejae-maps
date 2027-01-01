@@ -190,9 +190,6 @@ func _trees(level: Node) -> PackedVector3Array:
 
 
 # 석축은 홍예만 열어 두고 몸을 막는다. 마당은 석축만큼 넓고, 석축과 문짝은 땅에 맞아야 한다.
-const Stonework = preload("res://gwan/wall.gd")
-
-
 func _check_yard(key: String, level: Node3D) -> String:
 	var boss := level.get_node(^"Props/BOSS") as Area3D
 	var tower := boss.get_node(^"Skin/Tower") as Node3D
@@ -201,7 +198,7 @@ func _check_yard(key: String, level: Node3D) -> String:
 	var wall := (tower.get_node("Wall") as MeshInstance3D).get_aabb()
 	var half := wall.end.x * size
 	var face := wall.end.z * size
-	var jamb := Stonework.RADIUS * size
+	var jamb := Wall.RADIUS * size
 	var lift := func(x: float, z: float) -> float:  # 관문 좌표의 지면 높이
 		var p := boss.to_global(Vector3(x, 0, z))
 		return ground.height(p.x, p.z)
@@ -222,7 +219,7 @@ func _check_yard(key: String, level: Node3D) -> String:
 			if block.call(x, from) != "":
 				return "홍예가 막힘 x %.2f, %s" % [x, block.call(x, from)]
 		for side: float in [-1.0, 1.0]:  # 날개 끝은 흙에 묻혀 있어 땅에 먼저 막혀도 된다
-			if block.call(side * (jamb + 0.4), from) != Stonework.ROW[key] or block.call(side * (half - 0.6), from) == "":
+			if block.call(side * (jamb + 0.4), from) != Wall.ROW[key] or block.call(side * (half - 0.6), from) == "":
 				return "석축을 뚫고 지나감 (%s쪽)" % ("왼" if side < 0 else "오른")
 	if boss.row.w * 0.5 < jamb - level.player.RADIUS:
 		return "판정을 비켜 홍예를 지나감"
@@ -231,7 +228,23 @@ func _check_yard(key: String, level: Node3D) -> String:
 	while z <= 20.0:
 		narrow = minf(narrow, reach.call(0.0, z, 1.0) + reach.call(0.0, z, -1.0))
 		z += 0.5
-	# 학둥지봉은 양 날개를 산에 묻는다. 홍예 전체가 통할 폭은 유지한다.
+	# 학둥지봉은 진입로가 좁아도 석축 앞에서는 양쪽 돌쌓기가 보여야 한다.
+	# 홍예에서 모서리까지 80% 지점의 아랫단을 바라본다. 맨 끝은 산에 맞닿아도 된다.
+	if key == "o":
+		var eye := boss.to_global(Vector3(0, 0, 34))
+		eye.y = ground.height(eye.x, eye.z) + 1.7
+		var space := level.get_world_3d().direct_space_state
+		for side: float in [-1.0, 1.0]:
+			var x := side * lerpf(jamb, half, 0.8)
+			var target := boss.to_global(Vector3(x, 2.0, face - 0.5))
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, target, 1))
+			if hit.is_empty() or hit.collider.get_meta("id", "") != Wall.ROW[key]:
+				return "산길에서 석축 앞면이 가려짐 x %.2f" % x
+		# 장식 나무는 광선에 걸리지 않는다. 석축 바로 앞에 뿌리가 있는지도 확인한다.
+		for root: Vector3 in _trees(level):
+			var pos := boss.to_local(root)
+			if absf(pos.x) < half and pos.z >= face and pos.z <= face + 5.0:
+				return "석축 전면을 가리는 나무 " + str(root)
 	var required := jamb * 2.0 if key == "o" else half * 1.85
 	if narrow < required:
 		return "문 앞마당 부족 %.1f m (필요 %.1f m)" % [narrow, required]
@@ -332,7 +345,7 @@ func _check_lamps(key: String, level: Node3D) -> String:
 	for lamp: Node3D in [lamps[0], lamps[1]]:  # 첫 쌍은 홍예를 가리지 않게 문설주 옆에 선다
 		var at := boss.to_local(lamp.global_position)
 		var wall := (tower.get_node(^"Wall") as MeshInstance3D).get_aabb()
-		if absf(at.x) < Stonework.RADIUS * tower.scale.x + 1.0 or at.z < wall.end.z * tower.scale.x + 2.0:
+		if absf(at.x) < Wall.RADIUS * tower.scale.x + 1.0 or at.z < wall.end.z * tower.scale.x + 2.0:
 			return "첫 석등이 문에 붙음 " + str(at)
 	print("[gwan] %s lanterns %d, nearest to road centre %.1f m" % [key, lamps.size(), narrow])
 	return ""
