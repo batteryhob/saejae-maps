@@ -1,12 +1,13 @@
 // 나무 밑동을 땅의 모양대로 앉힌다. 줄기 밑과 뿌리는 평지에 선 꼴로 만들어 두었다. 낮은 점마다 평지에서 잰 자리와 높이를 실제 땅에서
 // 다시 짚으므로, 비탈에서도 줄기 밑은 땅속에서 끝나고 뿌리는 땅의 겉을 따라간다. 위로 갈수록 옅어져 심은 자리, 키, 수관은 그대로다.
 uniform sampler2D root_land : filter_nearest, repeat_disable; // 나무가 딛는 땅의 높이 격자(m). rooting.gd가 적는다
-uniform vec3 root_grid; // 그 격자의 첫 점과 칸(m). 칸이 0이면 그물을 그대로 둔다
+uniform vec3 root_grid; // 그 격자의 첫 점과 칸(m). 칸이 0이면 평지에 선 꼴로 둔다
 varying float root_rise; // 땅에서 잰 높이(m). root_follow()가 돌려준다
 const float ROOT_SOIL = .10;  // 평지에 심은 나무의 원점에서 땅까지(m)
 const float ROOT_TOP = 1.4;   // 그물에서 이보다 높은 점은 움직이지 않는다
 const float ROOT_CLIMB = .9;  // 비탈 위쪽으로 따라 오르는 한계. 그보다 높은 땅에는 뿌리가 파고든다
-const float ROOT_BEND = .3;   // 땅의 기울기가 아래로 이보다 많이 꺾이는 데를 모서리로 본다
+const float ROOT_DIVE = 2.5;  // 뿌리의 끝을 흙 속으로 더 내리는 깊이. 그 자리의 굵기(반지름)에 견준다
+const float ROOT_BEND = .8;   // 땅이 기울기 1만큼 아래로 꺾인 등을 넘은 뿌리를 낮추는 깊이. 굵기에 견준다
 
 // 땅의 높이와 1 m 갈 때 오르는 높이. ground.gd의 height()와 같은 삼각형이고 격자 밖은 가장자리를 잇는다.
 vec3 root_soil(vec2 at) {
@@ -32,28 +33,25 @@ vec3 root_soil(vec2 at) {
 // xy: 평지에서 축과 arm만큼 떨어진 점이 땅 위에서 설 자리. 45도보다 급한 내리막은 내려간 높이로 길이를 세므로
 // 벼랑 끝의 밑동도 제 길이보다 늘어지지 않고 벼랑에 붙는다. 격자 밖으로는 나가지 않는다.
 // z, w: 축에서 거기까지 땅 위로 나오지도 위로 꺾이지도 않는 선의 높이와 끝 기울기. 묻힌 점을 이 선 밑에 두면 점 사이의 면도 묻힌다.
-// edge: 거기서 뿌리의 반지름 wide만큼 더 나간 데까지에서 땅이 아래로 꺾이는 마지막 모서리. 축에서 잰 거리, 높이, 꺾이기 전 땅의
-// 기울기 순서다. 모서리가 없으면 거리가 음수다.
-vec4 root_path(vec2 at, vec2 arm, float pace, float wide, out vec4 edge) {
-    edge = vec4(-1., 0., 0., 0.);
+// soil: 그 자리의 땅(root_soil). bend: 축에서 거기까지 땅이 아래로 꺾인 기울기의 합.
+vec4 root_path(vec2 at, vec2 arm, float pace, out vec3 soil, out float bend) {
     float left = length(arm);
-    vec2 way = arm / max(left, .001) * pace;
-    vec3 soil = root_soil(at);
+    vec2 way = arm / max(left, .001);
+    soil = root_soil(at);
+    bend = 0.;
     float low = soil.x;
     float fall = 1e3; // 한 걸음에 그 선이 오르는 높이. 앞 걸음보다 커지지 않는다
     for (int k = 0; k < 9 && left > 0.; k++) {
-        vec3 next = root_soil(at + way);
+        vec3 next = root_soil(at + way * pace);
         float cost = max(pace, soil.x - next.x);
         float go = min(1., left / cost);
-        // 걸음 앞뒤의 땅을 곧게 늘여 만나는 데가 모서리다. part는 걸음의 처음에서 거기까지의 몫이다.
-        float bend = dot(soil.yz - next.yz, way);
-        float part = (next.x - dot(next.yz, way) - soil.x) / max(bend, ROOT_BEND * pace);
-        if (bend > ROOT_BEND * pace && part > 0. && part < min(1., go + wide / pace)) {
-            edge = vec4((float(k) + part) * pace, soil.x + dot(soil.yz, way) * part, soil.yz);
-        }
         fall = min(fall, next.x - low);
         low += fall * go;
-        at += way * go;
+        at += way * pace * go;
+        if (go < 1.) next = root_soil(at);
+        // 걸음 앞뒤의 기울기를 걸음의 평균 기울기에 견주어, 걸음 사이에 든 등도 센다. 1 cm가 안 되는 걸음으로는 기울기를 재지 못한다.
+        float rise = (next.x - soil.x) / (pace * go);
+        if (pace * go > .01) bend += max(dot(soil.yz, way) - rise, 0.) + max(rise - dot(next.yz, way), 0.);
         left -= cost;
         soil = next;
     }
@@ -61,67 +59,42 @@ vec4 root_path(vec2 at, vec2 arm, float pace, float wide, out vec4 edge) {
     return vec4(at, low, fall / pace);
 }
 
-// 바로 선 것을 up 쪽으로 눕힌다.
-vec3 root_tilt(vec3 v, vec3 up) {
-    vec3 side = vec3(v.x, 0., v.z);
-    return side - dot(side, up) / (1. + up.y) * (up + vec3(0., 1., 0.)) + v.y * up;
-}
-
 // girth: 이 점이 든 줄기나 뿌리의 굵기. 밑동의 줄기가 1이고 뿌리는 끝으로 갈수록 0이다. unit: 굵기 1의 반지름(m)
 float root_follow(inout vec3 at, inout vec3 face, float girth, float unit, mat4 pose) {
-    if (at.y >= ROOT_TOP || root_grid.z <= 0.) return ROOT_TOP;
+    if (at.y >= ROOT_TOP) return ROOT_TOP;
+    float root = 1. - smoothstep(.72, .93, girth); // 줄기는 0, 뿌리는 1
+    // 뿌리는 고리가 반쯤 묻힌 데부터 고리째 더 가파르게 내린다. 윗등은 그대로 드러나고, 끝은 뾰족하게 가늘어지기 전에 흙 속으로 든다.
+    float wide = girth * unit;
+    float core = at.y - face.y * wide - ROOT_SOIL; // 땅에서 잰 고리 한가운데의 높이
+    at.y -= ROOT_DIVE * wide * root * (1. - smoothstep(-1.2 * wide, -.2 * wide + .001, core));
+    if (root_grid.z <= 0.) return ROOT_TOP;
     mat3 turn = mat3(pose);
+    mat3 back = inverse(turn);
     float size = length(turn[1]);
-    float limb = (1. - smoothstep(.72, .93, girth)) * smoothstep(.25, .55, length(at.xz)); // 줄기는 0, 줄기에서 벗어난 뿌리는 1
+    float limb = root * smoothstep(.25, .55, length(at.xz)); // 줄기에서 벗어난 뿌리는 1. 낮은 데에서 땅을 온전히 따른다
     float low = 1. - smoothstep(.3 * limb, mix(ROOT_TOP, .7, limb), at.y);
     vec3 spot = turn * at;
     float high = spot.y - ROOT_SOIL;
     float seen = smoothstep(-.2, -.05, high); // 깊이 묻힌 점은 0, 땅 위와 바로 밑은 1
-    // 줄기는 겉의 점마다, 뿌리는 속심을 따라 땅을 짚는다. 뿌리의 겉은 속심에서 땅의 기울기만큼 눕혀 두께를 지킨다.
-    vec3 hull = turn * (face * girth * unit * limb); // 고리 한가운데에서 겉까지
-    vec3 skin = hull * seen;
-    vec3 core = spot - skin;
-    float rise = core.y - ROOT_SOIL;
-    float span = length(core.xz);
-    vec2 way = core.xz / max(span, .001);
-    float wide = girth * unit * limb * size;
-    vec4 edge;
-    vec4 path = root_path(pose[3].xz, core.xz, .25 * size, wide, edge);
-    vec3 soil = root_soil(path.xy);
+    // 줄기와 뿌리 모두 겉의 점마다 제 자리의 땅을 짚어 평지에서와 같은 높이에 선다. 평지에서 묻힌 데는 비탈에서도 묻힌다.
+    // 다만 낮은 뿌리가 등 너머에서 다시 나오면 줄기에서 떨어진 조각으로 보이므로, 등을 넘은 뿌리는 꺾인 만큼 낮춘다.
+    vec3 soil;
+    float bend;
+    vec4 path = root_path(pose[3].xz, spot.xz, .25 * size, soil, bend);
+    float land = min(soil.x, pose[3].y + ROOT_SOIL + ROOT_CLIMB * size) - ROOT_BEND * wide * limb * size * bend;
     vec3 up = normalize(vec3(-soil.y, 1., -soil.z));
-    float cap = pose[3].y + ROOT_SOIL + ROOT_CLIMB * size;
-    float land = min(soil.x, cap);
-    // 모서리를 넘은 고리가 줄기 쪽에서 보아 그 모서리에 가려지면, 고리째 모서리에서 반지름만큼 안쪽에 세운다. 넘긴 채로 두면 벼랑
-    // 밖으로 혼자 나와 줄기에서 떨어진 조각으로 보인다. 평지에서 땅에 닿는 높이의 고리만 그렇게 한다.
-    vec3 rest = hull - skin; // 고리 한가운데에서 속심까지
-    float mid = rise - rest.y; // 평지의 땅에서 잰 고리 한가운데의 높이
-    if (edge.x > 0. && mid > -.09 * size && mid < .1 * size) {
-        float off = dot(rest.xz, way);
-        float end = length(path.xy - pose[3].xz);
-        float slant = dot(edge.zw, way);
-        // 줄기 쪽 고리의 윗점(near, tall)에서 이 고리의 윗점(tip, above)을 본다. 높이는 모서리 앞의 땅을 늘인 면에서 잰다.
-        float near = .45 * (span - off);
-        float tall = .14 * size + wide;
-        float tip = end - off + (mid + wide) * dot(up.xz, way);
-        float above = land + (mid + wide) * up.y - edge.y - slant * (tip - edge.x);
-        float sight = mix(tall, above, clamp((edge.x - near) / max(tip - near, .05), 0., 1.)); // 모서리 위를 지나는 높이
-        float halt = limb * (1. - smoothstep(0., .02, sight));
-        float stop = min(max(edge.x - wide, near), end);
-        path.xy = mix(path.xy, pose[3].xz + way * stop, halt);
-        soil = mix(soil, vec3(edge.y + slant * (stop - edge.x), edge.zw), halt);
-        up = normalize(vec3(-soil.y, 1., -soil.z));
-        land = min(soil.x, cap);
-    }
-    vec3 to = vec3(path.x, land, path.y);
-    to += root_tilt(skin + vec3(0., rise, 0.), normalize(mix(vec3(0., 1., 0.), up, clamp(-8. * rise, limb, 1.))));
-    // 묻힌 점은 눕히지 않고 root_path()의 선 밑에 제 깊이대로 둔다. 내리막이 급할수록 축 쪽으로 당긴다.
+    vec3 to = vec3(path.x, land, path.y) + high * normalize(mix(vec3(0., 1., 0.), up, clamp(-8. * high, 0., 1.)));
+    // 깊이 묻힌 점은 root_path()의 선 밑에 제 깊이대로 둔다. 내리막이 급할수록 축 쪽으로 당긴다.
     float dip = min(path.w, 0.);
-    float pull = min(length(path.xy - pose[3].xz), rise * dip / sqrt(1. + dip * dip));
-    vec2 deep = path.xy - way * pull;
-    to = mix(vec3(deep.x, min(path.z, land) + rise, deep.y), to, seen);
-    at = mix(at, inverse(turn) * (to - pose[3].xyz), low);
-    // 묶음(MultiMesh)의 법선은 turn을 그대로 곱해 그린다. 그 방향에서 눕히고 되돌리므로 줄기와 평지의 법선은 바뀌지 않는다.
-    face = mix(face, inverse(turn) * root_tilt(turn * face, normalize(mix(vec3(0., 1., 0.), up, limb))), low);
+    float pull = min(length(path.xy - pose[3].xz), high * dip / sqrt(1. + dip * dip));
+    vec2 deep = path.xy - spot.xz / max(length(spot.xz), .001) * pull;
+    to = mix(vec3(deep.x, min(path.z, land) + high, deep.y), to, seen);
+    if (high < 0.) to.y = min(to.y, root_soil(to.xz).x + high); // 옮긴 자리의 땅이 더 낮아도 제 깊이를 지킨다
+    at = mix(at, back * (to - pose[3].xyz), low);
+    // 뿌리의 법선은 땅이 기운 만큼 기울인다. 묶음(MultiMesh)의 법선은 turn을 그대로 곱해 그리므로 그 방향에서 기울이고 되돌린다.
+    vec3 lit = turn * face;
+    lit.xz -= limb * low * lit.y * soil.yz;
+    face = back * lit;
     return high;
 }
 
