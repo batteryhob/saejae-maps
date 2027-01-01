@@ -123,4 +123,26 @@ func _check_summit(ground, boss: Area3D, stats: Dictionary) -> bool:
 	stats.shoulder = shoulder
 	stats.crest = ground.height(crest.x, crest.z) - crest.y
 	stats.hollow = hollow.y - ground.height(hollow.x, hollow.z)
-	return shoulder > 2.5 and stats.crest > 15.0 and stats.hollow > 20.0
+	var left_ok: bool = shoulder > 2.5 and stats.crest > 15.0 and stats.hollow > 20.0
+
+	# 오른쪽은 석축에서 이어지는 비탈과 그 바깥의 두꺼운 등허리를 두 단면에서 잰다.
+	var right_shoulder := INF
+	var right_back := INF
+	for z in [0, 4]:
+		for x in range(14, 33):
+			var p := boss.to_global(Vector3(x, 0, z))
+			var rise: float = ground.height(p.x, p.z) - p.y
+			if x <= 28:
+				right_shoulder = minf(right_shoulder, rise)
+			if x >= 22:
+				right_back = minf(right_back, rise)
+	# 봉우리 위치는 고정하지 않고 문 앞뒤 6 m 안에서 가장 높은 곳을 찾는다.
+	var right_crest := -INF
+	for z in range(-6, 7, 2):
+		for x in range(22, 45, 2):
+			var p := boss.to_global(Vector3(x, 0, z))
+			right_crest = maxf(right_crest, ground.height(p.x, p.z) - p.y)
+	stats.right_shoulder = right_shoulder
+	stats.right_back = right_back
+	stats.right_crest = right_crest
+	return left_ok and right_shoulder > 4.0 and right_back > 10.0 and right_crest > 25.0

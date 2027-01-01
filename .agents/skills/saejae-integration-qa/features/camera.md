@@ -22,7 +22,7 @@ python3 "$qa" walk "$run" h
 
 [heads.json](../../../../tests/vistas15/heads.json)은 A·B·F의 들목이다. `evidence/camera-*/`에서 a-from, a-to, a-turn PNG 세 장을 열고 `a.json`의 feet, eye, yaw, pitch, fov, assets와 연결한다. `on_floor`와 `ok`, 요청한 태그 전부와 `frames.json`의 픽셀 해시를 확인한다. A는 가상 정자를 추가하지 않아 `pavilion_absent`가 참이다. 해시로 채색 품질을 평가하지 않는다.
 
-[다섯 관문 촬영표](../../../../tests/vistas15/thresholds.json)는 `front`, `open`, `pass`, `view` 순서다. 학둥지봉은 정면 다음에 오른쪽과 왼쪽 사선인 `right`, `left`도 찍는다. 석축 끝만 솟아 왼쪽이 허공으로 보이지 않는지, 설릉이 처마를 뚫지 않는지 비교한다. 각 맵을 처음부터 찍어야 한다. C는 문짝 없이 안개의 개방값이 0에서 1로 바뀐다. F·I·L·O에서는 석등 6기와 문짝 0°→88°를 확인한다. 마지막 `view`에서 길이 산과 계곡으로 이어져 보이는지, 새 비탈에 뿌리가 뜬 곳이 없는지 눈으로 본다.
+[다섯 관문 촬영표](../../../../tests/vistas15/thresholds.json)는 `front`, `open`, `pass`, `view` 순서다. 학둥지봉은 정면 다음에 오른쪽과 왼쪽 사선인 `right`, `left`도 찍는다. 정면에서 석축 양끝이 산으로 이어지는지, 사선에서 오른쪽 봉우리가 처마를 뚫거나 소나무 밑동이 뜨지 않는지 비교한다. 각 맵을 처음부터 찍어야 한다. C는 문짝 없이 안개의 개방값이 0에서 1로 바뀐다. F·I·L·O에서는 석등 6기와 문짝 0°→88°를 확인한다. 마지막 `view`에서 길이 산과 계곡으로 이어져 보이는지, 새 비탈에 뿌리가 뜬 곳이 없는지 눈으로 본다.
 
 [양 끝 관문 촬영표](../../../../tests/vistas15/endpoints.json)로 C 세 장과 O 다섯 장을 확인한다. C는 등반 전이라 `shut`이고 일주문에는 문짝이 없다. O는 해금 조건이 없어 `open`이지만 `ridge`·`far`·`rise`는 0°, `entry`·`door`는 88°다. 눈에 가려 위아래 처마가 한 덩어리로 보이지 않는지 확인한다.
 

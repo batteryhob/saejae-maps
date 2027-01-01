@@ -11,6 +11,8 @@
 
 학둥지봉은 석축 끝에서만 높이를 재면 왼쪽에 얇은 벽만 남아도 통과한다. `gate_walk.gd`는 관문 중심에서 왼쪽 14~22 m에 걸쳐 석축 옆 비탈의 최저 높이(`shoulder`), 바깥 마루의 높이(`crest`), 학둥지턱 쪽 골의 깊이(`hollow`)를 함께 잰다. 아래 등반 벽 `o_w6`의 발판을 줄이면 돌 운반 경로가 끊길 수 있다. [두 번째 돌 운반](../../../../tests/winter/o/stone2.json)을 겨울 전용 실행기로 재생하고 관문 정면과 양쪽 사선, 문 너머를 확인한다. 기단에서 기도굴로 갈 때는 굴 입구를 경유해야 한다.
 
+오른쪽은 [관문 보행 검사](../../../../tests/vistas15/gate_walk.gd)에서 문 중심과 진입 쪽 4 m 지점의 두 단면을 잰다. 문턱 높이를 기준으로 오른쪽 14~28 m의 비탈 최저점(`right_shoulder`)은 4 m, 22~32 m의 등허리 최저점(`right_back`)은 10 m를 넘어야 한다. 오른쪽 22~44 m, 문 앞뒤 6 m 안에서 2 m 간격으로 잰 최고점(`right_crest`)은 25 m를 넘어야 한다.
+
 ```sh
 python3 -B tests/winter/run.py tests/winter/o/stone2.json --stage 5 --pad --partial --out "$run/work/stone2" --source "$project"
 ```
