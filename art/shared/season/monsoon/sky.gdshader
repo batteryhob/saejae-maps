@@ -30,12 +30,14 @@ void sky(){
 
     // 구름장. 머리 위로 갈수록 크고 능선으로 갈수록 납작하게 겹친다.
     vec2 deck=d.xz/(h+.19);
-    vec2 wind=vec2(.0070,.0026)*TIME;
-    float hand=.6*mark(deck*vec2(.050,.083)+.1*wind)+.4*mark(deck*vec2(.17,.21));
-    float broad=bank(deck*vec2(.80,1.45)+wind);
-    float torn=bank(deck*vec2(2.10,4.30)+1.7*wind+vec2(5.1,2.3));
+    // 구름장도 풀이 눕는 쪽(wind.gdshaderinc의 SW_WAY)으로 흐른다.
+    vec2 blown=vec2(.0068,.0032)*TIME;
+    float hand=.6*mark(deck*vec2(.050,.083)-.1*blown)+.4*mark(deck*vec2(.17,.21));
+    float broad=bank(deck*vec2(.80,1.45)-blown);
+    float torn=bank(deck*vec2(2.10,4.30)-1.7*blown+vec2(5.1,2.3));
     // 비구름의 바람을 따라 먹을 한 번 더 끌되, 비가 짙어도 맑은 구멍은 내지 않는다.
-    float twist=.0025*TIME;
+    // 천정을 축으로 도는 결이라, G–I를 오르며 바라보는 북쪽에서 구름장과 같은 동쪽으로 흐르게 돌린다.
+    float twist=-.0025*TIME;
     vec3 sheet_dir=d;
     sheet_dir.xz=mat2(vec2(cos(twist),sin(twist)),vec2(-sin(twist),cos(twist)))*d.xz;
     vec3 grain=cloud_fibre(sheet_dir,atan(sheet_dir.x,-sheet_dir.z));
@@ -55,7 +57,7 @@ void sky(){
     // 비층운. 젖은 종이를 통째로 덮은 뒤 위쪽에 농묵을 쌓고, 밑으로 번진 구름 조각만 진하게 남긴다.
     float squall=smoothstep(.48,.96,weather.y);
     if(squall>0.){
-        vec2 wet=deck*vec2(.115,.087)+.13*wind;
+        vec2 wet=deck*vec2(.115,.087)-.13*blown;
         float spread=mark(wet+.23);
         float fibre=mark(2.35*wet+.51+.012*spread);
         float range=smoothstep(.10,.74,h);

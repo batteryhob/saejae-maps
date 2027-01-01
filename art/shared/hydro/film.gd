@@ -26,9 +26,15 @@ func point(p: Vector3, uv: Vector2, uv2: Vector2, note := Vector4.ZERO) -> void:
 
 ## 방금 놓은 줄을 앞줄과 잇는다. 한 줄의 점은 bands + 1개다.
 func row(bands: int) -> void:
-	var first := points.size() - 2 * (bands + 1)
-	for a: int in range(first, first + bands):
-		var b := a + bands + 1
+	join(points.size() - 2 * (bands + 1), bands)
+
+
+## 방금 놓은 줄을 첫 꼭짓점이 first인 줄과 잇는다.
+func join(first: int, bands: int) -> void:
+	var next := points.size() - bands - 1
+	for n: int in bands:
+		var a := first + n
+		var b := next + n
 		indices.append_array(PackedInt32Array([a, b, b + 1, a, b + 1, a + 1]))
 
 

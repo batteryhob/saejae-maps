@@ -386,7 +386,10 @@ func check_mount(stage: Node, skin: Node, layer: Node, id: String) -> void:
 	var ridges := 0
 	for node in stage.get_node("Sky").get_children():
 		if node is MeshInstance3D:
-			check(node.material_override == layer.cliff and node.has_node("Meok"), id + " unpainted ridge " + str(node.name))
+			# The ridge beyond the map is background. It wears its own copy of the cliff paint and no line.
+			var paint := node.material_override as ShaderMaterial
+			check(paint and paint == layer.backdrop and paint != layer.cliff and paint.get_shader_parameter("backdrop") == true, id + " background ridge without its own paint " + str(node.name))
+			check(not node.has_node("Meok"), id + " inked background ridge " + str(node.name))
 			ridges += 1
 	check(ridges > 0, id + " no distant ridges")
 	# The grey pine is hidden, its collision is not. A real pine must stand there.

@@ -9,7 +9,7 @@
 |산길·등반·수계|`maps/`, `src/geo/`, `pieces/`|실제 이동과 착지, 수면과 강변, 바뀐 지면의 식생 접지|
 |지형 채색·붓결|`art/<map>/ground.tscn`, `art/shared/season/`|고정 시점과 보행 시점, 그림 교체 전후의 물리 도형|
 |물·폭포|`art/shared/hydro/`, D의 `art/d/site/`|합류부와 낙수점, 수면 방향, 마른 길과 여울|
-|수목·관목·풀|[자연물 장부](../../art/WOODLAND.md), [관목 제작](shrubs/README.md)|맵별 종·밀도, 길·벽·기도굴 앞 여유, 시야|
+|수목·관목·풀|[자연물 장부](../../art/WOODLAND.md), [3번과 4번 수형](habits/README.md), [관목 제작](shrubs/README.md)|맵별 종·밀도, 길·벽·기도굴 앞 여유, 시야|
 |건물|`art/<map>/<id>.tscn`과 [건축 설치표](../../docs/vistas15/README.md)|기단과 발판 접지, 통과 폭, 접근·복귀, 카메라|
 
 ## 재질과 맵 전환

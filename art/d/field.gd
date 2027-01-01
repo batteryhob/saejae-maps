@@ -8,6 +8,7 @@ const PX = 2
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
 const Vale = preload("res://art/shared/season/vale.gd")
 var line = preload("res://art/shared/season/ink.gd").new() # 큰 형태를 두르는 먹선
+var rooting # 줄기의 물감마다 거는 땅. 밑동이 이것을 따라 앉는다(art/shared/rooting.gd)
 const TILE = StreamGrid.SIZE
 const NEAR_SAMPLES = StreamGrid.NEAR_SAMPLES
 const MID_SAMPLES = StreamGrid.MID_SAMPLES
@@ -60,8 +61,17 @@ var water_fx:=Node3D.new()
 
 var shader_land:ShaderMaterial
 var shader_rock:ShaderMaterial
+var backdrop:ShaderMaterial # 맵 밖의 산(Sky/Distance). 벼랑과 같은 물감이되 선 없이 색과 바림만 남긴다
 var clearances=[] # 걷는 이를 비켜서는 물감과 그 먹선
 var active_style:="" # 다 차리면 "light". tools/woodland의 검사가 이 값을 기다린다
+# grove.gd와 같은 이름으로도 내놓는다. 봄볕(season/bloom/spring.gd)이 D–F를 한 식으로 읽는다.
+var built:bool:
+	get:return active_style=="light"
+var stage:
+	get:return level
+var ink:
+	get:return line
+var vale:={}
 var copies:={}
 
 # The loader hands every map the same originals, and the constants of shrines.gd and
@@ -90,6 +100,7 @@ func _ready():
 	if not is_inside_tree():return
 	footprint=preload("res://art/shared/footprint.gd").new(level)
 	ground=level.ground
+	rooting=preload("res://art/shared/rooting.gd").new(ground)
 	drift.shader=load("res://art/d/drift.gdshader")
 	player=level.player
 	scenery.name="Grove"
@@ -105,7 +116,7 @@ func _ready():
 	scenery.add_child(highland)
 	water_fx.name="Nerukyeoul"
 	scenery.add_child(water_fx)
-	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level)
+	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level,[shader_land,shader_rock,backdrop])
 	plant_ledge()
 	cliff_meadow=preload("res://art/d/fall/foot.gd").new().build(self)
 	preload("res://art/d/view/ridges.gd").new().build(scenery)
@@ -141,11 +152,14 @@ func paint():
 	shader_land.set_shader_parameter("wash_field",ImageTexture.create_from_image(load("res://art/d/site/wash.res")))
 	shader_rock=shader_land.duplicate()
 	shader_rock.set_shader_parameter("wall",true)
+	backdrop=shader_rock.duplicate()
+	backdrop.set_shader_parameter("backdrop",true)
 	shader_land.set_shader_parameter("root_mask",ImageTexture.create_from_image(load("res://art/d/contact.res")))
 	for path in SPRING+PAINTS:
 		var mat=own(load("res://art/"+path+".tres"))
 		if path in SPRING:mat.set_shader_parameter("spring",true)
 		if path.ends_with("/blade"):mat.set_shader_parameter("site",site)
+		rooting.dress(mat)
 		local_mats.append(mat)
 	var applied:={}
 	for piece in level.get_node("Pieces").get_children():
@@ -166,7 +180,7 @@ func paint():
 		var shell=skin.get_node("Surface") if kind=="ground" and skin.has_node("Surface") else skin
 		for surface in shell.find_children("*","MeshInstance3D",true,false):
 			surface.material_override=shader_land if kind=="ground" else shader_rock
-			line.trace(surface,kind)
+			line.trace(surface,kind,true)
 			applied[kind]=applied.get(kind,0)+1
 	print("MESHES ",applied)
 	var sky=level.get_node("Sky")
@@ -191,9 +205,7 @@ func paint():
 			node.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 			# Without this the two cascades meet in a straight seam on the ground.
 			node.directional_shadow_blend_splits=true
-		if node is MeshInstance3D:
-			node.material_override=shader_rock
-			line.trace(node,"sky")
+		if node is MeshInstance3D:node.material_override=backdrop # 배경이라 먹선을 두르지 않는다
 
 # The outline follows the shader of its plant, and clears the walker with it.
 func outline():
@@ -204,8 +216,8 @@ func outline():
 # One map of valley floors for every material that fades with distance. Streamed
 # tiles reuse these same resources, so later tiles need no second pass.
 func settle_mist():
-	var vale:=Vale.build(ground,RECT,0.)
-	for mat in [shader_land,shader_rock]+local_mats:Vale.dress(mat,vale)
+	vale=Vale.build(ground,RECT,0.)
+	for mat in [shader_land,shader_rock,backdrop]+local_mats:Vale.dress(mat,vale)
 	Vale.dress_tree(scenery,vale)
 
 func _process(_delta):
@@ -418,8 +430,6 @@ func resource(key:String):
 	if k in STONES:base="res://art/d/stone/"
 	return dressed(load(base+key+".res"))
 
-var root_fitter = preload("res://art/shared/root_fit.gd").new()
-
 # A three-cell circle first loses its shared roots at offset (3,1).
 # It always covers the central five-cell square, hence the radius of two.
 func meadow_range(foot:Vector2,shared:=false)->Color:
@@ -432,21 +442,21 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 		if is_inside_tree() and get_tree().has_method(&"survey_meadow"):
 			get_tree().survey_meadow(tables,batch.transform,true)
 	for key:String in tables:
-		if not plants.has(key):plants[key]=resource(key)
+		if not plants.has(key):
+			plants[key]=resource(key)
+			line.stand(plants[key])
 		var mm=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.mesh=plants[key]
-		var shape:=key.get_slice("_",0)+"_"+key.get_slice("_",2)
-		var fit_roots:bool=key.get_slice("_",1) in ["0","1"] and root_fitter.ROOT_ENDS.has(shape)
 		var is_tree:=key.get_slice("_",0) in ["oak","pine","maple","gold","cherry","birch","willow","hornbeam","zelkova"]
 		var stone:=key.get_slice("_",0) in STONES
 		var audit:bool=(is_tree or stone) and (batch==highland or batch.has_meta(&"survey")) and is_inside_tree() and get_tree().has_method(&"survey_instance")
 		var detail_start:int=detail_starts.get(key,-1)
 		var streamed_herb:bool=not is_tree and not stone and (batch.has_meta(&"lod") or detail_start>=0)
-		var has_params:=fit_roots or is_tree or streamed_herb
+		var has_params:=is_tree or streamed_herb
 		var bent:=false
 		mm.use_custom_data=has_params
-		# Explicit white instance tint keeps the custom fit out of the
+		# Explicit white instance tint keeps the custom data out of the
 		# leaf color channels on GL Compatibility.
 		mm.use_colors=has_params
 		mm.instance_count=tables[key].size()
@@ -456,10 +466,10 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 			# in their authored frame, outside the terrain relocation table.
 			var ledger_tree:bool=is_tree and batch!=highland
 			if stone or (is_tree and not ledger_tree):pose=clearance.fit(pose,stone)
+			if is_tree and not ledger_tree:rooting.stand(pose.origin,level.get_world_3d().direct_space_state)
 			mm.set_instance_transform(i,pose)
 			var data=Color(0.,0.,0.,1.)
 			if has_params:
-				if fit_roots:data=root_fitter.fit(shape,pose,ground,level if batch==highland else null)
 				var anchor:Vector3=layout.source(pose.origin) if ledger_tree else pose.origin
 				var foot:=Vector2(anchor.x,anchor.z)
 				if streamed_herb:

@@ -117,15 +117,31 @@ func _gureum(skin: Node3D, id: String) -> void:
 				and coat.get_shader_parameter("grain") is Texture2D, part + " 구름다리 목재·노을 채색")
 		if part in ["Deck", "Sill"]:
 			_check(coat and coat.get_shader_parameter("pigment") == 1, "구름다리 마루 안료 누락")
-		else:
-			var ink := draw.get_node_or_null(^"Meok") as MeshInstance3D
-			_check(ink and ink.mesh and ink.material_override and ink.is_visible_in_tree(), part + " 구름다리 먹선 누락")
 		if part == "Piers":
 			_check(coat and coat.get_shader_parameter("pigment") == 3, "구름다리 초석 안료 누락")
 		if part == "Posts":
 			# 양안 고도차를 빼고 들목 보행면에서 기둥 꼭대기까지 잰다.
 			var bounds := (skin.global_transform.affine_inverse() * draw.global_transform) * draw.get_aabb()
 			_check(bounds.end.y <= 2.45, "구름다리 기둥 높이 %.3fm" % bounds.end.y)
+	_one_body(skin, id, ["Span/Posts", "Span/Beams", "Span/Piers"])
+	for part: String in ["Deck", "Sill", "Ropes", "Bindings"]:
+		_check(skin.has_node("Span/" + part) and not skin.has_node("Span/%s/Meok" % part), id + " " + part + " 낱개에 먹선이 걸림")
+
+
+# 한 채로 지은 것의 먹선은 모두 같은 몸을 잰다. 하나라도 따로 재면 부품끼리 겹친 안쪽에 선이 선다.
+func _one_body(skin: Node3D, id: String, parts: Array) -> void:
+	var first: ShaderMaterial
+	for part: String in parts:
+		var line := skin.get_node_or_null(part + "/Meok") as MeshInstance3D
+		var ink := line.material_override as ShaderMaterial if line else null
+		_check(ink and line.mesh and line.is_visible_in_tree(), id + " " + part + " 먹선 누락")
+		if not ink:
+			continue
+		if not first:
+			first = ink
+		for key: String in ["whole", "plan", "girth", "fold"]:
+			var value: Variant = ink.get_shader_parameter(key)
+			_check(value != null and value == first.get_shader_parameter(key), "%s %s 먹선이 딴 몸을 잼 %s" % [id, part, key])
 
 
 # 발로 밟는 면만 쏘면 흙이 마루를 덮은 자리가 통째로 빠진다.
@@ -398,6 +414,7 @@ func _look(skin: Node3D, id: String) -> void:
 	_check(masonry and masonry.scene_file_path == "res://hongye/%s.glb" % id.left(1), id + " 홍예 원형 누락")
 	_paving(skin, id)
 	_check(skin.has_node(^"Toes") == (id in SEATED), id + " 자락 돌이 빠졌거나 남의 모형에 붙음")
+	_one_body(skin, id, ["Masonry/Deck", "Masonry/Arch", "Paving"] + (["Toes/Stones"] if id in SEATED else []))
 	for part: String in ["Masonry/Deck", "Masonry/Arch"] + (["Toes/Stones"] if id in SEATED else []):
 		var draw := skin.get_node_or_null(part) as MeshInstance3D
 		if not draw:
@@ -406,6 +423,8 @@ func _look(skin: Node3D, id: String) -> void:
 		var shader := draw.get_surface_override_material(0) as ShaderMaterial
 		var ink := draw.get_node_or_null(^"Meok") as MeshInstance3D
 		_check(ink and ink.is_visible_in_tree() and ink.mesh and ink.material_override, part + " 먹선 누락")
+		if ink and ink.material_override:
+			_check(ink.material_override.get_shader_parameter("stroke_scale") == null, part + " 먹선까지 갓돌의 가는 붓을 씀")
 		if not shader:
 			_check(false, part + " 채색 누락")
 			continue

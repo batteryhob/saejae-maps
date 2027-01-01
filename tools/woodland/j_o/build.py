@@ -22,8 +22,9 @@ HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[2]
 PLACEMENT = HERE.parent / "placement"
 RUNTIME = PLACEMENT / "runtime"
-sys.path[:0] = [str(HERE.parent / "summer"), str(RUNTIME)]
+sys.path[:0] = [str(HERE.parent / "summer"), str(RUNTIME), str(PROJECT / ".agents/skills/saejae-level-review/scripts")]
 from fit import fit, root, write  # noqa: E402  여름과 같은 규칙으로 뺀다
+from runtime_files import RUNTIME as GAME, player_file  # noqa: E402  배포, 검수와 같은 게임 파일 목록
 from wash import _water, raster  # noqa: E402
 
 MAPS = "jklmno"
@@ -73,20 +74,19 @@ def refresh(folder):
     """사본을 지금 원본에 맞춘다. 이미 가져온 자산의 .godot 캐시는 그대로 쓴다."""
     game = folder / "game"
     changed = not (game / ".godot").exists()
-    for top in ("art", "fonts", "maps", "src"):
-        source = {p.relative_to(PROJECT) for p in (PROJECT / top).rglob("*") if p.is_file()}
+    for top in GAME:
+        source = {p.relative_to(PROJECT) for p in (PROJECT / top, *(PROJECT / top).rglob("*"))
+                  if p.is_file() and player_file(p.relative_to(PROJECT), PROJECT)}
         for old in [p for p in (game / top).rglob("*") if p.is_file()]:
             name = old.relative_to(game)
-            if name not in source and name.suffix not in (".uid", ".import"):
+            if name not in source and name.suffix not in (".uid", ".import", ".jpg"):  # .jpg는 Godot이 건물 .glb에서 꺼낸다
                 old.unlink()
         for name in sorted(source):
             goal = game / name
             if not goal.exists() or not filecmp.cmp(PROJECT / name, goal, shallow=False):
                 goal.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(PROJECT / name, goal)
-                changed = changed or name.suffix in (".png", ".jpg", ".ttf", ".otf")
-    for name in ("project.godot", "main.tscn"):
-        shutil.copyfile(PROJECT / name, game / name)
+                changed = changed or name.suffix in (".png", ".jpg", ".ttf", ".otf", ".glb")
     if changed:
         godot(folder)
 

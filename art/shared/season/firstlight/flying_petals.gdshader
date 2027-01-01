@@ -7,6 +7,7 @@ render_mode world_vertex_coords, cull_disabled, specular_disabled, ambient_light
 
 uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 #include "res://art/shared/season/sansu.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 
 uniform vec3 room = vec3(44.,15.,44.);                     // 넓은 상자(m). blossom.gd의 ROOM
 uniform vec3 beside = vec3(20.,9.,20.);                    // 좁은 상자(m). blossom.gd의 BESIDE
@@ -21,35 +22,32 @@ varying vec3 facing;
 varying vec3 direct;
 varying float edge;
 
-const vec2 WIND = vec2(.904,.427); // 풀이 눕는 쪽과 같다
-
 void vertex(){
     vec4 own=INSTANCE_CUSTOM; // 꽃잎마다의 제 값
     vec3 box=INSTANCE_ID<near_count?beside:room;
     float t=wind*TIME;
-    // 바람은 온 골짜기에 함께 불었다 잦아든다. 잦아들어도 멎지는 않는다(0.7~3.3 m/s). 꽃잎마다 실리는 정도만 다르다.
-    float blow=2.*t+1.9*sin(.37*t)+.7*sin(.91*t+1.3);
+    // 고른 골바람이 늘 실어 간다. 꽃잎마다 실리는 정도만 다르다.
+    float blow=2.1*t;
     // 가벼운 잎은 추처럼 흔들리며 내린다. 끝에서 들리고 가운데서 내려앉는다. 절반 남짓은 바람에 구르듯 뒤집힌다.
     float swing=(1.7+1.5*own.z)*t+TAU*own.w;
     vec2 side=vec2(cos(TAU*own.y),sin(TAU*own.y));
     vec3 at=MODEL_MATRIX[3].xyz;
-    at.xz+=WIND*blow*mix(.72,1.28,own.x)+side*(.30+.34*own.x)*sin(swing);
+    at.xz+=SW_WAY*blow*mix(.72,1.28,own.x)+side*(.30+.34*own.x)*sin(swing);
     at.y-=mix(.42,.86,own.z)*t+.10*cos(2.*swing);
 
     vec3 eye=CAMERA_POSITION_WORLD;
     vec3 off=mod(at-eye+.5*box,box)-.5*box;
     at=eye+off;
     vec3 rim=1.-smoothstep(vec3(.40),vec3(.495),abs(off)/box);
-    // 바람은 골을 따라 굽이친다. 곁에 있는 꽃잎은 함께 들렸다 내려앉아 바람의 결이 보인다.
-    float crest=.62*dot(at.xz,WIND)+.17*dot(at.xz,vec2(-WIND.y,WIND.x))+.5*t;
-    at.y+=.34*sin(crest)+.12*sin(2.3*crest+TAU*own.y);
-    at.xz+=vec2(-WIND.y,WIND.x)*.26*sin(.71*crest+1.1);
+    // 풀밭을 눕히며 건너오는 바람머리에 꽃잎도 실린다. 머리가 닿으면 앞으로 달리며 확 들렸다가 천천히 내려앉는다.
+    float gust=sw_gust(at.xz,TIME);
+    at.xz+=SW_WAY*.85*wind*sw_carry(at.xz,TIME)+SW_SIDE*.30*gust*sin(1.3*t+TAU*own.y);
+    at.y+=wind*(.95*gust-.40)*mix(.55,1.,own.x);
     float d=distance(at,eye);
     float some=fract(own.x*7.31+own.w*3.17);
     float share=textureLod(bloom,(at.xz-bloom_bounds.xy)/bloom_bounds.zw,0.).r;
-    // 바람결마다 뭉쳤다 성겨진다. 그 결도 바람을 타고 흘러간다.
-    vec2 air=at.xz-WIND*blow;
-    share*=.72+.28*sin(dot(air,vec2(.17,.23))+1.7*sin(dot(air,vec2(-.11,.19))));
+    // 바람머리에 뭉쳐 몰려오고, 지나간 자리는 성겨진다.
+    share*=.40+.86*gust;
     float show=rim.x*rim.y*rim.z*smoothstep(1.2,2.8,d)*smoothstep(0.,.08,share-some);
     for(int i=0;i<4;i++){
         if(roofs[i].w>0.)show*=smoothstep(roofs[i].w-.8,roofs[i].w+.4,distance(at,roofs[i].xyz));

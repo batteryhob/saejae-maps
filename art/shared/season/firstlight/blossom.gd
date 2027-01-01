@@ -4,15 +4,16 @@ extends MultiMeshInstance3D
 ## art/{d,e,f}/ground.tscn에서 나무를 심는 마디 다음에 놓는다. 충돌, 시야 판정, 저장과 무관하다.
 
 const Landscape := preload("res://art/shared/season/landscape.gd")
+const Wind := preload("res://art/shared/season/wind.gd")
 const PAINT := preload("res://art/shared/season/firstlight/flying_petals.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
 const ROOM := Vector3(44.0, 15.0, 44.0)  # 꽃잎이 도는 상자(m). 카메라가 가운데다
-const COUNT := 6000  # 땅과 벼랑이 화면을 거의 막는 골이라 트인 공기에는 이 가운데 수십 장만 보인다
+const COUNT := 8800  # 땅과 벼랑이 화면을 거의 막는 골이라 트인 공기에는 이 가운데 수십 장만 보인다
 const BESIDE := Vector3(20.0, 9.0, 20.0)  # 걷는 이의 곁을 지나는 꽃잎의 상자(m)
-const NEAR := 1400  # 그 상자의 꽃잎. 모양과 뒤집힘이 보이는 거리라 날린다는 느낌은 이 수가 정한다
+const NEAR := 2100  # 그 상자의 꽃잎. 모양과 뒤집힘이 보이는 거리라 날린다는 느낌은 이 수가 정한다
 const CELL := 4.0  # bloom 한 칸(m)
 const SPREAD := 11.0  # 한 그루의 꽃잎이 퍼지는 폭(m)
-const LEE := Vector2(0.904, 0.427) * 6.0  # 바람에 밀린 만큼(m)
+const LEE := Wind.WAY * 6.0  # 바람에 밀린 만큼(m)
 const EVERYWHERE := 0.62  # 벚나무가 멀어도 날리는 몫
 const ROOF := 4.2  # 기도굴 안으로는 날아들지 않는다(m)
 

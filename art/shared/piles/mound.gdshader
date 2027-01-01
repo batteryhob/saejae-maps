@@ -48,11 +48,10 @@ void fragment() {
 		float value = .60*(1.-UV.x)+.20*key+.46*hand;
 		c = mix(vec3(.476,.185,.049),vec3(.805,.286,.081),clamp(value,0.,1.));
 	}
-	float edge = ss_contour(n, normalize(CAMERA_POSITION_WORLD-world_p), .9, ss_press(hand,key));
-	vec3 colour = ss_hold(c,edge*ss_carry(d)*(snow?.36:.74));
+	// 표면에는 테를 두르지 않는다. 바깥 먹선은 ink.gd의 몫이고 pile.gd가 눈더미에만 건다.
 	vec4 air = ss_veil(world_p,d);
-	vec3 lit = mix(colour,air.rgb,air.a);
-	vec3 shade = mix(mix(ss_shade(colour,snow?1.:0.),colour,.23),air.rgb,air.a);
+	vec3 lit = mix(c,air.rgb,air.a);
+	vec3 shade = mix(mix(ss_shade(c,snow?1.:0.),c,.23),air.rgb,air.a);
 	ALBEDO = vec3(1.);
 	EMISSION = shade;
 	sunlight = ss_direct(lit,shade);

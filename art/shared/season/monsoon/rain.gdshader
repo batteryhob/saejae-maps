@@ -18,6 +18,7 @@ uniform vec3 cave_half = vec3(0.);
 varying float tone;
 varying flat float ink;
 #include "res://art/shared/season/monsoon/air.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 
 void vertex(){
     vec3 seed=MODEL_MATRIX[3].xyz;
@@ -41,8 +42,9 @@ void vertex(){
     float t=clamp(dot(look,arm)/max(dot(arm,arm),.001),0.,1.);
     tone*=mix(.16,1.,smoothstep(.35,1.05,length((look-arm*t)*vec3(1.,.55,1.))));
     // 굵은 비는 고르지 않다. 바람에 몰린 장막이 골을 훑고 지나간다.
-    float sheet=mon_noise(.075*(root.xz-fallen.xz*1.6));
-    tone*=mix(1.,mix(.45,1.25,smoothstep(.28,.70,sheet)),smoothstep(.35,.90,weather.y));
+    // 숲과 풀을 누르는 그 바람머리에서 빗발이 짙어진다. 바람이 쉬는 동안에도 폭우는 폭우다.
+    float sheet=.62*smoothstep(.28,.70,mon_noise(.075*(root.xz-fallen.xz*1.6)))+.38*sw_gust(root.xz,TIME);
+    tone*=mix(1.,mix(.50,1.34,sheet),smoothstep(.35,.90,weather.y));
     vec3 in_=abs(root-cave)-cave_half-vec3(0.,.5*len,0.);
     tone*=step(0.,max(in_.x,max(in_.y,in_.z)));
     ink=step(.66,fract(7.31*INSTANCE_CUSTOM.x+3.17*INSTANCE_CUSTOM.z));

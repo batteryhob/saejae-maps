@@ -30,6 +30,26 @@ func curve(a:float, harmonics:Array)->float:
 		sum+=h[0]*sin(a*h[1]+h[2])
 	return sum
 
+# The other ridges of the belt whose slopes this crest passes over. x: 1 while the crest stands
+# well clear of the slope, 0 where it goes under it, y: height of the other ridge.
+# The mist climbs each ridge by its own height, so where two meet they have to agree on it.
+# Otherwise the falling end shows as a straight cut, dark on one side and lost on the other.
+func passes(ridges:Array,own:Dictionary,a:float,cap:float,radius:float,wide:float)->PackedVector2Array:
+	var met=PackedVector2Array()
+	for other in ridges:
+		if is_same(other,own):continue
+		var u:float=.5*angle_difference(other.middle,a)/other.half+.5
+		if u<=0. or u>=1.:continue
+		var at:float=u*(other.caps.size()-1)
+		var i:int=int(at)
+		var down:float=(lerpf(other.radii[i],other.radii[i+1],at-i)-radius)/wide
+		if down<0.:down/=-.55
+		if down>=1.:continue
+		var top:float=lerpf(other.caps[i],other.caps[i+1],at-i)
+		var clear:float=smoothstep(4.,58.,cap-lerpf(top,-54.,pow(down,.82)))
+		if clear<1.:met.append(Vector2(clear,top))
+	return met
+
 func massif(root,layer,snow,profile:Callable):
 	var belt:Dictionary=BELTS[layer]
 	var far:float=belt.r
@@ -48,8 +68,8 @@ func massif(root,layer,snow,profile:Callable):
 	var crest=PackedVector2Array() # x: steps across the ridge, 0 on the crest. y: height in 100 m.
 	var normals=PackedVector3Array()
 	var index=PackedInt32Array()
+	var ridges=[]
 	for k in count:
-		var first:int=vert.size()
 		var middle:float=TAU*(float(k)+rng.randf_range(-.24,.24))/float(count)
 		var half:float=.5*belt.long*(1. if ring else rng.randf_range(.86,1.16))
 		var summit:float=rng.randf_range(.34,.66)
@@ -58,6 +78,8 @@ func massif(root,layer,snow,profile:Callable):
 		var rake:float=rng.randf_range(.25,.75)*(1. if rng.randf()<.5 else -1.)
 		var ph:Array[float]=[]
 		for i in 9:ph.append(rng.randf()*TAU)
+		var caps=PackedFloat32Array()
+		var radii=PackedFloat32Array()
 		for i in along:
 			var u:float=float(i)/float(along if ring else along-1)
 			var a:float=middle+half*(2.*u-1.)
@@ -78,9 +100,22 @@ func massif(root,layer,snow,profile:Callable):
 				var dome:float=.080*(absf(sin(PI*8.3*u+ph[4]))-.64)+.032*(absf(sin(PI*19.1*u+ph[5]))-.64)
 				cap=high*(bulk+(wave+crag*dome)*smoothstep(0.,.34,bulk))
 				radius=far+skew*(2.*u-1.)+curve(u*TAU,[[11.,1.3,ph[6]],[5.,3.7,ph[7]]])
-			var way=Vector3(sin(a),0.,cos(a))
+			# Scaled here, not when the rows are laid: passes() has to compare the crests as they stand.
 			if profile.is_valid():
-				cap*=profile.call(layer,way*radius)
+				cap*=profile.call(layer,Vector3(sin(a),0.,cos(a))*radius)
+			caps.append(cap)
+			radii.append(radius)
+		ridges.append({"middle":middle,"half":half,"rake":rake,"ph":ph,"caps":caps,"radii":radii})
+	for ridge in ridges:
+		var first:int=vert.size()
+		var ph:Array[float]=ridge.ph
+		var rake:float=ridge.rake
+		for i in along:
+			var a:float=ridge.middle+ridge.half*(2.*float(i)/float(along if ring else along-1)-1.)
+			var cap:float=ridge.caps[i]
+			var radius:float=ridge.radii[i]
+			var met:=passes(ridges,ridge,a,cap,radius,wide)
+			var way=Vector3(sin(a),0.,cos(a))
 			var s:float=a*far
 			for j in rows:
 				var v:float=DOWN[j]
@@ -90,7 +125,9 @@ func massif(root,layer,snow,profile:Callable):
 				var dist:float=radius-v*wide*(1. if v>0. else .55)-signf(v)*spur*26.*sqrt(t)*(1.-.35*t)
 				var y:float=-54. if t>=1. else lerpf(cap,-54.,pow(t,.82))+spur*22.*sin(PI*minf(1.,1.12*t))
 				vert.append(AXIS+way*dist+Vector3.UP*y)
-				uv.append(Vector2(clampf((radius-880.)/500.,0.,1.),clampf((y-46.)/maxf(60.,cap-46.),0.,1.)))
+				var up:float=(y-46.)/maxf(60.,cap-46.)
+				for slope in met:up=lerpf((y-46.)/maxf(60.,slope.y-46.),up,slope.x)
+				uv.append(Vector2(clampf((radius-880.)/500.,0.,1.),clampf(up,0.,1.)))
 				crest.append(Vector2(v,y*.01))
 		for i in along:
 			var before:int=(i+along-1)%along if ring else maxi(0,i-1)

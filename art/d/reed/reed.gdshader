@@ -9,6 +9,7 @@ varying vec3 world_n;
 varying vec3 direct;
 varying float height;
 #include "res://art/shared/season/near_fade.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 void vertex() {
     // All points on a stem and its leaf bases share the same displacement.
@@ -16,9 +17,7 @@ void vertex() {
     world_p=p;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     height=max(0.,VERTEX.y);
-    float phase=TIME*1.52+.78*p.x+.41*p.z;
-    float breeze=sin(phase+.54*sin(1.84*TIME+.55*p.z))+.39*sin(phase*1.9-p.y*1.8);
-    VERTEX.xz+=wind*.068*height*height*vec2(breeze,.36*sin(phase+.33));
+    VERTEX.xz+=wind*.068*height*height*sw_turn(MODEL_MATRIX,sw_bough(MODEL_MATRIX[3].xz,MODEL_MATRIX[3].xz,height,TIME));
     if(COLOR.b>.8 && (!autumn || winter))VERTEX=vec3(0.);
     VERTEX=brush_aside(VERTEX,MODEL_MATRIX,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
     VERTEX*=near_scale(MODEL_MATRIX[3].xz,INSTANCE_CUSTOM.rg);
@@ -45,10 +44,6 @@ void fragment(){
         float stripe=1.-smoothstep(.036,.073+min(.2,fwidth(UV.x)),abs(UV.x-.48));
         pigment*=1.-.14*stripe;
         pigment*=.90+.13*smoothstep(.02,.71,UV.y);
-        // 기준서 1. The same line as the grass and the stones on the bank.
-        float lit_side;
-        float line=ss_ribbon(p,UV.x,3.9*wash,lit_side);
-        pigment=ss_hold(pigment,.55*line*ss_carry(length(VERTEX)));
     }else{
         pigment=lay3(vec3(.350,.150,.235),vec3(.645,.300,.300),vec3(.935,.605,.370),.27*COLOR.r+.63*UV.y+.17*key+.22*wash);
     }

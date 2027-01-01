@@ -18,7 +18,7 @@ python3 tools/woodland/placement/refit/refit.py --before ../before --game . --ou
 2. 새 비탈에 선 나무와 발에 걸리는 바위, 지정한 여울에서 게임 카메라를 수관 속에 넣는 나무, 지정한 시선을 절반 넘게 가리는 나무를 일감에 더한다.
 3. [`spots.gd`](spots.gd)가 근처의 허용 자리를 가까운 순서로 적는다. 길, 물가, 벼랑, 경사, 바위, 정자, 줄기 간격, 단서의 시선을 지키고 실제 모델이 지면과 바위에 닿지 않는 첫 자리로 옮긴다. 12 m 안에 없으면 24 m까지 찾고, 그래도 없는 장식 나무만 뺀다. 고정 소나무가 걸리면 멈춘다.
 4. 새 지형과 닿는 나무는 기존 검사기 [`solve.cpp`](../solver/solve.cpp)의 방향과 기울기로 고친다. `COUNT` 한 줄만 남을 때까지 되풀이한다.
-5. A–C와 F는 풀과 낮은 꽃을 모두 펼쳐([`runtime/meadow.gd`](../runtime/meadow.gd)) 원본 맵에는 없던 접촉만 비킨다. G–I의 풀은 실행 중에 `footing.gd`가 비킨다.
+5. A–C와 F는 풀과 낮은 꽃을 모두 펼쳐([`runtime/meadow.gd`](../runtime/meadow.gd)) 원본 맵에는 없던 접촉만 비킨다. 계절 빛으로 돌린 풀의 셰이더는 경로의 `turned/` 뒤에 적힌 원본으로 알아본다. G–I의 풀은 실행 중에 `footing.gd`가 비킨다.
 6. 접지 음영 `contact.res`와 수관·물가·햇빛·뿌리 음영 `wash.res`를 새 지형과 실제 물가에서 다시 굽는다.
 
 옮긴 나무는 모든 맵에서 `art/shared/groves/<맵>.json`에 적는다. 원본 행을 남기므로 수종, 크기, 방향, 수형이 그대로다. 뺀 돌은 `clearance.json`의 배율 0이다.

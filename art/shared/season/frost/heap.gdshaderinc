@@ -3,14 +3,14 @@
 // 부르는 쪽이 paper, vale, vale_bounds를 먼저 선언한다.
 #ifndef STILL_HEAP
 #define STILL_HEAP
-const vec2 STILL_WIND = vec2(.904,.427); // 풀이 눕는 쪽과 같다(meadow.gdshaderinc)
+#include "res://art/shared/season/wind.gdshaderinc"
 
 float still_level(vec3 at_){
     return clamp(textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.).b-2.,0.,1.);
 }
 // 바람이 부는 쪽과 그 옆
 vec2 still_lee(vec2 p_){
-    return vec2(dot(p_,STILL_WIND),dot(p_,vec2(-STILL_WIND.y,STILL_WIND.x)));
+    return vec2(dot(p_,SW_WAY),dot(p_,SW_SIDE));
 }
 #ifdef STILL_GROUND
 uniform vec2 snow_feet = vec2(-9999.);

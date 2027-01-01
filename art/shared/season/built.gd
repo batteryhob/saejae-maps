@@ -18,15 +18,15 @@ const WISH = preload("res://seonghwang/wish.gdshader")
 const BRUSH := '#include "res://art/shared/season/sansu.gdshaderinc"'
 const FALL := {
 	"jeongja/pavilion.gdshader": {  # 기와(2)와 화강암(3)
-		"colour=ss_hold(max(colour,": """float cover=pigment==2||pigment==3?ss_cap(n.y,load,.7*splash+.3*hand,ss_left(world_p)):0.;
+		"colour=max(colour,vec3(.02));": """float cover=pigment==2||pigment==3?ss_cap(n.y,load,.7*splash+.3*hand,ss_left(world_p)):0.;
     colour=ss_capped(colour,cover,tilt,splash);
-    colour=ss_hold(max(colour,""",
+    colour=max(colour,vec3(.02));""",
 		"ss_shade(colour,0.)": "ss_shade(colour,cover)",
 	},
 	# 길 표식은 정자에서 글씨와 얼굴을 더한 별도 셰이더다. 복두와 날개(4),
 	# 기둥 끝(0), 글판(6)의 윗면만 받는다. 이정표 앞뒤의 윗모서리에는 눈턱을 남긴다.
 	"waymark/painted/pavilion.gdshader": {
-		"colour=ss_hold(max(colour,": """float cover=0.;
+		"colour=max(colour,vec3(.02));": """float cover=0.;
     if(way_kind==4 || way_kind==0 || way_kind==6){
         float left=ss_left(world_p);
         float fleck=.47*splash+.28*hand+.25*brush;
@@ -39,7 +39,7 @@ const FALL := {
         }
     }
     colour=ss_capped(colour,cover,tilt,splash);
-    colour=ss_hold(max(colour,""",
+    colour=max(colour,vec3(.02));""",
 		"ss_shade(colour,0.)": "ss_shade(colour,cover)",
 	},
 	"art/d/stone/stone.gdshader": {  # 산의 바위는 윗면이 다 희다. 지은 돌은 지붕처럼 그 자리의 추위를 따른다

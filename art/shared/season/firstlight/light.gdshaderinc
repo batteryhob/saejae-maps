@@ -25,6 +25,9 @@ vec3 fl_lit(vec3 c_){
 vec3 fl_shade(vec3 c_){
     vec3 own_=c_*fl_three(vec3(.360,.425,.625),vec3(.740,.715,.815),vec3(.880,.815,.925));
     own_*=mix(vec3(1.),fl_three(vec3(1.220,.970,.780),vec3(1.050,.985,.910),vec3(1.)),fl_ochre(c_));
+    // 그늘진 흙은 이미 식어 온기로는 가려낼 수 없다. 붉은 기가 푸른 기보다 앞서는지를 보고 흙빛을 되살린다. 꽃의 분홍과 눈은 그대로다.
+    own_*=mix(vec3(1.),fl_three(vec3(1.080,1.,.880),vec3(1.120,1.040,.840),vec3(1.200,1.130,.780)),
+        smoothstep(-.002,.026,c_.r-c_.g)*(1.-smoothstep(.03,.11,c_.b-c_.g)));
     vec3 one_=dot(c_,FL_LUM)*fl_three(vec3(.290,.420,.760),vec3(.640,.700,.900),vec3(.800,.800,.980));
     return mix(own_,one_,fl_one(.20,.20,.14))+fl_three(vec3(.014,.024,.054),vec3(.020,.022,.040),vec3(.034,.016,.030));
 }
@@ -89,11 +92,10 @@ vec3 fl_hearth(vec3 at_){
 vec4 fl_veil(vec3 at_,float metres_,vec3 lens_,out float open_){
     vec4 g_=textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.);
     open_=mix(1.,smoothstep(-3.,3.,at_.y-g_.a),smoothstep(26.,42.,metres_));
-    float stir_=clamp((textureLod(paper,at_.xz*.0027+vec2(.31,.17),5.).r-.57)*8.,-1.,1.);
-    float h_=at_.y-g_.r+7.*stir_;
+    float h_=at_.y-g_.r+ss_bank(at_);
     float waist_=clamp(.56*g_.g,12.,64.);
     float low_=(.66*smoothstep(32.,128.,metres_)+.12*smoothstep(170.,420.,metres_))
-        *(1.-smoothstep(.05*waist_,waist_,h_))*smoothstep(8.,28.,g_.g);
+        *(1.-smoothstep(.26*waist_,.88*waist_,h_))*smoothstep(8.,28.,g_.g);
     low_*=fl_one(.80,1.,1.);
     float air_=.76*(1.-exp(-max(metres_-26.,0.)/290.));
     air_*=1.-.16*smoothstep(24.,90.,h_);
@@ -161,9 +163,8 @@ vec3 fl_far(vec3 c_,vec3 at_,vec3 lens_){
     vec3 pale_=mix(fl_three(vec3(.350,.470,.750),vec3(.660,.690,.840),vec3(.930,.860,.870)),fl_low(toward_),fl_one(.25,.45,.55));
     return mix(deep_,pale_,smoothstep(.48,.99,l_));
 }
-// 먹선. 한낮의 먼 먹은 밤 산보다 밝다. 시각에 맞춰 짙은 쪽빛으로 되돌린다.
+// 먹선. 한낮의 먼 먹은 밤 산보다 밝다. 시각에 맞춰 더 짙게 하되 색은 한낮과 같은 무채 먹색이다.
 vec3 fl_sumi(float metres_){
-    return mix(fl_three(vec3(.060,.105,.250),vec3(.170,.240,.430),vec3(.300,.350,.530)),
-        fl_three(vec3(.030,.055,.130),vec3(.060,.100,.195),vec3(.090,.125,.225)),exp(-metres_/110.));
+    return vec3(mix(fl_one(.106,.239,.352),fl_one(.055,.098,.125),exp(-metres_/110.)));
 }
 #endif

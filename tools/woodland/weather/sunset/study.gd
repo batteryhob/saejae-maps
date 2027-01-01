@@ -178,7 +178,7 @@ func _turn() -> void:
 	stone.set_shader_parameter("autumn", true)
 	var ground: Shader = load(home.path_join("ground.gdshader"))
 	var litter := _litter(stands)
-	for skin: ShaderMaterial in [grove.land, grove.cliff]:
+	for skin: ShaderMaterial in [grove.land, grove.cliff, grove.backdrop]:
 		skin.shader = ground
 		skin.set_shader_parameter("litter", litter)
 
@@ -191,7 +191,7 @@ func _is_gold(at: Vector3) -> bool:
 
 
 # C의 잎 진 자작 자리에 게임의 단풍과 황엽 메시를 세운다. 변환은 옮기지 않고 이름만 바꾼 뒤
-# 게임의 거리별 묶음, 뿌리 보정, 그림자 경로로 다시 제출한다.
+# 게임의 거리별 묶음과 그림자 경로로 다시 제출한다.
 func _leaf_out(stands: Dictionary) -> void:
 	for species: String in SLIM:
 		for lod in 3:
@@ -204,7 +204,7 @@ func _leaf_out(stands: Dictionary) -> void:
 				continue
 			for t: Transform3D in rows[key]:
 				var species := "gold" if _is_gold(t.origin) else "maple"
-				rows.get_or_add("%s_0_%s" % [species, key.get_slice("_", 2)], []).append(t)
+				rows.get_or_add("%s_0_%d" % [species, int(key.get_slice("_", 2)) % 3], []).append(t) # 좁힌 단풍은 0~2번뿐이다
 				stands[species].append(t)
 			rows.erase(key)
 

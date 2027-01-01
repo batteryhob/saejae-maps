@@ -40,18 +40,13 @@ func _input(e:InputEvent) -> void:
         else: return
         get_viewport().set_input_as_handled()
 
-# Only the pavilion's silhouette and Fresnel-like edge wash change.
+# Only the pavilion's silhouette changes.
 func set_ink(on:bool) -> void:
     var structure = get_parent().get_node("JeongjaD/Structure")
     if not structure.has_meta("fitted"): return
     ink_enabled=on
     for part in structure.find_children("*","MeshInstance3D",true,false):
-        if part.name==&"Meok":
-            part.visible=on
-        else:
-            for i in part.mesh.get_surface_count():
-                var mat=part.get_active_material(i)
-                if mat is ShaderMaterial: mat.set_shader_parameter("edge_ink",float(on))
+        if part.name==&"Meok": part.visible=on
 
 # Control colour marks independently of outline width, visibility and lighting.
 func set_brush(on:bool) -> void:

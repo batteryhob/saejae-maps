@@ -6,6 +6,7 @@ float dab(vec2 at_){
 void vertex(){
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+    if(wall)NORMAL=ss_swell(COLOR,NORMAL);
 #ifdef STILL_LAND
     still_up=0.;
     if(!wall){

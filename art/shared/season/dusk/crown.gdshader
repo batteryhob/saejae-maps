@@ -6,7 +6,7 @@ shader_type spatial;
 // SS_BACK: ink.gd가 거는 먹 사본. 뜻은 게임의 leaves.gdshader와 같다.
 #ifdef SS_BACK
 render_mode cull_disabled, unshaded, depth_draw_never, shadows_disabled, fog_disabled;
-varying float size;
+varying flat vec4 rooted; // 밑동의 자리와 심은 크기. 한 그루의 몸을 여기서 세운다
 #else
 render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
 #endif
@@ -16,6 +16,7 @@ uniform bool gold = false; // 거짓이면 붉은 단풍, 참이면 노란 단�
 uniform float wind = 1.;
 varying flat vec2 own; // x 나무마다의 빛깔, y 나무마다의 명도
 #include "res://art/shared/season/crown.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/dusk/light.gdshaderinc"
 #include "res://art/shared/season/sansu_crown.gdshaderinc"
 #include "res://art/d/forest/silhouette.gdshaderinc"
@@ -31,13 +32,11 @@ void vertex(){
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     sc_volume=sc_envelope(VERTEX,MODEL_NORMAL_MATRIX,MODEL_MATRIX[3].xz,false);
     own=ss_hash(floor(MODEL_MATRIX[3].xz*4.));
-    float phase=TIME*1.52+world_p.x*.78+world_p.z*.41;
-    float wave=sin(phase+.54*sin(TIME*1.84+world_p.z*.55))+.46*sin(phase*1.9-world_p.y*1.8);
     float rise=(.032+.007*VERTEX.y)*COLOR.b;
-    VERTEX.xz+=wind*rise*vec2(wave,.35*sin(phase+.33));
+    VERTEX.xz+=wind*rise*sw_turn(MODEL_MATRIX,sw_bough(world_p.xz,MODEL_MATRIX[3].xz,VERTEX.y,TIME));
 #ifdef SS_BACK
     vec3 seen=(VIEW_MATRIX*MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-    size=length(MODEL_MATRIX[1].xyz);
+    rooted=vec4(MODEL_MATRIX[3].xyz,length(MODEL_MATRIX[1].xyz));
     POSITION=ss_swell(PROJECTION_MATRIX*vec4(seen,1.),mat3(VIEW_MATRIX)*sc_volume.xyz,ss_brush(length(seen)),PROJECTION_MATRIX,VIEWPORT_SIZE);
     if(PROJECTION_MATRIX[3][3]!=0.||distance(MODEL_MATRIX[3].xyz,INV_VIEW_MATRIX[3].xyz)>240.)POSITION=vec4(2.,2.,2.,1.);
 #endif
@@ -48,8 +47,10 @@ void fragment(){
     if (PROJECTION_MATRIX[3][3]==0. && -VERTEX.z<7.72 && body_line(VERTEX,VIEW_MATRIX,INV_VIEW_MATRIX)>.0)discard;
     float d=length(VERTEX);
 #ifdef SS_BACK
+    float size=rooted.w;
     float width=.85*ss_brush(d)*ss_touch(world_p,d)*min(1.,1.4*size);
-    float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,width,1.4*size,4.*size,ss_span(.8*size,d,PROJECTION_MATRIX),PROJECTION_MATRIX)*(1.-smoothstep(170.,235.,d));
+    float ink=ss_meok_tree(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,INV_VIEW_MATRIX[3].xyz,world_p,rooted,width,
+        .3*size+.01*d,4.*size,ss_span(.8*size,d,PROJECTION_MATRIX),PROJECTION_MATRIX)*(1.-smoothstep(170.,235.,d));
     if(ink<.04)discard;
     ALBEDO=ss_sumi(d);
     ALPHA=ink*ss_load(d)*ss_near_gain(SS_TREE_INK,d);

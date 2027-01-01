@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""게임에서 살아 있는 나무의 크기, 찌그러짐, 뿌리와 배치 검사. numpy와 scipy 필요.
+"""게임에 서 있는 산 나무와 탄 나무의 크기, 찌그러짐, 밑동과 배치 검사. numpy와 scipy 필요.
 
 godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/small_trees.gd -- abcdefghijklmno /tmp/forest
 python3 -B tools/woodland/audit/small_trees.py /tmp/forest --out /tmp/trees
@@ -7,7 +7,7 @@ python3 -B tools/woodland/audit/small_trees.py /tmp/forest --out /tmp/trees
   --baseline /tmp/old/trees.csv  이전 검사에 없던 경고를 실패로 처리
 
 trees.csv는 전수, review.csv는 검수 후보. 작은 나무와 길/지물 주변은 관찰 대상으로만 둔다.
-찌그러짐, 수관 파묻힘, 뜬 밑동이 있으면 실패한다. 2는 입력 오류.
+찌그러짐, 수관 파묻힘, 뜬 나무, 드러난 밑단, 묻혔다 다시 나온 밑동이 있으면 실패한다. 2는 입력 오류.
 """
 import argparse
 import csv
@@ -21,34 +21,32 @@ import numpy as np
 from scipy.spatial import ConvexHull, cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from tools.woodland.audit.foot import COUNT, measure, read
+from tools.woodland.audit.rooting import Land, follow
 from tools.woodland.placement.refit.bins import bend
 
 MAPS = 'abcdefghijklmno'
+# 수집기가 나누어 적는 나무. 심은 나무, 별도 장면의 소나무, D 절벽 위 세 그루, 선 채 탄 나무. 불이 지나간 맵은 BURNT다.
+KINDS, BURNT = ('rows', 'fixed', 'crest', 'burnt'), 'kl'
 # 짧은 소나무와 작은 교목을 함께 본다.
 SMALL_HEIGHT, SMALL_SCALE = 4.7, .65
 # 같은 원본을 서로 다른 방위에서 비교한다. 기울기 때문에 드러나는 폭도 포함한다.
 ANGLES = np.arange(16) * math.pi / 16
 AXES = np.array([np.cos(ANGLES), np.sin(ANGLES)])
+# 묻혔다가 다시 나온 데가 3 cm를 넘으면 줄기에서 떨어진 조각으로 보인다. 묻혔다고 보는 높이는 foot.py의 SUNK다.
+AGAIN = .03
+BATCH = 64  # 메모리를 아끼려고 한 번에 세워 보는 나무의 수
 
 
-class Terrain:
-    """src/geo/ground.gd의 삼각형 선택. 격자 밖은 추정하지 않는다."""
+class Terrain(Land):
+    """맵의 지면. 격자 밖은 추정하지 않는다."""
     def __init__(self, header, raw):
-        offset, x, z, self.cell, nx, nz = header
-        self.origin = np.array([x, z])
-        self.heights = np.frombuffer(raw, '<f4', offset=offset).reshape(nz, nx)
+        offset, x, z, cell, nx, nz = header
+        super().__init__(np.frombuffer(raw, '<f4', count=int(nx*nz), offset=int(offset)).reshape(int(nz), int(nx)), (x, z), cell)
 
     def at(self, points):
-        x, z = ((points - self.origin) / self.cell).T
-        grid = self.heights
-        nz, nx = grid.shape
-        valid = (x >= 0) & (x <= nx-1) & (z >= 0) & (z <= nz-1)
-        i, j = np.clip(x.astype(int), 0, nx-2), np.clip(z.astype(int), 0, nz-2)
-        u, v = x - i, z - j
-        a, b, c, d = (grid[j+dj, i+di].astype(float) for dj in (0, 1) for di in (0, 1))
-        ad = np.where(u >= v, a+(b-a)*u+(d-b)*v, a+(d-c)*u+(c-a)*v)
-        bc = np.where(u+v <= 1, a+(b-a)*u+(c-a)*v, d+(c-d)*(1-u)+(b-d)*(1-v))
-        return np.where(valid, np.where(abs(a-d) <= abs(b-c), ad, bc), np.nan)
+        grid = (points - self.origin) / self.cell
+        return np.where(((grid >= 0) & (grid <= self.last)).all(-1), self.soil(points)[0], np.nan)
 
 
 def closest(points, labels, starts, ends):
@@ -78,11 +76,66 @@ def profile(raw, surfaces, tag):
     return hull, top, verts[verts[:, 1] >= .4 * top]
 
 
+def axes(row):
+    """배치 행의 x, y, z 축. D의 독립 장면은 두 수평 축의 크기가 서로 다르다."""
+    a, b, c, h, d = row[4:9]
+    zx, zz = row[12:] or (-b, a)
+    return np.array([[a, 0, b], [c, h, d], [zx, 0, zz]])
+
+
+def stands(raw, rows, woods, land):
+    """모델과 거리마다 (모델, 거리, 그 모델로 선 나무의 번호, 줄기 그물의 점, 면, seat). 나무는 굽은 꼴과 BATCH로 나누어 준다.
+    seat에 점 번호를 넣으면 나무마다 그 점이 게임에서 서는 자리를 준다. 줄기 셰이더와 같이 먼저 굽히고 땅에 앉힌다."""
+    for model, tiers in woods.items():
+        groups = {}
+        for i, r in enumerate(rows):
+            if r[0] == model:
+                groups.setdefault(r[9], []).append(i)
+        channel, thick = (0, .216) if model.startswith('birch') else (1, .30)
+        for lod, (at, n, m) in enumerate(tiers):
+            verts, normals = np.frombuffer(raw, '<f4', count=6*n, offset=at).reshape(2, n, 3).astype(float)
+            girth = np.frombuffer(raw, '<f4', count=4*n, offset=at+24*n).reshape(n, 4)[:, channel]
+            faces = np.frombuffer(raw, '<i4', count=m, offset=at+40*n).reshape(-1, 3)
+            for tag, trees in groups.items():
+                bent = bend(verts, tag)
+                for k in range(0, len(trees), BATCH):
+                    who = np.array(trees[k:k+BATCH])
+                    foot = np.array([rows[i][1:4] for i in who])[:, None]
+                    turn = np.array([axes(rows[i]).T for i in who])[:, None]
+                    yield model, lod, who, verts, faces, lambda ids: follow(land, bent[ids], normals[ids], girth[ids], thick, turn, foot)
+
+
+def grounded(raw, rows, woods, land):
+    """나무마다 세 거리의 모델을 모두 세워 잰다. 땅속에 둔 밑단이 땅 위로 가장 높이 나온 만큼(음수는 묻힌 깊이)과,
+    밑동이 땅에 묻힌 뒤 줄기와 떨어져 다시 나온 가장 큰 높이, 그 거리 단계, 자리. 다시 나오지 않으면 0이다."""
+    if short := [model for model, tiers in woods.items() if len(tiers) != 3]:
+        raise ValueError(f'세 거리의 줄기가 다 적혀 있지 않은 모델 {short}')
+    bare, again = np.full(len(rows), -np.inf), [(0., None, None, None, None)] * len(rows)
+    feet, lobes = {}, {}
+    for model, lod, who, verts, faces, seat in stands(raw, rows, woods, land):
+        if (model, lod) not in feet:
+            try:
+                faces, rim, count = read(verts, faces)
+            except ValueError as error:
+                raise ValueError(f'{model} 거리 {lod}의 밑동을 읽지 못했다. {error}') from None
+            if count != lobes.setdefault(model, count) or not COUNT[0] <= count <= COUNT[1]:
+                raise ValueError(f'{model} 거리 {lod}의 갈래 {count}개, 근경 {lobes[model]}개. 같은 수로 {COUNT[0]}~{COUNT[1]}개여야 한다')
+            ids, faces = np.unique(faces, return_inverse=True)
+            feet[model, lod] = ids, faces.reshape(-1, 3), np.searchsorted(ids, rim)
+        ids, faces, rim = feet[model, lod]
+        hem, loose = measure(land, seat(ids), verts[ids, 1], faces, rim)
+        bare[who] = np.maximum(bare[who], hem)
+        for i, (high, *at) in zip(who, loose):
+            if high > again[i][0]:
+                again[i] = high, lod, *at
+    return bare, again
+
+
 def is_small(height, sy, width):
     return height <= SMALL_HEIGHT or sy <= SMALL_SCALE or width <= .5
 
 
-def flags(height, sy, width, sink, buried):
+def flags(height, sy, width, sink, buried, bare, again):
     small = is_small(height, sy, width)
     warning = []
     if width < .45 and width / sy <= .80001:
@@ -91,6 +144,10 @@ def flags(height, sy, width, sink, buried):
         warning.append('buried')
     if sink is not None and sink < -.02:
         warning.append('floating')
+    if bare > .02:
+        warning.append('bared')
+    if again > AGAIN:
+        warning.append('resurfaced')
     return small, '+'.join(warning)
 
 
@@ -98,11 +155,11 @@ def scan(folder, k):
     source = json.loads((folder / f'{k}.json').read_text())
     raw = (folder / f'{k}.bin').read_bytes()
     terrain = Terrain(source['height'], raw)
-    rows = source['rows'] + source['fixed'] + source['crest']
     solids = {(float(np.float32(x)), float(np.float32(z))): (f'{name}[{n}]', y)
               for name, n, x, y, z in source['solids']}
     if not source['rows'] or (k == 'd' and len(source['crest']) != 3):
         raise ValueError(f'{k} 나무 표가 비어 있거나 절벽 나무 수가 다르다')
+    kinds, rows = zip(*[(kind, r) for kind in KINDS for r in source.get(kind, [])])
     points = np.array([[r[1], r[3]] for r in rows])
     soil = terrain.at(points)
     labels, starts, ends = zip(*[(name, a, b) for name, line in source['trails'].items()
@@ -111,21 +168,22 @@ def scan(folder, k):
     sites = list(source['places'].values())
     place, site_d = closest(points, source['places'], sites, sites)
     neighbours, others = cKDTree(points).query(points, k=2)
+    seat = Terrain([source['seat'], *source['height'][1:]], raw)
+    bare, again = grounded(raw, rows, source['woods'], seat)
     models = {}
     seen = set()
-    for i, (model, x, y, z, a, b, c, h, d, tag, sx, sz, root, depth, *z_axis) in enumerate(rows):
+    for i, (model, x, y, z, a, b, _, h, _, tag, sx, sz, *_) in enumerate(rows):
         if (sx, sz) in seen or h <= 0 or not math.isfinite(h) or math.hypot(a, b) <= 0:
             raise ValueError(f'{k} 나무 중복 또는 잘못된 배율 {model} {sx} {sz}')
         seen.add((sx, sz))
-        if (model, tag) not in models:
-            models[model, tag] = profile(raw, source['models'][model], tag)
-        hull, top, crown = models[model, tag]
-        # D의 독립 장면은 두 수평 축의 크기가 서로 다르다.
-        z_axis = z_axis or [-b, a]
-        basis = np.array([[a, b], [c, d], z_axis])
+        burnt = kinds[i] == 'burnt'
+        if (model, tag, burnt) not in models:  # 탄 나무에는 잎이 없다
+            models[model, tag, burnt] = profile(raw, source['models'][model][:1 if burnt else None], tag)
+        hull, top, crown = models[model, tag, burnt]
+        basis = axes(rows[i])[:, [0, 2]]
         spans = np.ptp((hull @ basis) @ AXES, axis=0)
-        width = min(math.hypot(a, b), math.hypot(*z_axis))
-        crest = i >= len(source['rows']) + len(source['fixed'])
+        width = np.linalg.norm(basis[[0, 2]], axis=1).min()
+        crest = kinds[i] == 'crest'
         label, base = solids.pop((x, z), ('', None))
         # M 큰벽처럼 골짜기 격자 위에 별도 절벽을 세운 곳은 지물의 고도를 쓴다.
         floor = soil[i]
@@ -140,12 +198,13 @@ def scan(folder, k):
         if ref == 'grid' and is_small(height, h, width):
             ground = terrain.at(crown @ basis + points[i])
             buried = np.mean(crown[:, 1] * h + y < ground - .1)
-        small, warning = flags(height, h, width, sink, buried)
+        small, warning = flags(height, h, width, sink, buried, bare[i], again[i][0])
         other = rows[others[i, 1]]
         focus = small and (site_d[i] <= 10 or path_d[i] <= 5)
-        yield dict(map=k, model=model, x=x, z=z, seed_x=sx, seed_z=sz, y=y, solid=label, floor=ref,
+        yield dict(map=k, model=model, x=x, z=z, seed_x=sx, seed_z=sz, y=y, solid=label, burnt=int(burnt), floor=ref,
                    height=height, min_width=spans.min(), max_width=spans.max(), scale_y=h,
-                   scale_xz=width, ratio=width/h, root_sink=sink, root_retract=root, root_depth=depth,
+                   scale_xz=width, ratio=width/h, root_sink=sink, root_bare=bare[i],
+                   **dict(zip(('root_again', 'again_lod', 'again_x', 'again_y', 'again_z'), again[i])),
                    buried_part=buried if small and ref == 'grid' else None,
                    trail=trail[i], trail_m=path_d[i], place=place[i], place_m=site_d[i],
                    closest=other[0], closest_m=neighbours[i, 1], closest_x=other[1], closest_z=other[3],
@@ -171,7 +230,8 @@ def run(args):
     rows = []
     for k in maps:
         block = list(scan(args.raw, k))
-        print(k, len(block), 'solids', sum(bool(r['solid']) for r in block), 'small', sum(r['small'] for r in block), 'focus', sum(r['focus'] for r in block),
+        burnt = sum(r['burnt'] for r in block)
+        print(k, len(block) - burnt, 'burnt', burnt, 'solids', sum(bool(r['solid']) for r in block), 'small', sum(r['small'] for r in block), 'focus', sum(r['focus'] for r in block),
               'warnings', dict(Counter(r['warning'] for r in block if r['warning'])), flush=True)
         rows.extend(block)
     for row in rows:
@@ -185,7 +245,12 @@ def run(args):
             writer = csv.DictWriter(f, fieldnames=rows[0].keys())
             writer.writeheader()
             writer.writerows(subset)
-    print('trees', len(rows), 'review', len(review), 'new', sum(bool(r['new']) for r in rows))
+    burnt = Counter(r['map'] for r in rows if r['burnt'])
+    fire = sum(burnt.values())
+    print('trees', len(rows) - fire, 'burnt', fire, 'review', len(review), 'new', sum(bool(r['new']) for r in rows))
+    lost = ''.join(k for k in maps if k in BURNT and not burnt[k])
+    if lost:
+        raise ValueError(f'탄 나무가 적혀 있지 않은 맵 {lost}. small_trees.gd로 다시 모은다')
     return int(any(r['new'] for r in rows))
 
 

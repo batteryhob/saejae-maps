@@ -40,7 +40,7 @@ func _ready() -> void:
 	add_child(tower)
 	# 정자의 비탈용 주춧돌 보정은 생략한다. 관문 마루는 수평 석축 위에 있다.
 	var board := Sign.mount(tower, key)
-	var ink := Finish.paint(tower)
+	var ink := Finish.paint(tower, self)  # 석축, 문루, 현판, 문짝이 한 몸이라 저희끼리 겹친 자리에는 먹선이 서지 않는다
 	var mat := board.get_surface_override_material(0) as ShaderMaterial
 	mat.set_shader_parameter("inscriptions", Sign.LETTERS)
 	mat.set_shader_parameter("inscription_row", Sign.NAMES.keys().find(key))
@@ -73,7 +73,7 @@ func _mount_doors(tower: Node3D, ink: Ink) -> void:
 	pair.name = "Doors"
 	pair.transform = tower.transform
 	for part: MeshInstance3D in pair.get_children():
-		ink.trace(part, "boulder")
+		ink.trace(part, "boulder", false, self)
 	_left = pair.get_node("Left")
 	_right = pair.get_node("Right")
 	_left.position = Vector3(-HINGE_X, 0, HINGE_Z)

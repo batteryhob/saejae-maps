@@ -19,30 +19,9 @@ varying float press;
 #include "res://art/shared/season/sansu_land.gdshaderinc"
 #include "res://art/shared/season/ground_wear.gdshaderinc"
 #include "res://art/shared/season/fall_wash.gdshaderinc"
+#include "res://art/shared/hydro/shoal.gdshaderinc"
 
 #include "res://art/shared/season/hill_surface.gdshaderinc"
-
-
-// 물가에 쌓인 모래는 D와 같은 색으로 칠한다. 젖은 자리에서는 먹을 한 겹 더 올린다.
-// margin_: 물가 마스크를 2 m로 뭉갠 값. 마스크의 변에서 .5이고 물 쪽으로 1이 된다. hand_: 한지의 wash, stroke, fibre, mass.
-// lay_: 모래가 얹힐 만큼 누운 정도. 선 자리는 0이라 바위 붓질이 그대로 남는다.
-void summer_bank(float key_,float ao_,float margin_,float lay_,vec4 hand_,
-                 inout vec3 lit_,inout vec3 dark_){
-    float reach_=margin_+.17*hand_.x+.05*hand_.w;
-    float belt_=lay_*smoothstep(.40,.60,smoothstep(.36,.66,reach_)+.17*hand_.z+.24*hand_.y);
-    if(belt_<.004)return;
-    vec3 silt_=mix(vec3(.640,.690,.690),vec3(.885,.840,.715),smoothstep(-.55,.60,hand_.y+.25*hand_.z));
-    // 볕이 드는 자리는 마른 붓이 종이를 남긴다.
-    silt_=mix(silt_,vec3(.955,.905,.785),.50*smoothstep(.06,.62,hand_.y+.30*hand_.z)*smoothstep(.30,.68,key_));
-    float glow_=mix(.84,1.04,smoothstep(.05,.75,key_+.12*hand_.y));
-    float soak_=smoothstep(.42,.60,smoothstep(.62,.94,reach_)+.19*hand_.z+.16*hand_.y);
-    float deep_=smoothstep(.42,.60,smoothstep(.80,.98,margin_)+.22*hand_.z-.20*hand_.y);
-    vec3 damp_=mix(vec3(1.),vec3(.530,.715,.890),soak_)*mix(vec3(1.),vec3(.620,.810,.850),deep_);
-    vec3 bed_=silt_*glow_*damp_;
-    bed_*=mix(vec3(.70,.81,.90),vec3(1.),ao_);
-    lit_=mix(lit_,bed_,belt_);
-    dark_=mix(dark_,ss_shade(bed_,0.),belt_);
-}
 
 void fragment(){
     vec3 p=world_p;
@@ -81,18 +60,18 @@ void fragment(){
     float soil=smoothstep(.685,.765,up);
     float path=hill_path(site.lane,n.y,wash,stroke,fibre);
 
-    float margin=0.;
-    float lay=0.;
+    float tread=path; // 사람이 밟은 길. 물가의 흙은 길을 덮지 않는다
+    float strand=0.; // 맵이 물가로 적어 둔 자리
     float turf=soil;
     if(summer_banks && (!wall || cap>0.)){
         // The surveyed water mask has a half-metre apron. Reveal the wet
         // mineral ground in it, easing into broken ochre above the waterline.
-        margin=textureLod(wash_field,uv,2.).g*inside;
+        float margin=textureLod(wash_field,uv,2.).g*inside;
         float shore=hill_shore(margin,wash,stroke,fibre);
         soil*=1.-.86*wet;
         // 누운 물가의 모래 사이로 흙과 풀이 비친다.
-        lay=smoothstep(.58,.74,n.y)*(wall?cap:1.);
-        turf=mix(soil,turf,lay);
+        turf=mix(soil,turf,smoothstep(.58,.74,n.y)*(wall?cap:1.));
+        strand=margin*(wall?cap:1.);
         path=max(path,shore*(wall?cap:1.));
     }
     // Snow lingers on cool sheltered faces. The trodden path stays earth.
@@ -138,7 +117,8 @@ void fragment(){
     float winter=smoothstep(.34,.60,thaw);
     float asleep=mix(.17*(1.-shoot),1.,winter);
     // Grass closes in on a path the snow has left, down to the line people walk.
-    float worn=hill_tread(site.lane,wash,stroke,fibre);
+    // 잔설이 녹는 B·C에서는 풀이 길을 끊지 않도록 가을(hill_tread)보다 넓게 남긴다.
+    float worn=smoothstep(.52,.84,site.lane+.24*stroke+.13*fibre+.10*wash);
     float trail=path*mix(1.,worn,cold*(1.-winter));
     float straw=cold*asleep*.86;
     if(deep){
@@ -170,7 +150,7 @@ void fragment(){
 #ifdef STILL_LAND
     still_drift(p,px,py,n,d,still_deep,snow,path,soil,vec4(wash,stroke,fibre,mass),lit,shade);
 #endif
-    if(lay>0.)summer_bank(sunlit,COLOR.r,margin,lay,vec4(wash,stroke,fibre,mass),lit,shade);
+    sh_shore(p,px,py,n,d,COLOR.r,snow,tread,strand,lit,shade);
 
     // 폭포가 적신 바위. 흙, 풀, 눈, 길은 그대로 둔다.
     fw_soak(p,px,py,n,d,(1.-soil)*(1.-snow)*(1.-path)*(1.-cap)*(1.-smoothstep(.62,.86,n.y)),lit,shade);

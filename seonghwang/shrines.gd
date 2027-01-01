@@ -41,7 +41,7 @@ func _ready() -> void:
 		house.global_transform = Transform3D(Basis.looking_at(-front), point)
 		for part: MeshInstance3D in house.find_children("*", "MeshInstance3D", true, false):
 			if part.name == &"Timber" or part.name in Pavilion.OUTLINED:
-				ink.trace(part, "boulder")
+				ink.trace(part, "boulder", false, house)
 		Pigments.paint(house)
 		house.add_child(_pads(level, house, pad))
 		Wear.lay(house, level, Wear.Site.SHRINE)

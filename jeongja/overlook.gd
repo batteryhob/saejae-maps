@@ -127,5 +127,4 @@ func _update_paint() -> void:
 			for i in part.mesh.get_surface_count():
 				var material := part.get_active_material(i)
 				if material is ShaderMaterial:
-					material.set_shader_parameter("edge_ink", float(ink))
 					material.set_shader_parameter("paint_load", house.brush_strength if brush else 0.0)

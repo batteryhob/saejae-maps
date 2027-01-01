@@ -12,6 +12,7 @@ varying vec3 n;
 varying vec3 q;
 
 #include "res://art/shared/season/crown.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_crown.gdshaderinc"
 #include "res://art/d/forest/silhouette.gdshaderinc"
@@ -21,9 +22,8 @@ void vertex(){
     p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     sc_volume=sc_envelope(VERTEX,MODEL_NORMAL_MATRIX,MODEL_MATRIX[3].xz,false);
-    float phase=TIME*1.38+p.x*.72+p.z*.51;
     float sway=wind*(.022+.004*q.y)*(.74+.26*sin(UV.y*15.));
-    VERTEX.xz+=sway*vec2(sin(phase+.4*cos(phase*1.7)),.51*cos(phase*.85));
+    VERTEX.xz+=sway*sw_turn(MODEL_MATRIX,sw_bough(p.xz,MODEL_MATRIX[3].xz,q.y,TIME));
 }
 
 #include "res://art/d/view/clear.gdshaderinc"

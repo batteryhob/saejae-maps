@@ -5,11 +5,13 @@ extends RefCounted
 ## 땅의 물감, 풀, 나무가 모두 이 한 장을 읽으므로 셋이 어긋나지 않는다.
 ## 길은 불을 끊는다. 길섶 몇 걸음에는 마른 풀이 남아, 잿빛 비탈에서도 갈 길과 퇴로가 금빛 띠로 이어진다.
 ## 지형, 충돌, 심은 자리의 표는 읽기만 한다. 탄 나무는 줄이거나 옮기지 않고 제 자리에 제 크기의 줄기와 가지로 선다.
+## 선 채 탄 나무는 골격(산 나무의 그물), 겉모습(snag.gdshader), 새로 설 자리(snag_room.json)를 따로 둔다. 고치는 절차는 snag.md에 있다.
 
 const Grid := preload("res://art/shared/stream_grid.gd")
 const Thicket := preload("res://art/shared/shrubs/thicket.gd")
 const SNAG := preload("res://art/shared/season/dusk/snag.gdshader")
 const Coals := preload("res://art/shared/season/dusk/coals.gd")
+const Room := preload("res://art/shared/season/dusk/snag_room.gd")
 # 불의 큰 꼴. 높이 x 아래에서는 z까지, y 위에서는 w까지 탄다. 맵 밖은 light.gdshaderinc의 dusk_blaze()가 같은 식으로 잇는다.
 # x가 y보다 크면 불의 꼴을 ZONE이 정한다. 그때 맵 밖은 맵의 끝을 그대로 잇는다.
 const BLAZE := {"k": Vector4(24.0, 230.0, -0.80, 0.62), "l": Vector4(1.0, 0.0, 0.0, 0.0)}
@@ -34,8 +36,9 @@ const PLOT := 9.0
 const GROVE := 10.5
 const GHOSTS := {"k": 0.26, "l": 0.90}
 const KINDS := ["oak", "pine", "oak", "hornbeam", "maple", "pine", "zelkova"]
+const FORMS := 3 # 수종마다 0번부터 이만큼의 수형을 쓴다. 모두 snag_room.json에 자리가 있어야 한다
 const BLOCK := 38.0 # 잔해를 묶는 칸. grove의 돌과 같다
-const SLIM := ["hornbeam", "zelkova", "willow"] # 뿌리 맞춤을 weathered.gdshader에서 받는 나무
+const SLIM := ["hornbeam", "zelkova", "willow"] # 산 나무일 때 gorge_bark를 쓰는 나무. 먹선의 몸이 재질에 적히므로 탄 뒤에도 재질을 나눈다
 const FIRM := {"snag": 1.2, "rest": 0.9} # 새로 놓는 고사목과 잔해가 설 수 있는 가장 가파른 땅(m/m)
 const CLING := 1.5 # 남김없이 탄 구역은 발치부터 벼랑처럼 선다. 거기서는 이만큼 가파른 데까지 고사목이 매달려 선다
 const TRIES := 24 # 첫 자리가 벼랑, 돌, 관목에 걸리면 조금씩 넓혀 가며 찾아보는 횟수. 끝내 없으면 놓지 않는다
@@ -58,7 +61,7 @@ var _fallen := [] # 밑동만 남은 나무의 [자리, 쓰러진 쪽]. 나무�
 var _spots: Array[Vector2] = [] # 잔해가 이미 놓인 자리
 var _blocks := {} # 칸 → [[자리, 반지름]]. 돌과 관목
 var _bends := {} # 통나무마다 끝이 휜 만큼 [위로, 옆으로]
-var _tips := {} # 나무 열쇠 → 산비탈에 먼저 닿을 가지 끝
+var _rooms := {} # 수형 → 산비탈에 먼저 닿을 가지 끝. 자리의 장부가 잘못됐으면 비어 있다
 var _near := Grid.new()
 var _far := {}
 var _focus := Vector2i.MAX
@@ -79,6 +82,7 @@ func _init(index: String, host) -> void:
 			for spot: Array in row.at:
 				_fixed.append(Vector2(spot[0], spot[2]))
 	_survey()
+	_rooms = Room.read(forms())
 	if map in Coals.HEAT:
 		coals = Coals.new(map, frame)
 
@@ -432,8 +436,20 @@ func _strew() -> void:
 					break
 
 
+## 새로 세우는 고사목의 수형
+static func forms() -> PackedStringArray:
+	var out := PackedStringArray()
+	for kind: String in KINDS:
+		for own in FORMS:
+			if "%s_%d" % [kind, own] not in out:
+				out.append("%s_%d" % [kind, own])
+	return out
+
+
 ## 산 나무의 표에는 없던, 타기 전 숲의 나무. 산 나무와 같은 그물과 키로 서고 길, 터, 단서 둘레(mask.g)는 비운다.
 func _haunt() -> void:
+	if _rooms.is_empty(): # 차지할 자리를 모르는 나무는 세우지 않는다. 까닭은 snag_room.gd가 알렸다
+		return
 	for z in int(frame.size.y / GROVE):
 		for x in int(frame.size.x / GROVE):
 			var root := frame.position + (Vector2(x, z) + Vector2(0.5, 0.5)) * GROVE
@@ -450,41 +466,24 @@ func _haunt() -> void:
 				var tall := lerpf(0.84, 1.08, _luck(root, 24))
 				if not _firm(p, CLING if zone else FIRM.snag) or not _clear(p, p, 0.6 * tall) or _walled(p):
 					continue
-				var key := "%s_0_%d" % [KINDS[int(KINDS.size() * _luck(root, 26 + 40 * n))], int(3.0 * _luck(root, 27 + 40 * n))]
+				var kind: String = KINDS[int(KINDS.size() * _luck(root, 26 + 40 * n))]
+				var own := int(FORMS * _luck(root, 27 + 40 * n))
 				var foot := Vector3(p.x, _host.ground.height(p.x, p.y) - 0.10 - minf(0.72, _host._slope(p).length() * 0.53), p.y)
-				var turn := _face(key, foot, tall, TAU * _luck(root, 25))
+				var turn := _face(_rooms["%s_%d" % [kind, own]], foot, tall, TAU * _luck(root, 25))
 				if is_nan(turn):
 					continue
 				var tree := Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * tall), foot)
-				snags.get_or_add(Vector2i((p / Grid.SIZE).floor()), {}).get_or_add(key, []).append(tree)
+				snags.get_or_add(Vector2i((p / Grid.SIZE).floor()), {}).get_or_add("%s_0_%d" % [kind, own], []).append(tree)
 				counts.snag += 1
 				break
 
 
 ## 가지가 산비탈에 박히지 않고 길과 터 위로 낮게 넘어가지도 않는 쪽. 본디 방향부터 여섯 번 돌려 본다. 어느 쪽도 안 되면 NAN이다.
-func _face(key: String, foot: Vector3, tall: float, turn: float) -> float:
-	if not _tips.has(key): # 열여섯 방위마다 가장 낮고 멀리 뻗은 가지 끝 하나
-		var tips := PackedVector3Array()
-		var most := PackedFloat32Array()
-		tips.resize(16)
-		most.resize(16)
-		most.fill(-INF)
-		var points: PackedVector3Array = load("res://art/shared/plants/%s.res" % key).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-		for i in range(0, points.size(), 3): # 가지 한 마디를 두른 점이 셋이 넘으므로 마디를 빠뜨리지 않는다
-			var v := points[i]
-			var k := posmod(floori(atan2(v.z, v.x) / TAU * 16.0), 16)
-			var low: float = FIRM.snag * Vector2(v.x, v.z).length() - v.y
-			if v.y > 1.2 and low > most[k]:
-				most[k] = low
-				tips[k] = v
-		for k in range(15, -1, -1): # 가지가 없는 쪽은 볼 것이 없다
-			if most[k] == -INF:
-				tips.remove_at(k)
-		_tips[key] = tips
+func _face(tips: PackedVector3Array, foot: Vector3, tall: float, turn: float) -> float:
 	for n in 6:
 		var pose := Transform3D(Basis(Vector3.UP, turn + TAU / 6.0 * n).scaled(Vector3.ONE * tall), foot)
 		var free := true
-		for tip: Vector3 in pose * _tips[key]:
+		for tip: Vector3 in pose * tips:
 			var up: float = tip.y - _host.ground.height(tip.x, tip.z)
 			free = free and up > 0.1 and (up > 2.8 or _host._reserve_cell(Vector2(tip.x, tip.z)).g == 0.0)
 		if free:
@@ -564,20 +563,14 @@ func follow(point: Vector2, center: Vector2i) -> void:
 		_far[block].visible = Grid.show_block(block, center)
 
 
-## 탄 나무 한 묶음. 산 나무와 같은 그물에서 잎만 빼고, 뿌리는 산 나무와 같은 값으로 비탈에 맞춘다.
+## 탄 나무 한 묶음. 산 나무와 같은 그물에서 잎만 뺀다.
 func _stand(parent: Node, tables: Dictionary) -> void:
 	for key: String in tables:
-		var shape := key.get_slice("_", 0) + "_" + key.get_slice("_", 2)
-		var near := key.get_slice("_", 1) != "2"
 		var data: Array[Color] = []
 		for t: Transform3D in tables[key]:
-			var fit := Color(0, 0, 0, 0)
-			if near and _host.root_fitter.ROOT_ENDS.has(shape):
-				fit = _host.root_fitter.fit(shape, t, _host.ground)
-			fit.a = float(posmod(hash(_host.layout.source(t.origin)), 3)) * 0.31
-			data.append(fit)
+			data.append(Color(0, 0, 0, float(posmod(hash(_host.layout.source(t.origin)), 3)) * 0.31))
 		var view := _draw(_snag(key), tables[key], data)
-		view.set_meta(&"catalog", "snag_" + key.get_slice("_", 1) + "_" + shape)
+		view.set_meta(&"catalog", "snag_%s_%s_%s" % [key.get_slice("_", 1), key.get_slice("_", 0), key.get_slice("_", 2)])
 		view.extra_cull_margin = 2.0
 		if key.get_slice("_", 1) != "0":
 			view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -602,14 +595,19 @@ func _draw(mesh: Mesh, poses: Array, data: Array[Color]) -> MultiMeshInstance3D:
 
 # ---- 재질과 그물 -----------------------------------------------------------------
 
+# 부러진 줄기, 밑동, 통나무. 재질을 저마다 둔다. 먹선의 몸(ink.gd의 stand)은 재질에 적히므로 함께 쓰면 선 줄기의 키와
+# 누운 통나무의 길이가 한 몸으로 섞인다. 땅에는 자세로 앉히므로(_seat, _bed) 밑동을 따로 눕히지 않는다.
+const REMAINS := ["trunk", "stump", "log"]
+
 func _paint(kind: String) -> ShaderMaterial:
 	if _bark.has(kind):
 		return _bark[kind]
 	var mat := ShaderMaterial.new()
 	mat.shader = SNAG
 	mat.set_shader_parameter("paper", _host.PAPER)
-	mat.set_shader_parameter("waist", 0.86 if kind == "slim" else 0.78)
-	mat.set_shader_parameter("snapped", kind == "snapped")
+	mat.set_shader_parameter("snapped", kind in REMAINS)
+	if not kind in REMAINS:
+		_host.rooting.dress(mat)
 	_host.dusk.brand(mat)
 	_host.Vale.dress(mat, _host.vale)
 	_bark[kind] = mat
@@ -620,11 +618,13 @@ func _paint(kind: String) -> ShaderMaterial:
 	return mat
 
 
+## 선 채 탄 나무의 몸. 산 나무와 함께 쓰는 그물에서 줄기와 가지(첫 겉면)만 가져와 숯빛을 입힌다.
 func _snag(key: String) -> Mesh:
 	if not _meshes.has(key):
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, load("res://art/shared/plants/%s.res" % key).surface_get_arrays(0))
 		mesh.surface_set_material(0, _paint("slim" if key.get_slice("_", 0) in SLIM else "stout"))
+		_host.ink.stand(mesh)
 		_meshes[key] = mesh
 	return _meshes[key]
 
@@ -670,7 +670,8 @@ func _remain(key: String) -> Mesh:
 	arrays[Mesh.ARRAY_INDEX] = out.i
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, _paint("snapped"))
+	mesh.surface_set_material(0, _paint(key.get_slice("_", 0)))
+	_host.ink.stand(mesh)
 	_meshes[key] = mesh
 	return mesh
 

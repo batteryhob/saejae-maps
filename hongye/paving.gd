@@ -74,8 +74,8 @@ func lay(bridge: Node3D, length_m: float, width_m: float, rise: float) -> void:
 	# 갓돌의 수직면과 석축이 안료, 눈과 시간대까지 같은 재질을 따른다.
 	var arch := bridge.get_node(^"Masonry/Arch") as MeshInstance3D
 	course.set_surface_override_material(1, arch.get_surface_override_material(0))
-	# 실루엣을 뽑는 먹판에는 양옆 갓돌만 올린다.
-	var line := Ink.new().trace(course, "boulder", _rim.commit())
+	# 실루엣을 뽑는 먹판에는 양옆 갓돌만 올린다. 석축과 한 몸이라 벽 앞에는 서지 않고, 붓은 따로 쥐어 석축의 선은 그대로다.
+	var line := Ink.new().trace(course, "boulder", false, bridge, _rim.commit())
 	line.material_override.set_shader_parameter("stroke_scale", 0.53)
 	line.material_override.set_shader_parameter("more", Vector2(-0.15, -0.55))
 	bridge.add_child(course)

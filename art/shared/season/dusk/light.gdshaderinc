@@ -60,8 +60,10 @@ float dusk_glow(vec3 at_,float metres_,vec3 lens_){
 }
 // 산 그늘. vale의 A는 그 자리에서 해가 비로소 보이는 높이(m)다. 그 아래는 서산 그늘에 잠기고 볕은
 // 산의 어깨 위에 남는다. 그림자 지도는 44 m까지이므로 가까이서는 그쪽에 맡기고 그 밖을 이것이 잇는다.
+// 그늘의 끝은 자로 그은 호가 아니라 붓이 멎은 자리다. 결은 땅에 붙어 있다.
 float dusk_lee(vec3 at_){
-    return smoothstep(-3.,3.,at_.y-textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.).a);
+    float torn_=clamp((textureLod(paper,at_.xz*.0113+at_.y*vec2(.007,.011),3.).r-.57)*6.,-1.,1.);
+    return smoothstep(-3.,3.,at_.y+3.6*torn_-textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.).a);
 }
 float dusk_open(vec3 at_,float metres_){
     return mix(1.,dusk_lee(at_),smoothstep(26.,42.,metres_));
@@ -75,11 +77,10 @@ float dusk_behind(vec3 at_,float metres_,vec3 lens_,float look_){
 // ss_veil과 같은 두께의 공기와 물안개. 먼 산은 남빛으로 연해지고 해 쪽 골에는 살구빛이 고인다.
 vec4 dusk_veil(vec3 at_,float metres_,vec3 lens_){
     vec4 g_=textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.);
-    float stir_=clamp((textureLod(paper,at_.xz*.0027+vec2(.31,.17),5.).r-.57)*8.,-1.,1.);
-    float h_=at_.y-g_.r+7.*stir_;
+    float h_=at_.y-g_.r+ss_bank(at_);
     float waist_=clamp(.56*g_.g,12.,64.);
     float low_=(.62*smoothstep(32.,128.,metres_)+.12*smoothstep(170.,420.,metres_))
-        *(1.-smoothstep(.05*waist_,waist_,h_))*smoothstep(8.,28.,g_.g);
+        *(1.-smoothstep(.26*waist_,.88*waist_,h_))*smoothstep(8.,28.,g_.g);
     float air_=.74*(1.-exp(-max(metres_-26.,0.)/290.));
     air_*=1.-.16*smoothstep(24.,90.,h_);
     float toward_=dusk_toward(at_-lens_);
@@ -154,11 +155,13 @@ vec3 dusk_sear(float tone_){
 // 타 버린 땅의 물감. 볕을 받은 화면 값이다. soot_ 그을음, lay_ 재(둘 다 0을 넘으면 앉는다), tone_ 바탕의 농담,
 // seam_ 붉은 흙이 비치는 자리, crumb_ 튄 숯, grain_ 종이의 결. 재는 눈처럼 희지 않은 따뜻한 잿빛이다.
 vec3 dusk_ember(float soot_,float lay_,float tone_,float seam_,float crumb_,float grain_,float close_){
-    vec3 m_=mix(vec3(.365,.328,.335),vec3(.570,.525,.518),tone_);
-    m_=mix(m_,mix(vec3(.430,.265,.190),vec3(.745,.535,.350),tone_),
-        .70*(1.-smoothstep(.02,.30,abs(lay_-.02)))*smoothstep(-.20,.40,seam_));
-    m_=mix(m_,mix(vec3(.560,.525,.530),vec3(.735,.700,.678),smoothstep(.10,.95,lay_+.30*grain_)),.92*smoothstep(.10,.40,lay_));
-    m_=mix(m_,mix(vec3(.290,.245,.255),m_,.34),.78*smoothstep(-.04,.20,soot_));
+    // 바탕은 불에 익은 흙이다. 재는 그 위에 마른 붓으로 쓸려 앉아, 결 사이로 숯과 붉은 흙이 비친다. 재의 끝은 번지지 않고 끊긴다.
+    vec3 m_=mix(vec3(.262,.204,.190),vec3(.500,.412,.368),clamp(tone_+.22*grain_,0.,1.));
+    m_=mix(m_,mix(vec3(.400,.225,.150),vec3(.730,.500,.310),tone_),
+        .82*(1.-smoothstep(.04,.38,abs(lay_-.02)))*smoothstep(-.30,.35,seam_));
+    float swept_=lay_+.12*grain_-.16*(1.-tone_);
+    m_=mix(m_,mix(vec3(.500,.435,.412),vec3(.748,.690,.632),smoothstep(.14,.80,swept_)),.92*smoothstep(.20,.33,swept_));
+    m_=mix(m_,mix(vec3(.225,.176,.180),m_,.30),.80*smoothstep(-.06,.20,soot_+.10*grain_));
     vec3 coal_=mix(vec3(.120,.098,.112),vec3(.240,.200,.205),tone_);
     m_=mix(m_,coal_,.93*smoothstep(.24,.38,soot_));
     return mix(m_,vec3(.120,.098,.112),.80*close_*smoothstep(.52,.60,crumb_));

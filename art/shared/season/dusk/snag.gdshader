@@ -1,34 +1,33 @@
-// 4스테이지의 탄 나무. 산 나무의 줄기(looks/light/wood.gdshader, d/mountain/weathered.gdshader)와 같은 그물, 같은 뿌리
-// 맞춤, 같은 먹 사본, 같은 비침을 쓰고 물감만 숯이다. 새까만 덩어리로 두지 않는다. 껍질의 결은 짙고 옅은 숯으로 남기고,
+// 4스테이지의 탄 나무. 산 나무의 줄기(looks/light/wood.gdshader, d/mountain/weathered.gdshader)와 같은 그물, 같은 밑동,
+// 같은 먹 사본, 같은 비침을 쓰고 물감만 숯이다. 새까만 덩어리로 두지 않는다. 껍질의 결은 짙고 옅은 숯으로 남기고,
 // 껍질이 터진 자리로는 붉은 속살이, 위를 향한 면에는 흰 재가 앉아 해 질 녘 볕을 받는다.
 shader_type spatial;
 #ifdef SS_BACK
 render_mode cull_disabled, depth_draw_never, specular_disabled, ambient_light_disabled, fog_disabled;
 varying float load;
+varying flat vec4 rooted; // 밑동의 자리와 심은 크기. 한 그루의 몸을 여기서 세운다
 #else
 render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
 #endif
 #include "res://art/shared/shaders/paint.gdshaderinc"
-uniform float waist=.78;      // 뿌리 맞춤을 받지 않는 굵은 몸통. 나무의 갈래마다 다르다
 uniform bool snapped=false;   // 부러진 줄기와 통나무. COLOR.a가 1인 데가 속살이다
 #include "res://art/d/forest/silhouette.gdshaderinc"
+#include "res://art/shared/shaders/rooting.gdshaderinc"
 #include "res://art/shared/season/dusk/light.gdshaderinc"
 #include "res://art/shared/season/dusk/coals.gdshaderinc"
 #include "res://art/shared/season/sansu_bark.gdshaderinc"
 varying float press;
 void vertex(){
     if(!snapped)tree_envelope(VERTEX,INSTANCE_CUSTOM.a);
-    if(INSTANCE_CUSTOM.b>.5 && VERTEX.y<.43 && COLOR.g<waist){
-        VERTEX.xz*=1.-INSTANCE_CUSTOM.r*(1.-smoothstep(.15,.43,VERTEX.y));
-        VERTEX.y-=INSTANCE_CUSTOM.g*(1.-smoothstep(-.19,.175,VERTEX.y));
-    }
     local_p=VERTEX;
+    root_rise=root_follow(VERTEX,NORMAL,COLOR.g,.30,MODEL_MATRIX);
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
 #ifdef SS_BACK
     vec3 seen=(VIEW_MATRIX*vec4(world_p,1.)).xyz;
     float metres=length(seen);
-    load=ss_limb(metres,ss_span(.30*COLOR.g*length(MODEL_MATRIX[1].xyz),metres,PROJECTION_MATRIX));
+    rooted=vec4(MODEL_MATRIX[3].xyz,length(MODEL_MATRIX[1].xyz));
+    load=ss_limb(metres,ss_span(.30*COLOR.g*rooted.w,metres,PROJECTION_MATRIX));
     POSITION=ss_swell(PROJECTION_MATRIX*vec4(seen,1.),mat3(VIEW_MATRIX)*world_n,1.6*load+1.,PROJECTION_MATRIX,VIEWPORT_SIZE);
     if(PROJECTION_MATRIX[3][3]!=0.)POSITION=vec4(2.,2.,2.,1.);
 #endif
@@ -40,7 +39,8 @@ void fragment(){
 #ifdef SS_BACK
     if(lift<=.001){
         float metres=length(VERTEX);
-        float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,load*ss_touch(world_p,metres),.25+.02*metres,1.6,0.,PROJECTION_MATRIX);
+        float ink=ss_meok_tree(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,INV_VIEW_MATRIX[3].xyz,world_p,rooted,
+            load*ss_touch(world_p,metres),.3+.01*metres,1.6,0.,PROJECTION_MATRIX);
         if(ink<.03)discard;
         ALBEDO=vec3(0.);
         EMISSION=ss_sumi(metres);
@@ -70,9 +70,8 @@ void fragment(){
     float ash=band(n.y+.24*grain+.13*vein,.46,.15);
     ash=max(ash,.55*(1.-smoothstep(.02,.55,local_p.y+.16*grain))*smoothstep(-.35,.45,vein));
     wood=mix(wood,mix(vec3(.500,.455,.450),vec3(.780,.735,.690),smoothstep(-.3,.6,key+.3*grain)),.58*ash);
+    wood=root_shade(wood,root_rise,.05*vein+.03*grain);
     vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-world_p);
-    float line=ss_contour(n,eye,mix(1.2,1.8,age),ss_press(.8*vein+.4*grain,key));
-    wood=ss_hold(wood,.70*line*ss_carry(d));
     press=vein;
 
     vec3 lens=INV_VIEW_MATRIX[3].xyz;

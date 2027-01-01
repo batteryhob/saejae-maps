@@ -11,7 +11,9 @@ uniform vec4 site_bounds=vec4(-240.,-432.,474.,726.);
 varying vec2 tint_seed;
 varying float bank_shadow;
 varying vec4 shell; // 떨기 한가운데에서 바깥으로 향한 방향, w는 겉에서 1
+varying flat vec3 sheen; // 바람머리가 지나며 이삭과 풀에 이는 밝은 결. 한 포기에 한 값이다
 #include "res://art/shared/season/near_fade.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/dusk/light.gdshaderinc"
 
 void vertex(){
@@ -31,25 +33,23 @@ void vertex(){
     float phase=.76*g.x+.42*g.y;
     float swell=sin(phase*.56+.6*sin(.76*g.y));
     tint_seed=vec2(swell,sin(1.09*g.y-1.482*g.x+1.79));
-    float broad=sin(phase+TIME*1.52+.44*sin(1.11*TIME+g.y*.48));
-    float fine=sin(phase*1.93+TIME*2.7+.35*world_p.x-1.7*local_p.y);
     float h=max(0.,VERTEX.y);
-    float front=sin(.48*phase+TIME*.96+.52*tint_seed.x);
-    broad=mix(broad,front,.57);
-    fine*=mix(.21,.91,smoothstep(.08,.51,h))*(.8+.2*front);
+    float gust=sw_gust(g,TIME-.30*h);
+    sheen=part<4.5?sw_sheen(g,TIME):vec3(1.);
+    float broad=2.*gust-1.;
+    float fine=sin(1.93*phase-3.9*TIME+.35*world_p.x-1.7*local_p.y)*mix(.21,1.,smoothstep(.08,.51,h))*(.30+.70*gust);
     float stiff=part>=9.5?.24:1.;
     float lean=.136+.227*h;
     if(part>=1. && part<=3.)lean=.049+.138*h;
     if(part>3.5)lean*=.46;
-    vec2 direction=vec2(.904,.427);
-    vec2 flow=h*(direction*(lean+.096*swell+.119*broad+.038*fine)
-               +vec2(-.427,.904)*(.097*tint_seed.y+.036*fine));
+    vec2 flow=h*(SW_WAY*(lean+.096*swell+.142*broad+.038*fine)
+               +SW_SIDE*(.097*tint_seed.y+.036*fine));
     if(part==3.){
         float s=COLOR.a;
-        flow+=direction*s*(.124+(.368+.063*broad)*s);
+        // 이삭이 가장 무겁다. 잎이 되돌아온 뒤에도 아직 숙이고 있다.
+        flow+=SW_WAY*s*(.105+(.265+.155*(2.*sw_gust(g,TIME-.75)-1.))*s);
     }
-    vec2 local=vec2(dot(MODEL_MATRIX[0].xz,flow),dot(MODEL_MATRIX[2].xz,flow))/max(.001,length(MODEL_MATRIX[0].xyz));
-    VERTEX.xz+=wind*stiff*local;
+    VERTEX=sw_lay(VERTEX,MODEL_MATRIX,wind*stiff*flow);
     VERTEX=brush_aside(VERTEX,MODEL_MATRIX,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
     VERTEX*=near_scale(g,INSTANCE_CUSTOM.rg);
 }
@@ -70,7 +70,6 @@ void fragment(){
     float value_wash=.132*wash+.068*stroke+.049*tint_seed.x;
     float warm=smoothstep(-.40,.44,.52*tint_seed.x+.15*tint_seed.y+.37*wash+.17*stroke-.46*bank_shadow);
     float level;
-    float held=.45;
     float leafy=0.;
     vec3 a;
     vec3 b;
@@ -94,13 +93,11 @@ void fragment(){
         c=vec3(.980,.905,.695);
         level=.17+.40*v.g+.13*t+.18*key+.16*COLOR.a+.05*cut+.7*value_wash;
         level-=.15*smoothstep(.29,.46,abs(fract(3.*UV.x+.9*t+tint_seed.y)-.5))*(1.-smoothstep(.10,.27,halfpx));
-        held=.50;
     }else if(part==10.){
         a=vec3(.215,.130,.150);
         b=vec3(.455,.270,.200);
         c=vec3(.700,.470,.300);
         level=.115+.47*v.g+.132*t+.17*h+.14*(key-.44)+value_wash;
-        held=0.;
     }else{
         // 떨기는 꽃이던 자리까지 모두 물든 잎이다. 한가운데는 진홍, 볕 드는 겉은 주황.
         leafy=1.;
@@ -125,13 +122,10 @@ void fragment(){
         pigment=mix(pigment,dusk_sear(bright),.80*smoothstep(.10,.42,burnt));
         pigment=mix(pigment,dusk_coal(bright),smoothstep(.45,.75,burnt)*(1.-.55*smoothstep(.30,.95,h)));
     }
-    float lit_side;
-    float line=held*ss_ribbon(p,UV.x,.7*stroke+.5*wash,lit_side)*ss_carry(distance_m);
-    // 이삭과 대의 결은 먹이 아니라 젖은 밀짚색이다.
-    if(part>1.5 && part<3.5)pigment=mix(pigment,vec3(.655,.460,.250),line);
-    else pigment=ss_hold(pigment,line);
+    // 억새와 떨기에는 테를 두르지 않는다. 이삭은 밀짚색 덩어리와 해 쪽 가장자리의 볕으로만 선다.
+    float lit_side=ss_sunny(p,UV.x);
     pigment*=mix(.84,1.,smoothstep(-.031,.127,h));
-    pigment*=mix(vec3(1.),vec3(.80,.91,.95),bank_shadow*(1.-leafy));
+    pigment*=mix(vec3(1.),vec3(.80,.91,.95),bank_shadow*(1.-leafy))*sheen;
 
     vec3 lens=INV_VIEW_MATRIX[3].xyz;
     float toward=dusk_toward(world_p-lens);

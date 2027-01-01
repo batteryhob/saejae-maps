@@ -1,8 +1,9 @@
 shader_type spatial;
-// SS_BACK: ink.gd가 거는 먹 사본. 가까운 돌은 화면 크기도 본다. 자갈은 두르지 않는다.
+// SS_BACK: ink.gd가 거는 먹 사본. ss_big()이 정한 크기의 큰 돌만 두른다. 자갈과 흔한 돌은 두르지 않는다.
 #ifdef SS_BACK
 render_mode cull_disabled, unshaded, depth_draw_never, shadows_disabled, fog_disabled;
 varying float load;
+varying flat float body; // 돌의 너비(m). 그 뒤가 비어야 긋는다
 #else
 render_mode specular_disabled, ambient_light_disabled, fog_disabled;
 #endif
@@ -33,14 +34,11 @@ void vertex(){
     // Every stone mesh is one metre wide, so its scale is its size. Family 2 is gravel.
     vec3 seen=(VIEW_MATRIX*vec4(wp,1.)).xyz;
     float metres=length(seen);
-    float wide=length(MODEL_MATRIX[0].xyz);
-    float broad=smoothstep(.85,1.25,wide);
-    float close_stone=smoothstep(.30,.66,wide)*smoothstep(14.,42.,ss_span(wide,metres,PROJECTION_MATRIX));
-    float big=mix(max(broad,close_stone),broad,smoothstep(10.,28.,metres));
-    if(UV2.y<-1.999 && UV2.y>-3.)big=0.;
-    load=ss_limb(metres,.22*ss_span(wide,metres,PROJECTION_MATRIX))*big;
+    body=length(MODEL_MATRIX[0].xyz);
+    float big=UV2.y<-1.999&&UV2.y>-3.?0.:ss_big(body);
+    load=ss_limb(metres,.22*ss_span(body,metres,PROJECTION_MATRIX))*big;
     POSITION=ss_swell(PROJECTION_MATRIX*vec4(seen,1.),mat3(VIEW_MATRIX)*wn,1.6*load+1.,PROJECTION_MATRIX,VIEWPORT_SIZE);
-    if(PROJECTION_MATRIX[3][3]!=0.)POSITION=vec4(2.,2.,2.,1.);
+    if(PROJECTION_MATRIX[3][3]!=0.||big<=0.)POSITION=vec4(2.,2.,2.,1.);
 #endif
 }
 #include "res://art/d/view/clear.gdshaderinc"
@@ -49,9 +47,8 @@ void fragment(){
 #ifdef SS_BACK
     float metres=length(VERTEX);
     if(load<=.01)discard;
-    float close_stone=1.-smoothstep(10.,28.,metres);
-    float gap=mix(.12+.02*metres,.034+.010*metres,close_stone);
-    float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,load*max(.62*close_stone,ss_touch(wp,metres)),gap,1.6,0.,PROJECTION_MATRIX);
+    float ink=ss_meok_at(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,-VERTEX.z+.9*body,load*ss_touch(wp,metres),.12+.02*metres,1.6,0.,
+        PROJECTION_MATRIX,ss_deep(SCREEN_UV,PROJECTION_MATRIX));
     if(ink<.03)discard;
     ALBEDO=ss_sumi(metres);
     ALPHA=ink*ss_load(metres)*ss_near_gain(SS_ROCK_INK,metres);
@@ -114,9 +111,6 @@ void fragment(){
         surface=mix(rock,cap,cover);
     }
 
-    vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-wp);
-    float line=ss_contour(n,eye,mix(1.8,1.2,roundness),ss_press(wide,key));
-    surface=ss_hold(surface,.80*line*ss_carry(d)*ss_near_gain(SS_ROCK_INK,d));
     press=wide;
 
     vec4 veil=ss_veil(wp,d);

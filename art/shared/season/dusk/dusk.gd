@@ -170,9 +170,9 @@ func _finish(code: String) -> String:
 ## grove의 _paint가 만든 재질 하나를 물들인다. 단풍과 황엽은 가을 수관으로, 나머지는 빛만 돌린다.
 func dye(mat: ShaderMaterial, source: ShaderMaterial) -> void:
 	var kind := source.resource_path.get_file().get_basename()
-	if kind in ["maple", "gold"]:
+	if kind in ["maple", "gold", "ginkgo"]:
 		mat.shader = CROWN
-		mat.set_shader_parameter("gold", kind == "gold")
+		mat.set_shader_parameter("gold", kind != "maple")
 	else:
 		mat.shader = relight(mat.shader)
 	# 풀의 볕 지도는 한낮의 해로 잰 것이다. 해질녘의 그늘은 그림자와 vale의 A가 맡는다.

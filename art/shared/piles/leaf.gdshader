@@ -33,8 +33,7 @@ void fragment() {
 	float near_ = 1.-smoothstep(.054,.19,aa);
 	float stem = 1.-smoothstep(.013,.032+aa,abs(UV.x+.017*hand));
 	c = mix(c,mix(c,vec3(1.,.809,.365),.48),near_*stem*smoothstep(-.2,.11,UV.y)*(1.-smoothstep(.48,.84,UV.y)));
-	float edge = smoothstep(.88,.998,UV2.x+.083*hand);
-	c = ss_hold(c, .52*near_*edge);
+	// 잎마다 테를 두르지 않는다. 겹친 잎은 잎맥과 밑에 깔린 쪽의 짙은 색으로 가른다.
 	vec4 air = ss_veil(world_p,d);
 	vec3 lit = mix(c,air.rgb,air.a);
 	vec3 shade = mix(mix(ss_shade(c,0.),c,.51),air.rgb,air.a);

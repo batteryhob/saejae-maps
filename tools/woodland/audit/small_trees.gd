@@ -1,7 +1,7 @@
 extends SceneTree
 ## small_trees.py에서 읽을 실제 나무, 근경 모델, 지면을 맵마다 기록한다.
 ## godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/small_trees.gd -- abcdefghijklmno /tmp/forest
-## survey_instance를 선언하면 불탄 자리도 생목으로 잡힌다. 일반 플레이의 식재 표만 읽는다.
+## survey_instance를 선언하면 불탄 자리도 생목으로 잡힌다. 일반 플레이의 산 나무 표와 선 채 탄 나무 표를 읽는다.
 
 const Camp := preload("res://art/shared/campfire/campfire.gd")
 var ledge := {}
@@ -53,36 +53,39 @@ func record(path: String, k: String, ground, host) -> bool:
 	if not file:
 		return false
 	var trees := []
+	var burnt := []
 	var models := {}
-	for cell in host.tree_rows.values():
-		for old: String in cell:
-			var kind := old.get_slice("_", 0) + "_" + old.get_slice("_", 2)
-			var model := old.get_slice("_", 0) + "_0_" + old.get_slice("_", 2)
-			if not models.has(model):
-				var mesh: Mesh = host.resource(model) if k == "d" else host._mesh(model)
-				save_mesh(file, models, model, mesh)
-			for t: Transform3D in cell[old]:
-				var seed: Vector3 = host.layout.source(t.origin)
-				var tag := float(posmod(hash(seed), 3)) * .31
-				if k == "d":
-					var foot := Vector2(seed.x, seed.z)
-					var style := int(host.silhouettes[foot][4]) if host.silhouettes.has(foot) else 0
-					tag = .25 if style == 1 else (.625 if style > 0 else 1.)
-				var fit: Color = host.root_fitter.fit(kind, t, ground) if host.root_fitter.ROOT_ENDS.has(kind) else Color()
-				trees.append(row(model, t, seed, tag, fit))
-	# D 절벽 위 세 그루는 골짜기 지면과 다른 충돌면을 쓴다. 렌더 묶음의 자세와 뿌리 보정을 읽는다.
+	var woods := {}
+	# K·L에서 선 채 탄 나무는 산 나무에서 잎만 뺀 것이다. 부러진 줄기, 밑동, 통나무는 charcheck.gd가 본다.
+	var fire = host.dusk.burn if host.get(&"dusk") else null
+	for group: Array in [[host.tree_rows, trees], [fire.snags if fire else {}, burnt]]:
+		for cell in group[0].values():
+			for old: String in cell:
+				var model := old.get_slice("_", 0) + "_0_" + old.get_slice("_", 2)
+				if not models.has(model):
+					save_mesh(file, models, woods, model, host)
+				for t: Transform3D in cell[old]:
+					var seed: Vector3 = host.layout.source(t.origin)
+					var tag := float(posmod(hash(seed), 3)) * .31
+					if k == "d":
+						var foot := Vector2(seed.x, seed.z)
+						var style := int(host.silhouettes[foot][4]) if host.silhouettes.has(foot) else 0
+						tag = .25 if style == 1 else (.625 if style > 0 else 1.)
+					group[1].append(row(model, t, seed, tag))
+	# D 절벽 위 세 그루는 골짜기 지면과 다른 충돌면을 쓴다. 렌더 묶음의 자세를 읽는다.
 	var crest := []
 	if k == "d":
 		for model: String in ledge:
 			if not models.has(model):
-				save_mesh(file, models, model, host.resource(model))
-			var kind := model.get_slice("_", 0) + "_" + model.get_slice("_", 2)
+				save_mesh(file, models, woods, model, host)
 			for pose: Transform3D in ledge[model]:
 				var t: Transform3D = host.clearance.fit(pose, false)
-				var fit: Color = host.root_fitter.fit(kind, t, ground, host.level)
-				crest.append(row(model, t, t.origin, 1., fit))
+				crest.append(row(model, t, t.origin, 1.))
 	var height := [file.get_position(), ground.origin.x, ground.origin.y, ground.cell, ground.size.x, ground.size.y]
 	file.store_buffer(ground.heights.to_byte_array())
+	# 밑동이 앉는 땅. 절벽과 벽 위에 선 나무의 둘레에는 골짜기 대신 그 충돌면이 적혀 있다.
+	var seat := file.get_position()
+	file.store_buffer(host.rooting._land.get_data())
 	if file.get_error() != OK or trees.is_empty():
 		return false
 	file.close()
@@ -104,7 +107,7 @@ func record(path: String, k: String, ground, host) -> bool:
 			var b := t.basis
 			var p := t.origin
 			fixed.append([model, p.x, p.y, p.z, b.x.x, b.x.z, b.y.x, b.y.y, b.y.z,
-				1., p.x, p.z, 0., 0., b.z.x, b.z.z])
+				1., p.x, p.z, b.z.x, b.z.z])
 		skin.free()
 	var solids := []
 	for item in data.solids:
@@ -130,24 +133,37 @@ func record(path: String, k: String, ground, host) -> bool:
 	file = FileAccess.open(path + ".json", FileAccess.WRITE)
 	if not file:
 		return false
-	file.store_string(JSON.stringify({"models": models, "rows": trees, "height": height,
-		"crest": crest, "trails": trails, "places": places, "solids": solids, "fixed": fixed}, "", false, true))
+	file.store_string(JSON.stringify({"models": models, "woods": woods, "rows": trees, "height": height, "seat": seat,
+		"crest": crest, "trails": trails, "places": places, "solids": solids, "fixed": fixed, "burnt": burnt}, "", false, true))
 	file.close()
 	print("TREES ", k, " count=", trees.size(), " crest=", crest.size(), " fixed=", fixed.size())
+	if fire:
+		print("BURNT ", k, " count=", burnt.size())
 	return true
 
 
-func save_mesh(file: FileAccess, models: Dictionary, model: String, mesh: Mesh) -> void:
+## 근경 모델은 모든 표면의 꼭짓점을, 줄기는 세 거리의 그물을 통째로 적는다.
+func save_mesh(file: FileAccess, models: Dictionary, woods: Dictionary, model: String, host) -> void:
 	models[model] = []
-	for j in mesh.get_surface_count():
-		var vertices: PackedVector3Array = mesh.surface_get_arrays(j)[Mesh.ARRAY_VERTEX]
-		models[model].append([file.get_position(), vertices.size()])
-		file.store_buffer(vertices.to_byte_array())
+	woods[model] = []
+	for lod in 3:
+		var name := model.replace("_0_", "_%d_" % lod)
+		var mesh: Mesh = host.resource(name) if host.has_method(&"resource") else host._mesh(name)
+		for j in mesh.get_surface_count() if lod == 0 else 0:
+			var vertices: PackedVector3Array = mesh.surface_get_arrays(j)[Mesh.ARRAY_VERTEX]
+			models[model].append([file.get_position(), vertices.size()])
+			file.store_buffer(vertices.to_byte_array())
+		var wood := mesh.surface_get_arrays(0)
+		var count: int = wood[Mesh.ARRAY_VERTEX].size()
+		var order := PackedInt32Array(wood[Mesh.ARRAY_INDEX] if wood[Mesh.ARRAY_INDEX] else range(count))
+		woods[model].append([file.get_position(), count, order.size()])
+		for part in [wood[Mesh.ARRAY_VERTEX], wood[Mesh.ARRAY_NORMAL], wood[Mesh.ARRAY_COLOR], order]:
+			file.store_buffer(part.to_byte_array())
 
 
-func row(model: String, t: Transform3D, seed: Vector3, tag: float, fit: Color) -> Array:
+func row(model: String, t: Transform3D, seed: Vector3, tag: float) -> Array:
 	var p := t.origin
 	var b := t.basis
 	# 모든 배치 행은 수평 회전, 폭, 높이, 기울기로 정해진다. 축 가정이 깨지면 수치를 잘못 읽지 않는다.
 	assert(is_zero_approx(b.x.y) and is_equal_approx(b.z.x, -b.x.z) and is_equal_approx(b.z.z, b.x.x) and is_zero_approx(b.z.y))
-	return [model, p.x, p.y, p.z, b.x.x, b.x.z, b.y.x, b.y.y, b.y.z, tag, seed.x, seed.z, fit.r, fit.g]
+	return [model, p.x, p.y, p.z, b.x.x, b.x.z, b.y.x, b.y.y, b.y.z, tag, seed.x, seed.z]

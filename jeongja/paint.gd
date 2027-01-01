@@ -35,7 +35,6 @@ static func paint(house: Node3D, outlines: bool = true, dry: float = 1.0) -> voi
 			mat.set_shader_parameter("pigment", key)
 			mat.set_shader_parameter("dry", dry)
 			mat.set_shader_parameter("post", draw.name == &"Posts")
-			mat.set_shader_parameter("edge_ink", 1.0 if outlines else 0.0)
 			if draw.name in [&"Pantiles", &"Fascia"]:
 				mat.set_shader_parameter("relief", -0.19)
 			elif draw.name in [&"RafterEnds", &"GableEnds"]:

@@ -76,6 +76,11 @@ static var _atlas: Image
 
 static func make(guardian: bool, mirrored: bool, letters: Texture2D) -> Node3D:
 	var wood := (GUARDIAN if guardian else GUIDE).instantiate() as Node3D
+	# 먹선은 부재가 아니라 표식 한 기를 한 몸으로 두른다. 뒤집는 배율은 안쪽 wood에만 걸고 몸은 root로 잡는다.
+	# wood를 몸으로 주면 거울상에서 크기가 음수로 재여 선이 모두 사라진다.
+	var root := Node3D.new()
+	root.name = wood.name
+	root.add_child(wood)
 	var ink := Ink.new()
 	var parts := wood.find_children("*", "MeshInstance3D", true, false)
 	var kinds := GUARDIAN_PARTS if guardian else GUIDE_PARTS
@@ -83,23 +88,23 @@ static func make(guardian: bool, mirrored: bool, letters: Texture2D) -> Node3D:
 	for part: MeshInstance3D in parts:
 		if not missing.erase(part.name) or not part.mesh or part.mesh.get_surface_count() != 1:
 			push_error("길 표식 부재 오류: %s/%s" % [wood.name, part.name])
-			wood.free()
+			root.free()
 			return null
-		ink.trace(part, "boulder")
+		ink.trace(part, "boulder", false, root)
 	if not missing.is_empty():
 		push_error("길 표식 부재 누락: %s %s" % [wood.name, missing.keys()])
-		wood.free()
+		root.free()
 		return null
 	Wood.paint(wood, true, 0.88)
 	if not _pen:
 		_pen = _brush()
 		if not _pen:
-			wood.free()
+			root.free()
 			return null
 	for part: MeshInstance3D in parts:
 		var mat := part.get_surface_override_material(0) as ShaderMaterial
 		if not mat:
-			wood.free()
+			root.free()
 			return null
 		mat.shader = _pen
 		mat.set_shader_parameter("way_kind", kinds[part.name])
@@ -110,16 +115,13 @@ static func make(guardian: bool, mirrored: bool, letters: Texture2D) -> Node3D:
 			mat.set_shader_parameter("mirror_sign", mirrored)
 	if mirrored:
 		wood.scale.x = -1.0
-	var root := Node3D.new()
-	root.name = wood.name
-	root.add_child(wood)
 	return root
 
 
 # 계절마다 사본을 경로로 구분한다. 독립된 이름이 없으면 첫빛과 장마가 이 채색을 건너뛴다.
 static func _brush() -> Shader:
 	var source := Wood.LOOK.code
-	var finish := "    colour=ss_hold("
+	var finish := "    colour=max(colour,vec3(.02));"  # built.gd도 이 줄을 찾아 눈을 얹는다
 	var uniforms := "uniform float paint_load"
 	if source.count(uniforms) != 1 or source.count(finish) != 1:
 		push_error("정자 채색에 길 표식 붓결을 넣을 자리가 없습니다.")

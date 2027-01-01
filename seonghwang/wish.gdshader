@@ -30,8 +30,6 @@ void fragment() {
 	colour = mix(colour, vec3(1., .94, .73), .83 * mark * (1. - smoothstep(.02, .10, aa)));
 	float foot = smoothstep(-.07, .19, local_p.y);
 	colour *= mix(vec3(.64, .72, .83), vec3(1.), foot);
-	float edge = ss_contour(n, normalize(CAMERA_POSITION_WORLD - world_p), 1.2, ss_press(wash, key));
-	colour = ss_hold(colour, .8 * edge * ss_carry(d));
 	vec4 air = ss_veil(world_p, d);
 	vec3 lit = mix(colour, air.rgb, air.a);
 	vec3 shade = mix(mix(ss_shade(colour, 0.), colour, .42), air.rgb, air.a);

@@ -60,6 +60,14 @@ void fragment(){
     col=mix(col,winter?vec3(.500,.745,.935):vec3(.420,.765,.900),.52*lee);
     col=mix(col,vec3(.300,.640,.830),.62*hair.y*(1.-.72*smoothstep(.52,.92,t)));
     col=mix(col,vec3(.190,.540,.740),.34*smoothstep(.62,1.,edge)*smoothstep(-.1,.4,-tip)*(1.-smoothstep(.5,.85,t)));
+    // 흰 면에 묽은 먹 골 몇 줄이 선다. 골은 뒤의 바위 턱에 붙박여 있고, 떨어지는 물이 그 위를 지나며 군데군데 끊는다.
+    float along=dot(world.xz,vec2(.94174191,-.336336397));
+    float rock=clamp((textureLod(paper,vec2(along*.235+.07*phase,world.y*.0105),2.2).r-.57)*6.5,-1.,1.);
+    float rill=ss_tide(vec2(along*.62+.31*phase,.021*world.y+.55*head));
+    float open_=branch*(1.-.70*smoothstep(.72,.97,t));
+    float lift=smoothstep(-.42,.20,rill+.55*tip);
+    col=mix(col,winter?vec3(.470,.660,.830):vec3(.430,.650,.755),.60*open_*mix(.35,1.,lift)*smoothstep(.20,.50,-rock-.26*rill));
+    col=mix(col,winter?vec3(.300,.480,.660):vec3(.185,.370,.480),.62*open_*lift*smoothstep(.48,.70,-rock-.30*rill));
     col+=.012*pearl+.010*tip;
     if(t>.038){
         float show=yeoul_visible(CAMERA_POSITION_WORLD,world);

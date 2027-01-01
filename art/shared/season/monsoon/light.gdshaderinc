@@ -39,12 +39,11 @@ float mon_ring(vec2 g_,float cell_,float salt_,float foot_,float some_){
 // 눈앞 스무 걸음은 폭우에서도 맑다. 길과 벽은 언제나 제 붓으로 읽힌다.
 vec4 mon_veil(vec3 at_,float metres_){
     vec4 g_=textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.);
-    float stir_=clamp((textureLod(paper,at_.xz*.0027+vec2(.31,.17),5.).r-.57)*8.,-1.,1.);
-    float h_=at_.y-g_.r+7.*stir_;
+    float h_=at_.y-g_.r+ss_bank(at_);
     float pour_=smoothstep(.05,.90,weather.y);
     float waist_=clamp(.56*g_.g,12.,64.);
     float low_=(.68*smoothstep(32.,128.,metres_)+.12*smoothstep(170.,420.,metres_))
-        *(1.-smoothstep(.05*waist_,waist_,h_))*smoothstep(8.,28.,g_.g);
+        *(1.-smoothstep(.26*waist_,.88*waist_,h_))*smoothstep(8.,28.,g_.g);
     float air_=mix(.76,.88,pour_)*(1.-exp(-max(metres_-mix(26.,20.,pour_),0.)/mix(290.,150.,pour_)));
     air_*=1.-.16*smoothstep(24.,90.,h_);
     vec3 far_=mix(mon_haze(),mon_low(),mix(.36,.72,weather.x)*smoothstep(180.,760.,metres_));
@@ -82,7 +81,7 @@ vec3 mon_paint(vec3 c_,vec3 share_){
     float gloom_=weather.w;
     float y_=dot(c_,MON_LUM);
     float ink_=smoothstep(.03,.17,c_.b-c_.r);
-    vec3 stone_=mix(y_*vec3(.820,1.,1.195),c_,mix(.10,.60,ink_))*mix(.67,.555,gloom_)*mix(1.,.80,ink_)
+    vec3 stone_=mix(y_*vec3(.820,1.,1.195),c_,mix(.10,.60,ink_))*mix(.63,.500,gloom_)*mix(1.,.80,ink_)
         +vec3(.004,.018,.040)*ink_;
     vec3 earth_=mix(y_*vec3(1.085,.970,.850),c_,.50)*mix(.72,.65,gloom_);
     float lime_=smoothstep(.12,.42,c_.g-c_.b);
@@ -119,27 +118,38 @@ vec3 mon_soak(vec3 share_){
 
 #if defined(MON_LAND)
 // 땅과 벽. paths, bounds, wall은 hills.gdshader의 것이다.
-void mon_ground(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec3 eye_,float metres_,float green_,float clay_){
+void mon_ground(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec3 eye_,float metres_,float green_,float clay_,float inked_){
     float damp_=weather.z;
     float pour_=smoothstep(.30,1.,weather.y);
     vec3 px_=dFdx(at_);
     vec3 py_=dFdy(at_);
     float foot_=.5*(length(px_.xz)+length(py_.xz));
 
-    // 선 바위. 빗물이 스민 세로 번짐과, 그 위를 타고 내리는 가는 물줄기. 벽마다 몇 갈래로 모이고 그 사이의 바위는 비워 둔다.
-    float steep_=(1.-smoothstep(.46,.78,nrm_.y))*(1.-green_)*(1.-smoothstep(80.,210.,metres_));
+    // 선 바위. 젖은 벽은 한 색으로 서지 않는다. 구름빛을 받는 어깨는 옅고 빗물이 내려 모이는 발치로 갈수록 먹이 고인다(바림).
+    // 그 위로 빗물이 스민 세로 번짐과 타고 내리는 가는 물줄기가 몇 갈래로 모이고, 그 사이의 바위는 비워 둔다.
+    float rise_=(1.-smoothstep(.46,.78,nrm_.y))*(1.-green_)*(1.-clay_);
+    if(rise_>.01){
+        float climb_=at_.y-textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.).r;
+        float broad_=.56*mon_noise(vec2(at_.x+at_.z,.46*at_.y)*.071+1.7)+.44*mon_noise(vec2(at_.x-at_.z,.27*at_.y)*.173+6.1);
+        float laden_=broad_+.20*(1.-smoothstep(3.,40.,climb_))-.12*smoothstep(30.,100.,climb_);
+        laden_=mix(.46,laden_,1.-smoothstep(90.,260.,metres_));
+        float ink_=smoothstep(.46,.74,laden_);
+        float mist_=1.-smoothstep(.22,.46,laden_);
+        float take_=rise_*mix(.55,1.,damp_)*(1.-.75*inked_); // 폭포가 이미 적신 먹에는 비를 한 번 더 얹지 않는다. 거기서는 물가부터 풀리는 농담이 남는다
+        lit_*=mix(vec3(1.),vec3(.680,.765,.865),take_*ink_)*mix(vec3(1.),vec3(1.170,1.150,1.110),take_*mist_);
+        dark_*=mix(vec3(1.),vec3(.770,.835,.910),take_*ink_)*mix(vec3(1.),vec3(1.090,1.080,1.050),take_*mist_);
+    }
+    float steep_=rise_*(1.-smoothstep(80.,210.,metres_));
     if(steep_*damp_>.01){
+        float side_=ss_flank(nrm_);
         float gather_=smoothstep(.46,.72,.72*mon_noise(at_.xz*.21+7.7)+.28*mon_noise(at_.xz*.67+2.3));
-        vec3 k_=vec3(1.5,.52,1.5);
-        float sunk_=ss_jun(at_*k_+vec3(11.3,4.1,2.7),px_*k_,py_*k_,nrm_,metres_,1.5);
-        float seep_=damp_*steep_*smoothstep(.10,.48,-sunk_)*mix(.16,1.,gather_);
+        float sunk_=ss_sujik(at_+vec3(11.3,4.1,2.7),px_,py_,side_,vec2(3.6,30.),metres_);
+        float seep_=damp_*steep_*smoothstep(.02,.44,-sunk_)*mix(.16,1.,gather_)*(1.-.60*inked_);
         lit_*=mix(vec3(1.),vec3(.640,.765,.890),seep_);
         dark_*=mix(vec3(1.),vec3(.780,.860,.935),seep_);
         if(pour_>.01){
-            k_=vec3(3.1,.40,3.1);
-            vec3 run_=at_+vec3(0.,3.4*TIME,0.);
-            float film_=ss_jun(run_*k_+vec3(2.9,17.3,8.1),px_*k_,py_*k_,nrm_,metres_,1.3);
-            float slip_=.46*pour_*steep_*gather_*smoothstep(.40,.70,film_)*(1.-smoothstep(60.,120.,metres_));
+            float film_=ss_sujik(at_+vec3(2.9,17.3+3.4*TIME,8.1),px_,py_,side_,vec2(1.5,19.),metres_);
+            float slip_=.46*pour_*steep_*gather_*smoothstep(.30,.62,film_)*(1.-smoothstep(60.,120.,metres_));
             vec3 silver_=mix(mon_low(),vec3(.800,.860,.890),.40);
             lit_=mix(lit_,silver_,slip_);
             dark_=mix(dark_,silver_*vec3(.80,.85,.89),slip_);
@@ -193,6 +203,7 @@ vec3 mon_ray(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec3 lens_){
     vec4 air_=mon_veil(at_,metres_);
     vec3 share_=mon_share(lit_);
 #if defined(MON_LAND)
+    share_.y*=smoothstep(.50,.72,nrm_.y); // 선 바위의 볕 든 미색은 흙이 아니다. 누런 얼룩으로 남기지 않고 청회색으로 앉힌다
     float ink_=(1.-share_.x-share_.y)*smoothstep(.07,.20,lit_.b-lit_.r)*(1.-smoothstep(.42,.70,dot(lit_,MON_LUM)));
 #else
     float ink_=0.;
@@ -204,7 +215,7 @@ vec3 mon_ray(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec3 lens_){
     lit_*=soak_;
     dark_*=mix(vec3(1.),soak_,.75);
 #if defined(MON_LAND)
-    mon_ground(lit_,dark_,at_,nrm_,eye_,metres_,green_,clay_);
+    mon_ground(lit_,dark_,at_,nrm_,eye_,metres_,green_,clay_,ink_);
 #elif defined(MON_TURF)
     // 잎끝마다 물방울이 하늘을 문다.
     float bead_=.16*weather.z*green_*smoothstep(.34,.52,dot(lit_,MON_LUM));
@@ -270,11 +281,11 @@ vec3 mon_fall(vec3 c_,vec3 at_,vec3 lens_){
     vec4 air_=mon_veil(at_,metres_);
     return mix(mon_silver(c_),air_.rgb,.34*air_.a);
 }
-// 경계 밖의 먼 산. 푸른 기를 걷고, 비가 굵으면 뒤의 산부터 하늘에 녹는다. tier_: 앞줄 0, 끝줄 1.
+// 경계 밖의 먼 산. 골 안의 산보다 늘 옅다. 흐린 날에는 옥빛을 반쯤 남긴 채 물러나고, 비가 굵으면 뒤의 산부터 하늘에 녹는다. tier_: 앞줄 0, 끝줄 1.
 vec3 mon_range(vec3 c_,float tier_){
     float y_=dot(c_,MON_LUM);
-    vec3 own_=mix(c_,mix(c_,y_*vec3(.925,1.,1.065),.74)*mix(.79,.62,weather.w),weather.x);
-    float lost_=mix(.10,.34,tier_)*weather.x+mix(.34,.52,tier_)*smoothstep(.10,1.,weather.y);
+    vec3 own_=mix(c_,mix(c_,y_*vec3(.905,1.,1.050),mix(.48,.72,weather.w))*mix(.84,.64,weather.w),weather.x);
+    float lost_=mix(.24,.44,tier_)*weather.x+mix(.24,.42,tier_)*smoothstep(.10,1.,weather.y);
     return mix(own_,mon_low(),clamp(lost_,0.,.94));
 }
 #endif

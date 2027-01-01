@@ -19,9 +19,11 @@ varying float bank_shadow;
 varying float stand; // 0 short turf left open, 1 a full stand
 varying vec4 crown;  // outward from the heart of a shrub, 1 on its shell
 #include "res://art/shared/season/near_fade.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 #include "res://art/shared/season/sansu_land.gdshaderinc"
 #ifndef SAJ_RIME
 varying flat vec3 underfoot; // tone of the lawn at the root, how far its brush ran dry, frost of the valley
+varying flat vec3 sheen; // the light a gust draws across the turf, one value for the whole tuft
 #endif
 uniform bool chae_exposure_enabled=true;
 void vertex(){
@@ -78,33 +80,31 @@ void vertex(){
     float phase=.76*g.x+.42*g.y;
     float swell=sin(phase*.56+.6*sin(.76*g.y));
     tint_seed=vec2(swell,sin(1.09*g.y-1.482*g.x+1.79));
-    float broad=sin(phase+TIME*1.52+.44*sin(1.11*TIME+g.y*.48));
-    float fine=sin(phase*1.93+TIME*2.7+.35*world_p.x-1.7*local_p.y);
     float h=max(0.,VERTEX.y);
-    if(look_grass>=3){
-        // A slow front moves a clump together. Local flutter only peaks
-        // near the tips. Both coefficients stay in the old [-1,1] range.
-        float front=sin(.48*phase+TIME*.96+.52*tint_seed.x);
-        broad=mix(broad,front,.57);
-        fine*=mix(.21,.91,smoothstep(.08,.51,h))*(.8+.2*front);
-    }
+    // The front crosses the valley and lays every clump the same way. Tips follow the root a
+    // little later, and the flutter that runs up a blade lives only while the wind is in it.
+    float gust=sw_gust(g,TIME-.30*h);
+#ifndef SAJ_RIME
+    sheen=part<4.5?sw_sheen(g,TIME):vec3(1.);
+#endif
+    float broad=2.*gust-1.;
+    float fine=sin(1.93*phase-3.9*TIME+.35*world_p.x-1.7*local_p.y)*mix(.21,1.,smoothstep(.08,.51,h))*(.30+.70*gust);
     float stiff=part>=9.5?.24:1.;
     float lean=.136+.227*h;
     if(part>=1. && part<=3.)lean=.049+.138*h;
     if(part>3.5)lean*=.46;
     // Rotate the displacement back into local space once, preserving the
     // common gust even when neighbouring meshes have independent yaw.
-    vec2 direction=vec2(.904,.427);
-    vec2 flow=h*(direction*(lean+.096*swell+.119*broad+.038*fine)
-               +vec2(-.427,.904)*(.097*tint_seed.y+.036*fine));
+    vec2 flow=h*(SW_WAY*(lean+.096*swell+.142*broad+.038*fine)
+               +SW_SIDE*(.097*tint_seed.y+.036*fine));
     // COLOR.a stores the position on the raceme's arch, independent of
     // individual bristle UVs. Their roots stay attached when a gust arrives.
     if(part==3.){
         float s=COLOR.a;
-        flow+=direction*s*(.124+(.368+.063*broad)*s);
+        // The plume is the heaviest part. It is still bowing when the leaves have sprung back.
+        flow+=SW_WAY*s*(.105+(.265+.155*(2.*sw_gust(g,TIME-.75)-1.))*s);
     }
-    vec2 local=vec2(dot(MODEL_MATRIX[0].xz,flow),dot(MODEL_MATRIX[2].xz,flow))/max(.001,length(MODEL_MATRIX[0].xyz));
-    VERTEX.xz+=wind*stiff*local;
+    VERTEX=sw_lay(VERTEX,MODEL_MATRIX,wind*stiff*flow);
     if(tuft>0. && part<.5){
         // The wrist lifts. The end of the stroke rises and is drawn out thinner.
         float s=clamp((fract(UV.y)-.065)/.87,0.,1.);
@@ -296,12 +296,8 @@ void fragment(){
 #endif
     bool blade=part<.5 || part==4.;
     float near_mark=1.-smoothstep(9.,26.,distance_m);
-    // 기준서 1. The line that holds the pine and the stone, on the edge turned from the sun.
-    // lee runs 0..1 from that edge to the lit one.
-    float hand=.7*stroke+.5*wash;
-    float lit_side;
-    float line=ss_ribbon(p,UV.x,hand,lit_side);
-    float lee=mix(1.-UV.x,UV.x,.5+.5*lit_side);
+    // lee runs 0..1 from the edge turned from the sun to the lit one.
+    float lee=mix(1.-UV.x,UV.x,.5+.5*ss_sunny(p,UV.x));
     if(blade && (spring || sown)){
         float own=sown?v.r:0.;
         // 못머리, 사마귀배, 쥐꼬리. The brush is pressed down at the root and swells, then
@@ -394,18 +390,7 @@ void fragment(){
         pigment=mix(pigment,a*.74,.55*spine*near_mark);
         pigment=mix(pigment,c,.28*smoothstep(.52,1.,t));
     }
-    // Small things are held more lightly than a trunk. A plume of silver grass is a dry
-    // brush and hardly has a line, a twig is one already.
-    float held=.55;
-    if(part==3.)held=.30;
-    if(part==10.)held=0.;
-    if(blossom>.75){
-        // A petal is held round its lip as well.
-        float lip=ss_nibline((1.-t)/max(along,.0001),1.,ss_press(hand,.25));
-        line=max(line,lip*(1.-smoothstep(.11,.25,along)));
-        held=part==12.?.48:.62;
-    }
-    pigment=ss_hold(pigment,held*line*ss_carry(distance_m));
+    // 풀잎과 꽃잎에는 테를 두르지 않는다. 낱장은 위의 물감과 필압, 땅과 이어지는 명암으로만 갈린다.
     pigment*=mix(.84,1.,smoothstep(-.031,.127,h));
     pigment*=mix(vec3(1.),vec3(.78,.91,.97),bank_shadow);
     pigment*=tint;
@@ -429,10 +414,14 @@ void fragment(){
         // lawn itself, and its shaded side goes half way to the shade of that lawn. E and F lay
         // half of their tint on the ground, so half of it is laid here.
         deep=smoothstep(.35,.85,bank_shadow);
-        turf=ss_hold(turf,.18*line*ss_carry(distance_m))*mix(tint,sqrt(tint),tuft);
+        turf*=mix(tint,sqrt(tint),tuft);
         dusk=mix(ss_shade(turf,0.),dusk,.5+.5*deep);
         pigment=mix(turf,pigment,deep);
     }
+#endif
+#ifndef SAJ_RIME
+    pigment*=sheen;
+    dusk*=sheen;
 #endif
     vec4 veil=ss_veil(world_p,distance_m);
     vec3 lit=mix(pigment,veil.rgb,veil.a);

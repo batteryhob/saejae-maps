@@ -2,11 +2,14 @@ extends RefCounted
 ## D's visual layer. bake() saves the reviewed, static shore and the game only
 ## loads it. Only the map's own water model determines the level and the flow.
 const CACHE := "res://art/shared/hydro/d_water.res"
-const STEP := 0.39
-const BANDS := 14
+const Film := preload("res://art/shared/hydro/film.gd")
+const Course := preload("res://art/shared/hydro/course.gd")
+const BANDS := Course.BANDS
+const SLIDE := "d_fall2" # 벽이 없는 남쪽 턱. 낙수로 끊지 않고 물길로 이어 놓는다
 const LIP_OFFSET := 0.29 # 마루의 바깥쪽 두께, m
 const LIP_SPEED := 1.7 # 마루에 들어오는 물살, m/s
 const Bank := preload("res://art/d/fall/bank.gd")
+const Shore := preload("res://art/shared/hydro/shore.gd")
 const SHADERS := {
 	"channel": "res://art/shared/hydro/d_channel.gdshader",
 	"fall": "res://art/d/fall/fall.gdshader",
@@ -19,7 +22,6 @@ class Surface:
 	var tex := PackedVector2Array()
 	var extra := PackedVector2Array()
 	var indices := PackedInt32Array()
-	var crest := PackedFloat32Array()
 
 	func point(p: Vector3, uv: Vector2, uv2: Vector2) -> void:
 		points.append(p)
@@ -28,11 +30,8 @@ class Surface:
 
 	func row(bands: int) -> void:
 		var first := points.size() - 2 * (bands + 1)
-		join(first, first + bands + 1, bands)
-
-	func join(first: int, second: int, bands: int) -> void:
 		for a in range(first, first + bands):
-			var b := second + (a - first)
+			var b := a + bands + 1
 			indices.append_array(PackedInt32Array([a, b, b + 1, a, b + 1, a + 1]))
 
 	func emit(mesh: ArrayMesh, name: String) -> void:
@@ -44,12 +43,7 @@ class Surface:
 		arrays[Mesh.ARRAY_TEX_UV] = tex
 		arrays[Mesh.ARRAY_TEX_UV2] = extra
 		arrays[Mesh.ARRAY_INDEX] = indices
-		var flags := 0
-		if not crest.is_empty():
-			crest.resize(points.size())
-			arrays[Mesh.ARRAY_CUSTOM0] = crest
-			flags = Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_name(mesh.get_surface_count() - 1, name)
 
 
@@ -173,7 +167,8 @@ class River extends Channel:
 			water.set_shader_parameter("sunk", under)
 
 
-static func install(parent: Node3D, stage) -> void:
+## skins는 물가를 함께 칠할 땅과 벽의 재질이다.
+static func install(parent: Node3D, stage, skins: Array) -> void:
 	var model := River.new()
 	model.name = "Yeoul"
 	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -181,7 +176,7 @@ static func install(parent: Node3D, stage) -> void:
 	model.mask = load("res://art/d/site/site.res")
 	model.bounds = stage.data.bounds
 	var mesh: ArrayMesh = load(CACHE)
-	if not mesh or not mesh.has_meta("pools") or mesh.get_meta("pools").size() != 2:
+	if not mesh or not mesh.has_meta("feet") or mesh.get_meta("pools").size() != 2:
 		model.free()
 		push_error("Missing or incomplete D water mesh. Re-bake the current waterfall plan.")
 		return
@@ -194,8 +189,14 @@ static func install(parent: Node3D, stage) -> void:
 		if key == "channel":
 			model.water = mat
 			mat.set_shader_parameter("footprints", model.prints)
-			mat.set_shader_parameter("pools", mesh.get_meta("pools"))
-			model.cover(mesh.surface_get_arrays(i))
+			for key_ in ["pools", "feet", "jets"]:
+				mat.set_shader_parameter(key_, mesh.get_meta(key_))
+			var river := mesh.surface_get_arrays(i)
+			model.cover(river)
+			mat.render_priority = -2 # 물 밑에 비치는 바닥과 땅의 먹선(-4) 다음, 물 앞에 선 것의 먹선(-1)과 낙수의 앞이다
+			var shore := Shore.new(stage.data.bounds)
+			shore.read(river[Mesh.ARRAY_VERTEX], river[Mesh.ARRAY_TEX_UV], Course.SHORE)
+			shore.dress(skins + [mat])
 		else:
 			if key == "pearls":
 				mat.set_shader_parameter("kind", 1)
@@ -204,44 +205,36 @@ static func install(parent: Node3D, stage) -> void:
 	parent.add_child(model)
 
 
-static func bake(water, path: String) -> Error:
-	var mesh := _build(water)
+## 물길을 실제 지면에 맞춰 구워 path에 적는다. stage는 연 맵이다. 벼랑 위의 바위는 충돌면에서 읽으므로 맵이 놀 수 있게 된 다음 부른다.
+static func bake(stage, water, path: String) -> Error:
+	var mesh := _build(stage, water)
 	if not mesh:
 		return ERR_INVALID_DATA
 	return ResourceSaver.save(mesh, path, ResourceSaver.FLAG_COMPRESS)
 
 
-static func _build(water) -> ArrayMesh:
+static func _build(stage, water) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	var river := Surface.new()
+	var river := Film.new()
 	var sheet := Surface.new()
 	var mist := Surface.new()
 	var pearls := Surface.new()
 	var pools := PackedVector4Array()
-	var outgoing := {}
-	for fall: Dictionary in water.falls():
-		outgoing[fall.from] = fall
-	var starts := {}
-	var ends := {}
-	for branch: Dictionary in water.rivers():
-		var carry := false
-		var distance := 0.0
-		for reach: String in branch.reaches:
-			starts[reach] = river.points.size()
-			if not _course(water, reach, river, carry, distance):
-				push_error("Unable to follow D waterline " + reach)
-				return null
-			ends[reach] = river.points.size() - BANDS - 1
-			# Paint in metres along the whole stream. Only a vertical curtain
-			# starts a new stroke, at the surveyed pool below it.
-			distance = river.tex[-1].y
-			carry = not outgoing.has(reach)
-			if not carry:
-				var fall: Dictionary = outgoing[reach]
-				if fall.wall.is_empty():
-					distance += fall.length - water.sections(fall.to)[0].run
-				else:
-					distance = 0.0
+	var feet := PackedVector4Array()
+	var jets := PackedVector4Array()
+	var course := Course.new()
+	course.through = PackedStringArray([SLIDE])
+	course.ledge = 0 # 벼랑 위는 _apron이 측량한 바닥(Bank.channel)을 따라간다. 끝줄을 더 당기면 그 사이의 바위가 물 위로 드러난다
+	course.lay(water, stage.ground, stage.data.bounds, river)
+	_turn(river)
+	# 붓은 물길마다 상류에서 잰 미터를 탄다. 절벽에서 떨어지는 물만 아래 소의 측선에서 새로 시작한다.
+	for id: String in course.heads:
+		var rows: Array[Course.Row] = course._rows[id]
+		for row in rows:
+			for i in BANDS + 1:
+				river.tex[row.first + i].y -= course._starts[id]
+			row.run -= course._starts[id]
+	var crest := PackedFloat32Array()
 	for fall: Dictionary in water.falls():
 		# Store on the baked surface, using the receiving channel's span.
 		# Both the cliff and the short southern slide generate recirculation.
@@ -249,172 +242,145 @@ static func _build(water) -> ArrayMesh:
 		var radius := minf(1.42 * fall.width, 0.57 * below.width)
 		var center: Vector3 = fall.foot + below.dir * (0.26 * radius)
 		pools.append(Vector4(center.x, center.y, center.z, radius))
-		if fall.wall.is_empty():
-			_slide(water, fall, river, ends[fall.from], starts[fall.to])
-		else:
-			_curtain(water, fall, river, ends[fall.from], sheet, mist, pearls)
-	if starts.size() != 6 or water.falls().size() != 2 or sheet.points.is_empty():
+		# 물이 때리는 줄. 절벽의 물은 떨어지며 반쯤 더 벌어지고, 남쪽 턱의 물은 물길의 폭 그대로 든다.
+		var side: Vector3 = Vector3.UP.cross(below.dir).normalized()
+		feet.append(Vector4(fall.foot.x, below.surface, fall.foot.z, 0.5 * (1.42 * fall.width if not fall.wall.is_empty() else minf(fall.width, below.width))))
+		jets.append(Vector4(side.x, side.z, clampf(0.45 + 0.05 * fall.drop, 0.5, 2.4), 0.6))
+		if not fall.wall.is_empty():
+			crest = _curtain(stage, water, fall, river, course.ends[fall.from], sheet, mist, pearls)
+	if course.names.size() != 6 or water.falls().size() != 2 or sheet.points.is_empty():
 		push_error("Recheck D water plan before installing art")
 		return null
-	river.emit(mesh, "channel")
+	_emit(river, crest, mesh)
 	sheet.emit(mesh, "fall")
 	mist.emit(mesh, "spray")
 	pearls.emit(mesh, "pearls")
 	mesh.set_meta("pools", pools)
-	print("D WATER ", starts.size(), " reaches, ", water.falls().size(), " drops, ", river.points.size(), " river vertices")
+	mesh.set_meta("feet", feet)
+	mesh.set_meta("jets", jets)
+	print("D WATER ", course.names.size(), " reaches, ", water.falls().size(), " drops, ", river.points.size(), " river vertices")
 	return mesh
 
 
-static func _flat(p: Vector3) -> Vector2:
-	return Vector2(p.x, p.z)
+## course.gd는 왼쪽 물가부터 놓는다. 낙수와 입술은 오른쪽에서 왼쪽으로 재므로 줄마다 뒤집어 같은 차례로 맞춘다.
+static func _turn(river: Film) -> void:
+	for first in range(0, river.points.size(), BANDS + 1):
+		for n in BANDS / 2 + 1:
+			var a := first + n
+			var b := first + BANDS - n
+			var p := river.points[a]
+			river.points[a] = river.points[b]
+			river.points[b] = p
+			var u := river.tex[a]
+			river.tex[a] = Vector2(-river.tex[b].x, river.tex[b].y)
+			river.tex[b] = Vector2(-u.x, u.y)
+			var e := river.extra[a]
+			river.extra[a] = river.extra[b]
+			river.extra[b] = e
+			for k in 4:
+				var note := river.notes[a * 4 + k]
+				river.notes[a * 4 + k] = river.notes[b * 4 + k]
+				river.notes[b * 4 + k] = note
 
 
-# Include the thin margin outside the surveyed section. In a confluence,
-# stop the tributary at its own margin instead of jumping to the far bank.
-static func _bank(water, p: Vector2, mid: Vector2) -> Vector2:
-	var margin := p + mid.direction_to(p) * 0.25
-	var low := mid
-	var high := margin
-	for i in 8:
-		var q := high if i == 0 else low.lerp(high, 0.5)
-		var sample: Dictionary = water.at(q.x, q.y)
-		if sample.get("wet", false) and sample.kind != "fall":
-			low = q
-			if i == 0:
-				break
-		else:
-			high = q
-	return low
-
-
-# On a tight inside bend a bank may double back across its own section.
-# Redistribute that short span between the nearest forward-facing sections.
-# Leave the opposite bank, surveyed centre and water heights alone.
-static func _forward(path: PackedVector3Array, bank: PackedVector2Array,
-		start: int, end: int, side: float) -> bool:
-	var edge := bank[end] - bank[start]
-	for i in range(start, end + 1):
-		if side * (_flat(path[i]) - bank[start]).cross(edge) <= 0.0:
-			return false
-	return true
-
-
-static func _unfold(path: PackedVector3Array, bank: PackedVector2Array, side: float) -> void:
-	for i in bank.size() - 1:
-		if _forward(path, bank, i, i + 1, side):
-			continue
-		var first := i
-		var last := i + 1
-		while last + 1 < bank.size() and not _forward(path, bank, last, last + 1, side):
-			last += 1
-		while first > 0 and last + 1 < bank.size():
-			first -= 1
-			last += 1
-			if _forward(path, bank, first, last, side):
-				for j in range(first + 1, last):
-					bank[j] = bank[first].lerp(bank[last], float(j - first) / (last - first))
-				break
-
-
-static func _course(water, id: String, river: Surface, carry: bool, distance: float) -> bool:
-	var cuts: Array = water.sections(id)
-	var path: PackedVector3Array = water.flowline(id, STEP)
-	var right := PackedVector2Array()
-	var left := PackedVector2Array()
-	var flow := PackedVector2Array()
-	for n in cuts.size() - 1:
-		var a: Dictionary = cuts[n]
-		var b: Dictionary = cuts[n + 1]
-		var steps := maxi(1, ceili(_flat(a.center).distance_to(_flat(b.center)) / STEP))
-		for k in range(0 if n == 0 else 1, steps + 1):
-			if flow.size() >= path.size():
-				return false
-			var t := float(k) / steps
-			var mid := _flat(path[flow.size()])
-			right.append(_bank(water, _flat(a.right).lerp(_flat(b.right), t), mid))
-			left.append(_bank(water, _flat(a.left).lerp(_flat(b.left), t), mid))
-			flow.append(Vector2(distance + lerpf(a.run, b.run, t), lerpf(a.speed, b.speed, t)))
-	if flow.size() != path.size():
-		return false
-	_unfold(path, right, 1.0)
-	_unfold(path, left, -1.0)
-	for n in range(1 if carry else 0, path.size()):
-		var mid := _flat(path[n])
-		for i in BANDS + 1:
-			var u := 2.0 * i / BANDS - 1.0
-			var q := mid.lerp(left[n] if u > 0.0 else right[n], absf(u))
-			var sample: Dictionary = water.at(q.x, q.y)
-			var h := float(sample.surface) if sample.get("wet", false) and sample.kind != "fall" else path[n].y
-			var depth := maxf(h - sample.get("ground", h), 0.0)
-			# World depth testing clips the small exposed bars in a section.
-			river.point(Vector3(q.x, h, q.y), Vector2(u, flow[n].x), Vector2(depth, flow[n].y))
-		if n > 0:
-			river.row(BANDS)
-	return true
-
-
-# Use the actual cross sections as both ends of a rapid. The centre of the
-# surveyed bed can be off-centre relative to the water surface on either bank.
-static func _slide(water, fall: Dictionary, river: Surface, start: int, end: int) -> void:
-	var steps := maxi(2, ceili(fall.length / 0.14))
-	var prev := start
-	for k in range(1, steps):
-		var t := float(k) / steps
-		var drop: Dictionary = water.fall_at(fall.id, t * fall.length)
-		var across: Vector3 = Vector3.UP.cross(drop.dir).normalized()
-		var jet := smoothstep(0.0, 0.3, minf(t, 1.0 - t))
-		var row := river.points.size()
-		for i in BANDS + 1:
-			var u := river.tex[start + i].x
-			var bank := river.points[start + i].lerp(river.points[end + i], t)
-			bank.y = drop.pos.y
-			var p := bank.lerp(drop.pos + across * u * fall.width * 0.5, jet)
-			var current := river.extra[start + i].lerp(river.extra[end + i], t)
-			var ground: float = water.at(p.x, p.z).get("ground", p.y)
-			var rapid := Vector2(maxf(0.0, p.y - ground), 1.7 + 0.5 * sin(t * PI))
-			river.point(p, Vector2(u, river.tex[start].y + drop.run), current.lerp(rapid, jet))
-		river.join(prev, row, BANDS)
-		prev = row
-	river.join(prev, end, BANDS)
+## CUSTOM0은 마루에 이른 몫, CUSTOM1은 film.gd의 [반폭, 흰 물, 0, 지울 몫]이다.
+static func _emit(river: Film, crest: PackedFloat32Array, mesh: ArrayMesh) -> void:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = river.points
+	arrays[Mesh.ARRAY_TEX_UV] = river.tex
+	arrays[Mesh.ARRAY_TEX_UV2] = river.extra
+	crest.resize(river.points.size())
+	arrays[Mesh.ARRAY_CUSTOM0] = crest
+	arrays[Mesh.ARRAY_CUSTOM1] = river.notes
+	arrays[Mesh.ARRAY_INDEX] = river.indices
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
+		(Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	mesh.surface_set_name(mesh.get_surface_count() - 1, "channel")
 
 
 # The surveyed approach is still shallow running water. Follow each bank
 # from the last river section to the cliff, then turn the same edge down.
-static func _apron(fall: Dictionary, river: Surface, start: int, across: Vector3, out: Vector3) -> void:
+# 물길의 줄은 물가로 갈수록 촘촘하고 낙수의 줄은 고르다. 입술까지 가는 동안 가로를 고르게 편다.
+# 측량한 물은 벼랑의 덮개 바위 앞에서 끝난다. 그 위로는 바위의 윗면을 재고, 수면은 입술에서 거슬러 오르며 정해 얇은 막으로 바위를 덮는다.
+static func _apron(stage, fall: Dictionary, river: Film, last: Course.Row, across: Vector3, out: Vector3) -> PackedFloat32Array:
 	var lip: Dictionary = fall.line[1]
-	var steps := ceili(lip.run / STEP)
-	var prev := start
-	river.crest.resize(river.points.size())
+	var goal: Vector3 = lip.pos + out * LIP_OFFSET
+	var from := river.points[last.first + BANDS / 2]
+	var long := Vector2(goal.x - from.x, goal.z - from.z).length()
+	var steps := ceili(long / 0.45)
+	var rows: Array[PackedVector3Array] = []
+	var lanes: Array[PackedFloat32Array] = []
+	var tops: Array[PackedFloat32Array] = []
+	for k in steps + 1:
+		var t := float(k) / steps
+		var bend := smoothstep(0.0, 0.42, t) * (1.0 - smoothstep(0.73, 1.0, t))
+		var bed := Bank.channel((from.lerp(goal, t) - Bank.ORIGIN).dot(Bank.OUT))
+		var row := PackedVector3Array()
+		var lane := PackedFloat32Array()
+		var top := PackedFloat32Array()
+		for i in BANDS + 1:
+			var even := 2.0 * i / BANDS - 1.0
+			var u := lerpf(river.tex[last.first + i].x, even, t)
+			var p := river.points[last.first + i].lerp(goal + across * (even * fall.width * 0.5), t)
+			p += Bank.TAN * ((bed.x + u * bed.y * 0.5 - (p - Bank.ORIGIN).dot(Bank.TAN)) * bend)
+			row.append(p)
+			lane.append(u)
+			top.append(_top(stage, p))
+		rows.append(row)
+		lanes.append(lane)
+		tops.append(top)
+	var level := PackedFloat32Array()
+	level.resize(steps + 1)
+	level[steps] = goal.y
+	for k in range(steps - 1, -1, -1):
+		var core := Array(tops[k].slice(5, 12))
+		core.sort()
+		level[k] = clampf(core[3] + 0.09, level[k + 1] + 0.003, last.up)
+	level[0] = last.up
+	var crest := PackedFloat32Array()
+	crest.resize(river.points.size())
+	var before := last.first
 	for k in range(1, steps + 1):
 		var t := float(k) / steps
-		var row := river.points.size()
-		var white := smoothstep(0.62, 1.0, t)
-		var bend := smoothstep(0.0, 0.42, t) * (1.0 - smoothstep(0.73, 1.0, t))
-		var centre: Vector3 = fall.top.lerp(lip.pos + out * LIP_OFFSET, t)
-		var bed := Bank.channel((centre - Bank.ORIGIN).dot(Bank.OUT))
+		var half := rows[k][0].distance_to(rows[k][BANDS]) * 0.5
+		var step := maxf(rows[k][BANDS / 2].distance_to(rows[k - 1][BANDS / 2]), 0.1)
+		var white := maxf(lerpf(last.white, 0.55, t), smoothstep(0.06, 0.5, (level[k - 1] - level[k]) / step))
+		white = maxf(white, smoothstep(0.7, 1.0, t))
 		for i in BANDS + 1:
-			var u := river.tex[start + i].x
-			var edge: Vector3 = lip.pos + out * LIP_OFFSET + across * (u * fall.width * 0.5)
-			var p := river.points[start + i].lerp(edge, t)
-			var side := (p - Bank.ORIGIN).dot(Bank.TAN)
-			p += Bank.TAN * ((bed.x + u * bed.y * 0.5 - side) * bend)
+			var u := lanes[k][i]
+			var p := rows[k][i]
+			if k < steps:  # 가장자리는 바위로 잦아들고, 물보다 높은 바위는 그대로 드러난다. 턱 앞에서 바위가 먼저 숙어도 물은 거슬러 오르지 않는다
+				p.y = minf(level[k], tops[k][i] + 0.34 * (1.0 - 0.85 * smoothstep(0.62, 1.0, absf(u))))
+				if absf(u) < 0.45 and tops[k][i] < level[k] + 0.05:
+					p.y = maxf(p.y, tops[k][i] + 0.03)
+				if absf(u) < 0.97:
+					p.y = maxf(p.y, goal.y + 0.003 * (steps - k))
 			# The shelf covers the plunge pool in XZ. Carry its shallow film
 			# over the rock instead of sampling the pool 72 metres below.
-			var depth := 0.12 * (1.0 - smoothstep(0.68, 1.0, absf(u)))
-			var current := river.extra[start + i].lerp(Vector2(depth, LIP_SPEED), smoothstep(0.0, 1.0, t))
-			river.point(p, Vector2(u, river.tex[start].y + lip.run * t), current)
-			river.crest.append(white)
-		river.join(prev, row, BANDS)
-		prev = row
+			var depth := clampf(p.y - tops[k][i], 0.0, 0.16) if k < steps else 0.12 * (1.0 - smoothstep(0.68, 1.0, absf(u)))
+			river.point(p, Vector2(u, last.run + long * t), Vector2(depth, lerpf(last.speed, LIP_SPEED, smoothstep(0.0, 1.0, t))),
+				Vector4(half, white, 0.0, 0.0))
+			crest.append(smoothstep(0.62, 1.0, t))
+		river.join(before, BANDS)
+		before = river.points.size() - BANDS - 1
+	return crest
 
 
-static func _curtain(water, fall: Dictionary, river: Surface, start: int,
-		sheet: Surface, mist: Surface, pearls: Surface) -> void:
+## 벼랑 위에 덮인 바위의 높이. 지면은 72 m 아래의 바닥을 돌려주므로 충돌면을 위에서 잰다.
+static func _top(stage, p: Vector3) -> float:
+	var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 2.5, 1)
+	var hit: Dictionary = stage.get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.position.y if not hit.is_empty() else p.y - 0.1
+
+
+static func _curtain(stage, water, fall: Dictionary, river: Film, last: Course.Row,
+		sheet: Surface, mist: Surface, pearls: Surface) -> PackedFloat32Array:
 	var lip: Dictionary = fall.line[1]
 	var edge: Vector3 = lip.wet[1] - lip.wet[0]
 	var across := Vector3(edge.x, 0.0, edge.z).normalized()
 	var out := across.cross(Vector3.UP)
-	_apron(fall, river, start, across, out)
+	var crest := _apron(stage, fall, river, last, across, out)
 	var count := ceili((fall.length - lip.run) * 2.0)
 	# 첫 칸만 낙하 시간 기준으로 잘게 나눈다. 원래 측선은 턱 바로 아래에서
 	# 암벽 안쪽으로 꺾이므로, 물은 먼저 수평으로 나갔다가 서서히 벽을 따른다.
@@ -462,6 +428,8 @@ static func _curtain(water, fall: Dictionary, river: Surface, start: int,
 				sheet.point(p, Vector2(a, t), Vector2(branch.w, width))
 			sheet.row(bands)
 	impact(mist, pearls, fall.foot, across, out, fall.width, 80105)
+	return crest
+
 
 # The shared splash follows the receiving bank, never the player or camera.
 static func impact(mist: Surface, pearls: Surface, at: Vector3, across: Vector3,

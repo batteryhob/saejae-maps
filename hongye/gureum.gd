@@ -24,9 +24,10 @@ func _ready() -> void:
 				break
 	var ink := Ink.new()
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		# 기둥과 초석, 발판 양옆을 따라가는 보가 한 채의 바깥 윤곽이다. 밧줄과 매듭은 낱개로 두르지 않고,
 		# 발판의 이음마다 검은 가로줄을 만들지 않는다.
-		if part.name in [&"Posts", &"Ropes", &"Beams", &"Piers"]:
-			ink.trace(part, "boulder")
+		if part.name in [&"Posts", &"Beams", &"Piers"]:
+			ink.trace(part, "boulder", false, self)
 	Pigments.paint(self)
 	if stage:
 		Built.settle(stage, self)

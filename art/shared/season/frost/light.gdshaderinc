@@ -46,7 +46,7 @@ vec3 still_calm(vec3 c_,float take_){
 }
 // 바람을 맞는 정도, -1(등진 쪽)..1(맞는 쪽)
 float still_face(vec3 nrm_){
-    return clamp(-dot(nrm_.xz,STILL_WIND),-1.,1.);
+    return clamp(-dot(nrm_.xz,SW_WAY),-1.,1.);
 }
 // 수관, 돌이 눈을 더 이거나 덜 이는 몫. 낮은 골에서는 꼭대기에만, 높은 마루에서는 어깨 아래까지 덮인다.
 float still_load(vec3 at_,vec3 nrm_,float thin_,float thick_){
@@ -224,12 +224,17 @@ vec3 still_tilt(vec3 n_,vec3 at_,float metres_){
 float still_more(float level_){
     return .60*level_-.37;
 }
+// 벼랑의 큰 여백. 1이면 바위가 드러난 자리, -1이면 눈이 넓게 붙은 자리다. 스무 걸음 안팎의 덩어리로 갈려
+// 붓자국이 벽 전체에 고른 줄무늬로 서지 않는다. 떨어지는 눈과 들러붙은 눈이 같은 여백을 읽는다.
+float still_bare(vec3 at_){
+    return clamp((textureLod(paper,vec2(.0118*(at_.x-at_.z),.0068*at_.y)+vec2(.13,.37),5.).r-.57)*9.,-1.,1.);
+}
 // 가파른 땅에 남는 눈의 몫. 서서 버틸 수 없는 비탈부터 떨어지는 쪽으로 바위가 길게 드러난다.
 float still_shed(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,float metres_){
     float cut_=1.-smoothstep(.715,.800,nrm_.y);
     if(cut_<.01)return 1.;
-    float fall_=ss_jun(at_+vec3(9.1,2.7,31.3),dx_,dy_,nrm_,metres_,2.9);
-    return 1.-.92*cut_*smoothstep(-.10,.26,fall_);
+    float fall_=1.25*ss_sujik(at_+vec3(9.1,2.7,31.3),dx_,dy_,ss_flank(nrm_),vec2(4.2,26.),metres_);
+    return 1.-.92*cut_*smoothstep(-.10,.26,.46*fall_+.80*still_bare(at_));
 }
 // 한낮의 붓이 칠한 눈밭 위에 바람결, 눈 덩이의 턱, 밟힌 자국, 벼랑에 들러붙은 눈을 얹는다. 아직 공기를 덮지 않은 색이다.
 // snow_ 눈의 몫, path_ 길의 몫, soil_ 흙이 덮은 몫, hand_ 한지의 wash·stroke·fibre·mass
@@ -285,13 +290,17 @@ void still_drift(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,float metres_,float level_
         dark_*=mix(vec3(1.),vec3(.880,.920,.955),bank_);
     }
 
-    // 벼랑에 들러붙은 눈. 바람을 맞는 면에 붓이 위에서 아래로 끊기며 남는다. 등반면의 바위결은 늘 절반 넘게 드러난다.
+    // 흰 것은 눈이다. 선 바위는 그 뒤에서 두 단 가라앉아 눈밭을 받친다.
     float steep_=(1.-smoothstep(.62,.86,nrm_.y))*(1.-snow_);
+    lit_*=mix(vec3(1.),vec3(.836,.838,.902),steep_); // 풀빛이 돌지 않게 초록을 눌러 잿빛 화강암으로 가라앉힌다
+    dark_*=mix(vec3(1.),vec3(.830,.885,.970),steep_);
+    // 벼랑에 들러붙은 눈. 바람을 맞는 면에 붓이 위에서 아래로 끊기며 남는다. 등반면의 바위결은 늘 절반 넘게 드러난다.
     float cling_=smoothstep(.34,.80,level_)*steep_;
     if(cling_>.02){
-        float fall_=ss_jun(at_+vec3(17.3,5.1,43.7),dx_,dy_,nrm_,metres_,3.8);
-        float seat_=smoothstep(.30,.62,.55*fall_+.20*hand_.z+.34*still_face(nrm_)+.42*nrm_.y+.30*level_-.06);
-        cling_*=.86*seat_;
+        float fall_=1.25*ss_sujik(at_+vec3(17.3,5.1,43.7),dx_,dy_,ss_flank(nrm_),vec2(5.8,31.),metres_);
+        float seat_=smoothstep(.30,.62,.33*fall_-.66*still_bare(at_)+.16*hand_.z+.34*still_face(nrm_)+.42*nrm_.y+.30*level_-.20);
+        // 먹이 깊은 틈에는 눈이 붙지 못한다. 흰 자리에도 획이 남아 벽이 빈 종이로 뜨지 않는다.
+        cling_*=.86*seat_*mix(.16,1.,smoothstep(.26,.56,dot(lit_,STILL_LUM)));
         lit_=mix(lit_,vec3(.945,.955,.955),cling_);
         dark_=mix(dark_,vec3(.600,.690,.790),cling_);
     }
@@ -303,7 +312,7 @@ void still_drift(vec3 at_,vec3 dx_,vec3 dy_,vec3 nrm_,float metres_,float level_
 void still_gale(vec3 at_,float metres_,vec3 lens_,float now_,inout vec3 lit_,inout vec3 dark_){
     float gale_=still_level(lens_);
     if(gale_<.02)return;
-    dark_=mix(dark_,lit_*vec3(.850,.890,.935),.38*smoothstep(.36,1.,gale_));
+    dark_=mix(dark_,lit_*vec3(.850,.890,.935),.20*smoothstep(.36,1.,gale_));
     vec2 m_=still_lee(at_.xz);
     vec2 sheet_=vec2(m_.x-now_*mix(1.5,12.,gale_),at_.y+.32*m_.y)*vec2(.0040,.0072);
     float stir_=clamp((textureLod(paper,sheet_,4.+log2(max(metres_,40.)*.025)).r-.57)*6.,-1.,1.);
@@ -319,6 +328,11 @@ void still_dust(float in_,vec3 cap_,vec3 hollow_,vec3 at_,float metres_,inout ve
     vec4 air_=ss_veil(at_,metres_);
     lit_=mix(lit_,mix(cap_,air_.rgb,air_.a),in_);
     dark_=mix(dark_,mix(hollow_,air_.rgb,air_.a),in_);
+}
+// 해를 등진 벼랑은 드리운 그늘이 닿지 않는 먼 데서도 한 덩어리의 쪽빛이다. 눈구름이 덮일수록 볕과 그늘이 다가서지만 O의 마루에서도 절반은 남는다.
+void still_lean(inout vec3 lit_,vec3 dark_,vec3 nrm_,float level_){
+    float sun_=smoothstep(-.14,.30,dot(normalize(nrm_),SS_SUN));
+    lit_=mix(lit_,dark_,(1.-sun_)*mix(1.,.62,smoothstep(.35,1.,level_)));
 }
 vec3 still_ray(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec2 uv_,vec3 lens_,float now_){
     float metres_=length(at_-lens_);
@@ -336,6 +350,7 @@ vec3 still_ray(inout vec3 lit_,inout vec3 dark_,vec3 at_,vec3 nrm_,vec2 uv_,vec3
     glow_=mix(glow_,vec3(1.085,1.110,1.135),rock_*mix(.62,.95,smoothstep(.1,.6,still_level(at_))));
     lit_=still_ground(lit_,.88,metres_,rock_);
     dark_=still_ground(dark_,.75,metres_,rock_);
+    still_lean(lit_,dark_,nrm_,still_level(at_));
     vec3 c_;
     float bank_=0.;
     float glaze_=0.;

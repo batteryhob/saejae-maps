@@ -27,7 +27,7 @@
 
 ## 파일 경계
 
-`shared/groves/<맵>.json`에는 성목의 이식 위치, `shared/edge/<맵>.json`에는 길섶의 추가 식생 배치가 있다. 기존 어린나무 배열은 비워 두며 [전용 관목](shared/shrubs/README.md)은 독립된 수형·재질과 맵별 장부로 관리한다. 이식 수는 전체 나무 수와 다르다. 지형과 길이 바뀌면 배치와 간섭을 다시 검사하고 해당 맵의 `contact.res`와 `wash.res`도 함께 갱신한다. D의 채색 자료는 `d/site/wash.res`에 있다. 물의 렌더링은 `shared/hydro/`에서 처리한다. 실제 수심과 이동은 맵이 소유한다. 계절과 폭포 뒤 암벽 명암은 `shared/season/`에서 조정한다.
+`shared/groves/<맵>.json`에는 성목의 이식 위치, `shared/edge/<맵>.json`에는 길섶의 추가 식생 배치가 있다. 기존 어린나무 배열은 비워 두며 [전용 관목](shared/shrubs/README.md)은 독립된 수형·재질과 맵별 장부로 관리한다. 이식 수는 전체 나무 수와 다르다. 나무 모델은 `shared/plants/<수종>_<거리>_<수형>.res`이고 자작나무만 `d/birch/`에 있다. 수형 3과 4를 짓는 법과 그 나무가 서는 자리는 [수형 도구](../tools/woodland/habits/README.md)가 관리한다. K·L에서 선 채 탄 나무는 산 나무의 그물을 함께 쓰고, [겉모습과 새로 설 자리](shared/season/dusk/snag.md)는 따로 관리한다. 지형과 길이 바뀌면 배치와 간섭을 다시 검사하고 해당 맵의 `contact.res`와 `wash.res`도 함께 갱신한다. D의 채색 자료는 `d/site/wash.res`에 있다. 물의 렌더링은 `shared/hydro/`에서 처리한다. 실제 수심과 이동은 맵이 소유한다. 계절과 폭포 뒤 암벽 명암은 `shared/season/`에서 조정한다.
 
 지형이 바뀌면 [나무·바위 배치 검사](../tools/woodland/placement/siting.gd)가 세 거리 모델을 모두 재서 가장 넓고 높은 치수를 적용한다. [관목 집계](../tools/woodland/shrubs/counts.json)는 생성 기록이다. 두 파일은 제작 도구와 함께 관리한다. 관목을 새로 심거나 그물을 고친 뒤 저장소 루트에서 `python3 -B .agents/skills/saejae-level-review/scripts/shrub_assets.py`를 실행하면 세 거리 모델과 15개 맵의 식재 장부를 대조할 수 있다.
 

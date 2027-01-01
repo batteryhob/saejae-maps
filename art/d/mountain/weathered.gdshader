@@ -3,6 +3,7 @@ shader_type spatial;
 #ifdef SS_BACK
 render_mode cull_disabled, depth_draw_never, specular_disabled, ambient_light_disabled, fog_disabled;
 varying float load;
+varying flat vec4 rooted; // 밑동의 자리와 심은 크기. 한 그루의 몸을 여기서 세운다
 #else
 render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
 #endif
@@ -11,24 +12,21 @@ uniform bool spring=false;
 uniform bool autumn=false;
 uniform bool winter=false;
 #include "res://art/d/forest/silhouette.gdshaderinc"
+#include "res://art/shared/shaders/rooting.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_bark.gdshaderinc"
 varying float press;
 void vertex(){
     tree_envelope(VERTEX,INSTANCE_CUSTOM.a);
-    // Only surveyed tree instances pack a terrain fit. Green stores
-    // radius. Ignore the thick trunk, then taper the bend into the foot.
-    if(INSTANCE_CUSTOM.b>.5 && VERTEX.y<.43 && COLOR.g<.86){
-        VERTEX.xz*=1.-INSTANCE_CUSTOM.r*(1.-smoothstep(.15,.43,VERTEX.y));
-        VERTEX.y-=INSTANCE_CUSTOM.g*(1.-smoothstep(-.19,.175,VERTEX.y));
-    }
     local_p=VERTEX;
+    root_rise=root_follow(VERTEX,NORMAL,COLOR.g,.30,MODEL_MATRIX);
     world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     world_n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
 #ifdef SS_BACK
     vec3 seen=(VIEW_MATRIX*vec4(world_p,1.)).xyz;
     float metres=length(seen);
-    load=ss_limb(metres,ss_span(.30*COLOR.g*length(MODEL_MATRIX[1].xyz),metres,PROJECTION_MATRIX));
+    rooted=vec4(MODEL_MATRIX[3].xyz,length(MODEL_MATRIX[1].xyz));
+    load=ss_limb(metres,ss_span(.30*COLOR.g*rooted.w,metres,PROJECTION_MATRIX));
     POSITION=ss_swell(PROJECTION_MATRIX*vec4(seen,1.),mat3(VIEW_MATRIX)*world_n,1.6*load+1.,PROJECTION_MATRIX,VIEWPORT_SIZE);
     if(PROJECTION_MATRIX[3][3]!=0.)POSITION=vec4(2.,2.,2.,1.);
 #endif
@@ -40,7 +38,8 @@ void fragment(){
 #ifdef SS_BACK
     if(lift<=.001){
         float metres=length(VERTEX);
-        float ink=ss_meok(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,load*ss_touch(world_p,metres),.25+.02*metres,1.6,0.,PROJECTION_MATRIX);
+        float ink=ss_meok_tree(SCREEN_UV,VIEWPORT_SIZE,-VERTEX.z,INV_VIEW_MATRIX[3].xyz,world_p,rooted,
+            load*ss_touch(world_p,metres),.3+.01*metres,1.6,0.,PROJECTION_MATRIX);
         if(ink<.03)discard;
         ALBEDO=vec3(0.);
         EMISSION=ss_sumi(metres);
@@ -61,16 +60,17 @@ void fragment(){
     // Zelkova, hornbeam and willow share the long dry furrows.
     vec3 wood=ss_bark(UV,age,lobe,key,local_p.y,d,.7*grain+.4*vein,2);
     if(COLOR.r>.31)wood*=vec3(1.04,.97,.90);
-    float moss=(1.-smoothstep(.0,1.35,local_p.y+.19*grain+.24*vein))*band(.6*n.z+.5*n.x+.54*vein,-.17,.09);
-    wood=mix(wood,mix(vec3(.070,.300,.205),vec3(.440,.690,.220),band(key,.08,.10)),moss*.64);
+    wood=root_shade(wood,root_rise,.05*vein+.03*grain);
     float cover=0.;
     if(winter){
+        // 한겨울(M–O)의 서리는 수피의 누른 빛을 거둔다. 누른 수피가 남으면 둘레의 푸른 먹과 섞여 초록으로 기운다. 농담은 그대로다.
+        // 눈이 녹는 A–C는 vale의 B가 1을 넘지 않아 그대로다.
+        float rime=clamp(textureLod(vale,(world_p.xz-vale_bounds.xy)/vale_bounds.zw,0.).b-1.,0.,1.);
+        wood=mix(wood,dot(wood,vec3(.30,.55,.15))*vec3(.900,.985,1.115),.85*rime);
         cover=max(band(n.y+.18*grain+.10*vein+.069*lobe,.40,.09),1.-smoothstep(.06,.274,local_p.y+.092*grain));
         wood=mix(wood,mix(vec3(.640,.820,.980),SS_SNOW,smoothstep(-.15,.45,key+.12*grain)),cover);
     }
     vec3 eye=normalize(INV_VIEW_MATRIX[3].xyz-world_p);
-    float line=ss_contour(n,eye,mix(1.2,1.8,age),ss_press(.8*vein+.4*grain,key));
-    wood=ss_hold(wood,.80*line*ss_carry(d));
     press=vein;
 
     vec4 veil=ss_veil(world_p,d);

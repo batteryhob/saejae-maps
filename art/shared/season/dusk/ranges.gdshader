@@ -1,4 +1,4 @@
-// 해질녘의 먼 산. 한낮의 art/d/view/ranges.gdshader와 같은 산줄기, 같은 바림과 산마루 선이고 물감만 다르다.
+// 해질녘의 먼 산. 한낮의 art/d/view/ranges.gdshader와 같은 산줄기, 같은 바림이고 물감만 다르다. 배경이라 선과 획은 긋지 않는다.
 // 가까운 줄기는 짙은 남색이고 뒤로 갈수록 연해진다. 해 쪽 줄기와 발치는 살구빛에 잠긴다.
 // 빛을 받지 않으므로 ALBEDO가 곧 보이는 색이다.
 shader_type spatial;
@@ -7,6 +7,7 @@ uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 varying vec3 wp;
 varying vec3 wn;
 #include "res://art/shared/season/dusk/light.gdshaderinc"
+#include "res://art/shared/season/wind.gdshaderinc"
 
 float bank_seed(vec3 cell_){
 	vec3 a_=fract(cell_*.1031);
@@ -39,10 +40,9 @@ void fragment(){
 	float tier=clamp(UV.x,0.,1.);
 	float close=1.-tier;
 	float up=UV.y;
-	float jun=ss_jun(wp,ax,ay,n,d,1.7);
 	vec2 k=vec2(.31,.22);
 	float wash=ss_wash(wp.xz+k*wp.y,ax.xz+k*ax.y,ay.xz+k*ay.y,d,8.);
-	vec3 low=wp*vec3(.0046,.021,.0046);
+	vec3 low=(wp-vec3(SW_WAY.x,0.,SW_WAY.y)*2.2*TIME)*vec3(.0046,.021,.0046); // 안개 띠도 같은 바람에 밀려간다
 	float drift=.65*bank(low)+.35*bank(low*2.3+vec3(7.1,3.7,1.9))-.5;
 
 	float toward=dusk_toward(wp-lens);
@@ -55,19 +55,12 @@ void fragment(){
 	vec3 dye=mix(front,back,pow(tier,.8));
 	float sunny=smoothstep(-.10,.45,dot(n,DUSK_SUN)+.16*wash);
 	vec3 tone=mix(dye,vec3(.930,.690,.570),.45*close*sunny*smoothstep(.40,.95,up));
-	tone=mix(tone,dye*vec3(.74,.78,.88),.38*close*smoothstep(.10,.55,-jun)*smoothstep(.34,.86,up));
 
-	// 바림. 산마루가 가장 짙고 내려오며 안개에 풀린다.
+	// 바림. 산마루가 가장 짙고 내려오며 안개에 풀린다. 볕을 등진 쪽에 짙은 산빛이 더 모인다(ss_barim).
 	float lift=up+.22*drift+.05*wash;
 	float body=mix(smoothstep(.36,.97,lift),smoothstep(.22,.74,lift),tier);
 	body*=smoothstep(.40,1.25,UV2.y+.45*drift);
 	vec3 col=mix(air,tone,body);
-	col=mix(col,dye*vec3(.64,.69,.86),.32*close*mix(1.,.45,sunny)*smoothstep(.55,1.02,lift)*body);
-
-	float reach=1.-smoothstep(.10,.55,tier);
-	if(reach>0.){
-		float off=abs(UV2.x)/max(fwidth(UV2.x),.00001);
-		col=ss_hold(col,.36*reach*body*ss_nibline(off,1.45*(1.-.35*tier),ss_crest(wash+.6*jun)));
-	}
+	col=mix(col,dye*vec3(.78,.81,.915),ss_barim(lift,tier,1.-sunny,wash)*body);
 	ALBEDO=col;
 }

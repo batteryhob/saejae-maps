@@ -13,6 +13,7 @@ uniform float lead = 9.;                      // 상자를 시선 앞으로 미�
 uniform float grain = 0.;                     // 렌즈 앞을 스치는 굵은 송이는 1. 크고 묽다
 uniform vec3 traveller = vec3(0.,-999.,0.);
 uniform vec4 roofs[4];                        // 기도굴의 가운데와 반지름
+#include "res://art/shared/season/wind.gdshaderinc"
 varying float tone;
 varying flat vec2 own;
 varying flat vec2 under;                      // 붓 자국에서 땅 쪽
@@ -30,13 +31,19 @@ void vertex(){
     vec3 sway=reel*vec3(sin(t),.30*sin(1.7*t+2.),cos(.83*t+1.));
     vec3 v=pace*swift+reel*vec3(cos(t),.51*cos(1.7*t+2.),-.83*sin(.83*t+1.))*(1.1+1.6*dice.y);
     vec3 root=heart+mod(seed*box+blown*swift+sway-heart+.5*box,box)-.5*box;
+    // 눈발도 억새를 눕히는 바람머리에 실린다. 머리가 닿은 송이는 함께 앞으로 쓸리고 잠깐 들린다.
+    vec3 cell=root-heart; // 상자 안의 제자리. 사라지고 다시 뜨는 때는 이것으로 잰다
+    float gust=sw_gust(root.xz,TIME);
+    root.xz+=SW_WAY*(.5+1.1*gale)*sw_carry(root.xz,TIME);
+    root.y+=gale*(.9*gust-.45);
+    v.xz+=SW_WAY*gale*4.*(gust-.35);
     vec3 look=root-eye;
     float far_=length(look);
     float px=2.*far_/(abs(PROJECTION_MATRIX[1][1])*VIEWPORT_SIZE.y);
     float calm=1.-clamp(gale,0.,1.);
     float size=mix(.028,.084,pow(dice.y,mix(2.,1.5,calm)))*mix(1.,1.45,calm)*(1.+grain); // 바람 없는 눈은 송이가 굵다
     // 단계가 오르면 떠 있는 송이가 늘어난다. 아직 뜨지 않은 송이는 점으로 접어 그리지 않는다
-    tone=smoothstep(0.,.10,.23+.93*pow(gale,1.25)-dice.z);
+    tone=smoothstep(0.,.10,.23+.93*pow(gale,1.25)*(.74+.52*gust)-dice.z);
     float wide=max(size,1.55*px)*step(.001,tone);
     float len=max(wide,min(length(v)*.040,.56));
     vec3 way=normalize(v);
@@ -50,7 +57,7 @@ void vertex(){
     tone*=mix(.70,1.,min(1.,size/(1.55*px)));
     tone*=mix(1.,.55,grain)*smoothstep(mix(.9,.5,grain),mix(2.2,1.3,grain),far_);
     // 상자의 한 면을 넘은 송이는 맞은편 면에서 다시 뜬다. 옆면이든 위아래 면이든 닿기 전에 스러져야 튀지 않는다
-    tone*=(1.-smoothstep(.36*box.x,.5*box.x,length(root.xz-heart.xz)))*(1.-smoothstep(.36*box.y,.5*box.y,abs(root.y-heart.y)));
+    tone*=(1.-smoothstep(.36*box.x,.5*box.x,length(cell.xz)))*(1.-smoothstep(.36*box.y,.5*box.y,abs(cell.y)));
     // 눈과 인물 사이는 비워 윤곽을 지킨다
     vec3 arm=traveller+vec3(0.,.95,0.)-eye;
     float along=clamp(dot(look,arm)/max(dot(arm,arm),.001),0.,1.);

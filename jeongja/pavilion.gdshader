@@ -6,7 +6,6 @@ uniform sampler2D paper : filter_linear_mipmap,repeat_enable;
 uniform sampler2D bristle : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float paint_load = 1.;
 uniform int pigment = 0;
-uniform float edge_ink = 1.;
 uniform float relief = 0.;
 uniform float dry = 1.;
 uniform bool post = false;
@@ -96,8 +95,6 @@ void fragment(){
     // Use the D spring environment's pine and granite washes. The carpentry
     // has been planed: the age parameter excludes the bark's old scales.
     vec3 dpdx=dFdx(world_p), dpdy=dFdy(world_p);
-    float pressure=ss_press(.58*brush+.48*hand,tilt);
-    float scrape=ss_contour(n,sight,1.48,pressure);
     if(pigment==0){
         vec3 pine=ss_bark(UV,.065,.30*dab.b,tilt,post?1.45+local_p.y*.8:3.3,d,brush,0);
         colour=mix(colour,pine*(.38+.69*load),post?.50:.26);
@@ -147,16 +144,15 @@ void fragment(){
         strength*=.76;
     }
     colour+=(warm*deposit-cold*stain+glint*spark)*strength;
-    float rim=abs(dot(n,sight));
-    float near_=1.-smoothstep(15.,44.,d);
-    float edge=(1.-smoothstep(.085,.245,rim))*near_;
+    // 기둥과 기와가 돌아가는 곁은 테가 아니라 옅은 그늘로 눕힌다. 바깥 선은 먹선(ink_land)만 긋는다.
+    colour*=1.-.20*(1.-smoothstep(.04,.46,abs(dot(n,sight))))*(1.-smoothstep(15.,44.,d));
     if(post){
         float base=1.-smoothstep(.30,.58,local_p.y);
         float lintel=smoothstep(2.47,2.88,local_p.y);
         colour*=1.-.26*max(base,lintel);
     }
     if(inscription_row>=0) colour=sign_paint(colour,UV2,COLOR.gb,hand,brush);
-    colour=ss_hold(max(colour,vec3(.02)),max(.72*edge,scrape*ss_carry(d)*.69)*edge_ink);
+    colour=max(colour,vec3(.02));
     vec3 shade=mix(ss_shade(colour,0.),colour,.23);
     vec4 veil=ss_veil(world_p,d);
     vec3 base=mix(colour,veil.rgb,veil.a);

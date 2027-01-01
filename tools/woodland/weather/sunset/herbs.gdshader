@@ -70,7 +70,6 @@ void fragment(){
     float value_wash=.132*wash+.068*stroke+.049*tint_seed.x;
     float warm=smoothstep(-.40,.44,.52*tint_seed.x+.15*tint_seed.y+.37*wash+.17*stroke-.46*bank_shadow);
     float level;
-    float held=.45;
     float leafy=0.;
     vec3 a;
     vec3 b;
@@ -94,13 +93,11 @@ void fragment(){
         c=vec3(.980,.905,.695);
         level=.17+.40*v.g+.13*t+.18*key+.16*COLOR.a+.05*cut+.7*value_wash;
         level-=.15*smoothstep(.29,.46,abs(fract(3.*UV.x+.9*t+tint_seed.y)-.5))*(1.-smoothstep(.10,.27,halfpx));
-        held=.50;
     }else if(part==10.){
         a=vec3(.215,.130,.150);
         b=vec3(.455,.270,.200);
         c=vec3(.700,.470,.300);
         level=.115+.47*v.g+.132*t+.17*h+.14*(key-.44)+value_wash;
-        held=0.;
     }else{
         // 떨기는 꽃이던 자리까지 모두 물든 잎이다. 한가운데는 진홍, 볕 드는 겉은 주황.
         leafy=1.;
@@ -117,11 +114,7 @@ void fragment(){
     level-=bank_shadow*(.110-.050*smoothstep(.22,.96,h));
     vec3 pigment=lay(a,b,c,level);
     pigment=mix(pigment,mix(a,c,clamp(level,0.,1.)),.30);
-    float lit_side;
-    float line=held*ss_ribbon(p,UV.x,.7*stroke+.5*wash,lit_side)*ss_carry(distance_m);
-    // 이삭과 대의 결은 먹이 아니라 젖은 밀짚색이다.
-    if(part>1.5 && part<3.5)pigment=mix(pigment,vec3(.655,.460,.250),line);
-    else pigment=ss_hold(pigment,line);
+    float lit_side=ss_sunny(p,UV.x);
     pigment*=mix(.84,1.,smoothstep(-.031,.127,h));
     pigment*=mix(vec3(1.),vec3(.80,.91,.95),bank_shadow*(1.-leafy));
 

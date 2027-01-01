@@ -51,7 +51,7 @@ static func apply(house: Node3D, ground_height: Callable, ink = null) -> void:
                 updated.surface_set_material(surface,m.surface_get_material(surface))
             part.mesh=updated
         if ink!=null and part.name in OUTLINED and part.mesh is ArrayMesh:
-            ink.trace(part,"boulder")
+            ink.trace(part,"boulder",false,house)
             part.get_node("Meok").material_override.set_shader_parameter("more",Vector2(-.52,-.65))
 
 

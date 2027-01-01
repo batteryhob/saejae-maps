@@ -11,6 +11,7 @@ extends Node3D
 const HOME := "res://art/shared/shrubs/"
 const SHADER := preload("res://art/shared/shrubs/shrub.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
+const Wind := preload("res://art/shared/season/wind.gd")
 const PARTS: Array[String] = ["wood", "leaf", "bloom", "fruit", "snow", "withered"]
 const SHARED: Array[String] = ["snow", "withered"]  # 모든 종이 같은 물감을 쓰는 부위. 나머지는 옷마다 looks.json에 이름을 적는다
 const REACH := Vector3(16.0, 38.0, 132.0)  # 가까이, 중경, 원경이 끝나는 거리(m)
@@ -94,22 +95,20 @@ func _helpers(host: Node) -> Array:
 	return out
 
 
-## 종마다 재질 하나. 그 맵의 철이 셰이더를 돌리고 나무와 같은 먹을 두른 뒤,
-## 걷는 이의 자리와 안개를 나무와 함께 받도록 돌보는 쪽의 장부에 올린다.
+## 종마다 재질 하나. 그 맵의 철이 셰이더를 돌린 뒤, 걷는 이의 자리와 안개를 나무와 함께 받도록
+## 돌보는 쪽의 장부에 올린다. 낮은 식생이라 먹선은 두르지 않는다.
 func _enlist(host: Node, kind: String, seasons: Array) -> void:
 	var mat := paint(look(id, kind))
+	Wind.dress(mat, id)
 	for helper in seasons:
 		mat.shader = helper.relight(mat.shader)
 	var far: ShaderMaterial = mat.duplicate()
 	paints[kind] = [mat, far]
 	if "local_mats" in host:
-		host.local_mats.append(mat)  # field.gd가 먹과 걷는 이의 자리를 챙긴다
+		host.local_mats.append(mat)  # field.gd가 걷는 이의 자리를 챙긴다
 		return
 	host.paints["shrub_" + kind] = mat
-	host.paints["shrub_%s_far" % kind] = far  # 먹만 두르지 않을 뿐 돌풍(frost/flurry.gd)은 가까이와 함께 받는다
-	var line = host.ink.back(mat)
-	if line:
-		host.paints[line] = line
+	host.paints["shrub_%s_far" % kind] = far  # 돌풍(frost/flurry.gd)은 가까이와 함께 받는다
 
 
 func _mesh(kind: String, tier: int, variant: String) -> ArrayMesh:
@@ -202,6 +201,5 @@ static func paint(rows: Dictionary) -> ShaderMaterial:
 	mat.set_shader_parameter("withered", rows.get("withered_share", 1.0))
 	mat.set_shader_parameter("leaf_size", rows.get("leaf_size", 1.0))
 	mat.set_shader_parameter("uneven", rows.get("uneven", 0.0))
-	mat.set_shader_parameter("wind", rows.get("wind", 1.0))
 	mat.set_shader_parameter("reach", REACH)
 	return mat

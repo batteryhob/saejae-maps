@@ -23,13 +23,13 @@ before="$run"
 
 - 전후 각 사본에서 [Doctor](../saejae-integration-qa/SKILL.md#doctor)를 통과한 뒤 4단계의 공통 블록을 실행한다. `forest_test.gd` 로그의 `Forest checks` 실패 수가 0인지 확인한다. 이는 거리 단계 계산만 검증한다.
 - `command -v xvfb-run`과 GL Compatibility 구동을 확인한다. 데스크톱에서 직접 돌릴 때는 아래 `display=(...)` 한 줄을 `display=()`로 바꾼다. 보행 PNG에는 Python Pillow가 필요하다. GL 실패, 검은 화면, 셰이더 오류, 누락된 장면은 해결 후 다시 찍는다. 화면을 못 본 경우 시각 검수는 미확인이다.
-- 새 배치 계산에는 `g++ --version`, `python3 -c 'import numpy, scipy'`도 확인한다. 집계기는 PATH의 `godot`과 `xvfb-run`을 직접 부른다. `READY`와 다른 엔진이면 맞춘 뒤 다시 시작한다. 배치·집계용 원본은 아래와 같이 임포트 전 파일만 별도 복사한다.
+- 새 배치 계산에는 `g++ --version`, `python3 -c 'import numpy, scipy'`도 확인한다. 집계기와 식생 도구는 PATH의 `godot`과 `xvfb-run`을 직접 부른다. `READY`와 다른 엔진이면 맞춘 뒤 다시 시작한다. 배치·집계용 원본은 아래와 같이 임포트 전 파일만 별도 복사한다.
 
 ## Drive
 
-1. **실패 장면을 먼저 고정한다.** [참고 그림 대조법](../saejae-level-review/references/art-direction.md)으로 발밑 진행선, 비대칭인 양옆 덩어리, 골의 여백과 능선 중 지킬 것과 고칠 것 하나씩을 짚는다. 새 맵은 같은 철의 게임 화면과 새 지형의 원래 시야를 잡는다. 기존 맵은 발견한 좌표·방향·이동 입력에서 문제를 재현한다.
+1. **실패 장면을 먼저 고정한다.** [참고 그림 대조법](../saejae-level-review/references/art-direction.md)으로 발밑 진행선, 비대칭인 양옆 덩어리, 골의 여백과 능선 중 지킬 것과 고칠 것 하나씩을 짚고, [공통 화풍](features/style.md)의 표에서 어긋난 약속을 고른다. 새 맵은 같은 철의 게임 화면과 새 지형의 원래 시야를 잡는다. 기존 맵은 발견한 좌표·방향·이동 입력에서 문제를 재현한다.
 2. **설치 경로를 확인한다.** [계절 적용](features/seasons.md)에서 맵 ID와 장면을 대조한다. `GroundArt`가 원래 지형의 면을 받도록 한다. 다른 철의 장면을 통째로 복사하지 않는다. 새 ID라면 계절 표, 배치 자료, 관목, 경로와 검사 대상까지 연결하고 누락이 실패로 드러나는지 확인한다.
-3. **큰 형태부터 잡는다.** [성목·돌·관목](features/stands.md)으로 수관의 모임과 빈 공간을 만든 뒤 [발밑과 거리 전환](features/movement.md)을 다듬는다. [먹선과 채색](features/brush.md)에서 선과 색을 따로 시험한다. [물가와 낙차](features/water.md), 날씨, 인공물과 만나는 자리까지 이어 본다.
+3. **큰 형태부터 잡는다.** 나무·고사목·관목·풀은 [식생 관리의 기준](features/stands.md)에서 고칠 원본과 그대로 둘 것부터 정한다. 수관의 모임과 빈 공간을 만든 뒤 [발밑과 거리 전환](features/movement.md)을 다듬는다. [먹선과 채색](features/brush.md)에서 선과 색을 따로 시험한다. [물가와 낙차](features/water.md), 날씨, 인공물과 만나는 자리까지 이어 본다.
 4. **같은 경로로 다시 걷는다.** 변경 전 아래 블록을 실행하고 해당 장의 증거를 남긴다. 수정 뒤에는 같은 셸에서 [Launch](../saejae-integration-qa/SKILL.md#launch)로 새 `run`을 만들고 `pass=after`만 바꿔 다시 실행한다. `before`는 처음 경로를 유지한다. 공통 코드·에셋의 최종 검사는 양쪽 모두 `maps=abcdefghijklmno`로 넓힌다. 새 맵은 보행 경로를 먼저 등록한다.
 
 ```bash
@@ -76,12 +76,12 @@ if [[ "$maps" == abcdefghijklmno ]]; then
 fi
 ```
 
-5. **최소 수정으로 원인을 분리한다.** 외형만 바뀐 판은 [보행 대조](../saejae-level-review/scripts/seasonal_play.py)의 `compare`가 발 위치와 이동 거리를 대조한다. 경로가 달라지면 지형과 물리 변경부터 확인한다. `comparison.json`의 `same_image`는 같은 화면 여부이며 미술 판정은 별개다. 실제 맵의 `NINE` 실패 수 0, 각 경로의 PNG와 화면에 보이는 풀·수관을 확인한다. 꺼진 기능 하나를 복구하거나 한 후보만 바꾼 뒤 처음 실패한 장면과 인접 경로를 다시 본다. 호전이 없거나 보행·시야가 나빠지면 본인이 바꾼 후보만 되돌린다. 새로 발견한 실패는 재현 가능한 입력과 다음 검사로 남긴다.
+5. **최소 수정으로 원인을 분리한다.** 외형만 바뀐 판은 [보행 대조](../saejae-level-review/scripts/seasonal_play.py)의 `compare`가 발 위치와 이동 거리를 대조한다. 경로가 달라지면 지형과 물리 변경부터 확인한다. `comparison.json`의 `same_image`는 같은 화면 여부이며 미술 판정은 [공통 화풍의 순서](features/style.md#driving-it-with-godot)로 따로 한다. 실제 맵의 `NINE` 실패 수 0, 각 경로의 PNG와 화면에 보이는 풀·수관을 확인한다. 꺼진 기능 하나를 복구하거나 한 후보만 바꾼 뒤 처음 실패한 장면과 인접 경로를 다시 본다. 호전이 없거나 보행·시야가 나빠지면 본인이 바꾼 후보만 되돌린다. 새로 발견한 실패는 재현 가능한 입력과 다음 검사로 남긴다.
 
 ## Evidence
 
 - `$before/evidence/before`와 수정 후 `$run/evidence/after`에 각각 같은 맵·경로·해상도의 PNG·보행 회전 영상·로그를 남긴다. [계절 검수](../../../docs/seasons/verify.md)의 구도와 입력만 참조하고 통합판은 [건축 검수](../../../docs/vistas15/verify.md)도 대조한다. 자동 경로는 내부 위치에 배치한 뒤 걷는다. 시작부터 그곳까지 갈 수 있는지, 전투·등반 중에도 단서가 읽히는지는 평상시 입력으로 별도 확인한다.
-- [식생 검수](../saejae-level-review/references/vegetation.md)와 [작업표](../saejae-level-review/templates/iteration.md)에 면적당 수량, 군락별 공백과 가림, 수종·수형 반복, 접지, 움직임의 떨림, 계절 차이를 기록한다. 의도한 여백과 실제 누락은 같은 자리의 장부·실제 그물·화면 세 가지로 가른다.
+- [식생 검수](../saejae-level-review/references/vegetation.md)와 [작업표](../saejae-level-review/templates/iteration.md)에 면적당 수량, 군락별 공백과 가림, 수종·수형 반복, 접지, 움직임의 떨림, 계절 차이를 기록한다. 의도한 여백과 실제 누락은 같은 자리의 장부·실제 그물·화면 세 가지로 가르고, [반려 조건](features/stands.md#반려-조건)에 걸린 식생은 돌려보낸다.
 - 맵별로 재현한 실패, 고친 파일, 다시 확인한 결과, 남은 미확인을 인계한다. 사용자가 한 번에 열 수 있는 전후판과 영상을 직접 열어 재생해 본다. 사적 원화는 공개하지 않는다. 기술 검사와 사용자의 미술 승인을 구별한다.
 
 ## Cleanup
@@ -99,5 +99,5 @@ git diff --check
 
 ## Helpers
 
-- [작업별 색인](features/README.md)과 각 명령은 위 GL 블록을 실행한 뒤 사용한다. `project`는 임포트된 게임, `raw`는 같은 판의 임포트 전 소스, `out`은 결과 폴더다. 두 사본을 편집하지 않는다.
+- [작업별 색인](features/README.md)과 각 명령은 위 GL 블록을 실행한 뒤 사용한다. `project`는 임포트된 게임, `raw`는 같은 판의 임포트 전 소스, `out`은 결과 폴더다. 두 사본을 편집하지 않는다. 고친 그물이나 자리표는 새로 복사한 사본에서 시험한다.
 - [통합 QA](../saejae-integration-qa/SKILL.md)로 회귀 검사와 인계를 이어 간다. 실행 경로·장부·계절 표가 바뀌면 `/saejae-skill-maintenance`로 해당 절차와 재현 예도 갱신한다.
