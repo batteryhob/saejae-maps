@@ -164,6 +164,7 @@ func is_playable() -> bool; func stop(fault: String) -> void  # is_playable이 �
 func piece(id: String) -> Node3D; func anchor(id: String) -> Vector3; func pins() -> Array; func props_of(kind: String) -> Array  # piece는 없으면 null
 func swap_path(folder: String, id: String) -> String  # "art" 또는 "pieces". 없으면 빈 문자열. 경로를 찾아도 장면 유효성은 각 로더가 검사한다
 func drop_carried() -> void; func drop_spot() -> Vector3; func where(row: Dictionary) -> Vector3; func on_floor(id: String, pos: Vector3) -> Vector3; func has_floor(pos: Vector3) -> bool
+func stone_floor(pos: Vector3) -> Dictionary  # 내려놓은 돌이 다시 놓일 바닥의 레이 결과. 위아래 1 m를 넘으면 비어 있다. on_floor와 has_floor는 5 cm를 더 본다
 # src/journey.gd  /root/Journey
 signal changed(key: String, id: String); signal notice(text: String); signal saved(prayer_id: String); signal boss_reached()
 signal travel_started(from_map: String, to_map: String, portal_id: String); signal map_entered(map_id: String, entry_id: String)
@@ -190,8 +191,8 @@ static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress
 ```
 - 같은 요청을 두 번 받아도 결과가 같다. `lesson`의 `climb`은 벽을 10 m 이상 올라 꼭대기에 서면 기록한다. 10 m는 그 벽에서 가장 낮았던 발 높이부터 재고, 돌출부에서 쉬어도 이어진다. 안개 칸은 `bounds` 모서리부터 10 m씩이고 번호는 `ix + iz * 256`이다. 0.25 s마다 반경 30 m를 밝힌다.
 - 돌의 `at`은 `carried`, `ground`, `plinth`다. 기록에 없는 돌은 데이터의 `pos`에 있다. `carried`는 스테이지 전체에서 하나 이하이며 저장과 이어하기에서도 그 상태를 유지한다. `plinth`는 되돌리지 않는다. 쌓은 개수는 기록에서 세며 따로 저장하지 않는다.
-- 돌을 지닌 채 벽을 오르내리고 출입구를 지날 수 있다. 떨어져 `safe`로 돌아와도 돌은 `carried` 그대로다. 맵은 돌의 출신이 아니라 이 기록을 보고 돌을 만든다. 맵을 열 때 내려놓은 돌을 위아래 1 m 안의 지금 바닥에 맞추고 `settle_stone()`으로 기록도 고친다. 그런 바닥이 없으면 `send_home()`이 기록을 지워 원래 자리로 돌려보내고 알린다. 놓을 때는 앞 0.9 m, 발밑, 뒤와 좌우 0.45 m 순으로 발보다 1.2 m 넘게 낮지 않은 바닥을 찾는다. 벽이 가로막으면 그 앞을 살핀다. 모두 실패하면 마지막 안전 지점의 바닥을 쓴다.
-- 기도할 때 현재 스테이지 번호 N에 해당하는 `user://sN.json.tmp`에 쓰고 닫은 뒤 다시 읽는다. 쓴 내용과 같을 때만 `user://sN.json`으로 이름을 바꾸고 `saved`를 낸다. 실패하면 확정 파일과 이어할 기도굴을 그대로 두고 `notice`로 알린다. 이어하기는 확정 파일만 읽는다. 운반 중인 돌은 `carried`로 기록한다.
+- 돌을 지닌 채 벽을 오르내리고 출입구를 지날 수 있다. 떨어져 `safe`로 돌아와도 돌은 `carried` 그대로다. 맵은 돌의 출신이 아니라 이 기록을 보고 돌을 만든다. 맵을 열 때 `stone_floor()`로 기록의 위아래 1 m 안에서 지금 바닥을 찾아 내려놓은 돌을 맞추고 `settle_stone()`으로 기록도 고친다. 1 m를 넘으면 `send_home()`이 기록을 지워 원래 자리로 돌려보내고 알린다. 놓을 때는 앞 0.9 m, 발밑, 뒤와 좌우 0.45 m 순으로 발보다 1.2 m 넘게 낮지 않은 바닥을 찾는다. 벽이 가로막으면 그 앞을 살핀다. 모두 실패하면 마지막 안전 지점의 바닥을 쓴다.
+- 기도할 때 현재 스테이지 번호 N에 해당하는 `user://sN.json.tmp`에 쓰고 닫은 뒤 다시 읽는다. 쓴 내용과 같을 때만 `user://sN.json`으로 이름을 바꾸고 `saved`를 낸다. 쓰기나 대조에 실패하면 확정 파일과 이어할 기도굴을 그대로 두고 `notice`로 알린다. 이름을 바꾸다 실패해도 알리지만 확정 파일이 남는다고 보장하지는 않는다. Windows의 교체 실패는 감수만 했고 시험하지 않았다. 이어하기는 확정 파일만 읽는다. 운반 중인 돌은 `carried`로 기록한다.
 - 이어하기는 저장한 맵의 기도굴에서 시작한다. 다섯 진행 목록과 돌의 ID, 위치, 안개 번호 등을 검증한다. 맞지 않는 파일을 섞어 읽지 않는다. [저장 검증](save.md)을 따른다.
 - 저장하지 않는 것은 기도굴 밖의 위치, 기력, 점등 상태, `safe`다. `resume()`과 새로 시작은 상태를 통째로 바꾸며 `changed`를 내지 않으므로, 듣는 쪽은 `map_entered`에서 다시 읽는다.
 - 전환 중에 온 전환 요청은 무시한다. 대상 장면을 먼저 확인한다. 필수 맵을 열지 못하면 원인을 남기고 중단한다. 그다음 `travel_started`, 0.35 s 대기, 장면 교체, 도착, `map_entered` 순서다. 그동안 `tell()`로 온 알림은 모아 두었다가 `map_entered` 뒤에 `notice`로 낸다. 도착한 출입구는 플레이어가 판정 밖으로 나간 뒤에 켜진다. 시작 지점은 `--entry`, 출입구, 저장한 기도굴, `default_entry` 순서로 고른다.
