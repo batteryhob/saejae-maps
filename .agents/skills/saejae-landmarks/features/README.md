@@ -20,3 +20,18 @@ python3 -B tests/vistas15/architecture.py --negative --isolated
 ```
 
 `--negative`는 누락과 잘못된 의존성을 거부하는지, `--isolated`는 아트와 임포트 캐시 없이 물리 장면을 여는지 본다. 외형 교체나 공용 충돌을 고쳤다면 [지형과 그림의 경계 검사](../../../../docs/vistas15/playthrough.md#지형과-그림의-경계)를 잇는다. 같은 판본에서 원본과 빈 외형 사본의 맵별 물리 도형이 같아야 한다. 외형만 바꾼 경우 수정 전후에도 같아야 한다. 의도한 충돌 변경은 해당 맵의 도형 차이와 보행 결과를 함께 남긴다.
+
+## 지물 발치와 석축의 이끼
+
+[근접 비교](../../../../docs/vistas15/gallery/ground-wear.jpg)에서 닳는 자리를 본 뒤 [플레이어 시점](../../../../docs/vistas15/gallery/wear-in-play.jpg)에서 본길과 구별되는지 확인한다. 정자 계단과 성황당의 앞은 지물의 +Z다. 석등과 길 표식은 밑동만 칠한다. 다른 길처럼 보이는 긴 자국은 남기지 않는다.
+
+- [발치 설치](../../../../art/shared/season/ground_wear.gd)는 위치·방향·크기를 정한 뒤 `Built.settle` 전에 한 번 호출한다. 정자는 벼랑 위의 실제 받침면을 구하는 `_cap`, 나머지는 `ground.height`를 넘긴다. 주춧돌 간격이나 계단이 바뀌면 [흙빛의 범위](../../../../art/shared/season/ground_wear.gdshader)도 맞춘다.
+- `GroundWear`는 그림만 그린다. [시야 검사](../../../../tests/vistas15/buildings_sight.gd), [통로 단면](../../../../tests/vistas15/cross_sections.gd), [건물 설치 판정](../../../../tests/vistas15/shots.gd)에서 실제 부재로 세지 않는다.
+- [관문 석축](../../../../gwan/finish.gd)은 문루를 정위치에 맞춘 뒤 지면 높이를 한 번 잰다. `Wall`, `Arch`, `Vault`만 같은 높이 지도를 쓴다. 문루 크기가 바뀌면 지도 범위와 네 관문의 높이 표본을 다시 확인한다.
+
+```bash
+python3 "$qa" drive "$run" tests/vistas15/ground_wear.gd
+python3 "$qa" drive "$run" gwan/test_gate.gd f i l o
+```
+
+[접지 검사](../../../../tests/vistas15/ground_wear.gd)의 수량 순서는 정자, 성황당, 석등, 이정표, 장승이다. A부터 O까지 누락과 중복이 없고 각 꼭짓점이 받침면보다 16±3 mm 위에 있어야 한다. F는 관문 석등 여섯 기와 홍예다리 석등 네 기를 합친다.

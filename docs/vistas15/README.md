@@ -8,6 +8,14 @@ Godot 4.7.2 · GL Compatibility · 통합 브랜치 `main`
 
 [최신 에셋 검수와 맵별 설치표](asset-audit.md)에서 전체 지물 수와 회귀 검사 방법을 확인할 수 있다.
 
+## 지물에 남은 흙과 눈
+
+[장승과 이정표의 눈 비교](gallery/waymark-snow.jpg) · [건물 발치와 관문 석축 비교](gallery/ground-wear.jpg) · [산길에서 본 모습](gallery/wear-in-play.jpg)
+
+- 왼쪽은 `e2e36a0`, 오른쪽은 같은 맵과 카메라에서 다시 찍은 Godot 근접 화면이다. 산길 모음은 HUD와 플레이어가 보이는 게임 카메라로 촬영했다.
+- 도래골과 학둥지봉에선 복두와 두 날개, 글판 윗선과 기둥 끝에 눈이 남는다. [기와와 같은 안료](../../art/shared/season/snowcap.gdshaderinc)로 윗면을 칠한다. 글씨와 장승 표정, 나무못은 가리지 않는다.
+- 정자와 성황당은 계단 아래와 소원돌을 들고 서는 곳에 흙이 드러난다. 석등·장승·이정표는 밑동에만 흙빛을 더했다. 관문의 이끼는 실제 비탈을 따라 석축 아래와 돌 틈에 남는다. 송곳니재 일주문은 석축이 없다.
+
 ## 관문과 이정표의 글씨
 
 [다섯 관문 한눈에 보기](gallery/inscriptions.jpg) · [조령관 마루와 현판](gallery/maru-light.jpg) · [길에서 본 점등 전후](gallery/road-light.jpg) · [송곳니재 일주문 안개](gallery/ilju-mist.jpg) · [좌우 이정표 앞면과 뒷면](gallery/waymark-type.jpg)
