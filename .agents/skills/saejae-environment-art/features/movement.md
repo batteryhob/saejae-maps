@@ -13,7 +13,7 @@ E 안쪽 길에서 벚나무를 옆에 두고 접근·후퇴·제자리 회전�
 
 1. [공통 숲](../../../../art/shared/season/grove.gd)의 `_meadow`에서 씨앗, 근·중경 공통 후보 앞부분과 난수 소비 순서를 지킨다. `_reserve`의 빨강은 길 가운데, 초록은 높은 형태 제한, 파랑은 공터의 풀 제외, 알파는 마른 골의 키 제한이다. `_shelter`와 `_spring_herb`, 여름 [SummerFloor.herb](../../../../art/shared/season/summer_floor.gd)를 따라 그늘의 고사리·비비추와 볕의 원추리 색 덩어리를 가른다. 추가 포기만 `detail_starts` 이후에 둔다.
 2. A~F의 `clearance.json`과 G~O의 [Footing](../../../../art/shared/season/footing.gd) 장애물·돌 반경을 확인한다. 물가와 건물 제외, `clearance.meadow`, `footprint.clear`, `_shade_under`가 최종 포기와 일치해야 한다. [near_fade](../../../../art/shared/season/near_fade.gdshaderinc)의 `brush_aside`는 뿌리를 고정하고 포기를 굽힌다. 풀 주변을 화면 좌표로 도려내지 않는다.
-3. [전수 조사](../../../../docs/nature/census.md)는 같은 범위로 변경 전후에 실행한다. 종료 1은 `gaps.csv` 좌표를 직접 검토해야 한다. 종료 2, 누락된 맵, 집계 오류가 있으면 검사부터 복구한다. 게임 복사본과 대용량 원자료는 `work`에 남긴다.
+3. [전수 조사](../../../../docs/nature/census.md)는 같은 범위로 변경 전후에 실행한다. 종료 1은 `gaps.csv` 좌표를 직접 검토해야 한다. 종료 2, 누락된 맵, 집계 오류가 있으면 검사부터 복구한다. 게임 복사본과 대용량 원자료는 `work`에 남긴다. 새 보충 식생은 그물별 `catalog`를 등록한다. [분류 회귀 검사](../../../../tools/woodland/audit/test_census.py)에서 산불과 건물 바닥, 바위 회피로 옮긴 좌표가 구별되는지 확인한다. `rows.gone`과 `rows.unexpected`는 각각 있어야 할 자리의 누락과 비워야 할 자리의 잔존이다.
 
 ```bash
 opts=()

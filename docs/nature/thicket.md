@@ -21,7 +21,7 @@
 |---|---|
 |`art/shared/shrubs/mesh/`, `measure.json`|아홉 종 × 변형 셋 × 거리 단계 셋, 잎과 눈의 두 벌. 그물 153개. 줄기는 3~21개가 뿌리목에서 따로 난다|
 |`art/shared/shrubs/looks.json`, `shrub.gdshader`|철과 맵마다의 색, 잎과 꽃과 열매와 눈의 몫, 먹선|
-|`art/shared/shrubs/plant/`, `counts.json`|맵별 식재 장부와 그루 수|
+|`art/shared/shrubs/plant/`, [제작용 그루 수](../../tools/woodland/shrubs/counts.json)|맵별 식재 장부와 그루 수|
 |`art/shared/shrubs/thicket.gd`|장부를 읽어 세우는 런타임|
 |`tools/woodland/shrubs/`|수형, 그물 굳히기, 자리 고르기와 다시 묻기|
 |`art/shared/edge/stand.gd`|줄인 나무를 세우던 길을 지우고 `shrubs()`를 더했다|

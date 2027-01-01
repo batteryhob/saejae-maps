@@ -35,6 +35,8 @@
 
 ## 작업할 곳
 
+[아트 에셋 검수와 맵별 설치표](docs/vistas15/asset-audit.md)에서 원본, 켜짐 규칙, 교체 절차를 확인한다. 기본 검사는 `python3 -B tests/vistas15/check_assets.py`, 15맵 현장 검사는 같은 명령에 `--full`을 붙인다.
+
 |변경 대상|원본과 검사|
 |---|---|
 |지형·동선·수계|`maps/<map>_data.gd`, `src/geo/` · [높이와 배치 조회](docs/hydro/api.md)|

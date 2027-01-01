@@ -37,6 +37,8 @@ python3 "$qa" doctor "$run"
 
 ## Drive
 
+건축·식생의 공용 검사에는 [에셋 검사](../../../tests/vistas15/check_assets.py)를 사용한다. 프로젝트 루트에서 게임 파일을 커밋한 뒤 `python3 -B tests/vistas15/check_assets.py`를 실행하면 자체 Launch와 정리를 거친다. 15맵 현장 검사는 `--full`을 붙인다. [설치표와 검사 범위](../../../docs/vistas15/asset-audit.md)에 따라 카메라와 식생 위치는 별도로 본다.
+
 ```bash
 python3 "$qa" drive "$run" tests/vistas15/bridge_walk.gd a
 python3 "$qa" replay "$run" tests/plans/bridge-save.json

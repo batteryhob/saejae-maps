@@ -1,6 +1,6 @@
 # 배치표에만 있는 포기
 
-> 아래 숫자는 산불 영역을 바꾸기 전이다. 최신 [누락 의심 포기 대조](../seasons/checks/omit.txt)와 [식생 전수 조사](../seasons/vegetation.md)를 함께 본다.
+> 현재 결과는 [15맵 에셋 검수](../vistas15/asset-audit.md)에 있다. 현행 분류에는 지물 바닥이 추가됐고, 두 도구 모두 3차원 1cm 기준을 쓴다. 아래 수치는 산불 영역 변경 전 기록이다. [이후 계절판 대조](../seasons/checks/omit.txt)와 [계절판 식생 조사](../seasons/vegetation.md)도 남겨 뒀다.
 
 `census.py`는 통합한 판에서 배치표(`art/shared/edge/<맵>.json`)에 있으나 서지 않은 포기를 C 1, K 679, L 2,736 적었다. `tools/woodland/audit/omit.py`가 그 행마다 게임에 까닭을 물었다. **모두 의도한 제외이고 결함은 없다.**
 
