@@ -1,5 +1,7 @@
 # 새재의 하늘
 
+[새재의 열다섯 풍경 · 4K 사진](landscapes/README.md) · [풍경 모아 보기](landscapes/all.jpg)
+
 [전체 확대](atlas/all.jpg) · [밤과 새벽](atlas/stage-1.jpg) · [봄볕](atlas/stage-2.jpg) · [장마](atlas/stage-3.jpg) · [노을](atlas/stage-4.jpg) · [눈보라](atlas/stage-5.jpg)
 
 ![감돌벼루에서 학둥지봉까지 15개 맵의 하늘](atlas/all.jpg)
