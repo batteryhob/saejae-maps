@@ -52,6 +52,21 @@ void sky(){
     vec3 pale=mix(vec3(.700,.756,.790),vec3(.505,.570,.618),weather.w);
     vec3 belly=mix(vec3(.448,.530,.598),vec3(.255,.332,.400),weather.w);
     vec3 body=mix(pale,belly,clamp(wash,0.,1.)*mix(.86,1.,rain));
+    // 폭우의 먹구름은 밑이 먹빛으로 잠긴다. 큰 획 아래로 번진 먹과 마른 붓끝을 함께 남긴다.
+    float squall=smoothstep(.48,.96,weather.y);
+    if(squall>0.){
+        float angle=atan(sheet_dir.x,-sheet_dir.z);
+        vec2 pull=vec2(angle+1.35,h+.10*sheet_dir.x-.055*sheet_dir.z+.021*grain.x);
+        vec2 stroke=cloud_scroll(pull,grain);
+        float mass=.60*wash+.20*smoothstep(-.40,.42,grain.x+.42*grain.y)+.35*stroke.x;
+        float bleed=smoothstep(.22,.80,mass+.08*grain.y);
+        vec3 indigo=mix(vec3(.58,.667,.70),vec3(.143,.228,.319),bleed);
+        float load=stroke.x*(1.-.57*stroke.y);
+        indigo=mix(indigo,vec3(.067,.129,.202),.79*load);
+        float edge=smoothstep(.20,.75,dry-.48*stroke.x+.15-.30*wash);
+        indigo=mix(indigo,vec3(.67,.75,.765),.52*edge);
+        body=mix(body,indigo,.78*squall*smoothstep(.08,.30,h));
+    }
     vec3 col=mix(open,body,cover);
     // 구름 끝에 남은 마른 종이
     float lip=cover*(1.-cover)*4.;
