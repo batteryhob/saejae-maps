@@ -68,6 +68,7 @@ python3 "$qa" drive "$run" tests/vistas15/leave_d.gd
 
 ## Gotchas
 
+- [구름 붓결](../../../../art/shared/season/cloud_brush.gdshaderinc)을 바꾸면 [하늘 촬영표](../../../../tests/vistas15/sky.json)를 [같은 맵 순서](../../../../docs/sky-brush/README.md)로 두 번 찍고, 능선 위 흰 띠와 회전할 때 화면에 붙는 무늬를 확인한다. 겨울 [frost.gd](../../../../art/shared/season/frost/frost.gd)의 `_over`가 [한낮 셰이더](../../../../art/d/looks/light/summer.gdshader)의 `void sky(){`와 공백 네 칸 뒤 `COLOR = col`을 찾아 눈구름을 넣는다. 이 두 줄을 고칠 때는 M과 O의 눈구름도 대조한다.
 - J~O의 `check_mount`는 기도굴의 `Skin/Mountainside`에만 지형의 절벽 재질을 요구한다. `Granite/Rock`은 화강암 안료와 결, 바닥·선반·초·불꽃·반사광은 [굴 전용 외형](../../../../grotto/skin.gd)과 [촛불](../../../../grotto/candles.gd)을 따른다. L의 `Pieces/l_gwan`에는 물리 석축이 있고 보이는 네 석재 부위는 `Props/BOSS/Skin/Tower`에 있다. 공용 재질이나 경로를 바꾸면 [결함 대조 검사](../../saejae-skill-maintenance/SKILL.md)로 정상·누락 양쪽을 확인한다.
 
 - 기본 여섯 장면은 D·I·H·J·L·O에서 각 36장이다. 새 표본 이름은 촬영 반복문에도 넣는다. `DAYS`의 앞 맵 끝과 다음 맵 첫 값을 맞추고, 기도굴 안에는 낙화가 드는지 살핀다. `charcheck.py`가 실패하면 `work/char`의 보고서·로그부터 보존한다.
