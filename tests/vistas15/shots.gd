@@ -119,7 +119,7 @@ func capture(stage, key: String, row: Array, folder: String) -> Dictionary:
 func has_mesh(node: Node) -> bool:
 	if not node:
 		return false
-	if node is MeshInstance3D and node.mesh and node.is_visible_in_tree() and node.name != "Meok":
+	if node is MeshInstance3D and node.mesh and node.is_visible_in_tree() and node.name not in [&"Meok", &"GroundWear"]:
 		return true
 	for child in node.get_children():
 		if has_mesh(child):

@@ -86,9 +86,9 @@ static func inspect(stage, refs: Dictionary) -> Dictionary:
 		"draws":counts, "missing":missing, "pairs":rows.size(), "candidates":candidates, "rows":rows}
 
 
-# Keep building surfaces separate from outlines, candle effects and decorative plants.
+# Keep building surfaces separate from outlines, candle effects, painted soil and plants.
 static func _collect(node: Node, id: String, shapes: Array) -> void:
-	if node.name in [&"Meok", &"Fringe", &"Candles"] or node.name.begins_with("Flame"):
+	if node.name in [&"Meok", &"Fringe", &"Candles", &"GroundWear"] or node.name.begins_with("Flame"):
 		return
 	if node is MeshInstance3D and node.mesh and node.is_visible_in_tree():
 		_add(shapes, id, node, node.mesh, node.global_transform)

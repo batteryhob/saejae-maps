@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## 다 마치면 참을 준다. 기다리다 깨어났을 때 맵이나 건물이 트리에 없으면 거짓이고, 부른 쪽은 거기서 그친다.
 ##
-## 골안개의 지도(vale)는 어느 맵에서나 넣는다. 눈이 남은 맵에서는 기와와 돌에 눈을 얹는다. 밤빛(firstlight)과
+## 골안개의 지도(vale)는 어느 맵에서나 넣는다. 눈이 남은 맵에서는 기와와 돌, 길 표식의 윗면에 눈을 얹는다. 밤빛(firstlight)과
 ## 비(monsoon)는 그 뒤에 맵 전체를 제 사본으로 돌린다. 해질녘(dusk)과 한겨울(frost)은 제가 심은 산수만 돌리므로
 ## 지은 것은 여기서 같은 붓으로 돌린다. 재질만 바꾸며, 파일에서 온 재질은 부르는 쪽이 먼저 복제해 두어야 한다.
 ## 다른 맵도 함께 쓰기 때문이다.
@@ -19,6 +19,25 @@ const BRUSH := '#include "res://art/shared/season/sansu.gdshaderinc"'
 const FALL := {
 	"jeongja/pavilion.gdshader": {  # 기와(2)와 화강암(3)
 		"colour=ss_hold(max(colour,": """float cover=pigment==2||pigment==3?ss_cap(n.y,load,.7*splash+.3*hand,ss_left(world_p)):0.;
+    colour=ss_capped(colour,cover,tilt,splash);
+    colour=ss_hold(max(colour,""",
+		"ss_shade(colour,0.)": "ss_shade(colour,cover)",
+	},
+	# 길 표식은 정자에서 글씨와 얼굴을 더한 별도 셰이더다. 복두와 날개(4),
+	# 기둥 끝(0), 글판(6)의 윗면만 받는다. 이정표 앞뒤의 윗모서리에는 눈턱을 남긴다.
+	"waymark/painted/pavilion.gdshader": {
+		"colour=ss_hold(max(colour,": """float cover=0.;
+    if(way_kind==4 || way_kind==0 || way_kind==6){
+        float left=ss_left(world_p);
+        float fleck=.47*splash+.28*hand+.25*brush;
+        cover=ss_cap(n.y,load,fleck,left);
+        if(way_kind==6 || way_kind==0){
+            float line=way_top-.029*left-.012*fleck;
+            float aa_lip=max(.003,fwidth(local_p.y));
+            float lip=smoothstep(line-aa_lip,line+aa_lip,local_p.y);
+            cover=max(cover,lip*smoothstep(.18,.70,left));
+        }
+    }
     colour=ss_capped(colour,cover,tilt,splash);
     colour=ss_hold(max(colour,""",
 		"ss_shade(colour,0.)": "ss_shade(colour,cover)",
@@ -68,7 +87,7 @@ static func _gone(stage, root) -> bool:
 	return not (is_instance_valid(stage) and stage.is_inside_tree() and is_instance_valid(root) and root.is_inside_tree())
 
 
-## 기와와 돌에 눈을 얹는다. 나무와 먹선은 그대로다. 메타 indoors를 붙인 그림은 지붕 밑에 있어 건너뛴다.
+## 기와와 돌, 길 표식의 윗면에 눈을 얹는다. 그 밖의 목재와 먹선은 그대로다. 메타 indoors를 붙인 그림은 지붕 밑에 있어 건너뛴다.
 ## deep: 한겨울(M–O). 돌의 눈은 산의 바위처럼 frost.gd가 두껍게 얹으므로 켜 두기만 한다.
 static func snow(root: Node, deep := false) -> void:
 	for paint: ShaderMaterial in _coats(root, true):

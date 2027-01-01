@@ -14,7 +14,7 @@ PLACEMENT = ("tests/campfire.gd", "tests/waymarks/check.gd abcdefghijklmno", "je
              "gwan/test_gate.gd f i l o", "hongye/test_bridges.gd abfk --fine",
              "tests/vistas15/bridge_walk.gd abf", "tests/vistas15/arch_corner.gd",
              "tests/vistas15/arch_foot.gd", "tests/vistas15/pass_mist.gd",
-             "tests/vistas15/gate_walk.gd", "grotto/test_prayer.gd",
+             "tests/vistas15/gate_walk.gd", "tests/vistas15/ground_wear.gd", "grotto/test_prayer.gd",
              "seonghwang/test_journey.gd 1 2 3 4 5", "tests/vistas15/collision_digest.gd")
 
 

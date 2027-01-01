@@ -12,6 +12,7 @@ const GUARDIAN_PARTS := {&"Trunk": 1, &"Gwan": 4, &"WingL": 4, &"WingR": 4}
 const GUIDE_PARTS := {&"Post": 0, &"Board": 6, &"LowerPin": 7, &"TopPin": 7}
 const UNIFORMS := """
 uniform int way_kind = 0;
+uniform float way_top = 0.;
 uniform bool mirror_sign = false;
 uniform sampler2D letters : filter_linear_mipmap_anisotropic, repeat_disable;
 """
@@ -102,6 +103,8 @@ static func make(guardian: bool, mirrored: bool, letters: Texture2D) -> Node3D:
 			return null
 		mat.shader = _pen
 		mat.set_shader_parameter("way_kind", kinds[part.name])
+		if part.name in [&"Board", &"Post"]:
+			mat.set_shader_parameter("way_top", part.get_aabb().end.y)
 		if part.name == &"Board":
 			mat.set_shader_parameter("letters", letters)
 			mat.set_shader_parameter("mirror_sign", mirrored)

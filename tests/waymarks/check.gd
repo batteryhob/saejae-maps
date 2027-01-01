@@ -169,6 +169,9 @@ func _artwork(mark: Node3D, guardian: bool) -> void:
 		var paint := part.get_active_material(0) as ShaderMaterial
 		_check(paint and paint.shader and paint.get_shader_parameter("way_kind") == kinds[key]
 				and paint.get_shader_parameter("grain") is Texture2D, tag + " 목재·부재 채색 누락")
+		if paint and paint.shader:
+			var winter: bool = current_scene.data.map in "abcmno"
+			_check(paint.shader.resource_path.contains("/snowcap/") == winter, tag + " 눈 덮임 계절 불일치")
 		var ink := part.get_node_or_null(^"Meok") as MeshInstance3D
 		_check(ink and ink.mesh and ink.is_visible_in_tree() and ink.material_override is ShaderMaterial,
 				tag + " 먹선 누락")
