@@ -15,10 +15,11 @@ func _place() -> void:
 	var record: Dictionary = journey.stone(id)
 	if not record.has("pos"):
 		return
-	if map.has_floor(record["pos"]):
-		journey.settle_stone(id, map.on_floor(id, record["pos"]))  # 마루나 지형이 바뀌었으면 높이가 달라진다
-	else:
+	var hit: Dictionary = map.stone_floor(record["pos"])
+	if hit.is_empty():
 		journey.send_home(id)  # 닿지 못하는 돌로 남기지 않는다
+	else:
+		journey.settle_stone(id, hit["position"])  # 마루나 지형이 바뀌었으면 높이가 달라진다
 
 
 # 바닥과 원래 자리는 모두 rest다. 내려놓은 돌을 돌려보낼 때는

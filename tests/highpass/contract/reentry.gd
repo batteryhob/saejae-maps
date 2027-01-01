@@ -2,9 +2,10 @@ extends "probe.gd"
 ## 내려놓은 돌이 있는 맵에 다시 들어온다. 바닥이 달라졌으면 돌도 기록도 저장도 지금 바닥에 있어야 한다.
 ## 바닥이 사라진 돌은 원래 자리로 돌아가고, 그 안내가 새로 선 화면에 떠야 한다.
 ## 지형은 그대로 두고 기록의 높이를 어긋나게 적어, 내려놓은 뒤에 마루가 낮아지거나 높아지거나 없어진 판을 대신한다.
+## 바닥이 그대로인지는 위아래 1 m로 가른다(docs/contracts.md 6절). 그 바로 안과 밖을 위아래에서 하나씩 본다.
 
-const SHIFT := {"b_stone1": 0.6, "b_stone2": -0.6}  # 다른 맵에서 온 돌 → 바닥에서 어긋난 높이
-const GONE := ["a_stone1", "c_stone1"]  # 바닥이 없어진 돌. 이 맵의 것과 다른 맵의 것이다
+const SHIFT := {"b_stone1": 0.99, "b_stone2": -0.99}  # 1 m 안. 다른 맵에서 온 돌 → 바닥에서 어긋난 높이
+const GONE := {"a_stone1": 1.01, "c_stone1": -1.01}  # 1 m 밖이라 바닥이 없는 돌. 이 맵의 것과 다른 맵의 것이다
 const RETURNED := "소원성취돌이 처음 있던 자리로 돌아갔다."
 
 
@@ -20,7 +21,7 @@ func _test() -> void:
 		floors[id] = world.on_floor(id, entry + Vector3.RIGHT * signf(SHIFT[id]) * 1.2)
 		_leave(id, floors[id] + Vector3.UP * SHIFT[id])
 	for id: String in GONE:
-		_leave(id, entry + Vector3.UP * 30.0)
+		_leave(id, world.on_floor(id, entry) + Vector3.UP * GONE[id])
 
 	journey.travel("a", "")
 	if not expect(await arrived(1), "같은 맵에 다시 들어온다"):

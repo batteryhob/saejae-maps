@@ -419,6 +419,12 @@ func has_floor(pos: Vector3) -> bool:
 	return not _floor_near(pos, 1.0).is_empty()
 
 
+## 내려놓은 돌이 다시 놓일 바닥. 기록의 위아래 1 m를 넘으면 없는 것이다. _floor_near가 더 보는 5 cm는 주지 않는다.
+func stone_floor(pos: Vector3) -> Dictionary:
+	var hit := _ray(pos + Vector3.UP, pos + Vector3.DOWN)
+	return hit if _is_floor(hit) else {}
+
+
 func _floor_near(pos: Vector3, reach: float) -> Dictionary:
 	var hit := _ray(pos + Vector3.UP * (reach + 0.05), pos + Vector3.DOWN * (reach + 0.05))
 	return hit if _is_floor(hit) else {}

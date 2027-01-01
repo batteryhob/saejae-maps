@@ -8,16 +8,18 @@ const CELLS := [1200, 3000]  # 밝힌 안개 칸. 저장이 5 KB면 파일을 �
 
 
 func _test() -> void:
+	# 한도를 건 프로세스만 따로 불러도 남의 저장을 덮지 않게 둘 다 먼저 본다
+	if not expect(not FileAccess.file_exists(PATH) and not FileAccess.file_exists(PATH + ".tmp"),
+			"저장도 임시 파일도 없는 프로필에서만 돌린다: %s" % OS.get_user_data_dir()):
+		return
 	if "--limited" in OS.get_cmdline_user_args():
 		_limited()
 		return
-	if not expect(not FileAccess.file_exists(PATH), "저장이 없는 프로필에서만 돌린다: %s" % OS.get_user_data_dir()):
-		return
-	# OS.execute는 출력을 받을 때 인자를 셸에 그대로 넘긴다. 큰따옴표와 $를 쓰지 않는다
-	var line := "trap '' XFSZ; ulimit -f %d; exec '%s' --headless --path '%s' --script '%s' -- --limited" % [
-			LIMIT, OS.get_executable_path(), ProjectSettings.globalize_path("res://"), get_script().resource_path]
+	# 경로는 명령에 끼워 넣지 않고 인자로 넘긴다. 따옴표가 든 경로도 그대로 간다
+	var command := ["-c", "trap '' XFSZ; ulimit -f %d; exec \"$@\"" % LIMIT, "bash", OS.get_executable_path(), "--headless",
+			"--path", ProjectSettings.globalize_path("res://"), "--script", get_script().resource_path, "--", "--limited"]
 	var out := []
-	var code := OS.execute("bash", ["-c", line], out, true)
+	var code := OS.execute("bash", command.map(_escaped), out, true)
 	var log := "".join(out)
 	expect(code == 0 and "failures=0" in log and log.count("ERROR:") == CELLS.size(),
 			"꽉 찬 디스크에서 기도한다. 오류는 막힌 기도마다 하나다\n" + log)
@@ -50,6 +52,13 @@ func _limited() -> void:
 		expect(FileAccess.get_file_as_string(PATH) == good and journey.has_save(), "%d칸: 확정한 저장이 그대로다" % cells)
 		expect(prayers.size() == 1 and journey.snapshot()["prayer"] == "a_prayer", "%d칸: 저장했다고 하지 않는다" % cells)
 		expect(said("저장하지 못했다"), "%d칸: 실패를 알린다" % cells)
+
+
+## OS.execute는 출력을 받을 때 인자를 큰따옴표로만 감싸 셸에 넘긴다. 그 안에서 뜻이 있는 글자를 막는다.
+static func _escaped(text: String) -> String:
+	for mark: String in ["\\", "\"", "$", "`"]:
+		text = text.replace(mark, "\\" + mark)
+	return text
 
 
 func _reveal(cells: int) -> void:
