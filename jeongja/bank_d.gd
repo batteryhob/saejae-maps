@@ -55,6 +55,7 @@ func _ready() -> void:
             data.set_instance_transform(i, fields[k][i])
         var plant := MultiMeshInstance3D.new()
         plant.multimesh=data
+        plant.set_meta(&"catalog", k)
         plant.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         plant.extra_cull_margin=.46
         add_child(plant)
