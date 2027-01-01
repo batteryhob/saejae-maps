@@ -8,6 +8,7 @@ const CASES := {
 	"l": {"yaw": 90.0, "w": 13.0, "items": ["l_help", "j_story"], "road": "l_gate"},
 	"o": {"yaw": -115.0, "w": 11.0, "items": [], "road": "o_f22"},
 }
+const Wall = preload("res://gwan/wall.gd")
 const Review = preload("res://gwan/review/camera.gd")
 
 var _reached := 0
@@ -85,7 +86,7 @@ func _check(key: String, level: Node, journey: Node) -> String:
 		return "잘못된 관문 외형 " + tower.scene_file_path
 	if key == "o" and (not boss.row.requires.is_empty() or boss.state() != "open"):
 		return "학주전 진입에 조건이 붙음"
-	var fit: Vector3 = model.FIT[key]
+	var fit: Vector3 = Wall.FIT[key]
 	if not tower.scale.is_equal_approx(Vector3.ONE * (fit.x / 18.0)) or not tower.position.is_equal_approx(Vector3(0, fit.y, fit.z)):
 		return "관문 비례 또는 높이 오류"
 	var look := _look(level)

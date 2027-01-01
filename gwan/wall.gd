@@ -31,7 +31,7 @@ const ARC := 14
 		for row: Dictionary in data.props:
 			if row.id == "BOSS":
 				_gate = Transform3D(Basis(Vector3.UP, deg_to_rad(row.yaw)), row.pos)
-				Solids._attach(self, "solid", 1, ROW[data.map], "boulder", _gate * _tower(data.map) * _stone())
+				Solids._attach(self, "solid", 1, ROW[data.map], "boulder", _gate * tower_transform(data.map) * _stone())
 
 var _gate: Transform3D
 
@@ -44,7 +44,7 @@ func _ready() -> void:
 		$solid.position.y = stage.ground.height(at.x, at.z) - at.y
 
 
-static func _tower(key: String) -> Transform3D:
+static func tower_transform(key: String) -> Transform3D:
 	var fit: Vector3 = FIT[key]
 	return Transform3D(Basis.from_scale(Vector3.ONE * (fit.x / 18.0)), Vector3(0, fit.y, fit.z))
 

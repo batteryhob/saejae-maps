@@ -19,15 +19,32 @@ func install(stage: Node) -> void:
 	if not SITES.data.has(key) or last.is_empty():
 		stage.stop("갈림길 설치표 또는 스테이지 누락: " + key)
 		return
-	var title: String = MapData.of(last).title
+	var target := MapData.of(last)
+	if not target.has("title"):
+		stage.stop("이정표 목적지 누락: " + last)
+		return
 	for row: Dictionary in SITES.data[key]:
-		var marker := _plant(stage, row, title)
+		if row.has("stone") == row.has("m"):
+			stage.stop("길 표식 역할 오류: " + row.id)
+			return
+		var letters: Texture2D
+		var distance_ri: float
+		if row.has("m"):
+			distance_ri = snappedf(row.m / RI, 0.1)
+			letters = Timber.label(target.title, distance_ri)
+			if not letters:
+				stage.stop("이정표 글씨 누락: " + row.id)
+				return
+		var marker := _plant(stage, row, letters)
+		if not marker:
+			stage.stop("길 표식 제작 실패: " + row.id)
+			return
 		if row.has("stone"):
 			marker.set_meta(&"shrine", row.stone)
 		else:
 			marker.set_meta(&"destination_map", last)
 			marker.set_meta(&"distance_m", row.m)
-			marker.set_meta(&"distance_ri", snappedf(row.m / RI, 0.1))
+			marker.set_meta(&"distance_ri", distance_ri)
 	if not await Built.settle(stage, self):
 		return
 	for marker: Node3D in get_children():
@@ -37,7 +54,7 @@ func install(stage: Node) -> void:
 # 장승은 성황당 길을 먼저 따라간 뒤 그 길의 안쪽 가장자리로 비킨다.
 # 몸을 기울일 방향도 같은 갈림점에서 정한다. 이정표는 지정한 밑동에서
 # 본길을 가리킨다. 두 모형 모두 진입하는 사람을 마주 본다.
-func _plant(stage: Node, row: Dictionary, title: String) -> Node3D:
+func _plant(stage: Node, row: Dictionary, letters: Texture2D) -> Node3D:
 	var approach := _xz(row.approach)
 	var toward := _xz(row.toward)
 	var guardian := row.has("stone")
@@ -55,7 +72,9 @@ func _plant(stage: Node, row: Dictionary, title: String) -> Node3D:
 		next_right = (toward - foot).dot(approach.direction_to(foot).cross(Vector3.UP)) > 0.0
 	var facing := Basis.looking_at(foot.direction_to(approach))
 	var mirror := next_right if guardian else not next_right
-	var marker := Timber.make(guardian, title, float(row.get("m", 0)) / RI, mirror)
+	var marker := Timber.make(guardian, mirror, letters)
+	if not marker:
+		return null
 	marker.name = row.id
 	add_child(marker)
 	foot.y = stage.ground.height(foot.x, foot.z)

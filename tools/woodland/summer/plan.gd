@@ -2,7 +2,7 @@ extends SceneTree
 ## Summer stands are settled in one pass on their own terrain. The ledger contains
 ## final positions (no inherited A–F moves). Trees use the widest of all 3 LODs.
 const Land = preload("res://src/geo/land.gd")
-const Siting = preload("res://art/shared/siting.gd")
+const Siting = preload("../placement/siting.gd")
 const FIT = preload("res://art/shared/grove_layout.gd")
 const CELL := 10.
 var site

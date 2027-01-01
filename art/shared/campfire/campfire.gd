@@ -1,6 +1,7 @@
 extends Node3D
 ## 마당에 놓는 모닥불. 불을 끄면 지면을 따라 얹은 장작과 재만 남는다.
 const Wood = preload("res://art/shared/campfire/wood.gd")
+const GroundWash = preload("res://art/shared/ground_wash.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
 const BARK = preload("res://art/shared/campfire/wood.gdshader")
 const ASH = preload("res://art/shared/campfire/ash.gdshader")
@@ -43,7 +44,7 @@ func _ready() -> void:
 	Ink.new().trace(logs, "boulder")
 	_soot = _paint(ASH)
 	_soot.render_priority = -6
-	_view(stack, "Ash", _bed(stack, stage), _soot)
+	_view(stack, "Ash", GroundWash.mesh(stack, stage.ground, 2.56, 24), _soot)
 	_fire = Node3D.new()
 	_fire.name = "Fire"
 	# 장작과 불길만 함께 키운다. 재는 원래 범위로 지면을 따라간다.
@@ -97,23 +98,6 @@ static func _view(parent: Node3D, label: String, mesh: Mesh, paint: ShaderMateri
 	part.extra_cull_margin = 1.8
 	parent.add_child(part)
 	return part
-
-
-static func _bed(stack: Node3D, stage: Node) -> ArrayMesh:
-	var plane := PlaneMesh.new()
-	# 장작 밑동에서 퍼지는 바림까지 덮고, 비탈에서는 약 10 cm 간격으로 바닥을 따른다.
-	plane.size = Vector2(2.56, 2.56)
-	plane.subdivide_width = 24
-	plane.subdivide_depth = 24
-	var arrays := plane.get_mesh_arrays()
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	for i in points.size():
-		var p := stack.to_global(points[i])
-		points[i].y = .012 + stage.ground.height(p.x, p.z) - p.y
-	arrays[Mesh.ARRAY_VERTEX] = points
-	var ash := ArrayMesh.new()
-	ash.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return ash
 
 
 # 떠오르는 작은 불티는 한 번에 그린다. 위치와 소멸 시점은 셰이더가 계산한다.

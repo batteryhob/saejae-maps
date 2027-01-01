@@ -7,7 +7,9 @@ const GUARDIAN := preload("jangseung.glb")
 const GUIDE := preload("guide.glb")
 const GLYPHS := preload("glyphs.png")
 const DESTINATIONS := ["송곳니재", "감투바위재", "용추물목", "노을고개", "학둥지봉"]
-const MARKS := {&"Gwan": 4, &"Back": 4, &"WingL": 4, &"WingR": 4, &"Board": 6, &"LowerPin": 7, &"TopPin": 7}
+# 각 원형의 부재별 채색. 이름이 바뀐 부재를 몸통이나 기둥으로 칠하지 않는다.
+const GUARDIAN_PARTS := {&"Trunk": 1, &"Gwan": 4, &"WingL": 4, &"WingR": 4}
+const GUIDE_PARTS := {&"Post": 0, &"Board": 6, &"LowerPin": 7, &"TopPin": 7}
 const UNIFORMS := """
 uniform int way_kind = 0;
 uniform bool mirror_sign = false;
@@ -70,22 +72,37 @@ static var _pen: Shader
 static var _atlas: Image
 
 
-static func make(guardian: bool, dest: String, distance_ri: float, mirrored: bool = false) -> Node3D:
+static func make(guardian: bool, mirrored: bool, letters: Texture2D) -> Node3D:
 	var wood := (GUARDIAN if guardian else GUIDE).instantiate() as Node3D
 	var ink := Ink.new()
 	var parts := wood.find_children("*", "MeshInstance3D", true, false)
+	var kinds := GUARDIAN_PARTS if guardian else GUIDE_PARTS
+	var missing := kinds.duplicate()
 	for part: MeshInstance3D in parts:
+		if not missing.erase(part.name) or not part.mesh or part.mesh.get_surface_count() != 1:
+			push_error("길 표식 부재 오류: %s/%s" % [wood.name, part.name])
+			wood.free()
+			return null
 		ink.trace(part, "boulder")
+	if not missing.is_empty():
+		push_error("길 표식 부재 누락: %s %s" % [wood.name, missing.keys()])
+		wood.free()
+		return null
 	Wood.paint(wood, true, 0.88)
 	if not _pen:
 		_pen = _brush()
+		if not _pen:
+			wood.free()
+			return null
 	for part: MeshInstance3D in parts:
 		var mat := part.get_surface_override_material(0) as ShaderMaterial
+		if not mat:
+			wood.free()
+			return null
 		mat.shader = _pen
-		var kind: int = MARKS.get(part.name, int(guardian))
-		mat.set_shader_parameter("way_kind", kind)
+		mat.set_shader_parameter("way_kind", kinds[part.name])
 		if part.name == &"Board":
-			mat.set_shader_parameter("letters", _label(dest, distance_ri))
+			mat.set_shader_parameter("letters", letters)
 			mat.set_shader_parameter("mirror_sign", mirrored)
 	if mirrored:
 		wood.scale.x = -1.0
@@ -100,7 +117,9 @@ static func _brush() -> Shader:
 	var source := Wood.LOOK.code
 	var finish := "    colour=ss_hold("
 	var uniforms := "uniform float paint_load"
-	assert(source.count(uniforms) == 1 and source.count(finish) == 1)
+	if source.count(uniforms) != 1 or source.count(finish) != 1:
+		push_error("정자 채색에 길 표식 붓결을 넣을 자리가 없습니다.")
+		return null
 	var pen := Shader.new()
 	pen.resource_path = "res://waymark/painted".path_join(Wood.LOOK.resource_path.get_file())
 	pen.code = source.replace(uniforms, UNIFORMS + uniforms).replace(finish, ADD + finish)
@@ -109,16 +128,16 @@ static func _brush() -> Shader:
 
 # 앞 다섯 줄은 지명, 끝 두 줄은 0~5와 6~9, 소수점, 리. 획을 먼저 한 줄로 합쳐
 # 밉맵을 만드므로 멀리 물러나도 옆 글자가 번지지 않는다.
-static func _label(dest: String, distance_ri: float) -> Texture2D:
+static func label(dest: String, distance_ri: float) -> Texture2D:
 	var row := DESTINATIONS.find(dest)
-	if row < 0 or distance_ri < 0 or not is_finite(distance_ri):
+	if row < 0 or distance_ri <= 0 or not is_finite(distance_ri):
 		push_error("이정표 지명이나 거리를 확인하세요. %s %s" % [dest, distance_ri])
 		return null
 	if not _atlas:
 		_atlas = GLYPHS.get_image()
 		_atlas.convert(Image.FORMAT_R8)
 	var name_width := dest.length() * 200 + 16
-	var digits := String.num(snappedf(distance_ri, 0.1), 1).trim_suffix(".0")
+	var digits := String.num(distance_ri, 1).trim_suffix(".0")
 	var slots: Array[Rect2i] = []
 	var width := name_width + 20
 	for symbol in digits:

@@ -130,6 +130,9 @@ func _heap_skin(row: Dictionary) -> void:
 			_check(peak >= .54 and peak <= .60, "%s 겉잎 높이 %.3f m" % [tag, peak])
 			continue
 		if row.kind == "snow":
+			var ink := node.get_node_or_null(^"Meok") as MeshInstance3D
+			_check(ink and ink.mesh and ink.is_visible_in_tree() and ink.material_override is ShaderMaterial,
+					tag + " 눈더미 먹선 누락")
 			_snow_profile(node.mesh, tag)
 			_check(peak >= .64 and peak <= .69, "%s 눈마루 높이 %.3f m" % [tag, peak])
 		_check(contact >= -.12 and contact <= 0., "%s 밑면과 지면 차이 %.3f m" % [tag, contact])
@@ -180,11 +183,14 @@ func _leaf_span(mesh: ArrayMesh, tag: String) -> void:
 		return
 	var root_xz := Vector2.ZERO
 	var reach := 0.
+	var leaves := 0
 	for i in marks.size():
 		var at := Vector2(positions[i].x, positions[i].z)
 		if marks[i].x == 0.:
+			leaves += 1
 			root_xz = at
 		reach = maxf(reach, root_xz.distance_to(at))
+	_check(leaves == 99, "%s 속잎 위 95장과 주변 4장 중 실제 %d장" % [tag, leaves])
 	_check(reach >= .13 and reach <= .21, "%s 큰 잎 반경 %.3f m" % [tag, reach])
 
 

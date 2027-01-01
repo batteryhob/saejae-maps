@@ -87,9 +87,10 @@ class PackageTest(unittest.TestCase):
     def test_game_and_review_files_in_one_tree(self):
         chosen = {"art/shared/paper.png", "art/shared/paper.png.import", "jeongja/stroke.png",
                   "jeongja/stroke.png.import", "jeongja/jeongja.glb",
-                  "waymark/forks.json", "waymark/glyphs.png", "waymark/glyphs.png.import", "waymark/guide.glb",
+                  "hongye/gureum_west.glb", "waymark/forks.json", "waymark/glyphs.png", "waymark/glyphs.png.import", "waymark/guide.glb",
                   "maps/a.tscn", "grotto/rock.glb", "pieces/a/a_cave.tscn", "art/d/field.gd"}
-        skipped = {"waymark/README.md", "waymark/guide.glb.import", "art/WOODLAND.md", "art/shared/paper.gdshader.uid", "grotto/test_prayer.gd", "src/work.tmp",
+        skipped = {"hongye/gureum_west_Granite.jpg", "hongye/gureum_west_Granite.jpg.import",
+                   "waymark/README.md", "waymark/guide.glb.import", "art/WOODLAND.md", "art/shared/paper.gdshader.uid", "grotto/test_prayer.gd", "src/work.tmp",
                    "grotto/rock_Granite.jpg", "grotto/rock.glb.import", "gwan/review/f.tscn",
                    "jeongja/maps/b.tscn", "jeongja/review.gd", "fonts/NanumGothic-Bold.ttf.import",
                    "jeongja/jeongja_Giwa.jpg", "jeongja/jeongja_Giwa.jpg.import",

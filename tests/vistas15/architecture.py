@@ -84,6 +84,12 @@ def graph(root, files, isolated, bare):
     buildings = {f for f in files if f.split("/")[0] in BUILDINGS and not f.endswith(".import")}
     reached = reachable(deps, set(deps) - buildings)
     require(not buildings - reached, f"Unreferenced building files: {sorted(buildings-reached)}")
+    # Surface scenes and per-map tables are loaded by ID. Start from those slots,
+    # never from every .gd, otherwise two unused helpers can keep each other alive.
+    slots = {name for name in files if re.fullmatch(r"art/[a-o]/[^/]+\.tscn", name)}
+    scripts = {name for name in files if name.startswith("art/") and name.endswith(".gd")}
+    used = reachable(deps, slots | {name for name in deps if not name.startswith("art/") and name not in buildings})
+    require(not scripts - used, f"Orphan art scripts: {sorted(scripts-used)}")
     # Map scenes are composition roots. Geometry itself must work without visual resources.
     physical = physical_files(deps)
     if isolated:
@@ -128,6 +134,18 @@ def pile_slots(root, files, key, source):
     return len(expected)
 
 
+def gate_model(key, ref, scene):
+    """The declared model must actually supply this gate, not just appear in the header."""
+    ids = re.findall(rf'^\[ext_resource type="PackedScene" path="res://{re.escape(ref)}" id="([^"]+)"\]$', scene, re.M)
+    require(len(ids) == 1, f"Wrong gate model in {key}: {ref}")
+    assignment = f'ExtResource("{ids[0]}")'
+    if key == "c":
+        require(f'[node name="Tower" parent="." instance={assignment}]' in scene, "Ilju instance missing")
+    else:
+        root = scene.split("[node ", 2)[1]
+        require(f"model = {assignment}" in root and f'key = "{key}"' in root, f"Unbound gate model: {key}")
+
+
 def audit(root, files, isolated=False, bare=None):
     files = set(files)
 
@@ -135,11 +153,12 @@ def audit(root, files, isolated=False, bare=None):
         return {key for key in FIELDS if pattern.replace("?", key) in files}
 
     # The title and stage router look up these files by name at runtime.
-    required = {"project.godot", CAMP, PILE} | WAYMARKS
+    required = {"project.godot", CAMP, PILE, "art/shared/shrubs/looks.json", "art/shared/shrubs/measure.json"} | WAYMARKS
     for key in FIELDS:
         required.update({f"maps/{key}.tscn", f"maps/{key}_data.gd", f"art/{key}/ground.tscn",
                          f"art/{key}/clearance.json", f"art/{key}/contact.res",
-                         f"art/shared/groves/{key}.json", f"pieces/{key}/{key}_cave.tscn"})
+                         f"art/shared/groves/{key}.json", f"pieces/{key}/{key}_cave.tscn",
+                         f"art/shared/edge/{key}.json", f"art/shared/shrubs/plant/{key}.json"})
         if key != "d":  # D uses its own site survey. field.gd references it explicitly.
             required.update({f"art/{key}/siting.json", f"art/{key}/wash.res"})
     require(not required - files, f"Missing map files: {sorted(required - files)}")
@@ -157,10 +176,11 @@ def audit(root, files, isolated=False, bare=None):
     require("res://art/c/pass_mist.gd" in (root / mist).read_text(), "C pass mist script missing")
     gates = fields("art/?/BOSS.tscn")
     require(gates == set("cfilo"), f"Gate skins: {sorted(gates)}")
-    for key, model in (("c", "ilju"), ("o", "summit")):
+    for key in gates:
+        model = {"c": "ilju", "o": "summit"}.get(key, "gwan")
         ref = f"gwan/{model}.glb"
-        require(ref in files and f"res://{ref}" in (root / f"art/{key}/BOSS.tscn").read_text(),
-                f"Missing end gate: {ref}")
+        require(ref in files, f"Missing gate model: {ref}")
+        gate_model(key, ref, (root / f"art/{key}/BOSS.tscn").read_text())
     arches = {key for key in FIELDS if f"art/{key}/{key}_l1.tscn" in files
               and "res://hongye/bridge.gd" in (root / f"art/{key}/{key}_l1.tscn").read_text()}
     require(arches == set("abf"), f"Arch bridges: {sorted(arches)}")
@@ -230,7 +250,16 @@ def negative_cases(files, sites):
             print("rejected", parent, exc)
         else:
             raise AssertionError(f"Accepted indirect dependency from {parent} on {visual}")
-    for missing in ("src/journey.gd", "src/map_data.gd", "maps/o.tscn", "art/g/contact.res", "art/shared/groves/a.json",
+    for key, model in (("f", "gwan"), ("o", "summit")):
+        unbound = (ROOT / f"art/{key}/BOSS.tscn").read_text().replace("model = ", "unused = ")
+        try:
+            gate_model(key, f"gwan/{model}.glb", unbound)
+        except ValueError as exc:
+            require(str(exc) == f"Unbound gate model: {key}", str(exc))
+            print("rejected", exc)
+        else:
+            raise AssertionError(f"Accepted unbound gate: {key}")
+    for missing in ("src/journey.gd", "gwan/gwan.glb", "art/shared/ground_wash.gd", "src/map_data.gd", "maps/o.tscn", "art/g/contact.res", "art/shared/groves/a.json",
                     "src/view/surface.gd", "grotto/bank_rocks.tres", "grotto/mountainside.gd",
                     "pieces/a/a_l1.tscn", "art/a/a_l1.tscn", "pieces/l/l_gwan.tscn", "art/l/BOSS.tscn", "art/o/o_cave.tscn", "art/d/d_stone1.tscn",
                     "art/k/k_l1.tscn", "pieces/k/k_l1.tscn", "hongye/gureum_west.glb",

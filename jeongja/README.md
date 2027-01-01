@@ -48,6 +48,14 @@ F 감투바위재의 망바위 턱과 K 가랑잎골의 마른폭포는 자연 �
 - `res://jeongja/maps/d.tscn`을 열고 F6을 누르면 D에서 시작한다. ←와 →로 설치된 정자를 순환하고 I로 먹선, B로 붓칠 강도를 바꾼다. 새 맵을 열면 기본 상태로 돌아간다.
 - `res://jeongja/review_d.tscn`은 D의 정자를 여러 거리에서 보여 준다. ←와 →로 시점을 바꾼다.
 
+## 공용 안료 검사
+
+[공용 채색](paint.gd)은 부재별 재질명과 색소 텍스처를 읽는다. `Pine`, `Maru`, `Giwa`, `Granite`, `Celadon` 순서는 [셰이더](pavilion.gdshader)의 안료 번호와 같다. 이름이 등록되지 않았거나 색소 텍스처가 없으면 그 부재를 감추고 오류에 건물·부재·표면 번호를 남긴다. 무광 재질은 채색을 끈 정자 검수 장면에서만 복제한다.
+
+`godot --headless --path . --script res://jeongja/test_paint.gd`
+
+임포트한 건축물·장승·이정표의 모든 GLB를 읽고 각 표면의 안료 번호와 원본 텍스처를 대조한다. 새 GLB는 기존 폴더의 최상단에 두면 자동으로 검사된다. 새 폴더를 도입하면 [검사 대상](test_paint.gd)의 `FOLDERS`와 [배포 목록](../.agents/skills/saejae-level-review/scripts/runtime_files.py)의 `BUILDINGS`를 함께 갱신한다.
+
 ## 배치 검사
 
 `HOME="$(mktemp -d)" godot --headless --path . --fixed-fps 60 --script res://jeongja/test_placement.gd`

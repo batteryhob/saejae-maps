@@ -7,7 +7,7 @@
 |`forms.gd`|아홉 종의 수형. 줄기(Shoot)를 뿌리목에서 여럿 내고 잎, 꽃, 열매, 눈을 낱장(Mark)으로 얹는다|
 |`build.gd`|수형을 그물 153개로 굳히고 키, 폭, 줄기 수, 삼각형을 `measure.json`에 적는다|
 |`spots.json`|옛 자리. `a`–`o`는 걷어 낸 `young` 1,067곳의 [x, z], `d_wall`과 `d_pool`은 D 폭포의 옛 후보 25곳|
-|`plant.gd`|맵을 열어 자리를 고르고 `plant/<맵>.json`과 `counts.json`을 적는다|
+|`plant.gd`|맵을 열어 자리를 고르고 `art/shared/shrubs/plant/<맵>.json`과 [제작용 집계](counts.json)를 적는다|
 
 ## 그물 다시 만들기
 

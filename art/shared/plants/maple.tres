@@ -11,4 +11,3 @@ shader_parameter/paper = ExtResource("2_3kdwr")
 shader_parameter/sprays = ExtResource("3_dpu1r")
 shader_parameter/species = 2
 shader_parameter/wind = 1.0
-shader_parameter/light_wrap = 0.28

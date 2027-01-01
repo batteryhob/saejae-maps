@@ -1,12 +1,13 @@
 extends SceneTree
 ## 관목의 자리를 고른다. 맵을 실제로 열어 지면, 길, 물, 시선(Land.bars)과 이미 선 나무, 돌을 읽고
-## art/shared/shrubs/plant/<맵>.json과 counts.json을 적는다. 같은 입력이면 같은 장부가 나온다.
+## art/shared/shrubs/plant/<맵>.json과 이 도구 옆 counts.json을 적는다. 같은 입력이면 같은 장부가 나온다.
 ## godot --headless --path . --script tools/woodland/shrubs/plant.gd -- <맵 글자들> [--check]
 ## --check는 새로 고르지 않고 지금 장부의 그루마다 같은 규칙을 다시 묻는다. 어긋나면 종료 코드 1이다.
 const Land := preload("res://src/geo/land.gd")
 const Thicket := preload("res://art/shared/shrubs/thicket.gd")
 const HOME := Thicket.HOME
 const SPOTS := "res://tools/woodland/shrubs/spots.json"
+const COUNTS := "res://tools/woodland/shrubs/counts.json"
 const STONES := ["slab", "stream", "shard", "gravel", "bedrock", "talus", "tor"]
 const APART := 0.52  # 떨기 사이의 가장 좁은 간격. 두 반지름의 합에 곱한다
 
@@ -74,8 +75,8 @@ func _run() -> void:
 	var arg := OS.get_cmdline_user_args()
 	var spots: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SPOTS))
 	var book := {}
-	if FileAccess.file_exists(HOME + "counts.json"):
-		book = JSON.parse_string(FileAccess.get_file_as_string(HOME + "counts.json"))
+	if FileAccess.file_exists(COUNTS):
+		book = JSON.parse_string(FileAccess.get_file_as_string(COUNTS))
 	var bad := 0
 	for map in arg[0]:
 		await _open(map)
@@ -93,7 +94,7 @@ func _run() -> void:
 		_write(map, report)
 		book[map] = report
 		print("PLANT ", map, " ", JSON.stringify(report))
-		var out := FileAccess.open(HOME + "counts.json", FileAccess.WRITE)
+		var out := FileAccess.open(COUNTS, FileAccess.WRITE)
 		out.store_string(JSON.stringify(book, " ", true) + "\n")
 		out.close()
 	quit(1 if bad else 0)

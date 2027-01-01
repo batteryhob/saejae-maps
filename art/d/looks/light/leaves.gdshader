@@ -12,9 +12,7 @@ uniform int species = 0;
 uniform bool autumn=false;
 uniform bool summer=false;
 uniform float wind = 1.;
-uniform float light_wrap = .28;
 varying float forsythia;
-const int look_crown = 2;
 #include "res://art/shared/season/crown.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_crown.gdshaderinc"

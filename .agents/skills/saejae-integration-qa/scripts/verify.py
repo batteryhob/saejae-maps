@@ -376,7 +376,15 @@ def drive_inputs(project, target, args):
 
 def check_drive(path, args, lines):
     """Some probes can finish without ever visiting the selected map."""
-    if path == "tests/highpass/contract/title.gd":
+    if path == "jeongja/test_paint.gd":
+        check(re.search(r"^\[paint\] PASS GLB=[1-9]\d* surfaces=[1-9]\d*$", lines, re.M),
+              "no painted model coverage")
+    elif path == "tests/vistas15/art_resources.gd":
+        rows = re.findall(r"^ART_RESOURCES (.+) failures=0$", lines, re.M)
+        check(len(rows) == 1 and all(json.loads(rows[0]).get(k, 0) > 0
+              for k in ("ArrayMesh", "Image", "Shader", "ShaderMaterial", "PackedScene", "JSON")),
+              "incomplete art resource inspection")
+    elif path == "tests/highpass/contract/title.gd":
         check(re.search(r"^HIGHPASS checks=[1-9]\d* failures=0$", lines, re.M), "no title checks")
     elif path == "tests/vistas15/pass_mist.gd":
         check(lines.splitlines().count("[pass_mist] shut, climb, revisit: true boss_reached=1") == 1,

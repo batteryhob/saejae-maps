@@ -15,11 +15,14 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / ".agents/skills/saejae-level-review/scripts"))
+from runtime_files import copy_game
 PREFIX = "COLLISION_PROBE "
 
 
@@ -121,12 +124,7 @@ def project_copy(project, exe):
     with tempfile.TemporaryDirectory(prefix="collision-") as tmp:
         work = Path(tmp)
         game = work / "project"
-        game.mkdir()
-        for name in ("project.godot", "main.tscn"):
-            shutil.copyfile(project / name, game / name)
-        for name in ("src", "maps", "fonts", "art", "pieces", "grotto", "gwan", "hongye",
-                     "jeongja", "seokdeung", "seonghwang", "waymark"):
-            shutil.copytree(project / name, game / name)
+        copy_game(project, game)
         p = subprocess.run([exe, "--headless", "--path", str(game), "--import"], cwd=work,
                            env=profile(work / "editor"), timeout=1200, text=True,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8")

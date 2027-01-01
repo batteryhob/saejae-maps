@@ -15,7 +15,6 @@ uniform sampler2D sprays : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool gold = false; // 거짓이면 붉은 단풍, 참이면 노란 단풍
 uniform float wind = 1.;
 varying flat vec2 own; // x 나무마다의 빛깔, y 나무마다의 명도
-const int look_crown = 2;
 #include "res://art/shared/season/crown.gdshaderinc"
 #include "res://art/shared/season/dusk/light.gdshaderinc"
 #include "res://art/shared/season/sansu_crown.gdshaderinc"

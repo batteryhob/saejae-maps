@@ -5,9 +5,7 @@ const Pigments = preload("res://jeongja/paint.gd")
 const Finish = preload("res://gwan/finish.gd")
 const Footprint = preload("res://art/shared/footprint.gd")
 const Built = preload("res://art/shared/season/built.gd")
-const MODEL = preload("res://gwan/gwan.glb")
 const Wall = preload("res://gwan/wall.gd")
-const FIT = Wall.FIT
 # 회전축은 홍예 안쪽 문설주에 있다. 문짝의 +X가 왼짝 안쪽 끝이다.
 const DOORS = preload("res://gwan/doors.glb")
 const HINGE_X := 5.76
@@ -21,20 +19,22 @@ const APPROACH := 27.0
 @export var key := ""
 # 골짜기가 넓은 평지로 열리면 그 위에 남은 흙길만 월드 XZ로 그린다.
 @export var tracks := PackedVector2Array()
-@export var model: PackedScene = MODEL
+@export var model: PackedScene
 var _left: MeshInstance3D
 var _right: MeshInstance3D
 var _waiting_for: Node3D
+var _threshold: float
 var _time := 0.0
 var _target := 0.0
 
 
 func _ready() -> void:
-	var fit: Vector3 = FIT[key]
+	if not model:
+		push_error("%s 관문에 문루 GLB가 지정되지 않음" % key)
+		return
 	var tower := model.instantiate() as Node3D
 	tower.name = "Tower"
-	tower.scale = Vector3.ONE * (fit.x / 18.0)
-	tower.position = Vector3(0, fit.y, fit.z)
+	tower.transform = Wall.tower_transform(key)
 	add_child(tower)
 	# 정자의 비탈용 주춧돌 보정은 생략한다. 관문 마루는 수평 석축 위에 있다.
 	var ink := Finish.paint(tower)
@@ -70,6 +70,7 @@ func _mount_doors(tower: Node3D, ink: Ink) -> void:
 	_right = pair.get_node("Right")
 	_left.position = Vector3(-HINGE_X, 0, HINGE_Z)
 	_right.position = Vector3(HINGE_X, 0, HINGE_Z)
+	_threshold = (pair.transform * _left.position).z
 	Pigments.paint(pair)
 	add_child(pair)
 	set_process(false)
@@ -83,10 +84,10 @@ func on_state(state: String) -> void:
 		swing(false)
 		return
 	var player: Node3D = get_parent().map.player
-	if player.global_position.distance_to(global_position) > APPROACH + _threshold():
+	if player.global_position.distance_to(global_position) > APPROACH + _threshold:
 		_waiting_for = player
 		set_process(true)
-	elif to_local(player.global_position).z < _threshold() + 2.0:
+	elif to_local(player.global_position).z < _threshold + 2.0:
 		# 보스 입구로 복귀하면 문 사이에서 시작할 수 있다.
 		_target = DURATION
 		_pose(DURATION)
@@ -99,11 +100,6 @@ func toggle_preview() -> void:
 	swing(_target == 0.0)
 
 
-func _threshold() -> float:
-	var fit: Vector3 = FIT[key]
-	return fit.z + HINGE_Z * fit.x / 18.0
-
-
 func swing(open: bool) -> void:
 	_waiting_for = null
 	_target = DURATION if open else 0.0
@@ -112,7 +108,7 @@ func swing(open: bool) -> void:
 
 func _process(delta: float) -> void:
 	if _waiting_for != null:
-		if _waiting_for.global_position.distance_to(global_position) > APPROACH + _threshold():
+		if _waiting_for.global_position.distance_to(global_position) > APPROACH + _threshold:
 			return
 		swing(true)
 	_pose(move_toward(_time, _target, delta))

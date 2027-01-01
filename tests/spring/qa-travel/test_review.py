@@ -26,8 +26,9 @@ class RouteTest(unittest.TestCase):
     def test_imported_project(self):
         with TemporaryDirectory() as folder:
             project = Path(folder)
-            files = {'project.godot', 'src/setup.gd', 'gwan/doors.glb', 'fonts/font.ttf'}
+            files = {'project.godot', 'src/setup.gd', 'gwan/doors.glb', 'hongye/gureum_west.glb', 'fonts/font.ttf'}
             generated = {'.godot/imported/cache.ctex', 'src/setup.gd.uid', 'fonts/font.ttf.import',
+                         'hongye/gureum_west_Pine.jpg', 'hongye/gureum_west_Pine.jpg.import',
                          'gwan/doors.glb.import', 'gwan/doors_Granite.jpg', 'gwan/doors_Granite.jpg.import'}
             for name in files | generated:
                 path = project / name
@@ -35,7 +36,8 @@ class RouteTest(unittest.TestCase):
                 path.touch()
             hashes = dict.fromkeys(files, hashlib.sha256(b'').hexdigest())
             check_project(project, hashes)
-            for name in ('extra.gd', 'src/extra.tscn', 'gwan/other_Granite.jpg', 'src/setup.gd.import'):
+            for name in ('extra.gd', 'src/extra.tscn', 'gwan/other_Granite.jpg', 'src/setup.gd.import',
+                         'hongye/gureum_west_unknown.jpg', 'hongye/gureum_east_Pine.jpg.import'):
                 path = project / name
                 path.touch()
                 with self.subTest(extra=name), self.assertRaises(ValueError):

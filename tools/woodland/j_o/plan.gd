@@ -2,7 +2,7 @@ extends SceneTree
 ## 4스테이지 가을 J–L과 5스테이지 겨울 M–O의 나무, 돌, 덤불, 낮은 포기를 한 번에 정한다.
 ## 어디에 모으고 어디를 비울지는 scenes.gd의 구성표가, 놓아도 되는지는 실제 맵의 Land가 정한다. 뒤의 맞춤은 다시 옮기지 않고 빼기만 한다.
 const Land = preload("res://src/geo/land.gd")
-const Siting = preload("res://art/shared/siting.gd")
+const Siting = preload("../placement/siting.gd")
 const FIT = preload("res://art/shared/grove_layout.gd")
 const CELL := 10.
 const BIN := 24.

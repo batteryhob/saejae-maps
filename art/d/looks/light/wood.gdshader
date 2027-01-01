@@ -7,7 +7,6 @@ varying float load;
 render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
 #endif
 #include "res://art/shared/shaders/paint.gdshaderinc"
-uniform sampler2D bark:source_color,filter_linear_mipmap_anisotropic;
 #include "res://art/d/forest/silhouette.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_bark.gdshaderinc"

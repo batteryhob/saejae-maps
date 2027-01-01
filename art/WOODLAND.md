@@ -29,6 +29,14 @@
 
 `shared/groves/<맵>.json`에는 성목의 이식 위치, `shared/edge/<맵>.json`에는 길섶의 추가 식생 배치가 있다. 기존 어린나무 배열은 비워 두며 [전용 관목](shared/shrubs/README.md)은 독립된 수형·재질과 맵별 장부로 관리한다. 이식 수는 전체 나무 수와 다르다. 지형과 길이 바뀌면 배치와 간섭을 다시 검사하고 해당 맵의 `contact.res`와 `wash.res`도 함께 갱신한다. D의 채색 자료는 `d/site/wash.res`에 있다. 물의 렌더링은 `shared/hydro/`에서 처리한다. 실제 수심과 이동은 맵이 소유한다. 계절과 폭포 뒤 암벽 명암은 `shared/season/`에서 조정한다.
 
+지형이 바뀌면 [나무·바위 배치 검사](../tools/woodland/placement/siting.gd)가 세 거리 모델을 모두 재서 가장 넓고 높은 치수를 적용한다. [관목 집계](../tools/woodland/shrubs/counts.json)는 생성 기록이다. 두 파일은 제작 도구와 함께 관리한다. 관목을 새로 심거나 그물을 고친 뒤 저장소 루트에서 `python3 -B .agents/skills/saejae-level-review/scripts/shrub_assets.py`를 실행하면 세 거리 모델과 15개 맵의 식재 장부를 대조할 수 있다.
+
+## 수목 재질을 바꿀 때
+
+- [수관 형태](shared/season/crown.gdshaderinc)는 바람에 휘기 전의 좌표에서 빛을 받는 방향을 정한다. [수관 채색](shared/season/sansu_crown.gdshaderinc)은 수종별 점과 명암을 그린다. 봄·여름 잎, 단풍, 눈 소나무와 관목이 첫 파일의 `sc_volume`을 공유한다.
+- [나무껍질](shared/season/sansu_bark.gdshaderinc)은 줄기의 UV와 가지의 굵기, 한지의 결로 그린다. [줄기 재질](shared/plants/bark.tres)과 수종별 잎 재질은 셰이더에서 실제로 읽는 값만 둔다. 계절마다 원본 재질을 복제한 뒤 먹선을 한 겹 더 그리므로 일반 재질과 먹선 모두 확인한다.
+- 맵별 장면은 내용이 같아도 조각 ID마다 따로 교체할 수 있다. [교체 규칙](../docs/replacement.md)에 따라 공통 그물과 재질은 공유하고 맵별 진입 장면을 유지한다.
+
 [아트 작업 인계](../tools/woodland/HANDOFF.md) · [계절 검수 기록](../docs/seasons/README.md) · [조각 교체 규칙](../docs/replacement.md)
 
 제작 도구와 보고서는 개발 저장소에 둔다. 게임 전용 ZIP에는 실행 파일과 필요한 라이선스만 담는다.

@@ -486,15 +486,12 @@ static func _stand_in(piece: Node3D, kind: String, tones: Dictionary) -> Proxy:
 	var ink: Material = tones["ink"]
 	var chalk: Material = tones["chalk"]
 	match kind:
-		"portal", "gate":  # 문턱의 폭을 두 기둥으로 보인다. 관문은 높고 들보가 있으며 조건을 채우면 빗장이 풀린다
-			var tall := 5.0 if kind == "gate" else 2.6
+		"portal":  # 맵 사이의 출입구. 스테이지 관문은 전용 장면이 필수다.
+			var tall := 2.6
 			var half: float = piece.row["w"] * 0.5
 			for side: float in [-half, half]:
 				skin.put(_post(tall * 0.08, tall * 0.06, tall + 1.0, ink), Vector3(side, (tall - 1.0) * 0.5, 0.0))
 				skin.put(_ball(tall * 0.16, tall * 0.1, chalk), Vector3(side, tall, 0.0))
-			if kind == "gate":
-				skin.put(_slab(Vector3(half * 2.0 + 1.4, 0.4, 0.5), ink), Vector3(0.0, tall - 0.5, 0.0))
-				skin.put(_slab(Vector3(half * 2.0, 0.2, 0.16), chalk), Vector3(0.0, 1.2, 0.0), ["shut"])
 		"loot":
 			skin.put(_post(0.24, 0.2, 0.08, ink), Vector3(0.0, 0.04, 0.0))
 			_stand_in_item(skin, piece.row["item"], ink, chalk)

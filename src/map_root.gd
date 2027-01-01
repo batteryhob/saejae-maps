@@ -39,8 +39,7 @@ const PROPS := {
 const NEEDED := {
 	"pieces": ["cave", "a/a_l1", "k/k_l1", "k/k_l2", "c/c_posts", "f/f_gate", "i/i_gate", "l/l_gwan", "o/o_gate", "b/annex", "d/annex", "e/annex", "g/annex",
 		"h/annex", "i/annex", "j/annex", "l/annex", "m/annex"],
-	"art": ["ground", "prayer", "plinth", "stone", "leaf", "snow", "c/BOSS", "f/BOSS", "i/BOSS", "l/BOSS", "o/BOSS",
-		"c/c_posts", "o/o_gate",
+	"art": ["ground", "prayer", "plinth", "stone", "leaf", "snow", "gate",
 		"a/a_l1", "b/b_l1", "f/f_l1", "k/k_l1", "k/k_l2", "d/d_pine1"],
 }
 

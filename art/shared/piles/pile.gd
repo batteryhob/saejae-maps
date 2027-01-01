@@ -1,6 +1,7 @@
 extends Node3D
 ## 마당 지물의 밑면과 낱장, 눈자락은 원래 지면을 따른다.
 const Built = preload("res://art/shared/season/built.gd")
+const GroundWash = preload("res://art/shared/ground_wash.gd")
 const Ink = preload("res://art/shared/season/ink.gd")
 const Foliage = preload("leaves.gd")
 const MOUND = preload("mound.gdshader")
@@ -32,7 +33,7 @@ func _ready() -> void:
 		Ink.new().trace(core, "boulder")
 	else:
 		_view("Leaves", Foliage.new().scatter(_rng, _surface, _floor_at), LEAF)
-	var wash := _view("Wash", _footprint(), WASH)
+	var wash := _view("Wash", GroundWash.mesh(self, _ground, 2.42, 20), WASH)
 	wash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wash.material_override.render_priority = -6
 	await Built.settle(stage, self)
@@ -52,25 +53,10 @@ func _view(label: String, mesh: ArrayMesh, shader: Shader) -> MeshInstance3D:
 	return view
 
 
-func _floor_at(at: Vector2, lift: float = 0.) -> float:
+func _floor_at(at: Vector2) -> float:
 	var p := to_global(Vector3(at.x, 0., at.y))
-	# 지형의 높이 차와 바림의 이격은 월드 단위다. 비탈 자체가 함께 커지지 않게 한다.
-	return (_ground.height(p.x, p.z) - p.y + lift) / global_basis.y.y
-
-
-func _footprint() -> ArrayMesh:
-	var pad := PlaneMesh.new()
-	pad.size = Vector2(2.42, 2.42)
-	pad.subdivide_width = 20
-	pad.subdivide_depth = 20
-	var arrays := pad.get_mesh_arrays()
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	for i in points.size():
-		points[i].y = _floor_at(Vector2(points[i].x, points[i].z), .012)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+	# 지형의 높이 차는 월드 단위다. 비탈 자체가 함께 커지지 않게 한다.
+	return (_ground.height(p.x, p.z) - p.y) / global_basis.y.y
 
 
 # 눌린 속잎은 낮은 바탕으로 잇고 겉잎만 접는다. 두 겹이 같은 높이 함수를 읽는다.

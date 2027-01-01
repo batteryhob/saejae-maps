@@ -50,6 +50,16 @@ static func apply(house: Node3D, ground_height: Callable, ink = null) -> void:
                 updated.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
                 updated.surface_set_material(surface,m.surface_get_material(surface))
             part.mesh=updated
+        if ink!=null and part.name in OUTLINED and part.mesh is ArrayMesh:
+            ink.trace(part,"boulder")
+            part.get_node("Meok").material_override.set_shader_parameter("more",Vector2(-.52,-.65))
+
+
+# 채색을 끈 검수 장면에서만 무광 원형을 만든다. 게임의 안료는 원본 GLB에서 바로 읽는다.
+static func matte_preview(house: Node3D) -> void:
+    for part: MeshInstance3D in house.find_children("*", "MeshInstance3D", true, false):
+        if part.name == &"Meok":
+            continue
         for idx in part.mesh.get_surface_count():
             var mat=part.get_active_material(idx)
             if mat is BaseMaterial3D:
@@ -60,6 +70,3 @@ static func apply(house: Node3D, ground_height: Callable, ink = null) -> void:
                 if part.name in [&"Piers",&"Steps"]:
                     matte.albedo_color=Color(.81,.825,.835)
                 part.set_surface_override_material(idx,matte)
-        if ink!=null and part.name in OUTLINED and part.mesh is ArrayMesh:
-            ink.trace(part,"boulder")
-            part.get_node("Meok").material_override.set_shader_parameter("more",Vector2(-.52,-.65))

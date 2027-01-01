@@ -11,7 +11,6 @@ varying vec3 p;
 varying vec3 n;
 varying vec3 q;
 
-const int look_crown = 2;
 #include "res://art/shared/season/crown.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_crown.gdshaderinc"

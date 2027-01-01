@@ -35,6 +35,8 @@ func _ready() -> void:
 	Mount.apply(model, _cap if fit_ledge else _flat, Ink.new() if use_ink else null)
 	if cel_shading:
 		Pigments.paint(model, use_ink, brush_strength)
+	else:
+		Mount.matte_preview(model)
 	var land := level.get_node_or_null(^"Pieces/ground/Skin") if mapped else null
 	if land == null:
 		return

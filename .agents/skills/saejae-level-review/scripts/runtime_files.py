@@ -12,8 +12,8 @@ def has_buildings(root):
 
 def extracted_texture(path):
     """Godot writes GLB pigments next to the model on first import."""
-    model, _, material = path.stem.partition("_")
-    return (path.suffix == ".jpg" and material in {"Giwa", "Granite", "Pine", "Maru", "Celadon"}
+    model, _, material = path.stem.rpartition("_")
+    return (path.suffix == ".jpg" and bool(model) and material in {"Giwa", "Granite", "Pine", "Maru", "Celadon"}
             and path.with_name(model + ".glb").is_file())
 
 
@@ -37,11 +37,8 @@ def player_file(path, root=Path(".")):
     return not extracted_texture(root / path)
 
 
-def copy_game(source: Path, destination: Path):
-    """Pre-building surveys can be inputs to refit, but never silently omit current buildings."""
-    if destination.resolve().is_relative_to(source.resolve()):
-        raise ValueError("Choose a destination outside the source project")
-    destination.mkdir(parents=True)
+def game_files(source: Path):
+    """Yield the same player paths for audits, isolated imports and fresh gameplay copies."""
     buildings = has_buildings(source)
     for section in RUNTIME:
         part = source / section
@@ -54,6 +51,14 @@ def copy_game(source: Path, destination: Path):
             relative = path.relative_to(source)
             if not path.is_file() or not player_file(relative, source):
                 continue
-            target = destination / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, target)
+            yield relative
+
+
+def copy_game(source: Path, destination: Path):
+    if destination.resolve().is_relative_to(source.resolve()):
+        raise ValueError("Choose a destination outside the source project")
+    destination.mkdir(parents=True)
+    for relative in game_files(source):
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / relative, target)

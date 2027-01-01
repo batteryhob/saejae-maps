@@ -66,6 +66,7 @@ func _run() -> void:
 			var right := forward.cross(Vector3.UP)
 			var face := -mark.global_basis.z
 			var guardian := row.has("stone")
+			_artwork(mark, guardian)
 			var arrow: Vector3 = mark.get_child(0).global_basis.x * (1.0 if guardian else -1.0)
 			_check(face.dot(foot.direction_to(approach)) > 0.98, row.id + " 얼굴·글판이 진입로를 등짐")
 			_check((foot - pivot).dot(forward) > 0.0, row.id + " 갈림길 도착 전 설치")
@@ -92,11 +93,15 @@ func _run() -> void:
 			_check(foot.is_equal_approx(_point(row.foot)), row.id + " 이정표 지정 위치 이탈")
 			_check(mark.get_meta(&"destination_map") == ends[k], row.id + " 끝 지명")
 			_check(mark.get_meta(&"distance_m") == row.m, row.id + " 남은 거리")
+			_check(mark.get_meta(&"distance_ri") == snappedf(row.m / 393.0, 0.1), row.id + " 리 단위 표기")
 			var board := mark.find_child("Board", true, false) as MeshInstance3D
 			if not board:
 				_check(false, row.id + " 글판")
 				continue
 			var mat := board.get_active_material(0) as ShaderMaterial
+			if not mat:
+				_check(false, row.id + " 글판 채색 누락")
+				continue
 			var ink: Variant = mat.get_shader_parameter("letters")
 			_check(ink is Texture2D and not labels.has(ink), row.id + " 글씨")
 			_check(mat.get_shader_parameter("mirror_sign") == (arrow.dot(right) < 0.0), row.id + " 글자 반전")
@@ -105,6 +110,24 @@ func _run() -> void:
 		await _visit(k, sites, holder)
 		print("[waymarks] %s guardians=%d guides=%d failures=%d" % [k, sites.size() - guides, guides, failures])
 	quit(1 if failures else 0)
+
+
+# GLB 부재가 빠지거나 이름이 바뀌면 얼굴, 복두, 글판, 나무못이 모두 다른 그림이 된다.
+func _artwork(mark: Node3D, guardian: bool) -> void:
+	var kinds := {&"Trunk": 1, &"Gwan": 4, &"WingL": 4, &"WingR": 4} if guardian else {
+			&"Post": 0, &"Board": 6, &"LowerPin": 7, &"TopPin": 7}
+	for key: StringName in kinds:
+		var tag := str(mark.name, "/", key)
+		var part := mark.get_child(0).get_node_or_null(NodePath(key)) as MeshInstance3D
+		if not part or not part.mesh or not part.is_visible_in_tree():
+			_check(false, tag + " 부재 누락")
+			continue
+		var paint := part.get_active_material(0) as ShaderMaterial
+		_check(paint and paint.shader and paint.get_shader_parameter("way_kind") == kinds[key]
+				and paint.get_shader_parameter("grain") is Texture2D, tag + " 목재·부재 채색 누락")
+		var ink := part.get_node_or_null(^"Meok") as MeshInstance3D
+		_check(ink and ink.mesh and ink.is_visible_in_tree() and ink.material_override is ShaderMaterial,
+				tag + " 먹선 누락")
 
 
 func _point(v: Array) -> Vector3:

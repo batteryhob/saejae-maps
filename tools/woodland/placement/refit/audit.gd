@@ -3,7 +3,7 @@ extends SceneTree
 ## godot --headless --path <사본> --script audit.gd -- <맵> <결과.json>
 ## 지면 격자는 <결과.json>.ground에 float32로 적는다. 물이 흐르는 맵은 실제 물가 단면도 함께 적는다.
 const Land = preload("res://src/geo/land.gd")
-const Siting = preload("res://art/shared/siting.gd")
+const Siting = preload("../siting.gd")
 const Water = preload("res://src/geo/water.gd")
 var out := {}
 

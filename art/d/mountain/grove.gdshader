@@ -13,7 +13,6 @@ uniform bool summer = false;
 uniform bool autumn = false;
 uniform bool winter = false;
 uniform float wind = 1.;
-const int look_crown = 2;
 #include "res://art/shared/season/crown.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_crown.gdshaderinc"

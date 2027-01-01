@@ -10,9 +10,7 @@ render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabl
 uniform sampler2D sprays : source_color, filter_linear_mipmap,repeat_disable;
 uniform int species = 0;
 uniform float wind = 1.;
-uniform float light_wrap = .28;
 varying float forsythia;
-const int look_crown = 2;
 #include "res://art/shared/season/crown.gdshaderinc"
 #include "res://art/shared/season/sansu.gdshaderinc"
 #include "res://art/shared/season/sansu_crown.gdshaderinc"
