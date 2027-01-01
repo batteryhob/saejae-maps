@@ -58,10 +58,35 @@ python3 -B tests/highpass/travel/run.py --stage 5 --group n --only main --out $o
 
 ```sh
 python3 -B tests/highpass/travel/test_round.py                 # Godot 없이 1초. route.py나 run.py를 고친 뒤
-python3 -B tests/highpass/travel/smoke.py --out $out            # 전체
+python3 -B tests/highpass/travel/smoke.py --check               # Godot 없이 1초. 계획과 결함이 지금 맵·코드에 맞는지
+python3 -B tests/highpass/travel/smoke.py --out $out            # 전체 19건
 python3 -B tests/highpass/travel/smoke.py --out $out --only s4-gate --only bad-gate-one
 ```
 
 `test_round.py`는 지어낸 계획으로 돌아오는 길을 고르는 차례와, 왕복이 빠진 묶음이 통과로 적히지 않는지 본다.
 
-smoke.py는 임시 맵에서 관문, 엔딩, 잘못 지정한 마당 후보까지 검증한다.
+`smoke.py`는 실제 J~O에서 `tests/autumn`과 `tests/winter`의 계획을 그대로 쓰거나 앞부분만 잘라 쓴다. 맵을 새로 만들거나 이름을 바꾸지 않는다.
+
+|정상 13건|보는 것|
+|---|---|
+|`s4-gate` `s5-gate`|부탁 하나로는 닫힌 L 관문, 조건 없이 열리는 O 관문|
+|`s4-arena` `s5-arena`|낙엽과 눈더미 마당, 살피기|
+|`s4-fox` `s5-fox`|여우가 알리는 대상, 중간보스 자리|
+|`s4-saves` `s5-saves`|프로세스 셋에 걸친 돌의 저장. 들고 기도, 문 너머에 내려놓기, 가져와 쌓기|
+|`s4-forward` `s5-forward` `s4-no-story` `s4-no-help` `s5-round`|이어 달리기, 부탁을 하나씩 빠뜨린 길, 왕복|
+
+정상 사례는 재생과 `review.py`를 모두 통과해야 한다.
+
+|반례 6건|심은 결함|
+|---|---|
+|`bad-plan-open` `bad-plan-shut`|관문의 기대값을 반대로 적은 계획|
+|`bad-loot`|부탁만 챙기는 계획에서 수집품을 주움|
+|`bad-site`|다른 마당의 적 후보를 적은 계획|
+|`bad-gate-one`|부탁 하나로 열리는 관문(`gate.gd`)|
+|`bad-ending`|O에 4스테이지 도착 문구(`hud.gd`)|
+
+반례는 드라이버가 마지막 명령에서 정해 둔 이유로 멈춰야 통과다. 엔진 오류, 비정상 종료, 빠진 보고, 더 이른 정지, 다른 이유는 모두 실패다. 한 사례가 실패해도 나머지는 계속 돈다.
+
+맵 계획이 바뀌어 사례가 보려던 명령이 빠지거나, 결함을 심을 문장이 코드에서 바뀌면 시작할 때 멈추고 어느 것인지 알린다. 앞의 것은 `cases()`를, 뒤의 것은 `DEFECTS`를 고친다.
+
+동시에 도는 사례마다 게임 사본이 약 220 MB씩 생겼다가 끝나면 지워진다. 기본은 둘씩이고 `--jobs 1`이면 하나씩 돈다. `summary.json`의 `complete`는 19건을 모두 돌려 모두 통과했을 때만 true다.
