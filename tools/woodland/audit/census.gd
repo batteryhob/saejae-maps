@@ -101,6 +101,7 @@ func run() -> void:
 		"map": id, "title": stage.data.title, "season": skin.get_meta("saejae_season", ""),
 		"bounds": [bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y],
 		"grid": [ground.origin.x, ground.origin.y, ground.cell, ground.size.x, ground.size.y],
+		"edge_changes": edge_changes(layer, id, reach),
 		"meshes": mesh_rows, "places": places.keys(), "roads": roads, "others": others.values(), "visits": visits,
 		"tiles": near.map(func(cell: Vector2i) -> Array: return [cell.x, cell.y]), "ring": reach.size() - near.size(),
 		"ms": {"open": opened - began, "tiles": counted - opened, "land": Time.get_ticks_msec() - counted},
@@ -137,6 +138,44 @@ func window(stage, land) -> Dictionary:
 				if bounds.intersects(Rect2(Vector2(tile * TILE), Vector2.ONE * TILE)):
 					out[tile] = mini(out.get(tile, 3), maxi(absi(x), absi(z)))
 	return out
+
+
+## 원장 행마다 동일한 그루만 독립적으로 솎아 본다. 실제 노드와 섞지 않고 사유와 옮긴 좌표만 남긴다.
+## 게임이 후보를 아예 불러오지 못한 경우도 검출하도록 companions.clumps 대신 원장을 직접 읽는다.
+func edge_changes(layer, id: String, reach: Dictionary) -> Dictionary:
+	var changes := {}
+	var path := "res://art/shared/edge/%s.json" % id
+	var ledger: Array = JSON.parse_string(FileAccess.get_file_as_string(path)).herbs
+	var burn = layer.dusk.burn if id != "d" and layer.dusk else null
+	for index in ledger.size():
+		var row: Array = ledger[index]
+		var at := Vector3(row[1], row[2], row[3])
+		var cell := Vector2i((Vector2(at.x, at.z) / TILE).floor())
+		if reach.get(cell, 3) >= 3:
+			continue
+		var key: String = row[0]
+		var pose := Transform3D(Basis(Vector3.UP, row[5]).scaled(Vector3.ONE * row[4]), at)
+		var sample := {key: [pose]}
+		if burn:
+			burn.graze(sample, {}, {})
+			if sample.is_empty():
+				changes[index] = {"reason": "burn"}
+				continue
+		layer.clearance.meadow(sample, {})
+		if sample.is_empty():
+			changes[index] = {"reason": "clearance"}
+			continue
+		var moved: Vector3 = sample[key][0].origin
+		var tile := Rect2(Vector2(cell * TILE), Vector2.ONE * TILE)
+		# Footprint.clear와 같은 순서로 호출해 어느 조각에서 뺐는지 기록한다.
+		for owner: Node in layer.footprint._floors:
+			owner.clear_floor_plants(sample, {}, {}, tile)
+			if sample.is_empty():
+				changes[index] = {"reason": "footprint", "owner": str(current_scene.get_path_to(owner))}
+				break
+		if not sample.is_empty() and moved != at:
+			changes[index] = {"reason": "moved", "target": [moved.x, moved.y, moved.z]}
+	return changes
 
 
 ## 게임이 타일 하나를 세우는 것과 같은 부름. 두 숲은 이 함수 말고는 낮은 풀을 타일로 세우지 않는다. visit()가 확인한다.
@@ -220,9 +259,13 @@ func other(view: GeometryInstance3D, count: int, tall: float, source: int) -> vo
 		mat = view.multimesh.mesh.surface_get_material(0)
 	var paint: String = mat.shader.resource_path if mat is ShaderMaterial and mat.shader else ""
 	var where := place(view)
-	var tag := "%s|%s|%s" % [view.get_class(), where, paint]
+	# 성황당의 받침돌은 원본 그물과 부착 위치, 이름, 네 기둥 수가 모두 맞을 때만 별도로 기록한다.
+	var pad: bool = view is MultiMeshInstance3D and view.name == &"Pads" and count == 4 \
+			and view.multimesh.mesh.resource_path == "res://art/d/stone/bedrock_0.res" \
+			and where.begins_with("Pieces/ground/Skin/Shrines/") and paint.ends_with("/art/d/stone/stone.gdshader")
+	var tag := "%s|%s|%s|%s" % [view.get_class(), where, paint, pad]
 	if not others.has(tag):
-		others[tag] = {"class": view.get_class(), "where": where, "shader": paint, "tall": 0.0, "nodes": 0, "most": 0}
+		others[tag] = {"class": view.get_class(), "where": where, "shader": paint, "shrine_pads": pad, "tall": 0.0, "nodes": 0, "most": 0}
 	others[tag].tall = maxf(others[tag].tall, tall)
 	others[tag].nodes += 1
 	others[tag].most = maxi(others[tag].most, count)

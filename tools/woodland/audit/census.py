@@ -321,16 +321,39 @@ def measure(raw, m):
 def planned(game, m, meta, plants):
     """배치표의 보충 포기 가운데 갈 수 있는 타일에 든 것이 모두 섰는가. 서지 않은 행을 준다."""
     path = game / "art/shared/edge" / f"{m}.json"
-    herbs = json.loads(path.read_text())["herbs"] if path.exists() else []
+    herbs = json.loads(path.read_text())["herbs"]
     tiles = {tuple(tile) for tile in meta["tiles"]}
-    due = [(r[0].split("_")[0], *r[1:4]) for r in herbs if (r[1] // TILE, r[3] // TILE) in tiles]
-    gone = []
-    for each in sorted({r[0] for r in due}):
-        mine = [r for r in due if r[0] == each]
-        there = plants["at"][plants["name"] == each][:, [0, 2]]
-        far = cKDTree(there).query([[r[1], r[3]] for r in mine])[0] if len(there) else np.full(len(mine), np.inf)
-        gone += [r for r, d in zip(mine, far) if d > 0.05]
-    return {"all": len(herbs), "due": len(due), "gone": len(gone)}, [[m, "표에만 있음", *(round(v, 1) for v in r[1:]), "", "", "", "", "", r[0]] for r in gone]
+    changes = {int(i): change for i, change in meta["edge_changes"].items()}
+    report = dict(all=len(herbs), due=0, burn=0, clearance=0, footprint=0, moved=0, owners={}, gone=0, unexpected=0)
+    due = {}
+    for i, (key, x, y, z, *_) in enumerate(herbs):
+        if (x // TILE, z // TILE) not in tiles:
+            continue
+        change = changes.pop(i, {})
+        reason = change.get("reason")
+        if reason:
+            if reason not in ("burn", "clearance", "footprint", "moved"):
+                raise ValueError(f"{m} edge[{i}]: unknown filter {reason}")
+            report[reason] += 1
+            if reason == "footprint":
+                owner = change["owner"]
+                report["owners"][owner] = report["owners"].get(owner, 0) + 1
+        report["due"] += 1
+        target = change["target"] if reason == "moved" else [x, y, z]
+        due.setdefault(key.split("_")[0], []).append((target, reason in (None, "moved")))
+    if changes:
+        raise ValueError(f"{m}: filtered rows outside surveyed tiles: {sorted(changes)}")
+    gaps = []
+    for each, mine in sorted(due.items()):
+        there = plants["at"][plants["name"] == each]
+        # omit.py와 같은 3차원 1 cm 기준. 같은 XZ의 다른 층이나 이웃 포기로 대신하지 않는다.
+        distance = cKDTree(there).query([at for at, _ in mine])[0]
+        for (at, expected), d in zip(mine, distance):
+            if (d < 0.01) == expected:
+                continue
+            report["gone" if expected else "unexpected"] += 1
+            gaps.append([m, "표에만 있음" if expected else "솎은 자리에 섬", *(round(v, 1) for v in at), "", "", "", "", "", each])
+    return report, gaps
 
 
 # 보고 -----------------------------------------------------------------------------
@@ -349,7 +372,11 @@ def doubts(maps):
                           ("unseen", "걸어가면 서는데 타일에도 붙박이에도 없는 포기. 이 도구가 다 세지 못한다")):
             out += [f"{m} {what} {r['twice'][key]}"] * bool(r["twice"][key])
         out += [f"{m} 배치표에 있으나 서지 않은 포기 {r['rows']['gone']}"] * bool(r["rows"]["gone"])
+        if r["rows"]["unexpected"]:
+            out.append(f"{m} 솎은 자리에 선 포기 {r['rows']['unexpected']}")
         for o in r["others"]:
+            if o.get("shrine_pads"):
+                continue
             if o["class"] == "MultiMeshInstance3D" and o["tall"] > FLAT and not o["shader"].endswith(PETALS) and not o["where"].startswith(PROPS):
                 out.append(f"{m} 식생 표가 없는 그림 {o['where']} {o['shader']} 키 {o['tall']:.2f} m: 식생이면 catalog를 단다")
     return out
@@ -371,6 +398,10 @@ def summary(maps, before):
         rows.append(["합", sum(r["count"] for r in maps.values()), *(sum(count(r, k) for r in maps.values()) for k in kinds), ""])
     out = ["## 포기 수", "", *sheet(["맵", "전체", *kinds, "한자리에 서는 수"], rows)]
 
+    out += ["## 보충 식생 원장과 실제 화면", ""]
+    out += sheet(["맵", "조사 행", "산불", "간섭 제거", "지물 바닥", "이동", "누락", "솎은 자리에 섬"],
+                 [[m.upper(), *(r["rows"][k] for k in ("due", "burn", "clearance", "footprint", "moved", "gone", "unexpected"))]
+                  for m, r in maps.items()])
     out += ["## 심을 땅에 견준 고르기", ""]
     out += sheet(["맵", "심을 땅 ㎡", "포기/㎡", "타일 p10·중앙·p90", "성긴 타일", "덮은 땅", "잎 ㎡/㎡", "빈자리 ㎡", "몫", "곳", "가장 먼 틈 m"], [
         [m.upper(), s["m2"], f"{s['per_m2']:.2f}", f"{s['p10']:.1f}·{s['p50']:.1f}·{s['p90']:.1f}", f"{s['thin']}/{s['tiles']}", f"{s['cover']:.0%}",

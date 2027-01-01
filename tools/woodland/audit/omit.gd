@@ -76,9 +76,13 @@ func run() -> void:
 				if one.is_empty():
 					fate = "장부가 뺌"
 				else:
-					to = one[key][0].origin
-					if to != from:
-						fate = "비켜 섬"
+					layer.footprint.clear(one, {}, {}, Rect2(Vector2(cell * TILE), Vector2.ONE * TILE))
+					if one.is_empty():
+						fate = "지물 바닥"
+					else:
+						to = one[key][0].origin
+						if to != from:
+							fate = "비켜 섬"
 			var here := fate in ["섬", "비켜 섬"]
 			var same := [near, far].map(func(table: Dictionary) -> bool:
 				var spots: Dictionary = table.get(key, {})

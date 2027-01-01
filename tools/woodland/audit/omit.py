@@ -23,7 +23,7 @@ import census
 
 SCORCH = 0.24  # burn.gd의 graze()가 솎기 시작하는 탄 정도. 이보다 덜 탄 땅에서 빠졌으면 결함이다
 SAME = 0.01  # 화면의 버퍼와 게임의 표를 같은 포기로 보는 거리(m)
-FATES = ["섬", "비켜 섬", "탄 자리", "장부가 뺌", "부르지 않는 칸"]
+FATES = ["섬", "비켜 섬", "탄 자리", "장부가 뺌", "부르지 않는 칸", "지물 바닥"]
 HEAD = ["맵", "행", "종", "x", "y", "z", "판정", "까닭", "탄 정도", "선 x", "선 y", "선 z", "census가 적었나"]
 
 
@@ -39,7 +39,8 @@ def judge(fate, burnt, agreed, there, seen):
         return f"{fate}인데 화면에 서 있다", True
     if fate == "탄 자리" and burnt <= SCORCH:
         return "타지 않은 땅에서 빠졌다", True
-    return (fate if seen else FATES[4]), False
+    # 한 칸이 통째로 솎이면 화면에서 칸 자체를 찾을 수 없다. 게임이 확인한 사유를 우선한다.
+    return fate, False
 
 
 def compare(m, herbs, rows, plants, gaps):
@@ -57,11 +58,12 @@ def compare(m, herbs, rows, plants, gaps):
     lines, count, bad = [], Counter(), Counter()
     for name, stands, (n, fate, *to, burnt, near, far) in zip(kind, there, rows):
         key, *at = herbs[n][:4]
-        mark = (str(name), *(str(round(v, 1)) for v in at))
+        target = to if fate == "비켜 섬" else at
+        mark = (str(name), *(str(round(v, 1)) for v in target))
         listed = told[mark] > 0 and not (fate == FATES[0] and stands)
         told[mark] -= listed
         count["적음"] += listed
-        # 다 타서 한 포기도 없는 칸이 있다. 그런 칸도 census가 적은 행이 있으면 센 칸이다
+        # census가 세었다고 적은 행은 같은 칸의 포기가 한 포기도 없더라도 비교한다.
         seen = listed or (at[0] // census.TILE, at[2] // census.TILE) in tiles
         why, broken = judge(fate, burnt, near and far, stands, seen)
         count["결함" if broken else why] += 1
