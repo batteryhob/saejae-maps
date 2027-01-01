@@ -34,7 +34,7 @@ Godot 4.7.2에서 GLB, 텍스처, 글꼴을 먼저 가져온다. 헤드리스 �
 - 오토로드는 `Journey`(`src/journey.gd`)와 `Veil`(`src/view/veil.gd`)이다. 코드에서는 `get_node(^"/root/Journey")`로 찾는다. 전역 이름으로 쓰면 `-s` 검사 스크립트가 그 파일을 preload할 때 컴파일에 실패할 수 있다.
 - 입력은 `_physics_process`에서 `Input` 조회로 읽는다. 검사에 쓰는 `Input.action_press()`는 `_input()`을 부르지 않는다. 마우스 이동과, HUD가 버튼 이름을 고르려고 보는 기기 종류만 이벤트로 받는다.
 - 시작 장면은 `main.tscn`이고, 맵은 다섯 스테이지에 세 개씩 있다. 맵 장면에는 `script = map_root.gd`, `data_script = <map>_data.gd`인 Node3D 루트 하나만 둔다. 현재 맵은 `MapData.read(data_script)`로 읽는다. 저장 검증과 지도에서 이웃 맵은 `MapData.of(map_id)`로 조회한다. 장면을 열지 않고 `maps/<map>_data.gd`를 이름으로 찾으므로 두 파일의 이름을 지킨다.
-- `godot --path Saejae`는 이어하기와 새로 시작이 있는 제목 화면을 연다. `godot --path Saejae res://maps/b.tscn`은 맵만 연다. 이때는 저장을 읽지 않고 빈 진행으로 시작하며, 출입구로 다른 맵에도 간다. 뒤에 `-- --entry=BC`를 붙이면 그 자리에서 시작한다. `--entry`는 처음 뜬 맵이 한 번 쓰고, 그 맵에 없는 id면 경고한 뒤 다음 후보를 쓴다. 다 열리면 `[map b] 지면 N ms, 전체 N ms, 시작 BC`를 찍는다.
+- `godot --path Saejae`는 이어하기와 새로 시작이 있는 제목 화면을 연다. `godot --path Saejae res://maps/b.tscn`은 맵만 연다. 이때는 저장을 읽지 않고 빈 진행으로 시작하며, 출입구로 다른 맵에도 간다. 뒤에 `-- --entry=BC`를 붙이면 그 자리에서 시작한다. `--entry`는 처음 뜬 맵이 한 번 쓴다. 그 맵의 출발점, 출입구, 관문, 기도굴 id가 아니면 까닭을 남기고 종료값 2로 끝난다. 다 열리면 `[map b] 지면 N ms, 전체 N ms, 시작 BC`를 찍는다.
 
 ## 4. 맵 데이터
 - 맵마다 원점이 따로 있다. 단위는 m와 도다. x는 동쪽, z는 남쪽, y는 고도다. `yaw` 0은 북쪽(-z)이고 양수는 서쪽으로 돈다. 왼쪽과 오른쪽은 점을 적은 순서대로 걸을 때의 방향이다.
@@ -139,7 +139,7 @@ const DATA := {
 ```gdscript
 # src/schema.gd  결과는 "id.필드: 이유"의 목록이고 비면 통과다. report만 "id.항목: 측정값 (목표)"다
 static func check(data: Dictionary) -> PackedStringArray  # 구조. 오류면 map_root가 종료 코드 2로 끝낸다
-static func check_built(data: Dictionary, ground: RefCounted) -> PackedStringArray  # 고도, 간격, routes, 바깥 20 m. push_error 뒤 계속한다
+static func check_built(data: Dictionary, ground: RefCounted) -> PackedStringArray  # 고도, 간격, routes, 바깥 20 m. 작업자 스레드에서 돌고, 오류면 check처럼 끝낸다
 static func check_stage(maps: Array) -> PackedStringArray  # 세 맵의 DATA. 출입구 짝, 돌 4개, 중복
 static func report(data: Dictionary, ground: RefCounted) -> PackedStringArray  # [가설] 목표의 측정값
 # src/geo/ground.gd, wall.gd, solids.gd  build는 넘겨받은 빈 조각에 물체를 직접 자식으로 붙인다
@@ -154,28 +154,29 @@ func point(u: float, y: float) -> Vector3; func stand(perch_id: String) -> Vecto
 # src/player/player.gd  CharacterBody3D, 그룹 "player", 원점은 발바닥. new, add_child, setup, place 순서로 부른다
 signal climb_started(wall_id: String); signal topped(wall_id: String, gain: float); signal slipped(reason: String); signal landed(drop: float)  # reason은 "released"나 "stamina"
 var camera: Camera3D; func setup(map: Node3D) -> void; func place(at: Transform3D) -> void; func carry_point() -> Transform3D  # place는 도착과 낙하 복귀에만 쓴다. carry_point는 벽에서는 허리, 그 밖에서는 손이다
-# src/props/prop.gd  Area3D, 그룹 "prop". 계절 지물과 출발점은 marker.gd를 공유한다
+# src/props/prop.gd  Area3D. 계절 지물과 출발점은 marker.gd를 공유한다
 signal state_changed(state: String); func state() -> String; func prompt() -> String; func interact() -> void  # 지금 쓸 수 없으면 prompt가 ""
 func presence(inside: bool) -> void  # 물리 틱마다 호출한다
 var map: Node3D; var row: Dictionary; var id: String; var journey: Node; func setup(on_map: Node3D, data_row: Dictionary) -> void; func settle() -> void; func refresh() -> void
 # src/map_root.gd  그룹 "map"
 signal playable(); var data: Dictionary; var ground: RefCounted; var walls: Dictionary; var player: CharacterBody3D  # walls는 id → wall.gd
+func is_playable() -> bool; func stop(fault: String) -> void  # is_playable이 거짓이면 playable을 기다린다. stop은 까닭을 남기고 종료 코드 2로 끝낸다
 func piece(id: String) -> Node3D; func anchor(id: String) -> Vector3; func pins() -> Array; func props_of(kind: String) -> Array  # piece는 없으면 null
 func swap_path(folder: String, id: String) -> String  # "art" 또는 "pieces". 없으면 빈 문자열. 경로를 찾아도 장면 유효성은 각 로더가 검사한다
 func drop_carried() -> void; func drop_spot() -> Vector3; func where(row: Dictionary) -> Vector3; func on_floor(id: String, pos: Vector3) -> Vector3; func has_floor(pos: Vector3) -> bool
 # src/journey.gd  /root/Journey
 signal changed(key: String, id: String); signal notice(text: String); signal saved(prayer_id: String); signal boss_reached()
 signal travel_started(from_map: String, to_map: String, portal_id: String); signal map_entered(map_id: String, entry_id: String)
-var traveling: bool; func carried() -> String; func stacked() -> int; func marked(key: String, id: String) -> bool; func stone(id: String) -> Dictionary; func recorded_stones() -> PackedStringArray
+var traveling: bool; var stage: int; func carried() -> String; func stacked() -> int; func marked(key: String, id: String) -> bool; func stone(id: String) -> Dictionary; func recorded_stones() -> PackedStringArray
 func revealed(map_id: String) -> PackedInt32Array; func is_revealed(map_id: String, cell: int) -> bool; func has_save() -> bool; func resume() -> void
 # 아래는 상태를 바꾸므로 JOURNEY 담당 파일(main, map_root, props)에서만 부른다. 상태를 바꾸는 함수 가운데 HUD가 부르는 것은 resume()뿐이다
-func start_new() -> void; func travel(to_map: String, portal_id: String) -> void; func begin(map_id: String) -> PackedStringArray; func arrive(entry_id: String) -> void
-func mark(key: String, id: String) -> bool; func lift(id: String) -> void; func set_down(map_id: String, pos: Vector3) -> void; func stack() -> void; func send_home(id: String) -> void
+func choose_stage(number: int) -> bool; func start_new() -> void; func travel(to_map: String, portal_id: String) -> void; func begin(map_id: String) -> PackedStringArray; func arrive(entry_id: String) -> void
+func mark(key: String, id: String) -> bool; func lift(id: String) -> void; func set_down(map_id: String, pos: Vector3) -> void; func stack() -> void; func settle_stone(id: String, pos: Vector3) -> void; func send_home(id: String) -> void
 func reveal(map_id: String, cells: PackedInt32Array) -> void; func pray(prayer_id: String) -> void; func tell(text: String) -> void; func reach_boss() -> void
 # src/view/blockout.gd, src/view/hud.gd
 static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress는 모든 조각에 Skin을, 맵에 Sky를 만든다
 ```
-- `map_root.gd`는 구조 검사, 지면 계산, 높이 검사, 조각, prop, 물리 프레임 2회, prop을 바닥에 붙이기, 플레이어 배치, 물리 프레임 1회, `dress`, `Hud`, `playable`, `map_entered` 순서로 연다. 맵만 열어도 그동안 `traveling`이 true이고 플레이어는 입력을 무시한다. `Veil`은 시작할 때와 `travel_started`에 화면을 가리고, `map_entered` 뒤 0.6 s에 걸쳐 연다. 입력은 `map_entered`부터 받는다.
+- `map_root.gd`는 구조 검사, 지면과 벽 계산, 조각, prop, 물리 프레임 2회, prop을 바닥에 붙이기, 플레이어 배치, 물리 프레임 1회, `dress`, `Hud`, 높이 검사 결과, `playable`, `map_entered` 순서로 연다. 높이 검사는 계산할 때 맡겨 두고 `Hud` 뒤에 결과를 거둔다. `playable`을 받은 그림이 `stop()`을 부르면 `map_entered` 없이 끝난다. 맵만 열어도 그동안 `traveling`이 true이고 플레이어는 입력을 무시한다. `Veil`은 시작할 때와 `travel_started`에 화면을 가리고, `map_entered` 뒤 0.6 s에 걸쳐 연다. 입력은 `map_entered`부터 받는다.
 - `anchor()`는 prop의 지금 자리, 벽의 꼭대기 중앙, cone과 fan의 설 자리, floor의 가운데 점, arena의 `center`, 지물의 첫 `at`, 다리의 가운데를 준다. 능선, 경로, `rib`, `groove`, 없는 id는 오류다.
 - `pins()`는 `{"id", "kind", "pos"}` 목록이다. 벽(발치 중앙), 출입구, 관문, 기도굴, 기단, 장인(`npc`), 중간보스 자리(`midboss`)는 안개가 걷히면 뜬다. 돌은 여우가 알려 주거나 한 번 내려놓으면 뜬다. 필드 아이템은 안개가 걷혀도 표시하지 않는다. 여우가 알려 준 id는 안개 위에도 뜬다. 작은 지도에서는 화면 범위 안의 표시만 보인다. 챙긴 loot와 들거나 쌓은 돌은 빠진다. HUD는 돌출부 위치를 표시하지 않는다.
 - HUD의 높이는 출발점(`start`)을 0으로 놓은 상대 높이다. `출발점 기준 +139 m`처럼 적으며 해발 고도가 아니다. 서로를 가리키는 같은 id의 출입구를 한자리로 보고 맵마다 따로인 y를 잇는다. 맵을 열 때 `maps/<map>_data.gd`의 `pos.y`로 셈하고 저장하지 않으므로, 출입구나 `start`의 y를 고치면 표시도 따라 바뀐다. 데이터와 `snapshot()`의 y는 그 맵만의 값 그대로다. 이웃 데이터가 없어 `start`까지 이어지지 않으면 `이 맵 기준`으로 그 y를 보인다.
@@ -189,11 +190,11 @@ static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress
 ```
 - 같은 요청을 두 번 받아도 결과가 같다. `lesson`의 `climb`은 벽을 10 m 이상 올라 꼭대기에 서면 기록한다. 10 m는 그 벽에서 가장 낮았던 발 높이부터 재고, 돌출부에서 쉬어도 이어진다. 안개 칸은 `bounds` 모서리부터 10 m씩이고 번호는 `ix + iz * 256`이다. 0.25 s마다 반경 30 m를 밝힌다.
 - 돌의 `at`은 `carried`, `ground`, `plinth`다. 기록에 없는 돌은 데이터의 `pos`에 있다. `carried`는 스테이지 전체에서 하나 이하이며 저장과 이어하기에서도 그 상태를 유지한다. `plinth`는 되돌리지 않는다. 쌓은 개수는 기록에서 세며 따로 저장하지 않는다.
-- 돌을 지닌 채 벽을 오르내리고 출입구를 지날 수 있다. 떨어져 `safe`로 돌아와도 돌은 `carried` 그대로다. 맵은 돌의 출신이 아니라 이 기록을 보고 돌을 만든다. 놓을 때는 앞 0.9 m, 발밑, 뒤와 좌우 0.45 m 순으로 발보다 1.2 m 넘게 낮지 않은 바닥을 찾는다. 벽이 가로막으면 그 앞을 살핀다. 모두 실패하면 마지막 안전 지점의 바닥을 쓴다.
-- 기도할 때 현재 스테이지 번호 N에 해당하는 `user://sN.json.tmp`에 쓴 뒤 `user://sN.json`으로 이름을 바꾼다. 확정 파일만 읽는다. 운반 중인 돌은 `carried`로 기록한다.
+- 돌을 지닌 채 벽을 오르내리고 출입구를 지날 수 있다. 떨어져 `safe`로 돌아와도 돌은 `carried` 그대로다. 맵은 돌의 출신이 아니라 이 기록을 보고 돌을 만든다. 맵을 열 때 내려놓은 돌을 위아래 1 m 안의 지금 바닥에 맞추고 `settle_stone()`으로 기록도 고친다. 그런 바닥이 없으면 `send_home()`이 기록을 지워 원래 자리로 돌려보내고 알린다. 놓을 때는 앞 0.9 m, 발밑, 뒤와 좌우 0.45 m 순으로 발보다 1.2 m 넘게 낮지 않은 바닥을 찾는다. 벽이 가로막으면 그 앞을 살핀다. 모두 실패하면 마지막 안전 지점의 바닥을 쓴다.
+- 기도할 때 현재 스테이지 번호 N에 해당하는 `user://sN.json.tmp`에 쓰고 닫은 뒤 다시 읽는다. 쓴 내용과 같을 때만 `user://sN.json`으로 이름을 바꾸고 `saved`를 낸다. 실패하면 확정 파일과 이어할 기도굴을 그대로 두고 `notice`로 알린다. 이어하기는 확정 파일만 읽는다. 운반 중인 돌은 `carried`로 기록한다.
 - 이어하기는 저장한 맵의 기도굴에서 시작한다. 다섯 진행 목록과 돌의 ID, 위치, 안개 번호 등을 검증한다. 맞지 않는 파일을 섞어 읽지 않는다. [저장 검증](save.md)을 따른다.
 - 저장하지 않는 것은 기도굴 밖의 위치, 기력, 점등 상태, `safe`다. `resume()`과 새로 시작은 상태를 통째로 바꾸며 `changed`를 내지 않으므로, 듣는 쪽은 `map_entered`에서 다시 읽는다.
-- 전환 중에 온 전환 요청은 무시한다. 대상 장면을 먼저 확인한다. 필수 맵을 열지 못하면 원인을 남기고 중단한다. 그다음 `travel_started`, 0.35 s 대기, 장면 교체, 도착, `map_entered` 순서다. 도착한 출입구는 플레이어가 판정 밖으로 나간 뒤에 켜진다. 시작 지점은 `--entry`, 출입구, 저장한 기도굴, `default_entry` 순서로 고른다.
+- 전환 중에 온 전환 요청은 무시한다. 대상 장면을 먼저 확인한다. 필수 맵을 열지 못하면 원인을 남기고 중단한다. 그다음 `travel_started`, 0.35 s 대기, 장면 교체, 도착, `map_entered` 순서다. 그동안 `tell()`로 온 알림은 모아 두었다가 `map_entered` 뒤에 `notice`로 낸다. 도착한 출입구는 플레이어가 판정 밖으로 나간 뒤에 켜진다. 시작 지점은 `--entry`, 출입구, 저장한 기도굴, `default_entry` 순서로 고른다.
 
 ## 7. 조작과 움직임
 |동작|패드 번호|키보드와 마우스|
@@ -214,7 +215,7 @@ static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress
 - 소원성취돌은 한 손에 드는 작은 돌이다. 땅과 공중에서는 손에 들고, 벽에 붙은 동안(`climb`, `mantle`)에는 허리에 찼다가 벽을 벗어나면 다시 손에 든다. 속도, 점프, 회피, 부착, 기력은 맨손과 같다. 손과 허리는 `carry_point()`가 주는 자리만 다르고 `Journey`의 기록은 모두 `carried`다. 돌은 `interact`로 내려놓거나 쌓을 때만 몸을 떠난다. 벽에서는 시작되지 않으므로 오르는 도중에 잃지 않는다.
 
 ## 8. 검수 연결점과 미확인 사항
-- `Journey`, 맵 루트, 플레이어에 읽기 전용 `snapshot() -> Dictionary`를 둔다. Journey는 6절의 형식에 `carried`, `stacked`, `traveling`을 더한다. 맵은 `map`, `entry`, `playable`, `pieces: {id: {kind, state, pos}}`, `pins`를 준다. `state`는 prop에만 있고 나머지는 빈 문자열이다.
+- `Journey`, 맵 루트, 플레이어에 읽기 전용 `snapshot() -> Dictionary`를 둔다. Journey는 6절의 형식에 `stage`, `carried`, `stacked`, `traveling`을 더한다. 맵은 `map`, `entry`, `playable`, `pieces: {id: {kind, state, pos}}`, `pins`를 준다. `state`는 prop에만 있고 나머지는 빈 문자열이다.
 - 플레이어는 `state`, `pos`, `vel`, `yaw`, `cam_yaw`, `cam_pitch`, `stamina`, `slope`, `wall`, `normal`, `contacts: [{limb, pos, normal, held}]`, `carrying`, `focus`, `safe`를 준다. `state`는 `ground`, `air`, `climb`, `mantle`, `dodge`, `locked` 중 하나다. `locked`는 `traveling` 동안이다. 공중에서는 `normal`이 0이고, 벽 밖에서는 `contacts` 넷의 `held`가 모두 false다.
 - 검사는 `Input`과 `--entry`로만 진행한다. `--entry`는 `start`, 출입구, 관문, 기도굴만 받는다. 순간이동, 무적, 속도 변경, 상태 쓰기용 검사 함수는 만들지 않는다.
 - 본편은 `boss_reached`, `changed`, `snapshot()`에 연결한다. 보스전에서 돌아올 때는 `Journey.travel("c", "BOSS")`로 관문 6 m 안쪽에 세울 수 있다. 코드에서 읽은 경로이며 실행 기록은 없다.
