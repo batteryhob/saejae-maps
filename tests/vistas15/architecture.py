@@ -139,11 +139,14 @@ def gate_model(key, ref, scene):
     ids = re.findall(rf'^\[ext_resource type="PackedScene" path="res://{re.escape(ref)}" id="([^"]+)"\]$', scene, re.M)
     require(len(ids) == 1, f"Wrong gate model in {key}: {ref}")
     assignment = f'ExtResource("{ids[0]}")'
+    nodes = re.split(r"(?m)^\[node ", scene)[1:]
+    require(nodes, f"Missing gate root: {key}")
     if key == "c":
-        require(f'[node name="Tower" parent="." instance={assignment}]' in scene, "Ilju instance missing")
+        require(any(node.splitlines()[0] == f'name="Tower" parent="." instance={assignment}]'
+                    for node in nodes[1:]), "Ilju instance missing")
     else:
-        root = scene.split("[node ", 2)[1]
-        require(f"model = {assignment}" in root and f'key = "{key}"' in root, f"Unbound gate model: {key}")
+        props = {line.strip() for line in nodes[0].splitlines()[1:]}
+        require(f"model = {assignment}" in props and f'key = "{key}"' in props, f"Unbound gate model: {key}")
 
 
 def audit(root, files, isolated=False, bare=None):
@@ -250,12 +253,16 @@ def negative_cases(files, sites):
             print("rejected", parent, exc)
         else:
             raise AssertionError(f"Accepted indirect dependency from {parent} on {visual}")
-    for key, model in (("f", "gwan"), ("o", "summit")):
-        unbound = (ROOT / f"art/{key}/BOSS.tscn").read_text().replace("model = ", "unused = ")
+    for key, model, field, invalid in (
+        ("f", "gwan", "model = ", "old_model = "),
+        ("o", "summit", "model = ", "; model = "),
+        ("c", "ilju", '[node name="Tower"', '; [node name="Tower"'),
+    ):
+        unbound = (ROOT / f"art/{key}/BOSS.tscn").read_text().replace(field, invalid)
         try:
             gate_model(key, f"gwan/{model}.glb", unbound)
         except ValueError as exc:
-            require(str(exc) == f"Unbound gate model: {key}", str(exc))
+            require(str(exc) == ("Ilju instance missing" if key == "c" else f"Unbound gate model: {key}"), str(exc))
             print("rejected", exc)
         else:
             raise AssertionError(f"Accepted unbound gate: {key}")

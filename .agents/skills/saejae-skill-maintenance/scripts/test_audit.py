@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the real catalog and controlled drift without changing the checkout."""
+import hashlib
 import json
 import os
 import subprocess
@@ -119,6 +120,21 @@ class ProofTests(unittest.TestCase):
                 ("tools/woodland/shrubs/plant.gd", ["e", "--check"], "")]:
             with self.subTest(path=path), self.assertRaises(ValueError):
                 verify.check_drive(path, args, log)
+
+    def test_asset_checks_require_every_path(self):
+        files = [Path(p) for p in ("art/a.tscn", "art/b.png", "art/b.png.import", "gwan/ilju.glb")]
+        art = hashlib.sha256(b"art/a.tscn\nart/b.png").hexdigest()
+        model = hashlib.sha256(b"gwan/ilju.glb").hexdigest()
+        with patch.object(verify, "game_files", return_value=files):
+            for path, log, digest in (
+                ("jeongja/test_paint.gd", f"[paint] PASS GLB=1 surfaces=24 paths={model}", model),
+                ("tests/vistas15/art_resources.gd",
+                 'ART_RESOURCES {"PackedScene":1,"CompressedTexture2D":1} paths=' + art + ' failures=0', art),
+            ):
+                verify.check_drive(path, [], log)
+                for bad in ("", log + "\n" + log, log.replace(digest, "0" * 64), log.replace("1", "0", 1)):
+                    with self.subTest(path=path, log=bad), self.assertRaises(ValueError):
+                        verify.check_drive(path, [], bad)
 
     def test_collision_sequence_requires_all_maps_and_two_digests(self):
         path = "tests/vistas15/collision_digest.gd"

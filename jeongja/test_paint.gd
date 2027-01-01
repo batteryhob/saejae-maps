@@ -6,11 +6,11 @@ const FOLDERS := ["jeongja", "gwan", "hongye", "seokdeung", "seonghwang", "grott
 
 
 func _initialize() -> void:
-	var models := 0
+	var models := PackedStringArray()
 	var surfaces := 0
 	for folder: String in FOLDERS:
 		var files := DirAccess.get_files_at("res://" + folder)
-		var count := models
+		var count := models.size()
 		for file in files:
 			if file.get_extension() != "glb":
 				continue
@@ -20,9 +20,9 @@ func _initialize() -> void:
 			if total <= 0:
 				_fail(path)
 				return
-			models += 1
+			models.append(path.trim_prefix("res://"))
 			surfaces += total
-		if count == models:
+		if count == models.size():
 			_fail("GLB 누락 " + folder)
 			return
 	var broken := StandardMaterial3D.new()
@@ -35,7 +35,8 @@ func _initialize() -> void:
 	if Paint.pigment(broken) >= 0 or Paint.pigment(null) >= 0 or Paint.pigment(ShaderMaterial.new()) >= 0:
 		_fail("무효 재질이 정상 안료로 바뀜")
 		return
-	print("[paint] PASS GLB=%d surfaces=%d" % [models, surfaces])
+	models.sort()
+	print("[paint] PASS GLB=%d surfaces=%d paths=%s" % [models.size(), surfaces, "\n".join(models).sha256_text()])
 	quit(0)
 
 

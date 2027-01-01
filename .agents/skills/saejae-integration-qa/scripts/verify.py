@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[4]
 REVIEW = ".agents/skills/saejae-level-review/scripts"
 SHEETS = ".agents/skills/saejae-integration-qa/references/"
 sys.path.insert(0, str(ROOT / REVIEW))
-from runtime_files import RUNTIME, player_file
+from runtime_files import RUNTIME, game_files, player_file
 from stage import fingerprint as runtime_digest
 from experience import KNOWN
 
@@ -374,16 +374,27 @@ def drive_inputs(project, target, args):
                 check(key in "abf", f"no bridge walk for {key}")
 
 
+def check_coverage(models, count, actual):
+    """Match the exact set scanned by Godot against the independently collected player paths."""
+    paths = sorted(f.as_posix() for f in game_files(ROOT)
+                   if (f.suffix == ".glb" if models else f.parts[0] == "art" and f.suffix != ".import"))
+    expected = hashlib.sha256("\n".join(paths).encode()).hexdigest()
+    check(count == len(paths) > 0 and expected == actual, "incomplete asset coverage")
+
+
 def check_drive(path, args, lines):
     """Some probes can finish without ever visiting the selected map."""
     if path == "jeongja/test_paint.gd":
-        check(re.search(r"^\[paint\] PASS GLB=[1-9]\d* surfaces=[1-9]\d*$", lines, re.M),
-              "no painted model coverage")
+        rows = re.findall(r"^\[paint\] PASS GLB=(\d+) surfaces=[1-9]\d* paths=([0-9a-f]{64})$", lines, re.M)
+        check(len(rows) == 1, "no painted model coverage")
+        check_coverage(True, int(rows[0][0]), rows[0][1])
     elif path == "tests/vistas15/art_resources.gd":
-        rows = re.findall(r"^ART_RESOURCES (.+) failures=0$", lines, re.M)
-        check(len(rows) == 1 and all(json.loads(rows[0]).get(k, 0) > 0
-              for k in ("ArrayMesh", "Image", "Shader", "ShaderMaterial", "PackedScene", "JSON")),
-              "incomplete art resource inspection")
+        rows = re.findall(r"^ART_RESOURCES (.+) paths=([0-9a-f]{64}) failures=0$", lines, re.M)
+        check(len(rows) == 1, "missing art resource inspection")
+        totals = json.loads(rows[0][0])
+        check(isinstance(totals, dict) and all(type(n) is int and n > 0 for n in totals.values()),
+              "invalid resource totals")
+        check_coverage(False, sum(totals.values()), rows[0][1])
     elif path == "tests/highpass/contract/title.gd":
         check(re.search(r"^HIGHPASS checks=[1-9]\d* failures=0$", lines, re.M), "no title checks")
     elif path == "tests/vistas15/pass_mist.gd":

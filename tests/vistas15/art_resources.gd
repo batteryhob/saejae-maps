@@ -2,10 +2,12 @@ extends SceneTree
 ## Inspect the imported source project, including models outside the current streaming radius.
 var totals := {}
 var issues := 0
+var files := PackedStringArray()
 
 func _initialize() -> void:
 	_scan("res://art")
-	print("ART_RESOURCES ", JSON.stringify(totals), " failures=", issues)
+	files.sort()
+	print("ART_RESOURCES ", JSON.stringify(totals), " paths=", "\n".join(files).sha256_text(), " failures=", issues)
 	quit(1 if issues or totals.is_empty() else 0)
 
 
@@ -17,6 +19,7 @@ func _scan(folder: String) -> void:
 		var ext := name.get_extension()
 		if ext in ["md", "uid", "import", "gitignore"]:
 			continue
+		files.append(path.trim_prefix("res://"))
 		if ext == "json":
 			var sheet := JSON.new()
 			if sheet.parse(FileAccess.get_file_as_string(path)) != OK or not (sheet.data is Array or sheet.data is Dictionary):
