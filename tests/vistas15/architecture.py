@@ -2,11 +2,13 @@
 import argparse
 import json
 from pathlib import Path
+import posixpath
 import re
 import shutil
 import subprocess
 import tempfile
-from inventory import BUILDINGS, inventory, require
+from unittest import mock
+from inventory import BUILDINGS, RUNTIME, inventory, require
 
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = "abcdefghijklmno"
@@ -14,21 +16,129 @@ WAYMARKS = {f"waymark/{name}" for name in ("guide.glb", "jangseung.glb", "glyphs
 CAMP = "art/shared/campfire/campfire.gd"
 PILE = "art/shared/piles/pile.gd"
 PILE_COUNTS = {"j": 4, "k": 5, "l": 4, "m": 5, "n": 6, "o": 6}
+GROVE, FIELD, TURN = "art/shared/season/grove.gd", "art/d/field.gd", "art/shared/season/turn.gd"
 TEXT = ("project.godot", ".gd", ".tscn", ".tres", ".gdshader", ".gdshaderinc")
 REF = re.compile(r"""["'](?:\*(?=res://))?((?:res://)?[\w./-]+\.(?:gd|res|tscn|tres|gdshader|gdshaderinc|glb|ttf|jpg|png|json))["']""")
 
 
-def references(root, name):
-    """Literal resource paths only. Map-specific slots are checked separately."""
-    for line in (root / name).read_text().splitlines():
-        if line.lstrip().startswith(("#", ";")) and not line.lstrip().startswith("#include"):
-            continue
+def code(path):
+    """A text resource without its comment lines."""
+    return "\n".join(line for line in path.read_text().splitlines()
+                     if not line.lstrip().startswith(("#", ";")) or line.lstrip().startswith("#include"))
+
+
+def resource(path):
+    """A project path as Godot reads it, with .. resolved."""
+    return posixpath.normpath("/" + path)[1:]
+
+
+def references(name, text):
+    """Literal resource paths only. Map slots and names joined at run time are checked separately."""
+    for line in text.splitlines():
         for ref in REF.findall(line):
             if ref.startswith("res://"):
-                yield ref.removeprefix("res://")
-            elif (name.endswith((".tscn", ".tres")) or "load(" in line
+                yield resource(ref.removeprefix("res://"))
+            # A node name holds no dot, so a quoted ../ path with an extension is a file and never a NodePath.
+            elif (name.endswith((".tscn", ".tres")) or "load(" in line or ref.startswith("../")
                   or line.lstrip().startswith(("extends ", "#include"))):
-                yield (Path(name).parent / ref).as_posix()
+                yield resource(f"{Path(name).parent}/{ref}")
+
+
+def words(texts, name, constant):
+    """The strings of one constant array in a script."""
+    found = re.search(rf"^const {constant}\b[^=\n]*=\s*\[([^\]]*)\]", texts[name], re.M)
+    require(found, f"Cannot read {constant} in {name}")
+    return re.findall(r'"([^"]+)"', found[1])
+
+
+def mesh(texts, script, key):
+    """Where resource() in field.gd or _mesh() in grove.gd looks for a mesh. Only D's knows reeds, stream stones and tors."""
+    kind = key.split("_")[0]
+    stones = words(texts, script, "STONES" if script == FIELD else "STONE")
+    folders = ("birch", "reed") if script == FIELD else ("birch",)
+    home = "d/stone" if kind in stones else f"d/{kind}" if kind in folders else "shared/plants"
+    return f"art/{home}/{key}.res"
+
+
+def planted(root, texts):
+    """(script, mesh) for every plant and stone that the planting tables name."""
+    def table(name):
+        return json.loads((root / name).read_text())
+
+    found = set()
+    looks = table("art/shared/shrubs/looks.json")
+    for key in FIELDS:
+        script = FIELD if key == "d" else GROVE
+        if key == "d":  # "deciduous" blooms as cherry, and silhouettes.json can give a tree another form
+            stones = words(texts, FIELD, "STONES")
+            forms = {(x, z): form for x, z, form, *_ in table("art/d/site/silhouettes.json")}
+            rows = [row for cell in table("art/d/site/ledger.json").values() for row in cell]
+            meshes = {f"{kind}_{int(form)}" for kind, *_, form in rows if kind in stones}
+            trees = {("cherry" if kind == "deciduous" else kind, int(forms.get((x, z), form)))
+                     for kind, x, z, *_, form in rows if kind not in stones}
+        else:
+            siting = table(f"art/{key}/siting.json")
+            stamp = siting.get("version"), siting.get("map")
+            require(stamp == (2, key), f"grove.gd plants nothing from art/{key}/siting.json: {stamp}")
+            meshes = {row[0] for row in siting["stones"]} - {"berry"}  # preloaded
+            trees = {tuple(row[0].split("_")[::2]) for row in siting["trees"]}
+        # A tree streams in three tiers, whichever one its row names.
+        meshes |= {f"{kind}_{tier}_{form}" for kind, form in trees for tier in range(3)}
+        meshes |= {row[0] for row in table(f"art/shared/edge/{key}.json")["herbs"]}
+        found |= {(script, mesh(texts, script, name)) for name in meshes}
+
+        here = looks["maps"][key]
+        season = looks["seasons"][here["season"]]
+        burnt = {"tan"} & season.keys()  # fire can put this look on any shrub
+        for kind, form in {(row[0], int(row[1])) for row in table(f"art/shared/shrubs/plant/{key}.json")["rows"]}:
+            for name in {kind} | burnt:
+                look = {**looks["kinds"][name], **season.get(name, {}), **here.get("kinds", {}).get(name, {})}
+                found |= {("art/shared/shrubs/thicket.gd",
+                           f"art/shared/shrubs/mesh/{name}_{look.get('dress', 'leaf')}_{tier}_{form}.res")
+                          for tier in range(3)}
+    return found
+
+
+def joined(root, texts, deps):
+    """(script, file) for names put together at run time, read from the tables, constants and folders the game uses."""
+    # A map without its plan opens as dry land, with no error. D shows the mesh baked from its plan.
+    # M's brooks are frozen floor and have none.
+    wet = {key for key in FIELDS if re.search(r'"kind"\s*:\s*"stream"', texts[f"maps/{key}_data.gd"])}
+    wet -= set(words(texts, GROVE, "WINTER"))
+    painted = {"d", *words(texts, GROVE, "RIVERS")}
+    require(wet == painted, f"Streams in {sorted(wet)}, rivers painted in {sorted(painted)}")
+    found = {("src/geo/water.gd", f"maps/{key}_water.gd") for key in wet}
+
+    # Each season copies the day shaders and writes #include "%sNAME" into them for its own folder.
+    seasons = [name for name in deps if name.endswith(".gd") and TURN in deps[name]]
+    shared, *own = (re.findall(r'#include "%s([\w.]+)"', texts[name]) for name in (TURN, *seasons))
+    require(seasons and shared, f"Cannot read the season includes of {TURN}")
+    for name, parts in zip(seasons, own):
+        home = Path(name).parent.as_posix()
+        require(f'"res://{home}/"' in texts[name], f"Season folder is not its own: {name}")
+        found |= {(name, f"{home}/{part}") for part in shared + parts}
+    # Under snow, grass and pines change to the shader of the same name in art/d/snow.
+    found |= {(GROVE, "art/d/snow/" + Path(link).name) for paint in ("blade", "pine")
+              for link in deps.get(f"art/shared/plants/{paint}.tres", ()) if link.endswith(".gdshader")}
+    found |= {(FIELD, f"art/{paint}.tres") for paint in words(texts, FIELD, "SPRING") + words(texts, FIELD, "PAINTS")}
+    found.add((GROVE, "art/shared/plants/ginkgo.tres"))  # named only inside the compressed gold_* meshes
+
+    # Meadows name their plants in code: tier 0 by the walker, 1 around, 2 far off in D except reeds and creepers.
+    near = {"reed", *words(texts, FIELD, "CREEPERS")}
+    for script, folder, tiers in ((GROVE, "art/shared/season/", 2), (FIELD, "art/d/", 3)):
+        text = "".join(texts[name] for name in texts if name.startswith(folder) and name.endswith(".gd"))
+        for kind in words(texts, "art/shared/footprint.gd", "FLOOR_PLANTS"):
+            if f'"{kind}"' in text and kind != "berry":  # preloaded
+                found |= {(script, mesh(texts, script, f"{kind}_{tier}_{form}")) for form in range(3)
+                          for tier in range(2 if kind in near else tiers)}
+    return found | planted(root, texts)
+
+
+def heads(text):
+    """The fixed start of every path finished at run time: "res://maps/%s.tscn" gives maps/."""
+    for path in re.findall(r"""["']res://([^"'\n]*)["']""", text):
+        if not REF.fullmatch(f'"{path}"'):
+            yield re.split("[%{]", resource(path))[0]
 
 
 def reachable(graph, roots):
@@ -76,11 +186,31 @@ def physical_files(deps):
     return physical
 
 
+def physical_reach(physical, files, texts):
+    """A joined name can reach every file under its fixed start, and /root finds an autoload by name."""
+    allowed = physical | {f"maps/{key}.tscn" for key in FIELDS}  # travel opens these composition roots by ID
+    autoloads = dict(re.findall(r'^(\w+)="\*?res://([^"]+)"', texts["project.godot"], re.M))
+    for name in sorted(physical & texts.keys()):
+        named = [autoloads[key] for key in re.findall(r"/root/(\w+)", texts[name]) if key in autoloads]
+        for start in (*heads(texts[name]), *named):
+            stray = [f for f in files if f.startswith(start) and f not in allowed]
+            require(not stray, f"Physics can reach visuals: {name} -> res://{start} ({len(stray)} files)")
+
+
 def graph(root, files, isolated, bare):
-    deps = {name: set(references(root, name)) for name in files if name.endswith(TEXT)}
+    texts = {name: code(root / name) for name in files if name.endswith(TEXT)}
+    deps = {name: set(references(name, text)) for name, text in texts.items()}
     for parent, links in deps.items():
         for link in links:
             require(link in files, f"Missing resource: {parent} -> {link}")
+        for start in heads(texts[parent]):
+            require(not start or start.split("/")[0] in RUNTIME, f"Outside the game: {parent} -> res://{start}")
+    for parent, link in joined(root, texts, deps):
+        require(link in files, f"Missing resource: {parent} -> {link}")
+        deps[parent].add(link)
+    for name in texts:
+        if name.startswith("pieces/") and name.endswith(".tscn"):
+            piece_settings(name, texts)
     buildings = {f for f in files if f.split("/")[0] in BUILDINGS and not f.endswith(".import")}
     reached = reachable(deps, set(deps) - buildings)
     require(not buildings - reached, f"Unreferenced building files: {sorted(buildings-reached)}")
@@ -92,6 +222,7 @@ def graph(root, files, isolated, bare):
     require(not scripts - used, f"Orphan art scripts: {sorted(scripts-used)}")
     # Map scenes are composition roots. Geometry itself must work without visual resources.
     physical = physical_files(deps)
+    physical_reach(physical, files, texts)
     if isolated:
         isolated_load(root, physical)
     if bare:
@@ -134,6 +265,16 @@ def pile_slots(root, files, key, source):
     return len(expected)
 
 
+def piece_settings(name, texts):
+    """map_root opens pieces/<map>/<id>.tscn by name, so a piece must build from that map and, if it hangs, that link."""
+    path, scene = Path(name), texts[name]
+    resources = dict(re.findall(r'path="res://([^"]+)" id="([^"]+)"', scene))
+    source = resources.get(f"maps/{path.parent.name}_data.gd")
+    exports = "".join(texts[ref] for ref in resources if ref.endswith(".gd"))
+    for field, value in (("map_source", f'ExtResource("{source}")'), ("link_id", f'"{path.stem}"')):
+        require(f"@export var {field}" not in exports or f"\n{field} = {value}" in scene, f"Wrong {field}: {name}")
+
+
 def gate_model(key, ref, scene):
     """The declared model must actually supply this gate, not just appear in the header."""
     ids = re.findall(rf'^\[ext_resource type="PackedScene" path="res://{re.escape(ref)}" id="([^"]+)"\]$', scene, re.M)
@@ -172,8 +313,10 @@ def audit(root, files, isolated=False, bare=None):
     for key in sites:
         path = f"pieces/{key}/annex.tscn"
         require(f'key = "{key}"' in (root / path).read_text(), f"Wrong site: {path}")
-    for texture in ("waymark/glyphs.png", "art/shared/inscriptions.png"):
-        require(texture + ".import" in files, f"Missing glyph import: {texture}.import")
+    # Without its settings Godot imports a picture afresh, and paper, leaves and letters lose their mipmaps.
+    for texture in files:
+        if texture.endswith((".png", ".jpg")):
+            require(texture + ".import" in files, f"Missing texture settings: {texture}.import")
     # Two banks of mist behind the single-row gate, one low bank in front.
     mist = "art/c/BOSS.tscn"
     for path in (mist, "art/c/pass_mist.gd", "art/c/pass_mist.gdshader"):
@@ -255,6 +398,42 @@ def negative_cases(files, sites):
             print("rejected", parent, exc)
         else:
             raise AssertionError(f"Accepted indirect dependency from {parent} on {visual}")
+    # The current game with one text altered, or one line added where there is nothing to replace. No reason means valid.
+    read_text = Path.read_text
+    for name, old, new, reason in (
+        ("src/geo/ground.gd", "", 'load("res://art/%s/ground.tscn" % map)', "Physics can reach visuals: src/geo/ground.gd"),
+        ("src/geo/ground.gd", "", 'load("res://src/geo/../view/%s.gd" % panel)', "Physics can reach visuals: src/geo/ground.gd"),
+        ("src/geo/ground.gd", "", 'preload("../view/atlas.gd")', "Physics depends on visuals: ['src/view/atlas.gd']"),
+        ("src/geo/ground.gd", "", 'preload("../props/prop.gd")  # unlike ../view/atlas.gd', None),
+        ("src/geo/ground.gd", "", 'get_node(^"../Skin")', None),
+        ("src/journey.gd", "", 'load("res://src/" + screen)', "Physics can reach visuals: src/journey.gd"),
+        ("jeongja/body.gd", "", 'load("res://" + path)', "Physics can reach visuals: jeongja/body.gd"),
+        ("src/props/prop.gd", "", 'get_node(^"/root/Veil")', "Physics can reach visuals: src/props/prop.gd"),
+        ("art/shared/edge/a.json", '"grass_1_2"', '"reed_1_2"', "art/shared/plants/reed_1_2.res"),
+        ("art/a/siting.json", '"slab_0"', '"tor_0"', "art/shared/plants/tor_0.res"),
+        ("art/i/siting.json", '"version":2', '"version":1', "art/i/siting.json"),
+        ("art/i/siting.json", '"map":"i"', '"map":"h"', "art/i/siting.json"),
+        ("pieces/g/g_cave.tscn", "maps/g_data.gd", "maps/h_data.gd", "Wrong map_source: pieces/g/g_cave.tscn"),
+        ("pieces/k/k_l1.tscn", '"k_l1"', '"k_l2"', "Wrong link_id: pieces/k/k_l1.tscn"),
+    ):
+        def altered(path):
+            text = read_text(path)
+            if path != ROOT / name:
+                return text
+            require(old in text, f"Nothing to alter in {name}: {old}")
+            return text.replace(old, new) if old else f"{text}\n{new}\n"
+
+        with mock.patch.object(Path, "read_text", altered):
+            try:
+                audit(ROOT, files)
+            except ValueError as exc:
+                if not reason or reason not in str(exc):
+                    raise AssertionError(f"Unrelated failure for {new} in {name}") from exc
+                print("rejected", name, exc)
+            else:
+                if reason:
+                    raise AssertionError(f"Accepted {new} in {name}")
+                print("accepted", name, new)
     for key, model, field, invalid in (
         ("f", "gwan", "model = ", "old_model = "),
         ("o", "summit", "model = ", "; model = "),
@@ -280,7 +459,18 @@ def negative_cases(files, sites):
                     "pieces/o/o_gate.tscn", "art/o/o_gate.tscn", "art/o/BOSS.tscn", "gwan/summit.glb",
                     "art/c/BOSS.tscn", "art/c/pass_mist.gd", "art/c/pass_mist.gdshader",
                     "art/d/d_pine1.tscn", "pieces/e/e_cave.tscn", "art/shared/hydro/d_water.res",
-                    f"pieces/{sites[0]}/annex.tscn", f"art/{sites[0]}/annex.tscn", "jeongja/paint.gd", "seokdeung/lantern.glb"):
+                    f"pieces/{sites[0]}/annex.tscn", f"art/{sites[0]}/annex.tscn", "jeongja/paint.gd", "seokdeung/lantern.glb",
+                    # Names joined at run time
+                    *(f"maps/{key}_water.gd" for key in "adfghij"),
+                    *(f"art/shared/season/{part}.gdshaderinc" for part in (
+                        "bloom/light", "dusk/swap", "firstlight/light", "frost/storm", "monsoon/swap")),
+                    "art/d/snow/herbs.gdshader", "art/d/snow/leaves.gdshader", "art/shared/hanji.png.import",
+                    "art/d/birch/birch_bark.tres", "art/shared/plants/blade.tres", "art/shared/plants/ginkgo.tres",
+                    "art/shared/plants/pine_0_3.res", "art/shared/plants/zelkova_2_4.res",
+                    "art/shared/plants/azalea_0_1.res", "art/shared/plants/fern_2_0.res",
+                    "art/d/birch/birch_1_2.res", "art/d/reed/reed_1_0.res",
+                    "art/d/stone/gravel_1.res", "art/d/stone/tor_2.res",
+                    "art/shared/shrubs/mesh/ssari_snow_2_0.res", "art/shared/shrubs/mesh/tan_leaf_0_1.res"):
         try:
             audit(ROOT, set(files) - {missing})
         except ValueError as exc:
