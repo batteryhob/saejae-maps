@@ -12,7 +12,7 @@
 |---|---|---|
 |A~C `thaw`|잔설이 줄고 밤에서 새벽으로 밝아진다|새벽 `FirstLight`, `firstlight/firstlight.gd`의 `PLACE`, `dawn.gd`|
 |D~F `spring`|길가의 꽃, 수관의 꽃, 날리는 꽃잎과 지면 낙화를 각각 본다|`Blossom.grove`는 D만 `../Dressing`, E·F는 `../SeasonStudy`|
-|G~I `summer`|흐림에서 부슬비와 폭우로 이어진다. 젖은 길과 폭포는 구분된다|`Monsoon`, `monsoon/monsoon.gd`의 높이별 `DAYS`와 `wet.gd`|
+|G~I `summer`|G에서 구름 너머로 비치던 해가 H 입구에서 사라지고 부슬비가 I의 폭우로 이어진다. 젖은 길과 폭포는 구분된다|`Monsoon`, `monsoon/monsoon.gd`의 높이별 `DAYS`와 `wet.gd`|
 |J~L `autumn`|노을과 억새에서 K 중턱의 탄 숲, L 한쪽 사면의 잔불까지 본다|`dusk/dusk.gd`의 `REEDS`, `burn.gd`, `coals.gdshaderinc`|
 |M~O `winter`|쌓인 눈과 내리는 눈이 함께 늘고 설면에 바위와 마른 풀이 남는다|`frost/frost.gd`의 `RISE`·`SNOW`, `Flurry`|
 
@@ -68,6 +68,7 @@ python3 "$qa" drive "$run" tests/vistas15/leave_d.gd
 
 ## Gotchas
 
+- [구름 붓결](../../../../art/shared/season/cloud_brush.gdshaderinc)을 바꾸면 [15개 맵 하늘 촬영표](../../../../tests/vistas15/sky.json)를 [같은 순서로](../../../../docs/sky-brush/README.md#같은-구도-다시-찍기) 수정 전후에 찍고 능선 위 흰 띠를 확인한다. 카메라를 돌릴 때 화면에 붙는 무늬도 별도로 확인한다. 겨울 [frost.gd](../../../../art/shared/season/frost/frost.gd)의 `_over`가 [한낮 셰이더](../../../../art/d/looks/light/summer.gdshader)의 `void sky(){`와 공백 네 칸 뒤 `COLOR = col`을 찾아 눈구름을 넣는다. 이 두 줄을 고칠 때는 M과 O의 눈구름도 대조한다.
 - J~O의 `check_mount`는 기도굴의 `Skin/Mountainside`에만 지형의 절벽 재질을 요구한다. `Granite/Rock`은 화강암 안료와 결, 바닥·선반·초·불꽃·반사광은 [굴 전용 외형](../../../../grotto/skin.gd)과 [촛불](../../../../grotto/candles.gd)을 따른다. L의 `Pieces/l_gwan`에는 물리 석축이 있고 보이는 네 석재 부위는 `Props/BOSS/Skin/Tower`에 있다. 공용 재질이나 경로를 바꾸면 [결함 대조 검사](../../saejae-skill-maintenance/SKILL.md)로 정상·누락 양쪽을 확인한다.
 
 - 기본 여섯 장면은 D·I·H·J·L·O에서 각 36장이다. 새 표본 이름은 촬영 반복문에도 넣는다. `DAYS`의 앞 맵 끝과 다음 맵 첫 값을 맞추고, 기도굴 안에는 낙화가 드는지 살핀다. `charcheck.py`가 실패하면 `work/char`의 보고서·로그부터 보존한다.
