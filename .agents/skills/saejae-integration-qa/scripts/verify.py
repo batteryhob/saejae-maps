@@ -357,6 +357,8 @@ def drive_inputs(project, target, args):
             return
         check(re.fullmatch("[a-z]", key) and (project / f"maps/{key}_data.gd").is_file(),
               "set QA_MAP to an existing lowercase map letter, e.g. QA_MAP=a")
+    if path == "tests/spike_spec.gd" and os.environ.get("QA_MAP"):
+        map_keys(os.environ["QA_MAP"])
     if path == "tools/woodland/shrubs/plant.gd":
         check(len(args) == 2 and args[1] == "--check", "use plant.gd MAPS --check for verification")
     if args and path in ("tests/vistas15/bridge_walk.gd", "tests/waymarks/check.gd",
@@ -476,6 +478,10 @@ def check_drive(path, args, lines):
             check(counts == expected, f"incomplete campfire placement checks for {keys}")
         visits = re.findall(r"^\[fire_sources\] ([a-z]) sources=[1-9]\d* failures=0$", lines, re.M)
         check(visits == list(keys), f"incomplete fire checks for {keys}")
+    elif path == "tests/spike_spec.gd":
+        visits = re.findall(r"^SPIKE_MAP ([a-z]) lowered=\d+ ", lines, re.M)
+        check(visits == list(os.environ.get("QA_MAP", "")) and "SPIKE_UNIT failures=0" in lines.splitlines(),
+              "incomplete spike survey")
     elif path == "tools/woodland/shrubs/plant.gd":
         visits = re.findall(r"^CHECK ([a-z]) [1-9]\d* shrubs, 0 refused$", lines, re.M)
         check(visits == list(args[0]), "incomplete shrub ledger check")

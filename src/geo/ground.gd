@@ -60,6 +60,7 @@ const SHOULDER := 20.0  # 걷는 어깨가 산 쪽으로 이어지는 거리. �
 const RISE := 1.43  # tan 55도. 어깨가 끝난 자리에서 산이 다시 서는 각도
 const RIM := 6.0  # 비탈과 산이 만나는 모서리를 둥글리는 높이차
 const CORNER := 9.0  # 두 비탈이 만나는 모서리를 둥글리는 높이차
+const LONE := 2.0  # 삼각형으로 이어진 이웃 모두보다 홀로 솟을 수 있는 높이. 1.26 m(40도) 밑으로 낮추면 깎은 자리가 걷는 면이 된다. T-18
 const SEAM := 0.3  # 굽은 능선에서 이웃한 조각의 이음매를 둥글리는 높이차
 const ROUND := 3.5  # 마루를 둥글리는 반경의 배수. 여기서 끊어도 어긋남이 1 mm에 못 미친다
 const NICK := 0.7  # 마루에서 한 칸 안을 더 평평하게 하는 거리의 제곱(m²). 키우면 톱니가 더 줄지만 48도 마루가 걷는 길로 이어진다. T-11
@@ -493,6 +494,7 @@ func setup(data: Dictionary) -> void:
 	_compute(data)
 	if data.has("bank"):
 		_add_banks(data)
+	_trim()
 
 
 ## 제어점을 지나는 Catmull-Rom 곡선을 약 step 간격으로 편다. 한 행은 [x, y, z, 누적 길이, 나머지 열...].
@@ -1924,6 +1926,57 @@ func _heap(a: Vector2, b: Vector2, from: float, to: float, way: Vector2, fall: f
 				continue
 			var mark: Vector2 = marks.get(at, Vector2(-INF, -INF))
 			marks[at] = mark.max(Vector2(soft, soft if within else top - past * fall))
+
+
+# 홀로 솟은 점 ---------------------------------------------------------------
+
+## 삼각형으로 이어진 이웃 모두보다 LONE 넘게 솟은 격자점을 그만큼만 남기고 낮춘다. 얇은 날등이 격자와 비스듬하면 점이 띄엄띄엄 걸려
+## 저마다 바늘로 선다. LONE이 남으므로 이 점에 닿은 면은 계속 걷지 못하고, 이웃이 새로 홀로 서지도 않아 한 번만 훑는다. T-18
+func _trim() -> void:
+	var pull := Pull.new()
+	pull.near = _all
+	pull.inner = true
+	for iz: int in range(1, size.y - 1):
+		for at: int in range(iz * size.x + 1, (iz + 1) * size.x - 1):
+			var y: float = heights[at]
+			if minf(y - heights[at - 1], y - heights[at + 1]) <= LONE:
+				continue
+			var to: float = _stoop(at)
+			if to < y and not _written(origin + Vector2(at - iz * size.x, iz) * CELL, y, pull):
+				heights[at] = to
+
+
+## 격자점 at이 낮아질 수 있는 가장 낮은 높이. 홀로 솟지 않았으면 제 높이다. 대각선은 height()와 같은 규칙으로 고르고, 그 대각선이
+## 바뀌는 높이까지는 내려가지 않는다.
+func _stoop(at: int) -> float:
+	var y: float = heights[at]
+	var top: float = -INF  # 이어진 이웃 가운데 가장 높은 것
+	var hold: float = -INF  # 칸의 대각선이 그대로인 가장 낮은 높이
+	for side: int in [-1, 1]:
+		for row: int in [-size.x, size.x]:
+			var a: float = heights[at + side]
+			var b: float = heights[at + row]
+			var far: float = heights[at + side + row]
+			var gap: float = absf(y - far) - absf(a - b)
+			top = maxf(top, maxf(a, b))
+			if gap < 0.0 or gap == 0.0 and (side < 0) == (row < 0):
+				top = maxf(top, far)
+			elif far < y:
+				hold = maxf(hold, far + absf(a - b))
+	return y if y - top <= LONE else minf(y, maxf(top + LONE - 0.01, hold + 0.01))
+
+
+## 데이터가 높이를 적은 자리인가. 길, 벽 띠와 둘레 4 m(T-09), 깎이지 않은 마루다.
+func _written(p: Vector2, y: float, pull: Pull) -> bool:
+	_gather(p, pull)
+	if pull.weight > 0.0 or pull.still <= 0.0:
+		return true
+	var crest: float = -INF  # 한 칸 안을 지나는 가장 높은 마루
+	for i: int in _r_at.size():
+		var t: float = clampf((p - _r_at[i]).dot(_r_way[i]), 0.0, 1.0)
+		if p.distance_to(_r_at[i] + _r_ab[i] * t) < CELL:
+			crest = maxf(crest, _r_form[i].x + _r_turn[i].x * t)
+	return absf(crest - y) < 1.0
 
 
 # 조회와 충돌 ----------------------------------------------------------------

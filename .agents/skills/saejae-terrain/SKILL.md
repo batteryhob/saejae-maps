@@ -19,7 +19,7 @@ project="$run/work/project"
 godot --version
 ```
 
-[맵 루트](../../../src/map_root.gd)는 재입장 때 `_recall()`로 계산을 재사용한다. 아래 `schema_spec / terrain_spec / cap_spec`은 실제 맵을 열지 않는다. 첫 주행 로그의 대상 ID와 `새로 셈함`, 재입장 때의 캐시 사용 여부, `playable` 이후 첫 접지와 입력 응답을 확인한다.
+[맵 루트](../../../src/map_root.gd)는 재입장 때 `_recall()`로 계산을 재사용한다. 아래 `schema_spec / terrain_spec / spike_spec / cap_spec`은 실제 맵을 열지 않는다. 첫 주행 로그의 대상 ID와 `새로 셈함`, 재입장 때의 캐시 사용 여부, `playable` 이후 첫 접지와 입력 응답을 확인한다.
 
 실패하면 검사를 중지하고 엔진·대상 사본·임포트 로그를 확인한다. [장면](../../../maps/a.tscn)의 `data_script`가 해당 [DATA](../../../maps/a_data.gd)를 읽는지, 지형·벽·지물 ID에 연결된 `pieces/` 교체가 있는지 확인한다. `Schema.check` 실패는 구조, `check_built` 실패는 생성된 지형과 배치, `_arrival` 실패는 도착 발판, `_dress` 실패는 표현 조립부터 조사한다.
 
@@ -34,6 +34,7 @@ godot --version
 m=a
 QA_MAP="$m" python3 "$qa" drive "$run" tests/schema_spec.gd
 QA_MAP="$m" python3 "$qa" drive "$run" tests/terrain_spec.gd
+QA_MAP="$m" python3 "$qa" drive "$run" tests/spike_spec.gd
 QA_MAP="$m" python3 "$qa" drive "$run" tests/cap_spec.gd
 ```
 

@@ -26,6 +26,7 @@ python3 -B tests/winter/run.py tests/winter/o/stone2.json --stage 5 --pad --part
 ```sh
 python3 -B "$project/tests/reaudit/space/run.py" --source "$project" --maps a --out "$run/evidence/space-a.json"
 QA_MAP=a python3 "$qa" drive "$run" tests/terrain_spec.gd
+QA_MAP=a python3 "$qa" drive "$run" tests/spike_spec.gd
 python3 "$qa" drive "$run" tests/hydro/placement.gd a '{output}/a-land.json'
 python3 "$qa" replay "$run" tests/plans/bridge-save.json
 python3 -B "$project/tests/handoff/probe.py" --source "$project" \
@@ -35,6 +36,7 @@ python3 "$qa" capture "$run" tests/vistas15/crossing.json a
 
 - [면적 검사](../../../../tests/reaudit/space/run.py)는 [연결 격자](../../../../tests/reaudit/space/grid.gd)를 1.5 m 간격으로 잰다. `--maps a`는 부분 검사다. 인계 때는 이 옵션을 빼고 새 파일로 전 맵을 잰다. 전후 `fields`에서 맵별 `walkable_m2`, 본길에서 6 m 넘게 떨어진 `off_main_gt6_m2`, 그중 주변 6 m가 열려 있는 `off_main_core6_m2`, `main_rise_m`, `arena_radii_m`을 대조한다. 경계가 넓어도 실제 활동 공간은 줄 수 있다. 줄어든 구간의 양방향 입력과 [전 단계 비교](../../saejae-level-review/references/space.md)를 남긴다. 격자에는 다리의 상하 겹침과 등반 동작이 담기지 않는다.
 - [지면 검사](../../../../tests/terrain_spec.gd)는 시드 24617의 25,000점과 32칸마다 한 번씩 있는 충돌 구획 경계 양편을 쏜다. `TERRAIN_UNIT`에서 `centre_bad / centre_miss / chunk_bad / chunk_miss / failures`가 모두 0이고 `max_delta`가 0.05 m 이하여야 한다. 최초 누락과 `worst_at`을 지도 좌표로 대응한다.
+- [바늘 검사](../../../../tests/spike_spec.gd)는 홀로 솟은 격자점을 낮춘 전후를 실제 삼각형으로 견준다([T-18](../../../../docs/terrain.md)). `SPIKE_UNIT failures=0`이면 돋운 점, 바뀐 대각선, 새로 생기거나 없어진 걷는 면이 없다. `SPIKE_MAP`의 `left`는 길·벽·마루·대각선을 지키느라 2 m 넘게 남긴 점의 수다. 새 바늘이 보이면 `LONE`을 줄이지 말고 그 자리의 능선과 벽 데이터부터 본다.
 - [배치 검사](../../../../tests/hydro/placement.gd)는 맵 ID와 출력 경로 순이다. `same=true`, `conflicts / leaks / mismatches / invalid_accepted`가 0이고 `protected_samples`에 `a_l1`이 있는지 확인한다. [Land.at](../../../../src/geo/land.gd)의 `pos`는 상판 아래 땅이다. `deck`과 실제 첫 충돌로 상판 위치를 구분한다.
 - [다리 입력](../../../../tests/plans/bridge-save.json)의 새 게임과 이어하기 두 회차에서 저장 지점·접지·귀환을, [마당 검사](../../../../tests/handoff/README.md)의 `handoff.json`에서 발밑·머리 여유·출구 왕복을 확인한다. 후자는 A~C 중 `--fields`에 지정한 맵의 마당로 플레이어를 옮겨 검사한다. 현 예시는 A만 다룬다.
 - 마지막 명령은 화면이 필요하다. [고정 시점](../../../../tests/vistas15/crossing.json)의 `bank / upstream / under / shelf` PNG와 접지 좌표를 직접 본다. 이 검사는 플레이어 위치를 지정하므로 보행 증거는 위의 두 회차에 근거한다.
