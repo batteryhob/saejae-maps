@@ -70,7 +70,7 @@ python3 tools/woodland/placement/run.py --replay ../grove-build --out ../grove-r
 
 ## 촬영본과 실제 배포 자료 대조
 
-[`audit/assets.json`](../audit/assets.json)에는 지금 배포하는 A~F 파일 18개의 SHA-256이 들어 있다. 맵마다 이식표 `art/shared/groves/<맵>.json`, 접지 음영 `contact.res`, 수관 아래 채색 `wash.res`(D는 `site/wash.res`)다. 2027-01-01의 커밋 ce65f64와 모두 맞는다. 53080cd와는 F의 `contact.res`와 `wash.res`만 다르다. 비탈에 닿던 F의 나무 두 그루의 방향과 기울기를 고치고 음영을 다시 구웠기 때문이다.
+[`audit/assets.json`](../audit/assets.json)에는 지금 배포하는 A~F 파일 18개의 SHA-256이 들어 있다. 맵마다 이식표 `art/shared/groves/<맵>.json`, 접지 음영 `contact.res`, 수관 아래 채색 `wash.res`(D는 `site/wash.res`)다. F의 `contact.res`와 `wash.res`는 비탈에 닿던 나무 두 그루의 새 방향과 기울기를 반영한 판이고, 53080cd와는 이 두 장만 다르다.
 
 ```sh
 python3 -B tools/woodland/placement/compare_art.py .
