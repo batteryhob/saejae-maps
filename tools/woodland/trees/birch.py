@@ -103,6 +103,24 @@ class Tree(Wood):
         g = max(1, min(255, round(1180 * r))) / 255
         return sf.add(p, n, .5 + .22 * sign, .28 * i, g, g, g)
 
+    def _tube(self, limb):
+        super()._tube(limb)
+        if self.lod < 2 or not self.variant or not limb.host:
+            return
+        # 수형 변형(silhouette.gdshaderinc)은 점만 옮긴다. path()가 편 마디에 가지가 났으면 줄기는 곧게 남고 가지 밑만 휘어 나가므로,
+        # 그 높이의 겉에 고리를 더한다. 있던 점은 옮기지 않아 기본형은 그대로다. 수형 0은 변형해도 붙어 있어 손대지 않는다
+        points, n = limb.mesh.points, self.sides(limb) + 1
+        high = [c[1] for c, _, _ in limb.rings]
+        for y in sorted({k.p[0][1] for k in limb.kids} - set(high)):
+            i = int(np.searchsorted(high, y))
+            low, top = (np.array(points[k * n:(k + 1) * n]) for k in (i - 1, i))
+            ring = mix(low, top, (y - high[i - 1]) / (high[i] - high[i - 1]))
+            ring[:, 3:6] /= np.linalg.norm(ring[:, 3:6], axis=1)[:, None]
+            points[i * n:i * n] = map(tuple, ring)
+            high.insert(i, y)
+            for k in range(len(points) - n + 1, len(points)):
+                limb.mesh.quad(k - n - 1, k - 1, k, k - n)
+
     # ---- 잎 ----
 
     def card(self, at, az, pitch, size, tint, roll):

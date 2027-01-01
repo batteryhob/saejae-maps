@@ -15,7 +15,7 @@ ATLAS = {'pine': (0, 0, 629, 600, 303), 'cherry': (638, 0, 1253, 598, 935), 'map
          'gold': (627, 628, 1253, 1244, 939), 'oak': (0, 629, 624, 1246, 303)}  # 잎 그림의 칸과 잎자루의 x
 SHEET = 1254.  # 잎 그림 한 변의 점 수
 TINT = {'pine': .79, 'maple': .55, 'cherry': .365, 'gold': .44, 'oak': .26}  # 수피 셰이더가 수종을 읽는 R
-KNEE = .29  # 잔가지의 마디가 옆으로 나가는 한계. 그 가지의 길이에 견준다
+KNEE = .29  # 근경 잔가지의 마디가 옆으로 나가는 한계. 그 가지의 길이에 견준다
 
 # 활엽수의 줄기. 높이를 열둘로 나눈 마디마다 (x, z)
 SHAFTS = {
@@ -352,9 +352,11 @@ class Tree(Wood):
             direction = unit(u + Y * slope)
             extent = f(.40, .74) * s
             bow = rad(az + 1.57) * f(-.13, .14) + Y * (.129 if maple else .035)
-            aside = bow - direction * float(bow @ direction)
-            # 짧은 잔가지가 예순 도 넘게 꺾이지 않게 한다
-            bow -= aside * max(0., 1. - KNEE * extent / max(1e-9, norm(aside)))
+            if self.lod == 0:
+                # 짧은 잔가지가 예순 도 넘게 꺾이지 않게 한다. 중경의 잔가지는 이 마디에서 끝나 꺾일 데가 없다.
+                # 거기서도 마디를 당기면 마디에 달린 잎 그림이 돌아가 모서리가 처지고, 비탈에 선 나무의 잎이 땅에 닿는다
+                aside = bow - direction * float(bow @ direction)
+                bow -= aside * max(0., 1. - KNEE * extent / max(1e-9, norm(aside)))
             shoots.append((az, u, p + direction * extent, p + direction * extent * .51 + bow, slope))
         for j, (az, u, tip, knee, slope) in enumerate(shoots):
             if self.lod == 1:

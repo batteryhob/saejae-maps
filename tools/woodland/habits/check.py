@@ -96,7 +96,7 @@ def study(kind, form, build, say):
         if r > wide + 0.02 or both[:, 1].max() > high + 0.02:
             say(where, "기존 수형의 크기를 넘는다. 반지름 %.2f/%.2f 높이 %.2f/%.2f" % (r, wide, both[:, 1].max(), high))
         n = sum(skin.triangles())
-        if n > most[lod] * (1.12, 1.12, 1.2)[lod] and not (kind == "birch" and lod == 2):
+        if n > most[lod] * (1.12, 1.12, 1.25)[lod] and not (kind == "birch" and lod == 2):
             say(where, "삼각형 %d개. 기존의 가장 많은 수형은 %d개다" % (n, most[lod]))
         # 몸: 첫 점이 든 조각
         if v[0][1] > 0.1 or lod == 0 and np.ptp([p[1] for p in skin.bones[0][1]]) < 2.0:

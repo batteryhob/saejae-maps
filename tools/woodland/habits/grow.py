@@ -21,6 +21,7 @@ BARK = {"pine": ("bark", 0.79), "oak": ("bark", 0.26), "cherry": ("bark", 0.365)
         "zelkova": ("gorge_bark", 0.13), "hornbeam": ("gorge_bark", 0.495), "willow": ("gorge_bark", 0.859), "birch": ("birch_bark", 0.0)}
 LEAF = {"gold": "ginkgo"}
 GORGE = {"zelkova": 0.057, "hornbeam": 0.145, "willow": 0.084}  # 골진 수피의 깊이
+TIP = {"birch": 0.011, "gold": 0.013} | dict.fromkeys(("pine", "oak", "cherry", "maple", "zelkova", "hornbeam", "willow"), 0.016)  # 잎 뭉치를 든 마디의 가장 가는 반지름
 # 잎 그림판에서 한 가지가 차지하는 칸: 왼쪽, 위, 오른쪽, 아래, 가지 밑의 가로 자리
 SPRAY = {"pine": (0, 0, 629, 600, 303, 1254, 1254), "cherry": (638, 0, 1253, 598, 935, 1254, 1254),
          "maple": (0, 610, 630, 1253, 312, 1254, 1254), "oak": (0, 629, 624, 1246, 303, 1254, 1254),
@@ -58,8 +59,7 @@ class Limb:
         self.r = [float(v) for v in r]
         assert len(self.at) == len(self.r) >= 2
         self.role, self.parent, self.knot = role, parent, knot
-        self.seat = None  # 부모의 속에 묻혀 비스듬히 나오는 굵은 갈래의 첫 고리
-        self.forks = set()  # 아이가 나온 마디. 먼 그물에서도 지우지 않는다
+        self.seat = None  # 부모의 속에 묻혀 비스듬히 나오는 굵은 갈래의 첫 고리. 부모의 속심, 겉으로 치우칠 길, 반지름
 
     def way(self, k):
         """마디 k에서 자라는 방향."""
@@ -107,9 +107,8 @@ class Habit:
         rise = float(way @ axis)
         if r > max(0.42 * core, 0.055) and rise > 0.42:
             out = unit(way - axis * rise)
-            limb.seat = (parent.at[k] - axis * 1.55 * core + out * 0.55 * (core - r), 0.90 * r)
+            limb.seat = (parent.at[k] - axis * 1.55 * core, out * (core - r), 0.90 * r)
             limb.at[0] = parent.at[k] - axis * 0.20 * core + out * 1.0 * (core - r)
-        parent.forks.add(k)
         self.limbs.append(limb)
         return limb
 
@@ -132,8 +131,10 @@ class Habit:
         limb = self.bough(parent, k, az, (lift, lift + 14), parent.r[k] + 0.26 * size, r, turn=self.hand(-20, 20), n=3, end=0.55, role="snag")
         return limb
 
-    def flare(self, foot, width, count, span=(2.4, 3.6), thick=(0.25, 0.40), first=0.0, tilt=0.0, seed=55):
-        """땅으로 퍼지는 뿌리. foot는 줄기 밑의 속심이다. 고리 다섯이고 셋째가 땅에 닿으며 끝은 땅속이다."""
+    def flare(self, foot, width, count, span=(2.4, 3.6), thick=(0.25, 0.40), first=0.0, tilt=0.0, seed=55, grain=(0, 0)):
+        """땅으로 퍼지는 뿌리. foot는 줄기 밑의 속심이다. 고리 다섯이고 셋째가 땅에 닿으며 끝은 땅속이다.
+        grain은 근경과 중경에서 수피의 결을 고르는 차례다. 바꾸면 뿌리의 겉이 달라지므로 전체 맵의 접지를 다시 검사한다."""
+        self.grain = grain
         f = Random(self.seed + seed).uniform
         foot = np.asarray(foot, float)
         for i in range(count):
@@ -149,16 +150,24 @@ class Habit:
 
     # ---- 잎이 달릴 자리 ---------------------------------------------------------
 
+    def hold(self, limb, k, least):
+        """잎 뭉치나 잔가지 다발을 든 마디를 그보다 가늘지 않게 한다. 밑은 그대로 두고 끝까지 고르게 가늘어지도록 다시 매긴다."""
+        k %= len(limb.at)
+        thick, thin = limb.r[0], limb.r[k]
+        least = min(least, 0.85 * thick)
+        if limb.parent and thin < least:
+            limb.r = [least + (thick - least) * (r - thin) / (thick - thin) for r in limb.r]
+        return k
+
     def crown(self, limb, size, tilt=0.0, light=0.0, k=-1, az=None):
         """가지의 마디에 잎 뭉치 하나를 단다. 밝기는 다 지은 뒤 높이와 바깥쪽에 맞춰 매긴다(tone)."""
-        k %= len(limb.at)
+        k = self.hold(limb, k, TIP[self.kind])
         d = limb.at[k] - limb.at[k - 1]
-        self.crowns.append([limb.at[k], size, math.atan2(d[2], d[0]) if az is None else math.radians(az), tilt, light])
-        limb.forks.add(k)
+        self.crowns.append([limb.at[k], size, math.atan2(d[2], d[0]) if az is None else math.radians(az), tilt, light, limb, k])
 
     def spread(self, limb, size, rise=0.1, count=3, fan=60.0, reach=0.5, light=0.0, k=-1, flat=0.0):
         """가지 끝을 잔가지 여럿으로 나누고 저마다 잎 뭉치를 단다."""
-        k %= len(limb.at)
+        k = self.hold(limb, k, 0.024 * size)
         base = math.degrees(math.atan2(*(limb.at[k] - limb.at[k - 1])[[2, 0]]))
         for j in range(count):
             side = j - (count - 1) / 2
@@ -170,10 +179,9 @@ class Habit:
 
     def whip(self, limb, size, fall, k=-1, az=None, light=0.0):
         """활처럼 휜 가지에서 늘어지는 가지 다발."""
-        k %= len(limb.at)
+        k = self.hold(limb, k, TIP[self.kind])
         d = limb.at[k] - limb.at[k - 1]
-        self.whips.append([limb.at[k], size, math.atan2(d[2], d[0]) if az is None else math.radians(az), fall, light])
-        limb.forks.add(k)
+        self.whips.append([limb.at[k], size, math.atan2(d[2], d[0]) if az is None else math.radians(az), fall, light, limb, k])
 
     def tone(self, low=0.37, high=0.74):
         """수관의 밝기. 높고 바깥에 있는 뭉치가 밝다."""
@@ -227,10 +235,13 @@ class Skin:
         self.grain = Random(habit.seed + 54321).uniform
         self.bones = []  # 검사에 쓴다. (골격의 가지, 고리의 자리들, 반지름들, 관이면 점 번호의 처음과 끝)
         for limb in habit.limbs:
-            if self.skips(limb):
-                continue
-            self.tube(*self.path(limb), limb)
+            if not self.skips(limb):
+                self.tube(*self.path(limb), limb)
         if lod < 2:
+            # 가지를 고쳐도 뿌리의 겉은 그대로 남도록 결을 따로 고른다
+            self.grain = Random(habit.seed + 54321).uniform
+            for _ in range(habit.grain[lod]):
+                self.grain(0.0, TAU)
             for limb in habit.roots:
                 self.tube(limb.at, limb.r, limb, root=True)
         from leaves import dress
@@ -239,20 +250,22 @@ class Skin:
     # ---- 줄기 ------------------------------------------------------------------
 
     def skips(self, limb):
-        """먼 그물에서 빼는 가지. 잎 속의 잔가지와 꺾인 밑동이다."""
-        return (limb.role == "snag" and self.lod > 0) or (limb.role == "twig" and self.lod == 2)
+        """먼 그물에서 빼는 가지. 잎판의 밑이 떠 보이지 않을 만큼 짧은 잔가지다."""
+        return limb.role == "twig" and self.lod == 2 and np.linalg.norm(limb.tip - limb.at[0]) < 0.28
 
     def path(self, limb):
-        """이 거리에서 쓸 마디. 중간과 먼 그물은 눈에 띄지 않는 마디를 지운다. 아이가 나온 마디는 남긴다."""
+        """이 거리에서 쓸 마디. 중간과 먼 그물은 눈에 띄지 않는 마디를 지운다. 아이의 밑이 부모 밖으로 나오게 되면 남긴다."""
         at, r = limb.at, limb.r
         sunk = int(limb.seat is not None)
         if sunk:  # 부모 속에서 시작하는 고리가 하나 더 있다
-            at, r = [limb.seat[0]] + at, [limb.seat[1]] + r
+            core, out, wide = limb.seat
+            # 먼 그물의 부모는 모가 적어 살이 얇다. 그만큼 깊이 묻는다
+            at, r = [core + out * (0.55 if self.lod == 0 else 0.25)] + at, [wide * (1.0 if self.lod == 0 else 0.8)] + r
         if self.lod == 0:
             return at, r
         slack = (0.0, 0.050, 0.110)[self.lod]
         most = (0.0, 32.0, 42.0)[self.lod]  # 지운 뒤 한 마디에서 꺾일 수 있는 각
-        room = {0: 0.0, len(at) - 1: 0.0} | {k + sunk: self.room(limb, k) for k in limb.forks}
+        room = {0: 0.0, len(at) - 1: 0.0} | {k + sunk: self.room(limb, k) for k in range(1, len(limb.at) - 1)}
         keep = list(range(len(at)))
         while True:
             best = None
@@ -274,10 +287,8 @@ class Skin:
 
     def room(self, limb, k):
         """아이가 나온 마디를 지웠을 때 부모의 겉이 비켜도 되는 거리. 이 안이면 아이의 밑은 여전히 부모의 속에 있다."""
-        kids = [c.r[0] for c in self.h.limbs if c.parent is limb and c.knot == k and not self.skips(c)]
-        room = 9.0
-        if kids:
-            room = max(0.0, 0.5 * (limb.r[k] - max(kids)))
+        kids = [c.r[0] for c in self.h.limbs if c.parent is limb and c.knot == k and c.role != "snag"]
+        room = max(0.0, 0.5 * (limb.r[k] - max(kids))) if kids else 9.0
         if any(row[0] is limb.at[k] for row in self.h.crowns + self.h.whips):
             room = min(room, (0.0, 0.03, 0.07)[self.lod])
         return room
@@ -382,30 +393,39 @@ class Skin:
             self.wood.order += (k + j, tip, k + j + 1)
 
     def ribbon(self, at, r, limb=None, bare=False):
-        """가는 가지의 종이 띠. 가까운 데와 굵은 것은 두 장을 엇갈린다."""
-        lod, wide, flat = self.lod, max(r), None
-        pair = 2 if wide > (0.006, 0.9 if bare else 0.014, 0.030)[lod] else 1
-        s = 0.0
-        for i in range(len(at) - 1):
-            way = unit(at[i + 1] - at[i])
+        """가는 가지의 종이 띠. 마디마다 점 둘을 두고 한 줄로 잇는다. 가까운 데와 굵은 것은 속심이 같은 두 장을 엇갈린다.
+        한 장뿐인 띠는 비스듬히 세워 옆에서도 아래에서도 폭이 남는다."""
+        pair = max(r) > (0.006, 0.9 if bare else 0.014, 0.030)[self.lod]
+        part = [unit(b - a) for a, b in zip(at, at[1:])]
+        way = [part[0]] + [unit(a + b) for a, b in zip(part, part[1:])] + [part[-1]]
+        long = [0.0] + list(np.cumsum([np.linalg.norm(b - a) for a, b in zip(at, at[1:])]))
+        lean = 0.75 if len(self.bones) % 2 else -0.75  # 세운 띠가 기운 각(라디안)
+        flats, flat = [], None
+        for w in way:
+            up = Y - w * w[1]  # 가지에 곧은 위쪽. 가지가 설수록 짧다
+            level = math.sqrt(float(up @ up))
+            aim = math.cos(lean) * up + math.sin(lean) * np.cross(w, up)
             if flat is None:
-                flat = unit(np.cross(way, X if abs(way[0]) < 0.85 else Z))
-            flat = unit(flat - way * float(flat @ way))
-            over = np.cross(way, flat)
-            long = float(np.linalg.norm(at[i + 1] - at[i]))
-            for a, n in ((flat, over), (over, flat))[:pair]:
-                k = len(self.wood.rows)
-                for j in (0, 1):
-                    for side in (-1, 1):
-                        w = r[i + j]
-                        p = at[i + j] + side * a * w * 1.15
-                        if self.family == "birch":
-                            grey = clamp(w * 4.6275, 1 / 255, 1.0)
-                            self.wood.add(p, n, 0.5 + side * 0.24, (s + long * j) * 0.66, grey, grey, grey)
-                        else:
-                            self.wood.add(p, n, 0.5 + side * 0.24, (s + long * j) * 0.6, self.tint, w * (3.3 if self.family == "woodland" else 3.4), 0.52)
-                self.wood.quad(k, k + 1, k + 3, k + 2)
-            s += long
+                flat = aim if level > 0.2 else np.cross(w, X)
+            else:
+                flat = unit(flat - w * float(flat @ w))
+                flat = flat + aim * (1 if aim @ flat > 0 else -1)
+            flat = unit(flat - w * float(flat @ w))
+            flats.append(flat)
+        for turn in (0, 1)[:1 + pair]:
+            k = len(self.wood.rows)
+            for p, thick, w, flat, s in zip(at, r, way, flats, long):
+                over = np.cross(w, flat)
+                a, n = (over, flat) if turn else (flat, over)
+                for side in (-1, 1):
+                    spot, u = p + side * a * thick * 1.15, 0.5 + side * 0.24
+                    if self.family == "birch":
+                        grey = clamp(thick * 4.6275, 1 / 255, 1.0)
+                        self.wood.add(spot, n, u, s * 0.66, grey, grey, grey)
+                    else:
+                        self.wood.add(spot, n, u, s * 0.6, self.tint, thick * (3.3 if self.family == "woodland" else 3.4), 0.52)
+            for j in range(k, len(self.wood.rows) - 2, 2):
+                self.wood.quad(j, j + 1, j + 3, j + 2)
         self.bones.append((limb, list(at), list(r), None))
 
     def write(self, path):

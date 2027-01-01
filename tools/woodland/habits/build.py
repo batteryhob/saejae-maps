@@ -42,8 +42,11 @@ def main():
         for lod, skin in enumerate(skins):
             skin.write(args.out / ("%s_%d_%d.bin" % (kind, lod, form)))
         print("%-9s%d 삼각형" % (kind, form), " ".join("%d+%d" % skin.triangles() for skin in skins))
-    print("\n".join(sorted(set(faults)) + ["어긋난 곳 %d" % len(faults)]))
+    print("\n".join(sorted(set(faults)) + ["어긋난 곳 %d" % len(faults)]), flush=True)
     if faults:
+        return 1
+    # 이음새와 가지의 결은 모든 수형에 함께 쓰는 검사로 본다
+    if subprocess.run([sys.executable, "-B", HERE.parent / "trees/check.py", args.out, *names]).returncode:
         return 1
     if args.into:
         godot(args.into, HERE / "pack.gd", args.out.resolve(), *names)

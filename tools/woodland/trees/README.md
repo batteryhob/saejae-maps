@@ -31,27 +31,32 @@ python3 -B tools/woodland/trees/build.py --out /tmp/trees --into ../사본 pine 
 
 ## 검사
 
-[`check.py`](check.py)는 `.bin`을 읽는다. 저장된 `.res`는 `mesh.gd`로 뽑아 잰다. 수형 3과 4도 같은 기준이다.
+[`check.py`](check.py)는 `.bin`을 읽는다. 저장된 `.res`는 `mesh.gd`로 뽑아 잰다. 수형 3과 4도 같은 기준이다. 여기서는 구운 그물의 이음과 겉모습만 보고, 수형 3과 4의 골격·크기·뿌리의 고리는 굽기 전에 [수형 도구](../habits/README.md)의 검사가 본다.
 
 ```sh
 godot --headless --path . --script "$PWD/tools/woodland/trees/mesh.gd" -- dump /tmp/now                  # 모든 수형. 뒤에 pine, pine_3처럼 고를 수 있다
-python3 -B tools/woodland/trees/check.py /tmp/now --against /tmp/before --out /tmp/report
+python3 -B tools/woodland/trees/check.py /tmp/now --full --against /tmp/before --out /tmp/report         # 배포 전. 일부만 뽑거나 지었으면 --full을 뺀다
 python3 -B tools/woodland/trees/check.py /tmp/trees --self-test                                          # 결함을 넣어 검사가 찾는지 본다
 ```
 
-종료값은 걸린 곳 없음 0, 있음 1, 잴 수 없음 2다. `faults.csv`의 `x, y, z`는 그물 안의 자리다. `--against`는 잎과 밑동이 옮겨졌는지, 삼각형이 얼마나 늘었는지를 `changes.csv`에 적는다.
+종료값은 걸린 곳 없음 0, 있음 1, 잴 수 없음 2다.
+
+- `--full`은 아홉 수종의 수형 0~4가 세 거리로 모두 있을 때, 곧 135개일 때만 잰다. 빠지거나 남는 그물이 있으면 이름을 적고 2로 끝난다. 주지 않으면 폴더에 든 수형만 잰다.
+- `--out`에는 이번에 잰 표만 남는다. 걸린 곳이 없으면 `faults.csv`는 머리줄뿐이고, 재지 못하면 표가 없다. `x, y, z`는 그물 안의 자리, `limit`은 보정을 더하기 전의 값이다.
+- `--against`는 잎과 밑동이 옮겨졌는지, 삼각형이 얼마나 늘었는지를 `changes.csv`에 적는다. 비교본에 없는 그물은 견주지 않고 이름을 적는다.
+- `--self-test`는 폴더에 든 수형에 맞는 시험을 모두 치른다. 시험할 그물이 하나라도 없으면 2로 끝난다.
 
 | 걸림 | 뜻 |
 | --- | --- |
-| `loose` | 가지 밑이 부모의 겉에서 12 mm 넘게 떨어졌다 |
+| `loose` | 가지 밑이 부모의 겉에서 12 mm 넘게 떨어졌다. 관은 제 가장 굵은 반지름의 절반을 더한 거리를 넘을 때다. 줄기까지 이어지지 않은 가지 무리도 맨 앞 가지를 적는다 |
 | `girth` | 가지 밑이 부모의 그 자리보다 1.25배 넘게 굵다 |
 | `bend` | 한 마디에서 75°, 3 cm 넘는 가지는 근경 50°·중경과 원경 60° 넘게 꺾였다 |
 | `open` | 관의 잘린 끝이 둘레의 5분의 1 넘게 드러났다 |
 | `edge` | 누운 띠를 옆에서 보면 폭이 45%도 남지 않는다 |
-| `crack` | 이어진 띠의 모서리가 4 mm 넘게 어긋났다 |
+| `crack` | 이어진 띠의 모서리가 4 mm에 그 자리 반지름의 절반을 더한 거리를 넘게 어긋났다 |
 | `drift` | 굵은 가지가 근경과 다른 데를 지난다. 중경 10 cm, 원경 14 cm |
 | `leaf` | 잎자루가 가지에서 30 cm 넘게 떨어졌다 |
-| `shape` | 관도 띠도 아닌 조각이 있다 |
+| `shape` | 관도 띠도 아닌 조각이 있다. 삼각형이 빠지거나 겹쳐 칸이 빈 관과 띠도 든다 |
 
 나무가 아름다운지, 수형이 겹쳐 보이는지, 거리가 바뀔 때 튀는지는 재지 못한다. 밑동이 땅에 닿는지는 접지 검사가 본다.
 
