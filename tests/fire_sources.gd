@@ -63,7 +63,7 @@ func _exercise(key: String, dawn: Node) -> void:
 		houses.append_array(gate.get_children())
 		_check(board is MeshInstance3D, key + " 문루 현판 누락")
 		if board is MeshInstance3D:
-			houses.append(board)
+			houses.append(board.get_parent())
 	elif key == "c":
 		_check(board == null, key + " 일주문에 현판 설치됨")
 	var bridge: Node = current_scene.piece(key + "_l1").get_node(^"Skin/Seokdeung") if key in "abf" else null
@@ -112,14 +112,15 @@ func _verify(expected: Dictionary, dawn: Node) -> void:
 				_check(Vector4(p.x, p.y, p.z, 1.0 if on else 0.0) in dawn._fires, tag + " 지면빛")
 			continue
 		var host := source.get_parent()
-		if host.name == &"Signboard":
+		if host.name == &"Tower":
 			_check(not source.has_node(^"Spill"), tag + " 현판 아래 바닥빛")
-			for part: String in ["Wax", "Flame1", "Flame2"]:
+			for part: String in ["Wax", "Flame1", "Flame2", "Flame3"]:
 				var mesh := source.get_node_or_null(part) as MeshInstance3D
 				_check(mesh and mesh.is_visible_in_tree() == (part == "Wax" or on), tag + " " + part)
-			var panel := host.get_active_material(0) as ShaderMaterial
-			var light: Variant = panel.get_shader_parameter("candle") if panel else null
-			_check(light is Vector4 and light.w == (4.0 if on else 0.0), tag + " 현판 채색")
+			for part: String in ["Maru", "Rails", "Signboard"]:
+				var panel := host.get_node(part).get_active_material(0) as ShaderMaterial
+				var light: Variant = panel.get_shader_parameter("candle") if panel else null
+				_check(light is Vector4 and light.w == (4.0 if on else 0.0), tag + " 마루 촛불 " + part)
 			continue
 		var site := 1 if host.has_node(^"Timber") else (3 if source.has_node(^"Shelf") else 2)
 		var count: int = [0, 2, 1, 3][site]

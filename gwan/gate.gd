@@ -3,6 +3,7 @@ extends Node3D
 const Ink = preload("res://art/shared/season/ink.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Finish = preload("res://gwan/finish.gd")
+const Candles = preload("res://grotto/candles.gd")
 const Sign = preload("res://gwan/signboard.gd")
 const Footprint = preload("res://art/shared/footprint.gd")
 const Built = preload("res://art/shared/season/built.gd")
@@ -43,7 +44,7 @@ func _ready() -> void:
 	var mat := board.get_surface_override_material(0) as ShaderMaterial
 	mat.set_shader_parameter("inscriptions", Sign.LETTERS)
 	mat.set_shader_parameter("inscription_row", Sign.NAMES.keys().find(key))
-	Sign.light(board)
+	Candles.maru(tower, board)
 	_mount_doors(tower, ink)
 	var prop := get_parent()
 	if "map" in prop and prop.map:  # 문루, 문짝, 석등을 그 맵의 철에 함께 들인다

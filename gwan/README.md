@@ -4,11 +4,11 @@
 
 | 스테이지 | 맵 | 관문 | 검수 장면 |
 |---|---|---|---|
-| 1 | C 송곳니재 | 일주문형 산문 | tests/vistas15/endpoints.json |
+| 1 | C 송곳니재 | 일주문형 산문 · 현판 없음 | tests/vistas15/endpoints.json |
 | 2 | F 감투바위재 | 1관 주흘관 | gwan/review/f.tscn |
 | 3 | I 용추물목 | 2관 조곡관 | gwan/review/i.tscn |
 | 4 | L 노을고개 | 3관 조령관 | gwan/review/l.tscn |
-| 5 | O 학둥지봉 | 중층 문루 | tests/vistas15/endpoints.json |
+| 5 | O 학둥지봉 | 중층 문루 운학문 | tests/vistas15/endpoints.json |
 
 ## 양 끝의 두 문
 
@@ -17,6 +17,34 @@
 - **C 송곳니재.** [일주문](https://encykorea.aks.ac.kr/Article/E0047321)의 기둥 한 줄과 맞배지붕을 따른다. 기둥 사이 8.33 m를 비우고, 바닥과 길이 꺾이는 곳을 따라 문을 27° 돌렸다. 두 주초의 중심은 `c_posts`의 두 위치에서 읽는다. 등반을 마치면 문 너머의 세 겹 골안개만 걷힌다. 문짝·석축·석등은 두지 않는다.
 - **O 학둥지봉.** [영변 철옹성 남문](https://encykorea.aks.ac.kr/Article/E0070812)과 [수원 팔달문](https://encykorea.aks.ac.kr/Article/E0059710)의 중층 문루를 참고했다. 원형에서 잰 처마 반폭 6.55 대 5.57을 살리고, 아래 처마는 위층 목구조가 앉는 곳에서 끝난다. 지붕을 두 채 포개어 내부에 용마루가 남지 않는다. 아래·위 막새 끝 폭은 약 29.45 m와 25.01 m다. 마루 윗면부터 정면 가로보 밑까지 아래층 3.67 m, 위층 3.30 m이며 위 마루는 아래 마루보다 15% 좁다. 석축과 문짝을 같은 0.875배로 놓았다. 홍예 안쪽 폭은 10.80 m, 진입 판정은 11 m다. 길 가까운 석등 두 쌍은 각각 좌우 6.45 m와 6.40 m로 벌렸다. 조건 없이 접근하면 열리고 복귀 때는 이미 열려 있다.
 - [원형 제작 기록](../tools/gwan/references.json)에 각 무채색 GLB의 작업 번호, 프롬프트, 생성 옵션과 SHA-256을 보관한다. 측정값은 두 제작 도구에 있다. 기존 관문과 같은 기와·막새·서까래 단면과 정자의 다섯 안료를 사용한다. [먹선](finish.gd)과 [계절 처리](../art/shared/season/built.gd)를 실제 맵에서 적용한다. 회색 원형과 임시 주소는 게임에서 읽지 않는다.
+
+## 현판과 이정표의 글씨
+
+|건물|글씨|설치 방법|
+|---|---|---|
+|송곳니재 일주문|없음|기둥을 기준으로 안개 두 겹은 뒤에, 낮은 한 겹은 앞 1.7 m에 놓는다. 등반 후에는 세 겹이 모두 걷힌다.|
+|주흘관·조곡관·조령관|해당 관문 이름|정면 가로보 가운데에 한 장씩 건다.|
+|학둥지봉 중층 문루|운학문|아래층 가로보 가운데에 건다. 구름과 학에서 따온 게임용 이름이다.|
+
+[네 현판의 글자판](../art/shared/inscriptions.png)은 [아산시 이순신체 Bold](https://www.asan.go.kr/main/cms/?no=49)로 조판했다. 아산시가 『난중일기』의 한문 필획에서 착안해 개발한 현대 한글 서체다. 게임에서는 실제 관문의 한자 편액을 복원하지 않고 왼쪽에서 오른쪽으로 읽는 한글을 채택했다. 기울기와 마루 위 촛불도 게임의 보행 시점을 고려한 연출이다.
+
+[현판](signboard.gd)은 원형 GLB를 보존하고 정면에 독립적으로 건다. 판의 모델 좌표 기준 크기는 4.746 × 1.848로 첫 시안의 가로와 세로를 각각 70%로 줄였다. 위를 앞으로 45° 내밀고 글씨 면을 길로 향하게 한다. 현판 바로 아래 난간 안쪽의 나무 마루에 [높이가 다른 초 세 자루](../grotto/candles.gd)를 모아 세운다. 세 심지의 평균 위치를 마루·난간·현판의 좌표로 각각 변환해 나무 바닥을 밝게 물들이고 현판 아래에 옅은 빛이 닿게 한다. 소등하면 촛농과 심지만 남는다. [먹칠과 글씨](signboard.gdshaderinc)는 가로보의 소나무 안료, 계절 채색, 먹선을 공유한다. 접근 중에는 [몸을 세우고 올려다보는 시점](../tests/vistas15/inscriptions.json)으로 글씨와 가림을 확인한다.
+
+[목제 이정표](../waymark/README.md)는 [우아한형제들 배민 연성체](https://www.woowahan.com/fonts)를 사용한다. 제주도 호박엿 가판대 글씨에서 착안한 한글 붓글씨다. 같은 목판에 ‘감투바위재 4.2리’를 찍어 비교했을 때 숫자 2의 아랫획과 소수점이 잘 구분됐다.
+
+### 글씨 다시 만들기
+
+아산시 안내는 다양한 매체에서 사용을 허용하며 서체 자체의 유료 양도·판매를 금지한다. 연성체는 [Google Fonts의 원본과 SIL OFL 1.1](https://github.com/google/fonts/tree/main/ofl/yeonsung)을 썼다. 게임에는 필요한 글씨만 래스터화해 넣는다. 두 글꼴 파일과 중간 벡터 파일은 포함하지 않는다. 기존 UI 폰트는 별개다.
+
+1. [아산시 공식 TTF 묶음](https://www.asan.go.kr/main/cms/cms_download.php?dir=font_yss&file_nm=YiSunShin_TTF.zip)에서 이순신체 Bold를 꺼내고 [YeonSung-Regular.ttf](https://raw.githubusercontent.com/google/fonts/main/ofl/yeonsung/YeonSung-Regular.ttf)를 준비한다. [제작 도구](../tools/lettering.py)가 두 파일의 SHA-256을 확인한다.
+2. 관문명은 `gwan/signboard.gd`의 `NAMES`, 길 이름은 `waymark/timber.gd`의 `DESTINATIONS`를 기준으로 한다. Python 3의 fontTools와 Inkscape CLI로 두 마스크를 함께 다시 만든다.
+3. 프로젝트 루트에서 아래 명령을 실행한다. 기존 `.png.import`를 유지하고 글자·방향·거리 검사를 다시 한다.
+
+```bash
+python3 tools/lettering.py /path/to/이순신Bold.ttf /path/to/YeonSung-Regular.ttf
+```
+
+[관문 검사](test_gate.gd)는 GLB와 현판을 따로 센다. 현판의 색소·크기·기울기·높이·문구와 글자판 행을 보고 [일주문 검사](../tests/vistas15/pass_mist.gd)는 안개 위치, 해금과 재방문을 확인한다. [이정표 검사](../tests/waymarks/check.gd)는 실제 조합한 지명과 숫자·소수점·단위에 획이 있는지, 옆 칸으로 넘어가지 않는지 확인한다.
 
 ## 확인하기
 
@@ -59,7 +87,7 @@ F·I·L·O의 문루는 원래의 `Props/BOSS`에 외형으로 붙는다. `src/v
 
 ## 이식 및 검증
 
-- 다른 브랜치에는 `gwan/`, `seokdeung/`, `grotto/`의 공통 촛대와 셰이더 세 개, `art/<맵>/BOSS.tscn` 다섯 장면, 각 관문의 충돌 조각과 지도 행, C의 골안개 및 필수 목록을 넣는다. `gate.gd`는 석축 안과 홍예 통로에 나무, 바위, 풀이 서지 않게 하는 함수를 내놓고 `art/shared/footprint.gd`가 심을 때마다 묻는다. 지형, 충돌 조각, 식생 배치 자료, `contact.res`, `wash.res`는 한 벌이므로 함께 옮긴다.
+- 다른 브랜치에는 `gwan/`, `seokdeung/`, `grotto/`의 공통 촛대와 셰이더 세 개, `art/shared/inscriptions.png`와 해당 가져오기 설정, `jeongja/pavilion.gdshader`, `art/<맵>/BOSS.tscn` 다섯 장면, 각 관문의 충돌 조각과 지도 행, C의 골안개 및 필수 목록을 넣는다. `gate.gd`는 석축 안과 홍예 통로에 나무, 바위, 풀이 서지 않게 하는 함수를 내놓고 `art/shared/footprint.gd`가 심을 때마다 묻는다. 지형, 충돌 조각, 식생 배치 자료, `contact.res`, `wash.res`는 한 벌이므로 함께 옮긴다.
 - 정자 파일 중 jeongja/paint.gd, pavilion.gdshader, jeongja_fit.gd, stroke.png와 그 임포트 설정을 그대로 공유한다. 기둥의 로컬 높이를 정자와 맞춰 밑동과 상부의 먹 농도를 유지한다. 목재·마루·청기와·화강암·비취색의 결은 GLB에 포함된다. 게임의 채색과 먹선은 Godot에서 확인한다.
 - 기존 관문 버전 `2eccbe0`에는 `gwan/`과 `tools/gwan/`의 변경분을 함께 반영한다. 이전 석축 모델에 문짝만 붙이면 천장과 겹친다. 다른 버전에 이식할 때는 기존 파일과 변경점을 비교한 뒤 병합한다. 검수 전용 project.godot은 게임에 복사하지 않는다.
 

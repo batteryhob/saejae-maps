@@ -166,15 +166,18 @@ void fragment(){
             aperture *= 1.-smoothstep(1.62,1.92,local_p.z);
             reach = 3.8;
         }else{
-            // The two flames are below the tilted board. Keep the wash on the face and its lip.
-            delta.x = sign(local_p.x) * candle.x - local_p.x;
-            aperture = smoothstep(.01,.13,local_p.z);
-            reach = 1.58;
+            // Three candles on the deck. A tight pool on the boards and a wider, softer wash overhead.
+            if(inscription_row >= 0){
+                aperture = .86 * smoothstep(.01,.13,local_p.z);
+                reach = 6.85;
+            }else{
+                aperture = 1. - smoothstep(.76,1.18,abs(delta.y));
+                reach = 1.54;
+            }
         }
         float dist = length(delta);
         float face = dot(n, mat3(MODEL_MATRIX)*delta / max(.0001,dist));
         float hot = aperture * (1.-smoothstep(.07,1.,dist/reach)) * smoothstep(-.38,.49,face);
-        if(candle.w == 4.) hot *= .66;
         if(candle.w == 2.){
             float sill = 1.-smoothstep(.10,.29,abs(local_p.y-1.72));
             hot += .16 * sill * (1.-smoothstep(.31,.44,length(local_p.xz)));

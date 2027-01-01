@@ -1,6 +1,6 @@
 extends Node3D
 ## 초의 좌표는 건물 로컬이다. 초를 든 건물만 밝히고 문·창을 통과한 빛은 실제 지면 위에 얹는다.
-## 성황당과 석등은 +Z가 앞, 기도굴은 -Z가 앞이다. 현판의 초는 따로 세우며 어느 곳도 판정은 없다.
+## 성황당과 석등은 +Z가 앞, 기도굴은 -Z가 앞이다. 문루의 초는 마루에 세우며 어느 곳도 판정은 없다.
 
 const Ink = preload("res://art/shared/season/ink.gd")
 const SHELF = preload("res://art/d/stone/slab_1.res")
@@ -17,12 +17,13 @@ const SHRINE := [Vector3(-0.350, 0.16, 0.09), Vector3(0.350, 0.16, 0.09)]
 const LANTERN := [Vector3(0.0, 0.105, 0.0)]
 const CAVE := [Vector3(-0.21, 0.15, DEEP + 0.02), Vector3(0.02, 0.23, DEEP + 0.07),
 		Vector3(0.165, 0.10, DEEP + 0.045)]
-enum Site { SHRINE_BOX = 1, STONE_LAMP, GROTTO, PLAQUE }
+# 문루의 아래층 마루. 앞 난간 안쪽, 가운데 두 살 사이에 놓는다.
+const MARU := [Vector3(-0.20, 0.435, 0.016), Vector3(0.01, 0.574, -0.035), Vector3(0.185, 0.38, 0.04)]
+enum Site { SHRINE_BOX = 1, STONE_LAMP, GROTTO, GATE_HALL }
 
 var _lit := true
-var _wick: Vector4
 var _flames: Array[MeshInstance3D] = []
-var _coats: Array[ShaderMaterial] = []
+var _coats: Dictionary[ShaderMaterial, Vector4] = {}  # 채색할 부재마다 심지의 로컬 좌표를 기억한다.
 var _bounce: ShaderMaterial
 var _spill: MeshInstance3D
 var _lamp: OmniLight3D
@@ -38,7 +39,7 @@ func set_lit(on: bool) -> void:
 	if _lamp:
 		_lamp.visible = on
 	for coat in _coats:
-		coat.set_shader_parameter("candle", _wick if on else Vector4.ZERO)
+		coat.set_shader_parameter("candle", _coats[coat] if on else Vector4.ZERO)
 	if _bounce:
 		_bounce.set_shader_parameter("count", _flames.size() if on else 0)
 
@@ -57,17 +58,22 @@ static func lantern(lamp: Node3D, stage: Node) -> void:
 	candles._place(lamp, stage, Site.STONE_LAMP, LANTERN, 1.638)
 
 
-## 문루의 기울어진 현판에서 촛대만 수직을 지킨다. 반사광은 글판 좌표계에서 계산한다.
-static func plaque(board: MeshInstance3D, mount: Transform3D, half_span: float, seat: Vector2) -> void:
+## 세 자루가 마루와 현판에 드리우는 빛의 중심은 세 심지의 평균이다.
+static func maru(tower: Node3D, board: MeshInstance3D) -> void:
 	var candles := new()
 	candles.name = "Candles"
-	board.add_child(candles)
-	candles.transform = mount
-	var sticks := [Vector3(-half_span, 0.17, seat.y), Vector3(half_span, 0.17, seat.y)]
-	candles._stand(sticks, seat.x, null)
-	var tip := mount * (candles._flames[1].position + Vector3.UP * 0.04)
-	candles._wick = Vector4(tip.x, tip.y, tip.z, Site.PLAQUE)
-	candles._coats.append(board.get_surface_override_material(0))
+	tower.add_child(candles)
+	candles.position = Vector3(0, 14.536, 4.91)
+	candles.scale = Vector3(1.75, 1.0, 1.75)
+	candles._stand(MARU, 0.0, null)
+	var center := Vector3.ZERO
+	for fire in candles._flames:
+		center += candles.transform * fire.position
+	center = center / candles._flames.size() + Vector3.UP * 0.04
+	for part: MeshInstance3D in [tower.get_node(^"Maru"), tower.get_node(^"Rails"), board]:
+		var tip := part.transform.affine_inverse() * center
+		var paint := part.get_surface_override_material(0) as ShaderMaterial
+		candles._coats[paint] = Vector4(tip.x, tip.y, tip.z, Site.GATE_HALL)
 	candles._finish()
 
 
@@ -95,7 +101,7 @@ func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float) -
 	if bed:
 		$Shelf.material_overlay = reflection()
 	var flame: Vector3 = $Flame2.position if bed else $Flame1.position
-	_wick = Vector4(absf(flame.x), flame.y + 0.04, flame.z, site)
+	var wick := Vector4(absf(flame.x), flame.y + 0.04, flame.z, site)
 	# 불과 같은 좌표계에서 채색하는 부재만 받는다. 바깥 산, 처마 위, 돌을 집은 뒤의 빈 자리에는 번지지 않는다.
 	var parts: Array
 	match site:
@@ -103,7 +109,7 @@ func _place(host: Node3D, stage: Node, site: Site, sticks: Array, seat: float) -
 		Site.STONE_LAMP: parts = [host.get_node(^"Stone")]
 		Site.GROTTO: parts = [host.get_node(^"Granite/Rock")]
 	for part: MeshInstance3D in parts:
-		_coats.append(part.get_surface_override_material(0) as ShaderMaterial)
+		_coats[part.get_surface_override_material(0) as ShaderMaterial] = wick
 	if stage:
 		_pool(stage, site)
 	_finish()

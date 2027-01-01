@@ -2,6 +2,7 @@ extends SceneTree
 ## godot --headless --path . --script res://grotto/test_candles.gd
 ## 실제 부재와 촛농의 바깥 둘레를 대조한다. 공통 장면을 바꿀 때는 맵을 굽지 않고도 틈을 찾을 수 있다.
 
+const Sign = preload("res://gwan/signboard.gd")
 const Candles = preload("res://grotto/candles.gd")
 const Pigments = preload("res://jeongja/paint.gd")
 const Wish = preload("res://seonghwang/stone.gd")
@@ -35,13 +36,23 @@ func _run() -> void:
 	Pigments.paint(lamp)
 	Candles.lantern(lamp, null)
 	_check(lamp, lamp.get_node(^"Stone"), 1)
+	for scene: PackedScene in [preload("res://gwan/gwan.glb"), preload("res://gwan/summit.glb")]:
+		var tower := scene.instantiate() as Node3D
+		root.add_child(tower)
+		var board := Sign.mount(tower, "o" if scene.resource_path.ends_with("summit.glb") else "f")
+		Pigments.paint(tower)
+		Candles.maru(tower, board)
+		_check(tower, tower.get_node(^"Maru"), 3)
+		if board.has_node(^"Candles") or not tower.get_node(^"Candles").basis.y.is_equal_approx(Vector3.UP):
+			_fail(tower.name, "초는 현판과 떨어져 마루에 수직으로 세운다")
 	print("[candles] failures=", failures)
 	quit(1 if failures else 0)
 
 
 func _check(host: Node3D, base: MeshInstance3D, count: int) -> void:
 	var surface := TriangleMesh.new()
-	surface.create_from_faces(base.transform * base.mesh.get_faces())
+	var candles := host.get_node(^"Candles") as Node3D
+	surface.create_from_faces((candles.transform.affine_inverse() * base.transform) * base.mesh.get_faces())
 	var wax := host.get_node(^"Candles/Wax") as MeshInstance3D
 	var vertices: PackedVector3Array = wax.transform * wax.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var fires := host.get_node(^"Candles").find_children("Flame*", "MeshInstance3D", false, false)

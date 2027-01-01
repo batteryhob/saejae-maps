@@ -14,6 +14,8 @@
 
 1스테이지 C의 [골안개](../../../../art/c/pass_mist.gd)는 같은 진입 판정을 받아 안개 세 겹을 걷어낸다. 문짝과 석등은 없고, [두 기둥](../../../../gwan/posts.gd)은 안개가 걷혀도 남는다. [배움과 재방문](../../saejae-integration-qa/features/transition.md)에서 조건 해금과 안개의 재생 상태를 대조한다.
 
+[한글 현판](../../../../gwan/signboard.gd)은 F 주흘관, I 조곡관, L 조령관, O 운학문에 붙인다. 위쪽을 앞으로 45° 기울인다. 현판 바로 아래 마루에 초 세 자루를 세운다. 난간 안에서 접지를 확인하고 길에서 올려다보며 [글자판](../../../../art/shared/inscriptions.png)의 [채색](../../../../gwan/signboard.gdshaderinc)과 불빛을 본다. [서체 출처와 제작 절차](../../../../gwan/README.md)에 따라 재생성한다. C 일주문은 현판이 없다. 앞쪽 [안개](../../../../art/c/pass_mist.gdshader) 한 겹이 기둥 밑동에 걸리고 해금 시 안개가 전부 걷혀야 한다.
+
 ## How to get to it (user POV)
 
 C에서는 마지막 굽이에서 맞배지붕과 안개를 보고 등반 후 기둥 사이를 지난다. F·I·L·O에서는 석등 사이로 걸어간다. F·I·L은 조건이 부족한 상태에서 접근해 미완료 안내를 확인한다. O는 해금 조건이 없다. 멀리서 조건을 채우고 문짝 약 27 m 앞까지 다가가면 왼짝부터 안으로 열리고 0.13초 뒤 오른짝이 움직인다. 각각 2.25초 뒤 88°까지 열려야 한다. 보스 입구로 복귀하면 즉시 열린다. 양쪽 석축을 따라 걸어 문을 우회할 수 없는지 본다.
@@ -38,6 +40,7 @@ python3 "$qa" drive "$run" gwan/test_gate.gd f i l o
 python3 "$qa" drive "$run" tests/vistas15/pass_mist.gd
 python3 "$qa" capture "$run" tests/vistas15/endpoints.json co
 python3 "$qa" capture "$run" tests/vistas15/thresholds.json cfilo
+python3 "$qa" capture "$run" tests/vistas15/inscriptions.json cfilo
 python3 "$qa" drive "$run" tests/vistas15/cross_sections.gd '{output}/width.json' fil
 python3 "$qa" drive "$run" tests/vistas15/gate_walk.gd
 python3 -B tests/winter/run.py tests/winter/o/stone2.json --stage 5 --pad --partial --out "$run/evidence/o-stone2" --source "$run/work/project"
