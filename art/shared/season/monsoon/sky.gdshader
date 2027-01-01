@@ -52,26 +52,28 @@ void sky(){
     vec3 pale=mix(vec3(.700,.756,.790),vec3(.505,.570,.618),weather.w);
     vec3 belly=mix(vec3(.448,.530,.598),vec3(.255,.332,.400),weather.w);
     vec3 body=mix(pale,belly,clamp(wash,0.,1.)*mix(.86,1.,rain));
-    // 폭우의 파묵. 같은 구름층 위에 연한 먹이 스며든 자리와 젖은 경계에 고인 진먹을 나눈다.
+    // 비층운. 젖은 종이를 통째로 덮은 뒤 위쪽에 농묵을 쌓고, 밑으로 번진 구름 조각만 진하게 남긴다.
     float squall=smoothstep(.48,.96,weather.y);
     if(squall>0.){
-        // 높은 하늘에서 보이는 덩어리가 능선으로 가면서 작아지고 옅어진다.
-        float near_bank=smoothstep(.14,.66,h);
-        vec2 wet=deck*vec2(.105,.14)+.13*wind;
+        vec2 wet=deck*vec2(.115,.087)+.13*wind;
         float spread=mark(wet+.23);
-        float fibre=mark(2.35*wet+.51+.018*spread);
-        float density=.64*broad+.36*torn+.083*spread+.031*fibre;
-        float thin=smoothstep(.23,.64,density);
-        float pool=smoothstep(.44,.55,density+.021*hand);
-        float deep=smoothstep(.55,.65,density+.035*spread);
-        float edge=4.*pool*(1.-pool)*smoothstep(-.55,.50,fibre);
-        vec3 blue_ink=mix(vec3(.660,.746,.774),vec3(.317,.433,.533),thin);
-        blue_ink=mix(blue_ink,vec3(.142,.217,.312),.72*pool);
-        blue_ink=mix(blue_ink,vec3(.045,.100,.161),.76*deep);
-        blue_ink-=vec3(.049,.059,.069)*edge;
-        blue_ink+=vec3(.069,.065,.060)*fibre*(1.-.67*deep);
-        float weight=smoothstep(.085,.35,h)*(.42+.58*near_bank);
-        body=mix(body,mix(mon_low(),blue_ink,weight),squall);
+        float fibre=mark(2.35*wet+.51+.012*spread);
+        float range=smoothstep(.10,.74,h);
+        float ink_mass=.69*broad+.31*torn+.048*spread+.014*fibre;
+        float wash_edge=h+.105*spread+.058*fibre+.27*(broad-.5)+.095*d.z;
+        float wet_wash=smoothstep(.11,.79,wash_edge);
+        float top_wash=smoothstep(.33,.56,wash_edge+.10*dry);
+        float bloom=smoothstep(.30,.72,ink_mass);
+        vec3 ceiling=mix(vec3(.443,.531,.593),vec3(.123,.193,.279),.58*wet_wash+.42*top_wash);
+        ceiling+=vec3(.098,.090,.079)*(.46-bloom)+vec3(.043,.047,.049)*(.70*spread+.30*fibre);
+        // 낮은 구름 아래의 회백색과 먼 산 사이에 붓 끝이 갈라진 어두운 자락을 남긴다.
+        float low=1.-smoothstep(.0,.24,abs(h-.255-.055*d.z-.045*spread));
+        float fray=smoothstep(.46,.555,ink_mass+.047*dry);
+        ceiling+=vec3(.082,.083,.073)*low*(1.-fray);
+        ceiling-=vec3(.146,.159,.153)*low*fray;
+        ceiling=mix(mon_low(),ceiling,smoothstep(.035,.26,h)*(.76+.24*range));
+        body=mix(body,ceiling,squall);
+        cover=mix(cover,1.,squall);
     }
     vec3 col=mix(open,body,cover);
     // 구름 끝에 남은 마른 종이

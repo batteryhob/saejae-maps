@@ -22,17 +22,41 @@ float fleece(vec2 at_){
     return mix(mix(flake(i_),flake(i_+vec2(1.,0.)),f_.x),
         mix(flake(i_+vec2(0.,1.)),flake(i_+vec2(1.,1.)),f_.x),f_.y);
 }
-// 붓끝으로 찍은 별. 하늘을 잘게 나눈 칸마다 많아야 하나이고 크기가 저마다 다르다. x 밝기, y 누런 기
-vec2 star(vec3 d, float cells, float few){
-    vec3 cell = floor(d*cells);
-    vec3 a = fract(cell*vec3(.1031,.1030,.0973));
-    a += dot(a,a.yxz+33.33);
-    vec3 h = fract((a.xxy+a.yxx)*a.zyx);
-    if (h.x > few) { return vec2(0.); }
-    vec3 at = normalize(cell+.5+.56*(fract(h*17.3+h.zxy*5.1)-.5));
-    float size = mix(.0011,.0031,pow(fract(h.y*7.7),3.));
-    float r = length(d-at);
-    return vec2((1.-smoothstep(.45*size,1.25*size,r))*mix(.42,1.,fract(h.z*9.1)),step(.72,fract(h.y*3.3)));
+// 천구의 위쪽을 한 장으로 편다. 방위 이음선이 없고, 별의 중심과 빛 번짐은 같은 하늘 방향에 고정된다.
+vec3 starlight(vec2 chart,float count,float amount,float radius,float shine){
+    vec2 p=chart*count;
+    vec2 cell=floor(p);
+    vec2 seed=cell+17.;
+    float pick=flake(seed);
+    if(pick>amount)return vec3(0.);
+    vec2 offset=vec2(flake(seed.yx+7.13),flake(seed.xy+42.55))-.5;
+    vec2 delta=(fract(p)-.5-.66*offset)/count;
+    float power_=pow(flake(seed+87.2),3.);
+    float size=radius*(.68+.54*power_);
+    float rr=dot(delta,delta)/(size*size);
+    float core=exp(-rr);
+    float haze=.30*power_*exp(-.094*rr)+.074*power_*exp(-.024*rr);
+    vec3 tint=mix(vec3(.69,.85,1.),vec3(1.,.876,.63),smoothstep(.59,.87,flake(seed+32.1)));
+    float fade=1.-smoothstep(.085,.17,length(delta)*count);
+    return tint*(core+haze)*fade*shine*(.46+.76*power_);
+}
+
+// 은하수는 엷은 바림을 두 번 겹친 뒤 사이를 비운다. 은빛이 남은 데에만 잔별을 모은다.
+vec3 night_ink(vec3 d,vec3 hand,float disc){
+    vec2 chart=d.xz*inversesqrt(max(.5,.5+.5*d.y));
+    float soft=fleece(6.7*chart+27.1);
+    float salt=fleece(27.*chart+1.5);
+    float lat=dot(d,normalize(vec3(.96,1.,.017)))+.104*(soft-.5)+.028*hand.x;
+    float light=exp(-24.*lat*lat);
+    float vein=lat+.048*(salt-.5)+.014*hand.z;
+    float lane=1.-.86*exp(-670.*vein*vein);
+    float pool=light*lane*smoothstep(.04,.93,.62*soft+.38*salt+.21*hand.y+.10*hand.z);
+    vec3 ink=mix(vec3(.105,.18,.27),vec3(.243,.15,.23),salt);
+    vec3 milk=pool*ink+light*vec3(.016,.022,.05);
+    vec3 stars=starlight(chart,12.,.31,.0028,.91);
+    stars+=starlight(chart+3.12,26.,.22,.0017,.60);
+    if(light>.012)stars+=starlight(chart-12.31,55.,.52,.00124,.41)*(.20*light+pool);
+    return (milk+stars)*smoothstep(.050,.29,d.y)*smoothstep(.057,.245,disc);
 }
 
 void sky(){
@@ -59,26 +83,26 @@ void sky(){
     col = mix(col,high,smoothstep(.17*lift,.50*lift,wet));
     col = mix(col,top,smoothstep(.48*lift,1.05,wet));
 
-    float night = 1.-smoothstep(.16,.42,fl_hour);
-    if (night > 0.) {
-        vec2 s = star(d,19.,.17);
-        vec2 t = star(d.zxy,34.,.075)*vec2(.62,1.);
-        vec2 dot_ = s.x > t.x ? s : t;
-        col = mix(col,mix(vec3(.800,.885,1.),vec3(1.,.930,.760),dot_.y),dot_.x*night*smoothstep(.02,.22,y));
+    float night=1.-smoothstep(.16,.42,fl_hour);
+    float disc=acos(clamp(dot(d,normalize(moon)),-1.,1.));
+    if(night>0.){
+        col*=1.-vec3(.24,.18,.10)*night*smoothstep(.15,.55,y);
+        col+=night_ink(d,hand,disc)*night;
     }
 
-    // 달. 종이를 비워 달을 남기고 둘레의 어둠과 달무리로 떠오르게 한다. 날이 밝으면 낮달로 바랜다.
-    float moon_seen = 1.-smoothstep(.56,.80,fl_hour);
-    float disc = acos(clamp(dot(d,normalize(moon)),-1.,1.));
-    if (moon_seen > 0. && disc < 1.2) {
-        float lamp = 1.-smoothstep(.20,.55,fl_hour);
-        col = mix(col,vec3(.470,.585,.830),(.46*exp(-15.*disc*disc)+.30*exp(-120.*disc*disc))*lamp);
-        col = mix(col,vec3(.560,.660,.870),.16*lamp*exp(-pow((disc-.205)/.017,2.))*(.8+.2*drag));
-        float seal = 1.-smoothstep(.0455,.0495,disc+.0022*fibre);
-        vec3 face = d-normalize(moon);
-        float sea = smoothstep(.10,.75,fleece(face.xy*46.+vec2(3.1,face.z*31.))*.62+fleece(face.zy*92.)*.38);
-        vec3 body = mix(vec3(1.,.985,.905),vec3(.905,.900,.850),.62*sea);
-        col = mix(col,mix(body,vec3(.930,.935,.930),1.-lamp),seal*mix(.62,1.,lamp)*moon_seen);
+    // 달빛은 달에 가까울수록 빠르게 밝아지고, 달무리는 멀리서 한지에 풀린다.
+    float moon_seen=1.-smoothstep(.56,.80,fl_hour);
+    float lamp=1.-smoothstep(.20,.55,fl_hour);
+    float rim=max(0.,disc-.039);
+    float pearl=lamp*(.27*exp(-39.*rim)+.10*exp(-9.*rim));
+    if(moon_seen>0. && disc<1.2){
+        float spill=exp(-13.*disc*disc)*lamp;
+        col+=vec3(.108,.172,.24)*spill+vec3(.75,.88,1.)*pearl;
+        float seal=1.-smoothstep(.037,.041,disc+.0014*fibre);
+        vec3 face=d-normalize(moon);
+        float sea=smoothstep(.24,.80,.62*fleece(face.xy*58.+vec2(3.1,face.z*36.))+.38*fleece(face.zy*100.));
+        vec3 body=mix(vec3(1.,1.,.96),vec3(.785,.851,.932),sea*.76);
+        col=mix(col,mix(vec3(.930,.935,.930),body,lamp),seal*mix(.62,1.,lamp)*moon_seen);
     }
 
     col+=vec3(.036,.024,.021)*(.82*bloom+.46*drag+.20*fibre)*smoothstep(.07,.34,y);
@@ -87,7 +111,11 @@ void sky(){
         mix(vec3(.500,.540,.750),vec3(.985,.735,.680),toward),
         mix(vec3(.945,.880,.905),vec3(1.,.900,.760),toward));
     vec3 foot=cloud-fl_three(vec3(.09,.11,.14),vec3(.14,.125,.11),vec3(.11,.12,.10));
-    col=mix(col,mix(foot,cloud,smoothstep(.02,.66,sweep.y+.22*bloom)),sweep.x*fl_one(.59,.84,.97));
+    vec3 paint=mix(foot,cloud,smoothstep(.02,.66,sweep.y+.22*bloom));
+    // 역광을 받은 얇은 구름 가장자리. 두꺼운 자리는 별을 가리고 달빛 일부만 통과시킨다.
+    float silver=lamp*exp(-20.*disc*disc);
+    paint+=vec3(.38,.47,.59)*silver*(1.-.62*sweep.x)+.64*pearl;
+    col=mix(col,paint,sweep.x*fl_one(.68,.84,.97)*(1.-.53*silver));
 
     // 해. 산마루 위에 막 오른 자리다.
     float up = smoothstep(.70,.86,fl_hour);

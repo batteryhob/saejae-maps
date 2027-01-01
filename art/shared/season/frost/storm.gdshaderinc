@@ -24,27 +24,26 @@ vec3 still_sky(vec3 c_,vec3 d_,float y_){
     float glow_=pow(sun_,14.);
     float body_=smoothstep(-.75,.85,roll_+.45*torn_+.48*dry_+.55*glow_);
     vec3 cloud_=mix(mix(vec3(.735,.795,.855),vec3(.660,.735,.812),storm*smoothstep(.1,.7,up_)),vec3(.945,.958,.968),body_);
-    // 폭설의 유백. 흰 면은 종이 빛으로 남기고, 겹쳐진 눈구름 사이의 빈틈만 차게 물들인다.
+    cloud_=mix(cloud_,vec3(1.,.988,.950),.55*glow_);
+    // 설경의 유백은 능선에 남긴다. 흰 눈보다 어두운 은회색 바림으로 하늘을 닫고 마른 붓을 비스듬히 눕힌다.
     float gust_=smoothstep(.59,.93,storm);
     if(gust_>0.){
-        float near_snow_=smoothstep(.13,.64,y_);
-        vec2 paper_=d_.xz/(up_+.31);
-        vec2 wind_=vec2(.20*paper_.x-.98*paper_.y,.98*paper_.x+.20*paper_.y);
-        float veil_=storm_mark(wind_*vec2(.069,.227)+.52,3.8);
-        float chalk_=storm_mark(wind_*vec2(.136,.37)+vec2(.13,.91),2.3);
-        float comb_=storm_mark(wind_*vec2(.233,.79)+vec2(.63,.42),1.9);
-        float gap_=.69*veil_+.49*chalk_+.15*comb_+.19*roll_+.23*torn_+.062;
-        float shadow_=smoothstep(-.23,.33,gap_);
-        float fold_=smoothstep(.26,.64,gap_+.20*chalk_);
-        vec3 white_=vec3(.995,.993,.969);
-        vec3 tint_=mix(white_,vec3(.668,.797,.878),shadow_);
-        tint_=mix(tint_,vec3(.374,.531,.683),fold_*.86);
-        float skip_=smoothstep(.24,.62,comb_-.38*veil_);
-        tint_=mix(tint_,white_,.73*skip_);
-        tint_=mix(STORM_FOOT,tint_,.39+.61*near_snow_);
+        vec2 plane_=d_.xz/(up_+.33);
+        vec2 wind_=vec2(.20*plane_.x-.98*plane_.y,.98*plane_.x+.20*plane_.y);
+        float wash_=storm_mark(wind_*vec2(.067,.135)+.52,3.8);
+        float chalk_=storm_mark(wind_*vec2(.111,.32)+vec2(.13,.91),2.3);
+        float comb_=storm_mark(wind_*vec2(.218,.67)+vec2(.63,.42),1.9);
+        float height_=y_+.12*d_.z+.054*wash_+.021*chalk_;
+        float shade_=smoothstep(.08,.81,height_);
+        float stroke_=smoothstep(.19,.62,.75*wash_+.46*chalk_+.16*comb_);
+        vec3 tint_=mix(vec3(.861,.886,.899),vec3(.484,.563,.655),shade_);
+        float distance_=smoothstep(.11,.60,y_);
+        tint_+=vec3(.079,.075,.069)*(.70*wash_+.30*chalk_)*distance_;
+        tint_+=vec3(.096,.091,.080)*stroke_*(.25+.75*distance_);
+        tint_+=vec3(.030,.027,.020)*comb_*distance_;
         cloud_=mix(cloud_,tint_,gust_);
+        lid_=mix(lid_,1.,gust_);
     }
-    cloud_=mix(cloud_,vec3(1.,.988,.950),.55*glow_);
     cloud_=mix(STORM_FOOT,cloud_,smoothstep(-.02,.30,y_));
     c_=mix(c_,cloud_,lid_*smoothstep(-.10,.16,y_+.4*storm));
     // 지평선 가까이는 어느 하늘이든 눈발이 먼저 가린다.
