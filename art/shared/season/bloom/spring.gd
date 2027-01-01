@@ -5,7 +5,8 @@ extends Node
 
 const Bloom := preload("res://art/shared/season/bloom/bloom.gd")
 const Soak := preload("res://art/shared/season/soak.gd")
-const Dawn := preload("res://art/shared/season/firstlight/dawn.gd")
+const Vale := preload("res://art/shared/season/vale.gd")
+const Air := preload("res://art/shared/season/air.gd")
 const Wind := preload("res://art/shared/season/wind.gd")
 
 # 해의 방위(북에서 시계 방향)와 고도. 골이 남북으로 길어, 걷는 이의 옆에서 비스듬히 들어야 벼랑과 나무가 볕과 그늘로 갈린다.
@@ -19,7 +20,7 @@ const DIM := 0.87  # 구름 그늘에 든 사람과 지물에 남는 볕
 var _soak: Soak
 var _key: Vector3
 var _vale: Dictionary
-var _beam: DirectionalLight3D
+var _sky: Air
 var _power: float  # blossom.gd가 정한 세기
 var _drift := Vector2.ZERO
 
@@ -40,29 +41,27 @@ func _process(delta: float) -> void:
 		_dress()
 	for paint: ShaderMaterial in _soak.paints:
 		paint.set_shader_parameter("bl_drift", _drift)
-	_beam.light_energy = _power * lerpf(DIM, 1.0, veiled(_grove.stage.player.global_position))
+	if _sky.ours:
+		_sky.sun.light_energy = _power * lerpf(DIM, 1.0, veiled(_grove.stage.player.global_position))
 
 
 func _wake() -> void:
 	var stage: Node3D = _grove.stage
 	_soak = Soak.new(stage, Bloom.new(), _grove.ink)
-	for node: Node in stage.get_node(^"Sky").get_children():
-		if node is DirectionalLight3D and node.shadow_enabled:
-			_beam = node
+	_sky = Air.new(stage)
 	var sun: Vector2 = SUNS[stage.data.map]
 	var az := deg_to_rad(sun.x)
 	var el := deg_to_rad(sun.y)
-	_key = Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
-	_beam.look_at_from_position(_key, Vector3.ZERO)
-	_power = _beam.light_energy
-	_vale = Dawn.lee(_grove.vale, _grove.ground, _key)
-	for node: Node in stage.get_node(^"Sky").get_children():
-		if node is WorldEnvironment:
-			node.environment.sky.sky_material.set_shader_parameter("sunward", _key)
+	_key = _sky.key(Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el)))
+	_vale = Vale.lee(_grove.vale, _grove.ground, _key)
+	if _sky.ours:
+		_sky.sun.look_at_from_position(_key, Vector3.ZERO)
+		_power = _sky.sun.light_energy
+		_sky.world.sky.sky_material.set_shader_parameter("sunward", _key)
 
 
 func _dress() -> void:
-	var reach := _beam.directional_shadow_max_distance * Vector2(0.60, 0.95)
+	var reach := _sky.reach() * Vector2(0.60, 0.95)
 	for paint: ShaderMaterial in _soak.paints:
 		paint.set_shader_parameter("bl_key", _key)
 		paint.set_shader_parameter("bl_reach", reach)

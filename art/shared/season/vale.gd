@@ -4,6 +4,7 @@ extends RefCounted
 
 const STEP := 12.0
 const REACH := 5  # 격자 칸. 60 m 안에서 가장 낮은 자리가 그 골의 바닥이다
+const LEE := 3  # 산 그늘을 잴 때 한 칸(12 m)을 나누는 수. 그늘의 가장자리는 4 m로 잰다
 
 
 ## R 바닥 높이(m), G 그 둘레의 높낮이(m), B 추운 정도. 높낮이가 없는 고원에는 안개가 고이지 않는다.
@@ -26,6 +27,48 @@ static func build(ground, bounds: Rect2, frost: float) -> Dictionary:
 		"map": ImageTexture.create_from_image(image),
 		"bounds": Vector4(bounds.position.x - STEP * 0.5, bounds.position.y - STEP * 0.5, nx * STEP, nz * STEP),
 	}
+
+
+## 산 그늘. vale의 A에 그 자리에서 빛이 비로소 닿는 높이(m)를 적는다. 빛 쪽 끝에서부터 한 칸씩 물러나며 앞 칸의 땅과
+## 그 그늘 가운데 높은 쪽을 빛의 기울기만큼 낮춰 넘긴다. 지면을 읽기만 한다.
+static func lee(vale: Dictionary, ground, key: Vector3) -> Dictionary:
+	var image: Image = vale.map.get_image()
+	var frame: Vector4 = vale.bounds
+	var size := Vector2i(image.get_width(), image.get_height()) * LEE
+	image.resize(size.x, size.y, Image.INTERPOLATE_BILINEAR)
+	var cell := frame.z / size.x
+	# 빛이 더 많이 기운 축을 따라 물러난다. 0은 x, 1은 z
+	var run := 0 if absf(key.x) > absf(key.z) else 1
+	var side := 1 - run
+	var way := Vector2(key.x, key.z)
+	var from := size[run] - 1 if way[run] > 0.0 else 0
+	var back := -1 if way[run] > 0.0 else 1
+	var slip := way[side] / absf(way[run])
+	var fall := cell * key.y / absf(way[run])
+	var land := PackedFloat32Array()
+	var edge := PackedFloat32Array()
+	for i in size[run]:
+		var here := PackedFloat32Array()
+		var next := PackedFloat32Array()
+		here.resize(size[side])
+		next.resize(size[side])
+		for k in size[side]:
+			var p := Vector2i.ZERO
+			p[run] = from + back * i
+			p[side] = k
+			here[k] = ground.height(frame.x + (p.x + 0.5) * cell, frame.y + (p.y + 0.5) * cell)
+			next[k] = here[k] - 60.0
+			if i > 0:
+				var at := clampf(k + slip, 0.0, size[side] - 1.0)
+				var a := int(at)
+				var b := mini(a + 1, size[side] - 1)
+				next[k] = maxf(lerpf(land[a], land[b], at - a), lerpf(edge[a], edge[b], at - a)) - fall
+			var c := image.get_pixelv(p)
+			c.a = next[k]
+			image.set_pixelv(p, c)
+		land = here
+		edge = next
+	return {"map": ImageTexture.create_from_image(image), "bounds": frame}
 
 
 static func dress(mat: Material, vale: Dictionary) -> void:

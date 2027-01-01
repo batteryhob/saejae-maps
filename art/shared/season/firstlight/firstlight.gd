@@ -4,9 +4,10 @@ extends Node
 ## art/{a,b,c}/ground.tscn에서 SeasonStudy 다음에 놓는다. 그래야 새로 흘러든 재질을 그 프레임에 물들인다.
 
 const Dawn := preload("res://art/shared/season/firstlight/dawn.gd")
+const Vale := preload("res://art/shared/season/vale.gd")
+const Air := preload("res://art/shared/season/air.gd")
 const SKY := preload("res://art/shared/season/firstlight/sky.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
-const BERRY := preload("res://art/d/looks/berry.res")
 const MEOK := preload("res://art/shared/season/ink_land.gdshader")
 
 # hour: 들머리와 나가는 고개의 시각(hour.gdshaderinc의 fl_hour). climb: 그 두 곳의 높이(m).
@@ -39,8 +40,7 @@ var _mats: Array[ShaderMaterial] = []
 var _lines := {}  # 땅과 벼랑의 먹선 → ink.gd가 정한 몫
 var _seen := {}
 var _held := -1
-var _air: Environment
-var _beam: DirectionalLight3D
+var _sky: Air
 var _lamps: Array[OmniLight3D] = []
 var _den := Vector4(0.0, -9999.0, 0.0, 0.0)  # 촛불이 든 굴의 자리(m)와 방위(라디안)
 var _fires := PackedVector4Array()
@@ -70,23 +70,23 @@ func _process(_delta: float) -> void:
 func _wake() -> void:
 	_place = PLACE[_grove.index]
 	hour = _place.hour.x
-	for node: Node in _grove.stage.get_node(^"Sky").get_children():
-		if node is WorldEnvironment:
-			_air = node.environment
-		elif node is DirectionalLight3D and node.shadow_enabled:
-			_beam = node
-		elif node is DirectionalLight3D:
-			node.hide()  # 그림자 없는 보조광. 칠한 그늘 전체에 볕을 더해 밤을 걷어 낸다
-	if _place.has("key"):
-		_beam.look_at_from_position(_toward(_place.key), Vector3.ZERO)
-	_key = _beam.global_basis.z
-	_vale = Dawn.lee(_grove.vale, _grove.ground, _key)
-	_sky()
+	_sky = Air.new(_grove.stage)
+	if _sky.ours:
+		for fill in _sky.fills:
+			fill.hide()  # 그림자 없는 보조광. 칠한 그늘 전체에 볕을 더해 밤을 걷어 낸다
+		if _place.has("key"):
+			_sky.sun.look_at_from_position(_toward(_place.key), Vector3.ZERO)
+		_key = _sky.sun.global_basis.z
+		_hang()
+	else:
+		_key = _sky.key(_toward(_place.get("key", _place.moon)))
+	_vale = Vale.lee(_grove.vale, _grove.ground, _key)
 	_kindle()
 	for skin: ShaderMaterial in [_grove.land, _grove.cliff] + _grove.faces:
 		_take(skin)
 	for view: GeometryInstance3D in _grove.stage.find_children("*", "GeometryInstance3D", true, false):
-		_look(view)
+		if not _sky.keeps(view):
+			_look(view)
 	_berries()
 	_catch()
 	turn_to(hour)
@@ -99,6 +99,8 @@ func _kindle() -> void:
 		for view: GeometryInstance3D in host.find_children("*", "GeometryInstance3D", true, false):
 			view.layers |= WARMED
 	for lamp: OmniLight3D in _grove.stage.find_children("*", "OmniLight3D", true, false):
+		if _sky.keeps(lamp):
+			continue
 		lamp.light_color = FLAME
 		lamp.light_cull_mask = WARMED
 		_den = lamp.get_meta(&"den", _den)
@@ -119,7 +121,7 @@ func _burning() -> PackedVector4Array:
 	return fires
 
 
-func _sky() -> void:
+func _hang() -> void:
 	var paint := ShaderMaterial.new()
 	paint.shader = SKY
 	paint.set_shader_parameter("paper", PAPER)
@@ -129,8 +131,8 @@ func _sky() -> void:
 	_mats.append(paint)
 	# grove.gd가 이 프레임에 세운 Sky를 새것으로 갈지 않고 고쳐 쓴다. 한 번도 그리지 않은 Sky를 버리면
 	# Godot 4.7.2의 GL 호환 렌더러가 버린 자리에 반사 텍스처 두 장을 만들고 놓지 않는다.
-	_air.sky.radiance_size = Sky.RADIANCE_SIZE_32  # 반사에 쓰지 않는다. 시각이 바뀔 때 다시 굽는 값만 던다
-	_air.sky.sky_material = paint
+	_sky.world.sky.radiance_size = Sky.RADIANCE_SIZE_32  # 반사에 쓰지 않는다. 시각이 바뀔 때 다시 굽는 값만 던다
+	_sky.world.sky.sky_material = paint
 
 
 ## 흘러드는 풀밭과 숲이 새 재질을 세우면 물들인다. grove.gd의 paints에 모두 모인다.
@@ -143,7 +145,7 @@ func _catch() -> void:
 
 
 ## 숲의 장부 밖에서 세운 재질. 먼 산, 물, 너럭다리, 관목이다. 땅과 벼랑의 먹선은 게임의 셰이더 그대로 두고 몫만 시각에
-## 맞춘다. 그물에 박힌 재질은 이 맵이 세운 것만 물들인다. 파일에서 온 것은 다른 맵과 함께 쓴다.
+## 맞춘다.
 func _look(view: GeometryInstance3D) -> void:
 	var coat := view.material_override as ShaderMaterial
 	if coat and coat.shader == MEOK:
@@ -159,27 +161,19 @@ func _look(view: GeometryInstance3D) -> void:
 			deep = deep.next_pass
 	elif view is MultiMeshInstance3D and view.multimesh and view.multimesh.mesh:
 		for i: int in view.multimesh.mesh.get_surface_count():
-			var own: Material = view.multimesh.mesh.surface_get_material(i)
-			if own and own.resource_path.is_empty():
-				_take(own)
+			_take(view.multimesh.mesh.surface_get_material(i))
 
 
-## 열매 메시는 다른 맵과 함께 쓴다. 이 맵이 쓸 사본을 만들어 그것만 물들인다.
+## 열매의 물감에는 종이가 없다. 밤빛은 종이의 결로 바림하므로 이 맵의 사본(grove.gd)에 걸어 준다.
 func _berries() -> void:
-	var mesh: Mesh = BERRY.duplicate()
-	for i: int in mesh.get_surface_count():
-		var mat: ShaderMaterial = BERRY.surface_get_material(i).duplicate()
-		mat.set_shader_parameter("paper", PAPER)
-		_take(mat)
-		mesh.surface_set_material(i, mat)
-	_grove.meshes["berry"] = mesh
-	for view: MultiMeshInstance3D in _grove.find_children("*", "MultiMeshInstance3D", true, false):
-		if view.multimesh.mesh == BERRY:
-			view.multimesh.mesh = mesh
+	var mesh: Mesh = _grove.meshes.get("berry")
+	for i: int in mesh.get_surface_count() if mesh else 0:
+		mesh.surface_get_material(i).set_shader_parameter("paper", PAPER)
 
 
+## 이 맵이 세운 재질만 물들인다. 파일에서 온 것은 다른 맵과 함께 쓰거나 바꿔 넣은 장면의 것이다.
 func _take(mat: Variant) -> void:
-	if not mat is ShaderMaterial or mat.shader == null or _seen.has(mat):
+	if not mat is ShaderMaterial or mat.shader == null or not mat.resource_path.is_empty() or _seen.has(mat):
 		return
 	_seen[mat] = true
 	var day: Shader = mat.shader
@@ -206,10 +200,11 @@ func _take(mat: Variant) -> void:
 func turn_to(now: float) -> void:
 	hour = now
 	_tell("fl_hour", hour)
-	_air.ambient_light_color = _mix(AMBIENT)
-	_air.fog_light_color = _mix(HAZE)
-	_beam.light_color = _mix(BEAM)
-	_beam.light_energy = _mix(POWER)
+	if _sky.ours:
+		_sky.world.ambient_light_color = _mix(AMBIENT)
+		_sky.world.fog_light_color = _mix(HAZE)
+		_sky.sun.light_color = _mix(BEAM)
+		_sky.sun.light_energy = _mix(POWER)
 	for line: ShaderMaterial in _lines:
 		line.set_shader_parameter("more", _lines[line] - Vector2(0.0, _mix(FAINT)))
 

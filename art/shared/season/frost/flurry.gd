@@ -22,7 +22,6 @@ const FALL := Vector2(1.15, 2.6)  # 내려앉는 빠르기(m/s)
 const SWAY := Vector2(0.9, 2.1)  # 수관이 흔들리는 폭. 재질의 wind에 넘긴다
 const LAID := 1.5  # 풀은 이만큼 누우면 더 눕지 않는다
 const CREST_STEP := 9  # 마루를 찾는 칸(m)
-const ROOF := 4.2  # 기도굴 안으로는 눈이 들지 않는다(m)
 const CLOSE := 0.02  # 눈구름을 다시 칠하는 걸음. 하늘은 바뀔 때마다 새로 구워지므로 드문드문 바꾼다
 
 var gale := 0.0  # 지금 자리의 단계. 걸음보다 천천히 따라간다
@@ -51,7 +50,7 @@ func _ready() -> void:
 		return
 	if get_tree().has_method(&"plan_sites"):
 		return  # 심을 자리만 재는 도구에는 눈을 뿌리지 않는다
-	if not _stage.snapshot().playable:
+	if not _stage.is_playable():
 		await _stage.playable
 	if not is_inside_tree():
 		return  # 같은 신호를 먼저 받은 쪽이 맵을 떠났다
@@ -183,7 +182,7 @@ func _sow(title: String, shader: Shader, cells: int, spots: PackedVector3Array, 
 				Image.create_from_data(size.x, size.y, false, Image.FORMAT_RF, ground.heights.to_byte_array())))
 		paint.set_shader_parameter("field_map", Vector3(ground.origin.x, ground.origin.y, 1.0 / ground.cell))
 	elif shader == FLAKE:
-		paint.set_shader_parameter("roofs", _roofs())
+		paint.set_shader_parameter("roofs", Wind.roofs(_stage))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("saejae-flurry:" + title)
 	var many := MultiMesh.new()
@@ -203,13 +202,3 @@ func _sow(title: String, shader: Shader, cells: int, spots: PackedVector3Array, 
 	add_child(drawn)
 	_paints.append(paint)
 	return paint
-
-
-func _roofs() -> PackedVector4Array:
-	var roofs := PackedVector4Array()
-	for part: Node3D in _stage.get_node("Pieces").get_children():
-		if part.get_meta("kind", "") == "cave":
-			var heart: Vector3 = _stage.anchor(part.get_meta("id"))
-			roofs.append(Vector4(heart.x, heart.y + 1.6, heart.z, ROOF))
-	roofs.resize(4)
-	return roofs

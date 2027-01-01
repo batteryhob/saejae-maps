@@ -11,6 +11,8 @@ const FORCE := {
 	"m": 0.9, "n": 1.2, "o": 1.6,
 }
 
+const ROOF := 4.2  # 바람에 날리는 것이 들지 않는 기도굴의 반지름(m)
+
 
 static func dress(mat: ShaderMaterial, map: String) -> void:
 	mat.set_shader_parameter("wind", FORCE[map])
@@ -19,3 +21,14 @@ static func dress(mat: ShaderMaterial, map: String) -> void:
 ## 바람을 타는 재질인가. 땅, 바위, 줄기는 아니다. 풀은 이 값을 안쪽 파일에서 받으므로 글이 아니라 셰이더에 묻는다.
 static func moves(mat: ShaderMaterial) -> bool:
 	return mat.shader != null and mat.shader.get_shader_uniform_list().any(func(row: Dictionary) -> bool: return row.name == "wind")
+
+
+## 꽃잎, 가랑잎, 눈이 날아들지 않을 기도굴의 자리. 셰이더의 `roofs`에 넘긴다.
+static func roofs(stage: Node) -> PackedVector4Array:
+	var out := PackedVector4Array()
+	for part: Node3D in stage.get_node(^"Pieces").get_children():
+		if part.get_meta("kind", "") == "cave":
+			var heart: Vector3 = stage.anchor(part.get_meta("id"))
+			out.append(Vector4(heart.x, heart.y + 1.6, heart.z, ROOF))
+	out.resize(4)
+	return out

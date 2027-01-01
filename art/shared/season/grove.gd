@@ -8,6 +8,7 @@ const PHASE = {"a": .64, "b": .46, "c": .29, "e": 0., "f": 0., "g": 0., "h": 0.,
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
 const Vale = preload("res://art/shared/season/vale.gd")
 const Wind = preload("res://art/shared/season/wind.gd")
+const Air = preload("res://art/shared/season/air.gd")
 # 큰 형태를 두르는 먹선
 var ink = preload("res://art/shared/season/ink.gd").new()
 # How much of the valley is still snow. Turns sky and mist from paper to grey ink.
@@ -44,6 +45,7 @@ var paints := {}
 var tiles := {}
 var mid_tiles := {}
 var tree_rows := {}
+var given:Array[Vector2]=[] # 바꿔 넣은 소나무(art/<맵>/<id>.tscn)가 선 자리. 숲은 여기를 비운다
 var companions
 var layout
 var tree_blocks := {}
@@ -64,7 +66,7 @@ func _ready():
 	if not stage or not stage.data.map in PHASE:
 		push_error("Unsupported study host")
 		return
-	if not stage.snapshot().playable:await stage.playable
+	if not stage.is_playable():await stage.playable
 	if not is_inside_tree():return # 같은 신호를 먼저 받은 쪽이 맵을 떠났다. 해제는 프레임 끝이라 여기까지 깨어난다
 	index=stage.data.map
 	climate=PHASE[index]
@@ -86,7 +88,7 @@ func _ready():
 		return
 	var plan = JSON.parse_string(FileAccess.get_file_as_string("res://art/%s/siting.json" % index))
 	if not plan is Dictionary or plan.get("version")!=2 or plan.get("map")!=index:
-		push_error("Missing or stale habitat rows " + index)
+		stage.stop("나무와 돌의 배치표가 없거나 이 맵의 것이 아니다: art/%s/siting.json" % index)
 		return
 	companions=preload("res://art/shared/edge/stand.gd").new(index)
 	layout=preload("res://art/shared/grove_layout.gd").new(index,clearance)
@@ -211,7 +213,7 @@ func _surfaces():
 	land=ShaderMaterial.new()
 	land.shader=HILLS
 	if dusk:
-		vale=dusk.shade(vale,ground)
+		vale=Vale.lee(vale,ground,dusk.SUN)
 		dusk.lay(self)
 	land.set_shader_parameter("paper",PAPER)
 	land.set_shader_parameter("paths",ImageTexture.create_from_image(mask))
@@ -238,7 +240,9 @@ func _surfaces():
 		if not skin or kind not in ["ground","wall","boulder","cave","pine"]:continue
 		if kind=="pine":
 			# Keep the original contact and use the exact solid positions below.
-			skin.visible=false
+			# 감추는 것은 회색 대역뿐이다. 바꿔 넣은 그림이면 그 그림이 제자리의 나무다.
+			if skin.scene_file_path.is_empty():skin.visible=false
+			else:_give(part.get_meta("id"),skin)
 			continue
 		# 기도굴은 제 채색과 먹선을 쓰고 산으로 잇는 암반만 벼랑의 붓을 받는다.
 		if skin.has_method(&"dress_bank"):
@@ -253,30 +257,24 @@ func _surfaces():
 			ink.trace(surface,kind,true)
 	for link in stage.data.links:
 		_stone_link(link)
-	for node in stage.get_node("Sky").get_children():
-		if node is MeshInstance3D:node.material_override=backdrop # 배경이라 먹선을 두르지 않는다
-		if node is WorldEnvironment:
-			# Only props and actors still take this fog. It fades them to paper.
-			var env=node.environment
-			env.fog_density=.0022
-			env.fog_light_color=Color("e9e4d6").lerp(Color("dcdfdd"),minf(FROST[index],1.))
-			env.fog_sky_affect=0.
-			env.background_mode=Environment.BG_SKY
-			env.sky=Sky.new()
-			env.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED
-			var sky=ShaderMaterial.new()
-			sky.shader=load("res://art/d/looks/light/summer.gdshader")
-			sky.set_shader_parameter("paper",PAPER)
-			sky.set_shader_parameter("elevation",-.052)
-			sky.set_shader_parameter("frost",minf(FROST[index],1.))
-			env.sky.sky_material=sky
-		if node is DirectionalLight3D and node.shadow_enabled:
-			node.directional_shadow_max_distance=44.
-			node.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-			# Without this the two cascades meet in a straight seam on the ground.
-			node.directional_shadow_blend_splits=true
-	if dusk:dusk.air(stage.get_node("Sky"))
-	if frost:frost.air(stage.get_node("Sky"))
+	var air:=Air.new(stage)
+	for ridge in air.hills:ridge.material_override=backdrop # 배경이라 먹선을 두르지 않는다
+	air.open(.0022,44.,minf(FROST[index],1.))
+	if dusk:dusk.air(air)
+	if frost:frost.air(air)
+
+# 바꿔 넣은 소나무. 그 자리에 숲의 나무를 겹쳐 세우지 않고, 숲과 나눠 쓰는 물감만 이 맵의 사본으로 잇는다.
+# 장면이 따로 입힌 재질과 제 그물은 그대로 둔다. D의 paint()도 같은 약속을 지킨다.
+func _give(id:String,skin:Node):
+	for row in stage.data.solids:
+		if row.id==id:
+			for at in row.at:given.append(Vector2(at[0],at[2]))
+	for tree in [skin]+skin.find_children("*","MeshInstance3D",true,false):
+		if not tree is MeshInstance3D:continue
+		for i in tree.get_surface_override_material_count():
+			var paint:Material=tree.mesh.surface_get_material(i)
+			if tree.get_surface_override_material(i)==null and paint is ShaderMaterial and paint.resource_path.begins_with("res://art/shared/plants/"):
+				tree.set_surface_override_material(i,_paint(paint))
 
 # 붙을 수 없는 면. 그물은 본뜬 충돌 물체의 이름을 메타 body에 갖고 있다(surface.gd의 shell).
 # K의 마른폭포와 겨울 맵의 빙벽만 가려 칠하고, 칠한 그물을 돌려준다. 다른 벽은 전과 같이 한 붓이다.
@@ -352,7 +350,12 @@ func _mesh(key:String):
 	if meshes.has(key):return meshes[key]
 	var birch=key.begins_with("birch_")
 	var base="res://art/d/birch/" if birch else "res://art/shared/plants/"
-	if key=="berry":return preload("res://art/d/looks/berry.res")
+	if key=="berry":
+		# 열매는 _paint()를 거치지 않는다. 골안개와 밤빛이 여러 맵이 함께 쓰는 원본에 남지 않게 재질까지 이 맵의 사본으로 세운다.
+		var bush:ArrayMesh=preload("res://art/d/looks/berry.res").duplicate()
+		for i in bush.get_surface_count():bush.surface_set_material(i,bush.surface_get_material(i).duplicate())
+		meshes[key]=bush
+		return bush
 	if key.get_slice("_",0) in STONE:base="res://art/d/stone/"
 	var source=load(base+key+".res")
 	var mesh=source.duplicate()
@@ -731,6 +734,7 @@ func _woodland(rows:Array)->Array:
 	var space:=get_world_3d().direct_space_state
 	for row in rows:
 		var p = Vector2(row[1],row[2])
+		if given.any(func(spot):return spot.distance_squared_to(p)<.01):continue
 		var h=ground.height(p.x,p.y)-.10-minf(.72,_slope(p).length()*.53)
 		var basis:=Basis(Vector3.UP,row[4]).scaled(Vector3.ONE*row[3])
 		var tree:Transform3D=layout.pose(Transform3D(basis,Vector3(p.x,h,p.y)))

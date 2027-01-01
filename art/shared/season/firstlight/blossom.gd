@@ -5,6 +5,7 @@ extends MultiMeshInstance3D
 
 const Landscape := preload("res://art/shared/season/landscape.gd")
 const Wind := preload("res://art/shared/season/wind.gd")
+const Air := preload("res://art/shared/season/air.gd")
 const PAINT := preload("res://art/shared/season/firstlight/flying_petals.gdshader")
 const PAPER := preload("res://art/shared/hanji.png")
 const ROOM := Vector3(44.0, 15.0, 44.0)  # 꽃잎이 도는 상자(m). 카메라가 가운데다
@@ -15,7 +16,6 @@ const CELL := 4.0  # bloom 한 칸(m)
 const SPREAD := 11.0  # 한 그루의 꽃잎이 퍼지는 폭(m)
 const LEE := Wind.WAY * 6.0  # 바람에 밀린 만큼(m)
 const EVERYWHERE := 0.62  # 벚나무가 멀어도 날리는 몫
-const ROOF := 4.2  # 기도굴 안으로는 날아들지 않는다(m)
 
 # 사람과 지물에 닿는 볕과 그늘의 빛깔. 칠한 산수는 제 셰이더가 빛깔을 정하므로 반응하지 않는다.
 const SUN := Color(1.000, 0.931, 0.779)
@@ -47,31 +47,22 @@ func _process(_delta: float) -> void:
 	var stage := get_parent()
 	while not stage.is_in_group(&"map"):
 		stage = stage.get_parent()
-	paint.set_shader_parameter("roofs", _roofs(stage))
+	paint.set_shader_parameter("roofs", Wind.roofs(stage))
 	material_override = paint
 	multimesh = _flight()
 	_warm(stage)
 
 
-func _roofs(stage: Node) -> PackedVector4Array:
-	var roofs := PackedVector4Array()
-	for part: Node3D in stage.get_node(^"Pieces").get_children():
-		if part.get_meta("kind", "") == "cave":
-			var heart: Vector3 = stage.anchor(part.get_meta("id"))
-			roofs.append(Vector4(heart.x, heart.y + 1.6, heart.z, ROOF))
-	roofs.resize(4)
-	return roofs
-
-
 func _warm(stage: Node) -> void:
-	for node: Node in stage.get_node(^"Sky").get_children():
-		if node is WorldEnvironment:
-			node.environment.ambient_light_color = SHADE
-			node.environment.ambient_light_energy *= _full(SHADE)
-		elif node is DirectionalLight3D:
-			var tint := SUN if node.shadow_enabled else SHADE
-			node.light_color = tint
-			node.light_energy *= _full(tint)
+	var sky := Air.new(stage)
+	if not sky.ours:
+		return
+	sky.world.ambient_light_color = SHADE
+	sky.world.ambient_light_energy *= _full(SHADE)
+	for light: DirectionalLight3D in [sky.sun] + sky.fills:
+		var tint := SUN if light == sky.sun else SHADE
+		light.light_color = tint
+		light.light_energy *= _full(tint)
 
 
 ## 빛깔을 입혀 줄어드는 빛의 양을 되돌리는 배율. 사람이 전보다 어두워지지 않게 한다.

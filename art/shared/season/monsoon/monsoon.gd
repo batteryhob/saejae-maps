@@ -7,6 +7,7 @@ extends Node3D
 const Wet := preload("res://art/shared/season/monsoon/wet.gd")
 const Soak := preload("res://art/shared/season/soak.gd")
 const Wind := preload("res://art/shared/season/wind.gd")
+const Air := preload("res://art/shared/season/air.gd")
 const SKY := preload("res://art/shared/season/monsoon/sky.gdshader")
 const RAIN := preload("res://art/shared/season/monsoon/rain.gdshader")
 const SPLASH := preload("res://art/shared/season/monsoon/splash.gdshader")
@@ -38,7 +39,7 @@ var _swaying: Array[ShaderMaterial] = []  # 그 가운데 바람을 타는 것
 var _clock := 0.0
 var _fallen := Vector3.ZERO  # 비가 지금까지 떨어진 거리(m)
 var _suns := []  # [빛, 맑은 날의 세기]
-var _air: Environment
+var _air: Environment  # 게임이 세운 하늘의 공기. 바꾼 하늘이면 비어 있다
 var _clear := {}  # 맑은 날의 공기
 var _river: Node  # 물에 잠겼는지는 물이 안다
 var _rain: Node3D
@@ -120,22 +121,25 @@ func _show() -> void:
 # 하늘과 빛 -----------------------------------------------------------------
 
 func _overcast() -> void:
-	for node: Node in stage.get_node("Sky").get_children():
-		if node is WorldEnvironment:
-			_air = node.environment
-			_clear = {"ambient": _air.ambient_light_energy, "tint": _air.ambient_light_color, "fog": _air.fog_light_color, "thick": _air.fog_density}
-			var clouds := ShaderMaterial.new()
-			clouds.shader = SKY
-			clouds.set_shader_parameter(&"paper", PAPER)
-			clouds.set_shader_parameter(&"elevation", _air.sky.sky_material.get_shader_parameter(&"elevation"))
-			_air.sky.sky_material = clouds
-			_soak.paints[clouds] = true
-		elif node is DirectionalLight3D:
-			_suns.append([node, node.light_energy])
+	var sky := Air.new(stage)
+	if not sky.ours:
+		return
+	_air = sky.world
+	_clear = {"ambient": _air.ambient_light_energy, "tint": _air.ambient_light_color, "fog": _air.fog_light_color, "thick": _air.fog_density}
+	var clouds := ShaderMaterial.new()
+	clouds.shader = SKY
+	clouds.set_shader_parameter(&"paper", PAPER)
+	clouds.set_shader_parameter(&"elevation", _air.sky.sky_material.get_shader_parameter(&"elevation"))
+	_air.sky.sky_material = clouds
+	_soak.paints[clouds] = true
+	for light: DirectionalLight3D in [sky.sun] + sky.fills:
+		_suns.append([light, light.light_energy])
 
 
 ## 사람과 지물에 닿는 빛. 그려진 산수는 제 셰이더가 볕과 그늘을 칠하므로 여기서는 그만큼 함께 가라앉힌다.
 func _dim() -> void:
+	if _air == null:
+		return
 	var deep := gloom(now)
 	for row: Array in _suns:
 		row[0].light_energy = row[1] * lerpf(1.0, lerpf(0.50, 0.30, deep), now.x)

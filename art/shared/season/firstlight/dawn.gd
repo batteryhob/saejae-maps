@@ -6,7 +6,6 @@ extends "res://art/shared/season/turn.gd"
 const HOME := "res://art/shared/season/firstlight/"
 const MEADOW := '#include "res://art/d/looks/light/meadow.gdshaderinc"'
 const SIGHT := '#include "res://art/d/fall/sight.gdshaderinc"'
-const STEP := 3  # vale 한 칸(12 m)을 나누는 수. 산 그늘의 가장자리는 4 m로 잰다
 const AT := "(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz"
 const LENS := "INV_VIEW_MATRIX[3].xyz"
 
@@ -74,45 +73,3 @@ static func _end(code: String, from: int) -> int:
 			if deep == 0:
 				return i
 	return -1
-
-
-## 산 그늘. vale의 A에 그 자리에서 빛이 비로소 닿는 높이(m)를 적는다. 빛 쪽 끝에서부터 한 칸씩 물러나며 앞 칸의 땅과
-## 그 그늘 가운데 높은 쪽을 빛의 기울기만큼 낮춰 넘긴다. 지면을 읽기만 한다.
-static func lee(vale: Dictionary, ground, key: Vector3) -> Dictionary:
-	var image: Image = vale.map.get_image()
-	var frame: Vector4 = vale.bounds
-	var size := Vector2i(image.get_width(), image.get_height()) * STEP
-	image.resize(size.x, size.y, Image.INTERPOLATE_BILINEAR)
-	var cell := frame.z / size.x
-	# 빛이 더 많이 기운 축을 따라 물러난다. 0은 x, 1은 z
-	var run := 0 if absf(key.x) > absf(key.z) else 1
-	var side := 1 - run
-	var way := Vector2(key.x, key.z)
-	var from := size[run] - 1 if way[run] > 0.0 else 0
-	var back := -1 if way[run] > 0.0 else 1
-	var slip := way[side] / absf(way[run])
-	var fall := cell * key.y / absf(way[run])
-	var land := PackedFloat32Array()
-	var edge := PackedFloat32Array()
-	for i in size[run]:
-		var here := PackedFloat32Array()
-		var next := PackedFloat32Array()
-		here.resize(size[side])
-		next.resize(size[side])
-		for k in size[side]:
-			var p := Vector2i.ZERO
-			p[run] = from + back * i
-			p[side] = k
-			here[k] = ground.height(frame.x + (p.x + 0.5) * cell, frame.y + (p.y + 0.5) * cell)
-			next[k] = here[k] - 60.0
-			if i > 0:
-				var at := clampf(k + slip, 0.0, size[side] - 1.0)
-				var a := int(at)
-				var b := mini(a + 1, size[side] - 1)
-				next[k] = maxf(lerpf(land[a], land[b], at - a), lerpf(edge[a], edge[b], at - a)) - fall
-			var c := image.get_pixelv(p)
-			c.a = next[k]
-			image.set_pixelv(p, c)
-		land = here
-		edge = next
-	return {"map": ImageTexture.create_from_image(image), "bounds": frame}

@@ -125,6 +125,8 @@ func _free(p: Vector2, room: float) -> bool:
 		return false
 	if _things.any(func(thing: Vector2) -> bool: return thing.distance_squared_to(p) < SHY * SHY):
 		return false
+	if _host.given.any(func(spot: Vector2) -> bool: return spot.distance_squared_to(p) < ALIVE * ALIVE):
+		return false
 	var cell := Vector2i((p / Grid.SIZE).floor())
 	for z in range(-1, 2):
 		for x in range(-1, 2):

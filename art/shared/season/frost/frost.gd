@@ -6,6 +6,7 @@ extends "res://art/shared/season/turn.gd"
 
 const Ground := preload("res://src/geo/ground.gd")
 const Wind := preload("res://art/shared/season/wind.gd")
+const Air := preload("res://art/shared/season/air.gd")
 const RIMS := 32  # light.gdshaderinc의 rim
 const BANK := 2.0  # 얼음이 둑의 눈으로 풀리는 거리(m)
 const TREAD := 0.78  # 눈길. 한겨울에는 밟힌 눈이 남고 젖은 흙은 가운데 한 줄만 끊어져 비친다
@@ -18,7 +19,7 @@ const PLOT := 2  # 눈이 솟을 자리를 재는 칸(m). 땅의 그물(1.5 m)�
 const DEN := Vector2(2.4, 2.4)  # 기도굴의 가운데에서 안벽까지(m)
 
 var _map := ""
-var _air: Environment
+var _air: Environment  # 게임이 세운 하늘의 공기. 바꾼 하늘이면 비어 있다
 var _clouds: Array[ShaderMaterial] = []  # 하늘과 먼 산
 var _snow_surfaces: Array[ShaderMaterial] = []  # 눈이 쌓이는 땅과 그 먹선
 
@@ -92,33 +93,35 @@ void vertex(){
 
 
 ## 하늘. 맑은 겨울 하늘 위로 눈구름을 단계만큼 덮는다. 오르는 동안의 몫은 flurry.gd가 cover로 고친다.
-func air(sky: Node) -> void:
-	for node: Node in sky.get_children():
-		if node is WorldEnvironment:
-			var env: Environment = node.environment
-			var paint: ShaderMaterial = env.sky.sky_material
-			paint.shader = _over(paint.shader, "sky", "void sky(){", "    COLOR = col")
-			paint.set_shader_parameter("still", 1.0)
-			_clouds.append(paint)
-			_air = env
+func air(sky: Air) -> void:
+	if not sky.ours:
+		return
+	_air = sky.world
+	var paint: ShaderMaterial = _air.sky.sky_material
+	paint.shader = _over(paint.shader, "sky", "void sky(){", "    COLOR = col")
+	paint.set_shader_parameter("still", 1.0)
+	_clouds.append(paint)
 	cover(cloud(SNOW[_map].x))
 
 
 func cover(storm: float) -> void:
 	for paint in _clouds:
 		paint.set_shader_parameter("storm", storm)
-	_air.fog_light_color = Color(0.80, 0.86, 0.92).lerp(Color(0.88, 0.91, 0.94), storm)
+	if _air:
+		_air.fog_light_color = Color(0.80, 0.86, 0.92).lerp(Color(0.88, 0.91, 0.94), storm)
 
 
 ## 먼 산은 눈구름에 묻히고, 솟은 땅을 먹선이 따라간다.
 func ranges(host: Node) -> void:
+	_raise_line(host)
+	if not host.has_node(^"DistantSpurs"):
+		return  # 먼 산까지 바꾼 하늘이다
 	for ridge: MeshInstance3D in host.get_node("DistantSpurs").get_children():
 		var paint: ShaderMaterial = ridge.material_override
 		paint.shader = _over(paint.shader, "ranges", "void fragment(){", "\tALBEDO=col;")
 		paint.set_shader_parameter("still", 1.0)
 		_clouds.append(paint)
 	cover(cloud(SNOW[_map].x))
-	_raise_line(host)
 
 
 ## 하늘과 먼 산의 셰이더에 storm.gdshaderinc의 한 줄을 끼운다. 색을 내보내는 줄 바로 앞이다.

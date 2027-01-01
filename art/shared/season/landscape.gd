@@ -3,8 +3,15 @@ extends RefCounted
 ## their fluted slopes, ink materials and normals. No camera-follow geometry.
 const Ranges = preload("res://art/d/view/ridges.gd")
 const Petal = preload("res://art/shared/season/petals.gdshader")
+const Air = preload("res://art/shared/season/air.gd")
 
 static func install(host, stage, trees: Array, thaw: float):
+    if Air.new(stage).ours:  # 바꾼 하늘은 먼 산까지 맡는다
+        _ranges(host, stage, thaw)
+    if stage.data.map in ["e", "f"]:
+        _scatter(host, trees)
+
+static func _ranges(host, stage, thaw: float):
     var name: String = stage.data.map
     var bounds: Rect2 = stage.data.bounds
     var center := bounds.get_center()
@@ -36,8 +43,6 @@ static func install(host, stage, trees: Array, thaw: float):
         var stretch := Vector3(scale_xz, sqrt(scale_xz), scale_xz)
         var basis := Basis(Vector3.UP, seed_angle).scaled(stretch)
         ridge.transform = Transform3D(basis, anchor - basis * Ranges.AXIS)
-    if name in ["e", "f"]:
-        _scatter(host, trees)
 
 static func _angle(key: String, layer: int) -> float:
     return float(posmod(hash(key + "Crags" + str(layer + 1)), 360)) * PI / 180.

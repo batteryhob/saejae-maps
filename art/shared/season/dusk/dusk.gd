@@ -3,6 +3,7 @@ extends "res://art/shared/season/turn.gd"
 ## 나무와 풀과 돌과 물은 한낮의 셰이더를 이 폴더의 빛으로 돌린 사본을 쓴다(turn.gd).
 ## 지형, 충돌, 심은 자리와 수는 읽기만 한다.
 
+const Air := preload("res://art/shared/season/air.gd")
 const HILLS := preload("res://art/shared/season/dusk/hills.gdshader")
 const CROWN := preload("res://art/shared/season/dusk/crown.gdshader")
 const HERBS := preload("res://art/shared/season/dusk/herbs.gdshader")
@@ -23,8 +24,8 @@ const LEAFY := {"k": ["k_fe", "k_lobe", "k_f1"]}
 const DRY_FALL := "k_w5" # 물이 끊긴 폭포가 지나던 벽
 # 볕에 바랜 풀빛. J는 억새너울, K는 응달 골, L은 가장 마른 고갯길이다.
 const TURF := {"j": Color(1.02, 1.0, 0.98), "k": Color(0.98, 0.99, 1.0), "l": Color(1.05, 1.0, 0.94)}
-const SHADE_STEP := 3 # vale 한 칸(12 m)을 나누는 수. 산 그늘의 가장자리는 4 m로 잰다
 const Burn := preload("res://art/shared/season/dusk/burn.gd")
+const Wind := preload("res://art/shared/season/wind.gd")
 # 가뭄에 마른 정도. 성한 풀밭도 J는 아직 풀빛이 남고, L은 온통 밀짚빛이다
 const PARCH := {"j": 0.30, "k": 0.42, "l": 0.80}
 const SMOKE := {"j": 0.0, "k": 0.45, "l": 1.0} # 노을에 섞인 연기
@@ -45,67 +46,28 @@ func _init(map: String) -> void:
 
 # ---- 빛과 공기 ----------------------------------------------------------------
 
-func air(sky: Node) -> void:
-	for node: Node in sky.get_children():
-		if node is WorldEnvironment:
-			var env: Environment = node.environment
-			env.sky.sky_material.shader = SKY
-			env.sky.sky_material.set_shader_parameter("smoke", SMOKE[index])
-			# 아래 둘은 사람과 지물에만 닿는다. 그려진 산수는 제 셰이더가 공기와 그늘을 칠한다.
-			env.ambient_light_color = Color(0.66, 0.74, 0.95)
-			env.fog_light_color = Color(0.72, 0.68, 0.78)
-		elif node is DirectionalLight3D and node.shadow_enabled:
-			node.look_at_from_position(SUN, Vector3.ZERO)
-			node.light_color = Color(1.0, 0.82, 0.58)
-			node.shadow_normal_bias = 4.0 # 낮은 해가 비탈을 스치며 생기는 그림자 빗금을 누른다
-		elif node is DirectionalLight3D:
-			node.hide() # 반대쪽 보조광. 그림자 없이 모든 면에 볕을 더해 남색 그늘을 걷어 낸다
+func air(sky: Air) -> void:
+	if not sky.ours:
+		return
+	var env := sky.world
+	env.sky.sky_material.shader = SKY
+	env.sky.sky_material.set_shader_parameter("smoke", SMOKE[index])
+	# 아래 둘은 사람과 지물에만 닿는다. 그려진 산수는 제 셰이더가 공기와 그늘을 칠한다.
+	env.ambient_light_color = Color(0.66, 0.74, 0.95)
+	env.fog_light_color = Color(0.72, 0.68, 0.78)
+	sky.sun.look_at_from_position(SUN, Vector3.ZERO)
+	sky.sun.light_color = Color(1.0, 0.82, 0.58)
+	sky.sun.shadow_normal_bias = 4.0 # 낮은 해가 비탈을 스치며 생기는 그림자 빗금을 누른다
+	for fill in sky.fills:
+		fill.hide() # 반대쪽 보조광. 그림자 없이 모든 면에 볕을 더해 남색 그늘을 걷어 낸다
 
 
 func ranges(host: Node) -> void:
+	if not host.has_node(^"DistantSpurs"):
+		return # 먼 산까지 바꾼 하늘이다
 	for ridge: MeshInstance3D in host.get_node("DistantSpurs").get_children():
 		ridge.material_override.shader = RANGES
 		ridge.material_override.set_shader_parameter("smoke", SMOKE[index])
-
-
-## 산 그늘. vale의 A에 그 자리에서 해가 비로소 보이는 높이(m)를 적는다. 해 쪽 끝에서부터 한 칸씩 물러나며
-## 앞 칸의 땅과 그 그늘 가운데 높은 쪽을 볕의 기울기만큼 낮춰 넘긴다.
-func shade(vale: Dictionary, ground) -> Dictionary:
-	var image: Image = vale.map.get_image()
-	var frame: Vector4 = vale.bounds
-	var nx := image.get_width() * SHADE_STEP
-	var nz := image.get_height() * SHADE_STEP
-	image.resize(nx, nz, Image.INTERPOLATE_BILINEAR)
-	var cell := frame.z / nx
-	var land := PackedFloat32Array()
-	land.resize(nx * nz)
-	for z in nz:
-		for x in nx:
-			land[z * nx + x] = ground.height(frame.x + (x + 0.5) * cell, frame.y + (z + 0.5) * cell)
-	# 해는 서쪽(-x)에 있다. x가 한 칸 커질 때 해 쪽으로 어긋나는 z의 칸 수
-	var slip := SUN.z / -SUN.x
-	var fall := cell * SUN.y / -SUN.x
-	var edge := PackedFloat32Array()
-	edge.resize(nx * nz)
-	for x in nx:
-		for z in nz:
-			var i := z * nx + x
-			if x == 0:
-				edge[i] = land[i] - 60.0
-				continue
-			var from := clampf(z + slip, 0.0, nz - 1.0)
-			var a := int(from)
-			var b := mini(a + 1, nz - 1)
-			var t := from - a
-			var hill := lerpf(land[a * nx + x - 1], land[b * nx + x - 1], t)
-			var dark := lerpf(edge[a * nx + x - 1], edge[b * nx + x - 1], t)
-			edge[i] = maxf(hill, dark) - fall
-	for z in nz:
-		for x in nx:
-			var c := image.get_pixel(x, z)
-			c.a = edge[z * nx + x]
-			image.set_pixel(x, z, c)
-	return {"map": ImageTexture.create_from_image(image), "bounds": frame}
 
 
 # ---- 불탄 자리 -----------------------------------------------------------------
@@ -202,7 +164,6 @@ const DRIFT := preload("res://art/shared/season/dusk/drift.gdshader")
 # 눈 둘레에 떠도는 조각의 수. x 단풍잎, y 재. 불티는 띄우지 않는다. 비탈의 먹획에 붙은 주홍이다(cinnabar.gdshaderinc)
 # 잎의 수는 상자에 든 전부다. 무리 짓고 솎이고 땅과 벼랑에 가려, J의 보통 시점에는 서른에서 마흔 장이 보인다. K에서는 불이 지나간 비탈로 오를수록 준다
 const AIR := {"j": Vector2i(1000, 0), "k": Vector2i(420, 110), "l": Vector2i(0, 230)}
-const ROOF := 4.2 # 기도굴 안으로는 잎이 들지 않는다(m). frost/flurry.gd와 같은 식이다
 
 ## 단풍잎과 재. 그물 하나를 셰이더가 눈 둘레에 흩는다. 부딪히지 않고 그림자도 없다.
 func stir(host: Node3D) -> void:
@@ -223,7 +184,7 @@ func stir(host: Node3D) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = DRIFT
 	mat.set_shader_parameter("paper", host.PAPER)
-	mat.set_shader_parameter("roofs", _roofs(host.stage))
+	mat.set_shader_parameter("roofs", Wind.roofs(host.stage))
 	host.Vale.dress(mat, host.vale)
 	brand(mat)
 	st.set_material(mat)
@@ -245,16 +206,6 @@ func stir(host: Node3D) -> void:
 	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	view.custom_aabb = AABB(Vector3.ONE * -4000.0, Vector3.ONE * 8000.0) # 셰이더가 눈 곁으로 옮기므로 늘 그린다
 	host.add_child(view)
-
-
-func _roofs(stage: Node) -> PackedVector4Array:
-	var roofs := PackedVector4Array()
-	for part: Node3D in stage.get_node(^"Pieces").get_children():
-		if part.get_meta("kind", "") == "cave":
-			var heart: Vector3 = stage.anchor(part.get_meta("id"))
-			roofs.append(Vector4(heart.x, heart.y + 1.6, heart.z, ROOF))
-	roofs.resize(4)
-	return roofs
 
 
 ## 관목은 땅보다 먼저 서므로 연기와 불의 지도를 나중에 건다. 재 속에서 붉은 움이 돋은 탄 떨기(tan)는 다시 그을리지 않는다.

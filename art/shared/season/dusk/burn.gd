@@ -518,6 +518,8 @@ func _sparked(p: Vector2) -> bool:
 
 
 func _crowded(p: Vector2, room: float) -> bool:
+	if _host.given.any(func(spot: Vector2) -> bool: return spot.distance_squared_to(p) < room * room):
+		return true
 	var cell := Vector2i((p / Grid.SIZE).floor())
 	for z in range(-1, 2):
 		for x in range(-1, 2):

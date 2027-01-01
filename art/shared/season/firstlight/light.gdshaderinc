@@ -88,7 +88,7 @@ vec3 fl_hearth(vec3 at_){
 }
 
 // ss_veil과 같은 두께의 공기와 물안개. 색만 그 시각의 하늘을 따른다. open_은 산 그늘 밖이면 1이다.
-// vale의 A는 그 자리에서 빛이 비로소 닿는 높이(m)다(dawn.gd). 그림자 지도가 끝나는 26–42 m 밖을 이것이 잇는다.
+// vale의 A는 그 자리에서 빛이 비로소 닿는 높이(m)다(vale.gd). 그림자 지도가 끝나는 26–42 m 밖을 이것이 잇는다.
 vec4 fl_veil(vec3 at_,float metres_,vec3 lens_,out float open_){
     vec4 g_=textureLod(vale,(at_.xz-vale_bounds.xy)/vale_bounds.zw,0.);
     open_=mix(1.,smoothstep(-3.,3.,at_.y-g_.a),smoothstep(26.,42.,metres_));

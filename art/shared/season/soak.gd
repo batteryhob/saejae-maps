@@ -4,10 +4,12 @@ extends RefCounted
 ## 그림자 없는 보조광은 사람과 지물에만 비춘다. 칠한 산수에 닿으면 드리운 그늘까지 볕을 더해 걷어 내기 때문이다.
 ## 봄볕(bloom/spring.gd), 장마(monsoon/monsoon.gd), 한겨울(frost/flurry.gd)이 함께 쓴다.
 
+const Air := preload("res://art/shared/season/air.gd")
 const BARE := 2  # 산수 붓을 쓰지 않는 그림의 렌더 레이어. 사람과 지물에만 비출 빛을 이것으로 가른다
 
 var paints := {}  # 돌린 재질과, 부르는 쪽이 더 올린 재질
 var _stage: Node3D
+var _sky: Air
 var _light: RefCounted  # turn.gd를 이은 그 철의 빛. 심을 때 이미 돌린 철(M–O)은 비우고, 그림만 가른다
 var _ink: RefCounted  # ink.gd. 몸에 딸린 먹선은 몸을 돌린 뒤 새로 뜬다
 var _met: Array  # 아직 살피지 않은 그림
@@ -20,9 +22,9 @@ func _init(stage: Node3D, light: RefCounted = null, ink: RefCounted = null) -> v
 	_ink = ink
 	_met = stage.find_children("*", "GeometryInstance3D", true, false)
 	stage.get_tree().node_added.connect(_meet)
-	for node: Node in stage.get_node(^"Sky").get_children():
-		if node is DirectionalLight3D and not node.shadow_enabled:
-			node.light_cull_mask = BARE
+	_sky = Air.new(stage)
+	for fill in _sky.fills:
+		fill.light_cull_mask = BARE
 
 
 func _meet(node: Node) -> void:
@@ -36,7 +38,7 @@ func gather() -> bool:
 		return false
 	var before := paints.size()
 	for view in _met:
-		if not is_instance_valid(view) or not _stage.is_ancestor_of(view):
+		if not is_instance_valid(view) or not _stage.is_ancestor_of(view) or _sky.keeps(view):
 			continue
 		var worn: Array = [view.material_override]
 		var mesh: Mesh = null
@@ -52,7 +54,7 @@ func gather() -> bool:
 		var painted := false
 		for coat: Material in worn:
 			painted = take(coat) or painted
-		if not painted:
+		if not painted and _sky.ours:  # 바꾼 하늘에는 가를 보조광이 없다
 			view.layers |= BARE
 	_met.clear()
 	return paints.size() > before

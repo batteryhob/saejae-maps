@@ -2,11 +2,11 @@ extends Node3D
 # D environment on the ground Skin. The map owns gameplay, camera and HUD.
 const PAPER = preload("res://art/shared/hanji.png")
 const LAND = preload("res://art/d/looks/light/pigment.gdshader")
-const CLOUDS = preload("res://art/d/looks/light/summer.gdshader")
 const RECT = Rect2(-240,-432,474,726)
 const PX = 2
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
 const Vale = preload("res://art/shared/season/vale.gd")
+const Air = preload("res://art/shared/season/air.gd")
 var line = preload("res://art/shared/season/ink.gd").new() # 큰 형태를 두르는 먹선
 var rooting # 줄기의 물감마다 거는 땅. 밑동이 이것을 따라 앉는다(art/shared/rooting.gd)
 const TILE = StreamGrid.SIZE
@@ -94,7 +94,7 @@ func _ready():
 	if not level or level.data.map!="d" or get_parent().get_meta(&"saejae_season","")!="spring":
 		push_error("D layout needs the D spring ground host")
 		return
-	if not level.snapshot().playable: await level.playable
+	if not level.is_playable(): await level.playable
 	# A scene change takes the map out of the tree at once and frees it only at
 	# the end of the frame. In between a wait still returns, without a world.
 	if not is_inside_tree():return
@@ -119,7 +119,7 @@ func _ready():
 	preload("res://art/shared/hydro/d_water.gd").install(water_fx,level,[shader_land,shader_rock,backdrop])
 	plant_ledge()
 	cliff_meadow=preload("res://art/d/fall/foot.gd").new().build(self)
-	preload("res://art/d/view/ridges.gd").new().build(scenery)
+	if Air.new(level).ours:preload("res://art/d/view/ridges.gd").new().build(scenery) # 바꾼 하늘은 먼 산까지 맡는다
 	outline()
 	settle_mist()
 	active_style="light"
@@ -168,9 +168,13 @@ func paint():
 		var skin=piece.get_node_or_null("Skin")
 		if not skin:continue
 		if kind=="pine":
-			# d_pine1.tscn brings the shared mesh, still in its originals.
-			for tree in skin.find_children("*","MeshInstance3D",true,false):
-				for i in tree.mesh.get_surface_count():tree.set_surface_override_material(i,own(tree.mesh.surface_get_material(i)))
+			# d_pine1.tscn brings the shared mesh, still in its originals. Only the paints
+			# the grove shares become D's copies. What the scene dyed itself stays as it is.
+			for tree in [skin]+skin.find_children("*","MeshInstance3D",true,false):
+				if not tree is MeshInstance3D:continue
+				for i in tree.get_surface_override_material_count():
+					var paint=tree.mesh.surface_get_material(i)
+					if tree.get_surface_override_material(i)==null and copies.has(paint):tree.set_surface_override_material(i,own(paint))
 			continue
 		# 기도굴은 제 채색과 먹선을 쓰고 산으로 잇는 암반만 벼랑의 붓을 받는다.
 		if skin.has_method(&"dress_bank"):
@@ -183,29 +187,10 @@ func paint():
 			line.trace(surface,kind,true)
 			applied[kind]=applied.get(kind,0)+1
 	print("MESHES ",applied)
-	var sky=level.get_node("Sky")
-	for node in sky.get_children():
-		if node is WorldEnvironment:
-			# Only props and actors still take this fog. It fades them to paper.
-			var env=node.environment
-			env.fog_density=.0028
-			env.fog_light_color=Color("e9e4d6")
-			env.fog_sky_affect=0.
-			env.background_mode=Environment.BG_SKY
-			env.sky=Sky.new()
-			env.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED
-			var clouds=ShaderMaterial.new()
-			clouds.shader=CLOUDS
-			clouds.set_shader_parameter("paper",PAPER)
-			clouds.set_shader_parameter("elevation",-.052)
-			env.sky.sky_material=clouds
-		if node is DirectionalLight3D and node.shadow_enabled:
-			node.rotation_degrees=Vector3(-63.,-49.,0.)
-			node.directional_shadow_max_distance=34.
-			node.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-			# Without this the two cascades meet in a straight seam on the ground.
-			node.directional_shadow_blend_splits=true
-		if node is MeshInstance3D:node.material_override=backdrop # 배경이라 먹선을 두르지 않는다
+	var air=Air.new(level)
+	for ridge in air.hills:ridge.material_override=backdrop # 배경이라 먹선을 두르지 않는다
+	air.open(.0028,34.,0.)
+	if air.ours:air.sun.rotation_degrees=Vector3(-63.,-49.,0.)
 
 # The outline follows the shader of its plant, and clears the walker with it.
 func outline():
