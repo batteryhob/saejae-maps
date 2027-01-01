@@ -9,7 +9,7 @@ import os
 import struct
 import subprocess
 import sys
-from multiprocessing import Pool
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')  # 작은 행렬뿐이라 나무마다 한 가닥이 빠르다
@@ -53,8 +53,8 @@ def main():
     if any(out.iterdir()):
         parser.error(f'{out}이 비어 있지 않다')
     jobs = [(kind, form, lod, out) for kind in kinds for form in range(3) for lod in range(3)]
-    with Pool() as pool:
-        pool.map(make, jobs, chunksize=1)
+    with ProcessPoolExecutor() as pool:  # 일하던 프로세스가 죽으면 기다리지 않고 오류로 멈춘다
+        list(pool.map(make, jobs))
     if len(list(out.glob('*.bin'))) != len(jobs):
         sys.exit('짓지 못한 그물이 있다')
     print(f'{len(jobs)}개를 지었다')

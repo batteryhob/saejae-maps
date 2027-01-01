@@ -12,13 +12,16 @@ import os
 import struct
 import sys
 from collections import Counter, defaultdict
+from concurrent.futures import BrokenExecutor, ProcessPoolExecutor
 from functools import partial
 from math import cos, degrees, pi, radians, sin
-from multiprocessing import Pool
 from pathlib import Path
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np  # noqa: E402
+
+sys.path.append(str(Path(__file__).resolve().parent))
+import hold  # noqa: E402
 
 FULL = [f'{kind}_{lod}_{form}' for kind in ('pine', 'oak', 'cherry', 'maple', 'gold', 'zelkova', 'willow', 'hornbeam', 'birch')
         for form in range(5) for lod in range(3)]  # 게임에 싣는 그물. 아홉 수종의 수형 0~4를 세 거리로 둔다
@@ -27,7 +30,7 @@ UNIT = {'birch': .216}  # 정점 색이 1일 때의 반지름(m). 나머지 수�
 WHAT = {
     'loose': '가지 밑이 부모에서 떨어졌다', 'girth': '가지 밑이 부모보다 굵다', 'bend': '한 마디에서 심하게 꺾였다',
     'open': '관의 잘린 끝이 드러났다', 'edge': '띠가 옆에서 사라진다', 'crack': '이어진 띠가 어긋났다',
-    'drift': '굵은 가지가 근경과 다른 데를 지난다', 'leaf': '잎자루가 가지에서 떨어졌다', 'shape': '관도 띠도 아닌 조각이다',
+    'drift': '굵은 가지가 근경과 다른 데를 지난다', 'leaf': '잎 뭉치가 가지에서 떨어졌다', 'hair': '가지에 털 같은 잔가지가 남았다', 'shape': '관도 띠도 아닌 조각이다',
     'neck': '뿌리의 목이 없거나 줄기와 뿌리의 점에서 떨어졌다', 'roots': '뿌리가 셋에서 다섯이 아니거나 근경과 다르다'}
 LIMIT = {
     'loose': .012,               # 가지 밑이 부모의 겉에서 떨어져도 되는 거리(m). 관은 제 반지름의 절반을 더한다(slack)
@@ -38,7 +41,8 @@ LIMIT = {
     'edge': .45,                 # 옆에서 본 띠의 폭. 제 폭에 견준다
     'crack': .004,               # 이어진 띠의 모서리가 어긋나도 되는 거리(m). 그 자리 반지름의 절반을 더한다
     'drift': (.10, .14),         # 중경과 원경의 굵은 가지가 근경에서 벗어나는 거리(m)
-    'leaf': .30,                 # 잎자루가 가지의 겉에서 떨어진 거리(m)
+    'leaf': (hold.REACH, .06, .08),  # 거리마다 뭉치의 잎끼리, 또 그 잎과 가지 사이에 벌어져도 되는 틈(m). 중경은 가지의 모가 적어 살이 얇고, 원경은 굽이를 7 cm까지 편다
+    'hair': (.009, .0235, .11),  # 이보다 가는 가지(m), 여기까지 굵어도 끝이 앞의 값보다 가늘게 뾰족한 가지(m), 난 데의 굵기에 견주어 이보다 가는 가지는 털로 본다
     'neck': .0005,               # 목의 양 끝이 줄기와 뿌리의 점에서 떨어진 거리(m). 밑동 셰이더가 점마다 땅을 짚으므로 같은 자리의 점이라야 함께 움직인다
     'roots': (3, 5),             # 밑동 하나에서 나오는 뿌리의 수
     'tip': .01,                  # 중경과 원경의 뿌리 끝이 근경의 그 뿌리에서 벗어나는 거리(m)
@@ -62,24 +66,6 @@ def load(file):
     if at != len(raw) or len(out) != 2 or not all(len(s['i']) and len(s['i']) % 3 == 0 and s['i'].max() < len(s['v']) and np.isfinite(s['v']).all() for s in out):
         raise ValueError(f'{file}은 줄기와 잎 두 겉면으로 된 그물이 아니다')
     return out
-
-
-def islands(points, order):
-    """색인으로 이어진 조각. 조각마다 정점 번호를 차례로 돌려준다."""
-    first = list(range(points))
-
-    def top(i):
-        while first[i] != i:
-            first[i] = first[first[i]]
-            i = first[i]
-        return i
-    for a, b, c in order.reshape(-1, 3).tolist():
-        a, b, c = top(a), top(b), top(c)
-        first[a] = first[b] = first[c] = min(a, b, c)
-    out = defaultdict(list)
-    for i in range(points):
-        out[top(i)].append(i)
-    return [np.array(x) for x in out.values()]
 
 
 def weave(p, order):
@@ -202,7 +188,7 @@ class Tree:
         mesh = self.wood
         unit, girth = UNIT.get(self.kind, .30), 0 if self.kind in UNIT else 1
         self.order, self.odd, whole = mesh['i'].reshape(-1, 3), [], []
-        parts, home = islands(len(mesh['v']), mesh['i']), np.empty(len(mesh['v']), int)
+        parts, home = hold.islands(len(mesh['v']), mesh['i']), np.empty(len(mesh['v']), int)
         for k, pick in enumerate(parts):
             home[pick] = k
         mine = home[self.order[:, 0]]
@@ -285,6 +271,7 @@ class Tree:
         self.ends(note)
         self.necks(note)
         self.stalks(note)
+        self.hairs(note)
         if near is not None:
             self.drift(note, near)
         if baked or self.lod < 2 or self.rooted.any():
@@ -412,17 +399,27 @@ class Tree:
                 note('roots', mine[far.argmax()], far.max(), LIMIT['tip'])
 
     def stalks(self, note):
-        """잎자루. 잎의 조각마다 밑이 가지에 닿는지 본다."""
-        v, alpha = self.leaf['v'], self.leaf['c'][:, 3]
-        # 솔의 바늘과 바늘받침(A가 절반 아래)은 잎 다발 위에 꽂히므로 빼고 잰다
-        for part in islands(len(v), self.leaf['i']):
-            if self.kind == 'pine' and alpha[part[0]] <= .5:
-                continue
-            foot = v[part[:2]].mean(0) if len(part) in (4, 6) else v[part[0]]
-            far, r, _ = self.lines.near(foot)
-            gap = float((far - r).min())
-            if gap > LIMIT['leaf']:
-                note('leaf', foot, gap, LIMIT['leaf'])
+        """잎 뭉치마다 제 잎을 딛고 나무에 닿는지 셰이더가 휘는 세 자세에서 잰다(hold.py). 한 뭉치의 잎은 빛깔(G)이 같다.
+        자작은 잎마다 빛깔이 달라 뭉치를 가릴 수 없으므로 어느 잎을 딛든 이어진 것으로 본다. 자리는 휘기 전의 것을 적는다."""
+        v, limit, told = self.leaf['v'], LIMIT['leaf'][self.lod], set()
+        for pose in hold.POSES:
+            leaf = hold.Leaf(hold.bent(v, pose), self.leaf['i'], hold.bent(self.wood['v'], pose)[self.order])
+            if pose == hold.POSES[0]:
+                stem, hue = leaf.stem, self.leaf['c'][[x[0] for x in leaf.parts], 1] * (self.kind != 'birch')
+            for some in leaf.adrift(hue, limit):
+                if told.isdisjoint(some):  # 한 묶음은 처음 걸린 자세에서 한 번만 적는다
+                    note('leaf', stem[some].mean(0), leaf.lift(some, hue), limit)
+                told.update(some)
+
+    def hairs(self, note):
+        """줄기와 가지의 윤곽 밖으로 털처럼 비어져 나온 잔가지. 먹선을 끊으므로 잎이 앉을 자리만 적고 그리지 않는다(sprig, prune)."""
+        thin, slim, share = LIMIT['hair']
+        for limb in self.boughs:
+            tip, host = float(limb.r[-1]), self.parent(limb)[0]
+            if limb.size < thin or limb.size < slim and tip < min(thin, .6 * limb.size):  # 수관을 든 가지는 가늘어도 끝이 뭉툭하다
+                note('hair', limb.c[-1], tip, thin, limb.size)
+            elif limb.size < share * host:
+                note('hair', limb.c[-1], limb.size / host, share, limb.size)
 
     def drift(self, note, near):
         """굵은 가지의 속심이 근경에서 벗어난 거리. 서로 견준다."""
@@ -480,9 +477,9 @@ def one(work, job):
 
 
 def every(work, jobs):
-    """일마다 결과 하나씩. pool.map은 일에서 새어 나온 StopIteration을 목록의 끝으로 여겨 그 일을 소리 없이 빼므로 오류로 바꾼다."""
-    with Pool() as pool:
-        return pool.map(partial(one, work), jobs, chunksize=1)
+    """일마다 결과 하나씩. 일하던 프로세스가 죽으면(메모리가 모자랄 때) 기다리지 않고 BrokenExecutor로 멈춘다."""
+    with ProcessPoolExecutor() as pool:
+        return list(pool.map(partial(one, work), jobs))
 
 
 def study(job):
@@ -563,14 +560,16 @@ def report(folder, names=(), against=None, out=None, full=False):
 # ---- 검사의 검사 ----
 
 TRIALS = {'loose': ('oak_0_0', 'zelkova_1_0'), 'girth': ('oak_0_0', 'zelkova_0_1', 'pine_1_2'), 'bend': ('oak_0_0', 'zelkova_0_0', 'birch_1_1'),
-          'open': ('oak_0_0', 'zelkova_0_0', 'pine_1_1'), 'edge': ('maple_1_0', 'willow_1_1'), 'crack': ('cherry_0_0', 'cherry_0_1'),
-          'drift': ('oak_1_0', 'zelkova_1_2', 'pine_2_0', 'birch_2_1'), 'leaf': ('oak_0_0', 'pine_2_0'), 'shape': ('oak_0_0', 'birch_2_0'),
+          'open': ('oak_0_0', 'zelkova_0_0', 'pine_1_1'), 'edge': ('maple_1_0', 'willow_2_0'), 'crack': ('cherry_1_0', 'oak_2_1'),
+          'drift': ('oak_1_0', 'zelkova_1_2', 'pine_2_0', 'birch_2_1'), 'leaf': ('oak_0_0', 'pine_2_0', 'maple_0_1', 'pine_0_2', 'pine_1_2'), 'shape': ('oak_0_0', 'birch_2_0'),
+          'hair': ('oak_0_0', 'birch_1_1'),
           'neck': ('zelkova_0_0', 'pine_0_1'), 'roots': ('zelkova_0_1', 'oak_1_0')}
 
 # 수형 3·4에는 그 그물에만 있는 짜임(엇갈린 두 장, 이은 띠, 관 끝을 막은 점)을 망가뜨리는 시험을 둔다
 TRIALS_HABIT = {'loose': ('zelkova_1_3', 'hornbeam_1_3'), 'girth': ('zelkova_1_3', 'hornbeam_1_3'), 'bend': ('hornbeam_1_3', 'zelkova_2_3'),
                 'open': ('zelkova_1_4', 'hornbeam_1_3'), 'edge': ('birch_2_3',), 'crack': ('zelkova_1_3', 'zelkova_2_3'),
-                'drift': ('zelkova_1_4', 'hornbeam_1_3'), 'leaf': ('birch_1_4', 'zelkova_2_3'), 'shape': ('zelkova_1_3', 'gold_2_4'),
+                'drift': ('zelkova_1_4', 'hornbeam_1_3'), 'leaf': ('birch_0_3', 'oak_1_4', 'zelkova_2_3'), 'shape': ('zelkova_1_3', 'gold_2_4'),
+                'hair': ('gold_0_4', 'willow_2_4'),
                 'neck': ('gold_0_4', 'hornbeam_0_3'), 'roots': ('birch_0_3', 'willow_1_4')}
 
 
@@ -589,13 +588,6 @@ def spoil_habit(tree, what):
         limb = next(x for x in strips if len(x.c) > 2)
         k = 1 + limb.joined  # 이은 띠는 앞 조각의 끝줄 다음부터다
         v[limb.pick[2 * k:]] = (limb.rows[k:] - limb.c[k:, None] + limb.c[k] + (limb.at[k:] - limb.at[k])[:, None, None] * side(limb)).reshape(-1, 3)
-    elif what == 'crack':  # 첫 마디 뒤의 조각에서 첫 줄을 넓힌다. 처음부터 이어진 띠는 거기서 끊어 뒤 조각을 만든다
-        limb = next(x for x in strips if len(x.c) > 2 and np.linalg.norm(tree.bases - x.c[1], axis=1).min() > 1e-3)
-        at = limb.pick[4]
-        if not limb.joined:
-            tree.wood.update({k: np.insert(tree.wood[k], at, tree.wood[k][at - 2:at], 0) for k in ('v', 'n', 'uv', 'c')})
-            tree.wood['i'] = (order + 2 * (order.max(1) >= at)[:, None]).ravel()
-        tree.wood['v'][at:at + 2] = limb.c[1] + 4. * (limb.rows[1] - limb.c[1])
     elif what == 'open':  # 굵은 끝을 막은 삼각형을 모두 걷는다
         limb = next(x for x in lids if x.r[-1] > 1.1 * LIMIT['open'][tree.lod])
         tree.wood['i'] = order[(order != limb.pick[-1] + 1).all(1)].ravel()
@@ -635,15 +627,29 @@ def spoil(tree, what):
     elif what == 'edge':  # 띠를 눕힌다
         limb = next(x for x in strips if x.size > .015 and np.abs(np.diff(x.c, axis=0)[:, 1]).max() < .5 * np.linalg.norm(np.diff(x.c, axis=0), axis=1).min())
         v[limb.pick] = (limb.c[:, None] + np.array([-1., 1.])[None, :, None] * side(limb) * limb.size).reshape(-1, 3)
-    elif what == 'crack':  # 이어받은 띠의 첫 줄을 넓힌다
-        tips = {tuple(np.round(x.c[-1], 3)): unit(x.c[-1] - x.c[-2]) for x in tree.boughs if not x.tube}
-        limb = next(x for x in strips if tips.get(tuple(np.round(x.c[0], 3)), np.zeros(3)) @ unit(x.c[1] - x.c[0]) > .6
-                    and sum(np.linalg.norm(o.c[0] - x.c[0]) < 1e-3 for o in tree.beside(x)) == 1)
-        v[limb.pick[:2]] = limb.c[0] + 4. * (limb.rows[0] - limb.c[0])
+    elif what == 'crack':  # 첫 마디 뒤의 조각에서 첫 줄을 넓힌다. 처음부터 이어진 띠는 거기서 끊어 뒤 조각을 만든다
+        limb = next(x for x in sorted(tree.boughs, key=lambda x: -x.size) if not x.tube and len(x.c) > 2 and np.linalg.norm(tree.bases - x.c[1], axis=1).min() > 1e-3)
+        at = limb.pick[4]
+        if not limb.joined:
+            tree.wood.update({k: np.insert(tree.wood[k], at, tree.wood[k][at - 2:at], 0) for k in ('v', 'n', 'uv', 'c')})
+            tree.wood['i'] = (tree.order + 2 * (tree.order.max(1) >= at)[:, None]).ravel()
+        tree.wood['v'][at:at + 2] = limb.c[1] + 4. * (limb.rows[1] - limb.c[1])
     elif what == 'drift':  # 가지 가운데를 옆으로 부풀린다
         v[tubes[0].pick] = (tubes[0].rows + .9 * np.sin(np.linspace(0., pi, len(tubes[0].c)))[:, None, None] * side(tubes[0])).reshape(-1, 3)
-    elif what == 'leaf':
-        tree.leaf['v'][:4] += [0., 9., 0.]
+    elif what == 'leaf':  # 0·3번은 잎 하나를 9 m, 1·4번은 맨 위의 뭉치를 통째로 1 m 띄우고, 2번은 맨 나중에 놓은 받침을 밑동만 남기고 자른다
+        leaf, hue, limb = tree.leaf['v'], tree.leaf['c'][:, 1], tree.boughs[-1]
+        if int(tree.form) % 3 == 0:
+            leaf[hold.islands(len(leaf), tree.leaf['i'])[0]] += [0., 9., 0.]
+        elif int(tree.form) % 3 == 1:
+            leaf[hue == hue[leaf[:, 1].argmax()]] += [0., 1., 0.]
+        else:
+            v[limb.pick] = limb.c[0] + .2 * (v[limb.pick] - limb.c[0])
+    elif what == 'hair':  # 가장 가는 가지의 끝을 바늘처럼 깎는다. 수형 3·4는 줄기에서 난 가지 하나를 맹아처럼 줄인다
+        habit = int(tree.form) >= HABIT
+        limb = max(tree.boughs, key=lambda x: tree.parent(x)[0]) if habit else min(tree.boughs, key=lambda x: x.size)
+        thin = np.full(len(limb.c), .1 * tree.parent(limb)[0] / limb.size) if habit else np.linspace(1., .2, len(limb.c))
+        v[limb.pick] = (limb.c[:, None] + thin[:, None, None] * (limb.rows - limb.c[:, None])).reshape(-1, 3)
+        c[limb.pick] *= np.repeat(thin, limb.wide)[:, None]
     elif what == 'shape':  # 세 점짜리 조각을 더한다
         tree.wood['i'] = np.r_[tree.wood['i'], np.arange(3) + len(v)]
         tree.wood.update({k: np.r_[tree.wood[k], tree.wood[k][:3]] for k in ('v', 'n', 'uv', 'c')})
@@ -703,7 +709,7 @@ def main():
         if args.self_test:
             return 1 if selftest(args.folder) else 0
         count = report(args.folder, args.names, args.against, args.out, args.full)
-    except (OSError, ValueError) as fault:
+    except (OSError, ValueError, BrokenExecutor) as fault:
         print(fault, file=sys.stderr)
         return 2
     if count is None:

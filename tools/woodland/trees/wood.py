@@ -3,6 +3,8 @@
 - 굵기: 가지는 부모보다 가늘고, 끝에 단 가지를 받칠 만큼 끝이 굵다(fit).
 - 이음새: 줄기 끝은 가장 곧게 뻗은 가지가 이어받고, 옆 가지의 밑은 부모의 겉을 따라 벌어져 살에 스민다(_seat).
 - 가는 가지: 마디가 이어진 띠로 그리고, 띠를 세워 옆에서 보아도 사라지지 않게 한다(_ribbon).
+- 잔가지: 잎이 앉을 마디와 굵기만 적고 그리지 않는다(sprig).
+- 받침: 잎 뭉치가 제 가지에서 떠 있으면 가지 끝을 뭉치 속까지 한 줄만 이어 준다(prop). 얼마나 떴는지는 hold.py로 잰다.
 
 길이는 m, 각은 라디안이다. lod는 거리 0(근경)·1(중경)·2(원경)다.
 """
@@ -10,6 +12,8 @@ from math import cos, pi, sin, sqrt, tau
 import struct
 
 import numpy as np
+
+import hold
 
 X, Y, Z = np.eye(3)
 FORK = .80  # 옆 가지 밑의 굵기. 부모의 그 자리에 견준 상한
@@ -119,14 +123,15 @@ class Skin:
 
 class Limb:
     """가지 하나. size는 수종 파일이 적은 본디 굵기다. 거리마다 그리는 방법은 이것으로 고른다."""
-    def __init__(self, points, radii, root):
+    def __init__(self, points, radii, root, drawn):
         assert len(points) == len(radii)
         self.p = [np.asarray(p, dtype=np.float64) for p in points]
         self.r = [float(r) for r in radii]
-        self.root, self.size = root, max(self.r)
+        self.root, self.drawn, self.size = root, drawn, max(self.r)
         self.host, self.knot = None, 0  # 부모 가지와 그 마디
         self.kids = []
         self.lead, self.leads = None, False  # lead: 끝을 이어받은 가지. leads: 부모의 끝을 이어받았다
+        self.next = None  # 그 가운데 그리는 것. 끝을 이어받은 것이 잔가지면 비고, 받침을 놓으면 받침이다
         self.phase, self.start = 0., 0.
         self.rings = self.tail = self.up = None
         self.mesh = Surface()
@@ -151,13 +156,14 @@ class Wood:
         self.limbs = []
         self.seat = {}  # 마디의 자리 → (가지, 마디 번호)
         self.load = {}  # 그 자리의 잎과 잔가지가 바라는 굵기
+        self.clumps = []  # 잎 뭉치마다 (든 가지, 달린 마디, 잎 색인의 처음과 끝)
         self.wood = Surface()
 
     # ---- 적기 ----
 
-    def branch(self, points, radii, root=False):
+    def branch(self, points, radii, root=False, drawn=True):
         """가지 하나를 적는다. 첫 점은 이미 적은 가지의 마디여야 한다. 뿌리는 줄기와 떨어진 관이다."""
-        limb = Limb(points, radii, root)
+        limb = Limb(points, radii, root, drawn)
         if self.limbs and not root:
             limb.host, limb.knot = self.seat[key(points[0])]
             limb.host.kids.append(limb)
@@ -169,6 +175,26 @@ class Wood:
         limb.phase = self.spin(limb)
         self.limbs.append(limb)
         return points
+
+    def sprig(self, points, radii):
+        """잎 다발 속의 잔가지. 잎이 앉을 마디와, 다발을 든 가지 끝의 굵기와 방향을 정할 뿐 그리지 않는다.
+        화면에서 한 점보다 가늘어 가지 끝의 털이나 끊긴 줄로 보이고, 굵은 가지에 두른 먹선도 그 자리에서 끊는다."""
+        return self.branch(points, radii, drawn=False)
+
+    def clump(self, lay, foot, *rest):
+        """가지의 마디 foot에 잎 한 뭉치를 단다(lay). 어느 잎이 어느 가지의 것인지 적어 두어 뜬 뭉치를 받칠 때 쓴다."""
+        first = len(self.leaf.order)
+        lay(foot, *rest)
+        self.clumps.append((*self.seat[key(foot)], first, len(self.leaf.order)))
+
+    def prop(self):
+        """제 가지에 닿지 않는 잎 뭉치를 받친다. 가지가 자라던 쪽으로 이어져 잎자루가 모인 자리에서 뭉툭하게 끝난다."""
+        leaf = np.array(self.leaf.points)[:, :3], np.array(self.leaf.order)
+        for k, points, radii in hold.props([(x.p, x.r, x.p[knot], *span) for x, knot, *span in self.clumps], *leaf):
+            self.branch(points, radii)
+            limb = self.limbs[-1]
+            if limb.knot == limb.host.last and not limb.host.next:
+                limb.host.next, limb.leads = limb, True
 
     # ---- 굵기 ----
 
@@ -193,7 +219,7 @@ class Wood:
                 heir = max(ends, key=lambda k: k.r[0] * (.25 + max(0., unit(k.p[1] - k.p[0]) @ way)))
                 # 끝에 하나만 달렸으면 많이 꺾여도 이어받는다
                 if unit(heir.p[1] - heir.p[0]) @ way > (.4 if len(ends) > 1 else .1):
-                    limb.lead, heir.leads = heir, True
+                    limb.lead, limb.next, heir.leads = heir, heir if heir.drawn else None, True
             for k in limb.kids:
                 here = limb.r[k.knot]
                 cap = here if k.leads else here * (SIDE if k.knot == limb.last else FORK)
@@ -205,13 +231,15 @@ class Wood:
 
     def build(self):
         self.fit()
+        if self.lod < 2:  # 원경의 잎판은 모두 가지 끝에서 난다
+            self.prop()
         for limb in self.limbs:
-            limb.style = self.style(limb)  # 'tube', 띠의 장수, 또는 0
+            limb.style = self.style(limb)  # 'tube', 띠의 장수, 또는 0. 그리지 않는 잔가지도 정해 둔다. 그것이 이어받은 가지의 끝은 그쪽으로 눕는다
         done = set()
         for limb in self.limbs:
             # 옆 가지는 부모와 부모를 이어받은 가지의 겉에 앉으므로 그 둘을 먼저 만든다
-            for x in (limb.host and limb.host.lead, limb):
-                if x and id(x) not in done:
+            for x in (limb.host and limb.host.next, limb):
+                if x and x.drawn and id(x) not in done:
                     done.add(id(x))
                     if x.style == 'tube':
                         self._tube(x)
@@ -304,7 +332,7 @@ class Wood:
                 k = self.dot(limb, sf, q, face, j / sides, limb.start + at, r, b)
                 if i and j:
                     sf.quad(k - sides - 2, k - 1, k, k - sides - 1)
-        heir = self.sides(limb.lead) if limb.lead and limb.lead.style == 'tube' else 0
+        heir = self.sides(limb.next) if limb.next and limb.next.style == 'tube' else 0
         if not limb.root and limb.r[-1] > self.LID[self.lod] and heir < .7 * sides:
             first = len(sf.points) - 1 - sides
             for j in range(1, sides - 1):
@@ -317,7 +345,7 @@ class Wood:
         치마의 고리들, 그 위에 이어지는 고리와 그 방향을 돌려준다.
         """
         fine = self.course(limb, fine=True)
-        skin = Skin([limb.host] + ([limb.host.lead] if limb.host.lead and limb.host.lead.style == 'tube' else []),
+        skin = Skin([limb.host] + ([limb.host.next] if limb.host.next and limb.host.next.style == 'tube' else []),
                     limb.p[0], 3.5 * limb.host.r[limb.knot] + 6. * limb.r[0])
         s, r = (np.array([x[k] for x in fine]) for k in (2, 1))
         high = skin.near(np.array([x[0] for x in fine]))[0]

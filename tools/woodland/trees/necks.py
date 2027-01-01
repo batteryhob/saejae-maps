@@ -187,7 +187,7 @@ def fill(file):
             tri = tri[:, [0, 2, 1]]
         order, points = np.r_[order, tri + count + len(points)], np.r_[points, flat]
     if made:
-        # 이보다 낮으면 접지 검사가 뿌리로 읽고, 높으면 K·L의 탄 나무(burn.gd)가 줄기의 표본으로 읽는다
+        # 이보다 낮으면 접지 검사가 뿌리로 읽고, 높으면 K·L 고사목의 배치 검사(audit/snags.gd)가 가지로 읽는다
         assert np.isfinite(points).all() and points[:, 1].min() > -.1 and points[:, 1].max() < 1.2
         file.write_bytes(raw[:4] + struct.pack('<III', name, count + len(points), total + order.size) + raw[16:b]
                          + points.astype('<f4').tobytes() + raw[b:c] + order.astype('<u4').tobytes() + raw[c:])

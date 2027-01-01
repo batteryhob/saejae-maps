@@ -1,6 +1,7 @@
 """수종마다 잎을 다는 법. 수관의 중심(Habit.crowns)과 늘어진 가지(Habit.whips)에 잎판을 붙인다.
 
-잎판의 밑은 늘 잔가지의 마디에 닿는다. 점의 색은 물감이 읽는 뜻 그대로다. R 밝기, G 뭉치마다의 빛깔, B 바람을 타는 몫,
+잎판의 밑은 뭉치 속 잔가지의 마디에 놓되 그 잔가지는 그리지 않는다. 화면에서 한 점보다 가늘어 가지 끝의 털이나 끊긴 줄로 보이고, 굵은 가지에 두른
+먹선도 그 자리에서 끊는다. 그래서 뜬 뭉치는 Skin.prop이 받친다. 점의 색은 물감이 읽는 뜻 그대로다. R 밝기, G 뭉치마다의 빛깔, B 바람을 타는 몫,
 A 잎판 1(느티·서어·버들은 겨울에도 남는 것 1, 지는 것 .66, 늘어진 것 .4와 .11)이고 솔의 덩이와 꽃잎처럼 그물로 빚은 것은 .5보다 작다.
 멀어지면 잎판의 수만 준다. 씨앗이 뭉치마다 달라 한 뭉치를 고쳐도 다른 뭉치는 그대로다.
 """
@@ -18,17 +19,17 @@ GINKGO = {"shoot": (0, 0, 640, 640, 320, 1024, 640), "spur": (640, 0, 1024, 384,
 
 def dress(skin):
     how = {"pine": pine, "birch": birch, "gold": ginkgo, "zelkova": tuft, "hornbeam": tuft, "willow": tuft}.get(skin.kind, broad)
-    for i, (p, size, az, tilt, light, limb, k) in enumerate(skin.h.crowns):
-        skin.held = limb.r[k]
-        how(skin, p, size, az, tilt, light, Random(skin.h.seed + i * 3467 + 73103).uniform)
     hang = {"willow": tassels, "cherry": blossoms}.get(skin.kind)
-    for i, (p, size, az, fall, light, limb, k) in enumerate(skin.h.whips):
-        skin.held = limb.r[k]
-        hang(skin, p, size, az, fall, light, Random(skin.h.seed + i * 211 + 40257).uniform)
+    for lay, rows, step, start in (how, skin.h.crowns, 3467, 73103), (hang, skin.h.whips, 211, 40257):
+        for i, (p, size, az, lie, light, limb, k) in enumerate(rows):
+            if limb.drawn:
+                first = len(skin.leaf.order)
+                lay(skin, p, size, az, lie, light, Random(skin.h.seed + i * step + start).uniform)
+                skin.clumps.append((limb, p, first, len(skin.leaf.order)))
 
 
 def card(skin, base, tip, width, roll, normal, key, hue, cell=None, bow=0.0, back=False, wind=(0.0, 1.0)):
-    """그림판 한 칸을 밑에서 끝으로 세운다. 밑의 가운데가 잔가지에 닿는다."""
+    """그림판 한 칸을 밑에서 끝으로 세운다. base가 잎자루의 밑이다."""
     x0, y0, x1, y1, root, wide, tall = cell or SPRAY[skin.kind]
     way = unit(tip - base)
     flat = unit(np.cross(way, Y if abs(way[1]) < 0.95 else Z))
@@ -44,29 +45,6 @@ def card(skin, base, tip, width, roll, normal, key, hue, cell=None, bow=0.0, bac
             k = sheet.add(mid + across * s * width, n, x / wide, (y1 + (y0 - y1) * t) / tall, key + 0.17 * t, hue, wind[0] + (wind[1] - wind[0]) * t)
         if t:
             sheet.quad(k - 3, k - 1, k, k - 2)
-
-
-def twig(skin, at, r, held=None):
-    """잎 뭉치 속의 잔가지. held는 밑이 붙은 가지의 굵기이고, 적지 않으면 뭉치를 든 마디의 굵기다. 그보다 굵게 시작하지 않는다."""
-    slim = min(1.0, 0.85 * (held or skin.held) / r[0])
-    r = [v * slim for v in r]
-    skin.tube(*soften([np.asarray(p) for p in at], r), bare=True)
-    return r
-
-
-def soften(at, r):
-    """한 마디에서 60도 넘게 꺾인 데를 두 마디로 나눈다."""
-    out, thick = [at[0]], [r[0]]
-    for i in range(1, len(at) - 1):
-        a, b = at[i] - at[i - 1], at[i + 1] - at[i]
-        if float(unit(a) @ unit(b)) > 0.5:
-            out.append(at[i])
-            thick.append(r[i])
-            continue
-        cut = 0.35 * min(math.sqrt(float(a @ a)), math.sqrt(float(b @ b)))
-        out += [at[i] - unit(a) * cut, at[i] + unit(b) * cut]
-        thick += [r[i], r[i]]
-    return out + [at[-1]], thick + [r[-1]]
 
 
 # ---- 솔 ---------------------------------------------------------------------
@@ -88,21 +66,15 @@ def pine(skin, p, s, a, tilt, key, f):
     for base, tip, az, arch in axes:
         u = ray(az)
         if skin.lod == 1:
-            twig(skin, [p, base], [0.02, 0.009])
             for i in range(3):
                 aim = ray(az + (i - 1) * 0.84)
                 reach = tip + s * (aim * 0.64 + Y * (0.46 + 0.17 * (i == 1)))
                 card(skin, base, reach, s * 0.98, (-0.69, 0.06, 0.64)[i], unit(Y + aim * 0.73), key + f(-0.18, 0.06), hue)
             continue
-        slim = min(1.0, 0.85 * skin.held / (0.018 * s))
         for k in range(3):
             delta = (k - 1) * 0.99 + f(-0.22, 0.23)
             anchor = base if k == 0 else tip
             point = anchor + s * (ray(az + delta) * f(0.12, 0.23) + Y * f(0.068, 0.183))
-            if k == 1:  # 가운데 것은 끝에서 그대로 이어진다
-                twig(skin, [p, base, tip, point], [0.018 * s, 0.010 * s, 0.006 * s, 0.003])
-            else:
-                twig(skin, [anchor, point], [0.006, 0.003], (0.010 if k == 0 else 0.006) * s * slim)
             for t in range(3):
                 angle = az + delta + (t - 1) * 0.79 + f(-0.48, 0.48)
                 pitch = (0.51, 1.04, 0.21)[t] + f(-0.18, 0.18)
@@ -169,7 +141,6 @@ def broad(skin, p, s, a, tilt, key, f):
         shoots.append((az, p + way * far, knee, slope))
     for j, (az, tip, knee, slope) in enumerate(shoots):
         if skin.lod == 1:
-            twig(skin, [p, knee], [0.019, 0.008])
             for k in range(2):
                 aim = ray(az + 0.72 * k)
                 card(skin, p if k == 0 else knee, tip + s * (aim * 0.62 + Y * (tilt * 0.23 + 0.48 - 0.68 * k)), s * 1.07, f(0.3, 1.41) if k else f(-1.48, -0.52),
@@ -179,10 +150,6 @@ def broad(skin, p, s, a, tilt, key, f):
             anchor = knee if k == 0 else tip
             angle = az + (0.93 if k == 0 else -0.72) + f(-0.31, 0.31)
             point = anchor + s * (ray(angle) * f(0.095, 0.21) + Y * f(-0.15, 0.17))
-            if k == 0:
-                twig(skin, [anchor, point], [0.006, 0.002], 0.009)
-            else:  # 가지의 끝에서 그대로 이어진다
-                twig(skin, [p, knee, tip, point], [0.0114, 0.009, 0.006, 0.003])
             for i in range(3):
                 phi = angle + (i - 1) * 1.19 + f(-0.58, 0.51)
                 pitch = slope * 0.32 + f(-0.647, 0.617) + (0.133 if cherry else -0.04)
@@ -197,19 +164,15 @@ def broad(skin, p, s, a, tilt, key, f):
                     side, pitch = ray(theta + PI * 0.5), f(-1.37, 0.11)
                     way, n = unit(ray(theta) + Y * pitch), unit(Y - pitch * ray(theta))
                     width, t = f(0.107, 0.173) * (0.35 + 0.70 * s), f(-1.15, 1.15)
-                    tip_ = point + way * s * (0.42 + 0.136 * i)
-                    twig(skin, [point, tip_], [0.003, 0.0015])
-                    palm(skin, tip_, way, side * math.cos(t) + n * math.sin(t), width, key + f(0.01, 0.38), hue, n * math.cos(t) - side * math.sin(t))
+                    palm(skin, point + way * s * (0.42 + 0.136 * i), way, side * math.cos(t) + n * math.sin(t), width, key + f(0.01, 0.38), hue, n * math.cos(t) - side * math.sin(t))
 
 
 def flowers(skin, point, az, s, key, hue, bud):
     """바깥 가지 끝에 빚은 벚꽃 둘."""
     way = unit(ray(az) + Y * bud(-0.46, 0.32))
     knot, side = point + way * s * 0.36, ray(az + PI * 0.5)
-    twig(skin, [point, knot], [0.003, 0.002])
     for turn in (-1, 1):
         end = knot + s * (way * bud(0.19, 0.30) + side * 0.111 * turn + Y * 0.055 * turn)
-        twig(skin, [knot, end], [0.002, 0.001])
         bloom(skin, end, unit(way + side * turn * 0.271 + Y * bud(-0.51, 0.22)), bud(0.0, 2.0), 0.081 * bud(0.78, 1.22) * (0.35 + 0.8 * s), key + 0.11, hue)
 
 
@@ -256,11 +219,9 @@ def blossoms(skin, p, s, az, fall, key, f):
                 card(skin, line[0], line[-1] - Y * long * 0.06, s * 1.34, f(-0.5, 0.5) + i * 1.3, n, key + f(-0.12, 0.0), hue, wind=(0.1, 1.0))
             continue
         if skin.lod == 1:
-            twig(skin, [line[0], line[2], line[4]] if i == 1 else [line[0], line[2]], [0.012, 0.008, 0.004][:3 if i == 1 else 2])
             for k, (a, b) in enumerate(((0, 2), (2, 4))):
                 card(skin, line[a], line[b] - Y * 0.14 * long, s * 0.98, f(-0.4, 0.4) + k * 1.2 + i, n, key + f(-0.16, 0.04) - 0.05 * k, hue, wind=(0.2 * k + 0.1, 0.6 + 0.4 * k))
             continue
-        twig(skin, line, [0.0056, 0.005, 0.004, 0.003, 0.0015])
         for k in range(4):  # 가지를 따라 겹쳐 내리는 꽃판
             way = line[k + 1] - line[k]
             size = max(0.46 * s, float(np.linalg.norm(way)) * 1.28)
@@ -290,14 +251,12 @@ def ginkgo(skin, p, s, a, tilt, key, f):
         way = unit(ray(az) + Y * slope)
         spur = p + way * s * f(0.30, 0.52)
         if skin.lod == 1:
-            twig(skin, [p, spur], [0.016, 0.007])
             for k in range(2):
                 aim = unit(ray(az + (0.9 if k else -0.35)) + Y * (slope * 0.5 + (0.25 if k else -0.35)))
                 card(skin, p if k == 0 else spur, (p if k == 0 else spur) + aim * s * (1.02 if k == 0 else 0.84), s * (1.0 if k == 0 else 0.90),
                      f(-0.7, 0.7) + k * 1.2, unit(Y + ray(az) * 0.63), key + 0.12 * slope + f(-0.22, 0.06), hue, GINKGO["shoot" if k == 0 else "spur"])
             continue
         mid = p + (spur - p) * 0.55 + Y * 0.03 * s
-        twig(skin, [p, mid, spur], [0.0112, 0.009, 0.006])
         for k in range(4):  # 단지의 잎 다발
             turn = az + (k - 1.5) * 0.95 + f(-0.3, 0.3)
             aim = unit(ray(turn) + Y * (slope * 0.35 + f(-0.75, 0.55)))
@@ -308,7 +267,6 @@ def ginkgo(skin, p, s, a, tilt, key, f):
             turn = az + (k - 2) * 0.72 + f(-0.35, 0.35)
             aim = unit(ray(turn) + Y * f(-0.95, 0.45))
             base = spur + aim * s * f(0.10, 0.26)
-            twig(skin, [spur, base], [0.004, 0.0015], 0.006)
             long = f(0.135, 0.190) * (0.55 + 0.45 * s)
             card(skin, base, base + unit(aim - Y * 0.25) * long, long * 1.12, f(-1.2, 1.2), unit(Y * 0.7 + aim), key + f(-0.05, 0.26), hue, GINKGO["leaf"], wind=(0.5, 1.0))
 
@@ -350,7 +308,6 @@ def tuft(skin, p, s, a, tilt, key, f):
         if skin.lod == 1:
             continue
         base, mid = p + (tip - p) * 0.501, p + (tip - p) * 0.297
-        twig(skin, [p, mid, base], [0.014 * s, 0.011 * s, 0.004])
         for k in range(6):
             root = base if k > 1 else mid
             phi = az + (k - 2.37) * 0.696 + f(-0.44, 0.36)
@@ -373,14 +330,10 @@ def tassels(skin, p, s, az, fall, key, f):
         strip(skin, p, low, (0.916, -0.633, 0.13)[i] + 0.19 * off, s * 1.113, n, key - 0.086, hue, hung=True)
         if skin.lod == 2:
             continue
-        if skin.lod == 1:
-            twig(skin, [p, pole], [0.012, 0.005])
         strip(skin, pole, pole + (low - pole) * 0.964, (-0.468, 0.87, -0.893)[i] + 0.41 * off, s * 0.835, n, key - 0.116, hue, bow=0.183 * s, hung=True, first=False)
         if skin.lod == 1:
             continue
         tip = pole + (low - pole) * 0.493 + swing * 0.31
-        over = pole + ray(az + off) * 0.16 * s  # 활처럼 넘어가는 마루. 여기서부터 아래로 휘어 내린다
-        twig(skin, [p, pole, 0.25 * pole + 0.5 * over + 0.25 * tip, tip], [0.0058, 0.005, 0.0045, 0.003])
         strip(skin, tip, low + across * (i - 1) * 0.177, (-0.233, 1.37, 0.319)[i], s * 0.71, n, key - 0.014, hue, bow=0.13 * s, hung=True, first=False)
 
 
@@ -417,13 +370,11 @@ def birch(skin, p, s, a, tilt, key, f):
         az = a + (j - 1.5) * 0.85 + f(-0.24, 0.24)
         arm = unit(ray(az) + Y * (tilt + f(-0.6, 0.6))) * f(0.42, 0.82) * s
         line = [p + arm * t + Y * (0.115 * s * math.sin(PI * t)) for t in (0.0, 0.22, 0.47, 0.74, 1.0)]
-        thick = twig(skin, line, [0.014, 0.011, 0.008, 0.005, 0.002])
         for k, origin in enumerate(line[1:]):
             swing = -1 if (k + j) % 2 == 0 else 1
             b = az + f(0.65, 1.28) * swing
             pitch = tilt + f(-0.40, 0.41)
             spur = origin + unit(ray(b) + Y * pitch) * 0.186 * s
-            twig(skin, [origin, spur], [0.0046, 0.001], thick[k + 1])
             for off in (-0.6, 0.6):
                 leaf(spur, b + off, pitch + f(-0.38, 0.36), f(0.36, 0.60) * s, clamp(key - 0.2 + 0.16 * k), swing * off + 0.38)
         leaf(line[-1], az, f(-0.37, 0.7), 0.55 * s, clamp(key + 0.3), f(-1.25, 1.25))

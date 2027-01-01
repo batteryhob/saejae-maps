@@ -83,7 +83,11 @@ func _dump(folder: String, asked: PackedStringArray) -> int:
 			if asked.is_empty() or kind in asked or "%s_%d" % [kind, form] in asked:
 				for lod in 3:
 					var file := "%s_%d_%d" % [kind, lod, form]
-					_write(folder.path_join(file + ".bin"), load(_home(kind) + file + ".res"))
+					var mesh := load(_home(kind) + file + ".res") as ArrayMesh
+					if mesh == null:
+						push_error("%s.res를 읽지 못했다. 가져오기를 마친 프로젝트인지 본다" % file)
+						return 0
+					_write(folder.path_join(file + ".bin"), mesh)
 					count += 1
 			form += 1
 	return count

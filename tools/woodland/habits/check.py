@@ -86,7 +86,7 @@ def study(kind, form, build, say):
             if deep.min() < -0.02:
                 say(where, "열린 둘레가 겉으로 %.3f m 드러난다. 높이 %.2f 굵기 %.3f" % (-deep.min(), open_[deep.argmin()][1], r[0]))
         # 잎판의 밑
-        base = np.array([row[0] for row in h.crowns + h.whips])
+        base = np.array([row[0] for row in h.crowns + h.whips if row[5].drawn])
         away = -np.max([inside(base, at, np.zeros(len(at))) for limb, at, r, span in skin.bones if limb is not None], axis=0)
         if away.max() > (0.01, 0.10, 0.80)[lod]:
             say(where, "잎 뭉치가 가지에서 %.2f m 떨어져 있다" % away.max())

@@ -57,7 +57,7 @@ WILLOW = (
      ((2, .268, 3.919, 3.804), (3, 3.182, 3.18, 3.94), (4, 4.876, 3.419, 4.485), (5, 1.472, 2.971, 5.073), (5, .32, 3.048, 4.933),
       (6, 2.957, 2.669, 5.116), (6, 5.568, 2.415, 5.701), (7, 4.126, 1.881, 5.933), (7, 1.065, 1.497, 6.249))))
 
-# 수형마다 남길 뿌리. 둘레에 아홉, 일곱, 여섯을 적고 여기 든 차례의 것만 그린다. zelkova와 hornbeam은 뺀 수가 3의 배수여야 한다(woodland.py의 ROOTS)
+# 수형마다 남길 뿌리. 둘레에 아홉, 일곱, 여섯을 적고 여기 든 차례의 것만 그린다
 ROOTS = {'zelkova': ((2, 6, 8), (2, 5, 8), (2, 5, 7)), 'hornbeam': ((1, 2, 4, 6), (0, 1, 3, 5), (1, 3, 4, 6)),
          'willow': ((0, 2, 3, 5), (0, 2, 4), (1, 2, 3, 5))}
 
@@ -94,9 +94,9 @@ class Tree(Wood):
         self.crowns, self.whips = [], []
         getattr(self, kind)()
         for j, crown in enumerate(self.crowns):
-            self.tuft(*crown, j)
+            self.clump(self.tuft, *crown, j)
         for j, whip in enumerate(self.whips):
-            self.pendants(*whip, j)
+            self.clump(self.pendants, *whip, j)
         self.build()
 
     @property
@@ -252,7 +252,7 @@ class Tree(Wood):
             if lod == 1:
                 continue
             base, mid = mix(p, tip, .501), mix(p, tip, .297)
-            self.branch([p, mid, base], [.014 * s, .011 * s, .004])
+            self.sprig([p, mid, base], [.014 * s, .011 * s, .004])
             for k in range(6):
                 root = base if k > 1 else mid
                 ray = rad(az + (k - 2.37) * .696 + f(-.44, .36))
@@ -278,13 +278,13 @@ class Tree(Wood):
             self.card(p, bottom, (.916, -.633, .13)[i] + .19 * offset, s * 1.113, n, tone - .086, stain, ribbon=True)
             if self.lod == 2:
                 continue
-            self.branch([p, pole], [.012, .003])
+            self.sprig([p, pole], [.012, .003])
             self.card(pole, mix(pole, bottom, .964), (-.468, .87, -.893)[i] + .41 * offset,
                       s * .835, n, tone - .116, stain, bow=.183 * s, ribbon=True, primary=False)
             if self.lod == 1:
                 continue
             tip = mix(pole, bottom, .493) + swing * .31
-            self.branch([pole, tip], [.007, .003])
+            self.sprig([pole, tip], [.007, .003])
             self.card(tip, bottom + spread * (i - 1) * .177, (-.233, 1.37, .319)[i], s * .71, n, tone - .014,
                       stain, bow=.13 * s, ribbon=True, primary=False)
 

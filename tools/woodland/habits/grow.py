@@ -8,9 +8,14 @@
 """
 import math
 import struct
+import sys
+from pathlib import Path
 from random import Random
 
 import numpy as np
+
+sys.path.append(str(Path(__file__).resolve().parent.parent / "trees"))  # check.py는 여기 것이 먼저다
+import hold  # noqa: E402
 
 X, Y, Z = np.eye(3)
 TAU = math.tau
@@ -61,6 +66,7 @@ class Limb:
         self.role, self.parent, self.knot = role, parent, knot
         self.seat = None  # 부모의 속에 묻혀 비스듬히 나오는 굵은 갈래의 첫 고리. 부모의 속심, 겉으로 치우칠 길, 반지름
         self.firm = set()  # 먼 그물에서도 지우지 않는 마디
+        self.drawn = True  # 거짓이면 걷은 가지다(prune)
 
     def way(self, k):
         """마디 k에서 자라는 방향."""
@@ -126,14 +132,18 @@ class Habit:
         width = [r * (end + (1 - end) * (1 - i / n) ** ease) for i in range(n + 1)]
         return self.join(Limb(at, width, role, parent, k))
 
+    def prune(self, limb):
+        """줄기나 가지의 옆구리에서 비어져 나온 작은 가지를 걷는다. 그 가지와 거기 단 잎은 그리지 않는다.
+        적은 것과 난수의 차례는 남으므로 다른 가지의 굽이와 골, 잎의 자리와 밝기는 그대로다."""
+        limb.drawn = False
+        return limb
+
     def snag(self, parent, k, az, size, lift=18.0, firm=False):
-        """꺾인 가지의 밑동. firm이면 먼 그물에도 부모의 마디 k를 남긴다. 물감은 1.4 m 아래의 고리만 땅을 따라 옮기므로(rooting.gdshaderinc)
-        그 높이에 난 밑동은 제자리에 부모의 고리가 없으면 비탈에서 줄기와 벌어질 수 있다."""
+        """꺾인 가지의 밑동. 줄기의 먹선을 끊으므로 걷는다. firm이면 먼 그물에도 부모의 마디 k를 남긴다."""
         if firm:
             parent.firm.add(k)
         r = min(parent.r[k] * 0.34, 0.05 * size + 0.012)
-        limb = self.bough(parent, k, az, (lift, lift + 14), parent.r[k] + 0.26 * size, r, turn=self.hand(-20, 20), n=3, end=0.55, role="snag")
-        return limb
+        return self.prune(self.bough(parent, k, az, (lift, lift + 14), parent.r[k] + 0.26 * size, r, turn=self.hand(-20, 20), n=3, end=0.55, role="snag"))
 
     def flare(self, foot, width, count, keep, span=(2.4, 3.6), thick=(0.25, 0.40), first=0.0, tilt=0.0, seed=55, grain=(0, 0)):
         """땅으로 퍼지는 뿌리. foot는 줄기 밑의 속심이다. 둘레에 count개를 벌려 적고 keep에 든 차례의 것만 그린다.
@@ -239,10 +249,9 @@ class Skin:
         self.wood, self.leaf = Sheet(), Sheet()
         self.grain = Random(habit.seed + 54321).uniform
         self.bones = []  # 검사에 쓴다. (골격의 가지, 고리의 자리들, 반지름들, 관이면 점 번호의 처음과 끝)
-        self.spared = 0  # 적기만 하고 그리지 않은 뿌리의 수
         for limb in habit.limbs:
             if not self.skips(limb):
-                self.tube(*self.path(limb), limb)
+                self.tube(*self.path(limb), limb) if limb.drawn else self.omit(self.path(limb)[1])
         if lod < 2:
             # 가지를 고쳐도 뿌리의 겉은 그대로 남도록 결을 따로 고른다
             self.grain = Random(habit.seed + 54321).uniform
@@ -251,17 +260,35 @@ class Skin:
             for i, limb in enumerate(habit.roots):
                 if i in habit.keep:
                     self.tube(limb.at, limb.r, limb, root=True)
-                else:  # 결의 난수와 띠의 차례(ribbon)는 그린 셈으로 넘긴다. 남은 뿌리와 잎 속의 잔가지가 바뀌지 않는다
+                else:  # 결의 난수는 그린 셈으로 넘긴다. 남은 뿌리가 바뀌지 않는다
                     self.grain(0.0, TAU)
-                    self.spared += 1
+        self.clumps = []  # 잎 뭉치마다 (든 가지, 달린 자리, 잎 색인의 처음과 끝)
         from leaves import dress
         dress(self)
+        if lod < 2:  # 원경의 잎판은 모두 가지 끝에서 난다
+            self.prop()
 
     # ---- 줄기 ------------------------------------------------------------------
 
     def skips(self, limb):
         """먼 그물에서 빼는 가지. 잎판의 밑이 떠 보이지 않을 만큼 짧은 잔가지다."""
         return limb.role == "twig" and self.lod == 2 and np.linalg.norm(limb.tip - limb.at[0]) < 0.28
+
+    def omit(self, r):
+        """걷은 가지의 차례를 넘긴다. 뒤에 그리는 가지의 골과 띠가 기운 쪽이 그대로 남는다."""
+        if max(r) >= RIBBON[self.family][self.lod]:
+            self.grain(0.0, TAU)
+        self.bones.append((None, [], [], None))
+
+    def prop(self):
+        """제 가지에 닿지 않는 잎 뭉치를 받친다. 재는 자와 받침의 모양은 수형 0~2와 같다(trees/hold.py)."""
+        drawn = {id(limb): (at, r) for limb, at, r, span in self.bones}
+        leaf = np.array(self.leaf.rows)[:, :3], np.array(self.leaf.order)
+        for i, at, r in hold.props([(*drawn[id(limb)], *rest) for limb, *rest in self.clumps], *leaf):
+            host = self.clumps[i][0]
+            if self.lod:  # 중경은 잎판이 적어 받침의 길이 근경과 다르다. 거리가 바뀔 때 튀지 않게 굵은 가지로 치는 3 cm보다 가늘게 한다
+                r = [min(w, 0.029) for w in r]
+            self.tube(at, r, Limb(at, r, "prop", host, int(np.linalg.norm(np.array(host.at) - at[0], axis=1).argmin())))
 
     def path(self, limb):
         """이 거리에서 쓸 마디. 중간과 먼 그물은 눈에 띄지 않는 마디를 지운다. 아이의 밑이 부모 밖으로 나오게 되면 남긴다."""
@@ -312,20 +339,20 @@ class Skin:
             out = max(out, math.degrees(math.acos(clamp(unit(at[b] - at[a]) @ unit(at[c] - at[b]), -1, 1))))
         return out
 
-    def tube(self, at, r, limb=None, root=False, bare=False):
-        """마디를 지나는 관을 세운다. bare는 잎 뭉치 속의 잔가지다."""
+    def tube(self, at, r, limb, root=False):
+        """마디를 지나는 관을 세운다."""
         lod, wide = self.lod, max(r)
         if wide < RIBBON[self.family][lod] and not root:
-            return self.ribbon(at, r, limb, bare)
+            return self.ribbon(at, r, limb)
         row = next(s for s in SIDES[self.family] if wide > s[0])
         sides = (6, 3, 3)[lod] if root else row[1 + lod]
         if root and self.family == "birch":
             sides = 5 - lod
         d = [unit(at[min(i + 1, len(at) - 1)] - at[max(i - 1, 0)]) for i in range(len(at))]
-        parent = limb.parent if limb is not None else None
+        parent = limb.parent
         # 부모의 겉을 뚫고 나오는 데까지의 길이. 거기가 조금 부푼다
         collar = None
-        if parent is not None and not bare and lod < 2 and wide > 0.02 and limb.seat is None:
+        if parent is not None and lod < 2 and wide > 0.02 and limb.seat is None:
             core = parent.r[limb.knot]
             lean = math.sqrt(max(0.08, 1 - float(d[0] @ parent.way(limb.knot)) ** 2))
             collar = (min(core / lean, 2.2 * core), core)
@@ -334,7 +361,7 @@ class Skin:
             long = float(np.linalg.norm(at[i + 1] - at[i]))
             bend = math.degrees(math.acos(clamp(d[i] @ d[i + 1], -1, 1)))
             cut = 1
-            if lod == 0 and not bare:
+            if lod == 0:
                 cut = int(clamp(math.ceil(max(long / (0.55 if wide > 0.09 else 0.75), bend / 16.0)), 1, 4))
                 if root:
                     cut = 2 if wide > 0.06 else 1
@@ -404,14 +431,14 @@ class Skin:
         for j in range(sides):
             self.wood.order += (k + j, tip, k + j + 1)
 
-    def ribbon(self, at, r, limb=None, bare=False):
+    def ribbon(self, at, r, limb):
         """가는 가지의 종이 띠. 마디마다 점 둘을 두고 한 줄로 잇는다. 가까운 데와 굵은 것은 속심이 같은 두 장을 엇갈린다.
         한 장뿐인 띠는 비스듬히 세워 옆에서도 아래에서도 폭이 남는다."""
-        pair = max(r) > (0.006, 0.9 if bare else 0.014, 0.030)[self.lod]
+        pair = max(r) > (0.006, 0.014, 0.030)[self.lod]
         part = [unit(b - a) for a, b in zip(at, at[1:])]
         way = [part[0]] + [unit(a + b) for a, b in zip(part, part[1:])] + [part[-1]]
         long = [0.0] + list(np.cumsum([np.linalg.norm(b - a) for a, b in zip(at, at[1:])]))
-        lean = 0.75 if (len(self.bones) + self.spared) % 2 else -0.75  # 세운 띠가 기운 각(라디안)
+        lean = 0.75 if len(self.bones) % 2 else -0.75  # 세운 띠가 기운 각(라디안)
         flats, flat = [], None
         for w in way:
             up = Y - w * w[1]  # 가지에 곧은 위쪽. 가지가 설수록 짧다

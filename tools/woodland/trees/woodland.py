@@ -36,8 +36,7 @@ SHAFTS = {
         ((-.1, .01), (-.16, .03), (-.13, .16), (-.07, .21), (-.14, .27), (-.39, .21), (-.55, .18), (-.64, .32), (-.79, .44), (-1.07, .5), (-1.13, .33), (-1.39, .12)),
         ((.04, .02), (.07, .17), (.24, .25), (.48, .25), (.63, .26), (.82, .09), (.86, -.12), (.72, -.34), (.57, -.42), (.28, -.34), (.08, -.24), (-.11, -.19))]}
 HEIGHT = {'cherry': (6.12, 6.37, 5.72), 'oak': (6.13, 7.15, 6.74), 'maple': (5.87, 5.62, 5.86), 'gold': (7.48, 6.38, 6.56)}
-# 수형마다 남길 뿌리. 둘레에 일곱을 적고 여기 든 차례의 것만 그린다. K·L의 불탄 나무(burn.gd)는 근경 줄기의 점을 셋마다 하나씩 읽으므로,
-# 거기 서는 pine·oak·maple은 뺀 뿌리의 근경 점이 3의 배수여야 탄 면의 방향이 그대로다
+# 수형마다 남길 뿌리. 둘레에 일곱을 적고 여기 든 차례의 것만 그린다
 ROOTS = {'pine': ((2, 4, 6), (0, 1, 3, 5), (1, 3, 5, 6)), 'cherry': ((1, 2, 4, 6), (0, 2, 4), (1, 3, 4, 6)),
          'oak': ((0, 2, 3, 5), (1, 2, 4, 5, 6), (0, 1, 3, 5)), 'maple': ((2, 4, 6), (1, 2, 4, 5, 6), (1, 3, 4, 6)),
          'gold': ((0, 1, 3, 5), (0, 2, 4), (0, 2, 4, 5))}
@@ -84,7 +83,7 @@ class Tree(Wood):
         self.grain = Random(self.seed + 54321)
         (self.pine if kind == 'pine' else self.broad)()
         for i, crown in enumerate(self.crowns):
-            (self.needles if kind == 'pine' else self.sprays)(*crown, Random(self.seed + i * 3467 + 73103))
+            self.clump(self.needles if kind == 'pine' else self.sprays, *crown, Random(self.seed + i * 3467 + 73103))
         self.build()
 
     @property
@@ -166,21 +165,10 @@ class Tree(Wood):
             if i not in ROOTS[self.kind][self.variant]:
                 self.limbs.pop()  # 적기만 하고 그리지 않는다. 쓰는 난수가 그대로라 남은 뿌리와 가지가 바뀌지 않는다
 
-    def stob(self, root, az, size):
-        """마른 삭정이. 자리마다 굽은 정도와 곁눈의 쪽이 다르다."""
-        if self.lod:
-            return
-        rand = Random(round(1e3 * (root[0] * 7.1 + root[1] * 3.7 + root[2] * 5.3 + az))).uniform
-        u = rad(az)
-        side = rad(az + pi / 2) * (1 if rand(-1., 1.) > 0. else -1)
-        lift, sway = rand(.16, .40), rand(-.06, .12)
-        joints = [root, root + size * (u * .48 + Y * .09), root + size * (u * .78 + side * sway + Y * (.10 + .42 * lift)),
-                  root + size * (u * rand(.94, 1.10) + side * 1.3 * sway + Y * (.13 + lift))]
-        self.branch(joints, [.039 * size, .029 * size, .017 * size, .002])
-        fork = joints[1 if rand(-1., 1.) > 0. else 2]
-        reach = size * rand(.20, .34)
-        self.branch([fork, fork + reach * (u * .52 - side * .40 + Y * .10), fork + reach * (u * .94 - side * .62 + Y * .34)],
-                    [.015 * size, .009 * size, .002])
+    def skip(self, count):
+        """걷어 낸 삭정이의 차례. 줄기와 가지의 먹선을 끊어 그리지 않지만, 쓰던 난수를 넘겨 뒤에 적는 가지의 골을 그대로 둔다."""
+        for _ in range(0 if self.lod else count):
+            self.grain.random()
 
     def arm(self, anchor, taper, az, pitch, reach, turn=0., sag=0., n=4):
         rand = self.arb.uniform
@@ -308,18 +296,18 @@ class Tree(Wood):
         for base, tip, az, arch in axes:
             u = rad(az)
             if self.lod == 1:
-                self.branch([p, base], [.02, .009])
+                self.sprig([p, base], [.02, .009])
                 for i in range(3):
                     aim = rad(az + (i - 1) * .84)
                     self.card(base, tip + s * (aim * .64 + Y * (.46 + .17 * (i == 1))), s * .98, (-.69, .06, .64)[i], unit(Y + aim * .73),
                               tone + f(-.18, .06), shade)
                 continue
-            self.branch([p, base, tip], [.018 * s, .010 * s, .004])
+            self.sprig([p, base, tip], [.018 * s, .010 * s, .004])
             for k in range(3):
                 delta = (k - 1) * .99 + f(-.22, .23)
                 anchor = base if k == 0 else tip
                 point = anchor + s * (rad(az + delta) * f(.12, .23) + Y * f(.068, .183))
-                self.branch([anchor, point], [.009, .003])
+                self.sprig([anchor, point], [.009, .003])
                 for t in range(3):
                     angle = az + delta + (t - 1) * .79 + f(-.48, .48)
                     pitch = (.51, 1.04, .21)[t] + f(-.18, .18)
@@ -367,18 +355,18 @@ class Tree(Wood):
             shoots.append((az, u, p + direction * extent, p + direction * extent * .51 + bow, slope))
         for j, (az, u, tip, knee, slope) in enumerate(shoots):
             if self.lod == 1:
-                self.branch([p, knee], [.019, .008])
+                self.sprig([p, knee], [.019, .008])
                 for k in range(2):
                     aim = rad(az + .72 * k)
                     self.card(knee if k else p, tip + s * (aim * .62 + Y * (tilt * .23 + .48 - .68 * k)), s * 1.07,
                               f(.3, 1.41) if k else f(-1.48, -.52), unit(Y + aim * .63), tone + .13 * slope + f(-.26, .08), hue)
                 continue
-            self.branch([p, knee, tip], [.019, .013, .004])
+            self.sprig([p, knee, tip], [.019, .013, .004])
             for k in range(2):
                 anchor = knee if k == 0 else tip
                 angle = az + (.93 if k == 0 else -.72) + f(-.31, .31)
                 point = anchor + s * (rad(angle) * f(.095, .21) + Y * f(-.15, .17))
-                self.branch([anchor, point], [.007, .002])
+                self.sprig([anchor, point], [.007, .002])
                 for i in range(3):
                     phi = angle + (i - 1) * 1.19 + f(-.58, .51)
                     pitch = slope * .32 + f(-.647, .617) + (.133 if cherry else -.04)
@@ -391,10 +379,10 @@ class Tree(Wood):
                     way = unit(u + Y * bud(-.46, .32))
                     knot = point + way * s * .36
                     side = rad(az + pi * .5)
-                    self.branch([point, knot], [.005, .002])
+                    self.sprig([point, knot], [.005, .002])
                     for turn in (-1, 1):
                         end = knot + s * (way * bud(.19, .30) + side * .111 * turn + Y * .055 * turn)
-                        self.branch([knot, end], [.003, .001])
+                        self.sprig([knot, end], [.003, .001])
                         n = unit(way + side * turn * .271 + Y * bud(-.51, .22))
                         self.bloom(end, n, bud(0., 2.), .081 * bud(.78, 1.22) * (.35 + .8 * s), tone + .11, hue)
                 if maple and k == 1 and j % 2 == 1:
@@ -406,7 +394,7 @@ class Tree(Wood):
                         width = f(.107, .173) * (.35 + .70 * s)
                         t = f(-1.15, 1.15)
                         end = point + way * s * (.42 + .136 * i)
-                        self.branch([point, end], [.004, .0015])
+                        self.sprig([point, end], [.004, .0015])
                         self.palm(end, way, side * cos(t) + n * sin(t), width, tone + f(.01, .38), hue, n * cos(t) - side * sin(t))
 
     # ---- 뼈대 ----
@@ -444,7 +432,7 @@ class Tree(Wood):
                       (t[12], .21, 2.08, .44, 1.07, .20, -.26), (t[13], -.28, 1.49, .54, .98, .21, -.19),
                       (t[16], 1.71, 1.32, .39, 1.07, .40, -.14), (k[3], 4.62, 1.36, .41, .96, -.41, -.09),
                       (t[17], 4.85, 1.06, .31, .92, .19, -.12))
-            snaps = ((t[4], .25, .70), (l[3], 3.7, .58), (t[9], 3.22, .71), (r[4], 1.55, .78), (k[2], .03, .54))
+            snaps = 6
         elif self.variant == 1:
             # 짧게 선 줄기가 둘로 벌어지고 아래 갈래 사이로 하늘이 크게 비친다
             t = self.form(v(0, -.31, 0), .445,
@@ -472,7 +460,7 @@ class Tree(Wood):
                       (l[4], 4.91, 1.12, .46, .75, .17, -.13), (t[13], 5.06, 2.48, .47, 1.06, .08, -.37),
                       (t[15], 1.44, 1.58, .27, 1.26, -.18, -.21), (t[16], .21, 1.61, .37, 1.07, .12, -.18),
                       (t[17], 3.01, 1.43, .15, 1.08, .11, -.19), (t[17], 4.75, 1.23, .32, .88, .18, -.09))
-            snaps = ((t[5], 3.16, .66), (r[3], .33, .75), (t[9], 1.18, .67), (t[14], .04, .69), (ll[2], 5.03, .6))
+            snaps = 5
         else:
             # 바람받이 소나무. 넓은 갈래가 오른쪽 골짜기 위로 뻗고 바람이 가린 쪽에 작은 덩이가 들린다
             t = self.form(v(0, -.42, 0), .508,
@@ -503,10 +491,9 @@ class Tree(Wood):
                       (ll[3], 1.99, 1.81, .32, .98, .06, -.15), (t[14], 1.71, 1.64, .42, .9, .13, -.16),
                       (t[15], .4, 1.95, .24, 1.19, .13, -.21), (t[16], 4.72, 1.75, .18, 1.07, -.09, -.22),
                       (t[17], 2.14, 1.49, .22, .99, -.17, -.26))
-            snaps = ((t[6], 1.34, .74), (r[3], .21, .78), (t[11], 2.56, .74), (ll[2], 5.27, .46), (rr[2], .37, .82))
+            snaps = 7
         self.roots(t[2], .39)
-        for p, a, s in snaps:
-            self.stob(p, a, s)
+        self.skip(snaps)
         for knots, s, turn in ends:
             d = knots[-1] - knots[-2]
             self.crown(knots[-1], s, atan2(d[2], d[0]), turn, .39 + .06 * (knots[-1][1] - 3.))
@@ -581,9 +568,7 @@ class Tree(Wood):
                     self.cluster(twig[-1], az, size, .15, .41 + .04 * i)
                 else:
                     self.crown(twig[-1], size * 1.21, az, .05 if maple else .37, .39 + .03 * i)
-                    self.stob(limb[1], a + 1.79, .41)
+                    self.skip(1)
             scale = rand(.73, .97) * (.87 if slight else 1.)
             self.cluster(limb[-1], a + yaw, scale, .025 if maple else .29, .483 + .024 * i)
         self.cluster(trunk[-1], toward + 1.27, 1.03, .22, .73)
-        for i in (3, 6, 9):
-            self.stob(trunk[i], i * 2.613 + form * .511, rand(.39, .68))

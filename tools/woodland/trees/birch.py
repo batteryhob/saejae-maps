@@ -175,13 +175,13 @@ class Tree(Wood):
             a = az + (j - 1.5) * .85 + f(-.24, .24)
             arm = unit(rad(a) + Y * (rise + f(-.6, .6))) * f(.42, .82) * scale
             line = [pos + arm * t + Y * (.115 * scale * sin(pi * t)) for t in (0., .22, .47, .74, 1.)]
-            self.branch(line, [.012, .0095, .007, .0045, .002])
+            self.sprig(line, [.012, .0095, .007, .0045, .002])
             for k, origin in enumerate(line[1:]):
                 swing = -1 if (k + j) % 2 == 0 else 1
                 b = a + f(.65, 1.28) * swing
                 pitch = rise + f(-.40, .41)
                 spur = origin + unit(rad(b) + Y * pitch) * .186 * scale
-                self.branch([origin, spur], [.0046, .001])
+                self.sprig([origin, spur], [.0046, .001])
                 for off in (-.6, .6):
                     self.card(spur, b + off, pitch + f(-.38, .36), f(.36, .60) * scale, .32 + .18 * k, swing * off + .38)
             self.card(line[-1], a, f(-.37, .7), .55 * scale, .93, f(-1.25, 1.25))
@@ -227,6 +227,6 @@ class Tree(Wood):
                     az = b + (-1 if h == 0 else 1) * 1.12
                     tip = spur + rad(az) * .42 + Y * (.39 - h * .16)
                     self.branch([spur, mix(spur, tip, .54) + Y * .047, tip], [.022, .013, .003])
-                    self.spray(tip, az, scale * .77, rise - .35)
-                self.spray(bough[-1], b, scale, rise - .19)
-            self.spray(points[-1], a, .94, .88)
+                    self.clump(self.spray, tip, az, scale * .77, rise - .35)
+                self.clump(self.spray, bough[-1], b, scale, rise - .19)
+            self.clump(self.spray, points[-1], a, .94, .88)
