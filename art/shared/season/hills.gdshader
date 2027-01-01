@@ -27,17 +27,20 @@ void fragment(){
     vec3 p=world_p;
     vec3 px=dFdx(p);
     vec3 py=dFdy(p);
-    vec3 n=normalize(world_n);
+    float d=length(VERTEX);
+    vec3 lean=normalize(world_n);
+    vec3 n=hill_normal(lean,px,py,dFdx(world_n),dFdy(world_n),COLOR.r,d);
+    // 철의 볕(ss_direct)은 NORMAL을 읽는다. 벼랑 턱을 고친 자리만 넘기고, G–J의 물가는 장마의 붓이 읽던 값을 지킨다.
+    if(!summer_banks && n!=lean)NORMAL=normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
 #ifdef STILL_LAND
     float still_deep=still_level(p);
-    if(!wall)n=still_tilt(n,p,length(VERTEX));
+    lean=n; // 눈이 눕힌 결을 더하기 전의 땅
+    if(!wall)n=still_tilt(n,p,d);
 #endif
-    n=hill_normal(n,px,py);
     // 벽 머리를 덮은 판은 뒤끝에서 1 m에 .43 m 기울어 땅에 묻힌다(src/geo/wall.gd의 CAP_LIFT+CAP_DROP). 그 면의 n.y는
     // .9187이고 머리가 옆으로 기운 만큼만 낮아진다. 묻히기 전에 드러난 10 cm는 앞뒤가 모두 누운 땅이다.
     // 벼랑으로 읽으면 물가를 가로지르는 풀빛 줄이 된다.
     if(summer_banks && wall && n.y>.9146 && n.y<.9190)n=vec3(0.,1.,0.);
-    float d=length(VERTEX);
     vec2 h=p.xz+vec2(.21,.41)*p.y;
     float wash,stroke,fibre,mass;
     hill_grain(p,h,wash,stroke,fibre,mass);
@@ -102,7 +105,7 @@ void fragment(){
         snow=cold*smoothstep(.24,.60,up)*max(left,fleck)*(1.-.92*mud);
 #ifdef STILL_LAND
         // 눈이 흘러내리는 급경사는 밟힌 길과 구별한다.
-        snow*=still_shed(p,px,py,normalize(world_n),d);
+        snow*=still_shed(p,px,py,lean,d);
 #endif
     }
 

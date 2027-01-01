@@ -52,6 +52,26 @@ vec3 ss_swell(vec4 tint_,vec3 face_){
     return dot(way_,way_)<2.?mix(normalize(way_),face_,smoothstep(.72,.92,face_.y)):face_;
 }
 
+// 벼랑 턱 위의 누운 땅은 제 면의 법선으로 칠한다. 땅의 정점 법선은 앞뒤 칸을 고른 값이라(surface.gd의 Grid.normal)
+// 벼랑에 닿은 한 칸은 평평해도 벽으로 읽히고, 내려긋는 먹이 윗면에 길게 눕는다.
+// 땅이 꺾여 떨어지는 턱에서만 듣는다. 벽면, 벼랑 속의 좁은 턱, 비탈이 솟는 발치, 완만한 둔덕은 그대로다.
+// 산마루의 가는 획(ss_contour)도 이 법선으로 서므로 그 획이 드는 48 m 전에 손을 뗀다.
+// dx_, dy_: 자리의 화면 미분. bx_, by_: 정점 법선의 화면 미분. sky_: 땅의 정점 색 r, 다 트이면 1.
+// 들지 않는 자리에서는 n_을 그대로 돌려준다.
+vec3 ss_brow(vec3 n_,vec3 dx_,vec3 dy_,vec3 bx_,vec3 by_,float sky_,float metres_){
+    vec3 face_=normalize(cross(dx_,dy_));
+    face_*=sign(face_.y);
+    float take_=smoothstep(.87,.94,face_.y)*(1.-smoothstep(36.,48.,metres_));
+    if(take_<=0.)return n_;
+    // 법선이 가장 빨리 눕는 쪽과 1 m마다 눕는 정도. 법선이 기운 쪽과 같으면 턱이고 반대면 발치다.
+    vec2 fall_=vec2(bx_.y*dy_.z-by_.y*dx_.z,by_.y*dx_.x-bx_.y*dy_.x)/(dx_.z*dy_.x-dx_.x*dy_.z);
+    float bend_=dot(n_.xz,fall_);
+    // 턱이 비스듬히 꺾인 칸에서는 두 쪽이 직각으로 엇갈려 0이 된다. 그때는 하늘이 다 트인 쪽을 턱으로 본다.
+    bend_=mix(bend_,.5*(bend_+length(n_.xz)*length(fall_)),smoothstep(.95,.985,sky_));
+    take_*=smoothstep(.05,.16,bend_);
+    return take_>0.?normalize(mix(n_,face_,take_)):n_;
+}
+
 // at_, dx_, dy_: world position and its screen derivatives. nrm_: world normal.
 // eye_: towards the lens. ao_: 1 in the open. soil_: 1 where earth covers rock.
 // tread_, wet_, snow_, cast_ (canopy shade), root_ (contact): 0..1.

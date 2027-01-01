@@ -27,15 +27,17 @@ void vertex(){
     }
 }
 
-vec3 hill_normal(vec3 n_,vec3 dx_,vec3 dy_){
+// 누운 땅이 이웃 벼랑의 법선을 받아 벽으로 칠해지는 자리를 바로잡는다. 벽은 제 면의 법선이라 고칠 것이 없다.
+// 맡는 자리를 맵으로 가른다. 물가의 풀과 젖은 흙을 맞춘 맵(G–J)은 물 어귀에서 정한 아래 식이 턱까지 맡고,
+// 나머지 맵은 벼랑 턱만 고친다(ss_brow). bx_, by_: world_n의 화면 미분. sky_: COLOR.r
+vec3 hill_normal(vec3 n_,vec3 dx_,vec3 dy_,vec3 bx_,vec3 by_,float sky_,float metres_){
+    if(wall)return n_;
+    if(!summer_banks)return ss_brow(n_,dx_,dy_,bx_,by_,sky_,metres_);
     // 물 어귀의 평평한 삼각형에서 법선이 물속 절벽을 따라 기운 경우만 바로잡는다.
-    if(summer_banks && !wall){
-        vec3 face_=normalize(cross(dx_,dy_));
-        face_*=sign(face_.y);
-        float apron_=smoothstep(.87,.98,face_.y)*(1.-smoothstep(.68,.92,n_.y));
-        return normalize(mix(n_,face_,apron_));
-    }
-    return n_;
+    vec3 face_=normalize(cross(dx_,dy_));
+    face_*=sign(face_.y);
+    float apron_=smoothstep(.87,.98,face_.y)*(1.-smoothstep(.68,.92,n_.y));
+    return normalize(mix(n_,face_,apron_));
 }
 
 void hill_grain(vec3 p_,vec2 h_,out float wash_,out float stroke_,out float fibre_,out float mass_){

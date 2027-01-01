@@ -37,6 +37,12 @@ void fragment() {
     vec3 py = dFdy(p);
     vec3 n = normalize(normal_ws);
     float d = length(VERTEX);
+    if (!wall) {
+        // 벼랑 턱은 다른 맵과 같은 식으로 고친다(hill_surface.gdshaderinc). 봄볕은 NORMAL을 읽는다.
+        vec3 brow = ss_brow(n,px,py,dFdx(normal_ws),dFdy(normal_ws),COLOR.r,d);
+        if (brow!=n) NORMAL = normalize((VIEW_MATRIX*vec4(brow,0.)).xyz);
+        n = brow;
+    }
     vec2 survey = (p.xz-path_bounds.xy)/path_bounds.zw;
     vec2 frame = min(survey,vec2(1.)-survey);
     float inside = step(0.,min(frame.x,frame.y));

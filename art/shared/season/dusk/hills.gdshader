@@ -38,8 +38,8 @@ void fragment(){
     vec3 p=world_p;
     vec3 px=dFdx(p);
     vec3 py=dFdy(p);
-    vec3 n=hill_normal(normalize(world_n),px,py);
     float d=length(VERTEX);
+    vec3 n=hill_normal(normalize(world_n),px,py,dFdx(world_n),dFdy(world_n),COLOR.r,d);
     vec2 h=p.xz+vec2(.21,.41)*p.y;
     vec2 hx=px.xz+vec2(.21,.41)*px.y;
     vec2 hy=py.xz+vec2(.21,.41)*py.y;
