@@ -163,3 +163,9 @@ func cross(door: String, to: String) -> void:
 
 func said(part: String) -> bool:
 	return notes.any(func(text: String) -> bool: return part in text)
+
+
+## 화면 아래 알림에 그 글이 떠 있는가
+func shown(text: String) -> bool:
+	return world.get_node(^"Hud")._talk.get_children().any(
+			func(box: Control) -> bool: return box.get_meta(&"said", "") == text and box.is_visible_in_tree())

@@ -35,6 +35,7 @@ var _stones: Dictionary = {}  # id → {"at"}, ground면 {"at", "map", "pos": Ve
 var _fog: Dictionary = {}  # 맵 이름 → {칸 번호: true}
 var _asked := ""  # --entry. 처음 뜨는 맵이 한 번 쓴다
 var _portal := ""  # 방금 지난 출입구. 다음에 뜨는 맵이 한 번 쓴다
+var _unheard := PackedStringArray()  # 전환 중에 난 알림. 들을 HUD가 아직 없어 도착할 때까지 쥐고 있는다
 
 
 ## 맵 장면을 바로 열면 이 빈 상태로 시작한다. 디스크의 저장은 resume()만 읽으므로 검사가 남의 저장에 좌우되지 않는다.
@@ -148,10 +149,13 @@ func begin(map_id: String) -> PackedStringArray:
 	return wishes
 
 
-## 맵이 준비됐다. 입력을 먼저 풀고 Veil을 연다.
+## 맵이 준비됐다. 입력을 먼저 풀고 Veil을 연다. 준비하는 동안 난 알림은 이제 HUD가 듣는다.
 func arrive(entry_id: String) -> void:
 	traveling = false
 	map_entered.emit(_map, entry_id)
+	for text in _unheard:
+		notice.emit(text)
+	_unheard.clear()
 
 
 ## fresh가 비어 있지 않으면 화면이 가려진 뒤 그 상태로 갈아 끼운다.
@@ -188,7 +192,10 @@ func _load_map(map_id: String) -> PackedScene:
 # 기록 ---------------------------------------------------------------------
 
 func tell(text: String) -> void:
-	notice.emit(text)
+	if traveling:
+		_unheard.append(text)
+	else:
+		notice.emit(text)
 
 
 func reach_boss() -> void:
@@ -230,6 +237,14 @@ func set_down(map_id: String, pos: Vector3) -> void:
 
 func stack() -> void:
 	_put(carried(), {"at": "plinth"})
+
+
+## 내려놓은 돌의 바닥이 달라졌으면 기록을 새 자리로 고친다. 놓여 있지 않은 돌에는 아무 일도 없다.
+func settle_stone(id: String, pos: Vector3) -> void:
+	var record := stone(id)
+	if record.has("pos") and not pos.is_equal_approx(record["pos"]):
+		record["pos"] = pos
+		_put(id, record)
 
 
 ## 놓을 바닥이 없는 돌을 데이터의 자리로 돌려보낸다.
@@ -280,20 +295,21 @@ func pray(prayer_id: String) -> void:
 	saved.emit(prayer_id)
 
 
-## 임시 파일에 다 쓴 뒤 이름을 바꾼다. 쓰는 도중에 꺼져도 이전 저장이 남는다.
+## 임시 파일에 다 쓴 뒤 이름을 바꾼다. 쓰는 도중에 꺼지거나 디스크가 차도 이전 저장이 남는다.
 ## 그 스테이지의 저장으로 다시 읽을 수 없는 내용은 쓰지 않는다. 섞인 기록이 멀쩡한 저장을 덮지 못한다.
 static func _write(text: String, number: int) -> Error:
 	if _unpack(text, number).is_empty():
 		return ERR_INVALID_DATA
-	var file := FileAccess.open(TEMP_PATH % number, FileAccess.WRITE)
+	var temp := TEMP_PATH % number
+	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
 	file.store_string(text)
-	var error := file.get_error()
 	file.close()
-	if error != OK:
-		return error
-	return DirAccess.rename_absolute(TEMP_PATH % number, SAVE_PATH % number)
+	# 버퍼에 남은 끝부분은 닫을 때 쓰인다. 그때의 실패는 get_error()에도 flush()에도 나오지 않으므로 다시 읽어 대조한다
+	if FileAccess.get_file_as_string(temp) != text:
+		return ERR_FILE_CANT_WRITE
+	return DirAccess.rename_absolute(temp, SAVE_PATH % number)
 
 
 ## 이름을 바꿔 확정한 정식 파일만 읽는다.

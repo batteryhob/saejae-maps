@@ -122,16 +122,11 @@ func _knock(open: bool, names: Array) -> void:
 	expect(there and bosses == before + int(open), "관문에서 인계 신호 %d" % (bosses - before))
 	if open:
 		var ending: String = load("res://src/view/hud.gd").get_script_constant_map()["ENDINGS"][world.data["map"]]
-		expect(notes.is_empty() and _shown(ending), "끝맺는 말을 띄운다")
+		expect(notes.is_empty() and shown(ending), "끝맺는 말을 띄운다")
 	else:
 		for title: String in ["사연", "증표"]:
 			expect(said(title) == (title in names), "남은 일에 %s: %s" % [title, notes])
 	await stand(world._arrival("BOSS").origin, world._arrival("BOSS").basis.z * -1.0)
-
-
-## 화면 아래 알림에 그 글이 떠 있는가
-func _shown(text: String) -> bool:
-	return world.get_node(^"Hud")._talk.get_children().any(func(box: Node) -> bool: return box.get_meta(&"said", "") == text)
 
 
 ## 지도의 이웃 이름과, 출발점까지 이어 잰 높이

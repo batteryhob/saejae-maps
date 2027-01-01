@@ -8,29 +8,24 @@ var _was_dropped := false
 var _home: Variant = null  # 이 맵이 데이터로 가진 돌이면 원래 자리(Vector3), 다른 맵에서 온 돌이면 null
 
 
-## 예전 마루가 사라졌어도 내려놓은 돌은 같은 지점의 현재 바닥에 닿아야 한다.
-func settle() -> void:
-	super()
-	if _was_dropped:
-		global_position = map.on_floor(id, global_position)
-
-
-## 원래 자리와 저장한 자리의 바닥을 확인한 뒤 첫 상태를 적용한다.
+## 원래 자리를 바닥에 맞추고, 내려놓은 돌은 기록을 지금 바닥에 맞춘다. 돌은 _apply()가 그 기록대로 놓는다.
 func _place() -> void:
 	if row.has("pos"):
 		_home = map.on_floor(id, map.where(row))
 	var record: Dictionary = journey.stone(id)
-	if record.get("at", "") == "ground" and not map.has_floor(record["pos"]):
-		journey.send_home(id)  # 기록된 자리에 바닥이 없다. 닿지 못하는 돌로 남기지 않는다
+	if not record.has("pos"):
+		return
+	if map.has_floor(record["pos"]):
+		journey.settle_stone(id, map.on_floor(id, record["pos"]))  # 마루나 지형이 바뀌었으면 높이가 달라진다
+	else:
+		journey.send_home(id)  # 닿지 못하는 돌로 남기지 않는다
 
 
 # 바닥과 원래 자리는 모두 rest다. 내려놓은 돌을 돌려보낼 때는
 # 상태 이름이 그대로여도 위치와 외형을 함께 갱신한다.
 func refresh() -> void:
-	if _told == "rest" and _was_dropped and journey.stone(id).is_empty():
-		_apply("rest")
-		state_changed.emit("rest")
-		return
+	if _was_dropped and journey.stone(id).is_empty():
+		_told = ""
 	super()
 
 
@@ -52,7 +47,7 @@ func interact() -> void:
 
 
 func _apply(now: String) -> void:
-	_was_dropped = now == "rest" and journey.stone(id).has("pos")
+	_was_dropped = journey.stone(id).has("pos")
 	set_process(now == "carried")
 	_exist(now != "stacked")  # 쌓은 돌은 기단의 개수로 보인다
 	if now == "carried":

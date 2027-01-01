@@ -34,6 +34,8 @@ PROBES = [
     ("rules", "rules.gd", [], []),
     ("quest", "quest.gd", [], []),
     ("slots", "slots.gd", [], []),
+    ("fault", "fault.gd", [], []),
+    ("reentry", "reentry.gd", [], []),
     ("title", "title.gd", ["--case=present"], []),
     ("scenery4", "scenery.gd", ["--stage=4"], []),
     ("scenery5", "scenery.gd", ["--stage=5"], []),
