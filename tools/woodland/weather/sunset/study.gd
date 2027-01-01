@@ -204,7 +204,7 @@ func _leaf_out(stands: Dictionary) -> void:
 				continue
 			for t: Transform3D in rows[key]:
 				var species := "gold" if _is_gold(t.origin) else "maple"
-				rows.get_or_add("%s_0_%s" % [species, key.get_slice("_", 2)], []).append(t)
+				rows.get_or_add("%s_0_%d" % [species, int(key.get_slice("_", 2)) % 3], []).append(t) # 좁힌 단풍은 0~2번뿐이다
 				stands[species].append(t)
 			rows.erase(key)
 

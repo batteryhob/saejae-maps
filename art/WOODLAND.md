@@ -27,7 +27,7 @@
 
 ## 파일 경계
 
-`shared/groves/<맵>.json`에는 성목의 이식 위치, `shared/edge/<맵>.json`에는 길섶의 추가 식생 배치가 있다. 기존 어린나무 배열은 비워 두며 [전용 관목](shared/shrubs/README.md)은 독립된 수형·재질과 맵별 장부로 관리한다. 이식 수는 전체 나무 수와 다르다. 지형과 길이 바뀌면 배치와 간섭을 다시 검사하고 해당 맵의 `contact.res`와 `wash.res`도 함께 갱신한다. D의 채색 자료는 `d/site/wash.res`에 있다. 물의 렌더링은 `shared/hydro/`에서 처리한다. 실제 수심과 이동은 맵이 소유한다. 계절과 폭포 뒤 암벽 명암은 `shared/season/`에서 조정한다.
+`shared/groves/<맵>.json`에는 성목의 이식 위치, `shared/edge/<맵>.json`에는 길섶의 추가 식생 배치가 있다. 기존 어린나무 배열은 비워 두며 [전용 관목](shared/shrubs/README.md)은 독립된 수형·재질과 맵별 장부로 관리한다. 이식 수는 전체 나무 수와 다르다. 나무 모델은 `shared/plants/<수종>_<거리>_<수형>.res`이고 자작나무만 `d/birch/`에 있다. 수형 3과 4를 짓는 법과 그 나무가 서는 자리는 [수형 도구](../tools/woodland/habits/README.md)가 관리한다. 지형과 길이 바뀌면 배치와 간섭을 다시 검사하고 해당 맵의 `contact.res`와 `wash.res`도 함께 갱신한다. D의 채색 자료는 `d/site/wash.res`에 있다. 물의 렌더링은 `shared/hydro/`에서 처리한다. 실제 수심과 이동은 맵이 소유한다. 계절과 폭포 뒤 암벽 명암은 `shared/season/`에서 조정한다.
 
 [아트 작업 인계](../tools/woodland/HANDOFF.md) · [계절 검수 기록](../docs/seasons/README.md) · [조각 교체 규칙](../docs/replacement.md)
 

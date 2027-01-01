@@ -3,7 +3,9 @@ extends SceneTree
 ## 옮긴다. 막 나온 데를 빼면 벼랑 끝에서 뿌리가 모서리 속을 질러가 줄기와 떨어진 조각으로 보인다.
 ## 점, 법선, 색은 옮긴 그대로이고 줄기, 가지, 잎은 건드리지 않는다. 다시 돌리면 달았던 뿌리를 걷고 새로 단다.
 ## 모두 만들어 맞춰 본 뒤에 저장한다. 하나라도 어긋나면 까닭을 적고 아무것도 쓰지 않은 채 1로 끝난다.
-## godot --headless --path <프로젝트의 사본> --script <이 파일>
+## 수형의 수는 수종마다 있는 그물을 세어 안다. 세기 전에 missing()으로 빠진 그물이 없는지 본다.
+## 뒤에 이름을 적으면 그 수형만 고친다. 적지 않으면 모든 수형이다.
+## godot --headless --path <프로젝트의 사본> --script <이 파일> [-- pine_3 pine_4 …]
 const KINDS := ["oak", "zelkova", "cherry", "gold", "maple", "pine", "hornbeam", "willow", "birch"]
 const RINGS := [0, 1, 2, -1]
 const SOIL := 0.1 # 평지에 선 그물에서 땅의 높이(m). rooting.gdshaderinc의 ROOT_SOIL과 같다
@@ -12,21 +14,53 @@ const EACH := {Mesh.ARRAY_VERTEX: 1, Mesh.ARRAY_NORMAL: 1, Mesh.ARRAY_TANGENT: 4
 
 func _initialize() -> void:
 	quit(1) # 모두 저장해야 0으로 바뀐다. 스크립트가 오류로 멎어도 1로 끝난다
+	var lost := missing()
+	if lost:
+		push_error("빠진 그물이 있어 아무것도 저장하지 않았다 " + " ".join(lost))
+		return
+	var asked := OS.get_cmdline_user_args()
 	var made := {}
+	var wanted := 0
 	for kind: String in KINDS:
-		for form in 3:
-			var path := "res://art/%s/%s_%%d_%d.res" % ["d/birch" if kind == "birch" else "shared/plants", kind, form]
+		var home := "res://art/%s/%s_" % ["d/birch" if kind == "birch" else "shared/plants", kind]
+		var form := 0
+		while ResourceLoader.exists(home + "0_%d.res" % form):
+			var path := home + "%%d_%d.res" % form
+			var named := "%s_%d" % [kind, form]
+			form += 1
+			if asked and named not in asked:
+				continue
+			wanted += 1
 			var fault := _graft(load(path % 0), load(path % 1), load(path % 2), made)
 			if fault:
 				push_error("%s %s" % [path % 2, fault])
-	if made.size() < KINDS.size() * 3:
-		push_error("모형이 어긋나 아무것도 저장하지 않았다")
+	if wanted == 0 or wanted < asked.size() or made.size() < wanted:
+		push_error("모형이 어긋나거나 없는 이름이 있어 아무것도 저장하지 않았다")
 		return
 	for path: String in made:
 		if ResourceSaver.save(made[path], path, ResourceSaver.FLAG_COMPRESS) != OK:
 			push_error("저장하지 못했다 " + path)
 			return
 	quit()
+
+
+## 빠진 그물의 경로. 수종마다 0번부터 가장 큰 번호까지 세 거리가 모두 있어야 한다. 하나라도 빠지면 수형을 세다가 거기서 멎어
+## 뒤의 번호를 말없이 건너뛴다. placement/dimensions.gd도 세기 전에 이것을 부른다. 맨 끝 번호가 세 거리째 없는 것은 알 수 없다.
+static func missing() -> PackedStringArray:
+	var lost := PackedStringArray()
+	for kind: String in KINDS:
+		var home := "res://art/%s/" % ("d/birch" if kind == "birch" else "shared/plants")
+		var files := DirAccess.get_files_at(home)
+		var last := 0
+		for file in files:
+			if file.match(kind + "_?_*.res"):
+				last = maxi(last, int(file.get_basename().get_slice("_", 2)))
+		for form in last + 1:
+			for lod in 3:
+				var file := "%s_%d_%d.res" % [kind, lod, form]
+				if file not in files:
+					lost.append(home + file)
+	return lost
 
 
 ## 뿌리를 단 그물을 made에 넣는다. 모형이 어긋나면 넣지 않고 까닭을 돌려준다.

@@ -1,7 +1,7 @@
 extends SceneTree
 ## small_trees.py에서 읽을 실제 나무, 근경 모델, 지면을 맵마다 기록한다.
 ## godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/small_trees.gd -- abcdefghijklmno /tmp/forest
-## survey_instance를 선언하면 불탄 자리도 생목으로 잡힌다. 일반 플레이의 식재 표만 읽는다.
+## survey_instance를 선언하면 불탄 자리도 생목으로 잡힌다. 일반 플레이의 산 나무 표와 선 채 탄 나무 표를 읽는다.
 
 var ledge := {}
 
@@ -52,21 +52,25 @@ func record(path: String, k: String, ground, host) -> bool:
 	if not file:
 		return false
 	var trees := []
+	var burnt := []
 	var models := {}
 	var woods := {}
-	for cell in host.tree_rows.values():
-		for old: String in cell:
-			var model := old.get_slice("_", 0) + "_0_" + old.get_slice("_", 2)
-			if not models.has(model):
-				save_mesh(file, models, woods, model, host)
-			for t: Transform3D in cell[old]:
-				var seed: Vector3 = host.layout.source(t.origin)
-				var tag := float(posmod(hash(seed), 3)) * .31
-				if k == "d":
-					var foot := Vector2(seed.x, seed.z)
-					var style := int(host.silhouettes[foot][4]) if host.silhouettes.has(foot) else 0
-					tag = .25 if style == 1 else (.625 if style > 0 else 1.)
-				trees.append(row(model, t, seed, tag))
+	# K·L에서 선 채 탄 나무는 산 나무에서 잎만 뺀 것이다. 부러진 줄기, 밑동, 통나무는 charcheck.gd가 본다.
+	var fire = host.dusk.burn if host.get(&"dusk") else null
+	for group: Array in [[host.tree_rows, trees], [fire.snags if fire else {}, burnt]]:
+		for cell in group[0].values():
+			for old: String in cell:
+				var model := old.get_slice("_", 0) + "_0_" + old.get_slice("_", 2)
+				if not models.has(model):
+					save_mesh(file, models, woods, model, host)
+				for t: Transform3D in cell[old]:
+					var seed: Vector3 = host.layout.source(t.origin)
+					var tag := float(posmod(hash(seed), 3)) * .31
+					if k == "d":
+						var foot := Vector2(seed.x, seed.z)
+						var style := int(host.silhouettes[foot][4]) if host.silhouettes.has(foot) else 0
+						tag = .25 if style == 1 else (.625 if style > 0 else 1.)
+					group[1].append(row(model, t, seed, tag))
 	# D 절벽 위 세 그루는 골짜기 지면과 다른 충돌면을 쓴다. 렌더 묶음의 자세를 읽는다.
 	var crest := []
 	if k == "d":
@@ -126,9 +130,11 @@ func record(path: String, k: String, ground, host) -> bool:
 	if not file:
 		return false
 	file.store_string(JSON.stringify({"models": models, "woods": woods, "rows": trees, "height": height, "seat": seat,
-		"crest": crest, "trails": trails, "places": places, "solids": solids, "fixed": fixed}, "", false, true))
+		"crest": crest, "trails": trails, "places": places, "solids": solids, "fixed": fixed, "burnt": burnt}, "", false, true))
 	file.close()
 	print("TREES ", k, " count=", trees.size(), " crest=", crest.size(), " fixed=", fixed.size())
+	if fire:
+		print("BURNT ", k, " count=", burnt.size())
 	return true
 
 
