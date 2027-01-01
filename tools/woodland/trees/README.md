@@ -6,11 +6,11 @@
 
 ## 짓고 굽기
 
-저장소 최상위에서 실행한다. Godot 4.7.2, Python 3.10 이상, NumPy를 쓴다. `--out`은 저장소 밖의 새 폴더다.
+저장소 최상위에서 실행한다. Godot 4.7.2, Python 3.10 이상, NumPy를 쓴다. `--out`은 저장소 밖의 새 폴더다. 비어 있지 않으면 멈추므로 실행할 때마다 다른 폴더를 준다.
 
 ```sh
-python3 -B tools/woodland/trees/build.py --out /tmp/trees                          # 81개를 짓고 검사한다
-python3 -B tools/woodland/trees/build.py --out /tmp/trees --into ../사본 pine oak   # 고른 수종을 사본의 art에 굽는다
+python3 -B tools/woodland/trees/build.py --out /tmp/trees                             # 81개를 짓고 검사한다
+python3 -B tools/woodland/trees/build.py --out /tmp/pine-oak --into ../사본 pine oak   # 고른 수종을 사본의 art에 굽는다
 ```
 
 같은 코드에서는 같은 그물이 나온다. 검사에 걸리면 굽지 않는다. `--into`는 세 거리의 `.res`를 함께 저장한다. 사본에서 확인한 다음 바뀐 `.res`를 옮긴다.
@@ -56,7 +56,10 @@ python3 -B tools/woodland/trees/build.py --out /tmp/trees --into ../사본 pine 
 
 [`check.py`](check.py)는 `.bin`을 읽는다. 저장된 `.res`는 `mesh.gd`로 뽑아 잰다. 수형 3과 4도 같은 기준이다. 여기서는 구운 그물의 이음과 겉모습만 보고, 수형 3과 4의 골격과 크기는 굽기 전에 [수형 도구](../habits/README.md)의 검사가 본다.
 
+견줄 때는 고치기 전 판(`../전`)도 먼저 뽑는다. 두 판 모두 가져오기를 마쳐야 하고, `../전`에는 이 도구가 없어도 된다.
+
 ```sh
+godot --headless --path ../전 --script "$PWD/tools/woodland/trees/mesh.gd" -- dump /tmp/before           # 견줄 판이 없으면 이 줄과 아래의 --against를 뺀다
 godot --headless --path . --script "$PWD/tools/woodland/trees/mesh.gd" -- dump /tmp/now                  # 모든 수형. 뒤에 pine, pine_3처럼 고를 수 있다
 python3 -B tools/woodland/trees/check.py /tmp/now --full --against /tmp/before --out /tmp/report         # 배포 전. 일부만 뽑거나 지었으면 --full을 뺀다
 python3 -B tools/woodland/trees/check.py /tmp/trees --self-test                                          # 결함을 넣어 검사가 찾는지 본다

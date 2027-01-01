@@ -54,13 +54,22 @@ K와 L에 서 있는 불탄 나무를 고칠 때 본다. 부러진 줄기, 밑�
 
 ## 배치 검사
 
-Godot 4.7.2로 저장소 최상위에서 실행한다. 고치기 전 판은 가져오기를 마친 사본이다. 결과는 프로젝트 밖에 둔다.
+Godot 4.7.2로 저장소 최상위에서 실행한다. 결과는 프로젝트 밖에 둔다. 지금 판만 볼 때는 사본이 필요 없다.
+
+```sh
+work=$(mktemp -d)
+godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/snags.gd -- kl "$work/after"
+```
+
+고치기 전과 배치가 같은지는 그 판의 사본에서 먼저 적은 배치와 견준다.
 
 ```sh
 work=$(mktemp -d)
 godot --headless --path ../고치기-전 --fixed-fps 60 --script tools/woodland/audit/snags.gd -- kl "$work/before"
 godot --headless --path . --fixed-fps 60 --script tools/woodland/audit/snags.gd -- kl "$work/after" "$work/before"
 ```
+
+`before`는 사본에 든 검사기가 적는다. 그래서 사본은 가져오기를 마쳤고 `snags.gd`, `snag_room.gd`, `snag_room.json`, 장부를 읽는 `burn.gd`가 모두 든 판, 곧 `753e503`을 담은 판이어야 한다. 그렇지 않은 판과는 견주지 않고 지금 판만 본다. 빠진 파일을 옮겨 넣어도 옛 `burn.gd`로는 검사기가 돌지 않고, `burn.gd`까지 바꾸면 옛 배치가 아니다.
 
 종료값은 걸린 것 없음 0, 있음 1, 재지 못함 2다. 한 번에 1~3분 걸린다. 맵을 게임이 여는 그대로 열고 프로젝트의 파일은 고치지 않는다.
 
