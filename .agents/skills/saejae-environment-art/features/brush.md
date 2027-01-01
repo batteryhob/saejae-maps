@@ -12,6 +12,8 @@ E의 가까운 벼랑을 끼고 돌아 뒤 벽이 드러나는 순간과 이끼 
 
 1. **색면.** `SS_INK`~`SS_INK4`의 짙은 쪽빛에서 밝은 돌색으로 가는 명도 단계, 따뜻한 `SS_GLOW`와 푸른 그늘을 유지한다. `vale.gd`의 골 바닥·기복·추위와 철별 빛을 먼저 대조한다. 봄 연두와 진분홍, 장마의 먹빛과 흰 물, 노을의 금빛 억새와 잿빛 바위, 설면과 청회색 음영을 같은 시야에서 비교한다.
 2. **채색의 결.** `art/shared/season/`에서 [지면의 ss_land](../../../../art/shared/season/sansu_land.gdshaderinc)와 [바위 셰이더](../../../../art/d/stone/stone.gdshader)가 쓰는 `sansu.gdshaderinc::ss_jun`은 바위 틈과 경사, `sansu_bark.gdshaderinc::ss_bark`는 줄기, `sansu_crown.gdshaderinc::ss_needles/ss_dabs`는 솔잎과 활엽 덩어리를 따른다. `hanji.png` 결은 표면에 붙이고 `ss_mark`의 거리별 두 크기 혼합과 `textureGrad`를 유지한다. `SS_BARK_STROKE`와 `SS_LAND_STROKE`의 현 기준은 모두 1.08이다.
+   - [길과 지물 발치](../../../../art/shared/season/ground_wear.gdshaderinc)는 `trail_at`에서 농도와 접지 음영을 합치고 흙색은 `ss_land`에서 정한다. [배치 검사](../../saejae-landmarks/features/README.md#지물-발치와-석축의-이끼)를 거친 뒤 길 한가운데 있는 D 성황당과 풀밭에 선 E 성황당에서 이중 채색을 비교한다.
+   - [공통 산길](../../../../art/shared/season/hill_surface.gdshaderinc)은 [기본 지형](../../../../art/shared/season/hills.gdshader)과 [가을 지형](../../../../art/shared/season/dusk/hills.gdshader)의 붓결·그림자·길섶·물가를 함께 계산한다. [너럭여울](../../../../art/d/looks/light/pigment.gdshader)은 중심에서 4.5 m까지의 거리를 읽고 폭포 위 바윗길을 추가한다. 가을은 억새와 그을음, 겨울은 `STILL_LAND` 안에서 눈 높이와 눌린 길을 더한다. L의 노을과 O의 설면을 함께 대조한다.
 3. **경계.** 벽·산·큰 바위는 `trace`가 `Meok`을 걸고 벽과 돌의 갈라진 면을 이어 준다. 줄기·수관은 `back`의 `SS_BACK`과 `next_pass`를 본다. 철별 셰이더를 바꾸면 먹 재질도 새 매개변수를 받아야 한다. `SS_TREE_INK=1.13`, `SS_ROCK_INK=1.19`는 붓결과 별개이며 `ss_near_gain`은 14~55 m에서 원래 값으로 돌아간다. `ss_touch`의 농담과 `ss_meok_at`의 깊이 차를 유지한다. 가까운 벽과 먼 산의 먹을 일괄로 올리지 않는다.
 4. **측정.** 아래는 [E의 전경 검사](../../../../tools/woodland/audit/near_ink.gd)다. 1280×720에서 `e_w3`와 `e_rock8` 각각의 선만 숨긴 동일 프레임을 비교한다.
 

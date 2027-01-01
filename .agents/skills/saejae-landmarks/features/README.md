@@ -23,10 +23,11 @@ python3 -B tests/vistas15/architecture.py --negative --isolated
 
 ## 지물 발치와 석축의 이끼
 
-[근접 비교](../../../../docs/vistas15/gallery/ground-wear.jpg)에서 닳는 자리를 본 뒤 [플레이어 시점](../../../../docs/vistas15/gallery/wear-in-play.jpg)에서 본길과 구별되는지 확인한다. 정자 계단과 성황당의 앞은 지물의 +Z다. 석등과 길 표식은 밑동만 칠한다. 다른 길처럼 보이는 긴 자국은 남기지 않는다.
+[근접 비교](../../../../docs/vistas15/gallery/ground-wear.jpg)에서 길과 발치의 붓결을 맞춘 뒤 [플레이어 시점](../../../../docs/vistas15/gallery/wear-in-play.jpg)에서 동선을 확인한다. 정자 계단과 성황당의 앞은 지물의 +Z다. 석등과 길 표식은 밑동만 닳고 새 갈래 길처럼 긴 자국은 남기지 않는다.
 
-- [발치 설치](../../../../art/shared/season/ground_wear.gd)는 위치·방향·크기를 정한 뒤 `Built.settle` 전에 한 번 호출한다. 정자는 벼랑 위의 실제 받침면을 구하는 `_cap`, 나머지는 `ground.height`를 넘긴다. 주춧돌 간격이나 계단이 바뀌면 [흙빛의 범위](../../../../art/shared/season/ground_wear.gdshader)도 맞춘다.
-- `GroundWear`는 그림만 그린다. [시야 검사](../../../../tests/vistas15/buildings_sight.gd), [통로 단면](../../../../tests/vistas15/cross_sections.gd), [건물 설치 판정](../../../../tests/vistas15/shots.gd)에서 실제 부재로 세지 않는다.
+- [발치 등록](../../../../art/shared/season/ground_wear.gd)은 위치·방향·크기를 정한 뒤 `Wear.lay(host, stage, site)`로 한 번만 한다. 지형에는 계절 셰이더를 고른 뒤, 암벽용으로 복제하기 전에 `Wear.bind(land, stage)`를 호출한다. 지면과 암벽은 한 장의 위치 표를 공유한다. 별도 흙판이나 충돌체를 만들지 않는다. [건축물 시야 검사](../../../../tests/vistas15/buildings_sight.gd)에서 발치 때문에 건물의 외곽이 늘어나지 않아야 한다.
+- [발치와 길](../../../../art/shared/season/ground_wear.gdshaderinc)의 `trail_at`은 본길과 지물이 남긴 두 값 중 큰 쪽을 받아 한 번만 칠한다. 경사와 높이 차로 절벽과 아래층 길을 거른다. 주춧돌 간격이나 계단이 바뀌면 `wear_site`의 범위와 등록 반경 `RADIUS`를 같이 확인한다. 한 칸은 4 m이고 최대 네 지물이 겹칠 수 있다.
+- [석등 적설](../../../../docs/vistas15/gallery/lantern-snow.jpg)은 감돌벼루·도래골 홍예다리 각 네 기와 학둥지봉 운학문 여섯 기에서 본다. 갓 윗면과 받침에 남은 눈, 돌기둥의 먹선과 촛불의 노출을 각각 확인한다.
 - [관문 석축](../../../../gwan/finish.gd)은 문루를 정위치에 맞춘 뒤 지면 높이를 한 번 잰다. `Wall`, `Arch`, `Vault`만 같은 높이 지도를 쓴다. 문루 크기가 바뀌면 지도 범위와 네 관문의 높이 표본을 다시 확인한다.
 
 ```bash
@@ -34,4 +35,4 @@ python3 "$qa" drive "$run" tests/vistas15/ground_wear.gd
 python3 "$qa" drive "$run" gwan/test_gate.gd f i l o
 ```
 
-[접지 검사](../../../../tests/vistas15/ground_wear.gd)의 수량 순서는 정자, 성황당, 석등, 이정표, 장승이다. A부터 O까지 누락과 중복이 없고 각 꼭짓점이 받침면보다 16±3 mm 위에 있어야 한다. F는 관문 석등 여섯 기와 홍예다리 석등 네 기를 합친다.
+[접지 검사](../../../../tests/vistas15/ground_wear.gd)는 A~O의 정자 9곳, 성황당 20곳, 석등 36기, 이정표 30개, 장승 20기를 실제 배치와 대조한다. 위치·방향·배율과 발밑 칸, 정자의 네 모서리와 계단, 성황당 앞에 누락이나 중복이 없어야 한다. GL에서는 올린 위치 표를 다시 읽어 원본과 대조한다. F는 관문 석등 여섯 기와 홍예다리 석등 네 기를 합친다.
