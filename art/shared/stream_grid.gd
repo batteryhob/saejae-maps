@@ -21,6 +21,10 @@ static func center(point: Vector2, previous: Vector2i) -> Vector2i:
 		cell.y = previous.y
 	return cell
 
+# How far to walk along one axis before center() steps to that side.
+static func gap(point: Vector2, focus: Vector2i, axis: int, side: int) -> float:
+	return SIZE * 0.5 + MARGIN - (point[axis] - (focus[axis] + 0.5) * SIZE) * side
+
 # Only stones, meadow and scatter use the original 10 m tile rings.
 static func surface_lod(id: Vector2i, focus: Vector2i) -> int:
 	var d2 := (id - focus).length_squared()

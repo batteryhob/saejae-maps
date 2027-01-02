@@ -5,6 +5,7 @@ const LAND = preload("res://art/d/looks/light/pigment.gdshader")
 const RECT = Rect2(-240,-432,474,726)
 const PX = 2
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
+const StreamAhead = preload("res://art/shared/stream_ahead.gd")
 const Vale = preload("res://art/shared/season/vale.gd")
 const Air = preload("res://art/shared/season/air.gd")
 var line = preload("res://art/shared/season/ink.gd").new() # 큰 형태를 두르는 먹선
@@ -12,6 +13,8 @@ var rooting # 줄기의 물감마다 거는 땅. 밑동이 이것을 따라 앉�
 const TILE = StreamGrid.SIZE
 const NEAR_SAMPLES = StreamGrid.NEAR_SAMPLES
 const MID_SAMPLES = StreamGrid.MID_SAMPLES
+const PETALS = 720 # 한 칸에 뿌려 보는 꽃잎
+const EFFORT = [1800,280,10] # 정밀도마다 한 칸에 드는 일(stream_ahead.gd)
 const STONES = ["slab","stream","shard","gravel","bedrock","talus","tor"]
 const CREEPERS = ["rockfern","clubmat"]
 const SINK = {"talus":.023,"bedrock":.028,"gravel":.008,"tor":.048}
@@ -31,6 +34,7 @@ var player
 var mask:Image
 var plants := {} # 그물 이름 → 그물
 var cells := {}
+var ahead := StreamAhead.new(self)
 var forest := StreamGrid.new()
 var tree_rows := {}
 var last := Vector2i(999,999)
@@ -205,7 +209,7 @@ func settle_mist():
 	for mat in [shader_land,shader_rock,backdrop]+local_mats:Vale.dress(mat,vale)
 	Vale.dress_tree(scenery,vale)
 
-func _process(_delta):
+func _process(delta):
 	if not player:return
 	for mat in clearances:mat.set_shader_parameter("actor_base",player.global_position)
 	highland.visible=player.global_position.distance_to(Vector3(4,122,-150))<86.
@@ -233,28 +237,35 @@ func _process(_delta):
 			valley.add_child(block)
 			commit(block,regions[region])
 	forest.stream_trees(point,center,tree_rows,scenery,commit)
-	if center==last:return
+	if center==last:
+		ahead.walk(point,delta)
+		return
+	var due:=ahead.cross(point,center,delta)
 	for region in distant:
 		distant[region].visible=StreamGrid.show_block(region,center)
 	last=center
-	var keep:={}
+	for id in cells.keys():
+		var lod:int=cells[id].get_meta("lod")
+		if tier(id,center)==lod:continue
+		ahead.leave(Vector3i(id.x,id.y,lod),cells[id])
+		cells.erase(id)
+	for key in due:cells[Vector2i(key.x,key.y)]=ahead.take(key)
+
+func tier(id:Vector2i,center:Vector2i)->int:
+	if not RECT.intersects(Rect2(id*TILE,Vector2.ONE*TILE)):return -1
+	# Near and far tile ownership use the same parent block, so no
+	# uncovered belt of missing trees can form between the two.
+	return StreamGrid.surface_lod(id,center) if StreamGrid.stream_cell(id,center) else -1
+
+func fresh(center:Vector2i)->Array[Vector3i]:
+	var out:Array[Vector3i]=[]
 	for iz in range(-StreamGrid.TREE_WINDOW,StreamGrid.TREE_WINDOW+1):
 		for ix in range(-StreamGrid.TREE_WINDOW,StreamGrid.TREE_WINDOW+1):
-			var id=center+Vector2i(ix,iz)
-			var pos=Vector2(id*TILE)
-			if not RECT.intersects(Rect2(pos,Vector2.ONE*TILE)):continue
-			# Near and far tile ownership use the same parent block, so no
-			# uncovered belt of missing trees can form between the two.
-			if not StreamGrid.stream_cell(id,center):continue
-			var lod:=StreamGrid.surface_lod(id,center)
-			keep[id]=true
-			if cells.has(id) and cells[id].get_meta("lod")==lod:continue
-			if cells.has(id):cells[id].free()
-			cells[id]=tile(id,pos,lod,true)
-	for id in cells.keys():
-		if not keep.has(id):
-			cells[id].free()
-			cells.erase(id)
+			var id:=center+Vector2i(ix,iz)
+			var lod:=tier(id,center)
+			if lod<0 or cells.has(id) and cells[id].get_meta("lod")==lod:continue
+			out.append(Vector3i(id.x,id.y,lod))
+	return out
 
 func at(map:Image,p:Vector2):
 	return map.get_pixelv(Vector2i((p-RECT.position)*PX))
@@ -311,23 +322,71 @@ func plant_rows(tables,id,lod,far=false,surface_only=false):
 		if not tables.has(model):tables[model]=[]
 		tables[model].append(tree)
 
-func tile(id:Vector2i,origin:Vector2,lod:int,surface_only:=false):
-	var batch=Node3D.new()
-	batch.set_meta("lod",lod)
-	scenery.add_child(batch)
-	var tables={}
+# 짓는 중인 칸. 나눠 지어도 난수와 차례가 이어지므로 한 번에 지은 칸과 같다.
+class Plot:
+	var id:Vector2i
+	var origin:Vector2
+	var lod:int
+	var batch:=Node3D.new()
+	var ready:=false
+	var tables:={}
 	var detail_starts:={}
-	var survey := is_inside_tree() and get_tree().has_method(&"survey_meadow")
-	plant_rows(tables,id,lod,false,surface_only)
-	var rng=RandomNumberGenerator.new()
+	var rng:=RandomNumberGenerator.new()
+	var petals:SurfaceTool # 뿌리는 중인 꽃잎
+	var fallen:=0 # 바닥에 그린 꽃잎
+	var strewn:=0 # 지금까지 뿌려 본 꽃잎
+	var drawn:=0 # 지금까지 고른 포기 후보
+	var rows # 다 고른 뒤 아직 세우지 않은 그물
+
+func plot(key:Vector3i)->Plot:
+	var id:=Vector2i(key.x,key.y)
+	return open(id,Vector2(id*TILE),key.z,true)
+
+# 칸은 다 고르기 전부터 트리에 감춰 둔다. 도중에 맵을 떠나도 맵과 함께 풀린다.
+func open(id:Vector2i,origin:Vector2,lod:int,surface_only:bool)->Plot:
+	var bed:=Plot.new()
+	bed.id=id
+	bed.origin=origin
+	bed.lod=lod
+	bed.batch.set_meta("lod",lod)
+	bed.batch.hide()
+	scenery.add_child(bed.batch)
+	plant_rows(bed.tables,id,lod,false,surface_only)
 	if lod<2:
-		companions.plant(id,tables)
-		if lod==0 and not survey:
-			rng.seed=hash(Vector3i(id.x,id.y,1984))
-			scatter(batch,origin,rng)
-		rng.seed=hash(Vector3i(id.x,id.y,702))
+		companions.plant(id,bed.tables)
+		if lod==0 and not surveying():
+			bed.petals=SurfaceTool.new()
+			bed.petals.begin(Mesh.PRIMITIVE_TRIANGLES)
+			bed.rng.seed=hash(Vector3i(id.x,id.y,1984))
+	return bed
+
+func surveying()->bool:
+	return is_inside_tree() and get_tree().has_method(&"survey_meadow")
+
+# 한 칸을 한 번에 짓는다. 배치 도구와 검사가 부른다.
+func tile(id:Vector2i,origin:Vector2,lod:int,surface_only:=false):
+	var bed:=open(id,origin,lod,surface_only)
+	while not bed.ready:till(bed,StreamAhead.ALL)
+	bed.batch.show()
+	return bed.batch
+
+func till(bed:Plot,quota:int)->int:
+	var used:=0
+	if bed.petals:
+		used=scatter(bed,quota)
+		if bed.petals:return used
+	var origin:=bed.origin
+	var lod:=bed.lod
+	var tables:=bed.tables
+	var detail_starts:=bed.detail_starts
+	var rng:=bed.rng
+	var total:int=[NEAR_SAMPLES,MID_SAMPLES,0][lod]
+	if bed.drawn<total:
+		if not bed.drawn:rng.seed=hash(Vector3i(bed.id.x,bed.id.y,702))
+		var until:=clampi(bed.drawn+quota-used,bed.drawn,total)
+		used+=until-bed.drawn
 		# Prefix sampling. Lower LOD keeps a subset of the very same roots.
-		for i in (NEAR_SAMPLES if lod==0 else MID_SAMPLES):
+		for i in range(bed.drawn,until):
 			var p=origin+Vector2(rng.randf(),rng.randf())*TILE
 			var f=rng.randf()
 			var r=rng.randf()
@@ -399,13 +458,22 @@ func tile(id:Vector2i,origin:Vector2,lod:int,surface_only:=false):
 				tables[key].append(Transform3D(tilt.scaled(Vector3.ONE*s),Vector3(p.x,h-(.005 if k=="clubmat" else .01),p.y)))
 			else:
 				put(tables,k,detail,var_id,p,h-(.028+m*.19),s,rot)
-	clearance.meadow(tables,detail_starts)
-	footprint.clear(tables,detail_starts,{},Rect2(origin,Vector2.ONE*TILE))
-	if survey:
-		get_tree().survey_meadow(tables)
-	else:
-		commit(batch,tables,detail_starts)
-	return batch
+		bed.drawn=until
+		if until<total:return used
+	if bed.rows==null:
+		clearance.meadow(tables,detail_starts)
+		footprint.clear(tables,detail_starts,{},Rect2(origin,Vector2.ONE*TILE))
+		if surveying():
+			get_tree().survey_meadow(tables)
+			bed.rows=[]
+		else:
+			bed.rows=tables.keys()
+	while not bed.rows.is_empty() and used<quota:
+		var key:String=bed.rows.pop_front()
+		used+=tables[key].size()
+		commit(bed.batch,{key:tables[key]},detail_starts)
+	bed.ready=bed.rows.is_empty()
+	return used
 
 func resource(key:String):
 	if plants.has(key):return plants[key]
@@ -476,12 +544,17 @@ func commit(batch,tables,detail_starts:Dictionary={}):
 		batch.add_child(draw)
 
 # Fallen petals along the path. Blossom in the air belongs to one system for D, E and F (firstlight/blossom.gd).
-func scatter(batch,origin,rng):
-	var st=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+func scatter(bed:Plot,quota:int)->int:
+	var origin:=bed.origin
+	var rng:=bed.rng
+	var st:=bed.petals
 	var palette=["ffc0c9","ffe3dd","ffa9c6","ffeaef","f9c4e0"]
-	var count=0
-	for i in 720:
+	var effort:=0 # 4가 포기 후보 하나의 몫이다
+	for i in range(bed.strewn,PETALS):
+		if effort>=4*quota:
+			bed.strewn=i
+			return effort/4
+		effort+=1
 		var x=origin.x+rng.randf()*TILE
 		var z=origin.y+rng.randf()*TILE
 		var spot=Vector2(x,z)
@@ -508,7 +581,8 @@ func scatter(batch,origin,rng):
 		st.set_uv(Vector2(rng.randf_range(0.,TAU),0.))
 		st.set_uv2(Vector2(.018,0.))
 		st.set_normal((Vector3.UP+.28*u).normalized())
-		count+=1
+		bed.fallen+=1
+		effort+=16
 		var prev=pos
 		for j in 10:
 			var t=TAU*float(j)/9
@@ -522,13 +596,15 @@ func scatter(batch,origin,rng):
 				st.set_color(col.lightened(.11))
 				st.add_vertex(p)
 			prev=p
-	if not count:return
+	bed.petals=null
+	if not bed.fallen:return effort/4
 	var petals=MeshInstance3D.new()
 	petals.mesh=st.commit()
 	petals.material_override=drift
 	petals.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	petals.extra_cull_margin=6.2
-	batch.add_child(petals)
+	bed.batch.add_child(petals)
+	return effort/4
 
 # Only the D wall crest needs a second surface lookup. The top spans
 # far above Ground.height(). Sample its walkable collider once, never add one.

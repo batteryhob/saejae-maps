@@ -6,6 +6,7 @@ const HILLS = preload("res://art/shared/season/hills.gdshader")
 const PHASE = {"a": .64, "b": .46, "c": .29, "e": 0., "f": 0., "g": 0., "h": 0., "i": 0.,
 	"j": 0., "k": 0., "l": 0., "m": .80, "n": .84, "o": .88}
 const StreamGrid = preload("res://art/shared/stream_grid.gd")
+const StreamAhead = preload("res://art/shared/stream_ahead.gd")
 const Vale = preload("res://art/shared/season/vale.gd")
 const Wind = preload("res://art/shared/season/wind.gd")
 const Air = preload("res://art/shared/season/air.gd")
@@ -50,6 +51,7 @@ var companions
 var layout
 var tree_blocks := {}
 var forest := StreamGrid.new()
+var ahead := StreamAhead.new(self)
 var last := Vector2i(99999,99999)
 var stem_seed := 0
 var lower_counts := {}
@@ -660,8 +662,9 @@ func _shade_view(pools:Array):
 	view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return view
 
-func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={},shaded:=false):
-	var pools:=[]
+# gather를 주면 발치의 먹그늘을 거기에 모으기만 한다. 나눠 세우는 칸은 그물을 다 세운 뒤 한 장으로 건다.
+func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={},shaded:=false,gather=null):
+	var pools:Array=[] if gather==null else gather
 	for key in tables:
 		var list=tables[key]
 		var mm=MultiMesh.new()
@@ -712,7 +715,7 @@ func _submit(parent:Node,tables:Dictionary,low:bool,detail_starts:Dictionary={},
 				if key.get_slice("_",1)!="0":
 					view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(view)
-	if not pools.is_empty():parent.add_child(_shade_view(pools))
+	if gather==null and not pools.is_empty():parent.add_child(_shade_view(pools))
 
 func _add(tables:Dictionary,key:String,p:Vector2,h:float,scale_amount:float,rot:float):
 	if not tables.has(key):tables[key]=[]
@@ -850,22 +853,62 @@ func _stand(p:Vector2)->float:
 	var tide:=sin(.137*p.x+.094*p.y)+.71*sin(.121*p.y-.083*p.x+1.7)
 	return lerpf(.72,1.08,smoothstep(-.62,.70,tide))
 
-func _meadow(id:Vector2i,middle:=false):
-	var batch=Node3D.new()
-	add_child(batch)
-	var tables={}
+const EFFORT:=[760,160] # 가까운 칸과 바깥 고리의 칸에 드는 일(stream_ahead.gd)
+
+# 짓는 중인 풀밭 한 칸. 나눠 지어도 난수와 차례가 이어지므로 한 번에 지은 칸과 같다.
+class Plot:
+	var id:Vector2i
+	var middle:bool # 앞부분의 포기만 서는 바깥 고리
+	var batch:=Node3D.new()
+	var ready:=false
+	var tables:={}
 	var detail_starts:={}
-	var rng=RandomNumberGenerator.new()
-	rng.seed=hash(Vector3i(id.x,id.y,stem_seed))
+	var live:={} # 종마다 선 포기 수
+	var rng:=RandomNumberGenerator.new()
+	var drawn:=0 # 지금까지 고른 포기 후보
+	var rows:=[] # 다 고른 뒤 아직 세우지 않은 그물
+	var pools:=[]
+
+# 칸은 다 고르기 전부터 트리에 감춰 둔다. 도중에 맵을 떠나도 맵과 함께 풀린다.
+func plot(key:Vector3i)->Plot:
+	var bed:=Plot.new()
+	bed.id=Vector2i(key.x,key.y)
+	bed.middle=key.z==1
+	bed.batch.hide()
+	add_child(bed.batch)
+	bed.rng.seed=hash(Vector3i(bed.id.x,bed.id.y,stem_seed))
+	companions.plant(bed.id,bed.tables,{},bed.live)
+	if dusk and dusk.burn:dusk.burn.graze(bed.tables,{},bed.live)
+	return bed
+
+func till(bed:Plot,quota:int)->int:
+	var used:=0
 	var samples:=495 if index in ["b","c"] else 568
 	var prefix:=StreamGrid.meadow_prefix(samples)
-	if not middle:
-		lower_counts[id]={}
-		companions.plant(id,tables,counts,lower_counts[id])
-	else:
-		companions.plant(id,tables)
-	if dusk and dusk.burn:dusk.burn.graze(tables,{} if middle else counts,{} if middle else lower_counts[id])
-	for i in (prefix if middle else samples):
+	var total:=prefix if bed.middle else samples
+	if bed.drawn<total:
+		used=mini(quota,total-bed.drawn)
+		_pick(bed,bed.drawn+used,prefix)
+		if bed.drawn<total:return used
+		_weed(bed)
+	while not bed.rows.is_empty() and used<quota:
+		var key:String=bed.rows.pop_front()
+		used+=bed.tables[key].size()
+		_submit(bed.batch,{key:bed.tables[key]},true,bed.detail_starts,not bed.middle and climate==0.,bed.pools)
+	if bed.rows.is_empty():
+		if not bed.pools.is_empty():bed.batch.add_child(_shade_view(bed.pools))
+		bed.batch.set_meta(&"live",bed.live)
+		bed.ready=true
+	return used
+
+# 후보를 until번째 앞까지 고른다.
+func _pick(bed:Plot,until:int,prefix:int):
+	var id:=bed.id
+	var middle:=bed.middle
+	var tables:=bed.tables
+	var detail_starts:=bed.detail_starts
+	var rng:=bed.rng
+	for i in range(bed.drawn,until):
 		var p=(Vector2(id)+Vector2(rng.randf(),rng.randf()))*TILE
 		if not bounds.grow(-.6).has_point(p):continue
 		var c=_reserve_cell(p)
@@ -916,59 +959,82 @@ func _meadow(id:Vector2i,middle:=false):
 			tables[key].append(Transform3D(basis.scaled(Vector3.ONE*scale_amount),Vector3(p.x,y-.005,p.y)))
 		else:
 			_add(tables,key,p,y-.035-.06*slope.length(),scale_amount,rot)
-		if not middle:
-			lower_counts[id][species]=lower_counts[id].get(species,0)+1
-			counts[species]=counts.get(species,0)+1
-	var removed = clearance.meadow(tables,detail_starts)
-	footprint.clear(tables,detail_starts,removed,Rect2(Vector2(id)*TILE,Vector2.ONE*TILE))
-	if not middle:
-		for kind in removed:
-			lower_counts[id][kind]-=removed[kind]
-			counts[kind]-=removed[kind]
+		bed.live[species]=bed.live.get(species,0)+1
+	bed.drawn=until
+
+# 돌과 지은 것의 자리에 든 포기를 걷고, 남은 것을 그물마다 세울 차례로 둔다.
+func _weed(bed:Plot):
+	var removed = clearance.meadow(bed.tables,bed.detail_starts)
+	footprint.clear(bed.tables,bed.detail_starts,removed,Rect2(Vector2(bed.id)*TILE,Vector2.ONE*TILE))
+	for kind in removed:bed.live[kind]-=removed[kind]
 	if get_tree().has_method(&"survey_meadow"):
-		get_tree().survey_meadow(tables)
+		get_tree().survey_meadow(bed.tables)
 	else:
-		_submit(batch,tables,true,detail_starts,not middle and climate==0.)
+		bed.rows=bed.tables.keys()
+
+# 한 칸을 한 번에 짓는다. 배치 도구와 검사가 부른다.
+func _meadow(id:Vector2i,middle:=false):
+	var batch:=ahead.take(Vector3i(id.x,id.y,int(middle)))
+	if not middle:_census(id,batch)
 	return batch
 
-func _stream_tiles(point: Vector2):
+func _census(id:Vector2i,batch:Node3D):
+	lower_counts[id]=batch.get_meta(&"live")
+	for kind in lower_counts[id]:counts[kind]=counts.get(kind,0)+lower_counts[id][kind]
+
+# 5x5칸은 모든 포기(0), 그 바깥 고리는 앞부분만(1) 선다.
+func tier(id:Vector2i,center:Vector2i)->int:
+	var edge:=(id-center).abs()
+	var ring:=maxi(edge.x,edge.y)
+	return 0 if ring<=2 else (1 if ring==3 else -1)
+
+func fresh(center:Vector2i)->Array[Vector3i]:
+	var out:Array[Vector3i]=[]
+	for z in range(-3,4):
+		for x in range(-3,4):
+			var id:=center+Vector2i(x,z)
+			var level:=tier(id,center)
+			if not (mid_tiles if level else tiles).has(id):out.append(Vector3i(id.x,id.y,level))
+	return out
+
+func _stream_tiles(point: Vector2, delta := 0.):
 	var center := StreamGrid.center(point, last)
 	if not tree_blocks.is_empty():
 		forest.stream_trees(point,center,tree_rows,self,_submit.bind(false))
 	if dusk and dusk.burn:dusk.burn.follow(point,center)
 	if center == last:
+		ahead.walk(point, delta)
 		return
+	var due := ahead.cross(point, center, delta)
 	last = center
 	for block in tree_blocks:
 		tree_blocks[block].visible=StreamGrid.show_block(block,center)
 	for id in tiles.keys():
-		var edge: Vector2i = (id - center).abs()
-		if maxi(edge.x, edge.y) <= 2:
+		if tier(id,center) == 0:
 			continue
 		for kind in lower_counts[id]:
 			counts[kind] -= lower_counts[id][kind]
 		lower_counts.erase(id)
-		tiles[id].free()
+		ahead.leave(Vector3i(id.x,id.y,0),tiles[id])
 		tiles.erase(id)
 	# The outer ring renders only the prefix. Keep it separate from the
 	# 5x5 census so returning across a seam never double-counts plants.
 	for id in mid_tiles.keys():
-		var edge:Vector2i=(id-center).abs()
-		if maxi(edge.x,edge.y)==3:continue
-		mid_tiles[id].free()
+		if tier(id,center)==1:continue
+		ahead.leave(Vector3i(id.x,id.y,1),mid_tiles[id])
 		mid_tiles.erase(id)
-	for z in range(-3, 4):
-		for x in range(-3, 4):
-			var id := center + Vector2i(x, z)
-			if maxi(absi(x),absi(z))==3:
-				if not mid_tiles.has(id):mid_tiles[id]=_meadow(id,true)
-			elif not tiles.has(id):
-				tiles[id] = _meadow(id)
+	for key in due:
+		var id:=Vector2i(key.x,key.y)
+		if key.z==1:
+			mid_tiles[id]=ahead.take(key)
+			continue
+		tiles[id]=ahead.take(key)
+		_census(id,tiles[id])
 
-func _process(_delta):
+func _process(delta):
 	if not built:
 		return
 	var actor: Vector3 = stage.player.global_position
-	_stream_tiles(Vector2(actor.x, actor.z))
+	_stream_tiles(Vector2(actor.x, actor.z), delta)
 	for mat in paints.values():
 		mat.set_shader_parameter("actor_base", actor)
