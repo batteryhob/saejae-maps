@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . --script res://tests/boss/river.gd
-## 꾸구리전의 중앙 소와 오른쪽 물목에서 실제 수면과 물 판정을 함께 확인한다.
+## 꾸구리전의 중앙 소, 말굽 양 바깥 물길과 오른쪽 물목에서 실제 수면과 물 판정을 함께 확인한다.
 
 const POOL := Vector2(0, -5)
 const BANK := 18.0
@@ -60,9 +60,42 @@ func _check(field: Node) -> String:
 		var spot: Dictionary = water.at(at.x, at.y)
 		if not spot.get("wet", false) or not _covered(sheet, Vector3(at.x, spot.surface, at.y)):
 			return "중앙 소와 본류 사이 수면이 끊김 %s" % at
-	print("[river] PASS 꾸구리전 수심 %.2f m, 상류 %.2f → 소 %.2f → 하류 %.2f m, %d점" % [
+	if water.zones("join").size() < 2:
+		return "말굽 바깥 물길의 합류 지점 누락"
+	for reach in ["west_arm", "east_arm"]:
+		if water.flowline(reach, STEP).is_empty():
+			return "말굽 바깥 물길의 단면 사이가 마름 (%s)" % reach
+	for x in [-33.0, 33.0]:
+		var error := _outside(water, sheet, x)
+		if error:
+			return error
+	print("[river] PASS 꾸구리전 양쪽 바깥 물길 합류, 수심 %.2f m, 상류 %.2f → 소 %.2f → 하류 %.2f m, 본류와 소 %d점" % [
 			pool.depth, line[0].y, pool.surface, line[-1].y, line.size() + count])
 	return ""
+
+
+func _outside(water: RefCounted, sheet: TriangleMesh, x: float) -> String:
+	# 물길이 휘어도 되지만 앞줄에서 이어져 온 수면만 다음 줄로 넘긴다.
+	var width := roundi(5.0 / STEP)
+	var previous := {}
+	var z := 8.0
+	while z >= -25.0:
+		var row := {}
+		for i in range(-width, width + 1):
+			if not previous.is_empty() and not (i in previous or i - 1 in previous or i + 1 in previous):
+				continue
+			var px := x + i * STEP
+			var spot: Dictionary = water.at(px, z)
+			if not spot.get("wet", false) or not _covered(sheet, Vector3(px, spot.surface, z)):
+				continue
+			if z <= -22.0 and spot.reach == "rapids":
+				return ""
+			row[i] = true
+		if row.is_empty():
+			return "말굽 바깥 수면이 끊김 (x=%.0f 부근, z=%.2f)" % [x, z]
+		previous = row
+		z -= STEP
+	return "말굽 바깥 물길이 본류와 만나지 않음 (x=%.0f 부근)" % x
 
 
 func _covered(sheet: TriangleMesh, point: Vector3) -> bool:

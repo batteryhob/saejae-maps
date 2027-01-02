@@ -13,6 +13,8 @@ var fault := ""
 
 
 func _initialize() -> void:
+	# 헤드리스의 정사각형 창에서도 검수 화면과 같은 프로젝트 기준 비율(16:9)로 시야를 잰다.
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	_run.call_deferred()
 
 
@@ -136,7 +138,11 @@ func _sightline(key: String) -> bool:
 			# 진입과 갈림길에서 본류와 오른쪽 물목이 둔덕 위로 보여야 한다.
 			var camera := player.camera
 			var space := player.get_world_3d().direct_space_state
-			for at: Vector2 in [Vector2(-4, -23), Vector2(18, -25)]:
+			var targets := [Vector2(-4, -23), Vector2(18, -25)]
+			# 입구 정면에서 두 둔덕의 바깥 물길도 시야에 들어온다.
+			if _xz().distance_to(current_scene.data.entry) < 0.35:
+				targets.append_array([Vector2(-33, 2), Vector2(33, 2)])
+			for at: Vector2 in targets:
 				var water: Dictionary = current_scene.water.at(at.x, at.y)
 				if not water.get("wet", false):
 					fault = "진입 시야의 강이 마름 %s" % at
