@@ -67,6 +67,8 @@ var shader_land:ShaderMaterial
 var shader_rock:ShaderMaterial
 var backdrop:ShaderMaterial # 맵 밖의 산(Sky/Distance). 벼랑과 같은 물감이되 선 없이 색과 바림만 남긴다
 var clearances=[] # 걷는 이를 비켜서는 물감과 그 먹선
+var told:=Vector3.INF # clearances에 마지막으로 적은 걷는 이의 자리(actor_base)
+var told_count:=0 # 그 자리를 받은 물감의 수
 var active_style:="" # 다 차리면 "light". tools/woodland의 검사가 이 값을 기다린다
 # grove.gd와 같은 이름으로도 내놓는다. 봄볕(season/bloom/spring.gd)이 D–F를 한 식으로 읽는다.
 var built:bool:
@@ -211,7 +213,11 @@ func settle_mist():
 
 func _process(delta):
 	if not player:return
-	for mat in clearances:mat.set_shader_parameter("actor_base",player.global_position)
+	# 서 있는 동안 같은 자리를 다시 적지 않는다. clearances는 outline()이 뒤늦게 채우므로 수도 함께 본다.
+	if player.global_position!=told or clearances.size()!=told_count:
+		told=player.global_position
+		told_count=clearances.size()
+		for mat in clearances:mat.set_shader_parameter("actor_base",told)
 	highland.visible=player.global_position.distance_to(Vector3(4,122,-150))<86.
 	if cliff_meadow:cliff_meadow.visible=player.global_position.distance_to(Vector3(2,49,-124))<104.
 	var point:=Vector2(player.global_position.x,player.global_position.z)

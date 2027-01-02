@@ -43,6 +43,8 @@ var rooting # 줄기의 물감마다 거는 땅. 밑동이 이것을 따라 앉�
 var counts := {}
 var meshes := {}
 var paints := {}
+var told := Vector3.INF # 물감에 마지막으로 적은 걷는 이의 자리(actor_base)
+var told_count := 0 # 그 자리를 받은 물감의 수. paints는 늘기만 하므로 수가 같으면 새 물감이 없다
 var tiles := {}
 var mid_tiles := {}
 var tree_rows := {}
@@ -1036,5 +1038,10 @@ func _process(delta):
 		return
 	var actor: Vector3 = stage.player.global_position
 	_stream_tiles(Vector2(actor.x, actor.z), delta)
+	# 서 있고 새 물감도 없으면 모두 이 자리를 이미 받았다. 위에서 칸을 지으며 생긴 물감은 이 프레임에 받는다.
+	if actor == told and paints.size() == told_count:
+		return
+	told = actor
+	told_count = paints.size()
 	for mat in paints.values():
 		mat.set_shader_parameter("actor_base", actor)
