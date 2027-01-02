@@ -4,6 +4,7 @@ extends SceneTree
 
 const MAPS := ["sangun", "seonghwang", "kkuguri", "gangcheori"]
 const Player := preload("res://src/player/player.gd")
+const AttackSpace := preload("res://tests/boss/attack_space.gd")
 
 var player: Player
 var ticks := 0
@@ -63,6 +64,9 @@ func _round_trip(key: String) -> void:
 	var start := player.global_position
 	if not player.is_on_floor() or _xz().distance_to(current_scene.data.entry) > 0.35:
 		fault = "진입로에서 발을 딛고 시작해야 함"
+		return
+	fault = AttackSpace.check(current_scene)
+	if fault:
 		return
 	print("[boss] ", key, " 출발 ", start)
 	if not _sightline(key):
@@ -135,7 +139,7 @@ func _sightline(key: String) -> bool:
 		"seonghwang":
 			return _shrine_ahead()
 		"kkuguri":
-			# 진입과 갈림길에서 본류와 오른쪽 물목이 둔덕 위로 보여야 한다.
+			# 진입과 갈림길에서 본류 정면과 오른쪽 굽이가 둔덕 위로 보여야 한다.
 			var camera := player.camera
 			var space := player.get_world_3d().direct_space_state
 			var targets := [Vector2(-4, -23), Vector2(18, -25)]

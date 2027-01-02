@@ -83,15 +83,16 @@ func _check(field: Node) -> String:
 		if not spot.get("wet", false) or not _covered(sheet, Vector3(at.x, spot.surface, at.y)):
 			return "중앙 소와 본류 사이 수면이 끊김 %s" % at
 	# 굽이 안쪽은 중심선이 이어져도 두 수면 사이로 강바닥이 보일 수 있다.
-	# 보스전 수역을 0.5 m 간격으로 훑는다. 물가에 묻히는 얕은 가장자리는 제외한다.
-	for ix in range(-80, 81):
-		for iz in range(-62, 38):
-			var at := Vector2(ix, iz) * 0.5
-			var spot: Dictionary = water.at(at.x, at.y)
-			if not spot.get("wet", false) or spot.depth < 0.25:
-				continue
-			if not _covered(sheet, Vector3(at.x, spot.surface, at.y)):
-				return "물 판정 안에서 강바닥 노출 %s" % at
+	fault = _surface_gap(water, sheet, Rect2(-40, -31, 80.5, 50), 0.5)
+	if fault:
+		return fault
+	# 오른쪽 굽이부터 낙수면으로 넘어가는 단면 직전까지 더 촘촘히 잰다.
+	var outlet_x := line[-1].x
+	if outlet_x <= 40.0:
+		return "유출부가 전장 수역 안쪽으로 들어옴"
+	fault = _surface_gap(water, sheet, Rect2(32, -14, outlet_x - 32, 26), STEP)
+	if fault:
+		return fault
 	for x in [-33.0, 33.0]:
 		var error := _outside(water, sheet, x)
 		if error:
@@ -193,6 +194,18 @@ func _outside(water: RefCounted, sheet: TriangleMesh, x: float) -> String:
 		previous = row
 		z -= STEP
 	return "말굽 바깥 물길이 본류와 만나지 않음 (x=%.0f 부근)" % x
+
+
+func _surface_gap(water: RefCounted, sheet: TriangleMesh, area: Rect2, step: float) -> String:
+	for ix in ceili(area.size.x / step):
+		for iz in ceili(area.size.y / step):
+			var at := area.position + Vector2(ix, iz) * step
+			var spot: Dictionary = water.at(at.x, at.y)
+			if not spot.get("wet", false) or spot.depth < 0.25:
+				continue
+			if not _covered(sheet, Vector3(at.x, spot.surface, at.y)):
+				return "물 판정 안에서 강바닥 노출 %s" % at
+	return ""
 
 
 func _covered(sheet: TriangleMesh, point: Vector3) -> bool:

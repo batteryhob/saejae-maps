@@ -73,10 +73,20 @@ func _check(data: Dictionary, valley: bool) -> String:
 		# 물을 가로지르지 않고 좌우 둔덕 끝까지 이어지는 별개 동선을 검사한다.
 		if data.banks.size() != 2 or data.banks[0][-1].x >= 0 or data.banks[1][-1].x <= 0:
 			return "말굽 양쪽 길의 방향을 확인할 것"
+		var lengths: Array[float] = []
 		for bank: Array in data.banks:
-			fault = _corridor(ground, reached, [hub] + bank, 6)
+			var path := [hub] + bank
+			fault = _corridor(ground, reached, path, 6)
 			if fault:
 				return fault
+			var bank_length := 0.0
+			for i in range(1, path.size()):
+				bank_length += path[i - 1].distance_to(path[i])
+			lengths.append(bank_length)
+		# 굽이와 끝 지점이 달라도 갈림길에서 걸어가는 거리는 비슷해야 한다.
+		if absf(lengths[0] - lengths[1]) > 0.05 * maxf(lengths[0], lengths[1]):
+			return "양쪽 둔덕 길이 차이가 5%%를 넘음 %.2f m, %.2f m" % lengths
+		print("[boss] 갈림길에서 왼쪽 %.2f m, 오른쪽 %.2f m" % lengths)
 		var rim := _mountains(ground, data.bounds, level + 10.0)
 		if rim < 270:
 			return "물길 주변에 분지 지형이 부족함 %d/360" % rim
