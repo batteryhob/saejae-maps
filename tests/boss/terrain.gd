@@ -23,6 +23,18 @@ func _check(data: Dictionary, valley: bool) -> String:
 	var hub: Vector2 = data.get("fork", Vector2.ZERO)
 	if not data.bounds.has_point(hub):
 		return "마당 중심이 지면 범위 밖"
+	# 산맥과 진입로를 제외한 정상 공터의 동서 최대 폭을 잰다.
+	if data.map in ["sangun", "gangcheori"]:
+		var limits := Vector2(40, 43) if data.map == "sangun" else Vector2(42, 45)
+		var west := INF
+		var east := -INF
+		for corner: Array in data.floors[0].poly:
+			west = minf(west, corner[0])
+			east = maxf(east, corner[0])
+		var width := east - west
+		if not (limits.x <= width and width <= limits.y):
+			return "정상 공터 폭 %.2f m, 기준 %.0f~%.0f m" % [width, limits.x, limits.y]
+		print("[boss] %s 정상 공터 폭 %.2f m" % [data.map, width])
 	var ground := Ground.new()
 	ground.setup(data)
 	var cells := ground.size - Vector2i.ONE
@@ -82,6 +94,8 @@ func _check(data: Dictionary, valley: bool) -> String:
 			var bank_length := 0.0
 			for i in range(1, path.size()):
 				bank_length += path[i - 1].distance_to(path[i])
+			if not (30.0 <= bank_length and bank_length <= 32.0):
+				return "갈림길에서 %s까지 %.2f m, 기준 30~32 m" % [bank[-1], bank_length]
 			lengths.append(bank_length)
 		# 굽이와 끝 지점이 달라도 갈림길에서 걸어가는 거리는 비슷해야 한다.
 		if absf(lengths[0] - lengths[1]) > 0.05 * maxf(lengths[0], lengths[1]):

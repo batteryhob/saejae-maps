@@ -11,7 +11,11 @@ static func check(field: Node3D) -> String:
 		"kkuguri":
 			return _river(field)
 		"gangcheori":
-			return _cliff(field)
+			for radius: float in [35.0, 39.0]:
+				var fault := _cliff(field, radius)
+				if fault:
+					return fault
+			return ""
 	return "전투 공간 검사 누락 " + field.data.map
 
 
@@ -84,7 +88,7 @@ static func _river(field: Node3D) -> String:
 	return ""
 
 
-static func _cliff(field: Node3D) -> String:
+static func _cliff(field: Node3D, radius: float) -> String:
 	# 왼쪽에서 정면을 돌아 오른쪽까지 용이 공터 밖에서 몸을 일으킬 공간과 시야.
 	var space := field.get_world_3d().direct_space_state
 	var eyes := [_above(field, field.data.entry, 1.65), _above(field, Vector2.ZERO, 1.65)]
@@ -94,7 +98,7 @@ static func _cliff(field: Node3D) -> String:
 	var drop := INF
 	for degree in range(-90, 91):
 		var dir := Vector2.UP.rotated(deg_to_rad(degree))
-		var center := dir * 39.0
+		var center := dir * radius
 		drop = minf(drop, floor_y - field.ground.height(center.x, center.y))
 		if drop < 18.0:
 			return "외곽 골짜기 깊이 부족 %s" % center
@@ -105,5 +109,5 @@ static func _cliff(field: Node3D) -> String:
 				for eye: Vector3 in eyes:
 					if _blocked(space, eye, target):
 						return "외곽 공격 시야 가림 %s → %s" % [eye, target]
-	print("[boss] 강철이 외곽 최소 낙차 %.2f m, 181방향 시야 통과" % drop)
+	print("[boss] 강철이 반경 %.0f m 최소 낙차 %.2f m, 181방향 시야 통과" % [radius, drop])
 	return ""
