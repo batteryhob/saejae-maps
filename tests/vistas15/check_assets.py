@@ -9,7 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 QA = ".agents/skills/saejae-integration-qa/scripts/verify.py"
 RESOURCES = ("tests/vistas15/art_resources.gd", "jeongja/test_paint.gd",
-             "tools/woodland/audit/forest_test.gd", "grotto/test_candles.gd")
+             "tools/woodland/audit/forest_test.gd", "grotto/test_candles.gd", "tests/baked_spec.gd")
 PLACEMENT = ("tests/campfire.gd", "tests/waymarks/check.gd abcdefghijklmno", "jeongja/test_placement.gd",
              "gwan/test_gate.gd f i l o", "hongye/test_bridges.gd abfk --fine",
              "tests/vistas15/bridge_walk.gd abf", "tests/vistas15/arch_corner.gd",

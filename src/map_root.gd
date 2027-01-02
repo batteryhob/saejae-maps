@@ -16,6 +16,7 @@ signal playable()
 const MapData := preload("res://src/map_data.gd")
 const Schema := preload("res://src/schema.gd")
 const Ground := preload("res://src/geo/ground.gd")
+const Baked := preload("res://src/geo/baked.gd")
 const Wall := preload("res://src/geo/wall.gd")
 const Solids := preload("res://src/geo/solids.gd")
 const Player := preload("res://src/player/player.gd")
@@ -93,6 +94,7 @@ class Made:
 	var ground := Ground.new()
 	var walls := {}
 	var faults := PackedStringArray(["높이 검사를 끝내지 못했다"])  # 높이 검사의 결과. 검사가 끝나야 바뀐다
+	var baked := false  # 지면을 새로 셈하지 않고 구워 둔 것을 읽었다
 	var shells: Dictionary[String, PackedScene] = {}  # 조각 id → 빌더가 세운 충돌
 	var walls_ms := 0  # 아래 둘은 작업자 스레드에서 걸린 시간
 	var check_ms := 0
@@ -174,7 +176,8 @@ func _ready() -> void:
 	if fresh:
 		_spent["벽(스레드)"] = _made.walls_ms
 		_spent["높이 검사(스레드)"] = _made.check_ms
-	print("[load %s] %s, ms %s" % [data["map"], "새로 셈함" if fresh else "셈해 둔 것을 씀", _spent])
+	var how := "셈해 둔 것을 씀" if not fresh else "구운 지면을 씀" if _made.baked else "새로 셈함"
+	print("[load %s] %s, ms %s" % [data["map"], how, _spent])
 	_open = true
 	playable.emit()
 	if not _broken:  # 신호를 받아 마저 서던 그림이 stop()을 불렀을 수 있다
@@ -457,7 +460,9 @@ func _calculate() -> void:
 	_made = Made.new()
 	_made.data = data
 	var carving := WorkerThreadPool.add_task(Callable(_made, &"carve").bind(copy["walls"]), true, "walls")
-	_made.ground.setup(data)
+	var solved := Baked.of(data)
+	_made.ground.setup(data, solved)
+	_made.baked = not solved.is_empty()
 	_lap("지면")
 	WorkerThreadPool.wait_for_task_completion(carving)
 	_lap("벽 대기")

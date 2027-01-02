@@ -108,6 +108,8 @@ def joined(root, texts, deps):
     painted = {"d", *words(texts, GROVE, "RIVERS")}
     require(wet == painted, f"Streams in {sorted(wet)}, rivers painted in {sorted(painted)}")
     found = {("src/geo/water.gd", f"maps/{key}_water.gd") for key in wet}
+    # A map without its baked ground still opens, but works it out again and takes seconds longer.
+    found |= {("src/geo/baked.gd", f"maps/{key}_ground.res") for key in FIELDS}
 
     # Each season copies the day shaders and writes #include "%sNAME" into them for its own folder.
     seasons = [name for name in deps if name.endswith(".gd") and TURN in deps[name]]
@@ -462,6 +464,7 @@ def negative_cases(files, sites):
                     f"pieces/{sites[0]}/annex.tscn", f"art/{sites[0]}/annex.tscn", "jeongja/paint.gd", "seokdeung/lantern.glb",
                     # Names joined at run time
                     *(f"maps/{key}_water.gd" for key in "adfghij"),
+                    *(f"maps/{key}_ground.res" for key in FIELDS),
                     *(f"art/shared/season/{part}.gdshaderinc" for part in (
                         "bloom/light", "dusk/swap", "firstlight/light", "frost/storm", "monsoon/swap")),
                     "art/d/snow/herbs.gdshader", "art/d/snow/leaves.gdshader", "art/shared/hanji.png.import",

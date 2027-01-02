@@ -470,7 +470,8 @@ class Pull:
 		return y
 
 
-func setup(data: Dictionary) -> void:
+## given은 같은 데이터로 셈한 지면의 solved()다. 주면 가장 오래 걸리는 높이의 셈을 건너뛴다. 맞는 것인지는 baked.gd가 가린다.
+func setup(data: Dictionary, given: Array = []) -> void:
 	var bounds: Rect2 = data["bounds"]
 	origin = bounds.position
 	size = Vector2i((bounds.size / CELL).ceil()) + Vector2i.ONE
@@ -491,10 +492,22 @@ func setup(data: Dictionary) -> void:
 	var ridges: Array = data["ridges"]
 	for n: int in ridges.size():  # 길과 벽에서 떨어진 만큼 흩뜨리므로 마지막에 놓는다
 		_add_ridge(ridges[n], n)
+	if not given.is_empty():
+		heights = given[0]
+		_g_beds = given[1]
+		_g_rims = given[2]
+		_axes.clear()
+		return
 	_compute(data)
 	if data.has("bank"):
 		_add_banks(data)
 	_trim()
+
+
+## 데이터에서 곧바로 펼 수 없는 것 모두. 다 다듬은 높이와, 격자 밖의 height()가 읽는 물골의 바닥과 등이다.
+## _compute()나 그 뒤의 단계가 남기는 것을 늘리면 여기와 setup()에 함께 더한다.
+func solved() -> Array:
+	return [heights, _g_beds, _g_rims]
 
 
 ## 제어점을 지나는 Catmull-Rom 곡선을 약 step 간격으로 편다. 한 행은 [x, y, z, 누적 길이, 나머지 열...].
