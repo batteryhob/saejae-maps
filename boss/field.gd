@@ -1,5 +1,5 @@
 extends Node3D
-## 인스턴스로 쓰면 지면과 충돌만 만든다. 장면을 직접 실행할 때만 답사용 카메라와 플레이어를 붙인다.
+## 공통 지면과 충돌을 만든다. 장면을 직접 실행할 때만 답사용 카메라와 플레이어를 붙인다.
 
 const Ground := preload("res://src/geo/ground.gd")
 const Surface := preload("res://src/view/surface.gd")
@@ -71,7 +71,8 @@ func _preview(skin: Node3D) -> void:
 	clay.set_shader_parameter(&"other", 0.30)
 	for patch: MeshInstance3D in skin.get_children():
 		patch.material_override = clay
-	var sky := Blockout.make_sky(Backdrop.new(data, ground), clay)
+	var beyond := Backdrop.new(data, ground) if data.has("vista") else Blockout.Beyond.new(data, ground)
+	var sky := Blockout.make_sky(beyond, clay)
 	for node in sky.get_children():
 		if node is WorldEnvironment:
 			node.environment.ambient_light_energy = 0.34

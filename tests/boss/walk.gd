@@ -1,8 +1,8 @@
 extends SceneTree
 ## godot --headless --fixed-fps 60 --path . --script res://tests/boss/walk.gd
-## 출발점부터 이동·시점·회피 입력만 쓴다. 한 곳만 보려면 끝에 -- sangun 또는 -- seonghwang을 붙인다.
+## 출발점부터 이동·시점·회피 입력만 쓴다. 한 곳만 보려면 끝에 -- sangun 처럼 맵 이름을 붙인다.
 
-const MAPS := ["sangun", "seonghwang"]
+const MAPS := ["sangun", "seonghwang", "kkuguri", "gangcheori"]
 const Player := preload("res://src/player/player.gd")
 
 var player: Player
@@ -45,7 +45,7 @@ func _run() -> void:
 		await _round_trip(key)
 		if fault.is_empty():
 			print("[boss] %s 왕복 %.1f m %d틱 도착 %s" % [key, distance, ticks, player.global_position])
-			if key == "sangun" and await _approach(false):
+			if key in ["sangun", "gangcheori"] and await _approach(false):
 				await _plunge()
 		_steer(Vector2.ZERO)
 		Input.action_release("dodge")
@@ -63,11 +63,11 @@ func _round_trip(key: String) -> void:
 		fault = "진입로에서 발을 딛고 시작해야 함"
 		return
 	print("[boss] ", key, " 출발 ", start)
-	if key == "seonghwang" and not _shrine_ahead():
+	if not _sightline(key):
 		return
 	if not await _approach(false):
 		return
-	if key == "seonghwang" and not _shrine_ahead():
+	if not _sightline(key):
 		return
 	# 마당 가운데 멈춰 선 채 뒤로 한 번 회피한다. 회피가 끝나는 틱까지의 실제 거리를 잰다.
 	var before := _xz()
@@ -90,12 +90,16 @@ func _round_trip(key: String) -> void:
 		fault = "회피 후 착지 실패 또는 거리 부족 %.2f m" % moved
 		return
 	print("[boss] ", key, " 회피 %.2f m" % moved)
-	# 반지름 10 m 팔각형을 한 바퀴 돌아 첫 꼭짓점을 다시 밟는다.
-	for i in 9:
-		if not await _walk(Vector2.RIGHT.rotated(TAU * i / 8.0) * 10.0):
+	if key == "kkuguri":
+		if not await _banks():
 			return
-	if not await _walk(Vector2.ZERO):
-		return
+	else:
+		# 반지름 10 m 팔각형을 한 바퀴 돌아 첫 꼭짓점을 다시 밟는다.
+		for i in 9:
+			if not await _walk(Vector2.RIGHT.rotated(TAU * i / 8.0) * 10.0):
+				return
+		if not await _walk(Vector2.ZERO):
+			return
 	if key == "seonghwang":
 		# 입구와 공터 중앙을 잇는 직선 위에서 성황당 터까지 걸어갔다 돌아온다.
 		if not await _walk(current_scene.data.vista, true) or not await _walk(Vector2.ZERO, true):
@@ -108,6 +112,41 @@ func _round_trip(key: String) -> void:
 		return
 	if player.global_position.distance_to(start) > 0.4:
 		fault = "출발점의 바닥으로 돌아오지 못함"
+
+
+# 말굽 한쪽씩 끝까지 걸은 뒤 같은 길을 되짚어 갈림길로 돌아온다.
+func _banks() -> bool:
+	var fork: Vector2 = current_scene.data.fork
+	if not await _walk(fork, true):
+		return false
+	for bank: Array in current_scene.data.banks:
+		var back := bank.slice(0, -1)
+		back.reverse()
+		for point: Vector2 in bank + back + [fork]:
+			if not await _walk(point, true):
+				return false
+	return true
+
+
+func _sightline(key: String) -> bool:
+	match key:
+		"seonghwang":
+			return _shrine_ahead()
+		"kkuguri":
+			# 진입과 갈림길에서 본류와 오른쪽 물목이 둔덕 위로 보여야 한다.
+			var camera := player.camera
+			var space := player.get_world_3d().direct_space_state
+			for at: Vector2 in [Vector2(-4, -23), Vector2(18, -25)]:
+				var water: Dictionary = current_scene.water.at(at.x, at.y)
+				if not water.get("wet", false):
+					fault = "진입 시야의 강이 마름 %s" % at
+					return false
+				var focus := Vector3(at.x, water.surface, at.y)
+				var ray := PhysicsRayQueryParameters3D.create(camera.global_position, focus, Player.LAYER_WORLD)
+				if not camera.is_position_in_frustum(focus) or not space.intersect_ray(ray).is_empty():
+					fault = "진입 시야에서 강이 가려짐 %s" % focus
+					return false
+	return true
 
 
 # 시점 보정 없이 입구와 중앙에서 성황당 터의 중심이 화면 중앙선에 보이는지 검사한다.
@@ -128,7 +167,7 @@ func _approach(returning: bool) -> bool:
 	var points: Array = current_scene.data.approach.duplicate()
 	if returning:
 		points.reverse()
-	points.append(current_scene.data.entry if returning else Vector2.ZERO)
+	points.append(current_scene.data.entry if returning else current_scene.data.get("fork", Vector2.ZERO))
 	clearance = INF
 	for point: Vector2 in points:
 		if not await _walk(point, true):
@@ -203,6 +242,8 @@ func _step() -> void:
 	clearance = minf(clearance, gap)
 	if not player.is_on_floor() or player.is_on_wall():
 		fault = "바닥 이탈 또는 벽 접촉"
+	elif current_scene.data.has("banks") and current_scene.water.at(_xz().x, _xz().y).get("wet", false):
+		fault = "둔덕에서 물로 이탈"
 	elif step > 0.5:
 		fault = "한 틱에 %.2f m 이동" % step
 	elif gap <= 0.0:
