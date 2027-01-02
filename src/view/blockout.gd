@@ -165,8 +165,8 @@ class Beyond:
 					var close := maxf(SOFT - absf(y - top), 0.0)
 					y = maxf(y, top) + close * close / (4.0 * SOFT)
 				y += lerpf(_read(_broad, ways[n]), _read(_sharp, ways[n]), fine) * join
-				if _has_pass and gap > 0.0:
-					y = _through(spots[n], gap, y)
+				if gap > 0.0:
+					y = shape_horizon(spots[n], gap, y)
 				var sky := clampf(0.7 + 0.6 * (y - beds[n]) / maxf(_relief(ways[n], gap), 1.0), 0.7, 1.0)
 				sky = lerpf(sky, _read(_open, ways[n]), join)
 				points.append(Vector3(spots[n].x, y, spots[n].y))
@@ -174,7 +174,9 @@ class Beyond:
 		return [points, colors]
 
 	## 관문 너머 골을 막는 바깥 지릉만 양옆으로 가른다. 경계의 꼭짓점과 낮은 골은 그대로 둔다.
-	func _through(at: Vector2, gap: float, y: float) -> float:
+	func shape_horizon(at: Vector2, gap: float, y: float) -> float:
+		if not _has_pass:
+			return y
 		var local := _pass * Vector3(at.x, y, at.y)
 		var run := -local.z
 		if run <= 0.0 or absf(local.x) > run:
@@ -416,7 +418,7 @@ static func dress(map: Node3D) -> void:
 	if map.is_swapped("art", "Sky", ""):
 		sky = map.open_swap("art", "Sky", _flaw)
 	else:
-		sky = _sky(map.data, map.ground, tones["ground"])
+		sky = make_sky(Beyond.new(map.data, map.ground), tones["ground"])
 	if sky != null:
 		sky.name = "Sky"
 		map.add_child(sky)
@@ -667,7 +669,7 @@ static func _ring(radius: float, tone: Material) -> MeshInstance3D:
 # 하늘 ---------------------------------------------------------------------
 
 ## 고른 하늘과 고정된 빛 둘. 하늘과 안개의 밝기가 같아 능선이 멀수록 하늘에 녹고 겹친 순서가 읽힌다.
-static func _sky(data: Dictionary, ground: RefCounted, tone: Material) -> Node3D:
+static func make_sky(beyond: Beyond, tone: Material) -> Node3D:
 	var air := Environment.new()
 	air.background_mode = Environment.BG_COLOR
 	air.background_color = HAZE
@@ -689,7 +691,7 @@ static func _sky(data: Dictionary, ground: RefCounted, tone: Material) -> Node3D
 	var fill := _beam(SUN_BEARING + 160.0, 24.0, 0.3)
 
 	var sky := Node3D.new()
-	for node: Node in [world, sun, fill, _distance(data, ground, tone)]:
+	for node: Node in [world, sun, fill, _distance(beyond, tone)]:
 		sky.add_child(node)
 	return sky
 
@@ -705,8 +707,7 @@ static func _beam(bearing: float, high: float, energy: float) -> DirectionalLigh
 
 ## 지면 격자의 끝에서 밖으로 300 m. 맵 끝의 구멍을 없애고 능선이 그 너머로 이어지게 하는 덩어리이며 충돌과 그림자가 없다.
 ## 산속의 체감은 맵 안의 지형이 맡는다. 여기를 높여 맵의 얕은 골을 가리지 않는다.
-static func _distance(data: Dictionary, ground: RefCounted, tone: Material) -> MeshInstance3D:
-	var beyond := Beyond.new(data, ground)
+static func _distance(beyond: Beyond, tone: Material) -> MeshInstance3D:
 	var edge := func(n: int) -> Array:
 		return beyond.side(0, n)
 	beyond.fit(Surface.spread(4, edge))
