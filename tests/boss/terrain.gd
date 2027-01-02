@@ -39,6 +39,10 @@ func _check(data: Dictionary, valley: bool) -> String:
 
 	# 입구가 공터 안으로 사라지거나 능선에 막히지 않아야 한다.
 	var entry: Vector2 = data.entry
+	if valley:
+		var shrine: Vector2 = data.vista
+		if not is_zero_approx(entry.x) or not is_zero_approx(shrine.x) or shrine.y >= -23.0:
+			return "성황당 터는 입구 정면에서 중앙 공터 너머에 있어야 함 %s" % shrine
 	var level := ground.height(0, 0)
 	var start_y := ground.height(entry.x, entry.y)
 	var rise := level - start_y
@@ -83,7 +87,7 @@ func _check(data: Dictionary, valley: bool) -> String:
 		print("[boss] %s %s 반경 %d m 최대 경사 %.2f°" % [data.map, at, disks[at], steepest])
 
 	# 방향마다 골짜기는 가장 높은 곳, 봉우리는 가장 낮은 곳을 찾는다.
-	# 분지에서는 동쪽 터와 남쪽 입구만 낮은 안부로 연다.
+	# 분지에서는 북쪽 터와 남쪽 입구만 낮은 안부로 연다.
 	var low_passes := 0
 	var least := INF
 	for degree in 360:
@@ -99,8 +103,7 @@ func _check(data: Dictionary, valley: bool) -> String:
 		if valley:
 			var entrance := absf(ray.angle_to(entry)) < deg_to_rad(28.0)
 			var terrace := absf(ray.angle_to(data.vista)) < deg_to_rad(25.0)
-			var approach := absf(ray.angle_to(entry.direction_to(data.vista))) < deg_to_rad(20.0)
-			required = 2.0 if entrance or terrace or approach else 6.0
+			required = 2.0 if entrance or terrace else 6.0
 			if relief < 6.0:
 				low_passes += 1
 		if relief < required:

@@ -63,7 +63,11 @@ func _round_trip(key: String) -> void:
 		fault = "진입로에서 발을 딛고 시작해야 함"
 		return
 	print("[boss] ", key, " 출발 ", start)
+	if key == "seonghwang" and not _shrine_ahead():
+		return
 	if not await _approach(false):
+		return
+	if key == "seonghwang" and not _shrine_ahead():
 		return
 	# 마당 가운데 멈춰 선 채 뒤로 한 번 회피한다. 회피가 끝나는 틱까지의 실제 거리를 잰다.
 	var before := _xz()
@@ -90,11 +94,13 @@ func _round_trip(key: String) -> void:
 	for i in 9:
 		if not await _walk(Vector2.RIGHT.rotated(TAU * i / 8.0) * 10.0):
 			return
+	if not await _walk(Vector2.ZERO):
+		return
 	if key == "seonghwang":
-		for point: Vector2 in [Vector2(15, -3), Vector2(30, -6), Vector2(15, -3), Vector2(10, 0)]:
-			if not await _walk(point):
-				return
-	if not await _walk(Vector2.ZERO) or not await _approach(true):
+		# 입구와 공터 중앙을 잇는 직선 위에서 성황당 터까지 걸어갔다 돌아온다.
+		if not await _walk(current_scene.data.vista, true) or not await _walk(Vector2.ZERO, true):
+			return
+	if not await _approach(true):
 		return
 	# 원래 도착점도 지나 24 m 더 나간 뒤 되돌아온다. 보이지 않는 벽도 여기서 걸린다.
 	var entry: Vector2 = current_scene.data.entry
@@ -102,6 +108,20 @@ func _round_trip(key: String) -> void:
 		return
 	if player.global_position.distance_to(start) > 0.4:
 		fault = "출발점의 바닥으로 돌아오지 못함"
+
+
+# 시점 보정 없이 입구와 중앙에서 성황당 터의 중심이 화면 중앙선에 보이는지 검사한다.
+func _shrine_ahead() -> bool:
+	var at: Vector2 = current_scene.data.vista
+	var focus := Vector3(at.x, current_scene.ground.height(at.x, at.y), at.y)
+	var camera := player.camera
+	var screen := camera.get_viewport().get_visible_rect()
+	var point := camera.unproject_position(focus)
+	if camera.is_position_behind(focus) or not screen.has_point(point) or absf(point.x - screen.get_center().x) > 1.0:
+		fault = "성황당 터가 정면에서 벗어남 %s" % point
+		return false
+	print("[boss] 성황당 터 화면 위치 ", point, " 화면 폭 ", screen.size.x)
+	return true
 
 
 func _approach(returning: bool) -> bool:
