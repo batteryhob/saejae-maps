@@ -28,6 +28,7 @@ python3 "$qa" drive "$run" tests/vistas15/collision_digest.gd --immediate
 python3 "$qa" drive "$run" tests/highpass/contract/reentry.gd
 python3 "$qa" drive "$run" tests/season/boundary.gd adgkm
 python3 "$qa" drive "$run" tests/season/boundary.gd adgkm --bare
+python3 "$qa" drive "$run" tests/season/stream.gd aled
 ```
 
 - [C의 재방문](../../../../tests/vistas15/pass_mist.gd)은 등반 전 닫힘, 등반을 마친 뒤 열림, 맵 재진입 후 세 겹 모두 열림과 진입 신호 총 1회를 확인한다. 배움은 시험 코드가 직접 설정한다.
@@ -36,6 +37,7 @@ python3 "$qa" drive "$run" tests/season/boundary.gd adgkm --bare
 - [돌의 재진입](../../../../tests/highpass/contract/reentry.gd)은 A를 처음 열고, 다시 들어오고, 기도한 뒤 이어 한다. 기록을 바닥보다 0.99 m 높고 낮게 적은 두 돌은 자리·기록·저장이 지금 바닥과 같아야 한다. 1.01 m 높고 낮게 적은 두 돌은 바닥이 없는 것으로 보아 원래 자리로 돌아가고, 안내가 HUD에 보이며 이어 한 뒤 되풀이되지 않아야 한다. `HIGHPASS checks=18 failures=0`을 확인한다.
 - [계절과 에셋의 경계](../../../../tests/season/boundary.gd)는 한 프로세스에서 맵마다 여덟 번 드나든다. 다 설 때까지 머문 세 번은 그림의 값이 같아야 한다. 0·1·4틱 만에 떠난 세 번과 마지막 방문은 떠난 뒤의 객체·자원·노드·고아 노드 수가 두 번째 방문보다 늘지 않아야 한다. 시험용 하늘과 소나무를 놓은 두 번은 장면의 값이 그대로이고 숲의 나무가 겹치지 않아야 한다. 맵들이 함께 쓰는 원본 재질도 파일과 대조한다.
 - 경계 검사는 맵마다 `BOUNDARY a bare=false faults=0`, 끝에 `SEASON_BOUNDARY adgkm bare=false faults=0`을 낸다. 인수를 빼면 15맵이다. `--bare`는 해가 없는 하늘로 바꾼 두 번만 열고 `bare=true`로 적는다.
+- [풀밭 나눠 짓기](../../../../tests/season/stream.gd)는 A 출발 직후 회피와 A·L·E·D의 10 m 경계, 급반전, 연속 이동을 검사한다. 모든 경우 가림·누락·겹침이 0이고, 나눠 지은 칸이 한 번에 지은 칸과 같아야 한다. 일반 보행에서는 경계에서 마저 짓는 일도 없어야 한다. [회피·과부하의 동기 보완과 회수 기준](../../../../docs/load.md#6-걷는-동안의-식생)을 따로 본다. 순간 이동과 이탈 뒤에 남는 칸이 없고 `SEASON_STREAM aled faults=0`이어야 한다. 인수를 생략해도 같은 네 맵을 검사한다. 시간은 별도로 잰다.
 - 공유 모듈을 수정하면 개발 저장소에서 [지형만 불러오기와 빈 아트 대조](../../../../docs/vistas15/playthrough.md#지형과-그림의-경계)를 추가한다. 동일 후보를 커밋한 뒤 실행하고 배포용 소스에 빈 장면을 남기지 않는다.
 - 진행을 검수할 때 [입력 재생](../../../../docs/vistas15/playthrough.md#입력-재생)으로 미리 정한 출입구, 조건 해금, 보스 진입 신호를 대조한다. 현재 A~O는 타이틀 시작 5회, 맵 전환 10회, 보스 입구 신호 5회다. 추가 스테이지가 생기면 [스테이지 구성](../../../../src/schema.gd)과 독립 검사 목록을 함께 검토한다.
 

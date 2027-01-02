@@ -14,12 +14,13 @@ A~O 열다섯 탐험맵의 데이터 형식, 함수, 상태, 판정을 정하는
 - [갈림길](../waymark/forks.json)과 [모닥불](../art/shared/campfire/README.md)은 지면 외형에 속한다. 장승은 성황당으로 향하는 마지막 갈림길, 목제 이정표는 출구 방향 두 곳에 둔다. 목판은 진입로를 향한 앞면에만 스테이지 마지막 지명과 거리를 표시한다. 거리는 1리 393 m 기준으로 소수 첫째 자리까지 반올림한다. 모닥불은 `Pieces/ground/Skin/Camp`와 A의 `Camp2`다. 맵을 연 뒤 `fire_sources` 그룹에서 점등을 전환한다. 이 지물은 충돌, 상호작용, 진행 상태를 추가하지 않는다.
 - 그림은 `res://art/<map>/<id>.tscn`에 둔다. 조작, 충돌과 진행용 id는 그림 장면에 넣지 않는다. 장면 루트에 `on_state(state: String)`가 있으면 놓인 물건의 상태를 받는다.
 - 충돌은 `res://pieces/<map>/<id>.tscn`에 둔다. 기본 지형 계산과 접점이 맞아야 한다. 필수 파일 누락과 잘못된 교체 장면은 오류로 처리한다. [교체 방법](replacement.md)을 따른다.
+- 풀밭은 플레이어의 자리를 읽어 10 m 칸으로 따라 선다. 경계 앞에서 미리 짓고, 서 있는 동안은 같은 자리를 물감에 다시 적지 않는다. [규칙과 회귀 명령](load.md#6-걷는-동안의-식생)을 따른다.
 
 ## 2. 파일마다 작성자는 하나다
 |담당|파일|결정권|완료 증거|
 |---|---|---|---|
 |MAP A~O|`maps/<map>.tscn`, `maps/<map>_data.gd`, [데이터 조회](../src/map_data.gd)|배치, 고도, id|검사 오류 0건. `routes`와 `beats`를 입력만으로 재현|
-|GROUND|`src/geo/ground.gd`, `src/schema.gd`, [terrain.md](terrain.md)|지면 높이와 충돌, 데이터 검사|`height()`와 아래로 쏜 레이의 차이 5 cm 이하|
+|GROUND|`src/geo/ground.gd`, `src/geo/baked.gd`, `maps/<map>_ground.res`([구운 지면](load.md#5-구워-싣는-지면)), `src/schema.gd`, [terrain.md](terrain.md)|지면 높이와 충돌, 데이터 검사|`height()`와 아래로 쏜 레이의 차이 5 cm 이하. A~O의 구운 지면이 새로 셈한 것과 같음|
 |ROCK|`src/geo/wall.gd`, `src/geo/solids.gd`, [rock.md](rock.md)|벽, 지물, 다리의 충돌|벽면과 접합부에 레이가 빠지는 틈 없음. 모든 돌출부에 캡슐이 선다|
 |PLAYER|`src/player/player.gd`, `camera.gd`, `pose.gd`, [peek-check.md](peek-check.md), [climb-camera.md](climb-camera.md)|이동, 등반, 카메라, 손발|벽에서 정지, 상하좌우, 사선, 이탈, 정상 진입, 하강을 입력만으로 수행|
 |JOURNEY|`project.godot`, `main.tscn`, `src/main.gd`, `src/journey.gd`, `src/map_root.gd`, `src/props/*.gd`, [save.md](save.md)|입력 맵, 레이어 이름, 전환, 저장, 상호작용, 안개 계산, 통합 부팅|A, B, C를 왕복하고 저장을 복원한 뒤 상태가 같음|
@@ -147,6 +148,7 @@ func setup(data: Dictionary) -> void; func build(piece: Node3D) -> void  # groun
 static func build(row: Dictionary, piece: Node3D) -> void  # solids.gd. solids와 links의 한 행
 static func trace(pts: Array, step: float) -> Array[PackedFloat32Array]  # ground.gd. 능선과 길의 곡선. 행은 [x, y, z, 누적 길이, 나머지 열]
 var origin: Vector2; var cell: float; var size: Vector2i; var heights: PackedFloat32Array  # ground.gd. heights[iz * size.x + ix]
+func solved() -> Array  # ground.gd. 다 셈한 높이와 물골. setup(data, solved())로 넣으면 높이를 다시 셈하지 않는다. 같은 데이터인지는 baked.gd가 가린다. A~O는 구워 둔 것을 읽는다
 func height(x: float, z: float) -> float; func floor_at(x: float, z: float) -> String  # ground.gd. 충돌 면의 높이. floor_at은 floor id, 벽 띠면 벽 id, 없으면 ""
 func normal(x: float, z: float) -> Vector3  # ground.gd. height와 같은 삼각형의 법선. 배치 도구는 Land.normal을 써도 된다
 func flood(state: PackedByteArray, open: PackedInt32Array, mark: int, shut: int, most: float) -> void  # ground.gd. 지형 검수와 배치 조회의 내부 계산. most는 경사각의 탄젠트. 시작 칸 목록 open을 비우며 state에 mark를 더한다
@@ -177,7 +179,7 @@ func reveal(map_id: String, cells: PackedInt32Array) -> void; func pray(prayer_i
 # src/view/blockout.gd, src/view/hud.gd
 static func dress(map: Node3D) -> void; func setup(map: Node3D) -> void  # dress는 모든 조각에 Skin을, 맵에 Sky를 만든다
 ```
-- `map_root.gd`는 구조 검사, 지면과 벽 계산, 조각, prop, 물리 프레임 2회, prop을 바닥에 붙이기, 플레이어 배치, 물리 프레임 1회, `dress`, `Hud`, 높이 검사 결과, `playable`, `map_entered` 순서로 연다. 높이 검사는 계산할 때 맡겨 두고 `Hud` 뒤에 결과를 거둔다. `playable`을 받은 그림이 `stop()`을 부르면 `map_entered` 없이 끝난다. 맵만 열어도 그동안 `traveling`이 true이고 플레이어는 입력을 무시한다. `Veil`은 시작할 때와 `travel_started`에 화면을 가리고, `map_entered` 뒤 0.6 s에 걸쳐 연다. 입력은 `map_entered`부터 받는다.
+- `map_root.gd`는 구조 검사, [구운 지면](load.md#5-구워-싣는-지면) 읽기와 벽 계산, 조각, prop, 물리 프레임 2회, prop을 바닥에 붙이기, 플레이어 배치, 물리 프레임 1회, `dress`, `Hud`, 높이 검사 결과, `playable`, `map_entered` 순서로 연다. 높이 검사는 계산할 때 맡겨 두고 `Hud` 뒤에 결과를 거둔다. `playable`을 받은 그림이 `stop()`을 부르면 `map_entered` 없이 끝난다. 맵만 열어도 그동안 `traveling`이 true이고 플레이어는 입력을 무시한다. `Veil`은 시작할 때와 `travel_started`에 화면을 가리고, `map_entered` 뒤 0.6 s에 걸쳐 연다. 입력은 `map_entered`부터 받는다.
 - `anchor()`는 prop의 지금 자리, 벽의 꼭대기 중앙, cone과 fan의 설 자리, floor의 가운데 점, arena의 `center`, 지물의 첫 `at`, 다리의 가운데를 준다. 능선, 경로, `rib`, `groove`, 없는 id는 오류다.
 - `pins()`는 `{"id", "kind", "pos"}` 목록이다. 벽(발치 중앙), 출입구, 관문, 기도굴, 기단, 장인(`npc`), 중간보스 자리(`midboss`)는 안개가 걷히면 뜬다. 돌은 여우가 알려 주거나 한 번 내려놓으면 뜬다. 필드 아이템은 안개가 걷혀도 표시하지 않는다. 여우가 알려 준 id는 안개 위에도 뜬다. 작은 지도에서는 화면 범위 안의 표시만 보인다. 챙긴 loot와 들거나 쌓은 돌은 빠진다. HUD는 돌출부 위치를 표시하지 않는다.
 - HUD의 높이는 출발점(`start`)을 0으로 놓은 상대 높이다. `출발점 기준 +139 m`처럼 적으며 해발 고도가 아니다. 서로를 가리키는 같은 id의 출입구를 한자리로 보고 맵마다 따로인 y를 잇는다. 맵을 열 때 `maps/<map>_data.gd`의 `pos.y`로 셈하고 저장하지 않으므로, 출입구나 `start`의 y를 고치면 표시도 따라 바뀐다. 데이터와 `snapshot()`의 y는 그 맵만의 값 그대로다. 이웃 데이터가 없어 `start`까지 이어지지 않으면 `이 맵 기준`으로 그 y를 보인다.

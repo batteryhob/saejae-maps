@@ -5,6 +5,7 @@
 - [StreamGrid](../../../../art/shared/stream_grid.gd)는 성목의 밑동과 플레이어 사이 수평 거리를 쓴다. 접근할 때 28·44 m에 그루별 0~4 m를 더하고 물러날 때는 4 m 더 유지한다. 반면 [관목](../../../../art/shared/shrubs/thicket.gd)의 `REACH`는 눈에서 16·38·132 m다.
 - 바람은 [wind.gdshaderinc](../../../../art/shared/season/wind.gdshaderinc) 하나다. 바람머리 `sw_gust`가 `SW_WAY` 쪽으로 초속 `SW_PACE` m로 건너가고 풀·관목은 `sw_carry`, 가지는 `sw_bough`, 땅과 억새의 밝은 물결은 `sw_sheen`, 물낯은 `ss_ruffle`, 꽃잎·낙엽·비·눈은 같은 방향을 읽는다. 맵별 세기와 재질 연결은 [wind.gd](../../../../art/shared/season/wind.gd)의 `FORCE`와 `dress`다. 새 맵은 `FORCE`에 한 값을 더한다.
 - 풀은 10 m 칸과 0.6 m 경계 여유를 둔다. [D](../../../../art/d/field.gd)의 근·중경 후보는 1,102·216개다. 공통 `_meadow`의 근경은 B·C 495개, 나머지 568개이고 중경은 `StreamGrid.meadow_prefix`로 97·111개를 쓴다. 걸러진 포기와 한 포기에 든 잎 수를 구별한다.
+- 풀의 칸은 [StreamAhead](../../../../art/shared/stream_ahead.gd)가 걷는 동안 감춘 채 나눠 짓고, 경계를 넘는 프레임에 교체한다. 준비가 늦은 칸은 그 프레임에 마저 지어 빈 곳을 남기지 않는다. 보이는 시점과 내용은 한 번에 지을 때와 같다. 물러난 칸은 두 칸 거리까지 보관한다. 경계를 연속으로 넘으면 회수가 한 번 밀릴 수 있다. 순간 이동과 `_process(0.0)`은 그 자리에서 짓고 푼다.
 
 ## How to get to it (user POV)
 
@@ -12,7 +13,7 @@ E 안쪽 길에서 벚나무를 옆에 두고 접근·후퇴·제자리 회전�
 
 ## Driving it with Godot
 
-1. [공통 숲](../../../../art/shared/season/grove.gd)의 `_meadow`에서 씨앗, 근·중경 공통 후보 앞부분과 난수 소비 순서를 지킨다. `_reserve`의 빨강은 길 가운데, 초록은 높은 형태 제한, 파랑은 공터의 풀 제외, 알파는 마른 골의 키 제한이다. `_shelter`와 `_spring_herb`, 여름 [SummerFloor.herb](../../../../art/shared/season/summer_floor.gd)를 따라 그늘의 고사리·비비추와 볕의 원추리 색 덩어리를 가른다. 추가 포기만 `detail_starts` 이후에 둔다.
+1. [공통 숲](../../../../art/shared/season/grove.gd)의 `_meadow`가 부르는 `plot`·`_pick`·`_weed`와 D의 `open`·`till`에서 씨앗, 근·중경 공통 후보 앞부분과 난수 소비 순서를 지킨다. 한 칸의 내용이 자리와 정밀도 말고 다른 것(걸은 길, 시각, 이웃 칸)에 기대면 미리 지은 칸이 달라진다. 고친 뒤 [나눠 짓기 검사](../../../../tests/season/stream.gd)를 돌린다. `_reserve`의 빨강은 길 가운데, 초록은 높은 형태 제한, 파랑은 공터의 풀 제외, 알파는 마른 골의 키 제한이다. `_shelter`와 `_spring_herb`, 여름 [SummerFloor.herb](../../../../art/shared/season/summer_floor.gd)를 따라 그늘의 고사리·비비추와 볕의 원추리 색 덩어리를 가른다. 추가 포기만 `detail_starts` 이후에 둔다.
 2. A~F의 `clearance.json`과 G~O의 [Footing](../../../../art/shared/season/footing.gd) 장애물·돌 반경을 확인한다. 물가와 건물 제외, `clearance.meadow`, `footprint.clear`, `_shade_under`가 최종 포기와 일치해야 한다. [near_fade](../../../../art/shared/season/near_fade.gdshaderinc)의 `brush_aside`는 뿌리를 고정하고 포기를 굽힌다. 바람에는 `sw_lay`가 줄기의 길이를 지키며 눕힌다. 옆으로 밀기만 하면 이삭이 두 배 넘게 늘어난다. 풀 주변을 화면 좌표로 도려내지 않는다.
 3. [전수 조사](../../../../docs/nature/census.md)는 같은 범위로 변경 전후에 실행한다. 종료 1은 `gaps.csv` 좌표를 직접 검토해야 한다. 종료 2, 누락된 맵, 집계 오류가 있으면 검사부터 복구한다. 게임 복사본과 대용량 원자료는 `work`에 남긴다. 새 보충 식생은 그물별 `catalog`를 등록한다. [분류 회귀 검사](../../../../tools/woodland/audit/test_census.py)에서 산불과 건물 바닥, 바위 회피로 옮긴 좌표가 구별되는지 확인한다. `rows.gone`과 `rows.unexpected`는 각각 있어야 할 자리의 누락과 비워야 할 자리의 잔존이다.
 
@@ -85,4 +86,4 @@ PY
 ## Gotchas
 
 - `measure.gd`는 같은 이름의 프레임을 건너뛴다. 새 폴더에 실제 프레임이 있는지 확인한다. 짧은 표본으로 멀리서의 교체를 보지 못하면 거리를 가로질러 왕복하는 입력을 추가한다.
-- 수관이 찌그러지면 `clearance.gd` 변환과 원본 세 그물을 따로 대조한다. 밑동만 어긋나면 `rooting.gd`가 재질에 건 땅과 `rooting.gdshaderinc`를 본다. 칸 전체가 바뀌면 `stream_trees`와 `_stream_tiles`를 확인한다. 미세한 떨림은 원본 PNG와 인코딩 영상을 먼저 분리하고 [붓결](brush.md)의 밉맵과 실루엣을 본다. 고정 틱 캡처 시간은 실제 기기 프레임 성능에서 제외한다.
+- 수관이 찌그러지면 `clearance.gd` 변환과 원본 세 그물을 따로 대조한다. 밑동만 어긋나면 `rooting.gd`가 재질에 건 땅과 `rooting.gdshaderinc`를 본다. 칸 전체가 바뀌면 `stream_trees`와 `_stream_tiles`, `StreamAhead`의 `take`를 확인한다. 미세한 떨림은 원본 PNG와 인코딩 영상을 먼저 분리하고 [붓결](brush.md)의 밉맵과 실루엣을 본다. 고정 틱 캡처 시간은 실제 기기 프레임 성능에서 제외한다.

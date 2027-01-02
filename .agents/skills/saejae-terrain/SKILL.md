@@ -19,7 +19,7 @@ project="$run/work/project"
 godot --version
 ```
 
-[맵 루트](../../../src/map_root.gd)는 재입장 때 `_recall()`로 계산을 재사용한다. 아래 `schema_spec / terrain_spec / spike_spec / cap_spec`은 실제 맵을 열지 않는다. 첫 주행 로그의 대상 ID와 `새로 셈함`, 재입장 때의 캐시 사용 여부, `playable` 이후 첫 접지와 입력 응답을 확인한다.
+[맵 루트](../../../src/map_root.gd)는 재입장 때 `_recall()`로 계산을 재사용한다. 아래 `schema_spec / terrain_spec / spike_spec / cap_spec`은 실제 맵을 열지 않는다. 첫 주행 로그의 대상 ID와 `구운 지면을 씀`(`새로 셈함`이면 구운 파일이 없거나 낡았다), 재입장 때의 `셈해 둔 것을 씀`, `playable` 이후 첫 접지와 입력 응답을 확인한다.
 
 실패하면 검사를 중지하고 엔진·대상 사본·임포트 로그를 확인한다. [장면](../../../maps/a.tscn)의 `data_script`가 해당 [DATA](../../../maps/a_data.gd)를 읽는지, 지형·벽·지물 ID에 연결된 `pieces/` 교체가 있는지 확인한다. `Schema.check` 실패는 구조, `check_built` 실패는 생성된 지형과 배치, `_arrival` 실패는 도착 발판, `_dress` 실패는 표현 조립부터 조사한다.
 
@@ -36,6 +36,16 @@ QA_MAP="$m" python3 "$qa" drive "$run" tests/schema_spec.gd
 QA_MAP="$m" python3 "$qa" drive "$run" tests/terrain_spec.gd
 QA_MAP="$m" python3 "$qa" drive "$run" tests/spike_spec.gd
 QA_MAP="$m" python3 "$qa" drive "$run" tests/cap_spec.gd
+```
+
+   맵 데이터나 `ground.gd`를 고쳤으면 인계 전에 [지면을 다시 굽고 확인한다](../../../docs/load.md#5-구워-싣는-지면). A~O가 모두 대상이고 낡은 맵만 다시 구워진다. 가져온 뒤에는 새로 launch한 사본에서 아래 두 검사를 돌린다. 잊어도 게임은 새로 셈해 지형이 맞지만, 경고가 뜨고 처음 여는 시간이 늘어난다.
+
+```sh
+godot --headless --path "$project" --script res://tools/ground/bake.gd
+cp "$project"/maps/?_ground.res maps/
+# 새로 launch한 뒤
+godot --headless --path "$project" --script res://tools/ground/bake.gd -- --check
+python3 "$qa" drive "$run" tests/baked_spec.gd
 ```
 
 5. **구조와 실제 접지를 구분한다.** 대상별 `structure issues=0`, `built issues=0`, `climbing carry issues=0`과 마지막 `SCHEMA_UNIT`의 거부 사례 수 및 `faults=0`을 확인한다. [Schema.report](../../../src/schema.gd)의 `estimate`는 도달 면적 중 floor 밖 35% 이하, 등반로의 휴식 간격 22 m 이하, 본길 20 m 간격의 양쪽 하늘선이 높은 쪽 35°·낮은 쪽 20° 이상인 표본 80%를 설계 목표로 삼는다. 자동 거부값과 구분한다. `_check_margin`에서 바깥 20 m에 보행으로 닿거나 `_check_truth`의 검사 지점에서 설계와 지면이 1 m 넘게 벌어지면 반려한다. 그 뒤 지면·절벽의 수치와 실제 입력을 따로 검증한다.
