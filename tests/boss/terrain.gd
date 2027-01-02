@@ -51,10 +51,14 @@ func _check(data: Dictionary, valley: bool) -> String:
 		return "입구에서 공터까지의 거리 확인 %.2f m" % length
 	if (rise if not valley else -rise) <= 0.0:
 		return "입구와 공터의 고도 관계 확인 %s, %.2f m" % [entry, rise]
+	# 공터와 성황당 터 사이에도 입구와 같은 폭의 완만한 길이 이어져야 한다.
+	var route: Array = [entry] + data.approach + [Vector2.ZERO]
+	if valley:
+		route.append(data.vista)
 	var peak_slope := 0.0
 	# 도착 지점 뒤 24 m도 양쪽 5 m씩 비운다. 뒤돌았을 때 시선을 가리는 턱도 검사한다.
 	var prev := entry + Vector2.DOWN * 24.0
-	for end: Vector2 in [entry] + data.approach + [Vector2.ZERO]:
+	for end: Vector2 in route:
 		var across := prev.direction_to(end).orthogonal()
 		var steps := ceili(prev.distance_to(end) * 2.0)
 		for i in steps:
@@ -62,13 +66,13 @@ func _check(data: Dictionary, valley: bool) -> String:
 			for offset in range(-10, 11):
 				var side := at + across * (offset * 0.5)
 				var slope := rad_to_deg(ground.normal(side.x, side.y).angle_to(Vector3.UP))
-				if slope >= 30.0 or not data.bounds.has_point(side) or not reached[_index(ground, side)]:
-					return "입구 폭 10 m 안의 급경사 또는 끊김 %s (%.2f°)" % [side, slope]
+				if not is_finite(slope) or slope >= 30.0 or not data.bounds.has_point(side) or not reached[_index(ground, side)]:
+					return "동선 폭 10 m 안의 급경사 또는 끊김 %s (%.2f°)" % [side, slope]
 				if end == entry and ground.height(side.x, side.y) > start_y + 0.6:
 					return "도착 지점 뒤를 막는 턱 %s" % side
 				peak_slope = maxf(peak_slope, slope)
 		prev = end
-	print("[boss] %s 입구 길이 %.2f m, 중앙까지 고도차 %.2f m, 폭 10 m 최대 경사 %.2f°" % [
+	print("[boss] %s 입구 길이 %.2f m, 중앙까지 고도차 %.2f m, 동선 폭 10 m 최대 경사 %.2f°" % [
 			data.map, length, rise, peak_slope])
 
 	var disks := {Vector2.ZERO: 15, data.vista: 8 if valley else 2}
